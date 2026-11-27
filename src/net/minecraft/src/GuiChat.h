@@ -23,6 +23,8 @@ public:
 	void getSentHistory(int_t direction);
 
 protected:
+	bool usesSpecializedMenuNavigation() const override;
+	void handleSpecializedMenuInput() override;
 	void keyTyped(char_t c, int_t key) override;
 	void mouseClicked(int_t x, int_t y, int_t button) override;
 
@@ -32,11 +34,17 @@ public:
 	void setMessage(const std::string &message);
 
 private:
+	void collectAutocompleteCandidates(std::vector<std::string> &out, int_t &outWordStart) const;
+	void updateLiveSuggestions();
+	void submitCurrentMessage();
+
 	std::string historyBuffer;
 	int_t sentHistoryCursor;
 	bool playerNamesFound;
 	int_t autocompleteIndex;
 	std::vector<std::string> autocompleteNames;
+	std::vector<std::string> liveSuggestions;
+	int_t dpadScrollHoldTicks;
 	std::string pendingUrl;
 	GuiTextField *messageField;
 	std::string initialMessage;

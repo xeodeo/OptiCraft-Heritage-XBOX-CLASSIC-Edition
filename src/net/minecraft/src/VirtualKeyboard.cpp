@@ -221,18 +221,27 @@ void VirtualKeyboard::tick()
 		lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_RETURN, true);
 		lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_RETURN, false);
 	}
-	// Circle: close the keyboard by unfocusing the field (back to cursor nav).
-	if (pressed & keyClose)
+	// In GuiChat, White/Black (LB/RB on Xbox) are otherwise unused by the
+	// keyboard: Black triggers Tab autocomplete and White recalls sent history.
+	if (pressed & (PLATFORM_TEXT_TAB_LEFT | PLATFORM_TEXT_TAB_RIGHT))
 	{
-		// In the chat the keyboard IS the screen: B leaves the chat at once
-		// (Legacy), instead of first closing the keyboard over an empty chat.
 		Minecraft *mc = Minecraft::getMinecraft();
 		if (mc != nullptr && dynamic_cast<GuiChat *>(mc->currentScreen) != nullptr)
 		{
-			lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_ESCAPE, true);
-			lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_ESCAPE, false);
+			const int synthKey = (pressed & PLATFORM_TEXT_TAB_RIGHT)
+				? lwjgl::Keyboard::KEY_TAB
+				: lwjgl::Keyboard::KEY_UP;
+			lwjgl::Keyboard::detail::pushKey(synthKey, true);
+			lwjgl::Keyboard::detail::pushKey(synthKey, false);
 		}
-		else if (focusedField)
+	}
+	// Circle / B: close the keyboard by unfocusing the field.
+	// User 27-11 (chat double-B): in GuiChat, first B closes ONLY the virtual
+	// keyboard so the player sees the full chat log and can scroll it with
+	// Right Stick or D-pad; a second B inside GuiChat closes the chat screen.
+	if (pressed & keyClose)
+	{
+		if (focusedField)
 			focusedField->setFocused(false); // -> notifyFocus(this, false)
 	}
 }
