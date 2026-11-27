@@ -3,6 +3,8 @@
 #include "GameSettings.h"
 #include "EntityPlayerSP.h"
 #include "RenderEngine.h"
+#include "ModelBiped.h"
+#include "ModelRenderer.h"
 #include "java/File.h"
 #include "platform/Storage.h"
 #include "platform/Log.h"
@@ -1525,4 +1527,178 @@ bool SkinManager::convertSkinTo64(const unsigned char *pngBytes, std::size_t png
         return false;
     }
     return true;
+}
+
+namespace
+{
+enum LceBoxPart : int
+{
+    LCE_PART_HEAD = 0,
+    LCE_PART_BODY = 1,
+    LCE_PART_ARM0 = 2, // right arm
+    LCE_PART_ARM1 = 3, // left arm
+    LCE_PART_LEG0 = 4, // right leg
+    LCE_PART_LEG1 = 5, // left leg
+    LCE_PART_COUNT = 6
+};
+
+struct LceSkinBoxDef
+{
+    int part;
+    float x, y, z;
+    int w, h, d;
+    int u, v;
+};
+
+// Exact 4J Studios TU19 Halo DLC SKIN_BOX definitions (from
+// lce-tu19/.../DLC/Halo/TexturePack.pck). In 4J's Halo pack, Doctor Halsey,
+// Kat, and Drone cleared the standard 64x32 arm region (40..55, 20..31) to
+// transparent because their arms are asymmetric/prosthetic/insectoid and built
+// from custom boxes instead; without rendering these boxes they appeared armless
+// (user 27-11: "Halo y doctora Halsey salen sin brazos").
+const LceSkinBoxDef kBoxesDoctorHalsey[] = {
+    { LCE_PART_ARM0, -3.0f, -2.0f, -2.0f, 4, 4, 4, 24, 0 },
+    { LCE_PART_ARM0, -3.0f,  2.0f, -2.0f, 4, 4, 4, 52, 12 },
+    { LCE_PART_ARM0, -3.0f,  6.0f, -2.0f, 4, 4, 4, 56, 0 },
+    { LCE_PART_ARM1, -1.0f, -2.0f, -2.0f, 4, 4, 4, 24, 0 },
+};
+
+const LceSkinBoxDef kBoxesKat[] = {
+    { LCE_PART_HEAD, -3.0f, -7.0f, -4.9f, 2, 1, 1, 52, 16 },
+    { LCE_PART_HEAD, -1.0f, -7.0f, -4.9f, 2, 1, 1, 52, 16 },
+    { LCE_PART_HEAD,  1.0f, -7.0f, -4.9f, 2, 1, 1, 52, 16 },
+    { LCE_PART_HEAD, -2.0f, -8.0f, -4.9f, 2, 1, 1, 52, 16 },
+    { LCE_PART_HEAD,  0.0f, -8.0f, -4.9f, 2, 1, 1, 52, 16 },
+    { LCE_PART_HEAD, -2.0f, -7.0f, -5.9f, 2, 1, 1, 52, 16 },
+    { LCE_PART_HEAD,  0.0f, -7.0f, -5.9f, 2, 1, 1, 52, 16 },
+    { LCE_PART_HEAD, -6.0f, -5.0f,  0.0f, 1, 2, 2, 36, 16 },
+    { LCE_PART_HEAD, -5.0f, -5.0f,  1.0f, 1, 1, 1, 52, 16 },
+    { LCE_PART_ARM0, -3.0f,  6.0f, -2.0f, 4, 4, 4, 24, 0 },
+    { LCE_PART_ARM1, -1.0f,  6.0f, -2.0f, 4, 4, 4, 24, 0 },
+    { LCE_PART_ARM0,  0.0f, -1.0f, -1.0f, 1, 2, 2, 56, 16 },
+    { LCE_PART_ARM0, -2.0f, -1.0f, -1.0f, 2, 9, 2, 56, 16 },
+    { LCE_PART_ARM1, -1.0f, -2.0f, -2.0f, 4, 4, 4, 56, 0 },
+    { LCE_PART_ARM1, -1.0f,  2.0f, -2.0f, 4, 4, 4, 56, 0 },
+    { LCE_PART_ARM0, -3.9f, -1.0f, -2.0f, 1, 2, 2, 12, 16 },
+    { LCE_PART_ARM0, -3.9f, -1.0f,  0.0f, 1, 2, 2, 12, 16 },
+    { LCE_PART_ARM0, -3.9f,  1.0f, -2.0f, 1, 2, 2, 12, 16 },
+    { LCE_PART_ARM0, -3.9f,  1.0f,  0.0f, 1, 2, 2, 12, 16 },
+    { LCE_PART_ARM0, -3.0f,  0.0f, -1.0f, 1, 1, 2, 36, 16 },
+    { LCE_PART_ARM1,  2.9f, -1.0f, -2.0f, 1, 2, 2, 12, 16 },
+    { LCE_PART_ARM1,  2.9f, -1.0f,  0.0f, 1, 2, 2, 12, 16 },
+    { LCE_PART_ARM1,  2.9f,  1.0f, -2.0f, 1, 2, 2, 12, 16 },
+    { LCE_PART_ARM1,  2.9f,  1.0f,  0.0f, 1, 2, 2, 12, 16 },
+    { LCE_PART_LEG0, -2.1f,  1.0f, -2.1f, 2, 1, 1, 57, 18 },
+    { LCE_PART_LEG1,  1.9f,  1.0f, -2.0f, 1, 3, 2, 56, 27 },
+    { LCE_PART_LEG1,  1.9f,  1.0f,  0.0f, 1, 3, 2, 56, 27 },
+};
+
+const LceSkinBoxDef kBoxesDrone[] = {
+    { LCE_PART_BODY, -2.0f,  0.0f, -6.0f, 4,  4, 4, 24, 0 },
+    { LCE_PART_BODY, -3.0f, -1.0f, -2.0f, 2,  1, 2,  0, 0 },
+    { LCE_PART_BODY, -1.0f, -1.0f, -2.0f, 2,  1, 2,  0, 5 },
+    { LCE_PART_BODY,  1.0f, -1.0f, -2.0f, 2,  1, 2,  0, 0 },
+    { LCE_PART_BODY, -3.0f, -1.0f,  0.0f, 2,  1, 2,  0, 0 },
+    { LCE_PART_BODY, -1.0f, -1.0f,  0.0f, 2,  1, 2,  0, 5 },
+    { LCE_PART_BODY,  1.0f, -1.0f,  0.0f, 2,  1, 2,  0, 0 },
+    { LCE_PART_BODY, -1.0f, -2.0f, -2.0f, 2,  1, 2,  0, 5 },
+    { LCE_PART_BODY, -1.0f, -2.0f,  0.0f, 2,  1, 2,  0, 5 },
+    { LCE_PART_BODY, -1.0f, -1.0f, -4.0f, 2,  1, 2,  0, 5 },
+    { LCE_PART_BODY, -3.0f,  2.0f, -4.0f, 1,  1, 1,  0, 3 },
+    { LCE_PART_BODY,  2.0f,  2.0f, -4.0f, 1,  1, 1,  0, 3 },
+    { LCE_PART_ARM0, -1.0f, -1.0f, -1.0f, 2, 12, 2, 56, 18 },
+    { LCE_PART_ARM1, -1.0f, -1.0f, -1.0f, 2, 12, 2, 56, 18 },
+    { LCE_PART_LEG0, -2.9f,  0.0f, -1.0f, 2, 12, 2, 56, 18 },
+    { LCE_PART_LEG1,  0.9f,  0.0f, -1.0f, 2, 12, 2, 56, 18 },
+    { LCE_PART_LEG0, -3.9f,  2.0f, -1.0f, 1,  2, 2, 36, 16 },
+    { LCE_PART_LEG1,  2.9f,  2.0f, -1.0f, 1,  2, 2, 36, 16 },
+    { LCE_PART_BODY, -1.5f, 11.0f,  2.0f, 3,  3, 1, 56, 0 },
+    { LCE_PART_BODY,  1.0f, 14.0f,  2.0f, 1,  2, 1, 52, 16 },
+    { LCE_PART_BODY, -2.0f, 14.0f,  2.0f, 1,  2, 1, 52, 16 },
+};
+
+struct LceSkinBoxSet
+{
+    const char *matchSubstr;
+    const LceSkinBoxDef *boxes;
+    std::size_t count;
+    std::unique_ptr<ModelRenderer> parts[LCE_PART_COUNT];
+    bool built;
+};
+
+LceSkinBoxSet s_lceBoxSets[] = {
+    { "/Halo/Doctor_Halsey", kBoxesDoctorHalsey, sizeof(kBoxesDoctorHalsey) / sizeof(kBoxesDoctorHalsey[0]), {}, false },
+    { "/Halo/Kat",           kBoxesKat,          sizeof(kBoxesKat) / sizeof(kBoxesKat[0]),                   {}, false },
+    { "/Halo/Drone",         kBoxesDrone,        sizeof(kBoxesDrone) / sizeof(kBoxesDrone[0]),               {}, false },
+};
+
+void ensureLceBoxSetBuilt(LceSkinBoxSet &set)
+{
+    if (set.built)
+        return;
+    set.built = true;
+    for (std::size_t i = 0; i < set.count; ++i)
+    {
+        const LceSkinBoxDef &b = set.boxes[i];
+        if (b.part < 0 || b.part >= LCE_PART_COUNT)
+            continue;
+        if (set.parts[b.part] == nullptr)
+        {
+            set.parts[b.part].reset(new ModelRenderer(0, 0));
+            set.parts[b.part]->setTextureSize(64, 32);
+            set.parts[b.part]->mirror = false;
+        }
+        set.parts[b.part]->setTextureOffset(b.u, b.v);
+        set.parts[b.part]->addBox(b.x, b.y, b.z, b.w, b.h, b.d, 0.0f);
+    }
+}
+} // namespace
+
+void SkinManager::renderLceSkinBoxes(const std::string &texPath, const ModelBiped *model,
+                                     float scale, bool rightArmOnly)
+{
+    if (model == nullptr || texPath.empty())
+        return;
+    // Fast path: only Halo pack skins in s_lceBoxSets need custom boxes.
+    if (texPath.find("/Halo/") == std::string::npos)
+        return;
+
+    LceSkinBoxSet *matched = nullptr;
+    for (LceSkinBoxSet &set : s_lceBoxSets)
+    {
+        if (texPath.find(set.matchSubstr) != std::string::npos)
+        {
+            matched = &set;
+            break;
+        }
+    }
+    if (matched == nullptr)
+        return;
+
+    ensureLceBoxSetBuilt(*matched);
+    const ModelRenderer *sources[LCE_PART_COUNT] = {
+        model->bipedHead,
+        model->bipedBody,
+        model->bipedRightArm,
+        model->bipedLeftArm,
+        model->bipedRightLeg,
+        model->bipedLeftLeg,
+    };
+
+    const int startPart = rightArmOnly ? LCE_PART_ARM0 : 0;
+    const int endPart = rightArmOnly ? (LCE_PART_ARM0 + 1) : LCE_PART_COUNT;
+    for (int p = startPart; p < endPart; ++p)
+    {
+        ModelRenderer *custom = matched->parts[p].get();
+        const ModelRenderer *src = sources[p];
+        if (custom == nullptr || src == nullptr || !src->showModel)
+            continue;
+        custom->rotationPointX = src->rotationPointX;
+        custom->rotationPointY = src->rotationPointY;
+        custom->rotationPointZ = src->rotationPointZ;
+        custom->rotateAngleX = src->rotateAngleX;
+        custom->rotateAngleY = src->rotateAngleY;
+        custom->rotateAngleZ = src->rotateAngleZ;
+        custom->render(scale);
+    }
 }

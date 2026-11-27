@@ -1370,6 +1370,7 @@ void GuiSkinSelector::drawLegacyCharacter3D(const SkinEntry *skin, float centerX
 
     renderColor4f(brightness, brightness, brightness, 1.0f);
     model->render(walkPos, walkSpeed, bob, headYaw, headPitch, 0.0625f);
+    SkinManager::renderLceSkinBoxes(texPath, model, 0.0625f, false);
     renderPopMatrix();
 }
 

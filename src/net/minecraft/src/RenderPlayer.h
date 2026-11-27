@@ -33,6 +33,7 @@ protected:
     virtual void renderSpecials(EntityPlayer* entityPlayer, float f);
 
     virtual void renderEquippedItems(EntityLiving* entityLiving, float f) override;
+    void renderModel(EntityLiving* entityliving, float f, float f1, float f2, float f3, float f4, float f5) override;
 
     virtual void preRenderCallback(EntityLiving* entityLiving, float f) override;
 
