@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+class ModelBiped;
+
 struct SkinEntry
 {
     std::string id;          // Internal ID, e.g. "LegacySteve", "pack:Halo:Master_Chief", "custom_Goku"
@@ -83,4 +85,10 @@ public:
     // Returns the texture path for the player model (e.g. "/skins/LegacySteve_32.png" or custom path)
     static std::string getActiveSkinTexture();
     static std::string getDefaultSkinTexture();
+
+    // Renders 4J LCE custom SKIN_BOX geometry for pack skins whose standard
+    // 64x32 limb UVs were cleared in favour of custom boxes (Halo: Doctor
+    // Halsey, Kat, Drone). Fast early-out for all other textures.
+    static void renderLceSkinBoxes(const std::string &texPath, const ModelBiped *model,
+                                   float scale, bool rightArmOnly = false);
 };
