@@ -1250,7 +1250,7 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
     {
         WorldInfo *worldInfo = settingsWorld->getWorldInfo();
         if (!Config::isWeatherEnabled() && worldInfo != nullptr
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
             // Local weather simulation settings must not clear server rain.
             // Rain/snow and splash visibility have separate rendering options.
             && !settingsWorld->multiplayerWorld
@@ -2292,7 +2292,7 @@ void EntityRenderer::addRainParticles()
     if (AdminHooks::on(AdminHooks::NoRender))
         return;
     float rainStrength = mc->theWorld->getRainStrength(1.0f);
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
     const float soundStrength = rainStrength;
 #endif
     if (!Config::isRainFancy())
@@ -2300,7 +2300,7 @@ void EntityRenderer::addRainParticles()
 
     if (rainStrength == 0.0f)
         return;
-#if !PLATFORM_PS2
+#if !PLATFORM_PS2 && !PLATFORM_XBOX
     if (!Config::isRainSplash())
         return;
 #endif
@@ -2325,6 +2325,12 @@ void EntityRenderer::addRainParticles()
     // Ambient sound sampling below has its own small, allocation-free budget.
     if (particleCount > PS2_RAIN_SPLASH_PARTICLES_PER_TICK)
         particleCount = PS2_RAIN_SPLASH_PARTICLES_PER_TICK;
+#elif PLATFORM_XBOX
+    // User 27-11: rain caused a noticeable FPS dip on Xbox with vanilla's 100
+    // splash allocations/tick. Capping to 28/tick while EntityRainFX lives ~3x
+    // longer keeps splashes visually denser at a fraction of the CPU/heap cost.
+    if (particleCount > 28)
+        particleCount = 28;
 #endif
 
     if (mc->gameSettings->particleSetting == 1)
@@ -2335,7 +2341,7 @@ void EntityRenderer::addRainParticles()
     if (PocketOptimizations::enabled())
         particleCount = PocketOptimizations::rainSplashParticleCount(particleCount);
 
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
     if (!Config::isRainSplash())
         particleCount = 0;
     // Minimal particles/splashes-off must not mute weather. Two surface probes
@@ -2370,7 +2376,7 @@ void EntityRenderer::addRainParticles()
         const double particleY = static_cast<double>(static_cast<float>(precipitationY) + 0.1f) - blockBelow->minY;
         if (blockBelow->blockMaterial == Material::lava)
         {
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
             if (i < particleCount)
 #endif
             mc->effectRenderer->addEffect(new EntitySmokeFX(
@@ -2387,7 +2393,7 @@ void EntityRenderer::addRainParticles()
                 soundZ = static_cast<double>(static_cast<float>(z) + offsetZ);
             }
 
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
             if (i < particleCount)
 #endif
             mc->effectRenderer->addEffect(new EntityRainFX(
@@ -2399,7 +2405,7 @@ void EntityRenderer::addRainParticles()
     if (rainParticleCount > 0 && random.nextInt(3) < rainSoundCounter++)
     {
         rainSoundCounter = 0;
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
         const float soundGain = soundStrength;
 #else
         const float soundGain = 1.0f;
@@ -2500,9 +2506,10 @@ void EntityRenderer::renderRainSnow(float partialTicks)
     renderEnable(RenderCapability::Blend);
     renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
     renderAlphaFunc(RenderCompare::Greater, 0.01f);
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
     // Test against terrain, but do not let translucent curtains occlude one
-    // another as columns change order around the moving camera.
+    // another as columns change order around the moving camera (also saves
+    // Z-buffer writes on NV2A and skips an unused snow.png bind before rain).
     renderDepthMask(false);
 #else
     renderBindTexture(mc->renderEngine->getTexture("/environment/snow.png"));
@@ -2523,6 +2530,11 @@ void EntityRenderer::renderRainSnow(float partialTicks)
     const int_t interpolatedY = MathHelper::floor_double(renderPosY);
 #if PLATFORM_PS2
     int_t range = PS2_RAIN_SNOW_RENDER_RANGE;
+#elif PLATFORM_XBOX
+    // User 27-11: vanilla Fancy radius 10 submits (21*21)=441 rain columns per
+    // frame, causing an FPS drop on NV2A. Radius 7 submits 225 columns (~49%
+    // less CPU biome/height work and overdraw) while keeping heavy rain density.
+    int_t range = Config::isRainFancy() ? 7 : 5;
 #else
     int_t range = Config::isRainFancy() ? 10 : 5;
 #endif
@@ -2756,7 +2768,7 @@ void EntityRenderer::renderRainSnow(float partialTicks)
     renderEnable(RenderCapability::CullFace);
     renderDisable(RenderCapability::Blend);
     renderAlphaFunc(RenderCompare::Greater, 0.1f);
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
     renderDepthMask(true);
 #endif
     disableLightmap(static_cast<double>(partialTicks));
