@@ -1,5 +1,6 @@
 #include "EntityEnderman.h"
 #include "java/Arithmetic.h"
+#include "platform/Log.h"
 
 #include <algorithm>
 
@@ -102,15 +103,37 @@ bool EntityEnderman::shouldAttackPlayer(EntityPlayer *player)
 		return false;
 
 	Vec3D *look = player->getLook(1.0f)->normalize();
+	// Target the enderman's eyes (getEyeHeight() = height * 0.85 ~= 2.465), not
+	// height / 2.0 (1.45, its waist): Java 1.2.5/1.5.2 used height / 2.0 (MC-4236,
+	// fixed in 1.8) which combined with single-player EntityPlayer::posY already
+	// sitting at eye level (yOffset=1.62 + getEyeHeight()=0.12 -> 1.74) placed the
+	// target ~1.2 blocks below the eyes, so staring straight at an enderman's eyes
+	// missed the 1 - 0.025/dist cone at every distance under ~30 blocks (user 27-11).
+	// Using boundingBox->minY + 1.62 matches the camera eye height whether yOffset
+	// is 1.62 (SP) or 0 (MP).
+	const double playerEyeY = (player->boundingBox != nullptr)
+		? (player->boundingBox->minY + 1.62)
+		: (player->posY + static_cast<double>(player->getEyeHeight()));
+	const double endermanEyeY = boundingBox->minY + static_cast<double>(getEyeHeight());
 	Vec3D *towards = Vec3D::createVector(posX - player->posX,
-		boundingBox->minY + static_cast<double>(height / 2.0f) - (player->posY + static_cast<double>(player->getEyeHeight())),
+		endermanEyeY - playerEyeY,
 		posZ - player->posZ);
 	const double distance = towards->lengthVector();
 	if (distance <= 0.0001)
 		return true;
 	towards = towards->normalize();
 	const double dot = look->dotProduct(towards);
-	return dot > 1.0 - 0.025 / distance && player->canEntityBeSeen(this);
+	const double threshold = 1.0 - 0.025 / distance;
+	const bool canSee = player->canEntityBeSeen(this);
+	const bool gazeAttack = dot > threshold && canSee;
+	// Throttled diagnostic (every 20 ticks within 24 blocks) so UDP/GDB logs
+	// show exact gaze metrics when testing on xemu or the real Xbox.
+	if (ticksExisted % 20 == 0 && distance < 24.0)
+	{
+		MC_LOG_WARN("enderman", "gaze dist=%.2f dot=%.4f thr=%.4f canSee=%d attack=%d\n",
+			distance, dot, threshold, canSee ? 1 : 0, gazeAttack ? 1 : 0);
+	}
+	return gazeAttack;
 }
 
 void EntityEnderman::onLivingUpdate()
