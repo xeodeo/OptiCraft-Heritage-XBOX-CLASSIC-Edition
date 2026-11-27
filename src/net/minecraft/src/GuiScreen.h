@@ -93,12 +93,15 @@ public:
 protected:
 	FontRenderer *fontRenderer;
 	virtual bool isJavaUiKeyboardNavigationEnabled() const;
+	// Exposed to subclasses (e.g. GuiScreenBook) that toggle button visibility
+	// or enabled state dynamically so D-pad focus moves off hidden/disabled
+	// buttons immediately instead of waiting for the next navigation press.
+	void syncKeyboardSelection();
 
 public:
 	GuiParticle *guiParticles;  // field_25091_h
 
 private:
-	void syncKeyboardSelection();
 	bool moveKeyboardSelection(int_t direction);
 	bool activateKeyboardSelection();
 	bool adjustKeyboardSelection(int_t direction);
