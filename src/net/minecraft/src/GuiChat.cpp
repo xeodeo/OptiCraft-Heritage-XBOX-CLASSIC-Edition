@@ -5,6 +5,7 @@
 #include "ChatClickData.h"
 #include "EntityClientPlayerMP.h"
 #include "EntityPlayerSP.h"
+#include "FontRenderer.h"
 #include "GuiChatConfirmLink.h"
 #include "GuiIngame.h"
 #include "GuiPlayerInfo.h"
