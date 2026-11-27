@@ -55,6 +55,10 @@ enum Module
     Tracers,
     WallHack,
     Water,
+    // Jesus (Nodus): walk on water. Split from Water on 27-11 like the 1.5.2
+    // port; kept right after Water and before Weather so kModules[] stays in
+    // enum order (persistence goes by the module key, not the index).
+    Jesus,
     Weather,
     COUNT
 };
@@ -62,7 +66,7 @@ enum Module
 extern bool g_on[COUNT];
 extern bool g_any;
 extern Entity *g_local[2];
-// Entity whose collision boxes World::getCollidingBoundingBoxes is gathering (Water).
+// Entity whose collision boxes World::getCollidingBoundingBoxes is gathering (Jesus).
 extern Entity *g_collidingEntity;
 
 inline bool on(int m) { return g_on[m]; }

@@ -4281,7 +4281,10 @@ bool World::handleMaterialAcceleration(AxisAlignedBB* aabb, Material* material, 
         }
     }
     
-    if (vec3d->lengthVector() > 0.0)
+    // Admin mode Water: the current does not push the local player (NoPush, like SalHack's
+    // Velocity). Ported with the Water/Jesus split from 1.5.2 (user 27-11).
+    const bool noPush = material == Material::water && AdminHooks::onFor(AdminHooks::Water, entity);
+    if (!noPush && vec3d->lengthVector() > 0.0)
     {
         vec3d = vec3d->normalize();
         double d = 0.014;

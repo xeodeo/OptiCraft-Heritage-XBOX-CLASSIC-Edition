@@ -217,7 +217,8 @@ const ModuleDef kModules[COUNT] = {
     {"timer", "Timer", "Timer", "Cambia la velocidad del juego", "Changes the game speed", 4, 2, kTimerN, kTimerN, false},
     {"tracers", "Tracers", "Tracers", "Lineas hacia jugadores/criaturas", "Lines to players/mobs", 3, 1, kTargetEs, kTargetEn, false},
     {"wallhack", "WallHack", "WallHack", "Criaturas visibles a traves de las paredes", "Mobs visible through walls", 0, 0, nullptr, nullptr, false},
-    {"water", "Water", "Water", "Anda sobre el agua (agachate para hundirte)", "Walk on water (sneak to sink)", 0, 0, nullptr, nullptr, false},
+    {"water", "Water", "Water", "Nadas el doble de rapido y la corriente no te empuja (NO sales a la superficie, usa Jesus)", "Swim twice as fast and currents do not push you (does NOT lift you out, use Jesus)", 0, 0, nullptr, nullptr, false},
+    {"jesus", "Jesus", "Jesus", "Anda sobre el agua: te sube a la superficie y la pisa como si fuera solida (agachate para hundirte)", "Walk on water: lifts you to the surface and stands on it like solid (sneak to sink)", 0, 0, nullptr, nullptr, false},
     {"weather", "Weather", "Weather", "Quita la lluvia y las tormentas", "Clears rain and storms", 0, 0, nullptr, nullptr, false},
 };
 
@@ -795,6 +796,13 @@ void AdminModeMod::tickPlayer(EntityPlayerSP *p, bool primary)
 
     if (g_on[NoFall] || g_on[Fly] || (primary && g_on[Freecam]))
         p->fallDistance = 0.0f;
+
+    // Jesus: after diving in, float up to the surface (sneak to stay under). The solid
+    // collision box on the water block is created by BlockFluid::getCollisionBoundingBoxFromPool
+    // so the player then walks on top. Water keeps only swim speed and no current push.
+    // Same numbers as the 1.5.2 port (user 27-11 asked for the split in both versions).
+    if (primary && g_on[Jesus] && p->isInWater() && !p->isSneaking() && p->motionY < 0.2)
+        p->motionY += 0.06;
 
     if (g_on[Fly])
         p->capabilities.allowFlying = true;
