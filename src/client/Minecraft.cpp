@@ -1883,6 +1883,13 @@ void Minecraft::startCheckHasPaidThread()
 
 void Minecraft::runTick()
 {
+#if defined(XBOX_PLATFORM) && defined(XBOX_NETLOG_HOST)
+    // Diagnostic heartbeat (encargo 135, 1.4): only compiled into UDP-netlog
+    // builds so we can verify console->PC UDP 9999 traffic even while sitting
+    // in the main menu before entering a world.
+    if (ticksRan > 0 && (ticksRan % 100) == 0)
+        MC_LOG_WARN("tick", "alive %d\n", static_cast<int>(ticksRan));
+#endif
     if (portalTeleporter != nullptr)
         portalTeleporter->tick(ticksRan);
 
