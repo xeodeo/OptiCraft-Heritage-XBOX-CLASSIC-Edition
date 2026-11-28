@@ -26,7 +26,10 @@ EntityRainFX::EntityRainFX(World *world, double d, double d1, double d2)
 	particleTextureIndex = 19 + rand.nextInt(4);
 	setSize(0.01f, 0.01f);
 	particleGravity = 0.06f;
-	particleMaxAge = (int_t)(8.0 / (mathRandom_rain() * 0.8 + 0.2));
+	// Ported from 1.5.2 (22bdab60, user 27-11): extend rain splash max age and
+	// lower the on-ground kill chance so splashes linger ~3x longer visually
+	// even with the reduced console per-tick spawn budget.
+	particleMaxAge = (int_t)(16.0 / (mathRandom_rain() * 0.8 + 0.2));
 }
 
 void EntityRainFX::renderParticle(Tessellator *tessellator, float f, float f1, float f2, float f3, float f4, float f5)
@@ -50,7 +53,7 @@ void EntityRainFX::onUpdate()
 	}
 	if (onGround)
 	{
-		if (mathRandom_rain() < 0.5)
+		if (mathRandom_rain() < 0.15)
 		{
 			setEntityDead();
 		}

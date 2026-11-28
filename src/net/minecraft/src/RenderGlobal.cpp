@@ -664,14 +664,28 @@ void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 	platformProfileEntityFrame(countEntitiesTotal);
 #endif
 
+#if PLATFORM_XBOX
+	// When Weather is OFF on local worlds, skip lightning/weather effect draws
+	// too; otherwise cap to 1 visual bolt/frame because each EntityLightningBolt
+	// submits 4 additive multi-segment passes (32+ strips) that spike NV2A fillrate.
+	const bool renderWeatherEffects = Config::isWeatherEnabled() || worldObj->multiplayerWorld;
+	int_t weatherEffectsRendered = 0;
+#endif
 	for (int_t i = 0; i < (int_t)worldObj->weatherEffects.size(); i++)
 	{
+#if PLATFORM_XBOX
+		if (!renderWeatherEffects || weatherEffectsRendered >= 1)
+			break;
+#endif
 		Entity *entity = worldObj->weatherEffects[i];
 		if (entity == nullptr || entity->isDead)
 			continue;
 		countEntitiesRendered++;
 		if (entity->isInRangeToRenderVec3D(vec3d))
 		{
+#if PLATFORM_XBOX
+			weatherEffectsRendered++;
+#endif
 #if PLATFORM_PROFILE_RENDER_PHASES
 			const std::uint32_t cycWeatherDraw = platformProfileRenderPhaseBegin();
 #endif
@@ -2093,7 +2107,17 @@ void RenderGlobal::renderClouds(float f)
 	if (Config::isCloudsOff()) // OptiFine: Clouds OFF
 		return;
 
+#if PLATFORM_XBOX
+	// NV2A fillrate: Fancy 3D clouds do a two-pass depth+color extruded grid
+	// over the whole sky. During rain/thunder that stacks on top of alpha rain
+	// curtains and drops FPS, so fall back to single-pass flat clouds while it
+	// is raining (and use coarser 64-block tiles during thunder) with zero flicker.
+	const bool xboxRaining = (worldObj != nullptr && worldObj->getRainStrength(f) > 0.05f);
+	const bool xboxThundering = (worldObj != nullptr && worldObj->getThunderStrength(f) > 0.1f);
+	if (Config::isCloudsFancy() && !xboxRaining) // OptiFine: Clouds Fast/Fancy/Default
+#else
 	if (Config::isCloudsFancy()) // OptiFine: Clouds Fast/Fancy/Default
+#endif
 	{
 		renderCloudsFancy(f);
 		return;
@@ -2104,6 +2128,10 @@ void RenderGlobal::renderClouds(float f)
 	float f1 = (float)(mc->renderViewEntity->lastTickPosY + (mc->renderViewEntity->posY - mc->renderViewEntity->lastTickPosY) * (double)f);
 
 	byte_t byte0 = 32;
+#if PLATFORM_XBOX
+	if (xboxThundering)
+		byte0 = 64;
+#endif
 	int_t i = 256 / byte0;
 
 	Tessellator *tessellator = &Tessellator::instance;
