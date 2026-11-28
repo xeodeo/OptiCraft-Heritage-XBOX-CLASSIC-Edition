@@ -159,7 +159,13 @@ void RenderPlayer::drawFirstPersonHand(EntityPlayer* player)
 	if (model != modelClassic)
 		static_cast<ModelPlayer*>(model)->renderRightArm(0.0625f);
 	else
+	{
 		model->bipedRightArm->render(0.0625f);
+		// Draw 4J LCE custom right-arm boxes (Halo Doctor Halsey, Kat, Drone)
+		// in first person too; otherwise their first-person hand is invisible.
+		if (player != nullptr)
+			SkinManager::renderLceSkinBoxes(skinPathScratch, model, 0.0625f, true);
+	}
 }
 
 void RenderPlayer::doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) {
@@ -381,6 +387,12 @@ void RenderPlayer::renderSpecials(EntityPlayer* entityPlayer, float f) {
         renderPopMatrix();
     }
 
+}
+
+void RenderPlayer::renderModel(EntityLiving* entityliving, float f, float f1, float f2, float f3, float f4, float f5) {
+    RenderLiving::renderModel(entityliving, f, f1, f2, f3, f4, f5);
+    if (entityliving != nullptr && modelBipedMain != nullptr)
+        SkinManager::renderLceSkinBoxes(skinPathScratch, modelBipedMain, f5, false);
 }
 
 void RenderPlayer::renderEquippedItems(EntityLiving* entityLiving, float f) {
