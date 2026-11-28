@@ -1,6 +1,7 @@
 #include "EntityEnderman.h"
 #include "GameRules.h"
 #include "java/Arithmetic.h"
+#include "platform/Log.h"
 
 #include <algorithm>
 
@@ -96,15 +97,30 @@ bool EntityEnderman::shouldAttackPlayer(EntityPlayer *player)
 		return false;
 
 	Vec3D *look = player->getLook(1.0f)->normalize();
+	// Ported from 1.5.2 (135/136): target the enderman's eyes (getEyeHeight() ~= 2.465)
+	// from the player's camera eye height (boundingBox->minY + 1.62), fixing MC-4236
+	// where height / 2.0 (1.45, waist) + SP yOffset=1.62+0.12 missed the gaze cone.
+	const double playerEyeY = (player->boundingBox != nullptr)
+		? (player->boundingBox->minY + 1.62)
+		: (player->posY + static_cast<double>(player->getEyeHeight()));
+	const double endermanEyeY = boundingBox->minY + static_cast<double>(getEyeHeight());
 	Vec3D *towards = Vec3D::createVector(posX - player->posX,
-		boundingBox->minY + static_cast<double>(height / 2.0f) - (player->posY + static_cast<double>(player->getEyeHeight())),
+		endermanEyeY - playerEyeY,
 		posZ - player->posZ);
 	const double distance = towards->lengthVector();
 	if (distance <= 0.0001)
 		return true;
 	towards = towards->normalize();
 	const double dot = look->dotProduct(towards);
-	return dot > 1.0 - 0.025 / distance && player->canEntityBeSeen(this);
+	const double threshold = 1.0 - 0.025 / distance;
+	const bool canSee = player->canEntityBeSeen(this);
+	const bool gazeAttack = dot > threshold && canSee;
+	if (ticksExisted % 20 == 0 && distance < 24.0)
+	{
+		MC_LOG_WARN("enderman", "gaze dist=%.2f dot=%.4f thr=%.4f canSee=%d attack=%d\n",
+			distance, dot, threshold, canSee ? 1 : 0, gazeAttack ? 1 : 0);
+	}
+	return gazeAttack;
 }
 
 void EntityEnderman::onLivingUpdate()
@@ -193,11 +209,16 @@ void EntityEnderman::onLivingUpdate()
 			{
 				moveStrafing = moveForward = 0.0f;
 				moveSpeed = 0.0f;
-				if (target->getDistanceSqToEntity(this) < 16.0)
+				// Ported from 1.5.2 (Claude 27-11): vanilla <16 (4 blocks) made
+				// the enderman teleport away as soon as the player closed in for
+				// melee on a console stick; <4 (2 blocks) lets melee connect first.
+				if (target->getDistanceSqToEntity(this) < 4.0)
 					teleportRandomly();
 				teleportDelay = 0;
 			}
-			else if (target->getDistanceSqToEntity(this) > 256.0 && teleportDelay++ >= 30 && teleportToEntity(target))
+			// Ported from 1.5.2 (Claude 27-11): shorten return-teleport delay
+			// from 30 ticks (1.5s) to 15 ticks (0.75s) so it stays persistent.
+			else if (target->getDistanceSqToEntity(this) > 256.0 && teleportDelay++ >= 15 && teleportToEntity(target))
 			{
 				teleportDelay = 0;
 			}
