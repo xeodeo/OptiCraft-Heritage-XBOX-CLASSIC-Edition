@@ -1256,7 +1256,10 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
             && !settingsWorld->multiplayerWorld
 #endif
         )
+        {
             worldInfo->setRaining(false);
+            worldInfo->setThundering(false);
+        }
 
         // C6 only forces time in local Creative worlds. Multiplayer time remains
         // server authoritative.
@@ -2291,6 +2294,9 @@ void EntityRenderer::addRainParticles()
 {
     if (AdminHooks::on(AdminHooks::NoRender))
         return;
+    // Weather OFF in local worlds cuts all splash allocations and sound probes.
+    if (!Config::isWeatherEnabled() && !mc->theWorld->multiplayerWorld)
+        return;
     float rainStrength = mc->theWorld->getRainStrength(1.0f);
 #if PLATFORM_PS2 || PLATFORM_XBOX
     const float soundStrength = rainStrength;
@@ -2326,11 +2332,11 @@ void EntityRenderer::addRainParticles()
     if (particleCount > PS2_RAIN_SPLASH_PARTICLES_PER_TICK)
         particleCount = PS2_RAIN_SPLASH_PARTICLES_PER_TICK;
 #elif PLATFORM_XBOX
-    // User 27-11: rain caused a noticeable FPS dip on Xbox with vanilla's 100
-    // splash allocations/tick. Capping to 28/tick while EntityRainFX lives ~3x
-    // longer keeps splashes visually denser at a fraction of the CPU/heap cost.
-    if (particleCount > 28)
-        particleCount = 28;
+    // User 27-11 (rebote 136.1): thunder still dipped FPS at 28 splashes/tick.
+    // Capping to 16/tick (with EntityRainFX's 3x splash lifetime) keeps rich
+    // ground splashes while halving per-tick splash allocations and collision checks.
+    if (particleCount > 16)
+        particleCount = 16;
 #endif
 
     if (mc->gameSettings->particleSetting == 1)
@@ -2427,6 +2433,8 @@ void EntityRenderer::addRainParticles()
 void EntityRenderer::renderRainSnow(float partialTicks)
 {
     if (AdminHooks::on(AdminHooks::NoRender))
+        return;
+    if (!Config::isWeatherEnabled() && !mc->theWorld->multiplayerWorld)
         return;
     const float rainStrength = mc->theWorld->getRainStrength(partialTicks);
 #if PLATFORM_PS2 && MC_LOG_LEVEL >= 2
@@ -2531,10 +2539,10 @@ void EntityRenderer::renderRainSnow(float partialTicks)
 #if PLATFORM_PS2
     int_t range = PS2_RAIN_SNOW_RENDER_RANGE;
 #elif PLATFORM_XBOX
-    // User 27-11: vanilla Fancy radius 10 submits (21*21)=441 rain columns per
-    // frame, causing an FPS drop on NV2A. Radius 7 submits 225 columns (~49%
-    // less CPU biome/height work and overdraw) while keeping heavy rain density.
-    int_t range = Config::isRainFancy() ? 7 : 5;
+    // User 27-11 (rebote 136.1): during thunder, radius 7 (225 columns) still
+    // dipped FPS alongside dark clouds and lightning. Radius 5 submits 121
+    // columns (-46% vs radius 7, -73% vs vanilla 441) while Fast uses 4 (81).
+    int_t range = Config::isRainFancy() ? 5 : 4;
 #else
     int_t range = Config::isRainFancy() ? 10 : 5;
 #endif

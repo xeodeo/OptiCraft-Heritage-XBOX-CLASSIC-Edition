@@ -667,14 +667,28 @@ void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 	platformProfileEntityFrame(countEntitiesTotal);
 #endif
 
+#if PLATFORM_XBOX
+	const bool renderWeatherEffects = Config::isWeatherEnabled() || worldObj->multiplayerWorld;
+	int_t renderedWeatherEffects = 0;
+#endif
 	for (int_t i = 0; i < (int_t)worldObj->weatherEffects.size(); i++)
 	{
+#if PLATFORM_XBOX
+		// User 27-11 (136.1): cap simultaneous visual lightning bolts to 1 on
+		// Xbox so multi-strike thunderstorms cannot spike alpha overdraw, and
+		// skip all weather effects when Weather is OFF in local worlds.
+		if (!renderWeatherEffects || renderedWeatherEffects >= 1)
+			break;
+#endif
 		Entity *entity = worldObj->weatherEffects[i];
 		if (entity == nullptr || entity->isDead)
 			continue;
 		countEntitiesRendered++;
 		if (entity->isInRangeToRenderVec3D(vec3d))
 		{
+#if PLATFORM_XBOX
+			++renderedWeatherEffects;
+#endif
 #if PLATFORM_PROFILE_RENDER_PHASES
 			const std::uint32_t cycWeatherDraw = platformProfileRenderPhaseBegin();
 #endif
@@ -2103,7 +2117,16 @@ void RenderGlobal::renderClouds(float f)
 	if (Config::isCloudsOff()) // OptiFine: Clouds OFF
 		return;
 
+#if PLATFORM_XBOX
+	// User 27-11 (136.1): during rain/thunder, fall back from 3D Fancy clouds
+	// to flat Fast clouds on Xbox (~6x less extruded cloud geometry while
+	// keeping dark storm clouds visible without frame-skipping flicker).
+	const bool stormRain = worldObj != nullptr && worldObj->getRainStrength(f) > 0.05f;
+	const bool stormThunder = worldObj != nullptr && worldObj->getThunderStrength(f) > 0.1f;
+	if (Config::isCloudsFancy() && !stormRain)
+#else
 	if (Config::isCloudsFancy()) // OptiFine: Clouds Fast/Fancy/Default
+#endif
 	{
 		renderCloudsFancy(f);
 		return;
@@ -2113,7 +2136,12 @@ void RenderGlobal::renderClouds(float f)
 
 	float f1 = (float)(mc->renderViewEntity->lastTickPosY + (mc->renderViewEntity->posY - mc->renderViewEntity->lastTickPosY) * (double)f);
 
+#if PLATFORM_XBOX
+	// Coarser flat cloud mesh during thunder (16 quads vs 64 = 4x fewer verts).
+	byte_t byte0 = stormThunder ? 64 : 32;
+#else
 	byte_t byte0 = 32;
+#endif
 	int_t i = 256 / byte0;
 
 	Tessellator *tessellator = &Tessellator::instance;
