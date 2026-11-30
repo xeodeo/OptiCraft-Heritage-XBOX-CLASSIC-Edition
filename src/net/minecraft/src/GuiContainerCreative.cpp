@@ -1020,8 +1020,8 @@ void GuiContainerCreative::drawGuiContainerBackgroundLayer(float_t)
     }
 
 #if PLATFORM_PS2
-    fontRenderer->drawStringWithShadow("L1", guiLeft - 13, guiTop - 14, 0xffe0e0e0);
-    fontRenderer->drawStringWithShadow("R1", guiLeft + xSize + 2, guiTop - 14, 0xffe0e0e0);
+    drawControlIcon(mc, controlIconTexture(mc, "L1"), guiLeft - 13, guiTop - 16);
+    drawControlIcon(mc, controlIconTexture(mc, "R1"), guiLeft + xSize + 2, guiTop - 16);
 #elif PLATFORM_XBOX
     drawControlIcon(mc, controlIconTexture(mc, "White"), guiLeft - 13, guiTop - 16);
     drawControlIcon(mc, controlIconTexture(mc, "Black"), guiLeft + xSize + 2, guiTop - 16);
