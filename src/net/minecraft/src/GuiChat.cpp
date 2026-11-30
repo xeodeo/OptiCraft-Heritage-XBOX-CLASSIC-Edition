@@ -5,6 +5,7 @@
 #include "ChatClickData.h"
 #include "EntityClientPlayerMP.h"
 #include "EntityPlayerSP.h"
+#include "FontRenderer.h"
 #include "GuiChatConfirmLink.h"
 #include "GuiIngame.h"
 #include "GuiPlayerInfo.h"
@@ -12,12 +13,33 @@
 #include "HudSafeArea.h"
 #include "Minecraft.h"
 #include "NetClientHandler.h"
+#include "StringTranslate.h"
 #include "commands/ICommandSender.h"
 #include "commands/ServerCommandManager.h"
 #include "java/String.h"
 #include "java/System.h"
 #include "pc/lwjgl/Keyboard.h"
 #include "pc/lwjgl/Mouse.h"
+#include "platform/Input.h"
+#include "platform/PlatformConfig.h"
+
+namespace
+{
+bool chatIsSpanish()
+{
+    StringTranslate *tr = StringTranslate::getInstance();
+    return tr != nullptr && tr->getCurrentLanguage().rfind("es_", 0) == 0;
+}
+
+// Fallback command names for multiplayer servers where the local
+// ServerCommandManager does not own the server's command registry.
+const char *const kCommonServerCommands[] = {
+    "help", "list", "me", "msg", "tell", "say", "tp", "gamemode", "give",
+    "time", "weather", "clear", "difficulty", "effect", "enchant", "gamerule",
+    "kill", "scoreboard", "seed", "spawnpoint", "xp", "home", "sethome",
+    "spawn", "tpa", "warp", "login", "register"
+};
+} // namespace
 
 GuiChat::GuiChat()
     : historyBuffer()
@@ -25,6 +47,8 @@ GuiChat::GuiChat()
     , playerNamesFound(false)
     , autocompleteIndex(0)
     , autocompleteNames()
+    , liveSuggestions()
+    , dpadScrollHoldTicks(0)
     , pendingUrl()
     , messageField(nullptr)
     , initialMessage()
@@ -37,6 +61,8 @@ GuiChat::GuiChat(const std::string &message)
     , playerNamesFound(false)
     , autocompleteIndex(0)
     , autocompleteNames()
+    , liveSuggestions()
+    , dpadScrollHoldTicks(0)
     , pendingUrl()
     , messageField(nullptr)
     , initialMessage(message)
@@ -66,7 +92,14 @@ void GuiChat::initGui()
     messageField->setEnableBackgroundDrawing(false);
     messageField->setFocused(true);
     messageField->setText(initialMessage);
+#if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
+    // Allow B in VirtualKeyboard to unfocus messageField into the keyboard-less
+    // chat browse/scroll state (double-B closes chat completely).
+    messageField->setCanLoseFocus(true);
+#else
     messageField->setCanLoseFocus(false);
+#endif
+    updateLiveSuggestions();
 }
 
 void GuiChat::onGuiClosed()
@@ -83,12 +116,115 @@ void GuiChat::updateScreen()
         messageField->updateCursorCounter();
 }
 
+bool GuiChat::usesSpecializedMenuNavigation() const
+{
+#if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
+    // Suppress XboxInput's generic B->KEY_ESCAPE translation so we control the
+    // two-step B flow (first B hides VirtualKeyboard for scrolling, second B
+    // closes GuiChat). Right-stick wheel scroll still fires in XboxInput.
+    return true;
+#else
+    return false;
+#endif
+}
+
+void GuiChat::handleSpecializedMenuInput()
+{
+#if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
+    // While the virtual keyboard is open it owns the pad snapshot; we only
+    // handle browse/scroll mode once the player dismisses the keyboard with B.
+    if (platformTextInputExclusive())
+    {
+        dpadScrollHoldTicks = 0;
+        return;
+    }
+
+    const PlatformTextInputSnapshot pad = platformTextInputSnapshot(platformMenuPad());
+    if (!pad.connected)
+        return;
+
+    if ((pad.pressed & PLATFORM_TEXT_CLOSE) != 0)
+    {
+        mc->displayGuiScreen(nullptr);
+        return;
+    }
+    if ((pad.pressed & PLATFORM_TEXT_TYPE) != 0)
+    {
+        if (messageField != nullptr)
+            messageField->setFocused(true);
+        return;
+    }
+    if ((pad.pressed & PLATFORM_TEXT_ENTER) != 0)
+    {
+        submitCurrentMessage();
+        return;
+    }
+    if ((pad.pressed & PLATFORM_TEXT_TAB_LEFT) != 0)
+    {
+        if (mc != nullptr && mc->ingameGUI != nullptr)
+            mc->ingameGUI->scrollChat(6);
+    }
+    else if ((pad.pressed & PLATFORM_TEXT_TAB_RIGHT) != 0)
+    {
+        if (mc != nullptr && mc->ingameGUI != nullptr)
+            mc->ingameGUI->scrollChat(-6);
+    }
+
+    const bool upHeld = (pad.held & PLATFORM_TEXT_UP) != 0;
+    const bool downHeld = (pad.held & PLATFORM_TEXT_DOWN) != 0;
+    if ((pad.pressed & PLATFORM_TEXT_UP) != 0)
+    {
+        dpadScrollHoldTicks = 0;
+        if (mc != nullptr && mc->ingameGUI != nullptr)
+            mc->ingameGUI->scrollChat(1);
+    }
+    else if ((pad.pressed & PLATFORM_TEXT_DOWN) != 0)
+    {
+        dpadScrollHoldTicks = 0;
+        if (mc != nullptr && mc->ingameGUI != nullptr)
+            mc->ingameGUI->scrollChat(-1);
+    }
+    else if (upHeld || downHeld)
+    {
+        ++dpadScrollHoldTicks;
+        if (dpadScrollHoldTicks > 8 && (dpadScrollHoldTicks % 3) == 0 &&
+            mc != nullptr && mc->ingameGUI != nullptr)
+        {
+            mc->ingameGUI->scrollChat(upHeld ? 1 : -1);
+        }
+    }
+    else
+    {
+        dpadScrollHoldTicks = 0;
+    }
+#endif
+}
+
+void GuiChat::submitCurrentMessage()
+{
+    std::string message = String::trimJava(messageField != nullptr ? messageField->getText() : "");
+    if (!message.empty())
+    {
+        if (mc->ingameGUI != nullptr)
+        {
+            auto &sent = mc->ingameGUI->getSentMessages();
+            if (sent.empty() || sent.back() != message)
+                sent.push_back(message);
+        }
+        if (!mc->lineIsCommand(message))
+            mc->thePlayer->sendChatMessage(message);
+    }
+    mc->displayGuiScreen(nullptr);
+}
+
 void GuiChat::keyTyped(char_t c, int_t key)
 {
     if (key == lwjgl::Keyboard::KEY_TAB)
+    {
         completePlayerName();
-    else
-        playerNamesFound = false;
+        return;
+    }
+    playerNamesFound = false;
 
     if (key == lwjgl::Keyboard::KEY_ESCAPE)
     {
@@ -97,29 +233,19 @@ void GuiChat::keyTyped(char_t c, int_t key)
     }
     if (key == lwjgl::Keyboard::KEY_RETURN)
     {
-        std::string message = String::trimJava(messageField != nullptr ? messageField->getText() : "");
-        if (!message.empty())
-        {
-            if (mc->ingameGUI != nullptr)
-            {
-                auto &sent = mc->ingameGUI->getSentMessages();
-                if (sent.empty() || sent.back() != message)
-                    sent.push_back(message);
-            }
-            if (!mc->lineIsCommand(message))
-                mc->thePlayer->sendChatMessage(message);
-        }
-        mc->displayGuiScreen(nullptr);
+        submitCurrentMessage();
         return;
     }
     if (key == lwjgl::Keyboard::KEY_UP)
     {
         getSentHistory(-1);
+        updateLiveSuggestions();
         return;
     }
     if (key == lwjgl::Keyboard::KEY_DOWN)
     {
         getSentHistory(1);
+        updateLiveSuggestions();
         return;
     }
     if (key == lwjgl::Keyboard::KEY_PRIOR)
@@ -133,7 +259,10 @@ void GuiChat::keyTyped(char_t c, int_t key)
         return;
     }
     if (messageField != nullptr)
+    {
         messageField->textboxKeyTyped(c, key);
+        updateLiveSuggestions();
+    }
 }
 
 void GuiChat::handleMouseInput()
@@ -144,8 +273,14 @@ void GuiChat::handleMouseInput()
         return;
     if (wheel > 1) wheel = 1;
     if (wheel < -1) wheel = -1;
+#if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
+    // Right-stick wheel repeats at ~5-25 Hz; 2 lines/step scrolls smoothly
+    // instead of jumping 7 lines at a time like a notched PC mouse wheel.
+    wheel *= 2;
+#else
     if (!GuiScreen::isShiftKeyDown())
         wheel *= 7;
+#endif
     mc->ingameGUI->scrollChat(wheel);
 }
 
@@ -182,6 +317,89 @@ void GuiChat::confirmClicked(bool confirmed, int_t id)
     mc->displayGuiScreen(this);
 }
 
+void GuiChat::collectAutocompleteCandidates(std::vector<std::string> &out, int_t &outWordStart) const
+{
+    out.clear();
+    outWordStart = 0;
+    if (messageField == nullptr)
+        return;
+
+    const std::string fullText = messageField->getText();
+    const int_t cursorPos = messageField->getCursorPosition();
+    outWordStart = messageField->getNthWordFromCursor(-1);
+    const std::string prefix = String::substringUtf16(fullText, 0, cursorPos);
+    const std::string typed = String::substringUtf16(fullText, outWordStart, cursorPos);
+
+    if (!fullText.empty() && fullText[0] == '/')
+    {
+        if (mc != nullptr && !mc->isMultiplayerWorld())
+        {
+            PlayerCommandSender sender(mc, mc->thePlayer);
+            out = ServerCommandManager::getInstance().getPossibleCommands(&sender, prefix);
+            if (!out.empty() && outWordStart == 0)
+            {
+                for (std::string &cand : out)
+                {
+                    if (cand.empty() || cand[0] != '/')
+                        cand = "/" + cand;
+                }
+            }
+            return;
+        }
+
+        // Multiplayer: complete common server commands on the first token and
+        // online player names on subsequent argument tokens.
+        if (outWordStart == 0)
+        {
+            const std::string cmdTyped = String::toLowerCaseJava(typed.size() > 1 ? typed.substr(1) : "");
+            for (const char *cmd : kCommonServerCommands)
+            {
+                std::string s(cmd);
+                if (cmdTyped.empty() || s.rfind(cmdTyped, 0) == 0)
+                    out.push_back("/" + s);
+            }
+            return;
+        }
+    }
+
+    if (cursorPos - outWordStart < 1)
+        return;
+
+    const std::string lower = String::toLowerCaseJava(typed);
+    EntityClientPlayerMP *player = (mc != nullptr) ? dynamic_cast<EntityClientPlayerMP *>(mc->thePlayer) : nullptr;
+    if (player != nullptr && player->sendQueue != nullptr)
+    {
+        for (GuiPlayerInfo *info : player->sendQueue->getPlayerNames())
+        {
+            if (info != nullptr && info->nameStartsWith(lower))
+                out.push_back(info->name);
+        }
+    }
+    else if (mc != nullptr && mc->thePlayer != nullptr)
+    {
+        const std::vector<std::string> names = CommandBase::getAllUsernames(mc);
+        for (const std::string &n : names)
+        {
+            if (CommandBase::doesStringStartWith(typed, n))
+                out.push_back(n);
+        }
+    }
+}
+
+void GuiChat::updateLiveSuggestions()
+{
+    liveSuggestions.clear();
+    if (messageField == nullptr)
+        return;
+    const std::string fullText = messageField->getText();
+    // Show live popup automatically while composing a '/' command (like modern
+    // Java command brigadier / console autocomplete), without cluttering plain chat.
+    if (fullText.empty() || fullText[0] != '/')
+        return;
+    int_t wordStart = 0;
+    collectAutocompleteCandidates(liveSuggestions, wordStart);
+}
+
 void GuiChat::completePlayerName()
 {
     if (messageField == nullptr)
@@ -195,51 +413,8 @@ void GuiChat::completePlayerName()
     }
     else
     {
-        int_t wordStart = messageField->getNthWordFromCursor(-1);
-        if (messageField->getCursorPosition() - wordStart < 1)
-            return;
-
-        autocompleteNames.clear();
-        const std::string fullText = messageField->getText();
-        const int_t cursorPos = messageField->getCursorPosition();
-        std::string typed = String::substringUtf16(fullText, wordStart, cursorPos);
-
-        if (mc != nullptr && !mc->isMultiplayerWorld() && !fullText.empty() && fullText[0] == '/')
-        {
-            const std::string prefix = String::substringUtf16(fullText, 0, cursorPos);
-            PlayerCommandSender sender(mc, mc->thePlayer);
-            autocompleteNames = ServerCommandManager::getInstance().getPossibleCommands(&sender, prefix);
-            if (!autocompleteNames.empty() && wordStart == 0)
-            {
-                for (std::string &cand : autocompleteNames)
-                {
-                    if (cand.empty() || cand[0] != '/')
-                        cand = "/" + cand;
-                }
-            }
-        }
-        else
-        {
-            std::string lower = String::toLowerCaseJava(typed);
-            EntityClientPlayerMP *player = dynamic_cast<EntityClientPlayerMP *>(mc->thePlayer);
-            if (player != nullptr && player->sendQueue != nullptr)
-            {
-                for (GuiPlayerInfo *info : player->sendQueue->getPlayerNames())
-                {
-                    if (info != nullptr && info->nameStartsWith(lower))
-                        autocompleteNames.push_back(info->name);
-                }
-            }
-            else if (mc != nullptr && mc->thePlayer != nullptr)
-            {
-                const std::vector<std::string> names = CommandBase::getAllUsernames(mc);
-                for (const std::string &n : names)
-                {
-                    if (CommandBase::doesStringStartWith(typed, n))
-                        autocompleteNames.push_back(n);
-                }
-            }
-        }
+        int_t wordStart = 0;
+        collectAutocompleteCandidates(autocompleteNames, wordStart);
         if (autocompleteNames.empty())
             return;
 
@@ -248,17 +423,7 @@ void GuiChat::completePlayerName()
         messageField->deleteFromCursor(wordStart - messageField->getCursorPosition());
     }
 
-    if (autocompleteNames.size() > 1)
-    {
-        std::string names;
-        for (const std::string &name : autocompleteNames)
-        {
-            if (!names.empty()) names += ", ";
-            names += name;
-        }
-        mc->ingameGUI->addChatMessage(names);
-    }
-
+    liveSuggestions = autocompleteNames;
     messageField->writeText(autocompleteNames[(std::size_t)autocompleteIndex++]);
 }
 
@@ -290,7 +455,12 @@ void GuiChat::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 {
     const HudSafeInsets safe = computeHudSafeInsets(mc, width, height, false);
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
-    const int_t fieldY = height - 124 - safe.bottom;
+    const bool kbOpen = platformTextInputExclusive();
+    // Move the input strip down to the bottom when the virtual keyboard is
+    // hidden so the full 20-line chat history is completely unobstructed.
+    const int_t fieldY = kbOpen ? (height - 124 - safe.bottom) : (height - 14 - safe.bottom);
+    if (messageField != nullptr)
+        messageField->setYPosition(kbOpen ? fieldY : (fieldY + 2));
 #else
     const int_t fieldY = height - 14 - safe.bottom;
 #endif
@@ -299,6 +469,52 @@ void GuiChat::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
     drawRect(left, fieldY, right, fieldY + 12, 0x80000000);
     if (messageField != nullptr)
         messageField->drawTextBox();
+
+    // Autocomplete popup list (drawn right above the input bar so it never
+    // sits behind the virtual keyboard on consoles).
+    if (!liveSuggestions.empty() && fontRenderer != nullptr)
+    {
+        const int_t maxShown = std::min<int_t>(6, static_cast<int_t>(liveSuggestions.size()));
+        const int_t activeIdx = playerNamesFound && !autocompleteNames.empty()
+            ? ((autocompleteIndex - 1 + static_cast<int_t>(autocompleteNames.size())) % static_cast<int_t>(autocompleteNames.size()))
+            : 0;
+        const int_t windowStart = (activeIdx >= maxShown) ? (activeIdx - maxShown + 1) : 0;
+        int_t boxW = 60;
+        for (int_t i = 0; i < maxShown; ++i)
+            boxW = std::max<int_t>(boxW, fontRenderer->getStringWidth(liveSuggestions[(std::size_t)(windowStart + i)]) + 8);
+        const int_t maxBoxW = std::max<int_t>(60, right - left);
+        if (boxW > maxBoxW)
+            boxW = maxBoxW;
+        const int_t rowH = 10;
+        const int_t boxH = maxShown * rowH + 2;
+        const int_t boxTop = std::max<int_t>(2, fieldY - boxH - 2);
+        drawRect(left, boxTop, left + boxW, boxTop + boxH, 0xd0000000);
+        for (int_t i = 0; i < maxShown; ++i)
+        {
+            const int_t idx = windowStart + i;
+            const bool selected = (idx == activeIdx);
+            const std::string label = fontRenderer->trimStringToWidth(liveSuggestions[(std::size_t)idx], boxW - 6);
+            fontRenderer->drawStringWithShadow(label, left + 3, boxTop + 1 + i * rowH, selected ? 0xffff55 : 0xcccccc);
+        }
+    }
+
+#if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
+    if (fontRenderer != nullptr)
+    {
+        const bool es = chatIsSpanish();
+        const std::string hint = kbOpen
+            ? (es ? "Negro: Completar  Blanco: Historial  B: Leer chat" : "Black: Complete  White: History  B: Read chat")
+            : (es ? "Stick D / Cruceta: Scroll  A: Escribir  B: Cerrar" : "R-Stick / D-Pad: Scroll  A: Type  B: Close");
+        const int_t hintW = fontRenderer->getStringWidth(hint);
+        const int_t hintX = std::max<int_t>(left, right - hintW - 2);
+        const int_t hintY = fieldY - 11;
+        if (hintY >= 2)
+        {
+            drawRect(hintX - 2, hintY - 1, hintX + hintW + 2, hintY + 9, 0x90000000);
+            fontRenderer->drawStringWithShadow(hint, hintX, hintY, 0xdddddd);
+        }
+    }
+#endif
     GuiScreen::drawScreen(mouseX, mouseY, partialTick);
 }
 

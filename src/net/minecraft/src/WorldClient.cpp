@@ -1,4 +1,6 @@
 #include "WorldClient.h"
+#include "WorldRenderer.h"
+#include "pc/render/PcLegacyTerrainStaging.h"
 #include "platform/Log.h"
 #include "WorldSettings.h"
 #include "WorldInfo.h"
@@ -130,10 +132,12 @@ void WorldClient::tick()
 {
 	func_82738_a(JavaArithmetic::longAdd(getTotalWorldTime(), 1LL));
 	setWorldTime(JavaArithmetic::longAdd(getWorldTime(), 1LL));
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
 	// This override does not run World::tick(). Advance the client-only weather
 	// interpolation once per tick, including expiration of lightning flashes.
 	// Do not run the base world's server-side weather timers or simulation.
+	// User 27-11: on Xbox /weather rain and the "Clima" option did nothing because
+	// rainingStrength stayed at 0 (client-side interpolation was never ticked).
 	updateWeather();
 #endif
 	int_t light = calculateSkylightSubtracted(1.0f);
@@ -332,6 +336,20 @@ void WorldClient::doPreChunk(int_t chunkX, int_t chunkZ, bool load)
 	else
 	{
 		forgetDeferredChunk(chunkX, chunkZ);
+#if PLATFORM_INCREMENTAL_TERRAIN_BUILD
+		// The incremental mesh build keeps raw Chunk pointers across frames. When the
+		// server drops a column (respawn far away, 23-11 crash on a 1.2.5 server),
+		// abandon a build that reads it; it restarts next frame from fresh data.
+		if (WorldRenderer *building = pcLegacyTerrainStagingOwner())
+		{
+			const int_t bx0 = (building->posX - 1) >> 4;
+			const int_t bz0 = (building->posZ - 1) >> 4;
+			const int_t bx1 = (building->posX + building->sizeWidth + 1) >> 4;
+			const int_t bz1 = (building->posZ + building->sizeDepth + 1) >> 4;
+			if (chunkX >= bx0 && chunkX <= bx1 && chunkZ >= bz0 && chunkZ <= bz1)
+				building->abandonTerrainBuild();
+		}
+#endif
 		clientChunkProvider->unloadChunk(chunkX, chunkZ);
 		markBlocksDirty(JavaArithmetic::intMul(chunkX, 16), 0, JavaArithmetic::intMul(chunkZ, 16), JavaArithmetic::intAdd(JavaArithmetic::intMul(chunkX, 16), 15), WorldHeight::HEIGHT, JavaArithmetic::intAdd(JavaArithmetic::intMul(chunkZ, 16), 15));
 	}
@@ -979,6 +997,25 @@ bool WorldClient::entityJoinedWorld(Entity *entity)
 	return added || preRegistered;
 }
 
+void WorldClient::detachEntityForWorldChange(Entity *entity)
+{
+	if (entity == nullptr)
+		return;
+	knownEntities.remove(entity);
+	entitySpawnQueue.remove(entity);
+	World::detachEntityForWorldChange(entity);
+}
+
+void WorldClient::forgetEntityPointer(Entity *entity)
+{
+	if (entity == nullptr)
+		return;
+	// Pointer-only: the object may already be freed by the world that owns it now.
+	knownEntities.remove(entity);
+	entitySpawnQueue.remove(entity);
+	World::forgetEntityPointer(entity);
+}
+
 void WorldClient::setEntityDead(Entity *entity)
 {
 	if (entity == nullptr)
@@ -1032,9 +1069,11 @@ void WorldClient::unloadEntities(const std::vector<Entity *> &list)
 			untrackLoadedEntityPointer(entity);
 			entityCountsDirty = true;
 			entity->addedToChunk = false;
-#if PLATFORM_PS2
+			// A remote player waiting for its chunk is not in loadedEntityList, so it
+			// must not stay in playerEntities either (all platforms, not just PS2).
 			if (entity->isPlayer())
 				playerEntities.erase(std::remove(playerEntities.begin(), playerEntities.end(), static_cast<EntityPlayer *>(entity)), playerEntities.end());
+#if PLATFORM_PS2
 			MC_LOG_DEBUG("net.entity", "chunk-detach id=%d chunk=%d,%d\n", entity->entityId, entity->chunkCoordX, entity->chunkCoordZ);
 #endif
 			releaseEntitySkin(entity);

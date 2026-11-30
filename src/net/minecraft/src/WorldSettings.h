@@ -1,6 +1,10 @@
 #pragma once
+#include <string>
+#include <utility>
+#include <vector>
 
 #include "java/Type.h"
+#include "java/String.h"
 
 class WorldType;
 
@@ -23,6 +27,9 @@ public:
 	bool isBonusChestEnabled() const;
 	WorldSettings *enableCommands();
 	bool areCommandsAllowed() const;
+	WorldSettings *func_82750_a(const jstring &options);
+	WorldSettings *setGeneratorOptions(const jstring &options) { return func_82750_a(options); }
+	const jstring &getGeneratorOptions() const;
 
 private:
 	int64_t seed;
@@ -33,5 +40,10 @@ private:
 	int_t worldSizeType;
 	bool bonusChestEnabled{false};
 	bool commandsAllowed{false};
+public:
+	// LCE game options chosen when creating the world (rule name, value).
+	std::vector<std::pair<std::string, std::string>> gameRuleOverrides;
+private:
+	jstring field_82751_h;
 };
 

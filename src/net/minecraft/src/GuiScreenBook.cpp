@@ -9,6 +9,7 @@
 #include "NBTTagList.h"
 #include "NBTTagString.h"
 #include "StatCollector.h"
+#include "StringTranslate.h"
 #include "ChatAllowedCharacters.h"
 #include "Minecraft.h"
 #include "RenderEngine.h"
@@ -18,7 +19,17 @@
 #include "Packet250CustomPayload.h"
 #include "java/String.h"
 #include "pc/lwjgl/Keyboard.h"
+#include "platform/PlatformConfig.h"
 #include "platform/RenderAPI.h"
+
+namespace
+{
+bool isSpanishLocale()
+{
+    StringTranslate *tr = StringTranslate::getInstance();
+    return tr != nullptr && tr->getCurrentLanguage().rfind("es_", 0) == 0;
+}
+}
 
 GuiScreenBook::GuiScreenBook(EntityPlayer *player, ItemStack *book, bool isUnsigned)
     : editingPlayer(player)
@@ -39,6 +50,7 @@ GuiScreenBook::GuiScreenBook(EntityPlayer *player, ItemStack *book, bool isUnsig
     , buttonSign(nullptr)
     , buttonFinalize(nullptr)
     , buttonCancel(nullptr)
+    , buttonEditInput(nullptr)
     , textInput(nullptr)
 {
     if (book != nullptr && book->hasTagCompound())
@@ -93,6 +105,13 @@ void GuiScreenBook::initGui()
         controlList.push_back(buttonDone = new GuiButton(0, width / 2 + 2, 4 + bookImageHeight, 98, 20, StatCollector::translateToLocal("gui.done")));
         controlList.push_back(buttonFinalize = new GuiButton(5, width / 2 - 100, 4 + bookImageHeight, 98, 20, StatCollector::translateToLocal("book.finalizeButton")));
         controlList.push_back(buttonCancel = new GuiButton(4, width / 2 + 2, 4 + bookImageHeight, 98, 20, StatCollector::translateToLocal("gui.cancel")));
+#if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
+        // Console pads close VirtualKeyboard with B so buttons can be selected.
+        // Without an explicit button to re-focus the hidden 1x1 textInput, closing
+        // the keyboard leaves no pad-reachable way to type again (especially on the
+        // title screen where Sign stays disabled until bookTitle is non-empty).
+        controlList.push_back(buttonEditInput = new GuiButton(6, width / 2 - 100, 4 + bookImageHeight + 24, 200, 20, ""));
+#endif
     }
     else
     {
@@ -154,7 +173,20 @@ void GuiScreenBook::updateButtons()
             buttonFinalize->enabled2 = editingTitle;
             buttonFinalize->enabled = !bookTitle.empty();
         }
+        if (buttonEditInput != nullptr)
+        {
+            buttonEditInput->enabled2 = true;
+            buttonEditInput->enabled = true;
+            const bool es = isSpanishLocale();
+            buttonEditInput->displayString = editingTitle
+                ? (es ? "Escribir titulo..." : "Edit Title...")
+                : (es ? "Escribir pagina..." : "Edit Page...");
+        }
     }
+    // Keep console D-pad focus on a visible, enabled button after toggling
+    // between page editing and title signing (otherwise focus stays on the now-
+    // hidden Sign button or appears trapped on Cancel).
+    syncKeyboardSelection();
 }
 
 void GuiScreenBook::sendBookToServer(bool isSigning)
@@ -215,6 +247,21 @@ void GuiScreenBook::actionPerformed(GuiButton *button)
         {
             textInput->setMaxStringLength(16);
             textInput->setText(bookTitle);
+            // Bug 27-11 (user, Xbox): the player had to close VirtualKeyboard
+            // with B before reaching the Sign button, leaving textInput unfocused.
+            // Without re-focusing here, VirtualKeyboard never opens for the title,
+            // bookTitle stays empty, buttonFinalize stays disabled, and D-pad nav
+            // is trapped on Cancel.
+            textInput->setFocused(true);
+        }
+    }
+    else if (button->id == 6 && bookIsUnsigned)
+    {
+        if (textInput != nullptr)
+        {
+            textInput->setMaxStringLength(editingTitle ? 16 : 256);
+            textInput->setText(editingTitle ? bookTitle : func_74158_i());
+            textInput->setFocused(true);
         }
     }
     else if (button->id == 1)
@@ -251,8 +298,12 @@ void GuiScreenBook::actionPerformed(GuiButton *button)
     }
     else if (button->id == 5 && editingTitle)
     {
-        sendBookToServer(true);
-        mc->displayGuiScreen(nullptr);
+        if (!bookTitle.empty())
+        {
+            bookModified = true;
+            sendBookToServer(true);
+            mc->displayGuiScreen(nullptr);
+        }
     }
     else if (button->id == 4 && editingTitle)
     {
@@ -277,8 +328,35 @@ void GuiScreenBook::addNewPage()
     }
 }
 
+void GuiScreenBook::mouseClicked(int_t x, int_t y, int_t button)
+{
+    GuiScreen::mouseClicked(x, y, button);
+    if (button == 0 && bookIsUnsigned && textInput != nullptr)
+    {
+        const int bookX = (width - bookImageWidth) / 2;
+        const int bookY = 2;
+        // Clicking the book body (above the page-turn arrows) focuses textInput
+        // so mouse/pointer users can reopen the virtual keyboard at any time.
+        if (x >= bookX + 20 && x < bookX + bookImageWidth - 20 && y >= bookY + 14 && y < bookY + 150)
+            textInput->setFocused(true);
+    }
+}
+
 void GuiScreenBook::keyTyped(char_t c, int_t key)
 {
+    if (key == 1 && editingTitle)
+    {
+        // Escape / B while on the title sub-screen (with keyboard closed) backs
+        // out to page editing instead of discarding the unsaved book.
+        editingTitle = false;
+        if (textInput != nullptr)
+        {
+            textInput->setMaxStringLength(256);
+            textInput->setText(func_74158_i());
+        }
+        updateButtons();
+        return;
+    }
     GuiScreen::keyTyped(c, key);
     if (bookIsUnsigned)
     {
@@ -334,11 +412,12 @@ void GuiScreenBook::func_74162_c(char_t c, int_t key)
     {
         if (!bookTitle.empty())
         {
+            bookModified = true;
             sendBookToServer(true);
             mc->displayGuiScreen(nullptr);
         }
     }
-    else if (bookTitle.length() < 16 && ChatAllowedCharacters::isAllowedCharacter(c))
+    else if (c != 0 && bookTitle.length() < 16 && ChatAllowedCharacters::isAllowedCharacter(c))
     {
         bookTitle.push_back((char)c);
         updateButtons();

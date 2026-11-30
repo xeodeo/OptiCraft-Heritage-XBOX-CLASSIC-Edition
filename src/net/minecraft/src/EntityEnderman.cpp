@@ -1,5 +1,6 @@
 #include "EntityEnderman.h"
 #include "java/Arithmetic.h"
+#include "platform/Log.h"
 
 #include <algorithm>
 
@@ -50,6 +51,8 @@ void EntityEnderman::entityInit()
 		dataWatcher->addObject(16, static_cast<byte_t>(0));
 	if (!dataWatcher->hasObject(17))
 		dataWatcher->addObject(17, static_cast<byte_t>(0));
+	if (!dataWatcher->hasObject(18))
+		dataWatcher->addObject(18, static_cast<byte_t>(0));
 }
 
 void EntityEnderman::writeEntityToNBT(NBTTagCompound *tag)
@@ -73,9 +76,13 @@ Entity *EntityEnderman::findPlayerToAttack()
 	{
 		if (shouldAttackPlayer(player))
 		{
+			field_104003_g = true;
+			if (stareTimer == 0)
+				worldObj->playSoundAtEntity(player, "mob.endermen.stare", 1.0f, 1.0f);
 			if (stareTimer++ == 5)
 			{
 				stareTimer = 0;
+				setScreaming(true);
 				return player;
 			}
 		}
@@ -96,15 +103,37 @@ bool EntityEnderman::shouldAttackPlayer(EntityPlayer *player)
 		return false;
 
 	Vec3D *look = player->getLook(1.0f)->normalize();
+	// Target the enderman's eyes (getEyeHeight() = height * 0.85 ~= 2.465), not
+	// height / 2.0 (1.45, its waist): Java 1.2.5/1.5.2 used height / 2.0 (MC-4236,
+	// fixed in 1.8) which combined with single-player EntityPlayer::posY already
+	// sitting at eye level (yOffset=1.62 + getEyeHeight()=0.12 -> 1.74) placed the
+	// target ~1.2 blocks below the eyes, so staring straight at an enderman's eyes
+	// missed the 1 - 0.025/dist cone at every distance under ~30 blocks (user 27-11).
+	// Using boundingBox->minY + 1.62 matches the camera eye height whether yOffset
+	// is 1.62 (SP) or 0 (MP).
+	const double playerEyeY = (player->boundingBox != nullptr)
+		? (player->boundingBox->minY + 1.62)
+		: (player->posY + static_cast<double>(player->getEyeHeight()));
+	const double endermanEyeY = boundingBox->minY + static_cast<double>(getEyeHeight());
 	Vec3D *towards = Vec3D::createVector(posX - player->posX,
-		boundingBox->minY + static_cast<double>(height / 2.0f) - (player->posY + static_cast<double>(player->getEyeHeight())),
+		endermanEyeY - playerEyeY,
 		posZ - player->posZ);
 	const double distance = towards->lengthVector();
 	if (distance <= 0.0001)
 		return true;
 	towards = towards->normalize();
 	const double dot = look->dotProduct(towards);
-	return dot > 1.0 - 0.025 / distance && player->canEntityBeSeen(this);
+	const double threshold = 1.0 - 0.025 / distance;
+	const bool canSee = player->canEntityBeSeen(this);
+	const bool gazeAttack = dot > threshold && canSee;
+	// Throttled diagnostic (every 20 ticks within 24 blocks) so UDP/GDB logs
+	// show exact gaze metrics when testing on xemu or the real Xbox.
+	if (ticksExisted % 20 == 0 && distance < 24.0)
+	{
+		MC_LOG_WARN("enderman", "gaze dist=%.2f dot=%.4f thr=%.4f canSee=%d attack=%d\n",
+			distance, dot, threshold, canSee ? 1 : 0, gazeAttack ? 1 : 0);
+	}
+	return gazeAttack;
 }
 
 void EntityEnderman::onLivingUpdate()
@@ -112,9 +141,8 @@ void EntityEnderman::onLivingUpdate()
 	if (isWet())
 		attackEntityFrom(DamageSource::drown, 1);
 
-	Entity *target = getTarget();
-	isAttacking = target != nullptr;
-	moveSpeed = target != nullptr ? 6.5f : 0.3f;
+	isAttacking = isScreaming();
+	moveSpeed = isAttacking ? 6.5f : 0.3f;
 
 	if (!worldObj->multiplayerWorld && worldObj->getGameRules().getGameRuleBooleanValue("mobGriefing"))
 	{
@@ -168,18 +196,27 @@ void EntityEnderman::onLivingUpdate()
 			MathHelper::floor_double(posZ)) && rand.nextFloat() * 30.0f < (brightness - 0.4f) * 2.0f)
 		{
 			setTarget(nullptr);
+			setScreaming(false);
+			field_104003_g = false;
 			teleportRandomly();
 		}
 	}
 
-	if (isWet())
+	if (isWet() || isBurning())
 	{
 		setTarget(nullptr);
+		setScreaming(false);
+		field_104003_g = false;
 		teleportRandomly();
 	}
 
+	if (isScreaming() && !field_104003_g && rand.nextInt(100) == 0)
+	{
+		setScreaming(false);
+	}
+
 	isJumping = false;
-	target = getTarget();
+	Entity *target = getTarget();
 	if (target != nullptr)
 		faceEntity(target, 100.0f, 100.0f);
 
@@ -315,7 +352,7 @@ bool EntityEnderman::teleportTo(double x, double y, double z)
 
 jstring EntityEnderman::getLivingSound()
 {
-	return "mob.endermen.idle";
+	return isScreaming() ? "mob.endermen.scream" : "mob.endermen.idle";
 }
 
 jstring EntityEnderman::getHurtSound()
@@ -363,10 +400,29 @@ int_t EntityEnderman::getCarryingData()
 	return dataWatcher->getWatchableObjectByte(17) & 255;
 }
 
+bool EntityEnderman::isScreaming()
+{
+	return dataWatcher->getWatchableObjectByte(18) > 0;
+}
+
+void EntityEnderman::setScreaming(bool screaming)
+{
+	isAttacking = screaming;
+	dataWatcher->updateObject(18, static_cast<byte_t>(screaming ? 1 : 0));
+}
+
 bool EntityEnderman::attackEntityFrom(const DamageSource &source, int_t damage)
 {
+	if (isEntityInvulnerable())
+		return false;
+
+	setScreaming(true);
+	if (dynamic_cast<EntityPlayer *>(source.getEntity()) != nullptr)
+		field_104003_g = true;
+
 	if (source.getSourceOfDamage() != source.getEntity())
 	{
+		field_104003_g = false;
 		for (int_t i = 0; i < 64; ++i)
 		{
 			if (teleportRandomly())

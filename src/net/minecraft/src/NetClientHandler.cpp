@@ -119,6 +119,7 @@
 #include "Packet6SpawnPosition.h"
 #include "Packet39AttachEntity.h"
 #include "Packet38EntityStatus.h"
+#include "ProtocolTranslator340.h"
 #include "Packet8UpdateHealth.h"
 #include "Packet9Respawn.h"
 #include "Packet60Explosion.h"
@@ -141,8 +142,9 @@
 
 // Networking uses the platform socket implementation selected by NetworkManager.
 
-NetClientHandler::NetClientHandler(Minecraft* minecraft, const std::string& host, int port)
+NetClientHandler::NetClientHandler(Minecraft* minecraft, const std::string& host, int port, int protocolVersion)
 {
+    translator340::resetLocalOpLevel(); // new connection: not op until the server says so
     disconnected = false;
     terrainDownloaded = false;
     netManager = nullptr;
@@ -153,7 +155,7 @@ NetClientHandler::NetClientHandler(Minecraft* minecraft, const std::string& host
     
     try
     {
-        netManager = new NetworkManager(host, port, "Client", this);
+        netManager = new NetworkManager(host, port, "Client", this, protocolVersion);
     }
     catch (...)
     {

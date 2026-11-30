@@ -1,4 +1,5 @@
 #include "EntityRenderer.h"
+#include "mods/adminmode/AdminHooks.h"
 #include "BossStatus.h"
 #if PLATFORM_PS2
 #include "ps2/diagnostics/Ps2OptimizationValidation.h"
@@ -490,7 +491,8 @@ void EntityRenderer::updateLightmap()
             blue = blue * (1.0f - nightVision) + blue * inverseBrightness * nightVision;
         }
 
-        const float gamma = mc->gameSettings->ofBrightness;
+        const float gamma = (AdminHooks::on(AdminHooks::FullBright) || AdminHooks::on(AdminHooks::CaveFinder))
+            ? 8.0f : mc->gameSettings->ofBrightness; // admin mode FullBright, as Nodus
         red = std::min(1.0f, red);
         green = std::min(1.0f, green);
         blue = std::min(1.0f, blue);
@@ -735,6 +737,8 @@ void EntityRenderer::getMouseOver(float partialTicks)
     {
         if (!entity->canBeCollidedWith())
             continue;
+        if (entity == mc->renderViewEntity->ridingEntity && !entity->canRiderInteract())
+            continue;
 
         const float collisionBorder = entity->getCollisionBorderSize();
         AxisAlignedBB *expandedBB = entity->boundingBox->expand(collisionBorder, collisionBorder, collisionBorder);
@@ -846,6 +850,8 @@ void EntityRenderer::hurtCameraEffect(float partialTicks)
     {
         return;
     }
+    if (AdminHooks::onFor(AdminHooks::NoFlinch, entityliving))
+        return;
     
     hurtTime /= entityliving->maxHurtTime;
     hurtTime = MathHelper::sin(hurtTime * hurtTime * hurtTime * hurtTime * 3.1415927f);
@@ -1244,13 +1250,16 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
     {
         WorldInfo *worldInfo = settingsWorld->getWorldInfo();
         if (!Config::isWeatherEnabled() && worldInfo != nullptr
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
             // Local weather simulation settings must not clear server rain.
             // Rain/snow and splash visibility have separate rendering options.
             && !settingsWorld->multiplayerWorld
 #endif
         )
+        {
             worldInfo->setRaining(false);
+            worldInfo->setThundering(false);
+        }
 
         // C6 only forces time in local Creative worlds. Multiplayer time remains
         // server authoritative.
@@ -2210,6 +2219,8 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
 #if PLATFORM_PS2 && MC_LOG_LEVEL > 2
         const PlatformDrawSnapshot weatherDrawStart = platformProfileDrawSnapshot();
 #endif
+        if (AdminHooks::g_any)
+            AdminHooks::renderWorldOverlay(partialTicks);
         XBOX_FRAME_SLOT_BEGIN(xboxWeather);
         renderRainSnow(partialTicks);
         XBOX_FRAME_SLOT_END(1, xboxWeather);
@@ -2281,8 +2292,13 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
 
 void EntityRenderer::addRainParticles()
 {
+    if (AdminHooks::on(AdminHooks::NoRender))
+        return;
+    // Weather OFF in local worlds cuts all splash allocations and sound probes.
+    if (!Config::isWeatherEnabled() && !mc->theWorld->multiplayerWorld)
+        return;
     float rainStrength = mc->theWorld->getRainStrength(1.0f);
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
     const float soundStrength = rainStrength;
 #endif
     if (!Config::isRainFancy())
@@ -2290,7 +2306,7 @@ void EntityRenderer::addRainParticles()
 
     if (rainStrength == 0.0f)
         return;
-#if !PLATFORM_PS2
+#if !PLATFORM_PS2 && !PLATFORM_XBOX
     if (!Config::isRainSplash())
         return;
 #endif
@@ -2315,6 +2331,12 @@ void EntityRenderer::addRainParticles()
     // Ambient sound sampling below has its own small, allocation-free budget.
     if (particleCount > PS2_RAIN_SPLASH_PARTICLES_PER_TICK)
         particleCount = PS2_RAIN_SPLASH_PARTICLES_PER_TICK;
+#elif PLATFORM_XBOX
+    // User 27-11 (rebote 136.1): thunder still dipped FPS at 28 splashes/tick.
+    // Capping to 16/tick (with EntityRainFX's 3x splash lifetime) keeps rich
+    // ground splashes while halving per-tick splash allocations and collision checks.
+    if (particleCount > 16)
+        particleCount = 16;
 #endif
 
     if (mc->gameSettings->particleSetting == 1)
@@ -2325,7 +2347,7 @@ void EntityRenderer::addRainParticles()
     if (PocketOptimizations::enabled())
         particleCount = PocketOptimizations::rainSplashParticleCount(particleCount);
 
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
     if (!Config::isRainSplash())
         particleCount = 0;
     // Minimal particles/splashes-off must not mute weather. Two surface probes
@@ -2360,7 +2382,7 @@ void EntityRenderer::addRainParticles()
         const double particleY = static_cast<double>(static_cast<float>(precipitationY) + 0.1f) - blockBelow->minY;
         if (blockBelow->blockMaterial == Material::lava)
         {
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
             if (i < particleCount)
 #endif
             mc->effectRenderer->addEffect(new EntitySmokeFX(
@@ -2377,7 +2399,7 @@ void EntityRenderer::addRainParticles()
                 soundZ = static_cast<double>(static_cast<float>(z) + offsetZ);
             }
 
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
             if (i < particleCount)
 #endif
             mc->effectRenderer->addEffect(new EntityRainFX(
@@ -2389,7 +2411,7 @@ void EntityRenderer::addRainParticles()
     if (rainParticleCount > 0 && random.nextInt(3) < rainSoundCounter++)
     {
         rainSoundCounter = 0;
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
         const float soundGain = soundStrength;
 #else
         const float soundGain = 1.0f;
@@ -2410,6 +2432,10 @@ void EntityRenderer::addRainParticles()
 
 void EntityRenderer::renderRainSnow(float partialTicks)
 {
+    if (AdminHooks::on(AdminHooks::NoRender))
+        return;
+    if (!Config::isWeatherEnabled() && !mc->theWorld->multiplayerWorld)
+        return;
     const float rainStrength = mc->theWorld->getRainStrength(partialTicks);
 #if PLATFORM_PS2 && MC_LOG_LEVEL >= 2
     static unsigned int weatherFrames = 0;
@@ -2488,9 +2514,10 @@ void EntityRenderer::renderRainSnow(float partialTicks)
     renderEnable(RenderCapability::Blend);
     renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
     renderAlphaFunc(RenderCompare::Greater, 0.01f);
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
     // Test against terrain, but do not let translucent curtains occlude one
-    // another as columns change order around the moving camera.
+    // another as columns change order around the moving camera (also saves
+    // Z-buffer writes on NV2A and skips an unused snow.png bind before rain).
     renderDepthMask(false);
 #else
     renderBindTexture(mc->renderEngine->getTexture("/environment/snow.png"));
@@ -2511,6 +2538,11 @@ void EntityRenderer::renderRainSnow(float partialTicks)
     const int_t interpolatedY = MathHelper::floor_double(renderPosY);
 #if PLATFORM_PS2
     int_t range = PS2_RAIN_SNOW_RENDER_RANGE;
+#elif PLATFORM_XBOX
+    // User 27-11 (rebote 136.1): during thunder, radius 7 (225 columns) still
+    // dipped FPS alongside dark clouds and lightning. Radius 5 submits 121
+    // columns (-46% vs radius 7, -73% vs vanilla 441) while Fast uses 4 (81).
+    int_t range = Config::isRainFancy() ? 5 : 4;
 #else
     int_t range = Config::isRainFancy() ? 10 : 5;
 #endif
@@ -2744,7 +2776,7 @@ void EntityRenderer::renderRainSnow(float partialTicks)
     renderEnable(RenderCapability::CullFace);
     renderDisable(RenderCapability::Blend);
     renderAlphaFunc(RenderCompare::Greater, 0.1f);
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
     renderDepthMask(true);
 #endif
     disableLightmap(static_cast<double>(partialTicks));

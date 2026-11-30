@@ -10,6 +10,7 @@
 
 #include "platform/Diagnostics.h"
 #include "platform/Log.h"
+#include "java/System.h"
 #include "platform/chunks/ChunkMemoryPolicy.h"
 #include "Block.h"
 #include "AnvilChunkLoaderPending.h"
@@ -31,6 +32,7 @@
 #include "java/Arithmetic.h"
 #include "WorldInfo.h"
 #include "WorldProvider.h"
+#include "mods/ModManager.h"
 #ifdef PS2_PLATFORM
 #include "ps2/storage/save/Ps2SaveFileSystem.h"
 #endif
@@ -267,7 +269,13 @@ void AnvilChunkLoader::saveChunk(World *world, Chunk *chunk)
     }
 #endif
 
+#if PLATFORM_XBOX
+    const long_t saveT0 = System::nanoTime();
+#endif
     world->checkSessionLock();
+#if PLATFORM_XBOX
+    const long_t saveT1 = System::nanoTime();
+#endif
 
     try
     {
@@ -275,6 +283,20 @@ void AnvilChunkLoader::saveChunk(World *world, Chunk *chunk)
         NBTTagCompound *level = new NBTTagCompound();
         root->setTag("Level", level);
         writeChunkToLevel(chunk, world, level);
+#if PLATFORM_XBOX
+        const long_t saveT2 = System::nanoTime();
+        struct SaveTrace
+        {
+            long_t t0, t1, t2; int_t x, z;
+            ~SaveTrace()
+            {
+                const long_t t3 = System::nanoTime();
+                if (t3 - t0 > 50000000LL)
+                    MC_LOG_WARN("chunk", "slow chunk save %d,%d: lock=%.1fms nbt=%.1fms queue/compress=%.1fms\n", x, z,
+                                (t1 - t0) / 1e6, (t2 - t1) / 1e6, (t3 - t2) / 1e6);
+            }
+        } saveTrace{saveT0, saveT1, saveT2, chunk->xPosition, chunk->zPosition};
+#endif
 
 #if XBOX_ASYNC_CHUNK_IO
         queueChunkToSaveNBT(ChunkCoordIntPair(chunk->xPosition, chunk->zPosition), std::move(root));
@@ -377,6 +399,18 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
                 entitiesTag->appendTag(entityTag);
             else
                 delete entityTag;
+        }
+    }
+    // Preserve dormant entities belonging to currently disabled mods verbatim.
+    for (NBTTagCompound *dormant : chunk->dormantModEntities)
+    {
+        if (dormant == nullptr)
+            continue;
+        NBTTagCompound *copy = dynamic_cast<NBTTagCompound *>(dormant->copy());
+        if (copy != nullptr)
+        {
+            entitiesTag->appendTag(copy);
+            chunk->hasEntities = true;
         }
     }
     level->setTag("Entities", entitiesTag);
@@ -520,6 +554,14 @@ Chunk *AnvilChunkLoader::readChunkFromLevel(World *world, NBTTagCompound *level)
             NBTTagCompound *tag = dynamic_cast<NBTTagCompound *>(entities->tagAt(index));
             if (tag == nullptr)
                 continue;
+            const std::string entId = tag->getString("id");
+            if (!ModManager::isEntityIdAllowed(entId))
+            {
+                NBTTagCompound *copy = dynamic_cast<NBTTagCompound *>(tag->copy());
+                if (copy != nullptr)
+                    chunk->addDormantModEntity(copy);
+                continue;
+            }
             Entity *entity = EntityList::createEntityFromNBT(tag, world);
             if (entity == nullptr)
                 continue;

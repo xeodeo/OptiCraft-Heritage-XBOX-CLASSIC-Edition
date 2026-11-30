@@ -9,6 +9,7 @@
 #include "StepSound.h"
 #include "EntityPlayer.h"
 #include "Texture152Atlas.h"
+#include "mods/ModManager.h"
 
 ItemBlock::ItemBlock(int i)
     : Item(i) {
@@ -34,8 +35,11 @@ int ItemBlock::getBlockID() const {
 }
 
 bool ItemBlock::onItemUse(ItemStack* itemstack, EntityPlayer* entityplayer, World* world, int i, int j, int k, int l) {
+    if (!ModManager::isBlockAllowed(blockID)) {
+        return false;
+    }
     int targetId = world->getBlockId(i, j, k);
-    if (Block::snow != nullptr && targetId == Block::snow->blockID) {
+    if (Block::snow != nullptr && targetId == Block::snow->blockID && (world->getBlockMetadata(i, j, k) & 7) < 1) {
         l = 1;
     } else if ((Block::vine == nullptr || targetId != Block::vine->blockID) &&
                (Block::tallGrass == nullptr || targetId != Block::tallGrass->blockID) &&

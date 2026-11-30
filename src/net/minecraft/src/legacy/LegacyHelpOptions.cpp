@@ -1,4 +1,5 @@
 #include "net/minecraft/src/UiStrings.h"
+#include "GuiTexturePacks.h"
 #include "LegacyHelpOptions.h"
 
 #include "LegacyGuiButton.h"
@@ -23,6 +24,7 @@ enum LegacyHelpButtonId
     BUTTON_LANGUAGE = 102,
     BUTTON_HERITAGE = 103,
     BUTTON_MODS = 105,
+    BUTTON_TEXTURES = 106,
     BUTTON_VIEW = 104,
     BUTTON_BACK = 200
 };
@@ -44,7 +46,7 @@ void LegacyHelpOptions::initGui()
         uiText("Controls"),
         uiText("Language"),
         uiText("OptiCraft Options"),
-        uiText("Mods"),
+        uiText("Mods & Textures"),
         uiText("View"),
         uiText("Back")
     };
@@ -87,6 +89,9 @@ void LegacyHelpOptions::actionPerformed(GuiButton *button)
         return;
     case BUTTON_MODS:
         mc->displayGuiScreen(new GuiMods(this));
+        break;
+    case BUTTON_TEXTURES:
+        mc->displayGuiScreen(new GuiTexturePacks(this));
         return;
     case BUTTON_VIEW:
         mc->displayGuiScreen(new LegacyViewOptions(this, settings, backgroundMode));

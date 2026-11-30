@@ -26,6 +26,7 @@ class EntitySenses;
 class PathNavigate;
 class PotionEffect;
 class Potion;
+class CombatTracker;
 
 // net.minecraft.src.EntityLiving
 class EntityLiving : public Entity
@@ -58,6 +59,8 @@ public:
 	EntityLiving *getAITarget();
 	EntityLiving *getLastAttackingEntity();
 	void setLastAttackingEntity(Entity *entity);
+	CombatTracker *getCombatTracker() const { return combatTracker; }
+	EntityLiving *func_94060_bK() const;
 	EntityLiving *getAttackTarget();
 	virtual void setAttackTarget(EntityLiving *target);
 	virtual void setRevengeTarget(EntityLiving *target);
@@ -164,6 +167,7 @@ public:
 	virtual void onLivingUpdate();
 
 protected:
+	virtual void collideWithEntity(Entity *entity);
 	virtual bool isMovementBlocked();
 	virtual bool isClientWorld() const;
 	virtual void jump();
@@ -312,6 +316,7 @@ private:
 
 protected:
 	int_t carryoverDamage;
+	CombatTracker *combatTracker;
 
 private:
 	struct PotionIdHash

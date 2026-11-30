@@ -1,4 +1,5 @@
 #include "EntityLiving.h"
+#include "mods/adminmode/AdminHooks.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -9,6 +10,7 @@
 #include "Block.h"
 #include "BlockVine.h"
 #include "DamageSource.h"
+#include "CombatTracker.h"
 #include "DataWatcher.h"
 #include "EntityPlayer.h"
 #include "EntityWolf.h"
@@ -154,6 +156,7 @@ EntityLiving::EntityLiving(World *world)
 	revengeTimer = 0;
 	attackingPlayerEntityId = -1;
 	recentlyHit = 0;
+	combatTracker = new CombatTracker(this);
 	carryoverDamage = 0;
 	potionsNeedUpdate = true;
 	currentTarget = nullptr;
@@ -188,6 +191,31 @@ EntityLiving::~EntityLiving()
 	delete bodyHelper;
 	delete navigator;
 	delete entitySenses;
+	delete combatTracker;
+	combatTracker = nullptr;
+}
+
+EntityLiving *EntityLiving::func_94060_bK() const
+{
+	if (combatTracker != nullptr)
+	{
+		EntityLiving *best = combatTracker->getBestAttacker();
+		if (best != nullptr)
+			return best;
+	}
+	if (worldObj != nullptr && attackingPlayerEntityId >= 0)
+	{
+		Entity *e = worldObj->getEntityByID(attackingPlayerEntityId);
+		if (e != nullptr && e->isLiving())
+			return static_cast<EntityLiving *>(e);
+	}
+	if (worldObj != nullptr && revengeTargetEntityId >= 0)
+	{
+		Entity *e = worldObj->getEntityByID(revengeTargetEntityId);
+		if (e != nullptr && e->isLiving())
+			return static_cast<EntityLiving *>(e);
+	}
+	return nullptr;
 }
 
 void EntityLiving::entityInit()
@@ -628,6 +656,10 @@ void EntityLiving::onEntityUpdate()
 	{
 		livingSoundTime = -getTalkInterval();
 		playLivingSound();
+	}
+	if (combatTracker != nullptr && worldObj != nullptr && !worldObj->multiplayerWorld)
+	{
+		combatTracker->updateFallState();
 	}
 #if PLATFORM_MULTIPLAYER_REMOTE_LIVING_PHYSICS_TICK_DIVISOR > 1
 	if (ps2FullRemotePhysics && isEntityAlive() && isEntityInsideOpaqueBlock())
@@ -1157,6 +1189,9 @@ void EntityLiving::damageEntity(const DamageSource &source, int_t damage)
 {
 	damage = applyArmorCalculations(source, damage);
 	damage = applyPotionDamageCalculations(source, damage);
+	const int_t oldHealth = health;
+	if (combatTracker != nullptr)
+		combatTracker->recordDamage(source, oldHealth, damage);
 	health = JavaArithmetic::intSub(health, damage);
 }
 
@@ -1187,6 +1222,8 @@ jstring EntityLiving::getDeathSound()
 
 void EntityLiving::knockBack(Entity *entity, int_t i, double d, double d1)
 {
+	if (AdminHooks::onFor(AdminHooks::NoFlinch, this))
+		return;
 	isAirBorne = true;
 #if PLATFORM_FLOAT_ENTITY_CORE_MATH
 	const float df = (float)d;
@@ -1632,10 +1669,16 @@ void EntityLiving::onLivingUpdate()
 			Entity *entity = list[i];
 			if (entity->canBePushed())
 			{
-				entity->applyEntityCollision(this);
+				collideWithEntity(entity);
 			}
 		}
 	}
+}
+
+void EntityLiving::collideWithEntity(Entity *entity)
+{
+	if (entity != nullptr)
+		entity->applyEntityCollision(this);
 }
 
 void EntityLiving::updatePotionEffects()
@@ -1767,6 +1810,8 @@ bool EntityLiving::isClientWorld() const
 void EntityLiving::jump()
 {
 	motionY = 0.41999998688697815;
+	if (AdminHooks::onFor(AdminHooks::HighJump, this))
+		motionY *= (double)AdminHooks::highJumpFactor();
 	Potion::initPotions();
 	PotionEffect *jumpEffect = getActivePotionEffect(Potion::jump);
 	if (jumpEffect != nullptr)

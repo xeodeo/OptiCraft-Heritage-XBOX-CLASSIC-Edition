@@ -1,4 +1,6 @@
 #pragma once
+#include <utility>
+#include <vector>
 
 #include "GuiScreen.h"
 #include <string>
@@ -29,9 +31,13 @@ public:
     void drawScreen(int_t mouseX, int_t mouseY, float_t partialTick) override;
     void selectNextField() override;
 
+    std::string generatorOptionsToUse;
+
 protected:
     void updateFolderName();
     void updateButtonText();
+    void updateMoreOptionsVisibility();
+    bool isFlatWorldType() const;
 
     GuiScreen *parentScreen;
     GuiTextField *textboxWorldName;
@@ -46,11 +52,14 @@ protected:
     GuiButton *moreWorldOptionsButton;
     GuiButton *generateStructuresButton;
     GuiButton *worldTypeButton;
+    GuiButton *customizeTypeButton;
     GuiButton *worldSizeButton;
     GuiButton *bonusItemsButton;
     GuiButton *allowCommandsButton;
     bool bonusItems;
     bool commandsAllowed;
+    // LCE "Game Options" (GuiWorldGameOptions), applied to the new world's rules.
+    std::vector<std::pair<std::string, bool>> gameOptions;
     bool commandsToggled;
     bool limitedWorld;
     int_t worldSizeType;

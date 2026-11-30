@@ -2,6 +2,9 @@
 #include "EntityPlayer.h"
 #include "EntityPlayerSP.h"
 #include "ModelBiped.h"
+#include "ModelPlayer.h"
+#include "RenderEngine.h"
+#include "skin/SkinManager.h"
 #include "ItemStack.h"
 #include "Item.h"
 #include "ItemArmor.h"
@@ -14,6 +17,11 @@
 #include "EnumAction.h"
 #include "FontRenderer.h"
 #include "Tessellator.h"
+#include "World.h"
+#include "scoreboard/Score.h"
+#include "scoreboard/ScoreObjective.h"
+#include "scoreboard/ScorePlayerTeam.h"
+#include "scoreboard/Scoreboard.h"
 #include "client/Minecraft.h"
 #include "platform/RenderAPI.h"
 
@@ -21,9 +29,14 @@
 #include "InventoryPlayer.h"
 #include "ModelRenderer.h"
 #include "MathHelper.h"
+#include "NBTTagCompound.h"
+#include "TileEntitySkullRenderer.h"
 
 RenderPlayer::RenderPlayer() : RenderLiving(new ModelBiped(0.0f), 0.5f) {
     modelBipedMain = (ModelBiped*)mainModel;
+    modelClassic = modelBipedMain;
+    modelPlayerWide = new ModelPlayer(0.0f, false);
+    modelPlayerSlim = new ModelPlayer(0.0f, true);
     modelArmorChestplate = new ModelBiped(1.0f);
     modelArmor = new ModelBiped(0.5f);
     field_208_f = 0;
@@ -31,6 +44,13 @@ RenderPlayer::RenderPlayer() : RenderLiving(new ModelBiped(0.0f), 0.5f) {
 
 RenderPlayer::~RenderPlayer()
 {
+    // RenderLiving deletes mainModel: make sure it is the classic one.
+    mainModel = modelClassic;
+    modelBipedMain = modelClassic;
+    delete modelPlayerWide;
+    delete modelPlayerSlim;
+    modelPlayerWide = nullptr;
+    modelPlayerSlim = nullptr;
     delete modelArmorChestplate;
     delete modelArmor;
     modelArmorChestplate = nullptr;
@@ -50,10 +70,17 @@ int RenderPlayer::setArmorModel(EntityPlayer* entityPlayer, int i, float)
         return -1;
 
     static const char* const armorFilenamePrefix[] = {"cloth", "chain", "iron", "diamond", "gold"};
-    if (armor->renderIndex < 0 || armor->renderIndex >= 5)
-        return -1;
-    std::string texture = std::string("/armor/") + armorFilenamePrefix[armor->renderIndex] + "_" + (i != 2 ? "1" : "2") + ".png";
-    loadTexture(texture);
+    if (const char* custom = armor->getCustomArmorTexture(i != 2 ? 1 : 2))
+    {
+        loadTexture(custom);
+    }
+    else
+    {
+        if (armor->renderIndex < 0 || armor->renderIndex >= 5)
+            return -1;
+        std::string texture = std::string("/armor/") + armorFilenamePrefix[armor->renderIndex] + "_" + (i != 2 ? "1" : "2") + ".png";
+        loadTexture(texture);
+    }
 
     ModelBiped* model = i != 2 ? modelArmorChestplate : modelArmor;
     model->bipedHead->showModel = i == 0;
@@ -101,7 +128,26 @@ void RenderPlayer::renderArmorOverlay(EntityLiving* entityLiving, int i, float)
     renderColor3f(1.0f, 1.0f, 1.0f);
 }
 
+ModelBiped* RenderPlayer::selectSkinModel(EntityPlayer* entityPlayer)
+{
+    if (entityPlayer == nullptr || renderManager == nullptr || renderManager->renderEngine == nullptr)
+        return modelClassic;
+    RenderEngine* re = renderManager->renderEngine;
+    const char* tex = entityPlayer->getEntityTexture();
+    skinPathScratch.assign(tex != nullptr ? tex : ""); // reuses its buffer, no per-frame allocation
+    // The same texture RenderLiving binds for this player.
+    const int_t texId = re->getTextureForDownloadableImage(entityPlayer->skinUrl, skinPathScratch);
+    int_t w = 0, h = 0;
+    if (texId < 0 || !re->getTextureDimensions(texId, &w, &h) || w <= 0 || w != h)
+        return modelClassic; // 64x32 skin (or still loading): classic ModelBiped
+    if (!entityPlayer->skinUrl.empty() && texId != re->getTexture(skinPathScratch))
+        return modelPlayerWide; // downloaded skin URL image
+    return SkinManager::isSlimSkinTexture(skinPathScratch) ? modelPlayerSlim : modelPlayerWide;
+}
+
 void RenderPlayer::renderPlayer(EntityPlayer* entityPlayer, double d, double d1, double d2, float f, float f1) {
+    modelBipedMain = selectSkinModel(entityPlayer);
+    mainModel = modelBipedMain;
     ItemStack* itemStack = entityPlayer->inventory->getCurrentItem();
     int heldItemRight = itemStack != nullptr ? 1 : 0;
     bool aimedBow = false;
@@ -116,7 +162,9 @@ void RenderPlayer::renderPlayer(EntityPlayer* entityPlayer, double d, double d1,
 
     modelArmorChestplate->heldItemRight = modelArmor->heldItemRight = modelBipedMain->heldItemRight = heldItemRight;
     modelArmorChestplate->aimedBow = modelArmor->aimedBow = modelBipedMain->aimedBow = aimedBow;
-    modelArmorChestplate->isSneak = modelArmor->isSneak = modelBipedMain->isSneak = entityPlayer->isSneaking();
+    // No crouched torso on a mount (1.7.10 sneaking dismounts; here L3 is "go down" in flight).
+    modelArmorChestplate->isSneak = modelArmor->isSneak = modelBipedMain->isSneak =
+        entityPlayer->isSneaking() && entityPlayer->ridingEntity == nullptr;
     double renderY = d1 - static_cast<double>(entityPlayer->yOffset);
     if (entityPlayer->isSneaking() && dynamic_cast<EntityPlayerSP*>(entityPlayer) == nullptr) {
         renderY -= 0.125;
@@ -127,13 +175,33 @@ void RenderPlayer::renderPlayer(EntityPlayer* entityPlayer, double d, double d1,
     modelArmorChestplate->aimedBow = modelArmor->aimedBow = modelBipedMain->aimedBow = false;
     modelArmorChestplate->isSneak = modelArmor->isSneak = modelBipedMain->isSneak = false;
     modelArmorChestplate->heldItemRight = modelArmor->heldItemRight = modelBipedMain->heldItemRight = 0;
+    modelBipedMain = modelClassic;
+    mainModel = modelClassic;
 }
 
-void RenderPlayer::drawFirstPersonHand()
+void RenderPlayer::drawFirstPersonHand(EntityPlayer* player)
 {
-	modelBipedMain->onGround = 0.0f;
-	modelBipedMain->setRotationAngles(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0625f);
-	modelBipedMain->bipedRightArm->render(0.0625f);
+	ModelBiped* model = player != nullptr ? selectSkinModel(player) : modelClassic;
+	model->onGround = 0.0f;
+	// The model keeps the flags of the last third-person render: while riding,
+	// isRiding would tilt the first-person arm 36 degrees and break it in two.
+	const bool wasRiding = model->isRiding;
+	model->isRiding = false;
+	model->isSneak = false;
+	model->heldItemRight = 0;
+	model->aimedBow = false;
+	model->setRotationAngles(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0625f);
+	model->isRiding = wasRiding;
+	if (model != modelClassic)
+		static_cast<ModelPlayer*>(model)->renderRightArm(0.0625f);
+	else
+	{
+		model->bipedRightArm->render(0.0625f);
+		// Draw 4J LCE custom right-arm boxes (Halo Doctor Halsey, Kat, Drone)
+		// in first person too; otherwise their first-person hand is invisible.
+		if (player != nullptr)
+			SkinManager::renderLceSkinBoxes(skinPathScratch, model, 0.0625f, true);
+	}
 }
 
 void RenderPlayer::doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) {
@@ -145,7 +213,10 @@ void RenderPlayer::doRender(Entity* entity, double d, double d1, double d2, floa
 }
 
 void RenderPlayer::renderName(EntityPlayer* entityPlayer, double d, double d1, double d2) {
-    if (!Minecraft::isGuiEnabled() || entityPlayer == renderManager->livingPlayer) {
+    // livingPlayer is still null on the first frame in a world, when the HUD
+    // animated character is drawn before the world (crash 23-11 on console).
+    if (!Minecraft::isGuiEnabled() || entityPlayer == nullptr || renderManager->livingPlayer == nullptr ||
+        entityPlayer == renderManager->livingPlayer) {
         return;
     }
 
@@ -155,11 +226,21 @@ void RenderPlayer::renderName(EntityPlayer* entityPlayer, double d, double d1, d
         return;
     }
 
-    const std::string& name = entityPlayer->username;
+    Scoreboard *board = (entityPlayer->worldObj != nullptr) ? entityPlayer->worldObj->getScoreboard() : nullptr;
+    ScorePlayerTeam *team = (board != nullptr) ? board->getPlayersTeam(entityPlayer->username) : nullptr;
+    const std::string name = ScorePlayerTeam::formatPlayerName(team, entityPlayer->username);
     if (!entityPlayer->isSneaking()) {
-        renderLivingLabel(entityPlayer, name, d,
-                          entityPlayer->isPlayerSleeping() ? d1 - 1.5 : d1,
-                          d2, 64);
+        double labelY = entityPlayer->isPlayerSleeping() ? d1 - 1.5 : d1;
+        if (distance < 10.0f && board != nullptr) {
+            ScoreObjective *belowObj = board->getObjectiveInDisplaySlot(Scoreboard::DISPLAY_SLOT_BELOW_NAME);
+            if (belowObj != nullptr) {
+                Score *score = board->getValueFromObjective(entityPlayer->username, belowObj);
+                const std::string belowText = std::to_string(score->getScorePoints()) + " " + belowObj->getDisplayName();
+                renderLivingLabel(entityPlayer, belowText, d, labelY, d2, 64);
+                labelY += static_cast<double>(9.0f * 1.15f * 0.02666667f);
+            }
+        }
+        renderLivingLabel(entityPlayer, name, d, labelY, d2, 64);
         return;
     }
 
@@ -201,19 +282,29 @@ void RenderPlayer::passSpecialRender(EntityLiving* entityLiving, double d, doubl
 }
 
 void RenderPlayer::renderSpecials(EntityPlayer* entityPlayer, float f) {
-    // Helmet blocks (pumpkins etc.) render attached to the head in Beta.
+    // Helmet blocks (pumpkins etc.) and 1.5.2 skulls render attached to the head.
     ItemStack* helmet = entityPlayer->inventory->armorItemInSlot(3);
-    if (helmet != nullptr && helmet->itemID >= 0 && helmet->itemID < 256 &&
-        Block::blocksList[helmet->itemID] != nullptr) {
+    if (helmet != nullptr && helmet->getItem() != nullptr) {
         renderPushMatrix();
         modelBipedMain->bipedHead->postRender(0.0625f);
-        if (RenderBlocks::renderItemIn3d(Block::blocksList[helmet->itemID]->getRenderType())) {
-            float scale = 0.625f;
-            renderTranslate(0.0f, -0.25f, 0.0f);
-            renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
-            renderScale(scale, -scale, scale);
+        if (helmet->getItem()->shiftedIndex < 256) {
+            if (Block::blocksList[helmet->itemID] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[helmet->itemID]->getRenderType())) {
+                float scale = 0.625f;
+                renderTranslate(0.0f, -0.25f, 0.0f);
+                renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
+                renderScale(scale, -scale, scale);
+            }
+            renderManager->itemRenderer->renderItem(entityPlayer, helmet);
+        } else if (Item::skull != nullptr && helmet->getItem()->shiftedIndex == Item::skull->shiftedIndex &&
+                   TileEntitySkullRenderer::skullRenderer != nullptr) {
+            float scale = 1.0625f;
+            renderScale(scale, -scale, -scale);
+            std::string skullOwner;
+            if (helmet->hasTagCompound() && helmet->getTagCompound()->hasKey("SkullOwner")) {
+                skullOwner = helmet->getTagCompound()->getString("SkullOwner");
+            }
+            TileEntitySkullRenderer::skullRenderer->renderSkull(-0.5f, 0.0f, -0.5f, 1, 180.0f, helmet->getItemDamage(), skullOwner);
         }
-        renderManager->itemRenderer->renderItem(entityPlayer, helmet);
         renderPopMatrix();
     }
 
@@ -352,6 +443,12 @@ void RenderPlayer::renderSpecials(EntityPlayer* entityPlayer, float f) {
         renderPopMatrix();
     }
 
+}
+
+void RenderPlayer::renderModel(EntityLiving* entityliving, float f, float f1, float f2, float f3, float f4, float f5) {
+    RenderLiving::renderModel(entityliving, f, f1, f2, f3, f4, f5);
+    if (entityliving != nullptr && !entityliving->isInvisible() && modelBipedMain != nullptr)
+        SkinManager::renderLceSkinBoxes(skinPathScratch, modelBipedMain, f5, false);
 }
 
 void RenderPlayer::renderEquippedItems(EntityLiving* entityLiving, float f) {

@@ -6,6 +6,9 @@
 #include "WorldSettings.h"
 #include "java/System.h"
 
+std::string (*WorldInfo::modsSignatureProvider)() = nullptr;
+const char *(*WorldInfo::gameVersionProvider)() = nullptr;
+
 WorldInfo::WorldInfo(NBTTagCompound *nbttagcompound)
 {
 	WorldType::initialize();
@@ -34,6 +37,8 @@ WorldInfo::WorldInfo(NBTTagCompound *nbttagcompound)
 				: 0;
 			terrainType = terrainType->func_48629_a(generatorVersion);
 		}
+		if (nbttagcompound->hasKey("generatorOptions"))
+			generatorOptions = nbttagcompound->getString("generatorOptions");
 	}
 	spawnX = nbttagcompound->getInteger("SpawnX");
 	spawnY = nbttagcompound->getInteger("SpawnY");
@@ -46,6 +51,11 @@ WorldInfo::WorldInfo(NBTTagCompound *nbttagcompound)
 	lastTimePlayed = nbttagcompound->getLong("LastPlayed");
 	sizeOnDisk = nbttagcompound->getLong("SizeOnDisk");
 	levelName = nbttagcompound->getString("LevelName");
+	if (nbttagcompound->hasKey("OptiCraftVersion"))
+	{
+		optiCraftVersion = nbttagcompound->getString("OptiCraftVersion");
+		optiCraftMods = nbttagcompound->getString("OptiCraftMods");
+	}
 	saveVersion = nbttagcompound->getInteger("version");
 	rainTime = nbttagcompound->getInteger("rainTime");
 	raining = nbttagcompound->getBoolean("raining");
@@ -112,11 +122,15 @@ WorldInfo::WorldInfo(WorldSettings *settings, const jstring &s)
 	WorldType::initialize();
 	randomSeed = settings != nullptr ? settings->getSeed() : 0;
 	terrainType = settings != nullptr && settings->getTerrainType() != nullptr ? settings->getTerrainType() : WorldType::DEFAULT;
+	generatorOptions = settings != nullptr ? settings->getGeneratorOptions() : jstring("");
 	gameType = settings != nullptr ? settings->getGameType() : 0;
 	mapFeaturesEnabled = settings == nullptr || settings->isMapFeaturesEnabled();
 	hardcore = settings != nullptr && settings->getHardcoreEnabled();
 	allowCommands = settings != nullptr && settings->areCommandsAllowed();
 	bonusChestEnabled = settings != nullptr && settings->isBonusChestEnabled();
+	if (settings != nullptr)
+		for (const auto &rule : settings->gameRuleOverrides)
+			theGameRules.setOrCreateGameRule(rule.first, rule.second);
 	worldSizeType = settings != nullptr ? settings->getWorldSizeType() : 0;
 	limitedWorld = (worldSizeType != 0);
 	levelName = s;
@@ -141,6 +155,7 @@ WorldInfo::WorldInfo(WorldInfo *worldinfo)
 {
 	randomSeed = worldinfo->randomSeed;
 	terrainType = worldinfo->terrainType;
+	generatorOptions = worldinfo->generatorOptions;
 	gameType = worldinfo->gameType;
 	mapFeaturesEnabled = worldinfo->mapFeaturesEnabled;
 	hardcore = worldinfo->hardcore;
@@ -164,6 +179,8 @@ WorldInfo::WorldInfo(WorldInfo *worldinfo)
 		: nullptr;
 	dimension = worldinfo->dimension;
 	levelName = worldinfo->levelName;
+	optiCraftMods = worldinfo->optiCraftMods;
+	optiCraftVersion = worldinfo->optiCraftVersion;
 	saveVersion = worldinfo->saveVersion;
 	rainTime = worldinfo->rainTime;
 	raining = worldinfo->raining;
@@ -229,6 +246,7 @@ void WorldInfo::updateTagCompound(NBTTagCompound *nbttagcompound, NBTTagCompound
 	{
 		nbttagcompound->setString("generatorName", terrainType->func_48628_a());
 		nbttagcompound->setInteger("generatorVersion", terrainType->getGeneratorVersion());
+		nbttagcompound->setString("generatorOptions", generatorOptions);
 	}
 	nbttagcompound->setInteger("GameType", gameType);
 	nbttagcompound->setBoolean("MapFeatures", mapFeaturesEnabled);
@@ -241,6 +259,11 @@ void WorldInfo::updateTagCompound(NBTTagCompound *nbttagcompound, NBTTagCompound
 	nbttagcompound->setLong("SizeOnDisk", sizeOnDisk);
 	nbttagcompound->setLong("LastPlayed", System::currentTimeMillis());
 	nbttagcompound->setString("LevelName", levelName);
+	if (gameVersionProvider != nullptr)
+	{
+		nbttagcompound->setString("OptiCraftVersion", gameVersionProvider());
+		nbttagcompound->setString("OptiCraftMods", modsSignatureProvider != nullptr ? modsSignatureProvider() : std::string());
+	}
 	nbttagcompound->setInteger("version", saveVersion);
 	nbttagcompound->setInteger("rainTime", rainTime);
 	nbttagcompound->setBoolean("raining", raining);

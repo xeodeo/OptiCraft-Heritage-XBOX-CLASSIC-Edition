@@ -62,6 +62,7 @@ class IProgressUpdate;
 class WorldChunkManager;
 class VillageCollection;
 class VillageSiege;
+class Scoreboard;
 class SpawnListEntry;
 #if PLATFORM_PC_LEGACY || PLATFORM_XBOX
 class PcLegacyTickScheduler;
@@ -324,7 +325,11 @@ public:
 	bool isLoadedEntityPointer(const Entity *entity) const;
 	std::uint32_t getEntityUntrackGeneration() const { return entityUntrackGeneration; }
 	bool isLoadedTileEntityPointer(const TileEntity *tileEntity) const;
-	void detachEntityForWorldChange(Entity *entity);
+	virtual void detachEntityForWorldChange(Entity *entity);
+	// Drops a pointer from every world-owned entity list WITHOUT touching the object
+	// (it may already be freed by its other world). Used before deleting abandoned
+	// worlds so a local player that crossed a dimension change is deleted only once.
+	virtual void forgetEntityPointer(Entity *entity);
 	void addWorldAccess(IWorldAccess *iworldaccess);
 	void removeWorldAccess(IWorldAccess *iworldaccess);
 	std::vector<AxisAlignedBB *> &getCollidingBoundingBoxes(Entity *entity, AxisAlignedBB *axisalignedbb);
@@ -510,6 +515,7 @@ public:
 	MapDataBase *loadItemData(const std::type_info &class1, const jstring &s);
 	MapDataBase *loadItemData(const jstring &s, MapDataFactory factory);
 	MapStorage *getMapStorage() const { return mapStorage; }
+	Scoreboard *getScoreboard() const { return worldScoreboard; }
 	int_t getUniqueDataId(const jstring &s);
 	void isTrapdoorOpen(int_t i, int_t j, int_t k, int_t l, int_t i1);
 	void getTrapdoorFacing(EntityPlayer *entityplayer, int_t i, int_t j, int_t k, int_t l, int_t i1);
@@ -678,6 +684,10 @@ public:
 	int_t getLoadedChunkCount() const;
 	void unloadAllChunks();
 	void initializeWeatherStrengths();
+	// Encargo 115 point 1: freeze/revive entities of a content mod without losing NBT.
+	void suspendModEntities(const std::string &modId);
+	void reviveModEntities(const std::string &modId);
+	int_t countDormantModEntities(const std::string &modId) const;
 
 private:
 	Chunk *getPopulationFastChunk(int_t x, int_t y, int_t z) const;
@@ -722,8 +732,10 @@ private:
 	std::vector<Entity *> entitiesWithinAABBExcludingEntity;
 	std::vector<Entity *> entitiesWithinAABB;
 	MapStorage *mapStorage;
+	Scoreboard *worldScoreboard = nullptr;
 	bool ownsSaveHandler = true;
 	bool ownsMapStorage = true;
 	bool updatingTileEntities = false;
 	Pathfinder *pathfinderCache = nullptr;
+	void initScoreboard();
 };

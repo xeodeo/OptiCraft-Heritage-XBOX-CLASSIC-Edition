@@ -20,7 +20,19 @@
 #include "ItemMap.h"
 #include "InventoryPlayer.h"
 #include "platform/RenderAPI.h"
+#include "platform/Resources.h"
 #include "java/System.h"
+
+namespace {
+// Mod block items that ship their own flat icon (ChocoCraft straw) draw it
+// instead of a 3D block.
+bool hasCustomItemIcon(Item *item)
+{
+    const char *tex = item != nullptr ? item->getCustomIconTexture() : nullptr;
+    return tex != nullptr && !PlatformResources::resolveAsset(tex).empty();
+}
+}
+
 
 
 
@@ -89,19 +101,21 @@ void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, 
     }
 
     renderPushMatrix();
-    if (itemstack->itemID >= 0 && itemstack->itemID < 256 && Block::blocksList[itemstack->itemID] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[itemstack->itemID]->getRenderType())) {
+    if (itemstack->itemID >= 0 && itemstack->itemID < 256 && Block::blocksList[itemstack->itemID] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[itemstack->itemID]->getRenderType()) && !hasCustomItemIcon(itemstack->getItem())) {
         renderBindTexture(mc->renderEngine->getTexture("/terrain.png"));
         renderBlocksInstance->renderBlockAsItem(Block::blocksList[itemstack->itemID], itemstack->getItemDamage(), 1.0f);
     } else {
-        const bool blockAtlas = itemstack->itemID < 256 &&
+        const char *customTex = item->getCustomIconTexture();
+        const bool useCustomTex = (customTex != nullptr && !PlatformResources::resolveAsset(customTex).empty());
+        const bool blockAtlas = !useCustomTex && itemstack->itemID < 256 &&
             (Block::blocksList[itemstack->itemID] == nullptr || Block::blocksList[itemstack->itemID]->getItemIconName() == nullptr);
-        renderBindTexture(mc->renderEngine->getTexture(blockAtlas ? "/terrain.png" : "/gui/items.png"));
+        renderBindTexture(mc->renderEngine->getTexture(useCustomTex ? customTex : (blockAtlas ? "/terrain.png" : "/gui/items.png")));
         Tessellator* tessellator = &Tessellator::instance;
         int icon = entityliving->getItemIcon(itemstack, renderPass);
-        float minU = (static_cast<float>((icon % 16) * 16) + 0.0f) / 256.0f;
-        float maxU = (static_cast<float>((icon % 16) * 16) + 15.99f) / 256.0f;
-        float minV = (static_cast<float>((icon / 16) * 16) + 0.0f) / 256.0f;
-        float maxV = (static_cast<float>((icon / 16) * 16) + 15.99f) / 256.0f;
+        float minU = useCustomTex ? 0.0f : (static_cast<float>((icon % 16) * 16) + 0.0f) / 256.0f;
+        float maxU = useCustomTex ? 1.0f : (static_cast<float>((icon % 16) * 16) + 15.99f) / 256.0f;
+        float minV = useCustomTex ? 0.0f : (static_cast<float>((icon / 16) * 16) + 0.0f) / 256.0f;
+        float maxV = useCustomTex ? 1.0f : (static_cast<float>((icon / 16) * 16) + 15.99f) / 256.0f;
 
         renderEnable(RenderCapability::RescaleNormal);
         renderTranslate(0.0f, -0.3f, 0.0f);
@@ -340,7 +354,7 @@ void ItemRenderer::renderItemInFirstPerson(float partialTick) {
             Render* render = RenderManager::instance->getEntityRenderObject(player);
             RenderPlayer* playerRenderer = dynamic_cast<RenderPlayer*>(render);
             if (playerRenderer != nullptr) {
-                playerRenderer->drawFirstPersonHand();
+                playerRenderer->drawFirstPersonHand(player);
             }
             renderPopMatrix();
         }
@@ -494,7 +508,7 @@ void ItemRenderer::renderItemInFirstPerson(float partialTick) {
         Render* render = RenderManager::instance->getEntityRenderObject(player);
         RenderPlayer* playerRenderer = dynamic_cast<RenderPlayer*>(render);
         if (playerRenderer != nullptr) {
-            playerRenderer->drawFirstPersonHand();
+            playerRenderer->drawFirstPersonHand(player);
         }
         renderPopMatrix();
     }

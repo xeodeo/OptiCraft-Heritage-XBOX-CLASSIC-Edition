@@ -1,4 +1,5 @@
 #include "net/minecraft/src/BossStatus.h"
+#include "mods/adminmode/AdminHooks.h"
 #include "net/minecraft/src/WorldSettings.h"
 #include "net/minecraft/src/WorldType.h"
 #include "net/minecraft/src/WorldInfo.h"
@@ -1739,6 +1740,8 @@ void Minecraft::clickMouse(int_t i)
             if (playerController->sendPlaceBlock(thePlayer, theWorld, itemstack1, j, k, lv, i1))
             {
                 flag = false;
+                if (AdminHooks::on(AdminHooks::Build))
+                    AdminHooks::onBlockPlaced(j, k, lv, i1);
                 thePlayer->swingItem();
                 if (itemstack1 == nullptr)
                     return;
@@ -1880,6 +1883,13 @@ void Minecraft::startCheckHasPaidThread()
 
 void Minecraft::runTick()
 {
+#if defined(XBOX_PLATFORM) && defined(XBOX_NETLOG_HOST)
+    // Diagnostic heartbeat (encargo 135, 1.4): only compiled into UDP-netlog
+    // builds so we can verify console->PC UDP 9999 traffic even while sitting
+    // in the main menu before entering a world.
+    if (ticksRan > 0 && (ticksRan % 100) == 0)
+        MC_LOG_WARN("tick", "alive %d\n", static_cast<int>(ticksRan));
+#endif
     if (portalTeleporter != nullptr)
         portalTeleporter->tick(ticksRan);
 
@@ -1932,6 +1942,17 @@ void Minecraft::runTick()
         // again immediately before destroying the abandoned worlds: packet handling may
         // have replaced/respawned it after changeWorld() performed its first detach.
         // This also makes the ownership rule explicit for every path that queues a World.
+        // Players replaced by respawn() belong to the current world only (it deletes
+        // them once, dead); drop any pointer an abandoned world still keeps.
+        for (World *w : worldsToDelete)
+            if (w != nullptr && w != theWorld)
+                for (Entity *retired : retiredLocalPlayers)
+                    w->forgetEntityPointer(retired);
+        // Keep the last few: a retired player can outlive several flushes inside
+        // worlds abandoned later (two dimension changes per respawn). A stale entry
+        // only ever removes a pointer from a world that is about to be deleted.
+        if (retiredLocalPlayers.size() > 16)
+            retiredLocalPlayers.erase(retiredLocalPlayers.begin(), retiredLocalPlayers.end() - 16);
         if (thePlayer != nullptr && theWorld != nullptr)
         {
             for (World *w : worldsToDelete)
@@ -3227,6 +3248,14 @@ void Minecraft::respawn(bool flag, int_t i, bool copyPlayerState)
     {
         j = thePlayer->entityId;
         theWorld->setEntityDead(thePlayer);
+        if (theWorld->multiplayerWorld)
+        {
+            // No world owns the replaced player any more: it is freed exactly once by
+            // flushDeferredPlayers(), even if its world is abandoned before ticking.
+            theWorld->detachEntityForWorldChange(thePlayer);
+            retiredLocalPlayers.push_back(thePlayer);
+            playersToDelete.push_back(thePlayer);
+        }
     }
 
     renderViewEntity = nullptr;

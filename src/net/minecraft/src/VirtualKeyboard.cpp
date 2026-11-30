@@ -24,6 +24,12 @@ namespace
 		"asdfghjkl_=",
 		"zxcvbnm/.-:",
 	};
+	const char* KB_ROWS_SHIFT[] = {
+		"!@#$%^&*()\xa7",
+		"QWERTYUIOP[",
+		"ASDFGHJKL]+",
+		"ZXCVBNM\\,_;",
+	};
 	const int KB_COLS     = 11;
 	const int KB_ROWCOUNT = 4;
 
@@ -194,9 +200,7 @@ void VirtualKeyboard::tick()
 	// Cross: type the selected key.
 	if (pressed & keyType)
 	{
-		char c = KB_ROWS[selY][selX];
-		if (shift && c >= 'a' && c <= 'z')
-			c = (char)(c - 'a' + 'A');
+		char c = (shift ? KB_ROWS_SHIFT : KB_ROWS)[selY][selX];
 		lwjgl::Keyboard::detail::pushChar((int)(unsigned char)c);
 	}
 	// Square: backspace.
@@ -217,18 +221,27 @@ void VirtualKeyboard::tick()
 		lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_RETURN, true);
 		lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_RETURN, false);
 	}
-	// Circle: close the keyboard by unfocusing the field (back to cursor nav).
-	if (pressed & keyClose)
+	// In GuiChat, White/Black (LB/RB on Xbox) are otherwise unused by the
+	// keyboard: Black triggers Tab autocomplete and White recalls sent history.
+	if (pressed & (PLATFORM_TEXT_TAB_LEFT | PLATFORM_TEXT_TAB_RIGHT))
 	{
-		// In the chat the keyboard IS the screen: B leaves the chat at once
-		// (Legacy), instead of first closing the keyboard over an empty chat.
 		Minecraft *mc = Minecraft::getMinecraft();
 		if (mc != nullptr && dynamic_cast<GuiChat *>(mc->currentScreen) != nullptr)
 		{
-			lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_ESCAPE, true);
-			lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_ESCAPE, false);
+			const int synthKey = (pressed & PLATFORM_TEXT_TAB_RIGHT)
+				? lwjgl::Keyboard::KEY_TAB
+				: lwjgl::Keyboard::KEY_UP;
+			lwjgl::Keyboard::detail::pushKey(synthKey, true);
+			lwjgl::Keyboard::detail::pushKey(synthKey, false);
 		}
-		else if (focusedField)
+	}
+	// Circle / B: close the keyboard by unfocusing the field.
+	// User 27-11 (chat double-B): in GuiChat, first B closes ONLY the virtual
+	// keyboard so the player sees the full chat log and can scroll it with
+	// Right Stick or D-pad; a second B inside GuiChat closes the chat screen.
+	if (pressed & keyClose)
+	{
+		if (focusedField)
 			focusedField->setFocused(false); // -> notifyFocus(this, false)
 	}
 }
@@ -289,7 +302,7 @@ void VirtualKeyboard::render(FontRenderer* font, int_t screenWidth, int_t screen
 		}
 	}
 	drawRect(px + 3, py + 3, px + panelW - 3, py + 14, 0xff000000);
-	drawString(font, preview, px + 5, py + 5, shift ? 0xffff80 : 0xffffff);
+	drawString(font, preview + "\xc2\xa7r", px + 5, py + 5, shift ? 0xffff80 : 0xffffff);
 
 	const int gridY = py + 16;
 	for (int row = 0; row < KB_ROWCOUNT; row++)
@@ -301,11 +314,17 @@ void VirtualKeyboard::render(FontRenderer* font, int_t screenWidth, int_t screen
 			const bool sel = (row == selY && col == selX);
 			drawRect(x0, y0, x0 + keyW - 2, y0 + keyH - 2, sel ? 0xffffffff : 0xff707070);
 			drawRect(x0 + 1, y0 + 1, x0 + keyW - 3, y0 + keyH - 3, sel ? 0xff606060 : 0xff101010);
-			char ch = KB_ROWS[row][col];
-			if (shift && ch >= 'a' && ch <= 'z')
-				ch = (char)(ch - 'a' + 'A');
-			const char s[2] = { ch, 0 };
-			drawString(font, std::string(s), x0 + 8, y0 + 5, 0xffffff);
+			const unsigned char ch = static_cast<unsigned char>((shift ? KB_ROWS_SHIFT : KB_ROWS)[row][col]);
+			if (ch == 0xa7)
+			{
+				drawString(font, "S", x0 + 6, y0 + 4, 0xffff55);
+				drawString(font, "S", x0 + 8, y0 + 6, 0xffff55);
+			}
+			else
+			{
+				const char s[2] = { static_cast<char>(ch), 0 };
+				drawString(font, std::string(s), x0 + 8, y0 + 5, 0xffffff);
+			}
 		}
 	}
 

@@ -21,6 +21,13 @@ public:
 	WorldInfo(WorldInfo *worldinfo);
 	~WorldInfo();
 
+	// Per-world mod detector (encargo 115). Filled from level.dat; written back with the
+	// providers below (set by ModManager) so the world remembers the mods/version it used.
+	std::string optiCraftMods;
+	std::string optiCraftVersion;
+	static std::string (*modsSignatureProvider)();
+	static const char *(*gameVersionProvider)();
+
 	NBTTagCompound *getNBTTagCompound();
 	NBTTagCompound *getNBTTagCompoundWithPlayer(const std::vector<EntityPlayer *> &list);
 	NBTTagCompound *getNBTTagCompoundWithPlayers(const std::vector<EntityPlayer *> &list);
@@ -71,6 +78,8 @@ public:
 	bool isHardcoreModeEnabled();
 	WorldType *getTerrainType();
 	void setTerrainType(WorldType *type);
+	const jstring &getGeneratorOptions() const { return generatorOptions; }
+	void setGeneratorOptions(const jstring &options) { generatorOptions = options; }
 	bool isLimitedWorld() const;
 	void setLimitedWorld(bool flag);
 	int_t getWorldSizeType() const;
@@ -88,6 +97,7 @@ public:
 private:
 	long_t randomSeed;
 	WorldType *terrainType;
+	jstring generatorOptions;
 	int_t spawnX;
 	int_t spawnY;
 	int_t spawnZ;

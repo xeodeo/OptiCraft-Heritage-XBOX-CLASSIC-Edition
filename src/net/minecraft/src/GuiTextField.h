@@ -42,6 +42,7 @@ public:
 	void setSelectionPos(int_t position);
 	void setCanLoseFocus(bool canLoseFocus);
 	void setEnabled(bool enabled) { isEnabled = enabled; }
+	void setYPosition(int_t y) { yPos = y; }
 	void setTextColor(int_t color) { enabledColor = color; }
 	void setDisabledTextColour(int_t color) { disabledColor = color; }
 
@@ -78,7 +79,7 @@ private:
 
 	FontRenderer *fontRenderer;
 	const int_t xPos;
-	const int_t yPos;
+	int_t yPos;
 	const int_t width;
 	const int_t height;
 	jstring text;

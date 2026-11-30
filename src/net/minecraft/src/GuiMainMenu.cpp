@@ -16,6 +16,8 @@
 #include "legacy/LegacyLanguageOptions.h"
 #include "GuiSelectWorld.h"
 #include "GuiMultiplayer.h"
+#include "GuiConnecting.h"
+#include <cstdio>
 #include "GuiTexturePacks.h"
 #include "mods/GuiMods.h"
 #include "StringTranslate.h"
@@ -166,6 +168,27 @@ GuiMainMenu::~GuiMainMenu()
 void GuiMainMenu::updateScreen()
 {
     ++panoramaTimer;
+#if XBOX_AUTOPILOT
+    // Test builds: D:\autoconnect.txt ("host port version") joins a server
+    // straight from the title screen, so multiplayer runs unattended in xemu.
+    static bool autoConnectTried = false;
+    if (!autoConnectTried && panoramaTimer > 40 && mc != nullptr)
+    {
+        autoConnectTried = true;
+        if (FILE *f = std::fopen("D:\\autoconnect.txt", "r"))
+        {
+            char host[128] = {0};
+            int port = 25565, version = 0;
+            const int fields = std::fscanf(f, "%127s %d %d", host, &port, &version);
+            std::fclose(f);
+            if (fields >= 1)
+            {
+                mc->displayGuiScreen(new GuiConnecting(mc, host, port, version));
+                return;
+            }
+        }
+    }
+#endif
     if (mc == nullptr || mc->gameSettings == nullptr || !mc->gameSettings->legacyUI)
         return;
 
@@ -307,7 +330,7 @@ void GuiMainMenu::initGui()
     const int_t y = height / 4 + 40;
     controlList.push_back(new GuiButton(1, width / 2 - 100, y, tr->translateKey("menu.singleplayer")));
     controlList.push_back(multiplayerButton = new GuiButton(2, width / 2 - 100, y + 24, tr->translateKey("menu.multiplayer")));
-    controlList.push_back(new GuiButton(3, width / 2 - 100, y + 48, uiText("Mods")));
+    controlList.push_back(new GuiButton(3, width / 2 - 100, y + 48, uiText("Mods & Textures")));
     controlList.push_back(new GuiButton(6, width / 2 - 100, y + 72, "Skins"));
 
     if (mc->hideQuitButton)
