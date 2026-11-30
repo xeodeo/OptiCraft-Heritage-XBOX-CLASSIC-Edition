@@ -64,8 +64,7 @@ bool EntityAITarget::isSuitableTarget(EntityLiving *target, bool includeInvulner
 {
 	if (taskOwner == nullptr || target == nullptr || target == taskOwner || !target->isEntityAlive())
 		return false;
-	if (target->boundingBox == nullptr || taskOwner->boundingBox == nullptr ||
-		target->boundingBox->maxY <= taskOwner->boundingBox->minY || target->boundingBox->minY >= taskOwner->boundingBox->maxY)
+	if (target->boundingBox == nullptr || taskOwner->boundingBox == nullptr)
 		return false;
 	if (!taskOwner->canAttackEntity(target))
 		return false;
