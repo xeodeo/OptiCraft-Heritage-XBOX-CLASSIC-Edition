@@ -59,6 +59,18 @@ option(PS2_OPTIMIZATION_VALIDATION "Enable low-overhead counters for validating 
 option(PS2_REMOTE_DEBUG "Enable hardware remote debugging through ps2link/ps2client" OFF)
 option(PS2_ENABLE_SOUND "Enable PS2 audsrv ADPCM sound backend" ON)
 option(PS2_ENABLE_NETWORK "Enable PS2 TCP multiplayer through PS2SDK ps2ip/SMAP" ON)
+# Usuario 30-11-2026: mirror UDP del log a <host>:9999 (igual que XBOX_NETLOG_HOST).
+# Vacio = no-op. Si se setea, el stack PS2_ENABLE_NETWORK tiene que estar ON.
+set(PS2_NETLOG_HOST "" CACHE STRING
+    "If non-empty, send each log line as a UDP datagram to this host on port 9999 (needs PS2_ENABLE_NETWORK)")
+
+# Usuario 30-11-2026: IP estatica para el PS2 (diagnostico netlog). Si se setea
+# se salta DHCP del todo; util cuando el DHCP de lwIP tarda / falla en la red
+# de casa del usuario (Battlefield si entra por config MC, pero nosotros no la
+# leemos). Formato "A,B,C,D" (se pasa tal cual a IP4_ADDR via macro).
+set(PS2_STATIC_IP ""      CACHE STRING "PS2 IP     a.b.c.d (vacio = DHCP)")
+set(PS2_STATIC_MASK    "255,255,255,0" CACHE STRING "PS2 mask   a,b,c,d")
+set(PS2_STATIC_GATEWAY "" CACHE STRING "PS2 gateway a.b.c.d (vacio = DHCP)")
 
 if(PS2_OPTIMIZATION_VALIDATION AND MC_LOG_LEVEL LESS 1)
     message(WARNING "PS2_OPTIMIZATION_VALIDATION needs MC_LOG_LEVEL=1 or higher to emit summaries")
@@ -323,6 +335,14 @@ target_compile_options(OptiCraft PRIVATE
     $<$<CONFIG:Release>:-fdata-sections>
 )
 
+set(_PS2_EFFECTIVE_LOG_LEVEL "${MC_LOG_LEVEL}")
+if(PS2_NETLOG_HOST AND _PS2_EFFECTIVE_LOG_LEVEL LESS 1)
+    # PS2_NETLOG_HOST / debug.log file logging is compiled out at MC_LOG_LEVEL=0;
+    # ps2-release preset defaults MC_LOG_LEVEL to 0, so bump to 1 when netlog is active.
+    message(STATUS "PS2 netlog: bumping effective MC_LOG_LEVEL from ${_PS2_EFFECTIVE_LOG_LEVEL} to 1")
+    set(_PS2_EFFECTIVE_LOG_LEVEL 1)
+endif()
+
 target_compile_definitions(OptiCraft PRIVATE
     "_EE"
     "PS2_PLATFORM"
@@ -338,7 +358,7 @@ target_compile_definitions(OptiCraft PRIVATE
     $<$<BOOL:${PS2_OPTIMIZATION_VALIDATION}>:PS2_OPTIMIZATION_VALIDATION>
     $<$<BOOL:${PS2_MERGE_WATER_TOPS}>:PS2_MERGE_WATER_TOPS>
     $<$<BOOL:${PS2_REMOTE_DEBUG}>:PS2_REMOTE_DEBUG>
-    MC_LOG_LEVEL=${MC_LOG_LEVEL}
+    MC_LOG_LEVEL=${_PS2_EFFECTIVE_LOG_LEVEL}
 )
 
 # Values, not booleans, and 0 is a meaningful setting for both -- so they are
@@ -352,6 +372,27 @@ if(NOT MC_LOG_COMMIT_EVERY STREQUAL "")
 endif()
 if(NOT PS2_ENABLE_SOUND)
     target_compile_definitions(OptiCraft PRIVATE "NO_SOUND")
+endif()
+if(PS2_NETLOG_HOST)
+    if(NOT PS2_ENABLE_NETWORK)
+        message(FATAL_ERROR "PS2_NETLOG_HOST=${PS2_NETLOG_HOST} requires PS2_ENABLE_NETWORK=ON")
+    endif()
+    target_compile_definitions(OptiCraft PRIVATE "PS2_NETLOG_HOST=\"${PS2_NETLOG_HOST}\"")
+    message(STATUS "PS2 netlog: UDP mirror to ${PS2_NETLOG_HOST}:9999")
+endif()
+if(PS2_STATIC_IP AND PS2_STATIC_GATEWAY)
+    if(NOT PS2_ENABLE_NETWORK)
+        message(FATAL_ERROR "PS2_STATIC_IP requires PS2_ENABLE_NETWORK=ON")
+    endif()
+    # "192.168.0.42" -> "192,168,0,42" para que entre tal cual en IP4_ADDR(...)
+    string(REPLACE "." "," _ps2_ip_bytes      "${PS2_STATIC_IP}")
+    string(REPLACE "." "," _ps2_mask_bytes    "${PS2_STATIC_MASK}")
+    string(REPLACE "." "," _ps2_gateway_bytes "${PS2_STATIC_GATEWAY}")
+    target_compile_definitions(OptiCraft PRIVATE
+        "PS2_STATIC_IP_BYTES=${_ps2_ip_bytes}"
+        "PS2_STATIC_MASK_BYTES=${_ps2_mask_bytes}"
+        "PS2_STATIC_GATEWAY_BYTES=${_ps2_gateway_bytes}")
+    message(STATUS "PS2 static IP: ${PS2_STATIC_IP}/${PS2_STATIC_MASK} gw=${PS2_STATIC_GATEWAY} (DHCP off)")
 endif()
 
 target_include_directories(OptiCraft PRIVATE

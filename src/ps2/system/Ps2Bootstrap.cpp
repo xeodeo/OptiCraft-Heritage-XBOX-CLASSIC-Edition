@@ -81,8 +81,12 @@ bool initialize(int argc, char** argv)
     {
         const std::string massRoot = Ps2Storage::massRoot();
         if (!massRoot.empty() && McLog::openSessionFile(massRoot.c_str()))
+        {
+            logOpened = true;
             MC_LOG_INFO("platform", "[PS2] debug.log redirected to %s\n", massRoot.c_str());
+        }
     }
+    McLog::flush();
 
     MC_LOG_INFO("platform", "[PS2] assets: %s (%s)\n", Ps2Assets::dataDir(), Ps2Assets::sourceName());
     MC_LOG_DEBUG("ps2.boot", "[PS2] assets resolved\n");

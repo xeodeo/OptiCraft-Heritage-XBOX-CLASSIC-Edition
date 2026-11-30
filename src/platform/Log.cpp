@@ -11,6 +11,13 @@ extern "C" void xboxLogRingAppend(const char* line);
 extern "C" void xboxNetLogSend(const char* line);
 #endif
 
+#if PLATFORM_PS2
+// src/ps2/system/Ps2NetLog.cpp: optional UDP copy to a PC (PS2_NETLOG_HOST).
+// Usuario 30-11-2026: mismo flujo que Xbox para ver el log en vivo y
+// diagnosticar donde se va el lag de PS2.
+extern "C" void ps2NetLogSend(const char* line);
+#endif
+
 #if PLATFORM_WII
 extern "C" void wiiPlatformLogWrite(const char* line);
 #endif
@@ -218,6 +225,15 @@ bool McLog::openSessionFile(const char* directory)
 #endif
 }
 
+const char* McLog::sessionFilePath()
+{
+#if MC_LOG_LEVEL > 0
+    return g_logPath[0] ? g_logPath : "(none)";
+#else
+    return "(disabled)";
+#endif
+}
+
 void McLog::flush()
 {
 #if MC_LOG_LEVEL > 0
@@ -285,6 +301,14 @@ void McLog::write(Level level, const char* category, const char* fmt, ...)
 #elif PLATFORM_XBOX
     xboxLogRingAppend(line);
     xboxNetLogSend(line);
+#elif PLATFORM_PS2
+    if (shouldWriteConsole(level, safeCategory))
+    {
+        ::fputs(line, stdout);
+        ::fflush(stdout);
+    }
+    // Enviar ademas a UDP si se compilo con PS2_NETLOG_HOST (si no, no-op).
+    ps2NetLogSend(line);
 #else
     if (shouldWriteConsole(level, safeCategory))
     {

@@ -53,6 +53,10 @@ enum class Level
 // the first successful open wins.
 bool openSessionFile(const char* directory);
 
+// Returns the full path of the active debug.log file, or "(none)" if no file
+// sink is open (or logging is compiled out).
+const char* sessionFilePath();
+
 // Explicitly flushes the file sink. Error/warning messages are flushed
 // immediately; normal traffic is buffered to avoid turning debug logging into
 // a per-line filesystem sync on Wii/PS2.

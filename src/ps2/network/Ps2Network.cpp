@@ -24,6 +24,7 @@ int ps2ipc_ps2ip_getconfig(char *netif_name, t_ip_info *ip_info);
 }
 
 #include <atomic>
+#include <cstdio>
 #include <mutex>
 
 namespace
@@ -32,6 +33,29 @@ PlatformMutex s_initMutex;
 std::atomic_bool s_ready{false};
 bool s_stackInitialized = false;
 std::uint32_t s_localAddressNetworkOrder = 0;
+
+void formatIpv4(std::uint32_t networkOrder, char* out, std::size_t outSize)
+{
+    const auto* b = reinterpret_cast<const unsigned char*>(&networkOrder);
+    std::snprintf(out, outSize, "%u.%u.%u.%u",
+                  static_cast<unsigned>(b[0]),
+                  static_cast<unsigned>(b[1]),
+                  static_cast<unsigned>(b[2]),
+                  static_cast<unsigned>(b[3]));
+}
+
+void logSm0Config(const char* stage, const t_ip_info& info)
+{
+    char ipStr[20], maskStr[20], gwStr[20];
+    formatIpv4(info.ipaddr.s_addr, ipStr, sizeof(ipStr));
+    formatIpv4(info.netmask.s_addr, maskStr, sizeof(maskStr));
+    formatIpv4(info.gw.s_addr, gwStr, sizeof(gwStr));
+    MC_LOG_INFO("network", "[PS2] sm0 (%s): ip=%s mask=%s gw=%s dhcp=%u status=%u\n",
+                stage, ipStr, maskStr, gwStr,
+                static_cast<unsigned>(info.dhcp_enabled),
+                static_cast<unsigned>(info.dhcp_status));
+    McLog::flush();
+}
 
 void loadNetworkModules()
 {
@@ -48,6 +72,7 @@ void loadNetworkModules()
     // definitive test that the Ethernet path came up.
     MC_LOG_INFO("network", "[PS2] IRX network load: dev9=%d netman=%d smap=%d\n",
                 dev9, netman, smap);
+    McLog::flush();
 }
 
 bool startStackAndDhcp()
@@ -103,34 +128,74 @@ bool startStackAndDhcp()
     ip4_addr ip{};
     ip4_addr mask{};
     ip4_addr gateway{};
+#ifdef PS2_STATIC_IP_BYTES
+    // 30-11-2026: diagnostico netlog. En casa del usuario el DHCP lwIP tardaba
+    // demasiado o fallaba y dejaba al PS2 sin IP util; Battlefield si conecta
+    // porque usa la config guardada en MC por el Network Adapter Startup Disc,
+    // pero nosotros arrancamos lwIP de cero. IP estatica saca DHCP del medio.
+    //  -DPS2_STATIC_IP_BYTES=192,168,0,42
+    //  -DPS2_STATIC_MASK_BYTES=255,255,255,0
+    //  -DPS2_STATIC_GATEWAY_BYTES=192,168,0,1
+    // Wrapper variadico para que el preprocesador expanda primero la lista
+    // 192,168,0,42 y despues la pase como cuatro args a IP4_ADDR(a,b,c,d).
+    #define OC_IP4_ADDR_SPLIT(ip, ...) IP4_ADDR((ip), __VA_ARGS__)
+    OC_IP4_ADDR_SPLIT(&ip, PS2_STATIC_IP_BYTES);
+    OC_IP4_ADDR_SPLIT(&mask, PS2_STATIC_MASK_BYTES);
+    OC_IP4_ADDR_SPLIT(&gateway, PS2_STATIC_GATEWAY_BYTES);
+    #undef OC_IP4_ADDR_SPLIT
+#else
     IP4_ADDR(&ip, 169, 254, 0, 1);
     IP4_ADDR(&mask, 255, 255, 0, 0);
     IP4_ADDR(&gateway, 0, 0, 0, 0);
-    MC_LOG_INFO("network", "[PS2] calling ps2ipInit\n");
+#endif
+    char initIpStr[20], initMaskStr[20], initGwStr[20];
+    formatIpv4(ip.addr, initIpStr, sizeof(initIpStr));
+    formatIpv4(mask.addr, initMaskStr, sizeof(initMaskStr));
+    formatIpv4(gateway.addr, initGwStr, sizeof(initGwStr));
+    MC_LOG_INFO("network", "[PS2] calling ps2ipInit ip=%s mask=%s gw=%s\n",
+                initIpStr, initMaskStr, initGwStr);
     McLog::flush();
-    if (ps2ipInit(&ip, &mask, &gateway) < 0)
+    const int initRc = ps2ipInit(&ip, &mask, &gateway);
+    if (initRc < 0)
     {
-        MC_LOG_ERROR("network", "[PS2] ps2ipInit failed\n");
+        MC_LOG_ERROR("network", "[PS2] ps2ipInit failed rc=%d\n", initRc);
+        McLog::flush();
         return false;
     }
 
-    MC_LOG_INFO("network", "[PS2] ps2ipInit OK\n");
+    MC_LOG_INFO("network", "[PS2] ps2ipInit OK rc=%d\n", initRc);
     McLog::flush();
 
     t_ip_info info{};
     if (!ps2ip_getconfig(const_cast<char *>("sm0"), &info))
     {
         MC_LOG_ERROR("network", "[PS2] network interface sm0 was not registered\n");
+        McLog::flush();
         ps2ipDeinit();
         return false;
     }
+    logSm0Config("before-setconfig", info);
 
+#ifdef PS2_STATIC_IP_BYTES
+    MC_LOG_INFO("network", "[PS2] sm0 registered, applying static IP\n");
+    McLog::flush();
+    info.dhcp_enabled = 0;
+    // info.{ipaddr,netmask,gw} son struct in_addr (BSD) e ip es ip4_addr (lwIP);
+    // el valor NBO esta en .addr en uno y .s_addr en el otro, asi que copiamos
+    // el bruto en vez de asignar struct a struct, que no convierte entre tipos.
+    info.ipaddr.s_addr = ip.addr;
+    info.netmask.s_addr = mask.addr;
+    info.gw.s_addr = gateway.addr;
+#else
     MC_LOG_INFO("network", "[PS2] sm0 registered, enabling DHCP\n");
     McLog::flush();
     info.dhcp_enabled = 1;
-    if (!ps2ip_setconfig(&info))
+#endif
+    const int setRc = ps2ip_setconfig(&info);
+    if (!setRc)
     {
-        MC_LOG_ERROR("network", "[PS2] failed to enable DHCP on sm0\n");
+        MC_LOG_ERROR("network", "[PS2] ps2ip_setconfig failed rc=%d\n", setRc);
+        McLog::flush();
         ps2ipDeinit();
         return false;
     }
@@ -139,7 +204,11 @@ bool startStackAndDhcp()
     // finish later (for example after a cable is connected), and the next
     // connection attempt can then succeed without reinitializing lwIP.
     s_stackInitialized = true;
-    MC_LOG_INFO("network", "[PS2] DHCP client started\n");
+#ifdef PS2_STATIC_IP_BYTES
+    MC_LOG_INFO("network", "[PS2] ps2ip_setconfig OK rc=%d (static IP mode)\n", setRc);
+#else
+    MC_LOG_INFO("network", "[PS2] ps2ip_setconfig OK rc=%d (DHCP client started)\n", setRc);
+#endif
     McLog::flush();
     return true;
 #endif
@@ -171,16 +240,36 @@ bool initialize()
     // ps2ip_getconfig()/NETMAN RPCs during this window have caused intermittent
     // IOP stalls on real hardware, including loss of PAD input. The network
     // workers can safely wait here without blocking the render/input thread.
+#ifdef PS2_STATIC_IP_BYTES
+    // Static IP skips DHCP negotiation; wait briefly for SMAP PHY link-up.
+    constexpr int kDhcpGracePeriodUs = 3000000;
+#else
     constexpr int kDhcpGracePeriodUs = 10000000;
+#endif
     DelayThread(kDhcpGracePeriodUs);
+
+    t_ip_info resolved{};
+    if (ps2ip_getconfig(const_cast<char *>("sm0"), &resolved))
+    {
+        s_localAddressNetworkOrder = resolved.ipaddr.s_addr;
+        logSm0Config("resolved", resolved);
+    }
+    else
+    {
+        MC_LOG_ERROR("network", "[PS2] ps2ip_getconfig(sm0) failed after grace period\n");
+        McLog::flush();
+    }
 #endif
 
     s_ready.store(true, std::memory_order_release);
 #ifdef PS2_REMOTE_DEBUG
     MC_LOG_INFO("network", "[PS2] ps2link shared network ready; enabling socket attempts\n");
+#elif defined(PS2_STATIC_IP_BYTES)
+    MC_LOG_INFO("network", "[PS2] static IP grace period complete; enabling socket attempts\n");
 #else
     MC_LOG_INFO("network", "[PS2] DHCP grace period complete; enabling socket attempts\n");
 #endif
+    McLog::flush();
     return true;
 #endif
 }
