@@ -60,7 +60,6 @@ private:
         int_t defaultDyeDamage;   // fallback dye damage for wildcard -1 display (never Ink Sac)
         bool isFadeStar;          // true for star + dye fade preset
         bool isArmorDye;          // true for leather armor + dye preset
-        bool isFireworkDesigner;  // true for "Cohetes..." entry that opens the LCE fireworks panel
         bool canMake;
         unsigned short missingCells;   // bit per grid cell short of items
     };
@@ -90,18 +89,6 @@ private:
     void moveTier(int_t delta);
     void moveTab(int_t delta);
     void craftSelected();
-
-    // LCE Wii U 1.13-style interactive Fireworks configurator sub-panel
-    // (Star / Star Fade / Rocket with selectable flight power, shape, color,
-    // twinkle, trail and inventory star).
-    void openFireworksMenu();
-    void updateFireworksInput(const struct PlatformTextInputSnapshot &pad);
-    void rebuildFireworkCustomPreview();
-    void craftFireworkCustom();
-    void drawFireworksPanel();
-    int_t fireworkOptionCount() const;
-    void adjustFireworkOption(int_t delta);
-    std::vector<int_t> collectInventoryStarSlots() const;
 
     void click(int_t slot, int_t button, bool shift);
     int_t findInventorySlot(int_t id, int_t damage) const;
@@ -133,20 +120,6 @@ private:
     int_t displayMode;   // 0 inventory, 1 ingredients (X toggles, as in Legacy)
     std::map<int_t, ItemStack *> icons;
     std::vector<ItemStack *> ownedOutputs;
-
-    // Interactive Fireworks configurator state
-    bool fireworksMenuOpen;
-    int_t fwMode;         // 0 = Star, 1 = Fade, 2 = Rocket
-    int_t fwRow;          // selected option row in current mode
-    int_t fwDye;          // 0..15 dye damage for Star / Fade
-    int_t fwShape;        // 0=SmallBall, 1=LargeBall, 2=Star, 3=Creeper, 4=Burst
-    bool fwTwinkle;       // glowstone dust
-    bool fwTrail;         // diamond
-    int_t fwFlight;       // 1..3 gunpowder for Rocket
-    int_t fwStarIndex;    // Rocket: 0=none, 1..N=inv star; Fade: 0..N-1=inv star
-    int_t fwStarSlot;     // actual container slot of chosen inventory star (-1 if none)
-    Entry fwCustomEntry;
-    ItemStack *fwCustomOutput;
 
     static RenderItem *itemRenderer;
 };

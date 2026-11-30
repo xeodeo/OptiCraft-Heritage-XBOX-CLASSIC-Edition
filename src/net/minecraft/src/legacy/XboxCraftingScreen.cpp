@@ -39,7 +39,6 @@
 #include "net/minecraft/src/ShapelessRecipes.h"
 #include "net/minecraft/src/Slot.h"
 #include "net/minecraft/src/SoundManager.h"
-#include "net/minecraft/src/StringTranslate.h"
 #include "platform/Input.h"
 #include "platform/PlatformTuning.h"
 #include "platform/RenderAPI.h"
@@ -89,53 +88,19 @@ void playSound(Minecraft *mc, const char *name)
     if (mc != nullptr && mc->sndManager != nullptr)
         mc->sndManager->playSoundFX(name, 1.0f, 1.0f);
 }
-
-bool craftIsSpanish()
-{
-    StringTranslate *tr = StringTranslate::getInstance();
-    return tr != nullptr && tr->getCurrentLanguage().rfind("es_", 0) == 0;
-}
-
-const char *dyeColorName(int_t dmg, bool es)
-{
-    static const char *const kEn[16] = {
-        "Black", "Red", "Green", "Brown", "Blue", "Purple", "Cyan", "Light Gray",
-        "Gray", "Pink", "Lime", "Yellow", "Light Blue", "Magenta", "Orange", "White"
-    };
-    static const char *const kEs[16] = {
-        "Negro", "Rojo", "Verde", "Marron", "Azul", "Morado", "Cian", "Gris claro",
-        "Gris", "Rosa", "Lima", "Amarillo", "Azul claro", "Magenta", "Naranja", "Blanco"
-    };
-    const int_t idx = std::max<int_t>(0, std::min<int_t>(dmg, 15));
-    return es ? kEs[idx] : kEn[idx];
-}
-
-const char *fireworkShapeName(int_t shape, bool es)
-{
-    static const char *const kEn[5] = { "Small Ball", "Large Ball", "Star", "Creeper", "Burst" };
-    static const char *const kEs[5] = { "Bola pequena", "Bola grande", "Estrella", "Creeper", "Estallido" };
-    const int_t idx = std::max<int_t>(0, std::min<int_t>(shape, 4));
-    return es ? kEs[idx] : kEn[idx];
-}
 } // namespace
 
 RenderItem *XboxCraftingScreen::itemRenderer = nullptr;
 
 XboxCraftingScreen::XboxCraftingScreen(EntityPlayer *player)
     : GuiContainer(player->inventorySlots, false), gridSize(2), tab(0), column(0), lastSignature(0),
-      feedbackTicks(0), feedbackOk(false), displayMode(0),
-      fireworksMenuOpen(false), fwMode(0), fwRow(0), fwDye(1), fwShape(0),
-      fwTwinkle(false), fwTrail(false), fwFlight(1), fwStarIndex(0), fwStarSlot(-1),
-      fwCustomEntry(), fwCustomOutput(nullptr)
+      feedbackTicks(0), feedbackOk(false), displayMode(0)
 {
 }
 
 XboxCraftingScreen::XboxCraftingScreen(EntityPlayer *player, World *world, int_t x, int_t y, int_t z)
     : GuiContainer(new ContainerWorkbench(player->inventory, world, x, y, z), true), gridSize(3), tab(0),
-      column(0), lastSignature(0), feedbackTicks(0), feedbackOk(false), displayMode(0),
-      fireworksMenuOpen(false), fwMode(0), fwRow(0), fwDye(1), fwShape(0),
-      fwTwinkle(false), fwTrail(false), fwFlight(1), fwStarIndex(0), fwStarSlot(-1),
-      fwCustomEntry(), fwCustomOutput(nullptr)
+      column(0), lastSignature(0), feedbackTicks(0), feedbackOk(false), displayMode(0)
 {
 }
 
@@ -145,7 +110,6 @@ XboxCraftingScreen::~XboxCraftingScreen()
         delete icon.second;
     for (ItemStack *stack : ownedOutputs)
         delete stack;
-    delete fwCustomOutput;
 }
 
 ItemStack *XboxCraftingScreen::iconStack(int_t id, int_t damage)
@@ -214,7 +178,6 @@ void XboxCraftingScreen::buildEntries()
         entry.defaultDyeDamage = 1;
         entry.isFadeStar = false;
         entry.isArmorDye = false;
-        entry.isFireworkDesigner = false;
         entry.canMake = false;
         entry.missingCells = 0;
         for (int_t i = 0; i < 9; ++i)
@@ -313,7 +276,6 @@ void XboxCraftingScreen::addDynamicArmorDyeEntries()
         entry.defaultDyeDamage = 1;
         entry.isFadeStar = false;
         entry.isArmorDye = true;
-        entry.isFireworkDesigner = false;
         entry.canMake = false;
         entry.missingCells = 0;
         for (int_t i = 0; i < 9; ++i)
@@ -353,7 +315,6 @@ void XboxCraftingScreen::addDynamicFireworkEntries()
         entry.defaultDyeDamage = defaultDyeDamage;
         entry.isFadeStar = isFadeStar;
         entry.isArmorDye = false;
-        entry.isFireworkDesigner = false;
         entry.canMake = false;
         entry.missingCells = 0;
         for (int_t i = 0; i < 9; ++i)
@@ -433,34 +394,6 @@ void XboxCraftingScreen::addDynamicFireworkEntries()
     const int_t idGunpowder = Item::gunpowder->shiftedIndex;
     const int_t idStar = Item::fireworkCharge->shiftedIndex;
     const int_t idDye = Item::dyePowder->shiftedIndex;
-
-    // Dedicated "Cohetes..." / "Fireworks..." launcher entry (modeled after LCE
-    // Wii U 1.13's custom Fireworks crafting tab): sits at the top of the
-    // Firework Rocket column so pressing A opens the interactive configurator.
-    {
-        ItemStack *designerIcon = makeRocketPreview(1, true);
-        ownedOutputs.push_back(designerIcon);
-        Entry designer;
-        designer.recipe = nullptr;
-        designer.output = designerIcon;
-        designer.defaultDyeDamage = 1;
-        designer.isFadeStar = false;
-        designer.isArmorDye = false;
-        designer.isFireworkDesigner = true;
-        designer.canMake = true;
-        designer.missingCells = 0;
-        for (int_t i = 0; i < 9; ++i)
-        {
-            designer.cellId[i] = 0;
-            designer.cellDamage[i] = -1;
-        }
-        designer.cellId[0] = idPaper;     designer.cellDamage[0] = 0;
-        designer.cellId[1] = idGunpowder; designer.cellDamage[1] = 0;
-        designer.cellId[2] = idStar;      designer.cellDamage[2] = -1;
-        designer.needs.push_back({ idPaper, 0, 1 });
-        designer.needs.push_back({ idGunpowder, 0, 1 });
-        entries.push_back(designer);
-    }
 
     // Firework Rocket presets (flight 1-3, with and without star)
     pushPreset(makeRocketPreview(1, false), 1, false, { { idPaper, 0 }, { idGunpowder, 0 } });
@@ -730,15 +663,6 @@ void XboxCraftingScreen::refreshAvailability()
         for (int_t index : col.entries)
         {
             Entry &entry = entries[index];
-            if (entry.isFireworkDesigner)
-            {
-                // The "Cohetes..." launcher entry is always selectable so the
-                // player can inspect and configure recipes even before gathering
-                // every ingredient (matching LCE Wii U's custom fireworks tab).
-                entry.canMake = true;
-                entry.missingCells = 0;
-                continue;
-            }
             entry.canMake = true;
             entry.missingCells = 0;
             for (const Ingredient &need : entry.needs)
@@ -814,11 +738,6 @@ void XboxCraftingScreen::updateScreen()
     refreshAvailability();
 
     const PlatformTextInputSnapshot pad = platformTextInputSnapshot(platformMenuPad());
-    if (fireworksMenuOpen)
-    {
-        updateFireworksInput(pad);
-        return;
-    }
     if ((pad.pressed & (PLATFORM_TEXT_CLOSE | PLATFORM_TEXT_SHIFT)) != 0)
     {
         playSound(mc, "random.back");
@@ -892,11 +811,6 @@ void XboxCraftingScreen::clearGrid()
 void XboxCraftingScreen::craftSelected()
 {
     Entry *entry = selectedEntry();
-    if (entry != nullptr && entry->isFireworkDesigner)
-    {
-        openFireworksMenu();
-        return;
-    }
     InventoryPlayer *inventory = mc->thePlayer->inventory;
     if (entry == nullptr || !entry->canMake || inventory->getItemStack() != nullptr)
     {
@@ -1338,11 +1252,7 @@ void XboxCraftingScreen::drawScreen(int_t, int_t, float_t)
     {
         const std::vector<std::string> info = entry->output->getItemNameandInformation();
         std::string title = info.empty() ? std::string() : info[0];
-        if (entry->isFireworkDesigner)
-        {
-            title = craftIsSpanish() ? "Cohetes..." : "Fireworks...";
-        }
-        else if (info.size() > 1 && Item::firework != nullptr && entry->output->itemID == Item::firework->shiftedIndex)
+        if (info.size() > 1 && Item::firework != nullptr && entry->output->itemID == Item::firework->shiftedIndex)
         {
             std::string detail = info[1];
             const std::string flightPrefix = "Flight Duration: ";
@@ -1382,510 +1292,6 @@ void XboxCraftingScreen::drawScreen(int_t, int_t, float_t)
             sc.s(L.panelW));
 
     drawHints();
-    if (fireworksMenuOpen)
-        drawFireworksPanel();
-}
-
-// --- LCE Wii U-style interactive Fireworks configurator ----------------------
-//
-// Modeled on lce-wiiu-reborn's IUIScene_CraftingMenu (m_currentTab == 2,
-// Fireworks custom recipes): three sub-modes (Star, Star Fade, Rocket) let the
-// player combine any dye color, shape, twinkle, trail, flight power (1-3) and
-// inventory star, previewing the live 3x3 grid and resulting NBT item before
-// crafting through the real container slots (RecipesFireworks).
-
-std::vector<int_t> XboxCraftingScreen::collectInventoryStarSlots() const
-{
-    std::vector<int_t> slots;
-    if (inventorySlots == nullptr || Item::fireworkCharge == nullptr)
-        return slots;
-    const int_t idStar = Item::fireworkCharge->shiftedIndex;
-    const int_t count = static_cast<int_t>(inventorySlots->slots.size());
-    for (int_t slot = count - INVENTORY_SLOTS; slot < count; ++slot)
-    {
-        if (slot < 0)
-            continue;
-        ItemStack *st = inventorySlots->slots[slot]->getStack();
-        if (st != nullptr && st->itemID == idStar && st->hasTagCompound() && st->getTagCompound()->hasKey("Explosion"))
-            slots.push_back(slot);
-    }
-    return slots;
-}
-
-void XboxCraftingScreen::openFireworksMenu()
-{
-    fireworksMenuOpen = true;
-    fwRow = 0;
-    // Pre-select a dye the player actually carries so crafting works in one press.
-    fwDye = firstMatchingDyeDamage(fwDye);
-    rebuildFireworkCustomPreview();
-    playSound(mc, "random.action");
-}
-
-int_t XboxCraftingScreen::fireworkOptionCount() const
-{
-    if (fwMode == 0) return 5; // Mode, Color, Shape, Twinkle, Trail
-    if (fwMode == 1) return 3; // Mode, Star, Fade Color
-    return 3;                  // Mode, Flight (1-3), Star
-}
-
-void XboxCraftingScreen::adjustFireworkOption(int_t delta)
-{
-    if (fwRow == 0)
-    {
-        fwMode = (fwMode + delta + 3) % 3;
-        fwRow = 0;
-        fwStarIndex = 0;
-    }
-    else if (fwMode == 0)
-    {
-        if (fwRow == 1) fwDye = (fwDye + delta + 16) % 16;
-        else if (fwRow == 2) fwShape = (fwShape + delta + 5) % 5;
-        else if (fwRow == 3) fwTwinkle = !fwTwinkle;
-        else if (fwRow == 4) fwTrail = !fwTrail;
-    }
-    else if (fwMode == 1)
-    {
-        const std::vector<int_t> stars = collectInventoryStarSlots();
-        if (fwRow == 1 && !stars.empty())
-            fwStarIndex = (fwStarIndex + delta + static_cast<int_t>(stars.size())) % static_cast<int_t>(stars.size());
-        else if (fwRow == 2)
-            fwDye = (fwDye + delta + 16) % 16;
-    }
-    else
-    {
-        const std::vector<int_t> stars = collectInventoryStarSlots();
-        const int_t starChoices = static_cast<int_t>(stars.size()) + 1; // 0 = none
-        if (fwRow == 1)
-            fwFlight = ((fwFlight - 1 + delta + 3) % 3) + 1;
-        else if (fwRow == 2)
-            fwStarIndex = (fwStarIndex + delta + starChoices) % starChoices;
-    }
-    rebuildFireworkCustomPreview();
-    playSound(mc, "random.focus");
-}
-
-void XboxCraftingScreen::updateFireworksInput(const PlatformTextInputSnapshot &pad)
-{
-    if ((pad.pressed & (PLATFORM_TEXT_CLOSE | PLATFORM_TEXT_SHIFT)) != 0)
-    {
-        fireworksMenuOpen = false;
-        playSound(mc, "random.back");
-        return;
-    }
-    if ((pad.pressed & PLATFORM_TEXT_TAB_LEFT) != 0)
-    {
-        fwMode = (fwMode + 2) % 3;
-        fwRow = 0;
-        fwStarIndex = 0;
-        rebuildFireworkCustomPreview();
-        playSound(mc, "random.scroll");
-        return;
-    }
-    if ((pad.pressed & PLATFORM_TEXT_TAB_RIGHT) != 0)
-    {
-        fwMode = (fwMode + 1) % 3;
-        fwRow = 0;
-        fwStarIndex = 0;
-        rebuildFireworkCustomPreview();
-        playSound(mc, "random.scroll");
-        return;
-    }
-    const int_t rows = fireworkOptionCount();
-    if ((pad.pressed & PLATFORM_TEXT_UP) != 0)
-    {
-        fwRow = (fwRow - 1 + rows) % rows;
-        playSound(mc, "random.focus");
-    }
-    else if ((pad.pressed & PLATFORM_TEXT_DOWN) != 0)
-    {
-        fwRow = (fwRow + 1) % rows;
-        playSound(mc, "random.focus");
-    }
-    else if ((pad.pressed & PLATFORM_TEXT_LEFT) != 0)
-    {
-        adjustFireworkOption(-1);
-    }
-    else if ((pad.pressed & PLATFORM_TEXT_RIGHT) != 0)
-    {
-        adjustFireworkOption(1);
-    }
-    else if ((pad.pressed & PLATFORM_TEXT_TYPE) != 0)
-    {
-        craftFireworkCustom();
-    }
-}
-
-void XboxCraftingScreen::rebuildFireworkCustomPreview()
-{
-    delete fwCustomOutput;
-    fwCustomOutput = nullptr;
-    fwStarSlot = -1;
-
-    fwCustomEntry = Entry{};
-    fwCustomEntry.recipe = nullptr;
-    fwCustomEntry.output = nullptr;
-    fwCustomEntry.defaultDyeDamage = fwDye;
-    fwCustomEntry.isFadeStar = (fwMode == 1);
-    fwCustomEntry.isArmorDye = false;
-    fwCustomEntry.isFireworkDesigner = false;
-    fwCustomEntry.canMake = false;
-    fwCustomEntry.missingCells = 0;
-    for (int_t i = 0; i < 9; ++i)
-    {
-        fwCustomEntry.cellId[i] = 0;
-        fwCustomEntry.cellDamage[i] = -1;
-    }
-
-    if (Item::firework == nullptr || Item::fireworkCharge == nullptr ||
-        Item::paper == nullptr || Item::gunpowder == nullptr || Item::dyePowder == nullptr)
-        return;
-
-    const int_t idPaper = Item::paper->shiftedIndex;
-    const int_t idGunpowder = Item::gunpowder->shiftedIndex;
-    const int_t idStar = Item::fireworkCharge->shiftedIndex;
-    const int_t idDye = Item::dyePowder->shiftedIndex;
-    const std::vector<int_t> invStars = collectInventoryStarSlots();
-    const int_t maxCells = gridSize * gridSize;
-
-    int_t cellCount = 0;
-    auto addCell = [&](int_t id, int_t dmg) {
-        if (cellCount < 9)
-        {
-            fwCustomEntry.cellId[cellCount] = id;
-            fwCustomEntry.cellDamage[cellCount] = dmg;
-            ++cellCount;
-        }
-    };
-
-    if (fwMode == 0)
-    {
-        // Firework Star: gunpowder + dye + optional shape + optional twinkle/trail
-        addCell(idGunpowder, 0);
-        addCell(idDye, fwDye);
-        if (fwShape == 1 && Item::fireballCharge != nullptr) addCell(Item::fireballCharge->shiftedIndex, 0);
-        else if (fwShape == 2 && Item::goldNugget != nullptr) addCell(Item::goldNugget->shiftedIndex, 0);
-        else if (fwShape == 3 && Item::skull != nullptr) addCell(Item::skull->shiftedIndex, -1);
-        else if (fwShape == 4 && Item::feather != nullptr) addCell(Item::feather->shiftedIndex, 0);
-        if (fwTwinkle && Item::lightStoneDust != nullptr) addCell(Item::lightStoneDust->shiftedIndex, 0);
-        if (fwTrail && Item::diamond != nullptr) addCell(Item::diamond->shiftedIndex, 0);
-
-        fwCustomOutput = new ItemStack(Item::fireworkCharge, 1, 0);
-        NBTTagCompound *root = new NBTTagCompound();
-        NBTTagCompound *exp = new NBTTagCompound("Explosion");
-        exp->setByte("Type", static_cast<byte_t>(fwShape));
-        exp->setIntArray("Colors", { ItemDye::worldChunkManager[fwDye] });
-        if (fwTwinkle) exp->setBoolean("Flicker", true);
-        if (fwTrail) exp->setBoolean("Trail", true);
-        root->setTag("Explosion", exp);
-        fwCustomOutput->setTagCompound(root);
-    }
-    else if (fwMode == 1)
-    {
-        // Star Fade: inventory star + fade dye
-        addCell(idStar, -1);
-        addCell(idDye, fwDye);
-
-        NBTTagCompound *srcExp = nullptr;
-        if (!invStars.empty())
-        {
-            fwStarIndex = std::max<int_t>(0, std::min<int_t>(fwStarIndex, static_cast<int_t>(invStars.size()) - 1));
-            fwStarSlot = invStars[fwStarIndex];
-            ItemStack *st = inventorySlots->slots[fwStarSlot]->getStack();
-            if (st != nullptr && st->hasTagCompound() && st->getTagCompound()->hasKey("Explosion"))
-                srcExp = st->getTagCompound()->getCompoundTag("Explosion");
-        }
-        fwCustomOutput = new ItemStack(Item::fireworkCharge, 1, 0);
-        NBTTagCompound *root = new NBTTagCompound();
-        NBTTagCompound *exp = srcExp != nullptr ? static_cast<NBTTagCompound *>(srcExp->copy()) : new NBTTagCompound("Explosion");
-        if (srcExp == nullptr)
-        {
-            exp->setByte("Type", 0);
-            exp->setIntArray("Colors", { ItemDye::worldChunkManager[13] });
-        }
-        exp->setIntArray("FadeColors", { ItemDye::worldChunkManager[fwDye] });
-        root->setTag("Explosion", exp);
-        fwCustomOutput->setTagCompound(root);
-    }
-    else
-    {
-        // Firework Rocket: paper + 1..3 gunpowder + optional inventory star
-        addCell(idPaper, 0);
-        for (int_t p = 0; p < fwFlight; ++p)
-            addCell(idGunpowder, 0);
-
-        NBTTagCompound *srcExp = nullptr;
-        if (!invStars.empty() && fwStarIndex > 0)
-        {
-            if (fwStarIndex > static_cast<int_t>(invStars.size()))
-                fwStarIndex = static_cast<int_t>(invStars.size());
-            fwStarSlot = invStars[fwStarIndex - 1];
-            addCell(idStar, -1);
-            ItemStack *st = inventorySlots->slots[fwStarSlot]->getStack();
-            if (st != nullptr && st->hasTagCompound() && st->getTagCompound()->hasKey("Explosion"))
-                srcExp = st->getTagCompound()->getCompoundTag("Explosion");
-        }
-        else
-        {
-            fwStarIndex = 0;
-        }
-
-        fwCustomOutput = new ItemStack(Item::firework, 1, 0);
-        NBTTagCompound *root = new NBTTagCompound();
-        NBTTagCompound *fw = new NBTTagCompound("Fireworks");
-        fw->setByte("Flight", static_cast<byte_t>(fwFlight));
-        if (srcExp != nullptr)
-        {
-            NBTTagList *list = new NBTTagList("Explosions");
-            list->appendTag(srcExp->copy());
-            fw->setTag("Explosions", list);
-        }
-        root->setTag("Fireworks", fw);
-        fwCustomOutput->setTagCompound(root);
-    }
-
-    fwCustomEntry.output = fwCustomOutput;
-    for (int_t i = 0; i < cellCount; ++i)
-    {
-        bool merged = false;
-        for (Ingredient &need : fwCustomEntry.needs)
-        {
-            if (need.id == fwCustomEntry.cellId[i] && need.damage == fwCustomEntry.cellDamage[i])
-            {
-                ++need.count;
-                merged = true;
-                break;
-            }
-        }
-        if (!merged)
-            fwCustomEntry.needs.push_back({ fwCustomEntry.cellId[i], fwCustomEntry.cellDamage[i], 1 });
-    }
-
-    fwCustomEntry.canMake = (cellCount <= maxCells);
-    for (const Ingredient &need : fwCustomEntry.needs)
-    {
-        int_t have = (need.id == idStar && fwStarSlot >= 0) ? 1 : countInInventory(need.id, need.damage);
-        if (need.id == idStar && fwMode == 1 && fwStarSlot < 0)
-            have = 0;
-        int_t missing = need.count - have;
-        if (missing <= 0)
-            continue;
-        fwCustomEntry.canMake = false;
-        for (int_t cell = cellCount - 1; cell >= 0 && missing > 0; --cell)
-        {
-            if (fwCustomEntry.cellId[cell] == need.id && fwCustomEntry.cellDamage[cell] == need.damage)
-            {
-                fwCustomEntry.missingCells |= static_cast<unsigned short>(1u << cell);
-                --missing;
-            }
-        }
-    }
-}
-
-void XboxCraftingScreen::craftFireworkCustom()
-{
-    rebuildFireworkCustomPreview();
-    InventoryPlayer *inventory = mc->thePlayer->inventory;
-    if (!fwCustomEntry.canMake || fwCustomOutput == nullptr || inventory->getItemStack() != nullptr)
-    {
-        feedbackOk = false;
-        feedbackTicks = FEEDBACK_TICKS;
-        playSound(mc, "random.back");
-        return;
-    }
-
-    const int_t idStar = Item::fireworkCharge != nullptr ? Item::fireworkCharge->shiftedIndex : -1;
-    bool placed = true;
-    for (int_t cell = 0; cell < gridSize * gridSize && placed; ++cell)
-    {
-        if (fwCustomEntry.cellId[cell] == 0)
-            continue;
-        const int_t from = (fwCustomEntry.cellId[cell] == idStar && fwStarSlot >= 0)
-            ? fwStarSlot
-            : findInventorySlot(fwCustomEntry.cellId[cell], fwCustomEntry.cellDamage[cell]);
-        if (from < 0)
-        {
-            placed = false;
-            break;
-        }
-        click(from, 0, false);
-        click(1 + cell, 1, false);
-        if (inventory->getItemStack() != nullptr)
-            click(from, 0, false);
-        if (inventory->getItemStack() != nullptr)
-            placed = false;
-    }
-
-    ItemStack *result = inventorySlots->slots[0]->getStack();
-    const bool ok = placed && result != nullptr && result->itemID == fwCustomOutput->itemID;
-    if (ok)
-        click(0, 0, true);
-    clearGrid();
-
-    feedbackOk = ok && !inventorySlots->slots[0]->getHasStack();
-    feedbackTicks = FEEDBACK_TICKS;
-    if (feedbackOk)
-        playSound(mc, "random.pop");
-    lastSignature = 0;
-    refreshAvailability();
-    rebuildFireworkCustomPreview();
-}
-
-void XboxCraftingScreen::drawFireworksPanel()
-{
-    const bool es = craftIsSpanish();
-    const int_t hintY = legacyHintRowY(height);
-    const int_t panelW = std::min<int_t>(width - 16, 336);
-    const int_t panelH = std::min<int_t>(hintY - 14, 198);
-    const int_t px = (width - panelW) / 2;
-    const int_t py = std::max<int_t>(6, (hintY - panelH) / 2);
-    const int_t t1 = 1, t2 = 2;
-
-    drawRect(0, 0, width, height, 0x70000000);
-    drawRaised(px, py, px + panelW, py + panelH, t1, t2, C_WHITE, C_BODY, false);
-
-    // Title + mode strip
-    const char *modeTitlesEs[3] = { "Estrella", "Degradado", "Cohete" };
-    const char *modeTitlesEn[3] = { "Star", "Fade", "Rocket" };
-    const int_t tabW = (panelW - 16) / 3;
-    for (int_t m = 0; m < 3; ++m)
-    {
-        const int_t tx0 = px + 8 + m * tabW;
-        const int_t tx1 = tx0 + tabW - 2;
-        drawRaised(tx0, py + 7, tx1, py + 23, t1, 1, m == fwMode ? C_WHITE : C_TAB_LIGHT,
-                   m == fwMode ? C_BODY : C_TAB, false);
-        drawDarkCentred(es ? modeTitlesEs[m] : modeTitlesEn[m], (tx0 + tx1) / 2, py + 11, tabW - 6);
-    }
-
-    // Left column: option rows
-    const int_t optX = px + 10;
-    const int_t optW = panelW - 140;
-    const int_t optTop = py + 30;
-    const int_t rowH = 22;
-    const std::vector<int_t> invStars = collectInventoryStarSlots();
-
-    std::string labels[5];
-    std::string values[5];
-    int_t swatchRgb[5] = { -1, -1, -1, -1, -1 };
-    const int_t rows = fireworkOptionCount();
-
-    labels[0] = es ? "Tipo" : "Mode";
-    values[0] = es ? modeTitlesEs[fwMode] : modeTitlesEn[fwMode];
-    if (fwMode == 0)
-    {
-        labels[1] = es ? "Color" : "Color";
-        values[1] = std::string(dyeColorName(fwDye, es)) + " (" +
-            std::to_string(countInInventory(Item::dyePowder->shiftedIndex, fwDye)) + ")";
-        swatchRgb[1] = ItemDye::worldChunkManager[fwDye];
-        labels[2] = es ? "Forma" : "Shape";
-        values[2] = fireworkShapeName(fwShape, es);
-        labels[3] = es ? "Titileo" : "Twinkle";
-        values[3] = fwTwinkle ? (es ? "Si" : "Yes") : "No";
-        labels[4] = es ? "Rastro" : "Trail";
-        values[4] = fwTrail ? (es ? "Si" : "Yes") : "No";
-    }
-    else if (fwMode == 1)
-    {
-        labels[1] = es ? "Estrella" : "Star";
-        values[1] = invStars.empty()
-            ? (es ? "(Sin estrellas)" : "(No stars)")
-            : ("#" + std::to_string(fwStarIndex + 1) + " / " + std::to_string(invStars.size()));
-        labels[2] = es ? "Degradado" : "Fade";
-        values[2] = std::string(dyeColorName(fwDye, es)) + " (" +
-            std::to_string(countInInventory(Item::dyePowder->shiftedIndex, fwDye)) + ")";
-        swatchRgb[2] = ItemDye::worldChunkManager[fwDye];
-    }
-    else
-    {
-        labels[1] = es ? "Potencia" : "Flight";
-        values[1] = std::to_string(fwFlight) + " (" +
-            std::to_string(countInInventory(Item::gunpowder->shiftedIndex, 0)) + ")";
-        labels[2] = es ? "Estrella" : "Star";
-        values[2] = (fwStarIndex == 0 || invStars.empty())
-            ? (es ? "Ninguna" : "None")
-            : ("#" + std::to_string(fwStarIndex) + " / " + std::to_string(invStars.size()));
-    }
-
-    for (int_t r = 0; r < rows; ++r)
-    {
-        const int_t ry0 = optTop + r * (rowH + 3);
-        const int_t ry1 = ry0 + rowH;
-        drawSunken(optX, ry0, optX + optW, ry1, t1, r == fwRow ? 0xffb8c4b5 : C_RECESS);
-        if (r == fwRow)
-            drawHighlight(optX - 2, ry0 - 2, optX + optW + 2, ry1 + 2, 1);
-        fontRenderer->drawString(labels[r] + ":", optX + 5, ry0 + 7, C_TEXT);
-        const std::string valStr = "< " + values[r] + " >";
-        const int_t valW = fontRenderer->getStringWidth(valStr);
-        fontRenderer->drawString(valStr, optX + optW - valW - 5, ry0 + 7, C_TEXT);
-        if (swatchRgb[r] >= 0)
-        {
-            const int_t sx = optX + optW - valW - 18;
-            drawRect(sx - 1, ry0 + 5, sx + 10, ry0 + 16, C_BLACK);
-            drawRect(sx, ry0 + 6, sx + 9, ry0 + 15, static_cast<int_t>(0xff000000u | static_cast<unsigned int>(swatchRgb[r])));
-        }
-    }
-
-    // Right column: live crafting grid + result slot
-    const int_t rightX = optX + optW + 10;
-    const int_t rightW = px + panelW - 10 - rightX;
-    drawSunken(rightX, optTop, rightX + rightW, py + panelH - 22, t1, C_RECESS);
-
-    const int_t cellS = 22;
-    const int_t gridW = gridSize * cellS;
-    const int_t gx0 = rightX + (rightW - gridW) / 2;
-    const int_t gy0 = optTop + 8;
-    for (int_t cell = 0; cell < gridSize * gridSize; ++cell)
-    {
-        const int_t cx = gx0 + (cell % gridSize) * cellS;
-        const int_t cy = gy0 + (cell / gridSize) * cellS;
-        const bool missing = (fwCustomEntry.missingCells & (1u << cell)) != 0;
-        drawSunken(cx, cy, cx + cellS, cy + cellS, t1, missing ? C_SLOT_RED : C_SLOT);
-    }
-
-    const int_t outS = 36;
-    const int_t outX = rightX + (rightW - outS) / 2;
-    const int_t outY = gy0 + gridW + 12;
-    drawSunken(outX, outY, outX + outS, outY + outS, t1, fwCustomEntry.canMake ? C_SLOT : C_SLOT_RED);
-
-    // Draw items in grid + result
-#if PLATFORM_GUI_FORCE_DEPTH_DISABLED
-    renderEnable(RenderCapability::DepthTest);
-    renderDepthMask(true);
-    renderDepthFunc(RenderCompare::LessEqual);
-#endif
-    RenderHelper::enableGUIStandardItemLighting();
-    renderEnable(RenderCapability::RescaleNormal);
-    OpenGlHelper::setLightmapTextureCoords(OpenGlHelper::lightmapTexUnit, 240.0f, 240.0f);
-    renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-
-    for (int_t cell = 0; cell < gridSize * gridSize; ++cell)
-    {
-        if (fwCustomEntry.cellId[cell] == 0)
-            continue;
-        ItemStack *st = nullptr;
-        if (fwCustomEntry.cellId[cell] == Item::fireworkCharge->shiftedIndex && fwStarSlot >= 0)
-            st = inventorySlots->slots[fwStarSlot]->getStack();
-        else
-            st = iconStack(fwCustomEntry.cellId[cell], fwCustomEntry.cellDamage[cell]);
-        drawItem(st, gx0 + (cell % gridSize) * cellS + 3, gy0 + (cell / gridSize) * cellS + 3, 16, false);
-    }
-    if (fwCustomOutput != nullptr)
-        drawItem(fwCustomOutput, outX + 4, outY + 4, 28, true);
-
-    renderDisable(RenderCapability::RescaleNormal);
-    RenderHelper::disableStandardItemLighting();
-    renderDisable(RenderCapability::Lighting);
-    renderDisable(RenderCapability::DepthTest);
-
-    const std::string status = fwCustomEntry.canMake
-        ? (es ? "A: Crear" : "A: Craft")
-        : (es ? "Faltan materiales" : "Missing items");
-    drawDarkCentred(status, rightX + rightW / 2, outY + outS + 5, rightW - 6);
-
-    const std::string footer = es
-        ? "Cruceta: Ajustar   LB/RB: Modo   A: Crear   B: Volver"
-        : "D-Pad: Adjust   LB/RB: Mode   A: Craft   B: Back";
-    drawDarkCentred(footer, px + panelW / 2, py + panelH - 15, panelW - 12);
 }
 
 #endif // XBOX_PLATFORM || PS2_PLATFORM
