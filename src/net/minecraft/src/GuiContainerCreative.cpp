@@ -127,24 +127,35 @@ void GuiContainerCreative::updateScreen()
         return;
 
 #if PLATFORM_PS2
+    static unsigned short s_prevPs2Held[2] = {0, 0};
     const int pIdx = getOwnerPlayerIndex();
+    const int slotIdx = (pIdx == 1) ? 1 : 0;
     const Ps2PadSnapshot &pad = ps2PadGetSnapshot(pIdx);
     if (pad.connected)
     {
-        if (pad.pressed & PS2_PAD_L1)
+        // updateScreen() runs at 20 TPS while the pad polls at 50/60 Hz, so raw
+        // single-frame pad.pressed misses most L1/R1 presses. Detect rising edges
+        // on pad.held (and OR with pad.pressed for ultra-short taps) without
+        // stealing ps2PadConsumePressed() from ContainerSlotNavigator.
+        const unsigned short kMask = PS2_PAD_L1 | PS2_PAD_R1 | PS2_PAD_SQUARE;
+        const unsigned short heldNow = static_cast<unsigned short>(pad.held & kMask);
+        const unsigned short edge = static_cast<unsigned short>((heldNow & ~s_prevPs2Held[slotIdx]) | (pad.pressed & kMask));
+        s_prevPs2Held[slotIdx] = heldNow;
+
+        if (edge & PS2_PAD_L1)
         {
             setCurrentCreativeTab(CreativeTabs::creativeTabArray[(selectedTabIndex + 11) % 12]);
             if (mc != nullptr && mc->sndManager != nullptr)
                 mc->sndManager->playSoundFX("random.click", 1.0f, 1.0f);
         }
-        else if (pad.pressed & PS2_PAD_R1)
+        else if (edge & PS2_PAD_R1)
         {
             setCurrentCreativeTab(CreativeTabs::creativeTabArray[(selectedTabIndex + 1) % 12]);
             if (mc != nullptr && mc->sndManager != nullptr)
                 mc->sndManager->playSoundFX("random.click", 1.0f, 1.0f);
         }
 
-        if (pad.pressed & PS2_PAD_SQUARE)
+        if (edge & PS2_PAD_SQUARE)
         {
             EntityPlayer *p = getContainerPlayer();
             if (p == nullptr && mc != nullptr) p = mc->thePlayer;
