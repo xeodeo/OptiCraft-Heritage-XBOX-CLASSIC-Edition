@@ -692,17 +692,25 @@ void GuiCompiledMods::drawLegacyScreen(float_t partialTick)
                 drawString(fontRenderer, legacyFitText(fontRenderer, selEntry.name + ": " + selEntry.description, l.contentW - 8),
                     listX + 4, fy + 3, 0xEEEEEE);
                 const std::string st = (es ? "Autor: " : "Author: ") + selEntry.author +
+#if PLATFORM_PS2
+                    (selEntry.hasConfig ? (es ? "  |  Triangle: opciones" : "  |  Triangle: options") : "");
+#else
                     (selEntry.hasConfig ? (es ? "  |  Y: opciones" : "  |  Y: options") : "");
+#endif
                 drawString(fontRenderer, legacyFitText(fontRenderer, st, l.contentW - 8), listX + 4, fy + 13, 0x88DDFF);
             }
         }
     }
 
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     // The bottom row takes four prompts; tabs and texture packs go on the panel.
     if (!compact)
     {
+#if PLATFORM_PS2
+        const std::string ib[] = {"L1", "R1", "Start"};
+#else
         const std::string ib[] = {"White", "Black", "Start"};
+#endif
         const std::string ia[] = {
             "",
             es ? "Pestanas" : "Tabs",
@@ -714,7 +722,11 @@ void GuiCompiledMods::drawLegacyScreen(float_t partialTick)
     const bool hasCfg = (selectedIndex >= 0 && selectedIndex < count && filteredEntries[selectedIndex].hasConfig);
     if (hasCfg)
     {
+#if PLATFORM_PS2
+        const std::string btns[] = {"Cross", "Square", "Triangle", "Circle"};
+#else
         const std::string btns[] = {"A", "X", "Y", "B"};
+#endif
         const std::string acts[] = {
             es ? "Activar" : "Toggle",
             es ? "Buscar" : "Search",
@@ -725,7 +737,11 @@ void GuiCompiledMods::drawLegacyScreen(float_t partialTick)
     }
     else
     {
+#if PLATFORM_PS2
+        const std::string btns[] = {"D-Pad", "Cross", "Square", "Circle"};
+#else
         const std::string btns[] = {"D-Pad", "A", "X", "B"};
+#endif
         const std::string acts[] = {
             es ? "Mover" : "Move",
             es ? "Activar" : "Toggle",
@@ -824,7 +840,11 @@ void GuiCompiledMods::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick
     std::string searchLabel;
     if (qText.empty())
         searchLabel = searching ? (es ? "Escribe para buscar..._" : "Type to search..._")
+#if PLATFORM_PS2
+                                : (es ? "[Square] Buscar mod por nombre..." : "[Square] Search mod by name...");
+#else
                                 : (es ? "[X] Buscar mod por nombre..." : "[X] Search mod by name...");
+#endif
     else
         searchLabel = (es ? "Buscar: " : "Search: ") + qText + (searching ? "_" : "");
     drawString(fontRenderer, fitText(fontRenderer, searchLabel, barW - 8),
@@ -947,8 +967,13 @@ void GuiCompiledMods::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick
                 drawRect(detX + 8, actY, detX + detW - 8, actY + 14,
                     selEntry.enabled ? static_cast<int_t>(0xCC782020u) : static_cast<int_t>(0xCC1A7828u));
                 drawCenteredString(fontRenderer,
+#if PLATFORM_PS2
+                    selEntry.enabled ? (es ? "[Cross] Desactivar" : "[Cross] Disable")
+                                     : (es ? "[Cross] Instalar / Activar" : "[Cross] Install / Enable"),
+#else
                     selEntry.enabled ? (es ? "[A] Desactivar" : "[A] Disable")
                                      : (es ? "[A] Instalar / Activar" : "[A] Install / Enable"),
+#endif
                     detX + detW / 2, actY + 3, 0xFFFFFF);
             }
             else
@@ -959,7 +984,11 @@ void GuiCompiledMods::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick
                 drawString(fontRenderer, fitText(fontRenderer, selEntry.name + ": " + selEntry.description, listW - 8),
                     listX + 4, fy + 3, 0xEEEEEE);
                 std::string st = (es ? "Autor: " : "Author: ") + selEntry.author +
+#if PLATFORM_PS2
+                    (selEntry.hasConfig ? (es ? "  |  [Triangle] Opciones" : "  |  [Triangle] Options") : "");
+#else
                     (selEntry.hasConfig ? (es ? "  |  [Y] Opciones" : "  |  [Y] Options") : "");
+#endif
                 drawString(fontRenderer, fitText(fontRenderer, st, listW - 8), listX + 4, fy + 13, 0x88DDFF);
             }
         }
@@ -970,10 +999,14 @@ void GuiCompiledMods::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick
     {
         const bool hasCfg = (selectedIndex >= 0 && selectedIndex < static_cast<int_t>(filteredEntries.size()) &&
                              filteredEntries[selectedIndex].hasConfig);
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
         if (hasCfg)
         {
+#if PLATFORM_PS2
+            const std::string btns[] = {"Cross", "Square", "Triangle", "Start", "Circle"};
+#else
             const std::string btns[] = {"A", "X", "Y", "Start", "B"};
+#endif
             const std::string acts[] = {
                 es ? "Instalar" : "Toggle",
                 es ? "Buscar" : "Search",
@@ -985,7 +1018,11 @@ void GuiCompiledMods::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick
         }
         else
         {
+#if PLATFORM_PS2
+            const std::string btns[] = {"D-Pad", "Cross", "Square", "Start", "Circle"};
+#else
             const std::string btns[] = {"D-Pad", "A", "X", "Start", "B"};
+#endif
             const std::string acts[] = {
                 es ? "Mover" : "Move",
                 es ? "Instalar" : "Toggle",

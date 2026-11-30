@@ -9,11 +9,15 @@
 #include <iostream>
 #include "TexturePackDefault.h"
 #include "TexturePackCustom.h"
-#if defined(XBOX_PLATFORM)
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
 #include "TexturePackFolder.h"
 #include "TexturePackPak.h"
 #include "TexturePackZip.h"
 #include "java/File.h"
+#if defined(PS2_PLATFORM)
+#include "platform/storage/PathUtils.h"
+#include "ps2/storage/assets/Ps2Assets.h"
+#endif
 #include <memory>
 #endif
 #include "Minecraft.h"
@@ -116,15 +120,17 @@ void TexturePackList::updateAvailableTexturePacks()
 			}
 		}
 	}
-#elif defined(XBOX_PLATFORM)
-	// Xbox: packs in texturepacks\ next to the game's XBE, either one .pak
-	// file each (scripts/make_pak.py on the pack's folder; one file to copy
-	// and open), an unzipped folder (D:\texturepacks\<name>\terrain.png,
-	// gui\items.png, ...) or a Java pack's .zip as downloaded (indexed once,
-	// files inflated on demand; 64x and 1.5-style zips are listed with the
-	// reason but cannot be picked). What a pack lacks comes from the game's
-	// own data.
-	std::unique_ptr<File> packRoot(File::open(jstring("D:\\texturepacks")));
+#elif defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
+	// Console: packs in texturepacks/ next to the executable (D:\texturepacks on Xbox,
+	// <installDir>/texturepacks on PS2 e.g. mass:/MCBETA/texturepacks), either one .pak
+	// file each, an unzipped folder, or a Java pack's .zip as downloaded. What a pack
+	// lacks comes from the game's own data.
+#if defined(XBOX_PLATFORM)
+	const std::string packRootPath = "D:\\texturepacks";
+#else
+	const std::string packRootPath = PlatformStorage::join(Ps2Assets::installDir(), "texturepacks");
+#endif
+	std::unique_ptr<File> packRoot(File::open(jstring(packRootPath)));
 	if (packRoot != nullptr && packRoot->isDirectory())
 	{
 		for (std::unique_ptr<File> &entry : packRoot->listFiles())

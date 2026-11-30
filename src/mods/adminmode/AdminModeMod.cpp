@@ -56,6 +56,8 @@
 
 #if PLATFORM_XBOX
 #include "xbox/input/XboxInput.h"
+#elif PLATFORM_PS2
+#include "ps2/input/Ps2PadState.h"
 #endif
 #if !PLATFORM_PS2 && !PLATFORM_WII && !PLATFORM_XBOX
 #include "lwjgl/Keyboard.h"
@@ -688,7 +690,21 @@ void AdminModeMod::handleMenuCombo()
     for (int i = 0; i < 2; ++i)
         if (XboxInput::consumeAdminMenuRequest(i))
             openMenu(i);
-#elif !PLATFORM_PS2 && !PLATFORM_WII
+#elif PLATFORM_PS2
+    const unsigned short adminMask = PS2_PAD_SELECT | PS2_PAD_SQUARE;
+    const Ps2PadSnapshot &pad0 = ps2PadGetSnapshot(0);
+    const bool combo0 = pad0.connected && (pad0.held & adminMask) == adminMask;
+    bool combo1 = false;
+    if (m_mc->isSplitScreenActive() && m_mc->thePlayer2 != nullptr)
+    {
+        const Ps2PadSnapshot &pad1 = ps2PadGetSnapshot(1);
+        combo1 = pad1.connected && (pad1.held & adminMask) == adminMask;
+    }
+    const bool down = combo0 || combo1;
+    if (down && !m_menuComboWasPressed && m_mc->currentScreen == nullptr)
+        openMenu(combo1 && !combo0 ? 1 : 0);
+    m_menuComboWasPressed = down;
+#elif !PLATFORM_WII
     const bool down = lwjgl::Keyboard::isKeyDown(lwjgl::Keyboard::KEY_F9);
     if (down && !m_menuComboWasPressed && m_mc->currentScreen == nullptr)
         openMenu(0);

@@ -372,6 +372,9 @@ std::string EntityChocobo::getRideHelp(bool spanish, bool longForm) const
 #if PLATFORM_XBOX
     const std::string jumpKey = "A";
     const std::string sneakKey = "L3";
+#elif PLATFORM_PS2
+    const std::string jumpKey = "Cross";
+    const std::string sneakKey = "L3";
 #else
     const std::string jumpKey = spanish ? "Saltar" : "Jump";
     const std::string sneakKey = spanish ? "Agacharse" : "Sneak";

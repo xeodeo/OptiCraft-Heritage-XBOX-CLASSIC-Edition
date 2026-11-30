@@ -266,6 +266,35 @@ void GuiWaypointManager::handleSpecializedMenuInput()
                 mc->sndManager->playSoundFX("random.pop", 1.0f, 1.0f);
         }
     }
+    if (pressed & PS2_PAD_LEFT)
+    {
+        if (totalWaypoints > 0 && m_selectedIndex >= 0 && m_selectedIndex < static_cast<int>(totalWaypoints))
+        {
+            ReiMinimap::getInstance().cycleWaypointColor(static_cast<size_t>(m_selectedIndex), -1);
+            if (mc != nullptr && mc->sndManager != nullptr)
+                mc->sndManager->playSoundFX("random.click", 1.0f, 0.9f);
+        }
+    }
+    else if (pressed & PS2_PAD_RIGHT)
+    {
+        if (totalWaypoints > 0 && m_selectedIndex >= 0 && m_selectedIndex < static_cast<int>(totalWaypoints))
+        {
+            ReiMinimap::getInstance().cycleWaypointColor(static_cast<size_t>(m_selectedIndex), 1);
+            if (mc != nullptr && mc->sndManager != nullptr)
+                mc->sndManager->playSoundFX("random.click", 1.0f, 1.1f);
+        }
+    }
+    if (pressed & PS2_PAD_L1)
+    {
+        beginRenameWaypoint();
+        return;
+    }
+    if (pressed & PS2_PAD_R1)
+    {
+        if (mc != nullptr)
+            mc->displayGuiScreen(new GuiMinimapMenu(this));
+        return;
+    }
 #elif PLATFORM_XBOX
     const PlatformTextInputSnapshot pad = platformTextInputSnapshot(platformMenuPad());
     if (!pad.connected)
@@ -575,11 +604,15 @@ void GuiWaypointManager::drawLegacyScreen(float_t partialTick)
 
     const bool editing = (m_editMode != EditMode::None && m_nameField != nullptr);
 
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     // The bottom row holds four prompts; the rest go on the panel.
     if (!compact && !editing)
     {
+#if PLATFORM_PS2
+        const std::string ib[] = {"L1", "R1", "D-Pad"};
+#else
         const std::string ib[] = {"White", "Black", "D-Pad"};
+#endif
         const std::string ia[] = {
             isEs ? "Nombre" : "Rename",
             isEs ? "Opciones" : "Options",

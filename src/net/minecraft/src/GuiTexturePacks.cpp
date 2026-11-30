@@ -278,6 +278,14 @@ void GuiTexturePacks::drawLegacyScreen(float_t partialTick)
 		es ? "Volver" : "Back"
 	};
 	drawControlHintRow(mc, width, l.hintY, btns, acts, 4);
+#elif PLATFORM_PS2
+	const std::string btns[] = {"D-Pad", "Cross", "Circle"};
+	const std::string acts[] = {
+		es ? "Mover" : "Move",
+		es ? "Usar" : "Use",
+		es ? "Volver" : "Back"
+	};
+	drawControlHintRow(mc, width, l.hintY, btns, acts, 3);
 #else
 	(void)es;
 #endif

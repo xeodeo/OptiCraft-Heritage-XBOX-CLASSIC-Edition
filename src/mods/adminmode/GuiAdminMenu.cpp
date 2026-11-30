@@ -433,6 +433,14 @@ void GuiAdminMenu::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
         es ? "Apagar" : "All off",
         es ? "Volver" : "Back"};
     drawControlHintRow(mc, width, l.hintY, btns, acts, 4);
+#elif PLATFORM_PS2
+    const std::string btns[] = {"L1/R1", "Cross", "Square", "Circle"};
+    const std::string acts[] = {
+        es ? "Pestana" : "Tab",
+        es ? "Activar" : "Toggle",
+        es ? "Apagar" : "All off",
+        es ? "Volver" : "Back"};
+    drawControlHintRow(mc, width, l.hintY, btns, acts, 4);
 #else
     const std::string btns[] = {"Tab", "Enter", "Del", "Esc"};
     const std::string acts[] = {

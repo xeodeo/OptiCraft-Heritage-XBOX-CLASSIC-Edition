@@ -193,6 +193,10 @@ void GuiServerInfo::drawLegacyScreen(float_t partialTick)
     const std::string btns[] = {"B"};
     const std::string acts[] = { es ? "Volver" : "Back" };
     drawControlHintRow(mc, width, l.hintY, btns, acts, 1);
+#elif PLATFORM_PS2
+    const std::string btns[] = {"Circle"};
+    const std::string acts[] = { es ? "Volver" : "Back" };
+    drawControlHintRow(mc, width, l.hintY, btns, acts, 1);
 #endif
 }
 
@@ -317,6 +321,10 @@ void GuiServerInfo::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
     {
 #if PLATFORM_XBOX
         const std::string btns[] = {"B"};
+        const std::string acts[] = { es ? "Volver" : "Back" };
+        drawControlHintRow(mc, width, hintY, btns, acts, 1);
+#elif PLATFORM_PS2
+        const std::string btns[] = {"Circle"};
         const std::string acts[] = { es ? "Volver" : "Back" };
         drawControlHintRow(mc, width, hintY, btns, acts, 1);
 #endif

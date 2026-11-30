@@ -179,13 +179,13 @@ void drawControlIcons(Minecraft *mc, const ControlIcon *icons, const int_t *xs, 
 void drawControlHintRow(Minecraft *mc, int_t width, int_t y,
     const std::string *buttons, const std::string *actions, int_t count)
 {
-    if (!mc || !mc->fontRenderer || count < 1 || count > 4) return;
+    if (!mc || !mc->fontRenderer || count < 1 || count > 6) return;
     if (mc->gameSettings != nullptr && !mc->gameSettings->onScreenHints) return;
     FontRenderer *font = mc->fontRenderer;
-    ControlIcon icons[4], secondIcons[4];
-    int_t iconWidths[4] = {};
-    int_t widths[4], total = 0;
-    std::string texts[4];
+    ControlIcon icons[6], secondIcons[6];
+    int_t iconWidths[6] = {};
+    int_t widths[6], total = 0;
+    std::string texts[6];
     const int_t cellLimit = std::max<int_t>(1, (width - 16 - (count - 1) * 6) / count);
     for (int_t i = 0; i < count; ++i)
     {

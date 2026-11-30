@@ -742,19 +742,22 @@ void GuiChocopedia::keyTyped(char_t c, int_t key)
 
 void GuiChocopedia::drawHints(int_t hintY)
 {
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     if (m_renaming)
         return;
     const bool es = spanish();
+#if PLATFORM_PS2
+    const std::string btns[] = {"D-Pad", "Cross", "Circle"};
+#else
+    const std::string btns[] = {"D-Pad", "A", "B"};
+#endif
     if (m_mode == Mode::Book)
     {
-        const std::string btns[] = {"D-Pad", "A", "B"};
         const std::string acts[] = {es ? "Pasar página" : "Turn page", es ? "Siguiente" : "Next", es ? "Cerrar" : "Close"};
         drawControlHintRow(mc, width, hintY, btns, acts, 3);
     }
     else
     {
-        const std::string btns[] = {"D-Pad", "A", "B"};
         const std::string acts[] = {es ? "Navegar" : "Navigate", es ? "Elegir" : "Select",
                                     m_mode == Mode::Info ? (es ? "Cerrar" : "Close") : (es ? "Atrás" : "Back")};
         drawControlHintRow(mc, width, hintY, btns, acts, 3);

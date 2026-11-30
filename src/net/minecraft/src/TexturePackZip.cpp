@@ -1,8 +1,7 @@
 #include "TexturePackZip.h"
 
-// Only the Xbox build compiles minizip in (cmake/xbox.cmake); the other
-// platforms never list .zip packs through this class.
-#if defined(XBOX_PLATFORM)
+// Xbox and PS2 both compile minizip in (cmake/xbox.cmake, cmake/ps2.cmake).
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
 
 #include "Minecraft.h"
 #include "RenderEngine.h"

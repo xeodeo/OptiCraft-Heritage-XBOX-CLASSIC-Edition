@@ -404,6 +404,14 @@ void GuiChocoboMenu::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
         es ? "Cerrar" : "Back"
     };
     drawControlHintRow(mc, width, hintY, btns, acts, 3);
+#elif PLATFORM_PS2
+    const std::string btns[] = {"D-Pad", "Cross", "Circle"};
+    const std::string acts[] = {
+        es ? "Navegar" : "Navigate",
+        es ? "Elegir" : "Select",
+        es ? "Cerrar" : "Back"
+    };
+    drawControlHintRow(mc, width, hintY, btns, acts, 3);
 #endif
 }
 
@@ -487,10 +495,14 @@ void GuiChocoboMenu::drawLegacyScreen(float_t partialTick)
         m_nameField->drawTextBox();
     }
 
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     if (!m_renaming)
     {
+#if PLATFORM_PS2
+        const std::string btns[] = {"D-Pad", "Cross", "Circle"};
+#else
         const std::string btns[] = {"D-Pad", "A", "B"};
+#endif
         const std::string acts[] = {
             es ? "Navegar" : "Navigate",
             es ? "Elegir" : "Select",

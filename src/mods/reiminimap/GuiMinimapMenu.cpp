@@ -382,14 +382,27 @@ void GuiMinimapMenu::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
     if (showTip)
     {
         const std::string tip = legacyFitText(fontRenderer,
+#if PLATFORM_PS2
+            es ? "Triangle + cruceta: Arr=WP  Abj=Lista"
+               : "Triangle + D-Pad: Up=WP  Down=List", l.contentW);
+#else
             es ? "Back + cruceta: Arr=WP  Abj=Lista  Izq=Zoom  Der=Menu"
                : "Back + D-Pad: Up=WP  Down=List  Left=Zoom  Right=Menu", l.contentW);
+#endif
         legacyDrawPanelText(fontRenderer, tip, l.panelX + (l.panelW - fontRenderer->getStringWidth(tip)) / 2,
             l.footerY + 1, static_cast<int_t>(0xff606060u));
     }
 
 #if PLATFORM_XBOX
     const std::string btns[] = {"D-Pad", "A", "B"};
+    const std::string acts[] = {
+        es ? "Navegar" : "Navigate",
+        es ? "Cambiar" : "Toggle",
+        es ? "Volver" : "Back"
+    };
+    drawControlHintRow(mc, width, l.hintY, btns, acts, 3);
+#elif PLATFORM_PS2
+    const std::string btns[] = {"D-Pad", "Cross", "Circle"};
     const std::string acts[] = {
         es ? "Navegar" : "Navigate",
         es ? "Cambiar" : "Toggle",

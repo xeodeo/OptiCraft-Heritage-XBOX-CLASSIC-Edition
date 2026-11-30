@@ -319,8 +319,12 @@ void GuiHerobrineMenu::drawScreen(int_t mouseX, int_t mouseY, float_t partialTic
         l.contentW, isDestructiveItem(m_selectedIndex) ? static_cast<int_t>(0xff8a2010u) : static_cast<int_t>(0xff404040u),
         compact ? 1 : 2);
 
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
+#if PLATFORM_PS2
+    const std::string btns[] = {"D-Pad", "Cross", "Circle"};
+#else
     const std::string btns[] = {"D-Pad", "A", "B"};
+#endif
     const std::string acts[] = {
         es ? "Navegar" : "Navigate",
         es ? "Cambiar" : "Toggle",
