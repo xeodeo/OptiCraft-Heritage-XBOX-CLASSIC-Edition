@@ -577,7 +577,11 @@ void GuiCompiledMods::drawLegacyScreen(float_t partialTick)
     std::string searchLabel;
     if (qText.empty())
         searchLabel = searching ? (es ? "Escribe para buscar..._" : "Type to search..._")
+#if PLATFORM_PS2
+                                : (es ? "Buscar mod por nombre (Square)" : "Search mod by name (Square)");
+#else
                                 : (es ? "Buscar mod por nombre (X)" : "Search mod by name (X)");
+#endif
     else
         searchLabel = (es ? "Buscar: " : "Search: ") + qText + (searching ? "_" : "");
     drawString(fontRenderer, legacyFitText(fontRenderer, searchLabel, l.contentW - 10),
