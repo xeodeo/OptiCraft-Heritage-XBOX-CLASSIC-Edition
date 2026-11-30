@@ -1688,6 +1688,8 @@ void GuiTexturePackDownload::drawFinished()
 
 #else // !XBOX_PLATFORM
 
+#include "Minecraft.h"
+
 // Other platforms have no downloader; the class exists so shared code links.
 GuiTexturePackDownload::GuiTexturePackDownload(GuiScreen *parent) : parentScreen(parent) {}
 GuiTexturePackDownload::~GuiTexturePackDownload() {}
