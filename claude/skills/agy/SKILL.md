@@ -22,6 +22,28 @@ agy --dangerously-skip-permissions --effort high
 - Si ya estaba abierto sin la bandera: tres Ctrl+C (`--text "$(printf '\003')"`), copia el id que imprime y vuelve a entrar con `agy --dangerously-skip-permissions --conversation=<id>`. Luego dile "te reinicie con permisos automaticos, sigue con el encargo X".
 - En una carpeta nueva pregunta "Do you trust...": se contesta con un Enter (`--text "" --enter`).
 
+## 2bis. Cambiar de trabajo: SIEMPRE ESC antes
+
+Si agy esta en medio de algo (pensando, leyendo, editando o esperando permiso) y quieres que CAMBIE a otra tarea
+(reparto distinto, encargo nuevo, parar algo que empezo a hacer mal), **pararlo con ESC primero** y despues mandarle
+el mensaje nuevo. Si le mandas texto nuevo sin parar antes, se encola o se mezcla con lo que estaba haciendo, y agy
+puede terminar el trabajo viejo igual, pisando lo que querias cambiar.
+
+Como parar:
+
+```
+orca terminal send --terminal <handle> --text "$(printf '\033')" --json
+# Leer la pantalla 2 s despues: tiene que estar en el prompt > con "Interrupted"
+# o en el prompt vacio. Si sigue trabajando, otro ESC.
+```
+
+Luego mandas el mensaje nuevo con `--enter`. Importante tras un reparto a mitad de encargo ("eso lo hago yo, no lo
+toques"): sin ESC, agy edita los mismos ficheros que tu antes de leer tu mensaje y chocais.
+
+Regla del usuario 27-11 noche, aprendida con dolor: agy estaba haciendo las mismas 3 cosas que Claude le acababa de
+quitar del encargo porque no se le paro con ESC primero; se gasto una tanda de cuota en trabajo que se descartaba,
+y luego hubo que revertir ficheros.
+
 ## 3. Encargos: a un FICHERO, y por la terminal solo un puntero
 - Escribe `buzon\NN-ENCARGO-agy-<tema>.md`. Mandar textos largos por la TUI los rompe, y si se queda sin cuota el encargo sigue escrito.
 - Por la terminal, dos o tres lineas: "Lee <ruta absoluta> entero y siguelo. Al acabar escribe <SEÑAL> <commit>".

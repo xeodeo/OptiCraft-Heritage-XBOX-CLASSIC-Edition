@@ -1,0 +1,1 @@
+{"version": "PS2", "estado": "fallo", "area": "Audio PS2", "nombre": "Sin sonido en consola real (usuario lo reconfirma 01-12 tarde)", "nota": "01-12-2026 tarde: usuario dice \"sin sonar\" aunque el log del 150 mostró audio stream started calm3.adp. El reproductor de erluza (0f1c6ed5) NO lo arregla. Falta saber si no suena nada o solo una parte.", "ref": "151", "orden": 10}

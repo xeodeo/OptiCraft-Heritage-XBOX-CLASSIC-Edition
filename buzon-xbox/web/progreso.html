@@ -82,9 +82,9 @@
 
   <section>
     <div class="grid g4">
-      <div class="plat"><div class="name">Xbox · 1.5.2</div><div class="state ok">Jugable</div><div class="bar"><i style="width:88%"></i></div></div>
-      <div class="plat"><div class="name">Xbox · 1.2.5</div><div class="state ok">Jugable</div><div class="bar"><i style="width:92%"></i></div></div>
-      <div class="plat"><div class="name">PlayStation 2</div><div class="state go">En desarrollo</div><div class="bar"><i style="width:40%"></i></div></div>
+      <div class="plat"><div class="name">Xbox · 1.5.2</div><div class="state ok">Jugable</div><div class="bar"><i style="width:90%"></i></div></div>
+      <div class="plat"><div class="name">Xbox · 1.2.5</div><div class="state ok">Jugable</div><div class="bar"><i style="width:93%"></i></div></div>
+      <div class="plat"><div class="name">PlayStation 2</div><div class="state go">En arreglo</div><div class="bar"><i style="width:35%"></i></div></div>
       <div class="plat"><div class="name">PlayStation 3</div><div class="state go">En desarrollo</div><div class="bar"><i style="width:45%"></i></div></div>
     </div>
   </section>
@@ -131,8 +131,89 @@
   </div></section>
 
   <section><div class="panel">
+    <h2 class="sh">PlayStation 2 · estado del port (1-12-2026)</h2>
+    <div class="feat">Compila y arranca en PS2 real (cable componente). Cuelga al entrar al mundo — bug del render ya localizado y en arreglo esta misma sesión.</div>
+
+    <div class="barwrap" style="margin-top:14px">
+      <div class="barlabel"><span>Arranque y menús</span><b>85%</b></div>
+      <div class="bar"><i style="width:85%"></i></div>
+      <div class="feat"><span class="done">Boot limpio</span> · <span class="done">menús Mods/Texturas con botones PS2</span> · <span class="done">ModManager 10 mods</span></div>
+    </div>
+
+    <div class="barwrap">
+      <div class="barlabel"><span>Red y multijugador</span><b>75%</b></div>
+      <div class="bar"><i style="width:75%"></i></div>
+      <div class="feat"><span class="done">IP estática 192.168.0.42</span> · <span class="done">netlog UDP al PC</span> · <span class="done">handshake protocolo 340</span></div>
+    </div>
+
+    <div class="barwrap">
+      <div class="barlabel"><span>Render en el mundo</span><b>30%</b></div>
+      <div class="bar"><i style="width:30%"></i></div>
+      <div class="feat"><span class="wip">cuelgue en gsKit_vsync_wait (handler VBLANK no instalado)</span></div>
+    </div>
+
+    <div class="barwrap">
+      <div class="barlabel"><span>Audio</span><b>10%</b></div>
+      <div class="bar"><i style="width:10%"></i></div>
+      <div class="feat"><span class="wip">audsrv carga pero no suena</span></div>
+    </div>
+
+    <div class="barwrap">
+      <div class="barlabel"><span>UI (cosas pequeñas)</span><b>60%</b></div>
+      <div class="bar"><i style="width:60%"></i></div>
+      <div class="feat"><span class="wip">parpadeo del header en Mods/Texturas</span> · <span class="wip">teclado Add Server (campo IP)</span> · <span class="wip">salto de animación cuelga</span></div>
+    </div>
+  </div></section>
+
+  <section><div class="panel">
+    <h2 class="sh">Por probar en consola real</h2>
+    <div class="feat" style="margin-bottom:10px">Lista viva tras cada build. Marcado <span class="wip">➤</span> = listo para probar, <span class="done">✔</span> = confirmado en consola.</div>
+    <div class="grid g2">
+      <div>
+        <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">Xbox clásica · 1.5.2</div>
+        <div class="feat">
+          <span class="wip">Autocomplete del chat v2 (UP/DOWN + fix ciclo)</span><br>
+          <span class="wip">Lluvia agresiva de tormenta (cap 8 part/tick)</span><br>
+          <span class="wip">Reloj/collar sincronizado</span><br>
+          <span class="wip">No regresión del 60 fps con niebla y nubes</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">Xbox clásica · 1.2.5</div>
+        <div class="feat">
+          <span class="wip">Water / Jesus en modo admin</span><br>
+          <span class="wip">Enderman persistencia y gaze eye-height</span><br>
+          <span class="wip">Lluvia</span><br>
+          <span class="wip">Skins Halo (Dr. Halsey, Kat, Drone con SKIN_BOX)</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">PlayStation 2</div>
+        <div class="feat">
+          <span class="wip">Fix cuelgue render (bug 5, en arreglo)</span><br>
+          <span class="wip">Sonido general (bug 1)</span><br>
+          <span class="wip">Parpadeo de cabeceras (bug 3)</span><br>
+          <span class="wip">Teclado campo IP Add Server (bug 4)</span><br>
+          <span class="wip">Salto de animación inicio (bug 2)</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">Upstream · erluza</div>
+        <div class="feat">
+          <span class="wip">Cherry-pick de ~30 commits que faltan</span><br>
+          <span class="wip">Fix PS2 freezing at chunk borders</span><br>
+          <span class="wip">PS2 music player</span><br>
+          <span class="wip">PS2 Pocket Optimizations</span><br>
+          <span class="wip">Fix lag de TNT</span>
+        </div>
+      </div>
+    </div>
+  </div></section>
+
+  <section><div class="panel">
     <h2 class="sh">Próximamente</h2>
     <ul class="road">
+      <li>Mergear al día con erluza upstream, para subir lo nuestro allá</li>
       <li>Más optimización en PS2 y PS3</li>
       <li>Nuevas versiones (1.6.4) en su propia carpeta</li>
       <li>Más texturas y packs desde la consola</li>

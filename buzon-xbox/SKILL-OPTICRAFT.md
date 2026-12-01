@@ -148,7 +148,102 @@ Cuando una tarea sea larga, dejar el análisis y el plan en `buzon-xbox/NN-<tema
 
 ## 5. Compilar y subir
 
-Script estándar: **`scripts-claude\compilar-y-subir.ps1`** (compila 1.5.2 y 1.2.5, normal + experimental = 4 XBE por versión, 8 totales; copia al pack del ClassicXboxLoader; sube por FTP). Cada build genera un **ID corto** (ej. `by2yifc2i`, `b6eonmvyy`) que es el que se usa para hablar de ella.
+**MUY IMPORTANTE:** `compilar-y-subir.ps1` SOLO compila el XBE y lo sube. **No regenera `assets.pak`** y **no sube assets**. Si cambias un PNG/OGG/lang/skin, hay que **hacer el flujo manual** descrito en **`buzon-xbox/139-FLUJO-ASSETS-PAK-Y-LOGOS.md`**. Lee ese fichero antes de tocar assets.
+
+### 5.1 Script Xbox
+
+Script estándar: **`buzon-xbox\scripts-claude\compilar-y-subir.ps1`** (compila 1.5.2 y 1.2.5, normal + experimental = 4 XBE por versión, 8 totales; copia al pack del ClassicXboxLoader; sube por FTP). Cada build genera un **ID corto** (ej. `by2yifc2i`, `b6eonmvyy`) que es el que se usa para hablar de ella.
+
+### 5.2 Mapa de los data dirs (Xbox)
+
+Cada preset Xbox lee `XBOX_DATA_DIR` de un sitio distinto:
+
+| Versión / preset | `XBOX_DATA_DIR` (source de assets) | ISO resultado |
+|---|---|---|
+| 1.5.2 Xbox | `wt-152-codex/build/xbox-release/port152-data/` | `wt-build-152/bin/xbox/iso/` |
+| 1.5.2 Xbox exp | mismo | `wt-build-152/bin/xbox-exp/iso/` |
+| 1.5.2 autotest | mismo | `wt-build-152/bin/xbox-autotest/iso/` |
+| 1.2.5 Xbox | `OptiCraftHeritageEdition/data/` | `wt-opti30/bin/xbox/iso/` |
+
+Si cambias un PNG, ponlo en **todos** los data dirs de las versiones afectadas, y regenera el `assets.pak` que acabará en la consola.
+
+### 5.3 Flujo de `assets.pak` (lo que lee el runtime en consola)
+
+El runtime prioriza `assets.pak` sobre `data/` suelto. El pak se genera con `scripts/pak_tool_gui.py` (o su API `pak_tool_gui.pack_folder(src, out)`):
+
+```python
+import sys
+sys.path.insert(0, r"OptiCraftHeritageEdition\scripts")
+import pak_tool_gui as p
+p.pack_folder(
+    r"wt-152-codex\build\xbox-release\port152-data",
+    r"wt-build-152\bin\xbox\iso\assets.pak",
+    log_cb=print,
+)
+```
+
+Luego copiarlo a:
+
+- `ClassicXboxLoader\downloads\OptiCraft_extracted\OptiCraft\1.5.2\assets.pak` (launcher local).
+- `F:/Games/OptiCraft/1.5.2/assets.pak` en la consola, por FTP con `curl.exe --user xbox:xbox -T`.
+
+El pak pesa ~63-66 MB; subida FTP tarda ~1-2 min con la Xbox en el dashboard.
+
+### 5.4 Logos del menú (`title.png` + `title-edition.png`)
+
+El main menu alterna cada **4 s** dos logos:
+
+- **`assets/legacy/title.png`** — OptiCraft Heritage (principal).
+- **`assets/legacy/title-edition.png`** — Minecraft \<plataforma\> Edition (alterno). Contenido **distinto** por plataforma.
+
+Logos crudos (en `buzon-xbox/`):
+
+- `logo-ps2-edition.png` / `-cropped.png` — PS2 Edition (28-11).
+- `logo-xbox-classic-edition.png` / `-cropped.png` — Xbox Classic Edition (30-11).
+
+Para recortar bbox transparente:
+
+```python
+from PIL import Image
+img = Image.open("logo.png").convert("RGBA")
+img.crop(img.getbbox()).save("logo-cropped.png")
+```
+
+Código que los dibuja: `src/net/minecraft/src/legacy/LegacyUiPolicy.*` y `LegacyUiAssets.cpp` (doble cache + alternancia).
+
+### 5.5 Reglas de oro al compilar
+
+1. **Nunca `/fp:fast`** (memoria `no-fp-fast.md`) — cambia el terreno de una semilla.
+2. **Siempre `-DXBOX_DATA_DIR=...`** o el ISO sale vacío.
+3. Compilar **todas las combinaciones**: `1.5.2 normal`, `1.5.2 exp`, `1.2.5 normal`, `1.2.5 exp`.
+4. **Candado `BUILD.lock`** activo mientras se compila o se corre xemu.
+5. **Dos XBE** por versión (480 + 720).
+6. **No tocar firewall** (memoria explícita del usuario: el firewall bloqueó una vez y fue raro, no cambiarlo nunca).
+7. **No `--no-verify`** ni skip hooks al commitear.
+
+### 5.6 Compilar PS2 (preset `ps2-release`)
+
+Worktree: `wt-152-ps2/` (1.5.2) o `wt-125-ps2/` (1.2.5). Pre-requisito: **junction `psdevwindows/`** apuntando al del repo principal:
+
+```
+cmd.exe /c "mklink /J ""wt-152-ps2\psdevwindows"" ""OptiCraftHeritageEdition\psdevwindows"""
+```
+
+Compilar (PowerShell, bash no tiene `cmake` en PATH):
+
+```powershell
+$cm = "C:\Program Files\...\CMake\bin\cmake.exe"
+cd wt-152-ps2
+& $cm --preset ps2-release
+& $cm --build --preset ps2-release
+```
+
+Salida: `wt-152-ps2/bin/ps2/usb/MCBETA/OptiCraft.elf`. Zip público:
+
+```powershell
+Compress-Archive -Path "$ps2\OptiCraft.elf","$ps2\data" `
+    -DestinationPath "buzon-xbox\OptiCraft-PS2-<fecha>.zip"
+```
 
 Otros scripts en el `scripts-claude\` del buzón o de la raíz: `build gcc - release.bat`, `build msvc - release.bat`, `build ps2.bat`, `build wii - game.bat`, `build_prueba.ps1`, `build_public_v12.ps1`, `montar_release_lanzador.ps1`, `pak_tool_gui.bat`, `unpack_assets.bat`.
 
@@ -296,14 +391,35 @@ Memoria `respaldo-contexto.md`.
 - **Claude Code** (yo) → trabajo corto/medio, máximo 1 subagente propio a la vez (memoria `usar-agy-no-subagentes.md`).
 - **subagentes propios** → cuando la tarea es de investigación/búsqueda larga. Resultados → `buzon-xbox\NN-INFORME-subagente-*.md`.
 
+**Reparto 27/28-11-2026 (patrón que funcionó bien):** cosas rápidas y aisladas → Claude directo; cosas gordas y de volumen (varios ficheros, portar entre versiones, UI nueva) → agy. Si en medio de un encargo cambias quién hace qué, **ESC primero** al agy (ver skill `agy` sección 2bis) para no pisar trabajo. Para cosas donde el usuario insiste explícito "esto lo haces TÚ" (ej. menú cohetes LCE Wii U el 28-11), NO pasárselo a agy — mirar el código fuente de referencia (`lce-wiiu-reborn`, `lce-tu19`, `mcp-diff/srcOF152`) y hacerlo uno mismo aunque sea largo.
+
+## 11bis. Estilo de código — comentarios obligatorios
+
+El proyecto YA tiene comentarios **WHY** explicando el porqué de cosas no obvias (ejemplo modelo en `GuiIngame::renderAnimatedCharacter`: "Model only: renderEntityWithPosYaw would also draw the ground shadow (and fire) from the player's world position, which landed on the hotbar as a dark, flickering gradient in dark places and while flying low."). **Mantén ese estándar** en todo cambio nuevo. El usuario se quejó explícitamente (27-11-2026): "veo que no estamos dejando buenos comentarios". **No es "default sin comentarios" aquí** — el default del repo manda y el default es comentar el WHY, el 4J-origin, el bug histórico que arreglas, la restricción de plataforma (PS2/XBOX), el motivo de un guard inesperado.
+
+Qué comentar:
+- **Motivo de guards por plataforma** (`#if PLATFORM_XBOX`, `#if PLATFORM_PS2`) — por qué solo ahí.
+- **Origen 4J / LCE / OptiFine** cuando portas algo (p. ej. "Legacy Console Edition animated character (4J Gui.cpp)").
+- **Bug histórico** que motiva una revert/guard (p. ej. "crash 23-11 on console").
+- **Trade-off** o decisión no obvia (p. ej. por qué default ON vs OFF).
+- **Invariante** que si se rompe algo falla silenciosamente.
+
+Qué NO comentar:
+- Lo que ya dice el nombre de la función/variable.
+- "incremento i", "return value", basura.
+- Referencias a tareas/PRs/issue numbers (van en el commit, no en el código).
+
 ## 12. Modismos y reglas del usuario (no romperlas)
 
 | Modismo / regla | Significado |
 |---|---|
 | **"mal bien"** | **CONFIRMADO que funciona**, NO es fallo. Ante duda preguntar antes de tocar código. Memoria `mal-bien-modismo.md`. |
+| **"bien melo"** / **"melo"** | CONFIRMADO, perfecto. Marcar `probado` en el estado JSON. |
 | **"ojo con X"** | Cuidado, si lo rompes es gordo. |
 | **"relajao"** / **"déjalo donde va"** | No tocar más, revertir si cambiaste. |
 | **"dale pues compila"** | Permiso explícito para compilar y subir. |
+| **"re mal"** / **"pedazo de caca"** | Rechazo fuerte. Hay que revertir o rehacer desde cero. |
+| **"pulga lunga"** | Ánimo al agente ("vamos duro"). Al final de un encargo largo a agy, firmar así. |
 | Respuestas | **cortas, español**, sin inglés ni tablas largas (memoria `respuestas-cortas-espanol.md`). |
 | **Nunca Artifacts** de claude.ai | Salvo que diga literal "artifact". HTML = fichero local. Memorias `no-artifacts.md`, skill `sin-artifacts`. |
 | **No `/fp:fast`** nunca | Cambia el terreno de una semilla. |
@@ -318,17 +434,19 @@ Memoria `respaldo-contexto.md`.
 | 60 fps 1.5.2 | Referencia con niebla y nubes. Toda optimización contra eso (memoria `fps-referencia-152.md`). |
 | `git add` con agy | Por fichero concreto, nunca `-a` en worktrees compartidos (`commit-sin-a-con-agy.md`). |
 
-## 13. Estado al 27-11-2026 (resumen rápido)
+## 13. Estado al 28-11/30-11-2026 (resumen rápido)
 
-Build de consola: **1.5.2 `port152-int` ee55f32** + **1.2.5 `opti30-erluza` e4af03f**.
+Build de consola: **1.5.2 `port152-int`** (cherry-picks de `agy-mineria` 135 + 136 + revert `fe6398d6` cohetes designer) + **1.2.5 `opti30-erluza`** (commits agy 18f89a7b Water/Jesus, 6d857b59 enderman, 90072f17 lluvia, 9b111b7b skins Halo).
 
-Últimas builds OK: `by2yifc2i` (solo 1.5.2 con Water/Jesus/Enderman), `b6eonmvyy` (1.5.2 + 1.2.5 con fix de lluvia).
+**Probado BIEN en consola real 28-11:** Water/Jesus 1.5.2+1.2.5, Muñeco animado, B crear mundo (funciona pero abre teclado — bug secundario por mirar), Vagoneta 422 + cambio mob con huevo, Enderman gaze eye-height + persistencia, Bloque de comandos 1.5.2, Dr. Halsey / Kat / Drone con SKIN_BOX, Libro con pluma firmar.
 
-Pendientes conocidos: probar lluvia en consola (activar "Clima" + `/weather rain`), probar Jesus/Water split, enderman gaze log, Modrinth slowness (DNS cache + TLS resumption, plan 110), bloque de comandos 1.5.2, vagoneta con generador, chat doble-B + autocompletar MCP, portar Jesus/Water/Enderman a 1.2.5.
+**Por probar:** Autocomplete chat v2 (UP/DOWN nav popup + fix ciclo), Lluvia agresiva tormenta (cap 8 part/tick + range 6 con thunder>0.1).
 
-Receptor UDP del log murió por OOM del sistema — **no re-arrancar solo**, esperar al usuario.
+**Pendiente futuro (encargo 138):** Panel lateral de cohetes estilo LCE Wii U REAL — usuario rechazó el designer de agy, hay que rediseñar `LegacyFireworksScreen` separado mirando `lce-wiiu-reborn/source/game/ui/UIScene_CraftingMenu.cpp` + `FireworksMenu.cpp`. Lo hace Claude, no agy.
 
-Para el día a día: memoria `estado-actual.md`.
+**Falla persistente:** Log UDP 9999 bloqueado por firewall Windows (hace falta regla, pedir permiso al usuario explícito antes de crear).
+
+Para el día a día: memoria `estado-actual.md`. Notas específicas del Enderman: `buzon-xbox/137-NOTAS-ENDERMAN.md`.
 
 ## 14. Otros ports del mismo usuario (contexto cruzado)
 

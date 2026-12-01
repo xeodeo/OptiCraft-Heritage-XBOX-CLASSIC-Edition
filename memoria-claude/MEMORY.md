@@ -1,4 +1,5 @@
 - [Skill suprema opticraft](skill-opticraft.md) — CARGAR AL INICIO: repos, ramas, worktrees, buzón, consolas, scripts, mods, reglas
+- [Comentarios WHY en el código](comentarios-why-en-codigo.md) — en este repo SÍ se comentan porqués (origen 4J/LCE, guards por plataforma, bugs históricos); el "default sin comentarios" global NO aplica aquí
 - [Respuestas cortas en español](respuestas-cortas-espanol.md) — breve, sin inglés ni tablas largas
 - ["mal bien" suele ser CONFIRMADO](mal-bien-modismo.md) — no interpretarlo como fallo; ante la duda preguntar antes de tocar código
 - [Consola real: SSE2 y log por red](xbox-consola-real-sse2.md) — por qué fallaba en la Xbox real y cómo se prueba (UDP)
@@ -49,3 +50,7 @@
 - [Lanzador con Update](lanzador-update.md) — se actualiza solo desde la release 'ultima'; rama wifi-instalar; buzon 130
 - [Bot Minero](bot-minero.md) — AdminMiner: probado, sin commit en wt-build-152; plan de poner bloques en buzon 134
 - [PCSX2 y PS2 de prueba](pcsx2-prueba-ps2.md) — C:\RetroXeo\emulators\pcsx2 con BIOS; compilar PS2 1.5.2, pak, lanzar -elf
+- [PS2: MC_LOG_LEVEL=0 anula el log](ps2-mc-log-level-gotcha.md) — preset ps2-release traía MC_LOG_LEVEL=0; cmake/ps2.cmake ya lo auto-sube a 1 si hay PS2_NETLOG_HOST
+- [PS2 parejo a Xbox clásica (30-11)](ps2-parejo-xbox-30-11.md) — port152-ps2 mergeó con port152-int; siguiente chat = OPTIMIZAR PS2 (ver 146-TRASPASO)
+- [SDK Sony PS2 3.0.3 (filtrado)](ps2-sdk-sony-303.md) — ISO en Downloads + URL archive.org; no compila nuestro C++17, sirve como referencia de VU
+- [PS2 audio solo acepta .adp/.wav/.pcm](ps2-audio-adp-only.md) — los .ogg se descartan silenciosamente; preconvertir con adpenc.exe (330 ficheros ya en wt-152-ps2/bin/ps2/usb/MCBETA/data/resources/)

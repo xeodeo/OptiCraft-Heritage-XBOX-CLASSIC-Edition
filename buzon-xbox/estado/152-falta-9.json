@@ -1,1 +1,1 @@
-{"version": "1.5.2", "estado": "falta", "area": "Plan 69", "nombre": "Combate: mensajes de muerte, flechas de fuego, explosiones", "nota": "", "ref": "", "orden": 58}
+{"version": "1.5.2", "estado": "por_probar", "area": "Plan 69", "nombre": "Combate: mensajes de muerte, flechas de fuego, explosiones", "nota": "Combate: commit 412dce9 (mensajes de muerte 1.5.2, flechas en llamas). Scoreboard aparte. Confirmar.", "ref": "", "orden": 58}

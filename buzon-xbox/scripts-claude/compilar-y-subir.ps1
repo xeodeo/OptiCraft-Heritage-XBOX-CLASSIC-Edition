@@ -35,9 +35,17 @@ try {
     $j = $all[$k]
     Push-Location "$root\$($j.w)"
     foreach ($p in $Presets.Split(",")) {
+      # Barra de carga: ninja ya imprime [N/M], asi que Tee-Object lo hace
+      # visible en esta terminal (Claude Code lo muestra aunque este minimizado)
+      # mientras tambien va al log. Timestamp para medir cada build.
+      $ini = Get-Date
+      "[{0:HH:mm:ss}] === configurando {1} {2} ===" -f $ini, $j.w, $p
       & $cm --preset $p "-DMC_LOG_LEVEL=1" "-DXBOX_NETLOG_HOST=192.168.0.18" "-DXBOX_DATA_DIR=$($j.data)" "-DXBOX_XDK_ROOT=$root\xdk\5849\sdk\XDK\xbox" 2>&1 | Out-File -Encoding utf8 "$env:TEMP\cfg-$($j.w)-$p.log"
-      & $cm --build --preset $p 2>&1 | Out-File -Encoding utf8 "$env:TEMP\bld-$($j.w)-$p.log"
-      if ($LASTEXITCODE -ne 0) { "FALLO build $($j.w) $p (ver $env:TEMP\bld-$($j.w)-$p.log)"; continue }
+      "[{0:HH:mm:ss}] === compilando {1} {2} ===" -f (Get-Date), $j.w, $p
+      & $cm --build --preset $p 2>&1 | Tee-Object -FilePath "$env:TEMP\bld-$($j.w)-$p.log"
+      $dur = [int]((Get-Date) - $ini).TotalSeconds
+      if ($LASTEXITCODE -ne 0) { "FALLO build $($j.w) $p en ${dur}s (ver $env:TEMP\bld-$($j.w)-$p.log)"; continue }
+      "[{0:HH:mm:ss}] build ok {1} {2} ({3}s)" -f (Get-Date), $j.w, $p, $dur
       $src = "$root\$($j.w)\bin\$($out[$p].bin)\iso\default.xbe"
       $bak = "$loader\..\respaldo-$(Get-Date -Format 'ddMM-HHmm')\$($j.ver)"
       New-Item -ItemType Directory -Force $bak | Out-Null
@@ -46,7 +54,7 @@ try {
         Copy-Item $src "$loader\$($j.ver)\$n" -Force
         $subir += ,@("$loader\$($j.ver)\$n", "$($j.ver)/$n")
       }
-      "build ok $($j.w) $p -> lanzador $($j.ver)"
+      "lanzador: $($j.ver) <- $($out[$p].names -join ', ')"
     }
     Pop-Location
   }

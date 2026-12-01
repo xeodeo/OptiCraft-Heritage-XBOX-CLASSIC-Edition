@@ -118,12 +118,12 @@ let tareas = [], meta = null, verSel = "1.5.2", filtro = "todo";
 
 function esDe(t, v){ return t.version === v || t.version === "ambas"; }
 function est(t, v){ return t["estado_" + v.replace(/\./g, "")] || t.estado; }
-try { const g = localStorage.getItem("verSel"); if (g === "1.2.5" || g === "1.5.2") verSel = g; } catch (e) {}
+try { const g = localStorage.getItem("verSel"); if (g === "1.2.5" || g === "1.5.2" || g === "PS2") verSel = g; } catch (e) {}
 
 function renderVersiones(){
   const box = document.getElementById("versions");
   box.textContent = "";
-  for (const v of ["1.5.2","1.2.5"]) {
+  for (const v of ["1.5.2","1.2.5","PS2"]) {
     const ts = tareas.filter(t => esDe(t, v));
     const cuenta = {}; ESTADOS.forEach(([k]) => cuenta[k] = 0);
     ts.forEach(t => { const e = est(t, v); cuenta[e] = (cuenta[e]||0) + 1; });
@@ -133,7 +133,9 @@ function renderVersiones(){
     b.className = "ver"; b.type = "button"; b.setAttribute("aria-pressed", String(v === verSel));
     b.onclick = () => { verSel = v; try { localStorage.setItem("verSel", v); } catch (e) {} render(); };
     const h = document.createElement("h2");
-    h.innerHTML = `Java ${v} <small>${v === "1.5.2" ? "port152-erluza" : "opti30-erluza"}</small>`;
+    const titulo = v === "PS2" ? "PlayStation 2" : `Java ${v}`;
+    const sub = v === "1.5.2" ? "port152-erluza" : v === "1.2.5" ? "opti30-erluza" : "port152-ps2";
+    h.innerHTML = `${titulo} <small>${sub}</small>`;
     const p = document.createElement("div"); p.className = "pct";
     p.innerHTML = `${pct}%<em>probado (${cuenta.probado} de ${ts.length})</em>`;
     const bar = document.createElement("div"); bar.className = "bar";
@@ -155,7 +157,7 @@ function renderLista(){
   if (filtro === "probado") ts = ts.filter(t => est(t, verSel) === "probado");
   if (filtro === "pendiente") ts = ts.filter(t => est(t, verSel) !== "probado");
   if (!tareas.length) { box.innerHTML = '<div class="empty">Todavía no hay tareas guardadas. Claude las añade desde el chat.</div>'; return; }
-  const tit = document.createElement("h2"); tit.className = "vertit"; tit.textContent = "Lista de Java " + verSel; box.appendChild(tit);
+  const tit = document.createElement("h2"); tit.className = "vertit"; tit.textContent = verSel === "PS2" ? "Lista de PlayStation 2" : "Lista de Java " + verSel; box.appendChild(tit);
   if (!ts.length) { box.insertAdjacentHTML("beforeend", '<div class="empty">Nada en este filtro.</div>'); return; }
   for (const [k, nombre] of ESTADOS) {
     const g = ts.filter(t => est(t, verSel) === k).sort((a,b) => (a.orden||0)-(b.orden||0) || a.nombre.localeCompare(b.nombre));
