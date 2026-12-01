@@ -5,7 +5,6 @@
 
 #ifdef PS2_PLATFORM
 
-#include <dmaKit.h>
 #include <gsKit.h>
 #include <gsTexture.h>
 #include <gsInline.h>
@@ -414,23 +413,9 @@ void ps2_texture_set_legacy_world_pass(bool enabled) {
 void ps2_texture_delete_names(int count, const unsigned int* names) {
     if (count <= 0 || names == nullptr)
         return;
-    // Flush any queued 2D draws and wait for in-flight Path3 GIF DMA before
-    // freeing texture RAM/VRAM (e.g. skipping the startup logo calls
-    // releaseTexture() immediately after Display::swapBuffers()). Without this
-    // barrier, freeing cpuMem/clut/VRAM while the GS is still reading the
-    // texture or keeping s_boundTex pointing at a freed slot can stall/corrupt
-    // the GS on real hardware.
-    bool flushedForDelete = false;
     for (int i = 0; i < count; i++) {
         const unsigned int id = names[i];
         if (id > 0 && id < PS2_MAX_TEX && s_tex[id].valid) {
-            if (!flushedForDelete && (s_tex[id].uploaded || s_boundTex == id)) {
-                ps2_draw_2d_flush_pending();
-                dmaKit_wait_fast();
-                flushedForDelete = true;
-            }
-            if (s_boundTex == id)
-                s_boundTex = 0;
             if (s_tex[id].cpuMem) { free(s_tex[id].cpuMem); s_tex[id].cpuMem = nullptr; }
 #ifdef PS2_ENABLE_PSMT8
             if (s_tex[id].cpuIdx) { free(s_tex[id].cpuIdx); s_tex[id].cpuIdx = nullptr; }
