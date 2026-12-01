@@ -1413,9 +1413,10 @@ void Minecraft::displayGuiScreen(GuiScreen *guiscreen)
         return;
     if (currentScreen != nullptr)
         currentScreen->onGuiClosed();
-#if PLATFORM_XBOX
+#if PLATFORM_HAS_VIRTUAL_KEYBOARD
     // A text field of the old screen must not keep the on-screen keyboard:
-    // the next screen (a second Create World) would open without it.
+    // the next screen (a second Create World or Add Server) would otherwise
+    // inherit a stale focusedField pointer or locked text-input pad state.
     VirtualKeyboard::instance().releaseFocus();
 #endif
 #if PLATFORM_SYNC_STATS_ON_GUI_CHANGE

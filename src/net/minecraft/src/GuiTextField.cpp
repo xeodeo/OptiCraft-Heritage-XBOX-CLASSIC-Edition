@@ -43,6 +43,15 @@ GuiTextField::GuiTextField(GuiScreen *parent, FontRenderer *fontrenderer,
     setText(initialText);
 }
 
+GuiTextField::~GuiTextField()
+{
+#if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
+    // Never leave VirtualKeyboard::focusedField dangling if a screen rebuilds or
+    // deletes its text fields while one still holds focus.
+    VirtualKeyboard::instance().notifyFocus(this, false);
+#endif
+}
+
 int_t GuiTextField::textLength() const
 {
     return String::utf16Length(text);

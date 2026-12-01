@@ -7,6 +7,7 @@
 #include "StringTranslate.h"
 #include "java/String.h"
 #include "pc/lwjgl/Keyboard.h"
+#include "platform/Log.h"
 
 GuiScreenAddServer::GuiScreenAddServer(GuiScreen *parent, ServerNBTStorage *server)
     : parentGui(parent), serverAddress(nullptr), serverName(nullptr), buttonAdd(nullptr), buttonVersion(nullptr),
@@ -94,6 +95,10 @@ void GuiScreenAddServer::actionPerformed(GuiButton *button)
             serverNBTStorage->host = serverAddress != nullptr ? serverAddress->getText() : "";
             serverNBTStorage->version = version;
         }
+        MC_LOG_INFO("gui", "AddServer confirm nameLen=%d hostLen=%d version=%d\n",
+                    serverName ? (int)serverName->getText().size() : -1,
+                    serverAddress ? (int)serverAddress->getText().size() : -1,
+                    (int)version);
         if (parentGui != nullptr) parentGui->confirmClicked(true, 0);
     }
 }
