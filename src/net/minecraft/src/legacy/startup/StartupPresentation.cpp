@@ -12,7 +12,11 @@
 #include "net/minecraft/src/legacy/startup/StartupPresentationPolicy.h"
 #include "pc/lwjgl/Display.h"
 #include "platform/Log.h"
+#include "platform/PlatformConfig.h"
 #include "platform/RenderAPI.h"
+#if PLATFORM_PS2
+#include "ps2/input/Ps2PadState.h"
+#endif
 #include "platform/Storage.h"
 #include "platform/storage/AssetPak.h"
 #include "platform/time.h"
@@ -237,6 +241,8 @@ LogoResult playLegacyLogo(Minecraft* minecraft, const char* resourcePath, bool &
     const int_t texture = minecraft->renderEngine->getTexture(resourcePath);
     const unsigned long long start = getTimeUS();
     bool firstFramePresented = false;
+    int frameCount = 0;
+    MC_LOG_INFO("client.startup", "logo begin: %s tex=%d\n", resourcePath, static_cast<int>(texture));
 
     for (;;)
     {
@@ -248,6 +254,7 @@ LogoResult playLegacyLogo(Minecraft* minecraft, const char* resourcePath, bool &
         drawFullscreenTexture(minecraft, texture);
         drawBlackOverlay(minecraft, overlayAlphaForElapsed(elapsedMs));
         lwjgl::Display::swapBuffers();
+        ++frameCount;
 
         if (!firstFramePresented)
         {
@@ -258,14 +265,25 @@ LogoResult playLegacyLogo(Minecraft* minecraft, const char* resourcePath, bool &
 
         if (LegacyStartup::pollStartupSkipRequested())
         {
+            MC_LOG_INFO("client.startup", "logo skip: %s elapsed=%dms frames=%d\n",
+                        resourcePath, elapsedMs, frameCount);
             restoreRenderState();
+            renderBindTexture(0);
             minecraft->renderEngine->releaseTexture(resourcePath);
+#if PLATFORM_PS2
+            // Drop the latched skip press so Cross/Start cannot bleed into the
+            // first frame of GuiMainMenu right after skipping the intro.
+            ps2PadClearLatchedPressed(-1);
+#endif
+            MC_LOG_INFO("client.startup", "logo skip cleanup done: %s\n", resourcePath);
             return LogoResult::Skipped;
         }
     }
 
     restoreRenderState();
+    renderBindTexture(0);
     minecraft->renderEngine->releaseTexture(resourcePath);
+    MC_LOG_INFO("client.startup", "logo done: %s frames=%d\n", resourcePath, frameCount);
     return LogoResult::Completed;
 }
 
