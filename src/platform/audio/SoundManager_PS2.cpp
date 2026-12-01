@@ -96,11 +96,22 @@ float s_ps2StreamGain = 1.0f;
 Ps2VoiceState s_ps2Voices[PS2_ADPCM_VOICE_COUNT] = {};
 int s_ps2NextVoice = PS2_ADPCM_FIRST_VOICE;
 
-static bool ps2EndsWith(const std::string &s, const char *suffix)
+static bool ps2SupportedStreamExtension(const std::string &path)
 {
-    std::size_t n = std::strlen(suffix);
-    return s.size() >= n && s.compare(s.size() - n, n, suffix) == 0;
+    // Ps2MusicStream already decodes raw .pcm, RIFF .wav, and SPU2 .adp streams.
+    // Accept all three case-insensitively (FAT32 / ISO9660 can surface UPPERCASE names).
+    return audioPathHasExtension(path, ".pcm") ||
+           audioPathHasExtension(path, ".wav") ||
+           audioPathHasExtension(path, ".adp");
 }
+
+int s_ps2RegisteredSounds = 0;
+int s_ps2RegisteredMusic = 0;
+int s_ps2RegisteredStreaming = 0;
+int s_ps2SkippedUnsupported = 0;
+bool s_ps2LoggedEmptyPoolWarn = false;
+bool s_ps2LoggedFirstSfx = false;
+bool s_ps2LoggedFirstStream = false;
 
 // audsrv ADPCM voice volume uses SPU2 units in the 0..MAX_VOLUME range.
 static int ps2Volume(float volume)
@@ -139,6 +150,11 @@ static bool ps2StartFileStream(const std::string &path, float busVolume,
         return false;
     }
 
+    if (!s_ps2LoggedFirstStream)
+    {
+        s_ps2LoggedFirstStream = true;
+        MC_LOG_INFO("audio", "[PS2] audio stream started: %s vol=%.2f\n", path.c_str(), volume);
+    }
     s_ps2StreamKind = kind;
     s_ps2StreamGain = gain;
     return true;
@@ -212,9 +228,12 @@ static Ps2CachedSample *ps2GetAdpcmSample(const std::string &path, bool allowLar
     if (it != s_ps2Samples.end())
         return it->second.ready ? &it->second : nullptr;
 
-    if (!ps2EndsWith(path, ".adp"))
+    // Case-insensitive match: addSound() accepts .ADP on FAT32/ISO9660, so a
+    // case-sensitive suffix check here previously accepted registration and
+    // silently dropped every uppercase .ADP file at playback time.
+    if (!audioPathHasExtension(path, ".adp"))
     {
-        MC_LOG_DEBUG("audio", "unsupported audio asset %s\n", path.c_str());
+        MC_LOG_WARN("audio", "[PS2] unsupported ADPCM asset %s\n", path.c_str());
         return nullptr;
     }
 
@@ -267,7 +286,7 @@ static Ps2CachedSample *ps2GetAdpcmSample(const std::string &path, bool allowLar
 
     if (r < 0)
     {
-        MC_LOG_DEBUG("audio", "audsrv_load_adpcm failed %s size=%u err=%d %s\n",
+        MC_LOG_WARN("audio", "[PS2] audsrv_load_adpcm failed %s size=%u err=%d %s\n",
                     path.c_str(), size, r, audsrv_get_error_string());
         s_ps2Samples.erase(path);
         return nullptr;
@@ -309,6 +328,8 @@ static int ps2PlaySample(Ps2CachedSample *sample, float volume)
     const int playedChannel = audsrv_ch_play_adpcm(channel, &sample->adpcm);
     if (playedChannel != channel)
     {
+        MC_LOG_WARN("audio", "[PS2] audsrv_ch_play_adpcm ch=%d failed rc=%d %s\n",
+                    channel, playedChannel, audsrv_get_error_string());
         s_ps2Voices[channel] = Ps2VoiceState{};
         return -1;
     }
@@ -320,6 +341,13 @@ static int ps2PlaySample(Ps2CachedSample *sample, float volume)
     // loud or too quiet. This matches both the official ps2sdk playadpcm
     // sample and the PE-edition reference this file was ported from.
     audsrv_adpcm_set_volume_and_pan(playedChannel, ps2Volume(volume), 0);
+
+    if (!s_ps2LoggedFirstSfx)
+    {
+        s_ps2LoggedFirstSfx = true;
+        MC_LOG_INFO("audio", "[PS2] first ADPCM SFX played ch=%d vol=%d/%d size=%d\n",
+                    playedChannel, ps2Volume(volume), MAX_VOLUME, sample->size);
+    }
 
     s_ps2Voices[channel].sample = sample;
     s_ps2Voices[channel].active = true;
@@ -360,20 +388,21 @@ void SoundManager::tryToSetLibraryAndCodecs()
     sceSifInitRpc(0);
     SifLoadFileInit();
 
-    SifLoadModule("rom0:LIBSD", 0, NULL);
-    Ps2IrxLoader::load("irx/audsrv.irx", "host:audsrv.irx");
+    const int libsdId = SifLoadModule("rom0:LIBSD", 0, NULL);
+    const int audsrvMod = Ps2IrxLoader::load("irx/audsrv.irx", "host:audsrv.irx");
 
     int r = audsrv_init();
     if (r != 0)
     {
-        MC_LOG_DEBUG("audio", "audsrv_init failed err=%d %s\n", r, audsrv_get_error_string());
+        MC_LOG_WARN("audio", "[PS2] audsrv_init failed libsd=%d irx=%d err=%d %s\n",
+                    libsdId, audsrvMod, r, audsrv_get_error_string());
         return;
     }
 
     r = audsrv_adpcm_init();
     if (r != 0)
     {
-        MC_LOG_DEBUG("audio", "audsrv_adpcm_init failed err=%d %s\n", r, audsrv_get_error_string());
+        MC_LOG_WARN("audio", "[PS2] audsrv_adpcm_init failed err=%d %s\n", r, audsrv_get_error_string());
         audsrv_quit();
         return;
     }
@@ -381,7 +410,8 @@ void SoundManager::tryToSetLibraryAndCodecs()
     ps2ResetVoiceTracking();
     audsrv_set_volume(MAX_VOLUME);
     loaded = true;
-    MC_LOG_DEBUG("audio", "audsrv ready\n");
+    MC_LOG_INFO("audio", "[PS2] audsrv ready (libsd=%d irx=%d sfxVol=%.2f musicVol=%.2f)\n",
+                libsdId, audsrvMod, s_ps2SoundVolume, s_ps2MusicVolume);
 }
 
 void SoundManager::onSoundOptionsChanged()
@@ -433,26 +463,47 @@ void SoundManager::closeMinecraft()
 void SoundManager::addSound(const jstring &s, const std::string &file)
 {
     if (audioPathHasExtension(file, ".adp"))
+    {
         soundPoolSounds.addSound(s, file);
+        ++s_ps2RegisteredSounds;
+    }
+    else
+    {
+        ++s_ps2SkippedUnsupported;
+    }
 }
 
 void SoundManager::addStreaming(const jstring &s, const std::string &file)
 {
-    if (audioPathHasExtension(file, ".pcm"))
+    if (ps2SupportedStreamExtension(file))
+    {
         soundPoolStreaming.addSound(s, file);
+        ++s_ps2RegisteredStreaming;
+    }
+    else
+    {
+        ++s_ps2SkippedUnsupported;
+    }
 }
 
 void SoundManager::addMusic(const jstring &s, const std::string &file)
 {
-    if (audioPathHasExtension(file, ".pcm"))
+    if (ps2SupportedStreamExtension(file))
+    {
         soundPoolMusic.addSound(s, file);
+        ++s_ps2RegisteredMusic;
+    }
+    else
+    {
+        ++s_ps2SkippedUnsupported;
+    }
 }
 
 bool SoundManager::playMusicFileNow(const std::string &file)
 {
     if (!loaded || !options || options->musicVolume == 0.0f)
         return false;
-    if (!audioPathHasExtension(file, ".pcm"))
+    if (!ps2SupportedStreamExtension(file))
         return false;
 
     ps2RefreshStreamState();
@@ -568,6 +619,20 @@ void SoundManager::playSoundFX(const jstring &s, float volume, float)
 {
     if (!loaded || !options || options->soundVolume == 0.0f)
         return;
+
+    if (soundPoolSounds.numberOfSoundPoolEntries == 0)
+    {
+        if (!s_ps2LoggedEmptyPoolWarn)
+        {
+            s_ps2LoggedEmptyPoolWarn = true;
+            MC_LOG_WARN("audio",
+                        "[PS2] SFX pool is empty (registered sfx=%d music=%d stream=%d skipped=%d) — "
+                        "PS2 requires converted .adp SFX and .pcm/.wav/.adp music under data/resources, not desktop .ogg\n",
+                        s_ps2RegisteredSounds, s_ps2RegisteredMusic,
+                        s_ps2RegisteredStreaming, s_ps2SkippedUnsupported);
+        }
+        return;
+    }
 
     SoundPoolEntry *entry = soundPoolSounds.getRandomSoundFromSoundPool(s);
     if (entry)

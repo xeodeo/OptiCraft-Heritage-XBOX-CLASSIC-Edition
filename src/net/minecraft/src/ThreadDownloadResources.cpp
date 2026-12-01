@@ -3,6 +3,7 @@
 
 #include "Minecraft.h"
 #include "GameResources.h"
+#include "SoundManager.h"
 #include "platform/PlatformConfig.h"
 #include "platform/Storage.h"
 #include "platform/storage/AssetPak.h"
@@ -61,8 +62,24 @@ void ThreadDownloadResources::start()
 #if PLATFORM_LOCAL_RESOURCES_ONLY
 	// Local-resource profiles scan synchronously. This avoids a worker on console
 	// ports and also gives NO_NETWORK desktop builds the same deterministic path.
+	s_localResourceCount = 0;
 	run();
-	MC_LOG_DEBUG("audio", "resource scan: %d files under %s\n", s_localResourceCount, resourcesFolder.c_str());
+	MC_LOG_INFO("audio", "resource scan: %d files under %s (sfx=%d music=%d streaming=%d)\n",
+	            s_localResourceCount, resourcesFolder.c_str(),
+	            mc && mc->sndManager ? static_cast<int>(mc->sndManager->getSoundCount()) : -1,
+	            mc && mc->sndManager ? static_cast<int>(mc->sndManager->getMusicCount()) : -1,
+	            mc && mc->sndManager ? static_cast<int>(mc->sndManager->getStreamingCount()) : -1);
+#if PLATFORM_PS2
+	if (mc && mc->sndManager && s_localResourceCount > 0 &&
+	    mc->sndManager->getSoundCount() == 0 &&
+	    mc->sndManager->getMusicCount() == 0)
+	{
+		MC_LOG_WARN("audio",
+		            "[PS2] scanned %d files in %s but registered 0 sounds/music — "
+		            "convert data/resources (.ogg) to PS2 .adp/.pcm assets\n",
+		            s_localResourceCount, resourcesFolder.c_str());
+	}
+#endif
 #else
 	worker = std::thread(&ThreadDownloadResources::run, this);
 #endif

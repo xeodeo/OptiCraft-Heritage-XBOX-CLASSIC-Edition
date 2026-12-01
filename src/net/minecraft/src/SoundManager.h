@@ -28,6 +28,9 @@ public:
 	void playStreaming(const jstring &s, float f, float f1, float f2, float f3, float f4);
 	void playSound(const jstring &s, float f, float f1, float f2, float f3, float f4);
 	void playSoundFX(const jstring &s, float f, float f1);
+	int_t getSoundCount() const { return soundPoolSounds.numberOfSoundPoolEntries; }
+	int_t getMusicCount() const { return soundPoolMusic.numberOfSoundPoolEntries; }
+	int_t getStreamingCount() const { return soundPoolStreaming.numberOfSoundPoolEntries; }
 
 private:
 	void tryToSetLibraryAndCodecs();
