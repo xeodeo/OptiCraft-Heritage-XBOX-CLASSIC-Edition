@@ -104,8 +104,11 @@ Con `music:0.0` cuelga igual, saltando y sin saltar; el log se corta tras `start
 
 ISO: `C:\Users\xeodeo\Downloads\PlayStation 2 July 2005 SDK (version 3.0.3).iso`
 URL: https://archive.org/download/PlayStation2July2005SDKversion3.0.3
-Toolchain de esa época = ee-gcc 2.96; no compila nuestro C++17 ni usa gsKit/audsrv/lwIP.
-Pasar a él = reescribir la capa PS2. Se queda como referencia (docs de VU/VIF/GS).
+Sacado SIN instalar en `ps2-sony-sdk-303\sce\` (1,6 GB) con `ps2-sony-sdk-303\herramientas\unwise.py`
++ `wise_names.py` (instaladores Wise; 7z no los abre).
+Compilador: GCC 3.2 (`3.2-ee-030926`), binarios Linux x86 (WSL). No compila nuestro C++17 ni usa
+gsKit/audsrv/lwIP: pasarse = reescribir la capa PS2. Referencia buena: `Docs&Training/HardwareManuals/`
+(VU_Users_Manual.pdf, GS_Users_Manual.pdf), charlas DevCon de VU1, `ee/sample/vu1`, `basic3d/vu1`.
 
 ## Sonido
 

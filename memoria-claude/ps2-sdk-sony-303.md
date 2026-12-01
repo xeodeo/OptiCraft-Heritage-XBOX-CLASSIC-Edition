@@ -1,23 +1,26 @@
 ---
 name: ps2-sdk-sony-303
-description: "SDK oficial (filtrado) de PS2 de Sony, julio 2005 v3.0.3 — dónde está el ISO, la URL, y por qué no compila OptiCraft tal cual"
+description: "SDK oficial (filtrado) de PS2 de Sony, julio 2005 v3.0.3 — ISO, URL, dónde está sacado sin instalar, qué trae y por qué no compila OptiCraft"
 metadata:
   node_type: memory
   type: reference
   originSessionId: 1d3ec115-2213-498b-a727-6600f49f755b
-  modified: 2026-12-01T18:01:36.346Z
+  modified: 2026-12-01T18:08:11.192Z
 ---
 
-ISO local: `C:\Users\xeodeo\Downloads\PlayStation 2 July 2005 SDK (version 3.0.3).iso` (981 MB).
-Origen: https://archive.org/download/PlayStation2July2005SDKversion3.0.3
+ISO: `C:\Users\xeodeo\Downloads\PlayStation 2 July 2005 SDK (version 3.0.3).iso` (y descomprimido en
+la carpeta del mismo nombre en Downloads). Origen: https://archive.org/download/PlayStation2July2005SDKversion3.0.3
 
-Dentro: `Installers\RTLibs&ToolchainSetup.exe` (toolchain + librerías), `SoftwareToolsSetup.exe`,
-`ExtraLibsSetup.exe`, `Docs&TrainingSetup.exe`. El de toolchain ya está sacado del ISO en
-`Minecraft en xboox clasico\ps2-sony-sdk-303\iso\Installers\` (instalador propio; 7z solo ve un
-stub de 2001 + un bloque de 260 MB; no instalar, igual que la regla del XDK [[xdk-sin-instalar]]).
+**Sacado sin instalar (01-12-2026)** en `Minecraft en xboox clasico\ps2-sony-sdk-303\sce\` (1,6 GB):
+los 4 instaladores son Wise de 2005 (7z no los abre). Extractores propios en
+`ps2-sony-sdk-303\herramientas\`: `unwise.py` (saca cada bloque deflate+CRC32 sin ejecutar nada) y
+`wise_names.py` (nombres reales buscando el CRC en el guion Wise, el miembro con más `%MAINDIR%`).
+Mismo espíritu que [[xdk-sin-instalar]].
 
-Por qué no es "solo probar": el toolchain de Sony de esa época es ee-gcc 2.96 (C++98 a medias) y
-usa libgraph/libsd/inet de Sony. OptiCraft es C++17 sobre ps2sdk libre (GCC 15.2, gsKit, audsrv,
-lwIP). Cambiar de SDK = reescribir la capa PS2 entera y bajar el C++ del juego. Útil como
-referencia (docs de VU/VIF/GS, ejemplos de microcódigo VU1), no como compilador.
-El toolchain actual (psdevwindows) también tiene `dvp` (ensamblador de VU).
+Qué trae: `ee/` y `iop/` (libs, include, samples con microcódigo VU0/VU1 .vsm/.vcl, `ee-dvp-as`),
+`Docs&Training/HardwareManuals/` (VU_Users_Manual.pdf, GS_Users_Manual.pdf), charlas DevCon de VU1/VIF.
+
+Compilador: GCC 3.2 (`3.2-ee-030926`, tag ee-040921) y binarios ELF de **Linux x86** (estación de
+desarrollo de Sony); en Windows solo con WSL. C++ de 2003, librerías de Sony (libgraph/libsd/inet).
+OptiCraft es C++17 sobre ps2sdk libre (GCC 15.2, gsKit, audsrv, lwIP): pasarse = reescribir la capa
+PS2. Sirve como referencia de VU/VIF/GS, no como compilador.
