@@ -126,6 +126,9 @@ void legacyDrawMenuBackdrop(Minecraft *mc, int_t screenWidth, int_t screenHeight
 
 void legacyDrawMenuPanel(int_t x, int_t y, int_t w, int_t h)
 {
+    renderDisable(RenderCapability::DepthTest);
+    renderDisable(RenderCapability::Lighting);
+    renderDisable(RenderCapability::Blend);
     LegacyOptionsLayout layout{};
     layout.panelX = x;
     layout.panelY = y;
@@ -192,6 +195,13 @@ int_t legacyDrawMenuButtonFrame(Minecraft *mc, int_t x, int_t y, int_t w, int_t 
     const LegacyGuiButtonVisual visual = legacyGuiButtonVisual(enabled, selected);
     if (mc != nullptr && mc->renderEngine != nullptr)
     {
+        // Reset 2D state explicitly so header tabs and list rows never inherit
+        // Blend/Depth/AlphaTest drift from preceding panorama, icons, or tooltips.
+        renderDisable(RenderCapability::DepthTest);
+        renderDisable(RenderCapability::Lighting);
+        renderEnable(RenderCapability::Texture2D);
+        renderDisable(RenderCapability::Blend);
+        renderEnable(RenderCapability::AlphaTest);
         renderBindTexture(mc->renderEngine->getTexture("/gui/gui.png"));
         renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
         legacyDrawVanillaButtonBase(x, y, w, h, visual.vanillaState, 0.0f);

@@ -154,6 +154,9 @@ void drawControlIcon(Minecraft *mc, ControlIcon icon, int_t x, int_t y)
     beginControlIcons(mc, icon.texture);
     addControlIconQuad(x, y, u0, v0, u1, v1);
     Tessellator::instance.draw();
+    // beginControlIcons() turns Blend on; restore it so callers with empty
+    // labels (e.g. L1/R1 inline hints) do not leak Blend into subsequent draws.
+    renderDisable(RenderCapability::Blend);
 }
 
 void drawControlIcons(Minecraft *mc, const ControlIcon *icons, const int_t *xs, int_t count, int_t y)
@@ -173,7 +176,11 @@ void drawControlIcons(Minecraft *mc, const ControlIcon *icons, const int_t *xs, 
         }
         addControlIconQuad(xs[i], y, u0, v0, u1, v1);
     }
-    if (batchTexture >= 0) Tessellator::instance.draw();
+    if (batchTexture >= 0)
+    {
+        Tessellator::instance.draw();
+        renderDisable(RenderCapability::Blend);
+    }
 }
 
 void drawControlHintRow(Minecraft *mc, int_t width, int_t y,

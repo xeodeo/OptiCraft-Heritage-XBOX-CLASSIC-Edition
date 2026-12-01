@@ -18,8 +18,10 @@
 #include "legacy/LegacyOptionsLayout.h"
 #include "legacy/LegacyOptionsPanel.h"
 #include "legacy/LegacyPanorama.h"
+#include "platform/Log.h"
 #include "platform/PlatformConfig.h"
 #include "platform/Input.h"
+#include "platform/RenderAPI.h"
 
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
 #include "net/minecraft/src/VirtualKeyboard.h"
@@ -539,6 +541,12 @@ void GuiCompiledMods::handleSpecializedMenuInput()
 // "enabled" instead of coloured pills, details in a recessed list well.
 void GuiCompiledMods::drawLegacyScreen(float_t partialTick)
 {
+    renderDisable(RenderCapability::DepthTest);
+    renderDisable(RenderCapability::Lighting);
+    renderDisable(RenderCapability::Blend);
+    renderEnable(RenderCapability::Texture2D);
+    renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+
     const bool es = catalogIsSpanish();
     legacyDrawMenuBackdrop(mc, width, height, partialTick);
 
@@ -550,12 +558,15 @@ void GuiCompiledMods::drawLegacyScreen(float_t partialTick)
     const int_t footerH = compact ? 0 : (wide ? 14 : 40);
     const LegacyMenuLayout l = legacyMenuLayout(mc, width, height, wide ? 470 : 300,
         std::max<int_t>(count, 3), headerH, footerH, rowH);
+    int headerDraws = 0;
     legacyDrawMenuPanel(l.panelX, l.panelY, l.panelW, l.panelH);
+    ++headerDraws;
     clampSelection(l.visibleRows);
 
     // Header: title on the left, filter tabs on the right.
     const int_t headY = l.panelY + 6;
     legacyDrawPanelText(fontRenderer, es ? "Mods y texturas" : "Mods & Textures", l.contentX, headY + 3);
+    ++headerDraws;
     const char *tabNames[3] = {
         es ? "Todos" : "All",
         es ? "Activos" : "Active",
@@ -567,6 +578,7 @@ void GuiCompiledMods::drawLegacyScreen(float_t partialTick)
         const int_t tw = fontRenderer->getStringWidth(tabNames[t]) + 12;
         const int_t tx = tabRight - tw;
         legacyDrawMenuTab(mc, tx, headY, tw, 14, tabNames[t], static_cast<int>(filterTab) == t);
+        ++headerDraws;
         tabRight = tx - 2;
     }
 
@@ -574,6 +586,15 @@ void GuiCompiledMods::drawLegacyScreen(float_t partialTick)
     const int_t barY = headY + 19;
     const std::string qText = searchField ? searchField->getText() : "";
     legacyDrawTextFieldBox(l.contentX + 1, barY, l.contentW - 2, 12, searching);
+    ++headerDraws;
+    static const GuiCompiledMods *s_loggedScreen = nullptr;
+    if (s_loggedScreen != this)
+    {
+        s_loggedScreen = this;
+        MC_LOG_INFO("gui", "Mods legacy header panel=%d,%d %dx%d headY=%d headerDraws=%d mods=%d\n",
+                    (int)l.panelX, (int)l.panelY, (int)l.panelW, (int)l.panelH,
+                    (int)headY, headerDraws, (int)count);
+    }
     std::string searchLabel;
     if (qText.empty())
         searchLabel = searching ? (es ? "Escribe para buscar..._" : "Type to search..._")

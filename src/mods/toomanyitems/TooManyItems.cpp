@@ -4,8 +4,10 @@
 #include "Minecraft.h"
 #include "GuiContainer.h"
 #include "RenderItem.h"
+#include "RenderHelper.h"
 #include "RenderEngine.h"
 #include "FontRenderer.h"
+#include "platform/Log.h"
 #include "SoundManager.h"
 #include "EntityPlayer.h"
 #include "EntityPlayerSP.h"
@@ -475,10 +477,43 @@ void TooManyItems::draw(GuiContainer *gui, int_t mouseX, int_t mouseY)
     gui->drawCenteredString(gui->fontRenderer, pageStr, panelX + panelW / 2, panelY + 5, 0xffffff);
     drawTmiButton(panelX + panelW - 17, panelY + 3, 14, 12, ">", 0x80383838, 0xa0585858);
 
-    // Grilla de Ítems
+    // Grilla de Ítems: draw in 3 state-isolated passes (2D slot backgrounds,
+    // 3D item icons with cleared depth & standard GUI item lighting, then 2D
+    // tooltip). Previously this toggled Lighting/DepthTest per slot without
+    // clearing the stale container depth buffer or enabling GUI item lighting,
+    // causing items and highlights to flicker when hovering/selecting.
     int gridStartX = panelX + 2;
     int gridStartY = panelY + 18;
     ItemStack *hoveredStack = nullptr;
+
+    // Pass 1: 2D slot backgrounds & hover highlight (DepthTest=OFF, Lighting=OFF).
+    for (int r = 0; r < tmiRows; ++r)
+    {
+        for (int c = 0; c < tmiCols; ++c)
+        {
+            int slotX = gridStartX + c * 18;
+            int slotY = gridStartY + r * 18;
+            int idx = s_currentPage * tmiPerPage + (r * tmiCols + c);
+
+            bool isSlotHovered = (mouseX >= slotX && mouseX < slotX + 18 &&
+                                  mouseY >= slotY && mouseY < slotY + 18);
+
+            gui->drawRect(slotX, slotY, slotX + 18, slotY + 18,
+                          isSlotHovered ? 0x70ffffff : 0x25000000);
+
+            if (isSlotHovered && idx < static_cast<int>(s_items.size()) && s_items[idx] != nullptr)
+                hoveredStack = s_items[idx];
+        }
+    }
+
+    // Pass 2: 3D item icons + overlays on a fresh depth buffer with proper GUI lighting.
+    renderClear(RenderClearMask::Depth);
+    renderEnable(RenderCapability::DepthTest);
+    renderDepthMask(true);
+    renderDepthFunc(RenderCompare::LessEqual);
+    RenderHelper::enableGUIStandardItemLighting();
+    renderEnable(RenderCapability::RescaleNormal);
+    renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
     for (int r = 0; r < tmiRows; ++r)
     {
@@ -488,34 +523,35 @@ void TooManyItems::draw(GuiContainer *gui, int_t mouseX, int_t mouseY)
             int slotY = gridStartY + r * 18;
             int idx = s_currentPage * tmiPerPage + (r * tmiCols + c);
 
-            bool isSlotHovered = (mouseX >= slotX && mouseX < slotX + 18 && 
-                                  mouseY >= slotY && mouseY < slotY + 18);
-
-            gui->drawRect(slotX, slotY, slotX + 18, slotY + 18, 
-                          isSlotHovered ? 0x70ffffff : 0x25000000);
-
             if (idx < static_cast<int>(s_items.size()))
             {
                 ItemStack *stack = s_items[idx];
                 if (stack != nullptr)
                 {
-                    renderEnable(RenderCapability::Lighting);
-                    renderEnable(RenderCapability::DepthTest);
                     GuiContainer::itemRenderer->renderItemIntoGUI(gui->fontRenderer, gui->mc->renderEngine, stack, slotX + 1, slotY + 1);
                     GuiContainer::itemRenderer->renderItemOverlayIntoGUI(gui->fontRenderer, gui->mc->renderEngine, stack, slotX + 1, slotY + 1);
-                    renderDisable(RenderCapability::Lighting);
-                    renderDisable(RenderCapability::DepthTest);
-
-                    if (isSlotHovered)
-                        hoveredStack = stack;
                 }
             }
         }
     }
 
-    // Tooltip sobre el ítem si el cursor está encima
+    renderDisable(RenderCapability::RescaleNormal);
+    RenderHelper::disableStandardItemLighting();
+    renderDisable(RenderCapability::Lighting);
+    renderDisable(RenderCapability::DepthTest);
+    renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+
+    // Pass 3: Tooltip sobre el ítem si el cursor está encima
     if (hoveredStack != nullptr)
     {
+        static bool s_loggedTmiHover = false;
+        if (!s_loggedTmiHover)
+        {
+            s_loggedTmiHover = true;
+            MC_LOG_INFO("gui", "TMI hover item=%d dmg=%d panel=%d,%d %dx%d\n",
+                        (int)hoveredStack->itemID, (int)hoveredStack->getItemDamage(),
+                        panelX, panelY, panelW, panelH);
+        }
         std::vector<std::string> info = hoveredStack->getItemNameandInformation();
         if (!info.empty())
         {
@@ -729,7 +765,12 @@ bool TooManyItems::mouseClicked(GuiContainer *gui, int_t x, int_t y, int_t butto
 
                             if (gui->mc->thePlayer && gui->mc->thePlayer->inventory)
                             {
-                                gui->mc->thePlayer->inventory->addItemStackToInventory(spawn);
+                                if (!gui->mc->thePlayer->inventory->addItemStackToInventory(spawn))
+                                    delete spawn;
+                            }
+                            else
+                            {
+                                delete spawn;
                             }
                             if (gui->mc->sndManager)
                                 gui->mc->sndManager->playSoundFX("random.pop", 1.0f, 1.0f);

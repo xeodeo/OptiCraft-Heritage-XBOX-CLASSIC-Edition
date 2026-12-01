@@ -18,6 +18,7 @@
 #include "legacy/LegacyMenuWidgets.h"
 #include "legacy/LegacyOptionText.h"
 #include "texdl/GuiTexturePackDownload.h"
+#include "platform/Log.h"
 #include "platform/PlatformConfig.h"
 #include "platform/RenderAPI.h"
 #if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
@@ -214,10 +215,21 @@ void GuiTexturePacks::drawLegacyScreen(float_t partialTick)
 	const int_t footerH = PLATFORM_XBOX ? buttonH + 8 : 4;
 	const LegacyMenuLayout l = legacyMenuLayout(mc, width, height, wide ? 420 : 300, std::max<int_t>(count, 3),
 		headerH, footerH, rowH);
+	int headerDraws = 0;
 	legacyDrawMenuBackdrop(mc, width, height, partialTick);
 	legacyDrawMenuPanel(l.panelX, l.panelY, l.panelW, l.panelH);
+	++headerDraws;
 	legacyDrawPanelTitle(fontRenderer, StringTranslate::getInstance()->translateKey("texturePack.title"),
 		l.panelX + l.panelW / 2, l.titleY);
+	++headerDraws;
+	static const GuiTexturePacks *s_loggedScreen = nullptr;
+	if (s_loggedScreen != this)
+	{
+		s_loggedScreen = this;
+		MC_LOG_INFO("gui", "TexturePacks legacy header panel=%d,%d %dx%d titleY=%d headerDraws=%d packs=%d\n",
+		            (int)l.panelX, (int)l.panelY, (int)l.panelW, (int)l.panelH,
+		            (int)l.titleY, headerDraws, (int)count);
+	}
 
 	const int_t listW = l.contentW;
 	const int_t rowW = listW - 7;
@@ -293,11 +305,16 @@ void GuiTexturePacks::drawLegacyScreen(float_t partialTick)
 
 void GuiTexturePacks::drawScreen(int_t i, int_t j, float_t f)
 {
+#if !PLATFORM_PS2 && !PLATFORM_XBOX && !PLATFORM_WII
+	// Desktop polls the texturepacks folder every second so dropped zips appear
+	// live. Console storage (PS2 USB FAT32 / Xbox HDD) cannot hot-swap packs
+	// mid-menu, and rescanning inside drawScreen() stalled rendering every 20 ticks.
 	if (field_6454_o <= 0)
 	{
 		mc->texturePackList->updateAvailableTexturePacks();
 		field_6454_o += 20;
 	}
+#endif
 	if (isLegacyMode())
 	{
 		drawLegacyScreen(f);
