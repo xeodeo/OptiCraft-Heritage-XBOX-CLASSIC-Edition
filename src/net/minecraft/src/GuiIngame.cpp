@@ -1000,7 +1000,13 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 	// the console editions, the HUD is hidden while a menu is open; chat is
 	// the exception, it is typed over the game.
 	if (mc->currentScreen != nullptr && dynamic_cast<GuiChat *>(mc->currentScreen) == nullptr)
+	{
+		// Leave the GL state as the normal end of the overlay does. Returning
+		// without it on PS2 left texturing off and the 2D queue unflushed, so
+		// the inventory drew as plain white panels (user 02-12-2026).
+		finishOverlayGLState();
 		return;
+	}
 #endif
 
 	renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
