@@ -354,8 +354,18 @@ static u32 ps2_vram_alloc(u32 size) {
             best = i;
     }
     if (best >= 0) {
+        // Keep the tail of a bigger block on the list. Handing the whole block
+        // out lost the slack for good (free() only returns the requested size):
+        // after eviction freed the 1.3 MB edition logo, a 64 KB sheet swallowed
+        // it and the font could never load again (text drawn as bars, 02-12).
+        const u32 rounded = (size + GS_VRAM_BLOCKSIZE_256 - 1) & ~(u32)(GS_VRAM_BLOCKSIZE_256 - 1);
         u32 vram = s_vramFree[best].vram;
-        s_vramFree[best] = s_vramFree[--s_vramFreeCount];
+        if (s_vramFree[best].size > rounded) {
+            s_vramFree[best].vram += rounded;
+            s_vramFree[best].size -= rounded;
+        } else {
+            s_vramFree[best] = s_vramFree[--s_vramFreeCount];
+        }
         return vram;
     }
     // Answer "full" ourselves: gsKit prints an error on every failed bump, and
