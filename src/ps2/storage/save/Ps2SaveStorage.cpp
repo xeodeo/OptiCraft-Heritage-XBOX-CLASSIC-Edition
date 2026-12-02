@@ -1,6 +1,7 @@
 #ifdef PS2_PLATFORM
 
 #include "ps2/storage/save/Ps2SaveStorage.h"
+#include "ps2/storage/save/Ps2MemoryCard.h"
 #include "ps2/storage/Ps2Storage.h"
 #include "ps2/storage/assets/Ps2Assets.h"
 #include "platform/storage/PathUtils.h"
@@ -72,7 +73,7 @@ std::string root()
     switch (state().target)
     {
         case Target::MemoryCard:
-            return "mc0:";
+            return Ps2MemoryCard::rootPath();
         case Target::MassStorage:
             return state().displayRoot;
         case Target::Disabled:
@@ -86,7 +87,7 @@ const char* displayRoot()
     switch (state().target)
     {
         case Target::MemoryCard:
-            return "mc0:";
+            return Ps2MemoryCard::rootPath();
         case Target::MassStorage:
             return state().displayRoot.c_str();
         case Target::Disabled:

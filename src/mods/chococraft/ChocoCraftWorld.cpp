@@ -162,7 +162,8 @@ void install(Minecraft *mc)
     BlockTallGrass::grassSeedHook = &grassSeedHook;
 
     static bool s_tilesRegistered = false;
-    if (!s_tilesRegistered && mc != nullptr && mc->renderEngine != nullptr)
+    // Only when the mod is on: its tiles must never show up in a world without it.
+    if (!s_tilesRegistered && chocoEnabled() && mc != nullptr && mc->renderEngine != nullptr)
     {
         s_tilesRegistered = true;
         ChocoCraftTileFX *green = new ChocoCraftTileFX(ChocoCraftItems::TILE_GYSAHL_GREEN,

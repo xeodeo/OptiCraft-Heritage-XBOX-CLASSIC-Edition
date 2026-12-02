@@ -680,7 +680,7 @@ std::string SkinManager::getSkinsDir()
 #ifdef PS2_PLATFORM
     if (Ps2MemoryCard::isFormatted())
     {
-        return "mc0:OPTCRAFT/skins";
+        return std::string(Ps2MemoryCard::rootPath()) + "OPTCRAFT/skins";
     }
 #endif
     File *dataDir = Minecraft::getMinecraftDir();

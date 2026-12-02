@@ -2,6 +2,7 @@
 
 #include "platform/Log.h"
 #include "ps2/storage/save/Ps2MemoryCardFileSystem.h"
+#include "ps2/storage/save/Ps2MemoryCard.h"
 #include "platform/storage/PathUtils.h"
 #include "platform/storage/PosixFileSystem.h"
 
@@ -76,7 +77,7 @@ namespace
             const std::string directory = cardPath.substr(0, i);
             if (directory.empty() || directory == "/")
                 continue;
-            mcMkDir(0, 0, directory.c_str());
+            mcMkDir(Ps2MemoryCard::port(), 0, directory.c_str());
             mcWait();
         }
         return true;
@@ -86,7 +87,7 @@ namespace
     {
         std::lock_guard<std::recursive_mutex> lock(s_mcIoMutex);
         const std::string cardPath = toCardPath(path);
-        const int request = mcOpen(0, 0, cardPath.c_str(), FIO_O_RDONLY);
+        const int request = mcOpen(Ps2MemoryCard::port(), 0, cardPath.c_str(), FIO_O_RDONLY);
         if (request < 0)
             return false;
         const int fd = mcWait();
@@ -160,12 +161,12 @@ namespace
 
         if (!append)
         {
-            mcDelete(0, 0, cardPath.c_str());
+            mcDelete(Ps2MemoryCard::port(), 0, cardPath.c_str());
             mcWait();
         }
 
         const int flags = append ? (MC_MODE_CREAT | MC_MODE_RDWR) : MC_O_CREAT_FILE;
-        const int request = mcOpen(0, 0, cardPath.c_str(), flags);
+        const int request = mcOpen(Ps2MemoryCard::port(), 0, cardPath.c_str(), flags);
         if (request < 0)
             return false;
         const int fd = mcWait();
@@ -257,7 +258,7 @@ std::int64_t getFileSize(const std::string& path)
 {
     std::lock_guard<std::recursive_mutex> lock(s_mcIoMutex);
     const std::string cardPath = toCardPath(path);
-    const int request = mcOpen(0, 0, cardPath.c_str(), FIO_O_RDONLY);
+    const int request = mcOpen(Ps2MemoryCard::port(), 0, cardPath.c_str(), FIO_O_RDONLY);
     if (request < 0)
         return -1;
     const int fd = mcWait();
@@ -281,7 +282,7 @@ bool readFileRange(const std::string& path, std::size_t offset, void* out, std::
 
     std::lock_guard<std::recursive_mutex> lock(s_mcIoMutex);
     const std::string cardPath = toCardPath(path);
-    const int request = mcOpen(0, 0, cardPath.c_str(), FIO_O_RDONLY);
+    const int request = mcOpen(Ps2MemoryCard::port(), 0, cardPath.c_str(), FIO_O_RDONLY);
     if (request < 0)
         return false;
     const int fd = mcWait();
@@ -324,7 +325,7 @@ bool exists(const std::string& path)
 {
     std::lock_guard<std::recursive_mutex> lock(s_mcIoMutex);
     const std::string cardPath = toCardPath(path);
-    const int request = mcOpen(0, 0, cardPath.c_str(), FIO_O_RDONLY);
+    const int request = mcOpen(Ps2MemoryCard::port(), 0, cardPath.c_str(), FIO_O_RDONLY);
     if (request < 0)
         return false;
     const int fd = mcWait();
@@ -339,7 +340,7 @@ bool removeFile(const std::string& path)
 {
     std::lock_guard<std::recursive_mutex> lock(s_mcIoMutex);
     const std::string cardPath = toCardPath(path);
-    mcDelete(0, 0, cardPath.c_str());
+    mcDelete(Ps2MemoryCard::port(), 0, cardPath.c_str());
     return mcWait() >= 0;
 }
 
@@ -363,7 +364,7 @@ bool listEntries(const std::string& path, std::vector<std::string>& out)
     unsigned mode = 0;
     for (;;)
     {
-        const int request = mcGetDir(0, 0, pattern.c_str(), mode, kMaxEntriesPerCall, s_dirEntries);
+        const int request = mcGetDir(Ps2MemoryCard::port(), 0, pattern.c_str(), mode, kMaxEntriesPerCall, s_dirEntries);
         if (request < 0)
             break;
         const int count = mcWait();

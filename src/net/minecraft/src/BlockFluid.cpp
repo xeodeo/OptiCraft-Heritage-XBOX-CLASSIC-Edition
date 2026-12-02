@@ -184,12 +184,15 @@ bool BlockFluid::shouldSideBeRendered(IBlockAccess *iblockaccess, int_t i, int_t
 
 AxisAlignedBB *BlockFluid::getCollisionBoundingBoxFromPool(World *world, int_t i, int_t j, int_t k)
 {
-	// Admin mode "Water": the local player walks on water (sneak to sink), as Nodus.
-	if (AdminHooks::on(AdminHooks::Water) && blockMaterial == Material::water)
+	// Admin mode "Jesus" (Nodus): the local player walks on water (sneak to sink). User 27-11:
+	// split from Water, which now only keeps swim speed + no current push. The +0.06 motionY in
+	// AdminModeMod::tickPlayer lifts the player back to the surface when inside.
+	if (AdminHooks::on(AdminHooks::Jesus) && blockMaterial == Material::water)
 	{
 		Entity *e = AdminHooks::g_collidingEntity;
-		if (AdminHooks::isLocal(e) && !e->isSneaking() && e->boundingBox->minY >= (double)j + 0.6)
-			return AxisAlignedBB::getBoundingBoxFromPool((double)i, (double)j, (double)k, (double)i + 1.0, (double)j + 0.7, (double)k + 1.0);
+		if (AdminHooks::isLocal(e) && !e->isSneaking() &&
+			e->boundingBox->minY >= (double)j + 0.4 && e->motionY > -0.5)
+			return AxisAlignedBB::getBoundingBoxFromPool((double)i, (double)j, (double)k, (double)i + 1.0, (double)j + 0.9, (double)k + 1.0);
 	}
 	return nullptr;
 }

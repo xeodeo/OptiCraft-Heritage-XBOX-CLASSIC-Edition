@@ -223,6 +223,9 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 // Op permission level the server gave the local player (Entity Status 24..28),
 // -1 until it says; reset on every login. The admin mode mod reads it.
 int localOpLevel();
+// 1.12 type of a horse-like mob drawn as a cow on 1.5.2 (horse 100, donkey 31, mule 32,
+// skeleton/zombie horse 28/29, llama 103), or 0. Read by the admin ESP (donkey finder).
+int horseKindOf(int entityId);
 void resetLocalOpLevel();
 
 bool statusToNative(const std::string &statusJson, std::string &motdOut, int &onlineOut, int &maxOut,

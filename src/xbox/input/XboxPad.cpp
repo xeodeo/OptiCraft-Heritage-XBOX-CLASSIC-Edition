@@ -183,8 +183,34 @@ void loadAutopilot()
 	fclose(f);
 }
 
+} // namespace
+
+// Live pad for test builds: a host tool (xbox-spike/livepad.py) writes this
+// over xemu's gdbstub while the game runs. magic 'LIVE' takes over pad 1.
+extern "C" volatile struct LivePadState
+{
+	unsigned magic;
+	unsigned seq;
+	unsigned buttons;
+	float lx, ly, rx, ry;
+} g_livePad = {0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f};
+
+namespace
+{
+
 bool autopilotState(XboxPadSnapshot& out)
 {
+	if (g_livePad.magic == 0x4556494Cu)  // "LIVE"
+	{
+		out.connected = true;
+		out.leftX = g_livePad.lx;
+		out.leftY = g_livePad.ly;
+		out.rightX = g_livePad.rx;
+		out.rightY = g_livePad.ry;
+		out.held = static_cast<unsigned short>(g_livePad.buttons);
+		s_autopilotP2 = 0;
+		return true;
+	}
 	if (s_stepCount < 0) loadAutopilot();
 	if (s_stepCount == 0) return false;
 	const DWORD now = GetTickCount();

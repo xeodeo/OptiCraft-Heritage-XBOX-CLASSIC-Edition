@@ -46,6 +46,8 @@ GuiChat::GuiChat()
     , sentHistoryCursor(-1)
     , playerNamesFound(false)
     , autocompleteIndex(0)
+    , suggestionCursor(0)
+    , autocompleteWordStart(0)
     , autocompleteNames()
     , liveSuggestions()
     , dpadScrollHoldTicks(0)
@@ -60,6 +62,8 @@ GuiChat::GuiChat(const std::string &message)
     , sentHistoryCursor(-1)
     , playerNamesFound(false)
     , autocompleteIndex(0)
+    , suggestionCursor(0)
+    , autocompleteWordStart(0)
     , autocompleteNames()
     , liveSuggestions()
     , dpadScrollHoldTicks(0)
@@ -238,12 +242,31 @@ void GuiChat::keyTyped(char_t c, int_t key)
     }
     if (key == lwjgl::Keyboard::KEY_UP)
     {
+        // Usuario 28-11: con el popup de sugerencias abierto, arriba/abajo
+        // navega entre las sugerencias; sin popup, va al historial de mensajes.
+        if (!liveSuggestions.empty())
+        {
+            const int_t n = static_cast<int_t>(liveSuggestions.size());
+            suggestionCursor = (suggestionCursor + n - 1) % n;
+            // Que la sesion siguiente de completar arranque desde la resaltada.
+            autocompleteIndex = suggestionCursor;
+            playerNamesFound = false;
+            return;
+        }
         getSentHistory(-1);
         updateLiveSuggestions();
         return;
     }
     if (key == lwjgl::Keyboard::KEY_DOWN)
     {
+        if (!liveSuggestions.empty())
+        {
+            const int_t n = static_cast<int_t>(liveSuggestions.size());
+            suggestionCursor = (suggestionCursor + 1) % n;
+            autocompleteIndex = suggestionCursor;
+            playerNamesFound = false;
+            return;
+        }
         getSentHistory(1);
         updateLiveSuggestions();
         return;
@@ -327,6 +350,14 @@ void GuiChat::collectAutocompleteCandidates(std::vector<std::string> &out, int_t
     const std::string fullText = messageField->getText();
     const int_t cursorPos = messageField->getCursorPosition();
     outWordStart = messageField->getNthWordFromCursor(-1);
+    // Usuario 28-11: GuiTextField::getNthWordFromCursor(-1) para "/time "
+    // (cursor al final) retrocede sobre el espacio Y la palabra anterior y
+    // devuelve 0, lo que hace que el autocomplete borre "/time " entero y lo
+    // pise con el candidato "/set". Si el caracter inmediatamente antes del
+    // cursor es un espacio estamos en un token NUEVO vacio, asi que el inicio
+    // de la palabra actual es el mismo cursor.
+    if (cursorPos > 0 && cursorPos <= (int_t)fullText.size() && fullText[(std::size_t)cursorPos - 1] == ' ')
+        outWordStart = cursorPos;
     const std::string prefix = String::substringUtf16(fullText, 0, cursorPos);
     const std::string typed = String::substringUtf16(fullText, outWordStart, cursorPos);
 
@@ -398,6 +429,10 @@ void GuiChat::updateLiveSuggestions()
         return;
     int_t wordStart = 0;
     collectAutocompleteCandidates(liveSuggestions, wordStart);
+    // Al refrescar las sugerencias por un cambio de texto volvemos al principio
+    // del popup; si el cursor anterior queda fuera, lo saneamos.
+    if (suggestionCursor >= (int_t)liveSuggestions.size())
+        suggestionCursor = 0;
 }
 
 void GuiChat::completePlayerName()
@@ -407,7 +442,15 @@ void GuiChat::completePlayerName()
 
     if (playerNamesFound)
     {
-        messageField->deleteWords(-1);
+        // Usuario 28-11: al ciclar segunda vez, antes se hacia deleteWords(-1)
+        // que solo borra la ultima palabra. Si el candidato era un comando
+        // entero (ej. "/time set"), la primera insercion dejaba el texto como
+        // "/time set" y al ciclar borraba solo "set", escribiendo "/time query"
+        // encima -> "/time /time query". Ahora borramos desde el inicio de la
+        // palabra original (autocompleteWordStart) hasta el cursor para que la
+        // insercion vuelva a ocupar el sitio del candidato anterior.
+        const int_t cur = messageField->getCursorPosition();
+        messageField->deleteFromCursor(autocompleteWordStart - cur);
         if (autocompleteIndex >= (int_t)autocompleteNames.size())
             autocompleteIndex = 0;
     }
@@ -419,12 +462,26 @@ void GuiChat::completePlayerName()
             return;
 
         playerNamesFound = true;
-        autocompleteIndex = 0;
+        // Si el usuario navego con UP/DOWN en el popup, arrancamos desde la
+        // sugerencia resaltada en vez de siempre 0.
+        autocompleteIndex = (suggestionCursor < (int_t)autocompleteNames.size())
+            ? suggestionCursor : 0;
+        autocompleteWordStart = wordStart;
         messageField->deleteFromCursor(wordStart - messageField->getCursorPosition());
     }
 
     liveSuggestions = autocompleteNames;
-    messageField->writeText(autocompleteNames[(std::size_t)autocompleteIndex++]);
+    std::string cand = autocompleteNames[(std::size_t)autocompleteIndex++];
+    // Usuario 27-11: si no estamos en la primera palabra y el candidato trae
+    // espacios (es el comando completo), quedarse solo con el ultimo token para
+    // no pisar lo que el jugador ya escribio antes del cursor.
+    if (autocompleteWordStart > 0)
+    {
+        const size_t sp = cand.rfind(' ');
+        if (sp != std::string::npos)
+            cand = cand.substr(sp + 1);
+    }
+    messageField->writeText(cand);
 }
 
 void GuiChat::getSentHistory(int_t direction)
@@ -475,9 +532,11 @@ void GuiChat::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
     if (!liveSuggestions.empty() && fontRenderer != nullptr)
     {
         const int_t maxShown = std::min<int_t>(6, static_cast<int_t>(liveSuggestions.size()));
+        // Usuario 28-11: el popup resalta la sugerencia navegable (suggestionCursor)
+        // si el jugador aun no ha completado; tras completar, resalta la insertada.
         const int_t activeIdx = playerNamesFound && !autocompleteNames.empty()
             ? ((autocompleteIndex - 1 + static_cast<int_t>(autocompleteNames.size())) % static_cast<int_t>(autocompleteNames.size()))
-            : 0;
+            : std::min<int_t>(suggestionCursor, static_cast<int_t>(liveSuggestions.size()) - 1);
         const int_t windowStart = (activeIdx >= maxShown) ? (activeIdx - maxShown + 1) : 0;
         int_t boxW = 60;
         for (int_t i = 0; i < maxShown; ++i)
@@ -502,9 +561,18 @@ void GuiChat::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
     if (fontRenderer != nullptr)
     {
         const bool es = chatIsSpanish();
+#if defined(PS2_PLATFORM)
+        // Same actions as Xbox, PS2 names: White/Black are L1/R1 there
+        // (LegacyButtonPrompt.h), A = Cross, B = Circle. User 02-12: the PS2
+        // chat said "Black/White", buttons a PS2 pad does not have.
+        const std::string hint = kbOpen
+            ? (es ? "R1: Completar  L1: Historial  O: Leer chat" : "R1: Complete  L1: History  O: Read chat")
+            : (es ? "Stick D / Cruceta: Scroll  X: Escribir  O: Cerrar" : "R-Stick / D-Pad: Scroll  X: Type  O: Close");
+#else
         const std::string hint = kbOpen
             ? (es ? "Negro: Completar  Blanco: Historial  B: Leer chat" : "Black: Complete  White: History  B: Read chat")
             : (es ? "Stick D / Cruceta: Scroll  A: Escribir  B: Cerrar" : "R-Stick / D-Pad: Scroll  A: Type  B: Close");
+#endif
         const int_t hintW = fontRenderer->getStringWidth(hint);
         const int_t hintX = std::max<int_t>(left, right - hintW - 2);
         const int_t hintY = fieldY - 11;

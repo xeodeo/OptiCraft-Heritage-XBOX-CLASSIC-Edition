@@ -47,6 +47,7 @@ EnumOptions *EnumOptions::POCKET_OPTIMIZATIONS = new EnumOptions(76, "Pocket Opt
 EnumOptions *EnumOptions::HUD_SAFE_AREA = new EnumOptions(77, "Safe Area", true, false);
 EnumOptions *EnumOptions::SHOW_COORDINATES = new EnumOptions(78, "Show Coordinates", false, false);
 EnumOptions *EnumOptions::FULLBRIGHT = new EnumOptions(79, "Fullbright", false, false);
+EnumOptions *EnumOptions::ANIMATED_CHARACTER = new EnumOptions(80, "Animated Character", false, false);
 
 // --- OptiFine ---
 // Ordinales secuenciales por orden de declaracion (ht::c() == ordinal()).
@@ -111,7 +112,8 @@ static EnumOptions *s_allOptions[] = {
 	EnumOptions::MIPMAP_LEVEL, EnumOptions::MIPMAP_TYPE, EnumOptions::CUSTOM_FONTS,
 	EnumOptions::AA_LEVEL, EnumOptions::AF_LEVEL, EnumOptions::RENDER_DISTANCE_FINE, EnumOptions::RENDER_BACKEND,
 	EnumOptions::SPLITSCREEN_LAYOUT, EnumOptions::OPAQUE_ICE, EnumOptions::POCKET_OPTIMIZATIONS,
-	EnumOptions::HUD_SAFE_AREA, EnumOptions::SHOW_COORDINATES, EnumOptions::FULLBRIGHT
+	EnumOptions::HUD_SAFE_AREA, EnumOptions::SHOW_COORDINATES, EnumOptions::FULLBRIGHT,
+	EnumOptions::ANIMATED_CHARACTER
 };
 
 EnumOptions *EnumOptions::getEnumOptions(int_t i)

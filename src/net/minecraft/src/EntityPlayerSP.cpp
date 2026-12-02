@@ -182,6 +182,9 @@ void EntityPlayerSP::onLivingUpdate()
 	if (movementInput != nullptr && AdminHooks::onFor(AdminHooks::AutoWalk, this) &&
 		(mc == nullptr || mc->currentScreen == nullptr))
 		movementInput->moveForward = 1.0f;
+	if (movementInput != nullptr && AdminHooks::onFor(AdminHooks::Miner, this) &&
+		(mc == nullptr || mc->currentScreen == nullptr))
+		AdminHooks::applyMinerMovement(this, movementInput);
 #ifdef PS2_PLATFORM
 	// While a screen is open the player must stand still. On PC that happens by
 	// itself: movement comes from key events and opening a screen releases them

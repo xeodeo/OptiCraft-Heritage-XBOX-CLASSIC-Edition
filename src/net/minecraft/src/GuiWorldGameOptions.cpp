@@ -3,6 +3,9 @@
 #include "GameSettings.h"
 #include "GuiButton.h"
 #include "Minecraft.h"
+// SoundManager: necesario para playSoundFX al volver con B al parent.
+// Minecraft.h solo forward-declara el tipo.
+#include "SoundManager.h"
 #include "StringTranslate.h"
 #include "legacy/LegacyGuiButton.h"
 #include "legacy/LegacyMainMenuLayout.h"
@@ -110,6 +113,21 @@ void GuiWorldGameOptions::actionPerformed(GuiButton *button)
         (*m_rules)[i].second = !(*m_rules)[i].second;
         button->displayString = labelFor(i);
     }
+}
+
+void GuiWorldGameOptions::keyTyped(char_t c, int_t key)
+{
+    // key==1 = ESC en LWJGL = boton B en Xbox. El default de GuiScreen cerraria
+    // todas las pantallas y sin mundo activo cae en el menu principal; aqui
+    // tenemos parent (Crear mundo), asi que volvemos a el.
+    if (key == 1)
+    {
+        if (mc != nullptr && mc->gameSettings != nullptr && mc->gameSettings->legacyUI && mc->sndManager != nullptr)
+            mc->sndManager->playSoundFX("random.back", 1.0f, 1.0f);
+        mc->displayGuiScreen(m_parent);
+        return;
+    }
+    GuiScreen::keyTyped(c, key);
 }
 
 void GuiWorldGameOptions::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)

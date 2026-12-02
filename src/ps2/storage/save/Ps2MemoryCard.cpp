@@ -43,6 +43,23 @@ int s_type = 0;
 int s_freeClusters = 0;
 int s_format = 0;
 int s_result = 0;
+// User 02-12-2026: with two memory cards the game only ever used slot 1.
+int s_port = 0;
+bool s_libMcReady = false;
+
+// Modules + mcInit once: detectCards() runs before the save prompt and
+// initialize() after it, and mcInit must not be repeated.
+bool ensureLibMc()
+{
+    if (s_libMcReady)
+        return true;
+    Ps2Iop::initFileServices();
+    Ps2Iop::ensureRomModule(Ps2Iop::RomModule::MemoryCardManager);
+    Ps2Iop::ensureRomModule(Ps2Iop::RomModule::MemoryCardServer);
+    DelayThread(500 * 1000);
+    s_libMcReady = mcInit(MC_TYPE_MC) >= 0;
+    return s_libMcReady;
+}
 
 bool waitResult(int* outResult)
 {
@@ -73,12 +90,12 @@ bool probeWritable()
         writeBuffer[i] = static_cast<unsigned char>(i & 0xFF);
 
     int result = 0;
-    mcMkDir(0, 0, probeDirectory);
+    mcMkDir(Ps2MemoryCard::port(), 0, probeDirectory);
     waitResult(&result);
-    mcDelete(0, 0, probeFile);
+    mcDelete(Ps2MemoryCard::port(), 0, probeFile);
     waitResult(&result);
 
-    const int openRequest = mcOpen(0, 0, probeFile, MC_O_CREAT_FILE);
+    const int openRequest = mcOpen(Ps2MemoryCard::port(), 0, probeFile, MC_O_CREAT_FILE);
     const bool openOk = openRequest >= 0 && waitResult(&result) && result >= 0;
     const int fd = openOk ? result : -1;
     if (!openOk)
@@ -94,7 +111,7 @@ bool probeWritable()
     bool readOk = false;
     if (wrote)
     {
-        const int readOpenRequest = mcOpen(0, 0, probeFile, FIO_O_RDONLY);
+        const int readOpenRequest = mcOpen(Ps2MemoryCard::port(), 0, probeFile, FIO_O_RDONLY);
         const bool readOpenOk = readOpenRequest >= 0 && waitResult(&result) && result >= 0;
         const int readFd = readOpenOk ? result : -1;
         if (readOpenOk)
@@ -109,9 +126,9 @@ bool probeWritable()
         }
     }
 
-    mcDelete(0, 0, probeFile);
+    mcDelete(Ps2MemoryCard::port(), 0, probeFile);
     waitResult(&result);
-    mcDelete(0, 0, probeDirectory);
+    mcDelete(Ps2MemoryCard::port(), 0, probeDirectory);
     waitResult(&result);
 
     if (readOk)
@@ -122,18 +139,13 @@ bool probeWritable()
 bool initialize()
 {
     std::lock_guard<std::recursive_mutex> lock(Ps2MemoryCardFileSystem::getMcIoMutex());
-    Ps2Iop::initFileServices();
-    Ps2Iop::ensureRomModule(Ps2Iop::RomModule::MemoryCardManager);
-    Ps2Iop::ensureRomModule(Ps2Iop::RomModule::MemoryCardServer);
-    DelayThread(500 * 1000);
-
-    if (mcInit(MC_TYPE_MC) >= 0)
+    if (ensureLibMc())
     {
         s_type = 0;
         s_freeClusters = 0;
         s_format = 0;
         s_result = 0;
-        if (mcGetInfo(0, 0, &s_type, &s_freeClusters, &s_format) >= 0 && waitResult(&s_result))
+        if (mcGetInfo(Ps2MemoryCard::port(), 0, &s_type, &s_freeClusters, &s_format) >= 0 && waitResult(&s_result))
         {
             MC_LOG_INFO("save", "[PS2] mc0: type=%d free=%d format=%d\n",
                         s_type, s_freeClusters, s_format);
@@ -164,6 +176,38 @@ bool isFormatted()
 {
     std::lock_guard<std::recursive_mutex> lock(Ps2MemoryCardFileSystem::getMcIoMutex());
     return s_format == MC_FORMATTED;
+}
+
+int port()
+{
+    return s_port;
+}
+
+void setPort(int port)
+{
+    s_port = (port == 1) ? 1 : 0;
+}
+
+const char* rootPath()
+{
+    return s_port == 1 ? "mc1:" : "mc0:";
+}
+
+void detectCards(bool present[2])
+{
+    std::lock_guard<std::recursive_mutex> lock(Ps2MemoryCardFileSystem::getMcIoMutex());
+    present[0] = present[1] = false;
+    if (!ensureLibMc())
+        return;
+    for (int slot = 0; slot < 2; ++slot)
+    {
+        int type = 0, freeClusters = 0, format = 0, result = 0;
+        if (mcGetInfo(slot, 0, &type, &freeClusters, &format) >= 0)
+            waitResult(&result);
+        // result -1 = no card; 0/-1x = card present (maybe unformatted).
+        present[slot] = type != MC_TYPE_NONE && type != 0;
+        MC_LOG_INFO("save", "[PS2] slot %d: type=%d format=%d result=%d\n", slot + 1, type, format, result);
+    }
 }
 
 } // namespace Ps2MemoryCard

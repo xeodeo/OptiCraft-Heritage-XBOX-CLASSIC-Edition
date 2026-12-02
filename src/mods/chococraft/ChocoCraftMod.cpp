@@ -38,6 +38,9 @@ void ChocoCraftMod::onInit(Minecraft *mc)
 
 void ChocoCraftMod::onTick()
 {
+    // Turned on after start-up: register the block tiles now (no-op once done).
+    if (m_enabled && m_mc != nullptr)
+        ChocoCraftWorld::install(m_mc);
     if (!m_enabled || m_mc == nullptr || m_mc->theWorld == nullptr || m_mc->theWorld->multiplayerWorld ||
         m_mc->isGamePaused)
         return;

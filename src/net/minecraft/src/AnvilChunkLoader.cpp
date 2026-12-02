@@ -35,6 +35,15 @@
 #include "mods/ModManager.h"
 #ifdef PS2_PLATFORM
 #include "ps2/storage/save/Ps2SaveFileSystem.h"
+
+#endif
+
+#if PLATFORM_XBOX
+// Where a slow chunk save spends its time (user 26-11: ~80 chunks at 80-146 ms each froze the
+// game ~8 s on every trip through a Nether portal). Filled by writeChunkToLevel, printed by
+// the "slow chunk save" line.
+static double s_saveSectionsMs, s_saveEntitiesMs, s_saveTilesMs, s_saveTicksMs;
+static int s_saveEntityCount, s_saveTileCount, s_saveTickCount;
 #endif
 
 namespace
@@ -292,8 +301,11 @@ void AnvilChunkLoader::saveChunk(World *world, Chunk *chunk)
             {
                 const long_t t3 = System::nanoTime();
                 if (t3 - t0 > 50000000LL)
-                    MC_LOG_WARN("chunk", "slow chunk save %d,%d: lock=%.1fms nbt=%.1fms queue/compress=%.1fms\n", x, z,
-                                (t1 - t0) / 1e6, (t2 - t1) / 1e6, (t3 - t2) / 1e6);
+                    MC_LOG_WARN("chunk", "slow chunk save %d,%d: lock=%.1fms nbt=%.1fms queue/compress=%.1fms"
+                                " [sections=%.1f entities=%.1f(%d) tiles=%.1f(%d) ticks=%.1f(%d) freeKB=%ld]\n", x, z,
+                                (t1 - t0) / 1e6, (t2 - t1) / 1e6, (t3 - t2) / 1e6, s_saveSectionsMs, s_saveEntitiesMs,
+                                s_saveEntityCount, s_saveTilesMs, s_saveTileCount, s_saveTicksMs, s_saveTickCount,
+                                platformHeapFreeKb());
             }
         } saveTrace{saveT0, saveT1, saveT2, chunk->xPosition, chunk->zPosition};
 #endif
@@ -330,8 +342,13 @@ void AnvilChunkLoader::saveChunk(World *world, Chunk *chunk)
     }
 }
 
+
 void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompound *level)
 {
+#if PLATFORM_XBOX
+    long_t stageT = System::nanoTime();
+    s_saveEntityCount = s_saveTileCount = s_saveTickCount = 0;
+#endif
     level->setInteger("xPos", chunk->xPosition);
     level->setInteger("zPos", chunk->zPosition);
     level->setLong("LastUpdate", world->getTotalWorldTime());
@@ -357,6 +374,9 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
         sections->appendTag(tag);
     }
     level->setTag("Sections", sections);
+#if PLATFORM_XBOX
+    { const long_t now = System::nanoTime(); s_saveSectionsMs = (now - stageT) / 1e6; stageT = now; }
+#endif
     level->setByteArray("Biomes", chunk->getBiomeArray());
 
     chunk->hasEntities = false;
@@ -414,6 +434,10 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
         }
     }
     level->setTag("Entities", entitiesTag);
+#if PLATFORM_XBOX
+    { const long_t now = System::nanoTime(); s_saveEntitiesMs = (now - stageT) / 1e6; stageT = now;
+      s_saveEntityCount = static_cast<int>(entitiesTag->tagCount()); }
+#endif
 
     NBTTagList *tileEntitiesTag = new NBTTagList();
     for (const ChunkPosition &position : chunk->chunkTileEntityOrder.valuesInIterationOrder())
@@ -444,6 +468,11 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
         tileEntitiesTag->appendTag(tileTag);
     }
     level->setTag("TileEntities", tileEntitiesTag);
+#if PLATFORM_XBOX
+    { const long_t now = System::nanoTime(); s_saveTilesMs = (now - stageT) / 1e6; stageT = now;
+      s_saveTileCount = static_cast<int>(tileEntitiesTag->tagCount()); }
+    s_saveTicksMs = 0.0;
+#endif
 
     std::vector<NextTickListEntry *> pending = world->getPendingBlockUpdates(chunk, false);
     if (!pending.empty())
@@ -464,6 +493,10 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
             ticks->appendTag(tick);
         }
         level->setTag("TileTicks", ticks);
+#if PLATFORM_XBOX
+        s_saveTicksMs = (System::nanoTime() - stageT) / 1e6;
+        s_saveTickCount = static_cast<int>(ticks->tagCount());
+#endif
     }
 }
 

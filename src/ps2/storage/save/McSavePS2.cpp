@@ -2,6 +2,7 @@
 
 #include "platform/Log.h"
 #include "ps2/storage/save/McSavePS2.h"
+#include "ps2/storage/save/Ps2MemoryCard.h"
 #include "ps2/storage/save/Ps2MemoryCardFileSystem.h"
 #include <libmc.h>
 #include <mutex>
@@ -10,7 +11,7 @@
 bool ps2_mc_is_formatted() {
     std::lock_guard<std::recursive_mutex> lock(Ps2MemoryCardFileSystem::getMcIoMutex());
     int type = 0, free_space = 0, format = 0;
-    mcGetInfo(0, 0, &type, &free_space, &format);
+    mcGetInfo(Ps2MemoryCard::port(), 0, &type, &free_space, &format);
     int cmd = 0, result = -1;
     mcSync(0, &cmd, &result);
     if (result < 0) return false;
@@ -19,7 +20,7 @@ bool ps2_mc_is_formatted() {
 
 bool ps2_mc_format_start() {
     std::lock_guard<std::recursive_mutex> lock(Ps2MemoryCardFileSystem::getMcIoMutex());
-    int ret = mcFormat(0, 0);
+    int ret = mcFormat(Ps2MemoryCard::port(), 0);
     if (ret < 0) {
         MC_LOG_ERROR("save", "[PS2] mcFormat start failed: %d\n", ret);
         return false;

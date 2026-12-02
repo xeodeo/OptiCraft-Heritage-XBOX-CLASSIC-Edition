@@ -34,6 +34,7 @@ enum LegacyVideoButtonId
     BUTTON_COORDINATES = 309,
     BUTTON_FULLBRIGHT = 310,
     BUTTON_ADVANCED = 311,
+    BUTTON_ANIMATED_CHARACTER = 315,
     BUTTON_SAFE_AREA = 312,
     BUTTON_OPAQUE_ICE = 313,
     BUTTON_POCKET_OPTIMIZATIONS = 314,
@@ -49,6 +50,7 @@ LegacyVideoOptions::LegacyVideoOptions(GuiScreen *parent, GameSettings *settings
     : LegacyOptionsScreen(parent, settingsValue, backgroundModeValue), graphicsCheckbox(nullptr), smoothLightingCheckbox(nullptr),
       viewBobbingCheckbox(nullptr), cloudsCheckbox(nullptr), fogCheckbox(nullptr), deflickerCheckbox(nullptr),
       frameCapCheckbox(nullptr), coordinatesCheckbox(nullptr), fullbrightCheckbox(nullptr),
+      animatedCharacterCheckbox(nullptr),
       opaqueIceCheckbox(nullptr), pocketOptimizationsCheckbox(nullptr), safeAreaSlider(nullptr), page(0)
 {
 }
@@ -70,6 +72,7 @@ void LegacyVideoOptions::rebuildControls()
     frameCapCheckbox = nullptr;
     coordinatesCheckbox = nullptr;
     fullbrightCheckbox = nullptr;
+    animatedCharacterCheckbox = nullptr;
     opaqueIceCheckbox = nullptr;
     pocketOptimizationsCheckbox = nullptr;
     safeAreaSlider = nullptr;
@@ -98,6 +101,8 @@ void LegacyVideoOptions::rebuildControls()
     items.push_back(BUTTON_FRAME_CAP);
     items.push_back(BUTTON_COORDINATES);
     items.push_back(BUTTON_FULLBRIGHT);
+    // Muneco animado (LCE paper doll) al agachar/correr/volar; se puede apagar.
+    items.push_back(BUTTON_ANIMATED_CHARACTER);
 #endif
 
     const int_t totalItems = static_cast<int_t>(items.size());
@@ -171,6 +176,11 @@ void LegacyVideoOptions::rebuildControls()
                 uiText("Fullbright"), settings->fullbright);
             controlList.push_back(fullbrightCheckbox);
             break;
+        case BUTTON_ANIMATED_CHARACTER:
+            animatedCharacterCheckbox = new LegacyOptionCheckbox(BUTTON_ANIMATED_CHARACTER, x, y, w, h,
+                uiText("Animated Character"), settings->animatedCharacter);
+            controlList.push_back(animatedCharacterCheckbox);
+            break;
         case BUTTON_OPAQUE_ICE:
             opaqueIceCheckbox = new LegacyOptionCheckbox(BUTTON_OPAQUE_ICE, x, y, w, h,
                 uiText("Opaque Ice"), settings->ofOpaqueIce);
@@ -239,6 +249,8 @@ void LegacyVideoOptions::syncCheckboxes()
         coordinatesCheckbox->setChecked(settings->showCoordinates);
     if (fullbrightCheckbox != nullptr)
         fullbrightCheckbox->setChecked(settings->fullbright);
+    if (animatedCharacterCheckbox != nullptr)
+        animatedCharacterCheckbox->setChecked(settings->animatedCharacter);
     if (opaqueIceCheckbox != nullptr)
         opaqueIceCheckbox->setChecked(settings->ofOpaqueIce);
     if (pocketOptimizationsCheckbox != nullptr)
@@ -293,6 +305,11 @@ void LegacyVideoOptions::actionPerformed(GuiButton *button)
         return;
     case BUTTON_FULLBRIGHT:
         settings->fullbright = !settings->fullbright;
+        settings->saveOptions();
+        syncCheckboxes();
+        return;
+    case BUTTON_ANIMATED_CHARACTER:
+        settings->animatedCharacter = !settings->animatedCharacter;
         settings->saveOptions();
         syncCheckboxes();
         return;

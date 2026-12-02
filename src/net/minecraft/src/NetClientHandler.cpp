@@ -135,6 +135,13 @@
 #include "Packet70Bed.h"
 #include "Packet131MapData.h"
 #include "Packet132TileEntityData.h"
+#include "Packet250CustomPayload.h"
+#include "NpcMerchant.h"
+#include "MerchantRecipe.h"
+#include "MerchantRecipeList.h"
+#include "TileEntityBeacon.h"
+#include "TileEntityHopper.h"
+#include <sstream>
 #include "Packet61DoorChange.h"
 #include "Packet200Statistic.h"
 #include "Packet201PlayerInfo.h"
@@ -1261,12 +1268,76 @@ void NetClientHandler::handleOpenWindow(Packet100OpenWindow* packet)
         mc->thePlayer->displayGUIBrewingStand(brewingStand);
         mc->thePlayer->craftingInventory->windowId = packet->windowId;
     }
+    // 1.5.2 windows from a 1.12 server (translator 340, 26-11).
+    else if (packet->inventoryType == 6)
+    {
+        // Villager: the trades arrive right after in MC|TrList (handleCustomPayload).
+        static NpcMerchant *s_merchant = nullptr;
+        delete s_merchant;
+        s_merchant = new NpcMerchant(mc->thePlayer);
+        s_tradeMerchant = s_merchant;
+        mc->thePlayer->displayGUIMerchant(s_merchant, packet->windowTitle);
+        mc->thePlayer->craftingInventory->windowId = packet->windowId;
+    }
+    else if (packet->inventoryType == 7)
+    {
+        mc->thePlayer->displayGUIBeacon(new TileEntityBeacon());
+        mc->thePlayer->craftingInventory->windowId = packet->windowId;
+    }
+    else if (packet->inventoryType == 8)
+    {
+        EntityPlayer *player = mc->thePlayer;
+        mc->thePlayer->displayGUIRepair(MathHelper::floor_double(player->posX),
+                                        MathHelper::floor_double(player->posY),
+                                        MathHelper::floor_double(player->posZ));
+        mc->thePlayer->craftingInventory->windowId = packet->windowId;
+    }
+    else if (packet->inventoryType == 9)
+    {
+        mc->thePlayer->displayGUIHopper(new TileEntityHopper());
+        mc->thePlayer->craftingInventory->windowId = packet->windowId;
+    }
+}
+
+IMerchant *NetClientHandler::s_tradeMerchant = nullptr;
+
+void NetClientHandler::handleCustomPayload(Packet250CustomPayload &packet)
+{
+    // Villager trades, Java 1.5.2 format: int window, byte count, then per trade
+    // stack buy, stack sell, bool hasSecond, [stack buy2], bool disabled.
+    if (packet.channel != "MC|TrList" || s_tradeMerchant == nullptr || packet.data.size() < 5)
+        return;
+    try
+    {
+        std::string bytes(reinterpret_cast<const char *>(packet.data.data()), packet.data.size());
+        std::istringstream is(bytes);
+        IOUtil::readInt(is); // window id
+        const int count = IOUtil::readByte(is) & 0xFF;
+        MerchantRecipeList *list = new MerchantRecipeList();
+        for (int i = 0; i < count; i++)
+        {
+            ItemStack *buy = packet.readStackFrom(is);
+            ItemStack *sell = packet.readStackFrom(is);
+            ItemStack *buy2 = nullptr;
+            if (IOUtil::readByte(is) != 0)
+                buy2 = packet.readStackFrom(is);
+            IOUtil::readByte(is); // disabled (kept usable: the server refuses it anyway)
+            if (buy != nullptr && sell != nullptr)
+                list->add(new MerchantRecipe(buy, buy2, sell));
+        }
+        s_tradeMerchant->setRecipes(list);
+    }
+    catch (...)
+    {
+    }
 }
 
 void NetClientHandler::handleSetSlot(Packet103SetSlot* packet)
 {
     if (packet == nullptr)
         return;
+
+    MC_LOG_WARN("dupe", "RX SetSlot win=%d slot=%d\n", packet->windowId, packet->itemSlot);
 
     if (packet->windowId == -1)
     {
@@ -1303,6 +1374,7 @@ void NetClientHandler::handleSetSlot(Packet103SetSlot* packet)
 
 void NetClientHandler::handleTransaction(Packet106Transaction* packet)
 {
+    MC_LOG_WARN("dupe", "RX Transaction win=%d action=%d accepted=%d\n", packet->windowId, (int)packet->action, (int)packet->accepted);
     Container* container = nullptr;
     
     if (packet->windowId == 0)

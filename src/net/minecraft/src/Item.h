@@ -251,6 +251,10 @@ public:
     static Item* minecartTnt;
     static Item* comparator;
     static Item* minecartHopper;
+    // Vagoneta con generador (id 422, Java 1.5.2). Lleva un spawner que
+    // arranca con pigzombie y se cambia con huevos de generar. Solo mapas de
+    // aventura; sin receta, solo /give o bloque de comandos.
+    static Item* minecartMobSpawner;
     static Item* record13;
     static Item* recordCat;
     static Item* recordBlocks;

@@ -2,6 +2,7 @@
 
 #include "mods/IMod.h"
 #include "mods/adminmode/AdminHooks.h"
+#include "mods/adminmode/AdminMiner.h"
 
 #include <string>
 #include <vector>
@@ -12,6 +13,7 @@ class Entity;
 class EntityLiving;
 class EntityPlayer;
 class EntityPlayerSP;
+class MovementInput;
 
 // "Admin mode (testing)" (encargo 122): the Nodus 1.5.2 client modules (Fly,
 // NoFall, FullBright, Freecam, Nuker, ESP...) as one catalog mod for testing
@@ -64,6 +66,11 @@ public:
     bool noRenderItems() const { return m_option[AdminHooks::NoRender] == 1; }
     void onBlockPlaced(int x, int y, int z, int side);
     void renderWorldOverlay(float partialTicks);
+    void applyMinerMovement(EntityPlayerSP *p, MovementInput *input);
+    // NoFall "water bucket" mode (SalHack): water under you before landing, picked up after.
+    void tickNoFallBucket(EntityPlayerSP *p);
+    int m_bucketStage = 0;   // 0 idle, 1 aiming down, 2 water placed (pick up after landing)
+    int m_bucketSlot = -1, m_bucketPrevSlot = -1, m_bucketWait = 0;
 
 private:
     void loadConfig();
@@ -82,6 +89,7 @@ private:
     void tickNotifications(EntityPlayerSP *p);
     void tickAutoEnchant(EntityPlayerSP *p);
     void doDupe(EntityPlayerSP *p, int mode);
+    void serverDupeNoPlugin(EntityPlayerSP *p, int mode);
 
     bool isTarget(EntityPlayerSP *p, Entity *e, int mode) const;
     EntityLiving *nearestTarget(EntityPlayerSP *p, double range, int mode, bool needVisible) const;
@@ -128,4 +136,6 @@ private:
 
     // Notifications: players in visual range.
     std::vector<std::string> m_seenPlayers;
+
+    AdminMiner m_miner;
 };

@@ -90,6 +90,10 @@ public:
 	static EnumOptions *HUD_SAFE_AREA;
 	static EnumOptions *SHOW_COORDINATES;
 	static EnumOptions *FULLBRIGHT;
+	// LCE "paper doll" / animated character que aparece en la esquina al
+	// agachar/correr/volar. Visible por defecto para parecerse a consola;
+	// se puede apagar desde Ajustes -> Otros.
+	static EnumOptions *ANIMATED_CHARACTER;
 
 	static EnumOptions *getEnumOptions(int_t i);
 

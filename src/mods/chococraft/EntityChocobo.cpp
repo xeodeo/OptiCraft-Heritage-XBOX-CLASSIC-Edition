@@ -1,3 +1,4 @@
+#include "platform/Log.h"
 #include "EntityChocobo.h"
 #include "ChocoCraftItems.h"
 #include "GuiChocoboMenu.h"
@@ -732,6 +733,9 @@ void EntityChocobo::growUpToAdult()
     setGrowingAge(0);
     m_wasChild = false;
     setSize(0.95f, 1.85f);
+    // setSize does not touch the bounding box (only setPosition rebuilds it): without this
+    // the grown chocobo kept the chick's 0.5 box and could only be clicked on its legs.
+    setPosition(posX, posY, posZ);
     setHealth(getMaxHealth());
     spawnParticles("explode", 10);
     if (worldObj != nullptr)
@@ -876,9 +880,23 @@ void EntityChocobo::onLivingUpdate()
     {
         m_wasChild = childNow;
         if (childNow)
+        {
             setSize(0.5f, 0.5f);
+            setPosition(posX, posY, posZ);
+        }
         else
             growUpToAdult();
+    }
+
+    // Diagnostic (user 26-11: a grown chocobo only answers on its legs): every 5 s, the
+    // real box of chocobos near a player.
+    if (worldObj != nullptr && (ticksExisted % 100) == 0)
+    {
+        EntityPlayer *near = worldObj->getClosestPlayerToEntity(this, 6.0);
+        if (near != nullptr)
+            MC_LOG_INFO("choco", "box id=%d child=%d w=%.2f h=%.2f pos=%.2f %.2f %.2f box Y %.2f..%.2f X %.2f..%.2f yOff=%.2f ySize=%.2f\n",
+                        entityId, isChild() ? 1 : 0, width, height, posX, posY, posZ, boundingBox->minY, boundingBox->maxY,
+                        boundingBox->minX, boundingBox->maxX, yOffset, ySize);
     }
 
     if (m_flyParticleCooldown > 0)
@@ -1596,4 +1614,5 @@ void EntityChocobo::readEntityFromNBT(NBTTagCompound *nbt)
     m_inventory.readFromNBT(nbt);
     m_wasChild = isChild();
     setSize(m_wasChild ? 0.5f : 0.95f, m_wasChild ? 0.5f : 1.85f);
+    setPosition(posX, posY, posZ);
 }

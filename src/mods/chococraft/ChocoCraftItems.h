@@ -177,8 +177,12 @@ namespace ChocoCraftItems
 
     // Spare terrain.png tiles (empty in 1.2.5 and in the 1.5.2 atlas) that get the
     // ChocoCraft block textures at runtime (ChocoCraftTileFX).
-    static constexpr int_t TILE_GYSAHL_GREEN = 180;
-    static constexpr int_t TILE_STRAW        = 181;
+    // Spare terrain tiles of the 1.5.2 atlas. NOT 180/181: the redstone wire shows
+    // whatever is painted there (the Gysahl showed on the dust, 24-11-2026). 250 is
+    // the unused redstone overlay slot; 109 is free since the piston bottom uses 62
+    // (same picture, furnace top).
+    static constexpr int_t TILE_GYSAHL_GREEN = 250;
+    static constexpr int_t TILE_STRAW        = 109;
 
     static constexpr int_t ITEM_GYSAHL_GREENS_RAW  = 1900; // 2156
     static constexpr int_t ITEM_GYSAHL_SEEDS_RAW   = 1901; // 2157

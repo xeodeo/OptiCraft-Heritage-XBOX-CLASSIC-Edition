@@ -61,6 +61,43 @@ const int kIconSize = 32;
 const std::size_t kMaxIcons = 24;
 const std::size_t kMaxJsonBytes = 512 * 1024;
 const std::size_t kMaxIconBytes = 384 * 1024;
+
+// Pack icons are kept on disk once decoded (texturepacks\.icon-<project>.rgba, 32x32 RGBA):
+// every search used to download every icon again, one new HTTPS connection per pack,
+// which is what made the list come in slowly (user 26-11).
+std::string iconCachePath(const std::string &projectId)
+{
+    std::string safe;
+    for (char c : projectId)
+        if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
+            safe += c;
+    return std::string(kPackDir) + "\\.icon-" + safe + ".rgba";
+}
+
+bool loadCachedIcon(const std::string &projectId, std::vector<unsigned char> &rgba)
+{
+    const std::size_t want = static_cast<std::size_t>(kIconSize) * kIconSize * 4;
+    FILE *f = std::fopen(iconCachePath(projectId).c_str(), "rb");
+    if (f == nullptr)
+        return false;
+    rgba.resize(want);
+    const bool ok = std::fread(rgba.data(), 1, want, f) == want;
+    std::fclose(f);
+    if (!ok)
+        rgba.clear();
+    return ok;
+}
+
+void saveCachedIcon(const std::string &projectId, const std::vector<unsigned char> &rgba)
+{
+    if (projectId.empty() || rgba.size() != static_cast<std::size_t>(kIconSize) * kIconSize * 4)
+        return;
+    if (FILE *f = std::fopen(iconCachePath(projectId).c_str(), "wb"))
+    {
+        std::fwrite(rgba.data(), 1, rgba.size(), f);
+        std::fclose(f);
+    }
+}
 // A 32x pack is a few MB; 1.5 packs at 512x reach ~100 MB, still convertible
 // texture by texture, but past this the download alone takes too long.
 const long long kMaxPackBytes = 120LL * 1024 * 1024;
@@ -641,7 +678,7 @@ void GuiTexturePackDownload::requestPage()
                 return;
             PageJob::Icon icon;
             icon.projectId = w.first;
-            if (!w.second.empty())
+            if (!w.second.empty() && !loadCachedIcon(w.first, icon.rgba))
             {
                 std::vector<unsigned char> bytes;
                 JavaNetwork::HttpStreamOptions o = apiOptions(&job->cancel);
@@ -653,6 +690,8 @@ void GuiTexturePackDownload::requestPage()
                     std::string error;
                     if (!TexDl::decodeIcon(bytes, kIconSize, icon.rgba, error))
                         MC_LOG_INFO("texdl", "icon %s: %s\n", w.second.c_str(), error.c_str());
+                    else
+                        saveCachedIcon(w.first, icon.rgba);
                 }
             }
             icon.ready = true;
@@ -754,10 +793,12 @@ void GuiTexturePackDownload::requestPage()
                     o.accept = "image/png,image/jpeg,image/gif,image/webp,*/*";
                     o.connectTimeoutMs = 10000;
                     o.idleTimeoutMs = 10000;
-                    if (JavaNetwork::httpGetToMemory(cand.iconUrl, bytes, kMaxIconBytes, nullptr, o) == JavaNetwork::HttpResult::Ok)
+                    if (!loadCachedIcon(cand.projectId, icon.rgba) &&
+                        JavaNetwork::httpGetToMemory(cand.iconUrl, bytes, kMaxIconBytes, nullptr, o) == JavaNetwork::HttpResult::Ok)
                     {
                         std::string error;
-                        TexDl::decodeIcon(bytes, kIconSize, icon.rgba, error);
+                        if (TexDl::decodeIcon(bytes, kIconSize, icon.rgba, error))
+                            saveCachedIcon(cand.projectId, icon.rgba);
                     }
                     icon.ready = true;
                 }
@@ -1687,6 +1728,7 @@ void GuiTexturePackDownload::drawFinished()
 }
 
 #else // !XBOX_PLATFORM
+#include "Minecraft.h"
 
 #include "Minecraft.h"
 

@@ -1356,7 +1356,8 @@ void EntityLiving::moveEntityWithHeading(float f, float f1)
 	if (isInWater())
 	{
 		double d = posY;
-		moveFlying(f, f1, isAIEnabled() ? 0.04f : 0.02f);
+		// Admin mode Water: swim twice as fast (the 0.04 that AI mobs already use).
+		moveFlying(f, f1, (isAIEnabled() || AdminHooks::onFor(AdminHooks::Water, this)) ? 0.04f : 0.02f);
 		moveEntity(motionX, motionY, motionZ);
 		motionX *= 0.80000001192092896;
 		motionY *= 0.80000001192092896;

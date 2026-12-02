@@ -8,6 +8,9 @@
 #include "Slot.h"
 #include "SlotMerchantResult.h"
 #include "World.h"
+#include "Packet250CustomPayload.h"
+#include "NetClientHandler.h"
+#include "Minecraft.h"
 
 ContainerMerchant::ContainerMerchant(InventoryPlayer *inventory, IMerchant *merchant, World *world)
 	: theMerchant(merchant), merchantInventory(new InventoryMerchant(inventory ? inventory->player : nullptr, merchant)), theWorld(world)
@@ -25,7 +28,17 @@ ContainerMerchant::ContainerMerchant(InventoryPlayer *inventory, IMerchant *merc
 }
 ContainerMerchant::~ContainerMerchant() { delete merchantInventory; }
 InventoryMerchant *ContainerMerchant::getMerchantInventory() const { return merchantInventory; }
-void ContainerMerchant::setCurrentRecipeIndex(int_t index) { merchantInventory->setCurrentRecipeIndex(index); }
+void ContainerMerchant::setCurrentRecipeIndex(int_t index)
+{
+	merchantInventory->setCurrentRecipeIndex(index);
+	Minecraft *mc = Minecraft::getMinecraft();
+	if (theWorld != nullptr && theWorld->multiplayerWorld && mc != nullptr && mc->getSendQueue() != nullptr)
+	{
+		std::vector<byte_t> d = {static_cast<byte_t>(index >> 24), static_cast<byte_t>(index >> 16),
+		                         static_cast<byte_t>(index >> 8), static_cast<byte_t>(index)};
+		mc->getSendQueue()->addToSendQueue(Packet250CustomPayload::make("MC|TrSel", d));
+	}
+}
 void ContainerMerchant::onCraftMatrixChanged(IInventory *inventory) { (void)inventory; merchantInventory->resetRecipeAndSlots(); Container::onCraftMatrixChanged(merchantInventory); }
 void ContainerMerchant::detachMerchant()
 {

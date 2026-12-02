@@ -3,6 +3,7 @@
 #include "mods/ModManager.h"
 
 #include "Minecraft.h"
+#include "platform/Log.h"
 #include "net/minecraft/src/AxisAlignedBB.h"
 #include "net/minecraft/src/Block.h"
 #include "net/minecraft/src/Container.h"
@@ -22,9 +23,12 @@
 #include "net/minecraft/src/InventoryPlayer.h"
 #include "net/minecraft/src/ItemStack.h"
 #include "net/minecraft/src/KeyBinding.h"
+#include "net/minecraft/src/Material.h"
+#include "net/minecraft/src/MathHelper.h"
 #include "net/minecraft/src/MovementInput.h"
 #include "net/minecraft/src/MovingObjectPosition.h"
 #include "net/minecraft/src/NetClientHandler.h"
+#include "net/minecraft/src/Packet101CloseWindow.h"
 #include "net/minecraft/src/Packet14BlockDig.h"
 #include "net/minecraft/src/PlayerController.h"
 #include "net/minecraft/src/SoundManager.h"
@@ -85,6 +89,12 @@ float highJumpFactor()
     return m != nullptr ? m->highJumpFactor() : 1.0f;
 }
 
+int criticalsMode()
+{
+    AdminModeMod *m = AdminModeMod::getInstance();
+    return m != nullptr ? m->moduleOption(Criticals) : 0;
+}
+
 bool fastBreakInstant()
 {
     AdminModeMod *m = AdminModeMod::getInstance();
@@ -107,10 +117,18 @@ void onBlockPlaced(int x, int y, int z, int side)
 
 void renderWorldOverlay(float partialTicks)
 {
-    if (!(g_on[ESP] || g_on[Tracers] || g_on[ChestFinder] || g_on[BlockESP]))
+    if (!(g_on[ESP] || g_on[Tracers] || g_on[ChestFinder] || g_on[BlockESP] || g_on[Miner]))
         return;
     if (AdminModeMod *m = AdminModeMod::getInstance())
         m->renderWorldOverlay(partialTicks);
+}
+
+void applyMinerMovement(EntityPlayerSP *p, MovementInput *input)
+{
+    if (!g_on[Miner])
+        return;
+    if (AdminModeMod *m = AdminModeMod::getInstance())
+        m->applyMinerMovement(p, input);
 }
 } // namespace AdminHooks
 
@@ -140,6 +158,17 @@ struct ModuleDef
 
 const char *const kTargetEs[] = {"Jugadores", "Criaturas", "Todos"};
 const char *const kTargetEn[] = {"Players", "Mobs", "All"};
+bool isServerHorse(const Entity *e)
+{
+#if ADMIN_HAS_OP_LEVEL
+    return e != nullptr && translator340::horseKindOf(e->entityId) != 0;
+#else
+    (void)e;
+    return false;
+#endif
+}
+const char *const kEspEs[] = {"Jugadores", "Criaturas", "Todos", "Burros/caballos"};
+const char *const kEspEn[] = {"Players", "Mobs", "All", "Donkeys/horses"};
 const char *const kEggN[] = {"x2", "x3", "x5", "x8"};
 const int kEggCount[] = {2, 3, 5, 8};
 const char *const kEnchEs[] = {"Maximo", "5", "10", "15", "20", "25", "30"};
@@ -150,7 +179,29 @@ const char *const kSignEn[] = {"OptiCraft", "Coordinates", "Name"};
 const char *const kOreEs[] = {"Diamante", "Oro", "Hierro", "Carbon", "Redstone", "Lapislazuli", "Esmeralda", "Generador", "Lava"};
 const char *const kOreEn[] = {"Diamond", "Gold", "Iron", "Coal", "Redstone", "Lapis", "Emerald", "Spawner", "Lava"};
 const int kOreId[] = {56, 14, 15, 16, 73, 21, 129, 52, 11};
+// BlockESP: the ore and its storage block count as the same search
+// (diamond ore + diamond block, iron ore + iron block...), plus lit redstone ore and flowing lava.
+bool espMatches(int target, int id)
+{
+    if (id == target)
+        return true;
+    switch (target)
+    {
+    case 56: return id == 57;               // diamond
+    case 14: return id == 41;               // gold
+    case 15: return id == 42;               // iron
+    case 21: return id == 22;               // lapis
+    case 129: return id == 133;             // emerald
+    case 73: return id == 74 || id == 152;  // redstone (lit ore, block)
+    case 11: return id == 10;               // lava
+    default: return false;
+    }
+}
 const char *const kBuildEs[] = {"Poste", "Pared", "Suelo"};
+const char *const kCritEs[] = {"Paquete", "Salto"};
+const char *const kCritEn[] = {"Packet", "Jump"};
+const char *const kNoFallEs[] = {"Paquete", "Cubo de agua"};
+const char *const kNoFallEn[] = {"Packet", "Water bucket"};
 const char *const kBuildEn[] = {"Pole", "Wall", "Floor"};
 const char *const kDupeEs[] = {"Mano", "Llenar pila", "Inventario"};
 const char *const kDupeEn[] = {"Hand", "Fill stack", "Inventory"};
@@ -191,11 +242,12 @@ const ModuleDef kModules[COUNT] = {
     {"cavefinder", "CaveFinder", "CaveFinder", "Solo dibuja piedra: las cuevas se ven", "Draws only stone so caves stand out", 0, 0, nullptr, nullptr, false},
     {"chestfinder", "ChestFinder", "ChestFinder", "Marca los cofres cercanos a traves de las paredes", "Outlines nearby chests through walls", 0, 0, nullptr, nullptr, false},
     {"clickaimbot", "ClickAimbot", "ClickAimbot", "Al pegar al aire, gira y pega al mas cercano (6)", "Hitting the air turns and hits the nearest (6)", 0, 0, nullptr, nullptr, false},
+    {"criticals", "Criticals", "Criticals", "Cada golpe es critico (Paquete: salto falso de 0.1; Salto: salta de verdad)", "Every hit is a critical (Packet: fake 0.1 hop; Jump: real jump)", 2, 0, kCritEs, kCritEn, false},
     {"day", "Day", "Day", "Siempre de dia", "Always daytime", 0, 0, nullptr, nullptr, false},
     {"derp", "Derp", "Derp", "La cabeza gira sola (se ve en 3a persona)", "Head spins on its own (seen in 3rd person)", 2, 0, kDerpEs, kDerpEn, false},
     {"nametags", "Disable Nametags", "Disable Nametags", "Oculta los nombres sobre los jugadores", "Hides the names above players", 0, 0, nullptr, nullptr, false},
-    {"dupe", "Dupe", "Dupe", "Duplica (A = hacerlo). En servidor usa el plugin OptiDupe (/optidupe)", "Duplicates (A = do it). On a server it uses the OptiDupe plugin (/optidupe)", 3, 0, kDupeEs, kDupeEn, false},
-    {"esp", "ESP", "ESP", "Cajas alrededor de jugadores/criaturas", "Boxes around players/mobs", 3, 1, kTargetEs, kTargetEn, false},
+    {"dupe", "Dupe", "Dupe", "Duplica (A = hacerlo). En servidor: dupe sin plugin (experimental)", "Duplicates (A = do it). On a server: dupe without plugin (experimental)", 3, 0, kDupeEs, kDupeEn, false},
+    {"esp", "ESP", "ESP", "Cajas alrededor de jugadores/criaturas (burros, mulas, caballos y llamas en dorado)", "Boxes around players/mobs (donkeys, mules, horses and llamas in gold)", 4, 1, kEspEs, kEspEn, false},
     {"fastbreak", "FastBreak", "FastBreak", "Rompe bloques mas rapido y sin espera", "Breaks blocks faster with no delay", 2, 0, kFastEs, kFastEn, false},
     {"fastplace", "FastPlace", "FastPlace", "Pone bloques sin espera", "Places blocks with no delay", 0, 0, nullptr, nullptr, false},
     {"flood", "Flood", "Flood", "Repite un mensaje en el chat", "Repeats a chat message", 3, 1, kFloodN, kFloodN, false},
@@ -205,7 +257,8 @@ const ModuleDef kModules[COUNT] = {
     {"fullbright", "FullBright", "FullBright", "Todo iluminado", "Everything lit", 0, 0, nullptr, nullptr, false},
     {"health", "Health", "Health", "Aviso con poca vida", "Low health warning", 4, 1, kHealthEs, kHealthEn, false},
     {"highjump", "HighJump", "HighJump", "Salta mas alto", "Jumps higher", 4, 1, kJumpN, kJumpN, false},
-    {"nofall", "NoFall", "NoFall", "Sin dano por caida", "No fall damage", 0, 0, nullptr, nullptr, false},
+    {"miner", "Minero", "Miner", "Baja y mina solo el mineral elegido (camino A*, escalera, cambia herramienta)", "Stair-mines down and mines the chosen ore automatically (A*)", 9, 0, kOreEs, kOreEn, false},
+    {"nofall", "NoFall", "NoFall", "Sin dano por caida (Cubo: pone agua antes de tocar el suelo, sirve con anticheat)", "No fall damage (Bucket: places water before landing, works against anti-cheats)", 2, 0, kNoFallEs, kNoFallEn, false},
     {"noflinch", "NoFlinch", "NoFlinch", "Los golpes no te empujan ni mueven la camara", "Hits do not push you or shake the camera", 0, 0, nullptr, nullptr, false},
     {"norender", "NoRender", "NoRender", "Sin particulas ni lluvia (mas fps)", "No particles or rain (more fps)", 2, 0, kNoRenderEs, kNoRenderEn, false},
     {"noswing", "NoSwing", "NoSwing", "Sin animacion de brazo", "No arm swing", 0, 0, nullptr, nullptr, false},
@@ -219,7 +272,8 @@ const ModuleDef kModules[COUNT] = {
     {"timer", "Timer", "Timer", "Cambia la velocidad del juego", "Changes the game speed", 4, 2, kTimerN, kTimerN, false},
     {"tracers", "Tracers", "Tracers", "Lineas hacia jugadores/criaturas", "Lines to players/mobs", 3, 1, kTargetEs, kTargetEn, false},
     {"wallhack", "WallHack", "WallHack", "Criaturas visibles a traves de las paredes", "Mobs visible through walls", 0, 0, nullptr, nullptr, false},
-    {"water", "Water", "Water", "Anda sobre el agua (agachate para hundirte)", "Walk on water (sneak to sink)", 0, 0, nullptr, nullptr, false},
+    {"water", "Water", "Water", "Nadas el doble de rapido y la corriente no te empuja (NO sales a la superficie, usa Jesus)", "Swim twice as fast and currents do not push you (does NOT lift you out, use Jesus)", 0, 0, nullptr, nullptr, false},
+    {"jesus", "Jesus", "Jesus", "Anda sobre el agua: te sube a la superficie y la pisa como si fuera solida (agachate para hundirte)", "Walk on water: lifts you to the surface and stands on it like solid (sneak to sink)", 0, 0, nullptr, nullptr, false},
     {"weather", "Weather", "Weather", "Quita la lluvia y las tormentas", "Clears rain and storms", 0, 0, nullptr, nullptr, false},
 };
 
@@ -358,6 +412,14 @@ void AdminModeMod::onInit(Minecraft *mc)
 {
     m_mc = mc;
     loadConfig();
+#if XBOX_AUTOPILOT
+    // Test builds: D:\minero.txt also switches the mod itself on (see onTick).
+    if (FILE *f = std::fopen("D:\\minero.txt", "r"))
+    {
+        std::fclose(f);
+        ModManager::getInstance().setModEnabled("adminmode", true);
+    }
+#endif
 }
 
 bool AdminModeMod::inWorld() const
@@ -375,15 +437,73 @@ void AdminModeMod::setModuleState(int m, bool on)
     refreshFlags();
 }
 
+void AdminModeMod::serverDupeNoPlugin(EntityPlayerSP *p, int mode)
+{
+    // Dupe por desync de transaccion sobre el inventario propio (windowId 0):
+    // coger la pila al cursor, tirarla fuera (-999) y CERRAR la ventana antes
+    // de que el server confirme la transaccion. Un server vulnerable reañade la
+    // pila mientras el item tirado ya existe en el suelo -> copia. Paper moderno
+    // lo parchea y resincroniza. Experimental, hay que probarlo en vivo.
+    if (p == nullptr || p->inventory == nullptr || m_mc == nullptr)
+        return;
+    PlayerController *pc = m_mc->playerController;
+    NetClientHandler *net = m_mc->getSendQueue();
+    if (pc == nullptr || net == nullptr)
+    {
+        chat("Dupe: sin conexion al servidor", "Dupe: no server connection");
+        return;
+    }
+    InventoryPlayer *inv = p->inventory;
+    const int win = (p->craftingInventory != nullptr) ? p->craftingInventory->windowId : 0;
+
+    // Slots del contenedor del inventario: main = 9..35, hotbar = 36..44.
+    std::vector<int> slots;
+    if (mode == 2) // Inventario entero
+    {
+        for (int s = 9; s <= 44; ++s)
+        {
+            int idx = (s >= 36) ? (s - 36) : s; // mainInventory[0..35]
+            ItemStack *it = inv->mainInventory[idx];
+            if (it != nullptr && it->stackSize > 0)
+                slots.push_back(s);
+        }
+    }
+    else // Mano / Llenar: la pila en la mano
+    {
+        int h = std::clamp(inv->currentItem, 0, 8);
+        ItemStack *it = inv->mainInventory[h];
+        if (it == nullptr || it->stackSize <= 0)
+        {
+            chat("Dupe: no tienes nada en la mano", "Dupe: nothing in your hand");
+            return;
+        }
+        slots.push_back(36 + h);
+    }
+
+    for (int s : slots)
+    {
+        // Experimento cofre: coger la pila al cursor y CERRAR la ventana con el
+        // item en el cursor (carrera close). En un server "acepta-todo" el item
+        // puede quedar en el inventario Y soltarse. Sin tirar con -999.
+        pc->windowClick(win, s, 0, false, p);               // coger pila al cursor
+        net->addToSendQueue(new Packet101CloseWindow(win)); // cerrar con item en cursor
+    }
+    chat("Dupe (sin plugin): hecho. Recoge lo que caiga; si el server lo rechaza, se revierte.",
+         "Dupe (no plugin): done. Pick up what drops; if the server rejects it, it reverts.");
+}
+
 void AdminModeMod::doDupe(EntityPlayerSP *p, int mode)
 {
     if (p == nullptr || p->inventory == nullptr || m_mc == nullptr || m_mc->theWorld == nullptr)
         return;
     mode = std::clamp(mode, 0, 2);
+    MC_LOG_WARN("dupe", "doDupe mode=%d mp=%d\n", mode, (int)m_mc->theWorld->multiplayerWorld);
     if (m_mc->theWorld->multiplayerWorld)
     {
-        // The server owns the inventory: ask the OptiDupe plugin (no op needed).
-        p->sendChatMessage(std::string("/optidupe ") + kDupeCmd[mode]);
+        // "Sin plugin": intento de dupe por desync de ventana. EXPERIMENTAL --
+        // Paper moderno suele parchearlo; si cuela aparece una copia en el
+        // suelo, si no el server resincroniza el inventario.
+        serverDupeNoPlugin(p, mode);
         return;
     }
     InventoryPlayer *inv = p->inventory;
@@ -444,6 +564,7 @@ void AdminModeMod::setModuleOption(int m, int opt)
     {
         m_blockHits.clear();
         m_scanId = -1;
+        m_miner.onWorldChanged(m_mc);
     }
     if (m == Nuker)
         m_nukerBlockId = 0;
@@ -588,6 +709,10 @@ void AdminModeMod::onModuleChanged(int m, bool on)
     case BlockESP:
         m_blockHits.clear();
         m_scanId = -1;
+        m_miner.onWorldChanged(m_mc);
+        break;
+    case Miner:
+        m_miner.reset(m_mc);
         break;
     case Notifications:
         m_seenPlayers.clear();
@@ -662,6 +787,9 @@ void AdminModeMod::restoreModule(int m)
         m_blockScan.clear();
         m_scanId = -1;
         break;
+    case Miner:
+        m_miner.reset(mc);
+        break;
     default:
         break;
     }
@@ -726,6 +854,22 @@ void AdminModeMod::onTick()
     if (mc == nullptr)
         return;
 
+#if XBOX_AUTOPILOT
+    // Test builds: D:\minero.txt turns admin mode and the Miner (iron) on by itself, so
+    // xemu can test the bot without driving the menus.
+    static int s_minerTest = -1;
+    static bool s_minerTestApplied = false;
+    if (s_minerTest < 0)
+    {
+        FILE *f = std::fopen("D:\\minero.txt", "r");
+        s_minerTest = f != nullptr ? 1 : 0;
+        if (f != nullptr)
+            std::fclose(f);
+    }
+    if (s_minerTest == 1)
+        m_enabled = true;
+#endif
+
     if (!m_enabled || mc->theWorld == nullptr || mc->thePlayer == nullptr)
     {
         m_allowed = false;
@@ -743,9 +887,21 @@ void AdminModeMod::onTick()
         m_seenPlayers.clear();
         m_blockHits.clear();
         m_scanId = -1;
+        m_miner.onWorldChanged(m_mc);
         for (int i = 0; i < COUNT; ++i)
             m_prevOn[i] = false; // a new world: re-apply every module's start
     }
+#if XBOX_AUTOPILOT
+    // Re-armed every 30 s while it is off and the player is healthy (tests die and respawn).
+    if (s_minerTest == 1 && !m_state[Miner] && (m_tick % 600) == 0 && mc->thePlayer->getHealth() >= 16 &&
+        !mc->thePlayer->isDead)
+    {
+        s_minerTestApplied = true;
+        m_option[Miner] = 2; // iron
+        m_state[Miner] = true;
+        MC_LOG_INFO("admin", "miner test: Miner on (iron)\n");
+    }
+#endif
 
     // Any world or server, no op needed (decided by the user 23-11).
     m_allowed = true;
@@ -811,6 +967,13 @@ void AdminModeMod::tickPlayer(EntityPlayerSP *p, bool primary)
 
     if (g_on[NoFall] || g_on[Fly] || (primary && g_on[Freecam]))
         p->fallDistance = 0.0f;
+    if (primary && g_on[NoFall] && m_option[NoFall] == 1)
+        tickNoFallBucket(p);
+    // Jesus: after diving in, float up to the surface (sneak to stay under). The solid
+    // collision box on the water block is created by BlockFluid::getCollisionBoundingBoxFromPool
+    // so the player then walks on top. Water keeps only swim speed and no current push.
+    if (primary && g_on[Jesus] && p->isInWater() && !p->isSneaking() && p->motionY < 0.2)
+        p->motionY += 0.06;
 
     if (g_on[Fly])
         p->capabilities.allowFlying = true;
@@ -922,6 +1085,27 @@ void AdminModeMod::attack(EntityPlayerSP *p, Entity *t)
 {
     if (m_mc->playerController == nullptr)
         return;
+    // AutoTool also for Forcefield/Aimbot hits (user 26-11: they hit with the pickaxe):
+    // the hotbar item that does the most damage to this target, before the hit.
+    if (g_on[AutoTool] && p->inventory != nullptr && t != nullptr)
+    {
+        int best = -1;
+        float bestV = 1.0f;
+        for (int i = 0; i < 9; ++i)
+        {
+            ItemStack *s = p->inventory->mainInventory[i];
+            if (s == nullptr)
+                continue;
+            const float v = (float)s->getDamageVsEntity(t);
+            if (v > bestV)
+            {
+                bestV = v;
+                best = i;
+            }
+        }
+        if (best >= 0)
+            p->inventory->currentItem = best; // attackEntity syncs the held item before the hit
+    }
     if (!g_on[NoSwing])
         p->swingItem();
     m_mc->playerController->attackEntity(p, t);
@@ -996,7 +1180,7 @@ void AdminModeMod::tickPrimary(EntityPlayerSP *p)
     InventoryPlayer *inv = p->inventory;
 
     // AutoMine: hold the attack key while looking at a block.
-    if (g_on[AutoMine] && mc->gameSettings->keyBindAttack != nullptr)
+    if (g_on[AutoMine] && !g_on[Miner] && mc->gameSettings->keyBindAttack != nullptr)
     {
         const bool want = inGame && lookTile;
         if (want)
@@ -1012,7 +1196,7 @@ void AdminModeMod::tickPrimary(EntityPlayerSP *p)
     }
 
     // AutoTool: best hotbar tool for the block, best weapon for the mob.
-    if (g_on[AutoTool] && inGame && (attackDown || g_on[AutoMine]) && inv != nullptr)
+    if (g_on[AutoTool] && !g_on[Miner] && inGame && (attackDown || g_on[AutoMine]) && inv != nullptr)
     {
         int best = -1;
         float bestV = 1.0f;
@@ -1146,6 +1330,22 @@ void AdminModeMod::tickPrimary(EntityPlayerSP *p)
 
     if (g_on[BlockESP] && (m_tick & 1) == 0)
         tickBlockEsp(p);
+
+    if (g_on[Miner])
+    {
+        const int targetOreId = kOreId[std::clamp(m_option[Miner], 0, 8)];
+        const char *stopEs = nullptr;
+        const char *stopEn = nullptr;
+        if (!m_miner.tick(mc, p, targetOreId, stopEs, stopEn))
+        {
+            m_state[Miner] = false;
+            refreshFlags();
+            saveConfig();
+            MC_LOG_INFO("miner", "stopped: %s\n", stopEn != nullptr ? stopEn : "(no reason)");
+            if (stopEs != nullptr && stopEn != nullptr)
+                chat(stopEs, stopEn);
+        }
+    }
 
     if (g_on[Notifications] && (m_tick % 10) == 0)
         tickNotifications(p);
@@ -1312,7 +1512,7 @@ void AdminModeMod::tickBlockEsp(EntityPlayerSP *p)
             for (int z = m_scanCZ - R; z <= m_scanCZ + R; ++z)
             {
                 const int id = w->getBlockId(x, y, z);
-                const bool match = id == target || (target == 73 && id == 74) || (target == 11 && id == 10);
+                const bool match = espMatches(target, id);
                 if (match && m_blockScan.size() < 400)
                     m_blockScan.push_back({x, y, z});
             }
@@ -1438,12 +1638,15 @@ void AdminModeMod::renderWorldOverlay(float pt)
     const int trMode = m_option[Tracers];
     if (g_on[ESP] || g_on[Tracers])
     {
-        // Players blue, mobs red.
-        for (int pass = 0; pass < 2; ++pass)
+        // Players blue, mobs red, server donkeys/horses gold (drawn as cows on 1.5.2).
+        for (int pass = 0; pass < 3; ++pass)
         {
             const bool players = (pass == 0);
+            const bool horses = (pass == 2);
             if (players)
                 renderColor4f(0.3f, 0.6f, 1.0f, 0.9f);
+            else if (horses)
+                renderColor4f(1.0f, 0.8f, 0.1f, 0.95f);
             else
                 renderColor4f(1.0f, 0.25f, 0.2f, 0.9f);
             int verts = 0;
@@ -1452,7 +1655,10 @@ void AdminModeMod::renderWorldOverlay(float pt)
             {
                 if (e == nullptr || e == view || isLocal(e) || e->isDead || !e->isLiving() || e->isPlayer() != players)
                     continue;
-                const bool esp = g_on[ESP] && isTarget(nullptr, e, espMode);
+                const bool horse = !players && isServerHorse(e);
+                if (horse != horses)
+                    continue;
+                const bool esp = g_on[ESP] && (espMode == 3 ? horse : (horse || isTarget(nullptr, e, espMode)));
                 const bool tr = g_on[Tracers] && isTarget(nullptr, e, trMode);
                 if (!esp && !tr)
                     continue;
@@ -1534,6 +1740,9 @@ void AdminModeMod::renderWorldOverlay(float pt)
         t->draw();
     }
 
+    if (g_on[Miner])
+        m_miner.renderOverlay(mc, pt);
+
     renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
     renderDisable(RenderCapability::Blend);
     renderDepthMask(true);
@@ -1545,6 +1754,11 @@ void AdminModeMod::renderWorldOverlay(float pt)
 }
 
 // --- HUD ----------------------------------------------------------------------
+
+void AdminModeMod::applyMinerMovement(EntityPlayerSP *p, MovementInput *input)
+{
+    m_miner.applyMovement(p, input);
+}
 
 void AdminModeMod::onRenderGameOverlay(GuiIngame *gui, int_t screenWidth, int_t screenHeight, float_t partialTick)
 {
@@ -1573,3 +1787,91 @@ void AdminModeMod::onRenderGameOverlay(GuiIngame *gui, int_t screenWidth, int_t 
 }
 
 
+
+// NoFall "water bucket": the packet trick cannot beat a server that checks falls itself, so
+// (like SalHack's Bucket mode) when falling fast with ground 1-4 blocks below, look down and
+// use a water bucket from the hotbar; once on the ground, scoop the water back.
+void AdminModeMod::tickNoFallBucket(EntityPlayerSP *p)
+{
+    Minecraft *mc = m_mc;
+    if (mc == nullptr || p == nullptr || p->inventory == nullptr || mc->theWorld == nullptr ||
+        mc->playerController == nullptr || p->capabilities.isCreativeMode)
+        return;
+    World *w = mc->theWorld;
+    auto findItem = [&](int id) -> int {
+        for (int i = 0; i < 9; ++i)
+        {
+            ItemStack *s = p->inventory->mainInventory[i];
+            if (s != nullptr && s->stackSize > 0 && s->itemID == id)
+                return i;
+        }
+        return -1;
+    };
+    if (m_bucketWait > 0)
+        --m_bucketWait;
+    switch (m_bucketStage)
+    {
+    case 0:
+    {
+        if (p->onGround || p->isInWater() || p->motionY > -0.6) // only real, fast falls
+            return;
+        const int bx = MathHelper::floor_double(p->posX);
+        const int bz = MathHelper::floor_double(p->posZ);
+        const int by = MathHelper::floor_double(p->boundingBox->minY);
+        int groundDy = -1;
+        for (int dy = 1; dy <= 4; ++dy)
+        {
+            const int id = w->getBlockId(bx, by - dy, bz);
+            if (id == 8 || id == 9)
+                return; // already falling into water
+            if (id > 0 && Block::blocksList[id] != nullptr && Block::blocksList[id]->blockMaterial != nullptr &&
+                Block::blocksList[id]->blockMaterial->isSolid())
+            {
+                groundDy = dy;
+                break;
+            }
+        }
+        if (groundDy < 0)
+            return;
+        m_bucketSlot = findItem(326); // water bucket
+        if (m_bucketSlot < 0)
+            return;
+        m_bucketPrevSlot = p->inventory->currentItem;
+        p->inventory->currentItem = m_bucketSlot;
+        p->rotationPitch = 90.0f;     // the look reaches the server first, the use goes next tick
+        m_bucketStage = 1;
+        return;
+    }
+    case 1:
+    {
+        p->rotationPitch = 90.0f;
+        ItemStack *s = p->inventory->mainInventory[m_bucketSlot];
+        if (s != nullptr && s->itemID == 326)
+        {
+            mc->playerController->sendUseItem(p, w, s);
+            MC_LOG_INFO("admin", "nofall bucket: water placed (motionY=%.2f)\n", p->motionY);
+        }
+        m_bucketStage = 2;
+        m_bucketWait = 60;
+        return;
+    }
+    case 2:
+    {
+        if (!p->onGround && !p->isInWater() && m_bucketWait > 0)
+            return;
+        // Landed (or gave up): scoop the water back with the now empty bucket, then restore.
+        p->rotationPitch = 90.0f;
+        ItemStack *s = p->inventory->mainInventory[m_bucketSlot];
+        if (s != nullptr && s->itemID == 325)
+            mc->playerController->sendUseItem(p, w, s);
+        if (m_bucketPrevSlot >= 0)
+            p->inventory->currentItem = m_bucketPrevSlot;
+        m_bucketStage = 0;
+        m_bucketSlot = m_bucketPrevSlot = -1;
+        return;
+    }
+    default:
+        m_bucketStage = 0;
+        return;
+    }
+}

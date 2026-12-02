@@ -24,6 +24,14 @@ void RenderBiped::renderEquippedItems(EntityLiving* entityLiving, float f) {
         Item* item = itemStack->getItem();
         if (item == nullptr) return;
         renderPushMatrix();
+        if (mainModel != nullptr && mainModel->isChild) {
+            // Java 1.5.2 RenderBiped: a baby's held item at half size, lowered to its arm
+            // (the baby pigman's sword floated at adult size: user 26-11).
+            const float s = 0.5f;
+            renderTranslate(0.0f, 0.625f, 0.0f);
+            renderRotate(-20.0f, -1.0f, 0.0f, 0.0f);
+            renderScale(s, s, s);
+        }
         modelBipedMain->bipedRightArm->postRender(0.0625f);
         renderTranslate(-0.0625f, 0.4375f, 0.0625f);
 

@@ -4,6 +4,7 @@
 #include "ps2/boot/Ps2BootRenderer.h"
 #include "ps2/storage/save/McSavePS2.h"
 #include "ps2/storage/save/MassSavePS2.h"
+#include "ps2/storage/save/Ps2MemoryCard.h"
 
 #include <delaythread.h>
 #include <libpad.h>
@@ -207,27 +208,38 @@ SaveLocation ps2_show_saves_prompt() {
     int s_lang = 0; // 0 = English (default every time the prompt opens), 1 = Spanish
     const SavePromptStrings* T = &kSavePromptEn;
 
-    const int   BTN_COUNT = has_mass ? 3 : 2;
+    // One card per memory card actually inserted (user 02-12-2026: with two
+    // cards it always used slot 1). With none detected, keep the single
+    // MEMORY CARD card on slot 1 as before, so the format path still works.
+    bool slots[2] = {false, false};
+    Ps2MemoryCard::detectCards(slots);
+    const bool twoCards = slots[0] && slots[1];
+    enum OptionKind { OPT_MC, OPT_MASS, OPT_NONE };
+    struct Option { OptionKind kind; int port; };
+    Option options[4];
+    int optionCount = 0;
+    if (slots[0] || !slots[1]) options[optionCount++] = {OPT_MC, 0};
+    if (slots[1])              options[optionCount++] = {OPT_MC, 1};
+    if (has_mass)              options[optionCount++] = {OPT_MASS, 0};
+    options[optionCount++] = {OPT_NONE, 0};
+
+    const int   BTN_COUNT = optionCount;
     const float CARD_H    = 92.0f;
     const float CARD_GAP  = 18.0f;
     const float innerX0 = PX + 24.0f, innerX1 = PX + PW - 24.0f;
     const float innerW  = innerX1 - innerX0;
-    const float cardW = has_mass ? (innerW - 2.0f * CARD_GAP) / 3.0f
-                                  : (innerW - CARD_GAP) / 2.0f;
+    const float cardW = (innerW - CARD_GAP * (BTN_COUNT - 1)) / BTN_COUNT;
     const float cardY = PY + PH - 16.0f /*bottom pad*/ - (CS * ES + 8.0f) /*hint*/
                        - 12.0f /*separator gap*/ - (CS * HS + 14.0f) /*helper*/
                        - CARD_H;
 
-    float card_x0[3];
-    card_x0[0] = innerX0;
-    card_x0[1] = innerX0 + cardW + CARD_GAP;
-    card_x0[2] = has_mass ? innerX0 + (cardW + CARD_GAP) * 2.0f : 0.0f;
+    float card_x0[4];
+    for (int i = 0; i < BTN_COUNT; ++i)
+        card_x0[i] = innerX0 + (cardW + CARD_GAP) * i;
 
-    const int SEL_MC   = 0;
-    const int SEL_MASS = 1;
-    const int SEL_NONE = has_mass ? 2 : 1;
+    const int SEL_NONE = BTN_COUNT - 1;
 
-    int sel = SEL_MC, done = 0;
+    int sel = 0, done = 0;
     sp_pad_flush();
 
     while (!done) {
@@ -293,18 +305,27 @@ SaveLocation ps2_show_saves_prompt() {
             }
         };
 
-        draw_card(card_x0[0], sel == SEL_MC, C_MC_ACC, C_MC_FILL, C_MC_SEL, T->mcLabel);
-        if (has_mass)
-            draw_card(card_x0[1], sel == SEL_MASS, C_US_ACC, C_US_FILL, C_US_SEL, T->massLabel);
-        draw_card(card_x0[has_mass ? 2 : 1], sel == SEL_NONE, C_NO_ACC, C_NO_FILL, C_NO_SEL, T->noneLabel);
+        for (int i = 0; i < BTN_COUNT; ++i) {
+            const Option& o = options[i];
+            if (o.kind == OPT_MC) {
+                const char* label = T->mcLabel;
+                if (twoCards || o.port == 1)
+                    label = (o.port == 0) ? "MEMORY CARD 1" : "MEMORY CARD 2";
+                draw_card(card_x0[i], sel == i, C_MC_ACC, C_MC_FILL, C_MC_SEL, label);
+            } else if (o.kind == OPT_MASS) {
+                draw_card(card_x0[i], sel == i, C_US_ACC, C_US_FILL, C_US_SEL, T->massLabel);
+            } else {
+                draw_card(card_x0[i], sel == i, C_NO_ACC, C_NO_FILL, C_NO_SEL, T->noneLabel);
+            }
+        }
 
         // Helper line: describes whichever card is currently highlighted,
         // colored to match that card's accent so the connection is obvious.
         if (has_font) {
             const char* helperText = T->noneDesc;
             Ps2BootRenderer::Color helperColor = C_NO_ACC;
-            if (sel == SEL_MC)               { helperText = T->mcDesc;   helperColor = C_MC_ACC; }
-            else if (has_mass && sel == SEL_MASS) { helperText = T->massDesc; helperColor = C_US_ACC; }
+            if (options[sel].kind == OPT_MC)        { helperText = T->mcDesc;   helperColor = C_MC_ACC; }
+            else if (options[sel].kind == OPT_MASS) { helperText = T->massDesc; helperColor = C_US_ACC; }
 
             const float helperScale = sp_fit_scale(font, helperText, HS, maxTextW);
             float helperY = cardY + CARD_H + 14.0f;
@@ -326,8 +347,11 @@ SaveLocation ps2_show_saves_prompt() {
     Ps2BootRenderer::restoreVram(vram_base);
     Ps2BootRenderer::resetAlpha();
 
-    if (sel == SEL_MC)                  return SAVE_LOC_MC;
-    if (has_mass && sel == SEL_MASS)    return SAVE_LOC_MASS;
+    if (options[sel].kind == OPT_MC) {
+        Ps2MemoryCard::setPort(options[sel].port);
+        return SAVE_LOC_MC;
+    }
+    if (options[sel].kind == OPT_MASS) return SAVE_LOC_MASS;
     return SAVE_LOC_NONE;
 }
 

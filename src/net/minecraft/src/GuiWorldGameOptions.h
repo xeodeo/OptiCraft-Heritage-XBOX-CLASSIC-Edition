@@ -20,6 +20,10 @@ public:
 
     void initGui() override;
     void drawScreen(int_t mouseX, int_t mouseY, float_t partialTick) override;
+    // B/ESC debe volver a Crear mundo, no al menu principal. GuiScreen::keyTyped
+    // por defecto hace displayGuiScreen(nullptr), que sin mundo activo cae en el
+    // menu principal; usuario 27-11 noche lo reporto como "molestoso".
+    void keyTyped(char_t c, int_t key) override;
 
 protected:
     void actionPerformed(GuiButton *button) override;
