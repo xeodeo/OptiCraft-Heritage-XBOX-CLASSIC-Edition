@@ -119,34 +119,147 @@ static int ps2_palettize_ct16(const u16* px, u32 npx, u8* idx, u16* palette) {
     }
 
     if (nPal > 256) {
-        // Reuse the remap buffer as a sparse color list until selection ends.
-        int colorCount = 0;
-        for (int v = 0; v < 65536; v++) {
-            if (hist[v]) lut[colorCount++] = (u16)v;
-        }
-        // Equal counts retain the original ascending CT16 tie order.
-        std::partial_sort(lut, lut + 256, lut + colorCount,
-            [hist](u16 a, u16 b) {
-                return hist[a] != hist[b] ? hist[a] > hist[b] : a < b;
-            });
-        nPal = 256;
-        // Copy every selected color before reusing lut as a color-index map.
-        for (int k = 0; k < nPal; k++)
-            palette[k] = lut[k];
-        for (int k = 0; k < nPal; k++) {
-            hist[palette[k]] = 0;
-            lut[palette[k]] = (u16)k;
-        }
-        // Remap every remaining (dropped) color to its nearest palette entry.
-        for (int v = 0; v < 65536; v++) {
-            if (!hist[v]) continue;     // not present or already in palette
-            int best = 0, bestD = 0x7FFFFFFF;
-            for (int k = 0; k < nPal; k++) {
-                int d = ps2_ct16_dist((u16)v, palette[k]);
-                if (d < bestD) { bestD = d; best = k; }
+        // Median cut instead of "the 256 most used colors". Keeping only the
+        // most frequent CT16 values let the big families (grass, stone,
+        // dirt) take the whole palette, and the colors few tiles use were
+        // snapped to whatever was nearest: pink wool came out with grey and
+        // beige specks, the gold block flat and patchy (user 02-12-2026,
+        // console photos). Median cut splits colour space so every family
+        // keeps its own entries; each entry is the weighted mean of its box.
+        // spread/channel are cached per box: rescanning every box on every
+        // split is ~10^8 operations for the terrain atlas, seconds on the EE.
+        struct Box { int begin, end; double spread; int channel; };
+        const int colorCount = [&] {
+            int n = 0;
+            for (int v = 0; v < 65536; v++)
+                if (hist[v]) lut[n++] = (u16)v;
+            return n;
+        }();
+        u16* colors = lut; // sparse list; lut is rebuilt as the index map below
+        auto chan = [](u16 c, int ch) -> int {
+            return ch == 0 ? (c & 31) : ch == 1 ? ((c >> 5) & 31) : ((c >> 10) & 31);
+        };
+        // Weighted spread of one channel (sum of w * (x - mean)^2).
+        auto spread = [&](const Box& b, int ch) -> double {
+            double w = 0, sx = 0, sxx = 0;
+            for (int i = b.begin; i < b.end; i++) {
+                const double h = hist[colors[i]];
+                const double x = chan(colors[i], ch);
+                w += h; sx += h * x; sxx += h * x * x;
             }
-            lut[v] = (u16)best;
+            return w > 0 ? sxx - sx * sx / w : 0.0;
+        };
+        auto measure = [&](Box& b) {
+            b.spread = 0.0;
+            b.channel = 0;
+            if (b.end - b.begin < 2) return;
+            for (int ch = 0; ch < 3; ch++) {
+                const double sp = spread(b, ch);
+                if (sp > b.spread) { b.spread = sp; b.channel = ch; }
+            }
+        };
+        Box boxes[256];
+        int boxCount = 0;
+        // Opaque and transparent texels never share a box (the alpha bit
+        // must survive exactly, cutout edges depend on it).
+        std::sort(colors, colors + colorCount, [](u16 a, u16 b) {
+            return (a >> 15) != (b >> 15) ? (a >> 15) < (b >> 15) : a < b;
+        });
+        int split = 0;
+        while (split < colorCount && (colors[split] >> 15) == 0) split++;
+        if (split > 0) { boxes[boxCount] = {0, split, 0.0, 0}; measure(boxes[boxCount++]); }
+        if (split < colorCount) { boxes[boxCount] = {split, colorCount, 0.0, 0}; measure(boxes[boxCount++]); }
+
+        while (boxCount < 256) {
+            int bestBox = -1, bestCh = 0;
+            double bestSpread = 0.0;
+            for (int b = 0; b < boxCount; b++) {
+                if (boxes[b].spread > bestSpread) {
+                    bestSpread = boxes[b].spread; bestBox = b; bestCh = boxes[b].channel;
+                }
+            }
+            if (bestBox < 0) break; // every box is a single color
+            Box& b = boxes[bestBox];
+            std::sort(colors + b.begin, colors + b.end, [&](u16 x, u16 y) {
+                const int cx = chan(x, bestCh), cy = chan(y, bestCh);
+                return cx != cy ? cx < cy : x < y;
+            });
+            double total = 0;
+            for (int i = b.begin; i < b.end; i++) total += hist[colors[i]];
+            double acc = 0;
+            int cut = b.begin + 1;
+            for (int i = b.begin; i < b.end - 1; i++) {
+                acc += hist[colors[i]];
+                cut = i + 1;
+                if (acc * 2 >= total) break;
+            }
+            boxes[boxCount] = {cut, b.end, 0.0, 0};
+            measure(boxes[boxCount++]);
+            b.end = cut;
+            measure(b);
         }
+
+        // Palette entry per box: weighted mean of its colors.
+        nPal = boxCount;
+        for (int b = 0; b < boxCount; b++) {
+            double w = 0, r = 0, g = 0, bl = 0;
+            for (int i = boxes[b].begin; i < boxes[b].end; i++) {
+                const double h = hist[colors[i]];
+                w += h;
+                r += h * chan(colors[i], 0);
+                g += h * chan(colors[i], 1);
+                bl += h * chan(colors[i], 2);
+            }
+            const u16 alpha = colors[boxes[b].begin] & 0x8000;
+            const int ri = (int)(r / w + 0.5), gi = (int)(g / w + 0.5), bi = (int)(bl / w + 0.5);
+            palette[b] = (u16)(alpha | (bi << 10) | (gi << 5) | ri);
+        }
+
+        // Box membership alone put light pinks with greys (grey specks on
+        // pink wool, checked on the PC against the real atlas): map every
+        // color to its NEAREST entry instead, and refine the entries with a
+        // few k-means passes. ~2200 colors x 256 entries per pass, a few
+        // tens of ms once per texture upload.
+        u16* list = (u16*)malloc(colorCount * sizeof(u16));
+        u8* owner = (u8*)malloc(colorCount);
+        if (list && owner) {
+            for (int i = 0; i < colorCount; i++) list[i] = colors[i];
+            auto nearest = [&](u16 c) -> int {
+                int best = 0, bestD = 0x7FFFFFFF;
+                for (int k = 0; k < nPal; k++) {
+                    const int d = ps2_ct16_dist(c, palette[k]);
+                    if (d < bestD) { bestD = d; best = k; }
+                }
+                return best;
+            };
+            for (int pass = 0; pass < 4; pass++) {
+                for (int i = 0; i < colorCount; i++) owner[i] = (u8)nearest(list[i]);
+                if (pass == 3) break;
+                double sw[256] = {}, sr[256] = {}, sg[256] = {}, sb[256] = {};
+                for (int i = 0; i < colorCount; i++) {
+                    const double h = hist[list[i]];
+                    const int k = owner[i];
+                    sw[k] += h; sr[k] += h * chan(list[i], 0);
+                    sg[k] += h * chan(list[i], 1); sb[k] += h * chan(list[i], 2);
+                }
+                for (int k = 0; k < nPal; k++) {
+                    if (sw[k] <= 0) continue;
+                    const int ri = (int)(sr[k] / sw[k] + 0.5), gi = (int)(sg[k] / sw[k] + 0.5),
+                              bi = (int)(sb[k] / sw[k] + 0.5);
+                    palette[k] = (u16)((palette[k] & 0x8000) | (bi << 10) | (gi << 5) | ri);
+                }
+            }
+            for (int i = 0; i < colorCount; i++) lut[list[i]] = owner[i];
+        } else {
+            // Out of memory for the refinement: fall back to box membership.
+            for (int b = 0; b < boxCount; b++)
+                for (int i = boxes[b].begin; i < boxes[b].end; i++)
+                    hist[colors[i]] = (u32)b;
+            for (int v = 0; v < 65536; v++)
+                lut[v] = (u16)(hist[v] & 0xFF);
+        }
+        if (list) free(list);
+        if (owner) free(owner);
     }
 
     for (u32 p = 0; p < npx; p++)
