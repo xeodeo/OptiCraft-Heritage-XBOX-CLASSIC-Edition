@@ -38,7 +38,7 @@
 
 #endif
 
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
 // Where a slow chunk save spends its time (user 26-11: ~80 chunks at 80-146 ms each froze the
 // game ~8 s on every trip through a Nether portal). Filled by writeChunkToLevel, printed by
 // the "slow chunk save" line.
@@ -278,11 +278,11 @@ void AnvilChunkLoader::saveChunk(World *world, Chunk *chunk)
     }
 #endif
 
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     const long_t saveT0 = System::nanoTime();
 #endif
     world->checkSessionLock();
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     const long_t saveT1 = System::nanoTime();
 #endif
 
@@ -292,7 +292,7 @@ void AnvilChunkLoader::saveChunk(World *world, Chunk *chunk)
         NBTTagCompound *level = new NBTTagCompound();
         root->setTag("Level", level);
         writeChunkToLevel(chunk, world, level);
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
         const long_t saveT2 = System::nanoTime();
         struct SaveTrace
         {
@@ -300,7 +300,9 @@ void AnvilChunkLoader::saveChunk(World *world, Chunk *chunk)
             ~SaveTrace()
             {
                 const long_t t3 = System::nanoTime();
-                if (t3 - t0 > 50000000LL)
+                // PS2: lower bar, a 15 ms stall is already a visible hitch at 30 fps
+                // (user 02-12-2026: lag only when the world saves to the memory card).
+                if (t3 - t0 > (PLATFORM_PS2 ? 15000000LL : 50000000LL))
                     MC_LOG_WARN("chunk", "slow chunk save %d,%d: lock=%.1fms nbt=%.1fms queue/compress=%.1fms"
                                 " [sections=%.1f entities=%.1f(%d) tiles=%.1f(%d) ticks=%.1f(%d) freeKB=%ld]\n", x, z,
                                 (t1 - t0) / 1e6, (t2 - t1) / 1e6, (t3 - t2) / 1e6, s_saveSectionsMs, s_saveEntitiesMs,
@@ -345,7 +347,7 @@ void AnvilChunkLoader::saveChunk(World *world, Chunk *chunk)
 
 void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompound *level)
 {
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     long_t stageT = System::nanoTime();
     s_saveEntityCount = s_saveTileCount = s_saveTickCount = 0;
 #endif
@@ -374,7 +376,7 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
         sections->appendTag(tag);
     }
     level->setTag("Sections", sections);
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     { const long_t now = System::nanoTime(); s_saveSectionsMs = (now - stageT) / 1e6; stageT = now; }
 #endif
     level->setByteArray("Biomes", chunk->getBiomeArray());
@@ -434,7 +436,7 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
         }
     }
     level->setTag("Entities", entitiesTag);
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     { const long_t now = System::nanoTime(); s_saveEntitiesMs = (now - stageT) / 1e6; stageT = now;
       s_saveEntityCount = static_cast<int>(entitiesTag->tagCount()); }
 #endif
@@ -468,7 +470,7 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
         tileEntitiesTag->appendTag(tileTag);
     }
     level->setTag("TileEntities", tileEntitiesTag);
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     { const long_t now = System::nanoTime(); s_saveTilesMs = (now - stageT) / 1e6; stageT = now;
       s_saveTileCount = static_cast<int>(tileEntitiesTag->tagCount()); }
     s_saveTicksMs = 0.0;
@@ -493,7 +495,7 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
             ticks->appendTag(tick);
         }
         level->setTag("TileTicks", ticks);
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
         s_saveTicksMs = (System::nanoTime() - stageT) / 1e6;
         s_saveTickCount = static_cast<int>(ticks->tagCount());
 #endif
@@ -784,8 +786,20 @@ void AnvilChunkLoader::writePendingChunk(AnvilChunkLoaderPending *pending)
     std::shared_ptr<RegionFile> region = RegionFileCache::acquireRegionFile(
         worldDir, pending->chunkPosition.chunkXPos, pending->chunkPosition.chunkZPos,
         RegionFileCache::Format::Anvil);
+#if PLATFORM_PS2
+    const long_t writeT0 = System::nanoTime();
+#endif
     region->write(pending->chunkPosition.chunkXPos & 31, pending->chunkPosition.chunkZPos & 31,
                   pending->serializedData.data(), (int_t)pending->serializedData.size());
+#if PLATFORM_PS2
+    // Worker side of the memory-card lag hunt: how long one region write holds
+    // the card (and its mutex, which a main-thread chunk read would wait on).
+    const long_t writeNs = System::nanoTime() - writeT0;
+    if (writeNs > 20000000LL)
+        MC_LOG_WARN("chunk", "slow region write %d,%d: %.1fms bytes=%u\n",
+                    pending->chunkPosition.chunkXPos, pending->chunkPosition.chunkZPos, writeNs / 1e6,
+                    (unsigned)pending->serializedData.size());
+#endif
 }
 
 bool AnvilChunkLoader::writeNextIO()
