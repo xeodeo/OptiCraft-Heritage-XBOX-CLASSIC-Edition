@@ -88,16 +88,19 @@ bool legacyDrawTitleTexture(Minecraft *mc, const LegacyMainMenuLayout &layout, i
     int_t texture = primary;
     if (edition >= 0)
     {
-        const long_t halfCycleMs = 4000;
 #if PLATFORM_PS2
-        // PS2: currentTimeMillis rides the BIOS clock, which stalls and jumps
-        // on some consoles; the logo then flipped back and forth (flicker on
-        // the console, user 02-12-2026). Use the clock the pad code paces with.
-        const long_t nowMs = static_cast<long_t>(consoleInputNowMs());
+        // PS2: every clock we tried (BIOS currentTimeMillis, then the
+        // steady_clock behind the pad timer) stalls or steps back on the
+        // console and in PCSX2, so the logo kept flipping back and forth
+        // (user 02-12-2026, twice). Count drawn frames instead: it can only
+        // go forward, so each logo stays up for a whole stretch.
+        static unsigned int s_titleFrames = 0;
+        const bool showEdition = ((s_titleFrames++ / 240u) & 1u) != 0;
 #else
+        const long_t halfCycleMs = 4000;
         const long_t nowMs = System::currentTimeMillis();
-#endif
         const bool showEdition = ((nowMs / halfCycleMs) & 1LL) != 0;
+#endif
         if (showEdition)
             texture = edition;
     }

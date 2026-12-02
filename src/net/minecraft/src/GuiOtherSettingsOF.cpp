@@ -61,9 +61,10 @@ void GuiOtherSettingsOF::initGui()
 	enumOptions.push_back(EnumOptions::ANIMATED_CHARACTER);
 #endif
 #if PLATFORM_PS2
-	// Mismas opciones de HUD que Xbox salvo fullbright (usuario 02-12-2026:
-	// faltaba poder ocultar el muneco en PS2).
+	// Mismas opciones de HUD que Xbox (usuario 02-12-2026: faltaba poder
+	// ocultar el muneco en PS2, y el fullbright).
 	enumOptions.push_back(EnumOptions::SHOW_COORDINATES);
+	enumOptions.push_back(EnumOptions::FULLBRIGHT);
 	enumOptions.push_back(EnumOptions::ANIMATED_CHARACTER);
 #endif
 

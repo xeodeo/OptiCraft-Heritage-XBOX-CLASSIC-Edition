@@ -1763,8 +1763,6 @@ void AdminModeMod::applyMinerMovement(EntityPlayerSP *p, MovementInput *input)
 void AdminModeMod::onRenderGameOverlay(GuiIngame *gui, int_t screenWidth, int_t screenHeight, float_t partialTick)
 {
     (void)gui;
-    (void)screenWidth;
-    (void)screenHeight;
     (void)partialTick;
     Minecraft *mc = m_mc;
     if (mc == nullptr || mc->fontRenderer == nullptr || mc->theWorld == nullptr || Minecraft::isDebugInfoEnabled())
@@ -1773,14 +1771,24 @@ void AdminModeMod::onRenderGameOverlay(GuiIngame *gui, int_t screenWidth, int_t 
         return;
     if (!g_any)
         return;
-    // Nodus "Enabled Mods" list, top left.
+    // Nodus "Enabled Mods" list, right-aligned in the top right corner: on the
+    // left it sat on top of the FPS counter and the coordinates (user
+    // 02-12-2026). Consoles keep a TV-overscan margin like the rest of the HUD.
+#if PLATFORM_PS2 || PLATFORM_XBOX || PLATFORM_WII
+    const int marginX = std::max<int>(4, (int)screenWidth * 5 / 100);
+    int y = std::max<int>(2, (int)screenHeight * 5 / 100);
+#else
+    const int marginX = 2;
     int y = 2;
+#endif
     int shown = 0;
     for (int i = 0; i < COUNT && shown < 16; ++i)
     {
         if (!g_on[i])
             continue;
-        mc->fontRenderer->drawStringWithShadow(moduleName(i), 2, y, 0x55FF55);
+        const std::string name = moduleName(i);
+        const int x = (int)screenWidth - marginX - mc->fontRenderer->getStringWidth(name);
+        mc->fontRenderer->drawStringWithShadow(name, x, y, 0x55FF55);
         y += 9;
         ++shown;
     }

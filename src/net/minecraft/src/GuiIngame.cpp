@@ -290,15 +290,27 @@ void GuiIngame::renderFpsOverlay(FontRenderer *fontRenderer, int_t x, int_t y)
 	if (fontRenderer == nullptr || mc == nullptr)
 		return;
 
-	std::string fpsLine = mc->debug;
-	const std::size_t comma = fpsLine.find(',');
+	std::string fpsValue = mc->debug;
+	const std::size_t comma = fpsValue.find(',');
 	if (comma != std::string::npos)
-		fpsLine.resize(comma);
-	if (fpsLine.empty())
-		fpsLine = "0 fps";
+		fpsValue.resize(comma);
+	const std::size_t suffix = fpsValue.find(" fps");
+	if (suffix != std::string::npos)
+		fpsValue.resize(suffix);
+	if (fpsValue.empty())
+		fpsValue = "0";
+	const std::string fpsLine = "FPS: " + fpsValue;
+
+	// erluza 05cd974a: dark box behind the counter so it stays readable over
+	// snow, sky or water (user 02-12-2026 wanted it on Xbox and PS2).
+	constexpr int_t fontHeight = 9;
+	constexpr int_t padX = 3;
+	constexpr int_t padY = 2;
+	const int_t boxW = fontRenderer->getStringWidth(fpsLine) + padX * 2;
+	drawRect(x - padX, y - padY, x - padX + boxW, y - padY + fontHeight + padY * 2, 0x90101010);
 
 #ifdef PS2_PLATFORM
-	fontRenderer->drawString(fpsLine, x, y, 0xe0e0e0);
+	fontRenderer->drawString(fpsLine, x, y, 0xffffff);
 #else
 	fontRenderer->drawStringWithShadow(fpsLine, x, y, 0xffffff);
 #endif

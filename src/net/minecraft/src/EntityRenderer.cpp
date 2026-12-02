@@ -491,8 +491,13 @@ void EntityRenderer::updateLightmap()
             blue = blue * (1.0f - nightVision) + blue * inverseBrightness * nightVision;
         }
 
-        const float gamma = (AdminHooks::on(AdminHooks::FullBright) || AdminHooks::on(AdminHooks::CaveFinder))
-            ? 8.0f : mc->gameSettings->ofBrightness; // admin mode FullBright, as Nodus
+        // PS2 has no lightmap unit to switch off (Xbox's Fullbright option),
+        // so its Fullbright option uses the admin FullBright gamma instead.
+        const float gamma = (AdminHooks::on(AdminHooks::FullBright) || AdminHooks::on(AdminHooks::CaveFinder)
+#if PLATFORM_PS2
+                             || mc->gameSettings->fullbright
+#endif
+                             ) ? 8.0f : mc->gameSettings->ofBrightness; // admin mode FullBright, as Nodus
         red = std::min(1.0f, red);
         green = std::min(1.0f, green);
         blue = std::min(1.0f, blue);
@@ -533,8 +538,17 @@ void EntityRenderer::updateLightmap()
     const int terrainLightBucket = ps2TerrainDaylightBucket(daylight);
     const bool lightningActive = world->field_27172_i > 0;
     const bool initialized = ps2TerrainLightBucket >= 0;
+    // PS2 bakes this lightmap into the chunk vertex colours, so the admin
+    // FullBright/CaveFinder gamma only showed on newly built chunks. Rebuild
+    // when it flips, like the daylight bucket does (user 02-12-2026).
+    static bool ps2FullBrightActive = false;
+    const bool fullBright = AdminHooks::on(AdminHooks::FullBright) || AdminHooks::on(AdminHooks::CaveFinder) ||
+                            mc->gameSettings->fullbright;
+    const bool fullBrightChanged = fullBright != ps2FullBrightActive;
+    ps2FullBrightActive = fullBright;
     if (initialized &&
-        (terrainLightBucket != ps2TerrainLightBucket || lightningActive != ps2TerrainLightningActive) &&
+        (terrainLightBucket != ps2TerrainLightBucket || lightningActive != ps2TerrainLightningActive ||
+         fullBrightChanged) &&
         mc->renderGlobal != nullptr)
     {
         mc->renderGlobal->markAllRenderersDirty();

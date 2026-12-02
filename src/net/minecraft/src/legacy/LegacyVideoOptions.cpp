@@ -110,9 +110,13 @@ void LegacyVideoOptions::rebuildControls()
     // Muneco animado (LCE paper doll) al agachar/correr/volar; se puede apagar.
     // PS2 ya lo dibujaba (GuiIngame no lo limita a Xbox) pero no tenia el
     // boton para quitarlo (usuario 02-12-2026). Coordenadas igual. Fullbright
-    // y tope de FPS siguen solo en Xbox: dependen de su lightmap y su vsync.
+    // tambien en PS2 (usuario 02-12-2026): alli sube la gamma del lightmap como
+    // el FullBright del modo admin. El tope de FPS sigue solo en Xbox (vsync).
     if (!PLATFORM_XBOX)
+    {
         items.push_back(BUTTON_COORDINATES);
+        items.push_back(BUTTON_FULLBRIGHT);
+    }
     items.push_back(BUTTON_ANIMATED_CHARACTER);
 #endif
 #if PLATFORM_PS2
