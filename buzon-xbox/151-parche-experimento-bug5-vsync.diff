@@ -1,0 +1,138 @@
+﻿diff --git a/src/ps2/lwjgl/Display_ps2.cpp b/src/ps2/lwjgl/Display_ps2.cpp
+index 339ce19e..0d8c5dc1 100644
+--- a/src/ps2/lwjgl/Display_ps2.cpp
++++ b/src/ps2/lwjgl/Display_ps2.cpp
+@@ -714,9 +714,27 @@ void processMessages()
+     Ps2Input::poll(inMenu, specializedMenuNavigation);
+ }
+ 
++extern "C" void ps2_hangdiag_frame_tick();
++static int s_hangDiagSwap = -1;
++static inline void swap_hangdiag(const char* step)
++{
++    if (s_hangDiagSwap >= 0 && s_hangDiagSwap < 3)
++        MC_LOG_INFO("hangdiag", "[PS2][hangdiag swap f%d] %s\n", s_hangDiagSwap, step);
++}
++
+ void swapBuffers()
+ {
+     if (!gsGlobal) return;
++    {
++        Minecraft* mc = Minecraft::getMinecraft();
++        if (mc && mc->theWorld != nullptr && s_hangDiagSwap < 0)
++            s_hangDiagSwap = 0;
++    }
++    if (s_hangDiagSwap >= 0 && s_hangDiagSwap < 3)
++    {
++        ps2_hangdiag_frame_tick();
++        swap_hangdiag("swapBuffers enter");
++    }
+     long long startNs = System::nanoTime();
+ 
+     // Breadcrumbs, not statistics. Both calls below can block forever on a GIF
+@@ -741,7 +759,9 @@ void swapBuffers()
+     // Last barrier of the frame. The HUD is the final thing drawn, so
+     // without this whatever the 2D batch still holds would never reach the
+     // GS at all.
++    swap_hangdiag("before draw_2d_flush_pending");
+     ps2_draw_2d_flush_pending();
++    swap_hangdiag("after draw_2d_flush_pending");
+ 
+     ps2_gs_queue_check_overflow();
+ #if MC_LOG_LEVEL > 2
+@@ -750,10 +770,12 @@ void swapBuffers()
+     ps2_gs_queue_report(s_frame);
+ 
+     MC_LOG_TRACE("frame", "[PS2] frame %ld: gs queue exec\n", s_frame);
++    swap_hangdiag("before gsKit_queue_exec");
+ #if MC_LOG_LEVEL >= 2
+     const std::uint64_t queueExecStartUs = PlatformCompat::getMonotonicMicros();
+ #endif
+     gsKit_queue_exec(gsGlobal);
++    swap_hangdiag("after gsKit_queue_exec");
+ #if MC_LOG_LEVEL >= 2
+     const std::uint64_t queueExecEndUs = PlatformCompat::getMonotonicMicros();
+     ps2_perf_add_sample(static_cast<long long>(queueExecEndUs - queueExecStartUs) * 1000LL,
+@@ -791,7 +813,16 @@ void swapBuffers()
+ #if MC_LOG_LEVEL >= 2
+     const std::uint64_t mandatoryVsyncStartUs = PlatformCompat::getMonotonicMicros();
+ #endif
+-    gsKit_vsync_wait();
++    // Bug 147#5 experiment 2026-12-01: real-hardware hangdiag showed the EE
++    // never leaves this gsKit_vsync_wait() once a world exists. gsKit_init_screen
++    // does not install the VBLANK handler that the modern ps2sdk's vsync_wait
++    // sleeps on, so the semaphore it waits on is never signalled. The boot path
++    // uses gsKit_sync_flip which flips without that wait, which is why boot ran
++    // but the first game frame did not. Skip the wait to confirm; if the world
++    // appears (even with tearing), the handler is the fix.
++    swap_hangdiag("before gsKit_vsync_wait SKIPPED");
++    // gsKit_vsync_wait();
++    swap_hangdiag("after gsKit_vsync_wait SKIPPED");
+ #if MC_LOG_LEVEL >= 2
+     const std::uint64_t mandatoryVsyncEndUs = PlatformCompat::getMonotonicMicros();
+     ps2_perf_add_sample(static_cast<long long>(mandatoryVsyncEndUs - mandatoryVsyncStartUs) * 1000LL,
+@@ -844,11 +875,16 @@ void swapBuffers()
+                        gsGlobal->Width / 64, gsGlobal->PSM, 0, 0);
+         gsGlobal->ActiveBuffer ^= 1;
+     }
++    swap_hangdiag("before gsKit_setactive");
+     gsKit_setactive(gsGlobal);
++    swap_hangdiag("after gsKit_setactive");
+     s_lastPresentUs = PlatformCompat::getMonotonicMicros();
+ #else
++    swap_hangdiag("before gsKit_sync_flip");
+     gsKit_sync_flip(gsGlobal);
++    swap_hangdiag("after gsKit_sync_flip");
+ #endif
++    if (s_hangDiagSwap >= 0 && s_hangDiagSwap < 3) ++s_hangDiagSwap;
+ 
+     if (!firstBeforeFlip && gsGlobal->DoubleBuffering == GS_SETTING_ON)
+     {
+diff --git a/src/ps2/render/Ps2TerrainRenderer.cpp b/src/ps2/render/Ps2TerrainRenderer.cpp
+index 44bb3cc6..245cf0a3 100644
+--- a/src/ps2/render/Ps2TerrainRenderer.cpp
++++ b/src/ps2/render/Ps2TerrainRenderer.cpp
+@@ -20,8 +20,23 @@ Ps2NativeTerrainPass nativePass(Ps2TerrainPass pass)
+ }
+ }
+ 
++// Bug 147#5 diagnostic: hang-breadcrumb INFO for the first 3 frames once a World
++// exists. The frozen-picture symptom hits between two pipeline stages and the
++// existing TRACE lines are compiled out at the shipping MC_LOG_LEVEL, so these
++// have to be INFO. 2026-12-01 Claude.
++static int s_hangDiagFrame = -1;
++extern "C" void ps2_hangdiag_frame_tick() { ++s_hangDiagFrame; }
++static inline void ps2_hangdiag_step(const char* step)
++{
++    if (s_hangDiagFrame >= 0 && s_hangDiagFrame < 3)
++        MC_LOG_INFO("hangdiag", "[PS2][hangdiag f%d] %s\n", s_hangDiagFrame, step);
++}
++
+ void ps2_terrain_begin(unsigned int textureId, Ps2TerrainPass pass)
+ {
++    ps2_hangdiag_step(pass == PS2_TERRAIN_PASS_OPAQUE
++        ? "terrain_begin OPAQUE enter"
++        : "terrain_begin TRANSLUCENT enter");
+     Ps2TerrainRuntimeState& runtime = ps2_terrain_runtime();
+     Ps2TerrainPass& s_currentPass = runtime.currentPass;
+     int& s_queuedTerrainCount = runtime.queuedCount;
+@@ -136,10 +151,19 @@ void ps2_terrain_end(Ps2TerrainPass pass)
+         (void)ps2_vu1_terrain_draw_canary();
+ #endif
+ 
++    ps2_hangdiag_step(pass == PS2_TERRAIN_PASS_OPAQUE
++        ? "terrain_end OPAQUE before release_path1"
++        : "terrain_end TRANSLUCENT before release_path1");
+     // XGKICK (Path1) must be fully drained before entities/HUD resume gsKit
+     // submissions on Path3.
+     ps2_render_release_path1();
++    ps2_hangdiag_step(pass == PS2_TERRAIN_PASS_OPAQUE
++        ? "terrain_end OPAQUE after release_path1"
++        : "terrain_end TRANSLUCENT after release_path1");
+     ps2_native_end_terrain_pass(nativePass(pass));
++    ps2_hangdiag_step(pass == PS2_TERRAIN_PASS_OPAQUE
++        ? "terrain_end OPAQUE exit"
++        : "terrain_end TRANSLUCENT exit");
+ }
+ 
+ #endif

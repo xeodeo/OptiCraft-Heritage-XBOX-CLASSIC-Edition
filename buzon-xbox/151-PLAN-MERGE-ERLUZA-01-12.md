@@ -100,6 +100,64 @@ Con `music:0.0` cuelga igual, saltando y sin saltar; el log se corta tras `start
   `-DPS2_NETLOG_HOST=192.168.0.18`.
 - Toolchain: ps2sdk libre GCC 15.2 (psdevwindows), el mismo de erluza; no el SDK filtrado.
 
+## 13:15 — el netlog NO era: sin red también cuelga (debug.log del USB, tras TexturePackList ready)
+
+`debug.log` solo se escribe cada 16 líneas: el punto exacto se pierde.
+Ahora toca comparar contra la build buena del 30-11 (`cb1d8d3a`, zip parejo-xbox 16:49).
+En `D:\MCBETA\`:
+- `PRUEBA1-30nov.elf` = ELF del zip del 30-11 (con netlog a 192.168.0.18).
+- `PRUEBA2-sinvsync.elf` = HEAD + migas, con `gsKit_vsync_wait()` RESTAURADO (sin el experimento bug 5).
+- `OptiCraft.elf` = HEAD + migas + vsync comentado, sin netlog.
+Si PRUEBA1 va y PRUEBA2 también → el culpable era el vsync comentado.
+Si PRUEBA1 va y PRUEBA2 no → bisect entre los 4 commits de agy (15491ce4, 0e90e32a, f6e169bb, 4085e1e3).
+Si PRUEBA1 tampoco va → son los datos del USB (330 .adp + manifest nuevos), no el código.
+
+**Resultado 13:20:** PRUEBA1 (30-11) llega al menú, entra al mundo, se cuelga caminando; no suena
+("No playable calm music": ese ELF solo acepta música .pcm). PRUEBA2 no arranca → el cuelgue de
+arranque lo trajo un commit de agy de esta mañana. ELFs de bisect (con netlog) en el USB:
+- `PRUEBA3-audio.elf` = 15491ce4
+- `PRUEBA4-audio-salto.elf` = 0e90e32a
+- `PRUEBA5-audio-salto-parpadeo.elf` = f6e169bb
+(4085e1e3 + migas = PRUEBA2, no arranca.) Caché de cmake vuelve a tener netlog 192.168.0.18.
+
+**CULPABLE (15:00): `15491ce4` (audio de agy).** PRUEBA3 = 30-11 + ese commit → cuelga justo tras
+`audio stream started ... calm2.adp`. El streaming de música .adp nunca lo usó OptiJuegos/erluza
+(su música es .pcm 22050 estéreo s16le, `scripts/ogg to pcm/convert.bat`).
+Arreglo (sin commit, 15:31): `ps2SupportedStreamExtension` vuelve a solo .pcm/.wav (SFX siguen .adp).
+Música/discos convertidos con ffmpeg (`xbox-tools\ffmpeg\ffmpeg.exe`, BtbN) a .pcm (25 pistas, 389 MB),
+manifest actualizado, .adp de música borrados (bin y USB). Experimento vsync quitado
+(guardado en `151-parche-experimento-bug5-vsync.diff`): PRUEBA1 entró al mundo con vsync normal.
+Pendiente aparte: PRUEBA1 se colgó caminando por el mundo; y "no suenan los efectos".
+
+**15:35 — con .pcm también cuelga** tras `audio stream started ... calm1.pcm` (el usuario SIEMPRE saltaba).
+No es el formato: es arrancar cualquier stream de música. PRUEBA1 iba porque no encontraba música
+reproducible. Con PRUEBA1 tampoco sonaban los efectos → sospecha IOP/audsrv.
+`PS2_MUSIC_DIAG` en `Ps2MusicStream.cpp` (0 normal). ELFs en el USB:
+- `DIAG-A-usb-sin-audsrv.elf` (1): lee el .pcm del USB al ritmo real, nunca llama a audsrv.
+- `DIAG-B-pitido-sin-usb.elf` (2): sin USB, pitido 441 Hz generado → audsrv. Si se oye, audsrv suena.
+- `DIAG-C-sin-musica.elf` (3): no arranca música; mirar si llega al menú y si suenan clics.
+Logs `[PS2][musicdiag]` desde el hilo de música.
+
+**16:00 — resultado DIAG:** A (USB sin audsrv) y B (pitido sin USB): el hilo de música loguea
+`thread start` y se para TODO (ni el `audio stream started` del hilo principal). Se cuelga en la
+PRIMERA llamada al IOP del hilo (open en A, audsrv_set_format en B). No es ni audsrv ni USB:
+hipótesis de prioridad (hilo a 32, por encima de lwIP 88 / red 92). C (sin música) pasa el logo y
+cuelga tras `RenderGlobal ready`, en el escaneo de recursos (segundo problema).
+Cambios: `kMusicStream` 32 → 94; migas `[SCAN]` en `ThreadDownloadResources::loadResource`.
+ELFs: `PRUEBA6-musica-prio94`, `PRUEBA7-sin-musica-scan` (diag 3), `PRUEBA8-pitido-prio94` (diag 2).
+`OptiCraft.elf` = PRUEBA6.
+
+**17:00 — CAUSA REAL del cuelgue con música: `thread.gp_reg = _gp;` en `Ps2MusicStream::start`.**
+kernel.h declara `extern void *_gp`; el valor correcto es `&_gp` (como Ps2PadRuntime y Thread.cpp).
+Con `_gp` el hilo arrancaba con GP basura → cada global small-data (SIF RPC, fileXio, audsrv)
+apuntaba a memoria equivocada → la consola se colgaba en la primera llamada al IOP del hilo
+(prio 94 colgó igual; PCSX2 sobrevivía y sonaba). Erluza tiene el mismo bug (línea 547).
+Arreglado a `&_gp`; prioridad devuelta a 32. ELF 17:01 en el USB (solo `OptiCraft.elf`).
+En PCSX2 la música .pcm suena perfecta (confirmado por el usuario con el ELF anterior).
+
+Scripts del SDK subidos al repo: `scripts/ps2-sony-sdk/` (README + unwise.py + wise_names.py),
+commit `db57c6b9` en `port152-ps2`, push a `xbox`.
+
 ## SDK oficial de Sony (filtrado) — anotado
 
 ISO: `C:\Users\xeodeo\Downloads\PlayStation 2 July 2005 SDK (version 3.0.3).iso`
@@ -114,3 +172,43 @@ gsKit/audsrv/lwIP: pasarse = reescribir la capa PS2. Referencia buena: `Docs&Tra
 
 El traspaso 150 vio `audio stream started: music/calm3.adp` en el log, pero el usuario dice que no suena.
 Preguntar: ¿no suena nada (ni música del menú ni clics) o solo falta algo concreto?
+
+## 02-12 mañana — `&_gp` NO era; prueba con ps2link en la PS2 real
+
+- ELF 9:13 (`&_gp`) en la consola: mismo cuelgue tras `thread start` del hilo de música. El `_gp` era
+  un bug real pero no la causa. PCSX2 con caché EE emulada (intérprete) tampoco lo reproduce.
+- ELF 9:29: migas `[PS2][musicstep]` con settle de 15 ms en cada paso del hilo (open, stop/set_format,
+  set_volume, read, available, play_audio) y en `Ps2MusicStream::start` (main).
+- ELF 9:41: además `src/ps2/system/Ps2UsbDrivers.cpp`: drivers USB/exFAT (iomanX, fileXio, usbd, bdm,
+  bdmfs_fatfs, usbmass_bd) metidos en el ELF con `.incbin`; se cargan solo si se arrancó desde mass: y
+  mass: no responde. Motivo: OPL (APPS) reinicia el IOP y el juego no tenía driver USB propio
+  (dependía de wLaunchELF) → pantalla "data not found" con rutas MASS:/... Sin probar aún en OPL.
+- Apps OPL en la USB exFAT de las ISOs (E:): `APPS\OptiCraft152` (build + data, 420 MB) y `APPS\PS2LINK`.
+
+**ps2link (PS2 real, datos por host: desde el PC):** la música ARRANCA y suena, el salto del logo
+pasa. → El cuelgue de arranque depende del entorno wLaunchELF + mass: (drivers del launcher), no del
+hilo de música en sí. Luego se paró en el escaneo de recursos al listar `newsound/random` (con la
+música leyendo a la vez) y salió un error en pantalla (pendiente foto del usuario).
+
+### Red del PC para ps2link (OJO, el usuario teme que se dañe su red)
+ps2link lanzado desde OPL no lee su IPCONFIG.DAT → IP por defecto **192.168.1.10** (otra red).
+Se le dio al cable "Ethernet" una 2.ª IP 192.168.1.50. Efecto secundario: Windows apagó el DHCP del
+cable y se perdió 192.168.0.18 (se volvió a poner fija). `-SkipAsSource $true` impedía conectar.
+Scripts (piden admin solos, no tocan firewall) en `buzon-xbox/scripts-claude/ps2link/`:
+- `red-PONER-ps2link.bat` — pone .1.50 y .0.18 fijas.
+- `lanzar-juego-ps2link.bat` — `ps2client -h 192.168.1.10 execee host:OptiCraft.elf` desde bin\ps2\usb\MCBETA.
+- `red-QUITAR-ps2link.bat` — quita las dos IP y vuelve a DHCP. **Ejecutarlo al terminar.**
+ps2link/ps2client bajados de github.com/ps2dev (releases "latest") en `ps2-tools\`.
+
+### Error en pantalla con ps2link (ELF 9:41, durante el escaneo, música sonando)
+`EE Exception: TLB load/inst fetch` — Cause 70008008, **BadVAddr 0x10, EPC 0x00133A80**, ra 0x00133A74,
+gp 0x880B70 (= `_gp`, bien), sp 0x81F00 (pila de interrupción).
+Desensamblado (ELF strip + `OptiCraft.map`, LTO): es el manejador de fin de SIF RPC de ps2sdk
+(`_request_end`, contexto de interrupción): lee `client->hdr.pkt_addr` (=NULL) y luego `+0x10`.
+→ llegó la respuesta de una llamada RPC cuyo cliente ya estaba limpio: típico de DOS llamadas a la vez
+sobre el mismo `SifRpcClientData_t` (dos hilos sin candado) o de un cliente re-ligado/borrado.
+En ese momento: main listando `newsound/random` (fio dopen/dread) + hilo de música (fio read + audsrv)
++ log por stdout/UDP desde ambos hilos. fio (`_fio_io_sema`) y audsrv (`completion_sema`) tienen candado;
+falta mirar el resto de clientes RPC usados desde los dos hilos. Hipótesis: es la misma carrera que en
+wLaunchELF+mass: congela en vez de dar excepción.
+ELF 9:41 copiado también a `E:\APPS\OptiCraft152`.
