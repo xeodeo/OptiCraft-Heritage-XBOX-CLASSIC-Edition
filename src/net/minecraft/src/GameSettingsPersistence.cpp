@@ -1,3 +1,4 @@
+#include "platform/ConsoleInputClock.h"
 #include "platform/Log.h"
 #include "GameSettings.h"
 #include "Minecraft.h"
@@ -423,6 +424,31 @@ float GameSettings::parseFloat(const std::string &s)
 }
 
 void GameSettings::saveOptions()
+{
+#if PLATFORM_PS2
+	savePending = true;
+	savePendingSinceMs = consoleInputNowMs();
+#else
+	saveOptionsNow();
+#endif
+}
+
+void GameSettings::flushPendingSave(bool force)
+{
+	if (!savePending)
+		return;
+#if PLATFORM_PS2
+	// Long idle backstop so a change made in the menus survives a power-off.
+	if (!force && consoleInputNowMs() - savePendingSinceMs < 30000)
+		return;
+#else
+	(void)force;
+#endif
+	savePending = false;
+	saveOptionsNow();
+}
+
+void GameSettings::saveOptionsNow()
 {
 	std::unordered_set<std::string> knownKeys = {
 		"music", "sound", "invertYMouse", "mouseSensitivity", "fov", "viewDistance",

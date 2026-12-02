@@ -870,6 +870,8 @@ void Minecraft::shutdownMinecraftApplet()
 {
     try
     {
+        if (gameSettings != nullptr)
+            gameSettings->flushPendingSave(true);
         statFileWriter->prepareStatsForSync();
         statFileWriter->syncStats();
 
@@ -1418,6 +1420,9 @@ void Minecraft::displayGuiScreen(GuiScreen *guiscreen)
 {
     if (dynamic_cast<GuiUnused *>(currentScreen) != nullptr)
         return;
+    // Back to the game: write the options changed in the menus now, once.
+    if (guiscreen == nullptr && gameSettings != nullptr)
+        gameSettings->flushPendingSave(true);
     if (currentScreen != nullptr)
         currentScreen->onGuiClosed();
 #if PLATFORM_HAS_VIRTUAL_KEYBOARD
@@ -1891,6 +1896,8 @@ void Minecraft::startCheckHasPaidThread()
 
 void Minecraft::runTick()
 {
+    if (gameSettings != nullptr && gameSettings->savePending)
+        gameSettings->flushPendingSave(false);
 #if defined(XBOX_PLATFORM) && defined(XBOX_NETLOG_HOST)
     // Diagnostic heartbeat (encargo 135, 1.4): only compiled into UDP-netlog
     // builds so we can verify console->PC UDP 9999 traffic even while sitting

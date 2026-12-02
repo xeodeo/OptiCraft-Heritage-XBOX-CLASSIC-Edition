@@ -308,10 +308,9 @@ void GuiIngameMenu::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 		// Java's very dark 0xC0/0xD0 default overlay.
 		drawGradientRect(0, 0, width, height, legacyPauseOverlayTopColor(), legacyPauseOverlayBottomColor());
 
-		const LegacyMainMenuLayout layout = legacyMainMenuLayout(width, height, legacyPauseButtonCount());
-		const bool splitScreen = mc->isSplitScreenActive() && mc->thePlayer2 != nullptr;
-		if (!splitScreen && !legacyDrawTitleTexture(mc, layout, width, zLevel, nullptr))
-			drawCenteredString(fontRenderer, "HERITAGE EDITION", width / 2, layout.titleY + 8, 0xffffff);
+		// No logo here: initGui centres the buttons as if there were none, so
+		// drawing it put "OptiCraft" over the top of the column (user
+		// 02-12-2026). The console editions' pause has no logo either.
 
 		bool saving = !mc->theWorld->isSafeToSave(updateCounter2++);
 		if (saving || updateCounter < 20)

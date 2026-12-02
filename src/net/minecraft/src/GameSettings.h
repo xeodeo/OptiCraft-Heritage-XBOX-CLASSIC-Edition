@@ -33,6 +33,14 @@ public:
 	std::string getKeyBinding(const EnumOptions &enumoptions) { return getKeyBinding(&enumoptions); }
 	void loadOptions();
 	void saveOptions();
+	// Writes options.txt right away. saveOptions() defers to this on PS2,
+	// where every toggle rewriting the file on the memory card stalled the
+	// menu (user 02-12-2026); flushPendingSave() writes the deferred change
+	// when play resumes, on shutdown, or after a while.
+	void saveOptionsNow();
+	void flushPendingSave(bool force);
+	bool savePending = false;
+	int savePendingSinceMs = 0;
 	void setLegacyUiEnabled(bool enabled);
 	void setAllAnimations(bool flag);
 	// Wii only: pushes the per-family (GameCube/Wiimote/Classic) raw button
