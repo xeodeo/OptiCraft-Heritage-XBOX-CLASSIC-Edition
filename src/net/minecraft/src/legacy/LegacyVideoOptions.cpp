@@ -101,7 +101,14 @@ void LegacyVideoOptions::rebuildControls()
     items.push_back(BUTTON_FRAME_CAP);
     items.push_back(BUTTON_COORDINATES);
     items.push_back(BUTTON_FULLBRIGHT);
+#endif
+#if PLATFORM_XBOX || PLATFORM_PS2
     // Muneco animado (LCE paper doll) al agachar/correr/volar; se puede apagar.
+    // PS2 ya lo dibujaba (GuiIngame no lo limita a Xbox) pero no tenia el
+    // boton para quitarlo (usuario 02-12-2026). Coordenadas igual. Fullbright
+    // y tope de FPS siguen solo en Xbox: dependen de su lightmap y su vsync.
+    if (!PLATFORM_XBOX)
+        items.push_back(BUTTON_COORDINATES);
     items.push_back(BUTTON_ANIMATED_CHARACTER);
 #endif
 

@@ -185,6 +185,9 @@ public:
 	                               const std::vector<StructureBoundingBox> *structureBounds = nullptr);
 	void endChunkLocalDecoration();
 	bool isChunkLocalDecorationActive() const { return chunkLocalDecoration.isActive(); }
+	// Tree blocks a neighbour's decoration left for chunks that already
+	// exist: written into the 2x2 populate footprint at (chunkX, chunkZ).
+	void applyChunkLocalDecorationSpills(int_t chunkX, int_t chunkZ);
 	void setChunkLocalDecorationStructureAvoidance(bool enabled)
 	{
 		chunkLocalDecoration.setStructureAvoidanceEnabled(enabled);

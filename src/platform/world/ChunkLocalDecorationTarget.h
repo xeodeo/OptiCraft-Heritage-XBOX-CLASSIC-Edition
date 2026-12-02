@@ -1,6 +1,8 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
+#include <unordered_map>
 #include <vector>
 
 #include "java/Type.h"
@@ -12,9 +14,14 @@
 // BiomeDecorator run inside chunk generation, against the generator's flat
 // block buffer, instead of in the deferred 2x2 populate against live chunks.
 // While a target is bound, World routes its block reads and writes here:
-// reads outside the chunk answer air, writes outside it are dropped, so a
-// tree on the border is clipped the way early Pocket Edition clipped them,
-// and nothing ever touches the chunk provider. Nothing is lit or meshed per
+// reads outside the chunk answer air, and nothing ever touches the chunk
+// provider. Writes outside it used to be dropped, which cut every tree on a
+// chunk border (user 02-12-2026: one side of the tree with no leaves). Tree
+// blocks (log, leaves, vine, cocoa, huge mushroom) are now kept as "spills"
+// for the neighbour chunk instead: copied into its buffer when that chunk is
+// generated (applySpillsToBuffer), or written into it at the next populate
+// whose 2x2 footprint covers it, if it already existed (World::
+// applyChunkLocalDecorationSpills). Trees keep their vanilla position. Nothing is lit or meshed per
 // block; the chunk gets its skylight once, after decoration, like any other
 // generated chunk.
 //
@@ -42,6 +49,14 @@ public:
     // False when the position lies outside the chunk (write dropped).
     bool setBlock(int_t x, int_t y, int_t z, int_t blockId, int_t metadata);
 
+    // Writes the spills other chunks left for the bound chunk into its buffer
+    // (only over air, or a log over leaves) and forgets them.
+    void applySpillsToBuffer();
+    // Hands over (and forgets) the spills waiting for chunk (chunkX, chunkZ).
+    // Each entry: localX | localZ << 4 | y << 8 | id << 16 | meta << 24.
+    bool takeSpills(int_t chunkX, int_t chunkZ, std::vector<std::uint32_t> &out);
+    static bool spillMayReplace(int_t existingId, int_t newId);
+
     // Chunk::getHeightValue equivalent: one above the highest block with a
     // non-zero light opacity, 0 for an empty column. Outside the chunk: 0.
     int_t getHeightValue(int_t x, int_t z) const;
@@ -61,6 +76,14 @@ private:
     bool isStructureReserved(int_t x, int_t y, int_t z) const;
 
     byte_t *metadata = nullptr;
+    // Lives across bind()/reset(): spills wait here until their chunk shows
+    // up. Capped (SPILL_LIMIT entries, 4 bytes each) because a chunk that is
+    // never generated or populated again would keep its entry forever; past
+    // the cap new spills are dropped and those trees clip like before.
+    static constexpr std::size_t SPILL_LIMIT = 16384;
+    std::unordered_map<std::uint64_t, std::vector<std::uint32_t>> spills;
+    std::size_t spillCount = 0;
+    void recordSpill(int_t x, int_t y, int_t z, int_t blockId, int_t blockMetadata);
     const std::vector<StructureBoundingBox> *structureBounds = nullptr;
     bool structureAvoidanceEnabled = false;
 };

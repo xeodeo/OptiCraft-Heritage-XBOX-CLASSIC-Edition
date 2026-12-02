@@ -43,6 +43,12 @@ void GuiOtherSettingsOF::initGui()
 	// las otras opciones de HUD de consola.
 	enumOptions.push_back(EnumOptions::ANIMATED_CHARACTER);
 #endif
+#if PLATFORM_PS2
+	// Mismas opciones de HUD que Xbox salvo fullbright (usuario 02-12-2026:
+	// faltaba poder ocultar el muneco en PS2).
+	enumOptions.push_back(EnumOptions::SHOW_COORDINATES);
+	enumOptions.push_back(EnumOptions::ANIMATED_CHARACTER);
+#endif
 
 	StringTranslate *tr = StringTranslate::getInstance();
 	int_t i = 0;

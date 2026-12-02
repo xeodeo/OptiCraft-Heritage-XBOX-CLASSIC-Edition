@@ -1394,7 +1394,46 @@ void World::beginChunkLocalDecoration(int_t chunkX, int_t chunkZ, byte_t *blocks
 
 void World::endChunkLocalDecoration()
 {
+    // Leaves from trees of already generated neighbours that crossed into
+    // this chunk; after its own decoration so they never change where this
+    // chunk's trees grow (they only fill air).
+    chunkLocalDecoration.applySpillsToBuffer();
     chunkLocalDecoration.reset();
+}
+
+void World::applyChunkLocalDecorationSpills(int_t chunkX, int_t chunkZ)
+{
+    // Runs inside the populate fast path of (chunkX, chunkZ): plain writes on
+    // the four chunks, lit and remeshed together when the path ends, exactly
+    // like vanilla populate's own cross-border tree writes. Every 2x2 square
+    // holding a new chunk is populated after that chunk exists, so a spill
+    // whose target already existed always reaches it this way.
+    if (chunkLocalDecoration.isActive())
+        return;
+    std::vector<std::uint32_t> entries;
+    for (int_t dz = 0; dz < 2; ++dz)
+    {
+        for (int_t dx = 0; dx < 2; ++dx)
+        {
+            const int_t cx = chunkX + dx;
+            const int_t cz = chunkZ + dz;
+            if (!chunkExists(cx, cz))
+                continue;
+            entries.clear();
+            if (!chunkLocalDecoration.takeSpills(cx, cz, entries))
+                continue;
+            for (std::uint32_t entry : entries)
+            {
+                const int_t x = cx * 16 + static_cast<int_t>(entry & 0xf);
+                const int_t z = cz * 16 + static_cast<int_t>((entry >> 4) & 0xf);
+                const int_t y = static_cast<int_t>((entry >> 8) & 0xff);
+                const int_t blockId = static_cast<int_t>((entry >> 16) & 0xff);
+                if (!ChunkLocalDecorationTarget::spillMayReplace(getBlockId(x, y, z), blockId))
+                    continue;
+                setBlockAndMetadata(x, y, z, blockId, static_cast<int_t>((entry >> 24) & 0xf));
+            }
+        }
+    }
 }
 
 void World::endPopulationFastPath()

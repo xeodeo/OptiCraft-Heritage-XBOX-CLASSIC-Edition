@@ -327,6 +327,10 @@ bool ChunkProviderGenerate::populateStep(IChunkProvider *ichunkprovider, int_t i
 
     if (!advancePopulateTask())
         return false;
+#if PLATFORM_CHUNK_LOCAL_DECORATION
+    // Leaves of border trees that crossed into chunks which already existed.
+    worldObj->applyChunkLocalDecorationSpills(i, j);
+#endif
     if (modPopulateHook != nullptr)
         modPopulateHook(worldObj, i, j);
     return true;
