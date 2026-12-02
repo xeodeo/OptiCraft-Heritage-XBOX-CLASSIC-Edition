@@ -9,6 +9,7 @@
 
 #include "java/BufferedImage.h"
 #include "java/Type.h"
+#include "platform/PlatformConfig.h"
 
 class CustomAnimation;
 class GameSettings;
@@ -89,6 +90,10 @@ private:
 	// the image could not be produced, in which case the name has been filled
 	// with missingTextureImage (the black/white checkerboard) instead.
 	bool loadTextureInto(const std::string &s, int_t texture, bool applyResidencyPolicy = true);
+#if PLATFORM_PS2
+	static void ps2ReloadEvicted(unsigned int name);
+	void registerPs2Reload();
+#endif
 	bool loadTextureStreamInto(const std::string &s, int_t texture, std::istream *inputstream, bool applyResidencyPolicy = true);
 	bool shouldLoadTextureAsync(const std::string &s) const;
 	bool processAsyncTextureLoad(const std::string &s, int_t texture, bool advanceRetryCountdown);

@@ -291,6 +291,15 @@ struct PS2Tex {
     bool      uploaded;
     bool      tileAtlas;
     bool      dirtyUpload; // sub-image touched the cpu copy; re-send on next bind
+    // VRAM eviction (02-12-2026). On the real console the 4 MB of GS memory
+    // filled up after visiting a handful of screens (achievements, crafting,
+    // options, creative): every GUI sheet stayed resident forever, uploads
+    // started failing with "VRAM full" and the inventory drew white with the
+    // crafting tab icons missing. PCSX2 hid it. lastUseFrame is stamped by
+    // resolve(); evicted means the GS copy was dropped and the game must
+    // reload it (RenderEngine does that from getTexture/bindTexture).
+    u32       lastUseFrame;
+    bool      evicted;
     // Which GS page rows that traffic covered, one bit per 64 texel rows. Zero
     // while dirtyUpload is set means "re-send all of it" -- what an unsupported
     // geometry leaves behind, and the state a fresh texture starts in.
@@ -349,12 +358,19 @@ static u32 ps2_vram_alloc(u32 size) {
         s_vramFree[best] = s_vramFree[--s_vramFreeCount];
         return vram;
     }
+    // Answer "full" ourselves: gsKit prints an error on every failed bump, and
+    // the eviction loop retries after each victim, which flooded the log.
+    const u32 rounded = (size + GS_VRAM_BLOCKSIZE_256 - 1) & ~(u32)(GS_VRAM_BLOCKSIZE_256 - 1);
+    if (gsGlobal->CurrentPointer + rounded >= 4u * 1024u * 1024u)
+        return GSKIT_ALLOC_ERROR;
     return gsKit_vram_alloc(gsGlobal, size, GSKIT_ALLOC_USERBUFFER);
 }
 
 static void ps2_vram_free(u32 vram, u32 size) {
     if (vram == GSKIT_ALLOC_ERROR || size == 0)
         return;
+    // gsKit rounds user allocations to 256 bytes; record the real footprint.
+    size = (size + GS_VRAM_BLOCKSIZE_256 - 1) & ~(u32)(GS_VRAM_BLOCKSIZE_256 - 1);
     if (s_vramFreeCount < PS2_MAX_VRAM_FREE) {
         s_vramFree[s_vramFreeCount].vram = vram;
         s_vramFree[s_vramFreeCount].size = size;
@@ -362,6 +378,157 @@ static void ps2_vram_free(u32 vram, u32 size) {
     }
     // If the free-list is full we simply drop the block (leak it); 256 distinct
     // freed sizes is far more than this game ever churns, so this never trips.
+}
+
+// Merges adjacent free blocks and hands a block touching the bump pointer back
+// to gsKit. Eviction frees many small blocks (CLUTs next to their indices);
+// without merging, a 256x256 sheet could never reuse two freed 128x256 ones.
+static void ps2_vram_coalesce() {
+    bool merged = true;
+    while (merged) {
+        merged = false;
+        for (int i = 0; i < s_vramFreeCount && !merged; i++) {
+            PS2VramBlock& a = s_vramFree[i];
+            if (a.vram + a.size == gsGlobal->CurrentPointer) {
+                gsGlobal->CurrentPointer = a.vram;
+                s_vramFree[i] = s_vramFree[--s_vramFreeCount];
+                merged = true;
+                break;
+            }
+            for (int j = 0; j < s_vramFreeCount; j++) {
+                if (j == i) continue;
+                PS2VramBlock& b = s_vramFree[j];
+                if (a.vram + a.size == b.vram) {
+                    a.size += b.size;
+                    s_vramFree[j] = s_vramFree[--s_vramFreeCount];
+                    merged = true;
+                    break;
+                }
+            }
+        }
+    }
+}
+
+static u32 s_texFrame = 1;
+
+void ps2_texture_frame_tick() {
+    s_texFrame++;
+}
+
+bool ps2_texture_evicted(unsigned int name) {
+    return name > 0 && name < PS2_MAX_TEX && s_tex[name].valid && s_tex[name].evicted;
+}
+
+// Drops the GS copy of the least recently drawn texture that the game can
+// rebuild. Only static named textures qualify: they have no EE mirror (it was
+// discarded after upload) and RenderEngine reloads them by path. Tile atlases
+// (terrain/items, with mips) and anything holding a mirror or a pending
+// re-send stay. A texture drawn in the last two frames is never chosen, so no
+// queued draw of this or the previous frame can sample the freed block.
+static bool ps2_vram_evict_one(unsigned int keepId, bool* flushed) {
+    unsigned int victim = 0;
+    u32 oldest = 0;
+    for (unsigned int i = 1; i < PS2_MAX_TEX; i++) {
+        const PS2Tex& te = s_tex[i];
+        if (i == keepId || i == s_boundTex || !te.valid || !te.uploaded || te.evicted ||
+            te.tileAtlas || te.dirtyUpload || te.gs.Vram == 0)
+            continue;
+        if (te.cpuMem != nullptr)
+            continue;
+#ifdef PS2_ENABLE_PSMT8
+        if (te.cpuIdx != nullptr || te.dirtyLegacyClut)
+            continue;
+#endif
+#if PS2_TEX_MIPS
+        if (te.mipLevels > 0)
+            continue;
+#endif
+        if (te.lastUseFrame + 2 > s_texFrame)
+            continue;
+        if (victim == 0 || te.lastUseFrame < oldest) {
+            victim = i;
+            oldest = te.lastUseFrame;
+        }
+    }
+    if (victim == 0)
+        return false;
+    if (!*flushed) {
+        ps2_draw_2d_flush_pending();
+        dmaKit_wait_fast();
+        *flushed = true;
+    }
+    PS2Tex& te = s_tex[victim];
+    ps2_vram_free(te.gs.Vram, te.vramSize);
+    te.gs.Vram = 0;
+    te.vramSize = 0;
+#ifdef PS2_ENABLE_PSMT8
+    ps2_vram_free(te.normalVramClut, te.clutVramSize);
+    ps2_vram_free(te.legacyVramClut, te.clutVramSize);
+    te.normalVramClut = 0;
+    te.legacyVramClut = 0;
+    te.clutVramSize = 0;
+    te.gs.VramClut = 0;
+#endif
+    te.uploaded = false;
+    te.evicted = true;
+    ps2_vram_coalesce();
+    return true;
+}
+
+// One-line picture of who holds GS memory, printed when an allocation still
+// fails after eviction. Diagnostic for the console-only white GUI.
+static void ps2_vram_dump(u32 size, unsigned int keepId) {
+    u32 atlas = 0, mirrored = 0, recent = 0, evictable = 0, other = 0;
+    int nAtlas = 0, nMirror = 0, nRecent = 0, nEvict = 0, nOther = 0;
+    for (unsigned int i = 1; i < PS2_MAX_TEX; i++) {
+        const PS2Tex& te = s_tex[i];
+        if (!te.valid || !te.uploaded || te.gs.Vram == 0)
+            continue;
+        u32 bytes = te.vramSize;
+#ifdef PS2_ENABLE_PSMT8
+        bytes += te.clutVramSize * 2;
+#endif
+#if PS2_TEX_MIPS
+        for (int l = 0; l < te.mipLevels; l++)
+            bytes += te.mip[l].vramSize;
+#endif
+        bool mirror = te.cpuMem != nullptr;
+#ifdef PS2_ENABLE_PSMT8
+        mirror = mirror || te.cpuIdx != nullptr;
+#endif
+        if (te.tileAtlas) { atlas += bytes; nAtlas++; }
+        else if (mirror) { mirrored += bytes; nMirror++; }
+        else if (te.lastUseFrame + 2 > s_texFrame || i == keepId || i == s_boundTex) { recent += bytes; nRecent++; }
+        else if (te.dirtyUpload) { other += bytes; nOther++; }
+        else { evictable += bytes; nEvict++; }
+    }
+    u32 freeBytes = 0;
+    for (int i = 0; i < s_vramFreeCount; i++)
+        freeBytes += s_vramFree[i].size;
+    MC_LOG_WARN("render", "[PS2][vram] need=%u id=%u ptr=%u free=%u/%d atlas=%u/%d mirror=%u/%d recent=%u/%d evictable=%u/%d other=%u/%d\n",
+        size, keepId, gsGlobal->CurrentPointer, freeBytes, s_vramFreeCount, atlas, nAtlas,
+        mirrored, nMirror, recent, nRecent, evictable, nEvict, other, nOther);
+}
+
+static u32 ps2_vram_alloc_evicting(u32 size, unsigned int keepId) {
+    u32 vram = ps2_vram_alloc(size);
+    bool flushed = false;
+    int guard = PS2_MAX_TEX;
+    while (vram == GSKIT_ALLOC_ERROR && guard-- > 0 && ps2_vram_evict_one(keepId, &flushed))
+        vram = ps2_vram_alloc(size);
+    if (vram == GSKIT_ALLOC_ERROR) {
+        static u32 dumps = 0;
+        if ((dumps++ & 63u) == 0)
+            ps2_vram_dump(size, keepId);
+    }
+    return vram;
+}
+
+// The failing upload is retried every frame by RenderEngine, so an
+// unthrottled warning flooded the network log (thousands of lines).
+static bool ps2_vram_full_should_log() {
+    static u32 count = 0;
+    return (count++ & 255u) == 0;
 }
 
 extern "C" int ps2_dbg_vram_current_kb()
@@ -480,6 +647,8 @@ void ps2_texture_generate_names(int count, unsigned int* names) {
             s_tex[i].cpuMem = nullptr;
             s_tex[i].dirtyUpload = false;
             s_tex[i].dirtyPageRows = 0;
+            s_tex[i].lastUseFrame = s_texFrame;
+            s_tex[i].evicted = false;
 #ifdef PS2_ENABLE_PSMT8
             s_tex[i].cpuIdx = nullptr;
             s_tex[i].clut = nullptr;
@@ -502,7 +671,27 @@ void ps2_texture_generate_names(int count, unsigned int* names) {
     while (found < count)
         names[found++] = 0;
 }
+static Ps2TextureReloadFn s_reloadFn = nullptr;
+
+void ps2_texture_set_reload_callback(Ps2TextureReloadFn fn) {
+    s_reloadFn = fn;
+}
+
 void ps2_texture_bind(unsigned int name) {
+    // Reload an evicted sheet at bind time. Binding is the one step every
+    // draw path shares: the font, the button hints and most GUI code keep the
+    // texture id and bind it straight through the render API, skipping
+    // RenderEngine::getTexture/bindTexture. The first eviction build only
+    // reloaded there, and the hint/button text came out as white bars
+    // (user 02-12-2026). The reload re-enters bind (setupTexture binds the
+    // name it uploads into), hence the guard.
+    static bool reloading = false;
+    if (!reloading && s_reloadFn != nullptr && name > 0 && name < PS2_MAX_TEX &&
+        s_tex[name].valid && s_tex[name].evicted) {
+        reloading = true;
+        s_reloadFn(name);
+        reloading = false;
+    }
     s_boundTex = name;
 }
 
@@ -760,6 +949,8 @@ bool ps2_texture_upload_rgba(unsigned int name, int level, int width, int height
     te.gs.Vram = 0;
     te.gs.Mem = nullptr;
     te.uploaded = false;
+    te.evicted = false;
+    te.lastUseFrame = s_texFrame;
     te.dirtyUpload = false;
     te.dirtyPageRows = 0;
 #ifdef PS2_ENABLE_PSMT8
@@ -839,13 +1030,14 @@ bool ps2_texture_upload_rgba(unsigned int name, int level, int width, int height
 
     u32 vsz  = gsKit_texture_size(w, h, GS_PSM_T8);
     u32 cvsz = gsKit_texture_size(16, 16, GS_PSM_CT16);
-    te.gs.Vram = ps2_vram_alloc(vsz);
-    te.normalVramClut = ps2_vram_alloc(cvsz);
-    te.legacyVramClut = ps2_vram_alloc(cvsz);
+    te.gs.Vram = ps2_vram_alloc_evicting(vsz, id);
+    te.normalVramClut = ps2_vram_alloc_evicting(cvsz, id);
+    te.legacyVramClut = ps2_vram_alloc_evicting(cvsz, id);
     te.gs.VramClut = te.normalVramClut;
     if (te.gs.Vram == GSKIT_ALLOC_ERROR || te.normalVramClut == GSKIT_ALLOC_ERROR ||
         te.legacyVramClut == GSKIT_ALLOC_ERROR) {
-        MC_LOG_WARN("render", "[PS2] ps2_texture_upload_rgba: VRAM full for %dx%d tex id=%u\n", w, h, id);
+        if (ps2_vram_full_should_log())
+            MC_LOG_WARN("render", "[PS2] ps2_texture_upload_rgba: VRAM full for %dx%d tex id=%u\n", w, h, id);
         if (te.gs.Vram != GSKIT_ALLOC_ERROR) ps2_vram_free(te.gs.Vram, vsz);
         if (te.normalVramClut != GSKIT_ALLOC_ERROR) ps2_vram_free(te.normalVramClut, cvsz);
         if (te.legacyVramClut != GSKIT_ALLOC_ERROR) ps2_vram_free(te.legacyVramClut, cvsz);
@@ -878,7 +1070,7 @@ bool ps2_texture_upload_rgba(unsigned int name, int level, int width, int height
     gsKit_setup_tbw(&te.gs);
 
     u32 vsz = gsKit_texture_size(w, h, GS_PSM_CT16);
-    te.gs.Vram = ps2_vram_alloc(vsz);
+    te.gs.Vram = ps2_vram_alloc_evicting(vsz, id);
     if (te.gs.Vram == GSKIT_ALLOC_ERROR) {
         MC_LOG_WARN("render", "[PS2] ps2_texture_upload_rgba: VRAM full for %dx%d tex id=%u\n", w, h, id);
         te.vramSize = 0;
@@ -1045,7 +1237,7 @@ static bool ps2_texture_upload_mip_level(PS2Tex& te, int level, int width, int h
     gsKit_setup_tbw(&probe);
     lv.tbw = probe.TBW;
     lv.vramSize = gsKit_texture_size(width, height, GS_PSM_T8);
-    lv.vram = ps2_vram_alloc(lv.vramSize);
+    lv.vram = ps2_vram_alloc_evicting(lv.vramSize, (unsigned int)(&te - s_tex));
     if (lv.vram == GSKIT_ALLOC_ERROR) {
         MC_LOG_WARN("render", "[PS2] ps2_texture_upload_rgba: VRAM full for mip level %d (%dx%d) tex id=%u\n",
                     level, width, height, (unsigned int)(&te - s_tex));
@@ -1199,6 +1391,7 @@ GSTEXTURE* ps2_texture_resolve(unsigned int name) {
     PS2Tex& te = s_tex[name];
     if (!te.valid || !te.uploaded)
         return nullptr;
+    te.lastUseFrame = s_texFrame;
 #if PS2_TEX_MIPS
     // Levels first: the level-0 band or whole-texture send below ends with the
     // normal CLUT and its TEXFLUSH, which then covers the chain as well.

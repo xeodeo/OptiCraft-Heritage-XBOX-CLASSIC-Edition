@@ -4,6 +4,7 @@
 #include "ps2/render/Ps2Graphics.h"
 
 #include <cstdio>
+#include <string>
 
 #include <dma.h>
 #include <dmaKit.h>
@@ -11,6 +12,9 @@
 #include <libvux.h>
 
 GSGLOBAL* gsGlobal = nullptr;
+
+static std::string s_videoPrefPath;
+static bool s_progressivePref = false;
 
 
 namespace
@@ -110,6 +114,81 @@ int height()
 bool isPal()
 {
     return gsGlobal && gsGlobal->Mode == GS_MODE_PAL;
+}
+
+bool progressive()
+{
+    return gsGlobal && gsGlobal->Mode == GS_MODE_DTV_480P;
+}
+
+// Re-runs the screen setup in 480p. Safe only before anything else lives in
+// VRAM: gsKit_vram_clear() hands the whole 4 MB back so init_screen can lay the
+// (bigger, 640x480) frame and Z buffers out again. Bootstrap calls it right
+// after the asset search, before the save prompt or any texture.
+static void switchToProgressive()
+{
+    gsKit_vram_clear(gsGlobal);
+    // gsKit_vram_clear() only rewinds to the end of the frame buffers, so
+    // init_screen stacked a second set (640x480 colour x2 + Z, ~1.8 MB) on top
+    // of the 480i ones and the GUI sheets no longer fitted: white inventory and
+    // achievement toast in 480p (02-12-2026). Nothing else lives in VRAM yet,
+    // so restart from address 0.
+    gsGlobal->CurrentPointer = 0;
+    gsGlobal->Mode = GS_MODE_DTV_480P;
+    gsGlobal->Interlace = GS_NONINTERLACED;
+    gsGlobal->Field = GS_FRAME;
+    gsGlobal->Width = 640;
+    gsGlobal->Height = 480;
+    gsKit_init_screen(gsGlobal);
+    gsKit_mode_switch(gsGlobal, GS_ONESHOT);
+    gsKit_set_test(gsGlobal, GS_ZTEST_ON);
+    gsKit_set_test(gsGlobal, GS_ATEST_ON);
+    gsGlobal->Test->AFAIL = 0;
+    gsKit_set_primalpha(gsGlobal, gsGlobal->PrimAlpha, 0);
+    MC_LOG_INFO("render", "[PS2] video mode: 480p progressive (video480p.txt), textures from %u KB\n",
+                (unsigned)(gsGlobal->CurrentPointer / 1024));
+}
+
+void applyVideoPreference(const char* installDir)
+{
+    if (!installDir || !*installDir)
+        return;
+    s_videoPrefPath = installDir;
+    const char last = s_videoPrefPath[s_videoPrefPath.size() - 1];
+    if (last != '/' && last != '\\' && last != ':')
+        s_videoPrefPath += '/';
+    s_videoPrefPath += "video480p.txt";
+    FILE* f = std::fopen(s_videoPrefPath.c_str(), "rb");
+    s_progressivePref = f != nullptr;
+    if (f)
+        std::fclose(f);
+    if (s_progressivePref && gsGlobal && !progressive())
+        switchToProgressive();
+}
+
+bool progressivePreference()
+{
+    return s_progressivePref;
+}
+
+bool setProgressivePreference(bool enabled)
+{
+    if (s_videoPrefPath.empty())
+        return false;
+    if (enabled)
+    {
+        FILE* f = std::fopen(s_videoPrefPath.c_str(), "wb");
+        if (!f)
+            return false;
+        std::fputs("1\n", f);
+        std::fclose(f);
+    }
+    else
+    {
+        std::remove(s_videoPrefPath.c_str());
+    }
+    s_progressivePref = enabled;
+    return true;
 }
 
 } // namespace Ps2Graphics

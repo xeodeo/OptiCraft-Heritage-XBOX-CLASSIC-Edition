@@ -12,6 +12,7 @@
 #include "ps2/render/Ps2Tuning.h"
 #include "ps2/render/Ps2Draw2D.h"
 #include "ps2/render/Ps2Graphics.h"
+#include "ps2/render/Ps2Texture.h"
 #include "ps2/render/Ps2GsQueue.h"
 #include "ps2/render/Ps2RenderBackend.h"
 #include "ps2/input/Ps2Input.h"
@@ -849,6 +850,8 @@ void swapBuffers()
 #else
     gsKit_sync_flip(gsGlobal);
 #endif
+    // Ages the texture "last drawn" stamps the VRAM eviction relies on.
+    ps2_texture_frame_tick();
 
     if (!firstBeforeFlip && gsGlobal->DoubleBuffering == GS_SETTING_ON)
     {

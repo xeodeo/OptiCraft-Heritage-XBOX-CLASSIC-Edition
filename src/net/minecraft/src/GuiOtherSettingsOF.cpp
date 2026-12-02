@@ -13,6 +13,23 @@
 #include <vector>
 #include "platform/PlatformCompat.h"
 #include "platform/PlatformConfig.h"
+#if PLATFORM_PS2
+#include "ps2/render/Ps2Graphics.h"
+
+namespace
+{
+// Outside the EnumOptions ordinal range (<100) so the generic toggle above
+// never treats it as a GameSettings option.
+const int_t BUTTON_PS2_PROGRESSIVE = 150;
+
+std::string progressiveLabel()
+{
+	StringTranslate *tr = StringTranslate::getInstance();
+	return uiText("480p (on restart)") + ": " +
+		tr->translateKey(Ps2Graphics::progressivePreference() ? "options.on" : "options.off");
+}
+}
+#endif
 
 GuiOtherSettingsOF::GuiOtherSettingsOF(GuiScreen *parent, GameSettings *gamesettings)
 	: prevScreen(parent)
@@ -62,6 +79,13 @@ void GuiOtherSettingsOF::initGui()
 			controlList.push_back(new GuiSlider(opt->returnEnumOrdinal(), x, y, opt, settings->getKeyBinding(opt), settings->getOptionFloatValue(opt)));
 		i++;
 	}
+#if PLATFORM_PS2
+	// 480i/480p (usuario 02-12-2026). Se guarda en video480p.txt junto al ELF
+	// y se aplica al arrancar; ver Ps2Graphics::applyVideoPreference.
+	controlList.push_back(new GuiSmallButton(BUTTON_PS2_PROGRESSIVE,
+		width / 2 - 155 + i % 2 * 160, height / 6 + 21 * (i / 2) - 10, progressiveLabel()));
+	i++;
+#endif
 	controlList.push_back(new GuiButton(200, width / 2 - 100, height / 6 + 168 + 11, tr->translateKey("gui.done")));
 }
 
@@ -74,6 +98,14 @@ void GuiOtherSettingsOF::actionPerformed(GuiButton *button)
 		settings->setOptionValue(static_cast<GuiSmallButton *>(button)->returnEnumOptions(), 1);
 		button->displayString = settings->getKeyBinding(EnumOptions::getEnumOptions(button->id));
 	}
+#if PLATFORM_PS2
+	if (button->id == BUTTON_PS2_PROGRESSIVE)
+	{
+		Ps2Graphics::setProgressivePreference(!Ps2Graphics::progressivePreference());
+		button->displayString = progressiveLabel();
+		return;
+	}
+#endif
 	if (button->id == 200)
 	{
 		mc->gameSettings->saveOptions();

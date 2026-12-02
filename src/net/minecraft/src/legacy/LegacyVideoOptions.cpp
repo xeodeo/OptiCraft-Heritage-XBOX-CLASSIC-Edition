@@ -17,6 +17,9 @@
 #include "net/minecraft/src/Minecraft.h"
 #include "platform/PlatformConfig.h"
 #include "platform/PlatformUserSettings.h"
+#if PLATFORM_PS2
+#include "ps2/render/Ps2Graphics.h"
+#endif
 
 namespace
 {
@@ -38,6 +41,7 @@ enum LegacyVideoButtonId
     BUTTON_SAFE_AREA = 312,
     BUTTON_OPAQUE_ICE = 313,
     BUTTON_POCKET_OPTIMIZATIONS = 314,
+    BUTTON_PROGRESSIVE = 316,
     BUTTON_PREV_PAGE = 397,
     BUTTON_NEXT_PAGE = 398,
     BUTTON_DONE = 399
@@ -110,6 +114,9 @@ void LegacyVideoOptions::rebuildControls()
     if (!PLATFORM_XBOX)
         items.push_back(BUTTON_COORDINATES);
     items.push_back(BUTTON_ANIMATED_CHARACTER);
+#endif
+#if PLATFORM_PS2
+    items.push_back(BUTTON_PROGRESSIVE);
 #endif
 
     const int_t totalItems = static_cast<int_t>(items.size());
@@ -214,6 +221,14 @@ void LegacyVideoOptions::rebuildControls()
         case BUTTON_ADVANCED:
             controlList.push_back(new LegacyGuiButton(BUTTON_ADVANCED, x, y, w, h, uiText("Advanced...")));
             break;
+#if PLATFORM_PS2
+        case BUTTON_PROGRESSIVE:
+            // Checkbox state is the saved choice, not the live mode: it takes
+            // effect on the next boot (the frame buffers are laid out once).
+            controlList.push_back(new LegacyOptionCheckbox(BUTTON_PROGRESSIVE, x, y, w, h,
+                uiText("480p (on restart)"), Ps2Graphics::progressivePreference()));
+            break;
+#endif
         default:
             break;
         }
@@ -331,6 +346,12 @@ void LegacyVideoOptions::actionPerformed(GuiButton *button)
     case BUTTON_ADVANCED:
         mc->displayGuiScreen(new LegacyAdvancedVideoOptions(this, settings, backgroundMode));
         return;
+#if PLATFORM_PS2
+    case BUTTON_PROGRESSIVE:
+        Ps2Graphics::setProgressivePreference(!Ps2Graphics::progressivePreference());
+        static_cast<LegacyOptionCheckbox *>(button)->setChecked(Ps2Graphics::progressivePreference());
+        return;
+#endif
     case BUTTON_PREV_PAGE:
         if (page > 0)
         {

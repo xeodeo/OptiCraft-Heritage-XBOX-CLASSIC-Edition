@@ -3,6 +3,7 @@
 #include "net/minecraft/src/GameSettings.h"
 #include "net/minecraft/src/RenderEngine.h"
 #include "platform/Log.h"
+#include "ps2/render/Ps2Graphics.h"
 #include "ps2/storage/save/Ps2SaveStorage.h"
 
 namespace ClientPlatformPolicy
@@ -14,7 +15,9 @@ int initialWidth()
 
 int initialHeight()
 {
-    return 448;
+    // The real GS height: 448 NTSC, 512 PAL, 480 in 480p. A fixed 448 left a
+    // black band at the bottom in PAL and in 480p (02-12-2026).
+    return Ps2Graphics::height();
 }
 
 std::string minecraftDirectory()

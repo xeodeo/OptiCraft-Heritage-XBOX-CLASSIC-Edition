@@ -49,7 +49,7 @@ bool initialize(int argc, char** argv)
 
     Ps2Graphics::initialize();
     MC_LOG_DEBUG("ps2.boot", "[PS2] bootstrap: graphics and VU ready\n");
-    MC_LOG_INFO("platform", "[PS2] graphics OK - %dx%d\n", Ps2Graphics::width(), Ps2Graphics::height());
+    MC_LOG_INFO("platform", "[PS2] graphics OK - %dx%d, textures from %u KB\n", Ps2Graphics::width(), Ps2Graphics::height(), (unsigned)(Ps2Graphics::context()->CurrentPointer / 1024));
 
     Ps2Input::initialize();
     Ps2Input::waitUntilReady();
@@ -68,6 +68,9 @@ bool initialize(int argc, char** argv)
     }
 
     const std::string installDir = Ps2Assets::installDir();
+    // 480p if the player picked it in Video options (needs the USB, so it
+    // cannot be decided before the asset search).
+    Ps2Graphics::applyVideoPreference(installDir.c_str());
     // A disc-booted install is read-only. Some CD/DVD IOP drivers do not fail a
     // write attempt cleanly; they leave the SIF RPC call hanging instead of
     // returning an error, which freezes boot before a single log line reaches

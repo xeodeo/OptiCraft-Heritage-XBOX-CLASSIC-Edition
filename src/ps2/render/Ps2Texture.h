@@ -61,6 +61,16 @@ bool ps2_texture_valid(unsigned int name);
 // mirror was released.
 bool ps2_texture_discard_cpu_mirror(unsigned int name);
 
+// VRAM eviction. When GS memory runs out, the least recently drawn static
+// texture loses its GS copy; ps2_texture_evicted() then reports true until the
+// game re-uploads it (RenderEngine reloads it by path). frame_tick() is called
+// once per presented frame and ages the "recently drawn" stamps.
+bool ps2_texture_evicted(unsigned int name);
+// Set by RenderEngine: reloads an evicted name from its resource path.
+typedef void (*Ps2TextureReloadFn)(unsigned int name);
+void ps2_texture_set_reload_callback(Ps2TextureReloadFn fn);
+void ps2_texture_frame_tick();
+
 #ifdef __cplusplus
 extern "C" {
 #endif

@@ -37,6 +37,7 @@
 #include "platform/storage/AssetPak.h"
 #include "ps2/storage/assets/Ps2AsyncAssetLoader.h"
 #include "ps2/storage/assets/Ps2Assets.h"
+#include "ps2/render/Ps2Texture.h"
 #endif
 
 
@@ -681,8 +682,39 @@ void RenderEngine::updateBackgroundTextureLoads()
 #endif
 }
 
+#if PLATFORM_PS2
+// Called by Ps2Texture when an evicted name is bound (see ps2_texture_bind).
+// Only one RenderEngine exists; the reverse lookup runs once per eviction.
+static RenderEngine *s_ps2ReloadEngine = nullptr;
+
+void RenderEngine::ps2ReloadEvicted(unsigned int name)
+{
+	if (s_ps2ReloadEngine == nullptr)
+		return;
+	for (const auto &entry : s_ps2ReloadEngine->textureMap)
+	{
+		if (entry.second == static_cast<int_t>(name))
+		{
+			const std::string path = entry.first;
+			s_ps2ReloadEngine->loadTextureInto(path, entry.second);
+			return;
+		}
+	}
+}
+
+void RenderEngine::registerPs2Reload()
+{
+	s_ps2ReloadEngine = this;
+	ps2_texture_set_reload_callback(&RenderEngine::ps2ReloadEvicted);
+}
+#endif
+
 int_t RenderEngine::getTexture(const std::string &s)
 {
+#if PLATFORM_PS2
+	if (s_ps2ReloadEngine != this)
+		registerPs2Reload();
+#endif
 	auto it = textureMap.find(s);
 	if (it != textureMap.end())
 	{
@@ -697,6 +729,13 @@ int_t RenderEngine::getTexture(const std::string &s)
 		}
 #endif
 
+#if PLATFORM_PS2
+		// The GS dropped this sheet to make room (VRAM eviction, see
+		// Ps2Texture.cpp). Reload it into the same name before anyone draws
+		// with it, or the screen shows it white.
+		if (ps2_texture_evicted(static_cast<unsigned int>(it->second)))
+			loadTextureInto(s, it->second);
+#endif
 		// A texture whose synchronous load failed is bound to the checkerboard
 		// and retried into the same texture name on a countdown.
 		auto failedIt = failedTextures.find(s);
