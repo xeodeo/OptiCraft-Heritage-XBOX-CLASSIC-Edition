@@ -52,6 +52,7 @@
 - [PCSX2 y PS2 de prueba](pcsx2-prueba-ps2.md) — C:\RetroXeo\emulators\pcsx2 con BIOS; compilar PS2 1.5.2, pak, lanzar -elf
 - [PS2: MC_LOG_LEVEL=0 anula el log](ps2-mc-log-level-gotcha.md) — preset ps2-release traía MC_LOG_LEVEL=0; cmake/ps2.cmake ya lo auto-sube a 1 si hay PS2_NETLOG_HOST
 - [PS2 parejo a Xbox clásica (30-11)](ps2-parejo-xbox-30-11.md) — port152-ps2 mergeó con port152-int; siguiente chat = OPTIMIZAR PS2 (ver 146-TRASPASO)
+- [PS2: un hilo a la vez con el IOP](ps2-iop-un-hilo.md) — causa real del cuelgue en consola; Ps2IopLock (bb674b5f)
 - [ps2link y la red del PC](ps2link-red-pc.md) — .bat PONER/lanzar/QUITAR en scripts-claude/ps2link; restaurar SIEMPRE la red al acabar
 - [Pocas pruebas en consola](pocas-pruebas-consola.md) — un solo ELF al USB; variantes/bisect en PCSX2; borrar las de prueba
 - [SDK Sony PS2 3.0.3 (filtrado)](ps2-sdk-sony-303.md) — sacado sin instalar en ps2-sony-sdk-303\sce; GCC 3.2 Linux, no compila C++17; manuales VU/GS

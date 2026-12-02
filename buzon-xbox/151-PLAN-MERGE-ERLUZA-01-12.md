@@ -228,3 +228,22 @@ Red del PC restaurada con red-QUITAR (DHCP .0.18, internet OK). red-PONER correg
 5. Bug árboles: a un lado del árbol no salen las hojas (mitad de hojas).
 6. Duda: ¿mismas semillas que el original pero con menos árboles?
 7. Más FPS. El SDK de Sony (GCC 3.2) no compila nuestro C++17: no sirve para compilar; las VU son las mismas.
+
+## 02-12 mediodía — árboles, muñeco, paridad (commit 77c6ec58, port152-ps2)
+- **Árboles cortados**: causa = PS2_CHUNK_LOCAL_DECORATION tiraba todo bloque escrito fuera del chunk.
+  Arreglo (NO se mueven troncos; el usuario lo rechazó): ChunkLocalDecorationTarget guarda los
+  bloques de árbol (17,18,99,100,106,127) que salen del chunk ("spills", máx 16384) y se ponen en
+  el vecino: en su buffer al generarse (World::endChunkLocalDecoration) o en el siguiente populate
+  2x2 que lo cubre si ya existía (World::applyChunkLocalDecorationSpills, desde populateStep).
+  Solo rellenan aire (o tronco sobre hoja). Se pierden al salir del mundo (árbol cortado como antes).
+- **Muñeco de papel**: PS2 lo dibujaba pero no había opción para ocultarlo; añadida (+ coordenadas)
+  en LegacyVideoOptions y GuiOtherSettingsOF. Fullbright y tope FPS siguen solo Xbox.
+- ELF copiado a D:\MCBETA (E: no conectada). Sin probar en consola.
+- Semillas: terreno PS2 = heightmap rápido, no vanilla; misma semilla ≠ mismo mundo. Vanilla posible pero lento (EE sin FPU double).
+- SDK Sony 3.0.3: GCC 3.2, no compila C++17; las VU son las mismas → no da FPS.
+- **Paridad Xbox→PS2 (commit ea93628d)**: borrar mundo con Cuadrado en "Jugar", stick derecho mueve el mapa de logros,
+  mantener X en cofres/inventario repite de uno en uno, HUD oculto con menú abierto, sin viñeta con Legacy Look,
+  izq/der entre botones (Sí/Cancelar), nombre del jugador 2 (Heritage) usado en pantalla dividida PS2.
+  Solo Xbox a propósito: fullbright, tope FPS, Dolby, descarga de texturas (HTTPS), multijugador, sello de build.
+  Gameplay de spawn/creeper/mobs enterrados = parches del async de Xbox, PS2 no lo necesita.
+- Probado en PCSX2 solo el arranque (detecta las 2 memory cards). Falta probar en consola real todo lo de hoy.
