@@ -975,7 +975,7 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 	// Legacy Look has no vignette, as on the console editions (and it saves a
 	// blended full-screen quad every frame).
 	if (Minecraft::isFancyGraphicsEnabled()
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
 		&& !mc->gameSettings->legacyLook
 #endif
 		)
@@ -994,7 +994,7 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 	// en un estado no apto para 2D. Reiniciar aca evita hotbar verde/transparente.
 	resetOverlayGLState();
 
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
 	// Menus (pause, death, inventory, crafting...) sit over the hotbar,
 	// hearts and food, and only their dimmed edges showed around them. Like
 	// the console editions, the HUD is hidden while a menu is open; chat is

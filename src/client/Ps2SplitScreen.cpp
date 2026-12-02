@@ -119,6 +119,11 @@ void joinPlayer2(Minecraft *mc)
 
     mc->thePlayerOne = mc->thePlayer;
 
+    // Player 2's own name (Options > Heritage > Player 2 Name), as on Xbox
+    // (user 02-12-2026: parity). Without it player 2 was always "Player 2".
+    if (mc->gameSettings != nullptr && !mc->gameSettings->playerName2.empty())
+        s_sessionP2.username = mc->gameSettings->playerName2;
+
     EntityPlayerSP *p2 = new EntityPlayerSP(mc, mc->theWorld, &s_sessionP2, mc->theWorld->worldProvider->worldType);
     delete p2->movementInput;
     p2->movementInput = new MovementInputFromOptions(mc->gameSettings, 1);

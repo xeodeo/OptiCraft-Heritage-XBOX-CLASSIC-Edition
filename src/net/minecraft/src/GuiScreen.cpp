@@ -594,7 +594,7 @@ void GuiScreen::handleConsoleJavaUiNavigation()
 		moveKeyboardSelection(-1);
 	else if ((pad.pressed & PLATFORM_TEXT_DOWN) != 0)
 		moveKeyboardSelection(1);
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
 	// Left/right adjust a slider; on anything else they step between buttons,
 	// so side-by-side choices (GuiYesNo's Yes/Cancel) are reachable.
 	else if ((pad.pressed & PLATFORM_TEXT_LEFT) != 0)

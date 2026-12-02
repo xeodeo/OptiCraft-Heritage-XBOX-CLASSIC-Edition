@@ -80,7 +80,7 @@ void LegacyHeritageOptions::initGui()
 
     delete nameField;
     const int_t nameFieldInset = 2;
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     // Player 1 and player 2 (split screen) names side by side.
     const int_t nameW = std::max<int_t>(1, (w - nameFieldInset * 4) / 2);
 #else
@@ -94,7 +94,7 @@ void LegacyHeritageOptions::initGui()
     controlList.push_back(new GuiTextFieldSelector(BUTTON_EDIT_PLAYER_NAME,
         x + nameFieldInset, legacyLayout.rowY(row + 1), nameW, h));
 
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     delete nameField2;
     const int_t name2X = x + w - nameFieldInset - nameW;
     nameField2 = new GuiTextField(this, fontRenderer, name2X, legacyLayout.rowY(row + 1), nameW, h,

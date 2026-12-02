@@ -343,7 +343,7 @@ void LegacyPlayGameScreen::updateScreen()
     if ((pad.pressed & PLATFORM_TEXT_TYPE) != 0)
         activateSelection();
 #endif
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2  // PS2: Square deletes too (user 02-12-2026: parity with Xbox)
     // X deletes the highlighted world after a confirmation (B/Y go back).
     if ((pad.pressed & PLATFORM_TEXT_BACK) != 0)
         requestDeleteSelectedWorld();
@@ -492,7 +492,7 @@ void LegacyPlayGameScreen::drawScrollIndicators()
 void LegacyPlayGameScreen::drawMenuControlHints()
 {
     drawLegacyMenuHints(mc, width, height, true);
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
     if (selectedWorldIndex() >= 0)
     {
         const std::string label = uiText("Delete");

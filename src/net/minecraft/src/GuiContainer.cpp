@@ -35,6 +35,9 @@
 #if defined(XBOX_PLATFORM)
 #include "xbox/input/XboxPad.h"
 #endif
+#if defined(PS2_PLATFORM)
+#include "ps2/input/Ps2PadState.h"
+#endif
 #endif
 
 RenderItem *GuiContainer::itemRenderer = new RenderItem();
@@ -159,7 +162,7 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	Slot *activeSlot = controllerSlot != nullptr ? controllerSlot : getSlotAtPosition(mouseX, mouseY);
 	EntityPlayer *cp = getContainerPlayer();
 	InventoryPlayer *inv = (cp != nullptr) ? cp->inventory : mc->thePlayer->inventory;
-#if defined(XBOX_PLATFORM)
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
 	if (!field_94076_q && field_94067_D < 0)
 		tickHoldRepeat(activeSlot);
 #endif
@@ -739,8 +742,13 @@ void GuiContainer::updateScreen()
 
 void GuiContainer::tickHoldRepeat(Slot *target)
 {
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
 #if defined(XBOX_PLATFORM)
 	const bool down = (XboxPad::playerSnapshot(getOwnerPlayerIndex() == 1 ? 1 : 0).held & XBOX_PAD_A) != 0;
+#else
+	// PS2: same hold-to-repeat with Cross (user 02-12-2026: parity with Xbox).
+	const bool down = (ps2PadGetSnapshot(getOwnerPlayerIndex() == 1 ? 1 : 0).held & PS2_PAD_CROSS) != 0;
+#endif
 	if (!down)
 	{
 		holdSawRelease = true;
