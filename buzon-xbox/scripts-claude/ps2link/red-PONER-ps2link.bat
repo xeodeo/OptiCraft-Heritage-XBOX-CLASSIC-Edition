@@ -8,7 +8,11 @@ rem "Ethernet" una segunda IP en esa red (192.168.1.50).
 rem
 rem Ojo: al poner una IP fija Windows apaga el DHCP del cable y se pierde
 rem 192.168.0.18 (la del log UDP), por eso tambien se pone fija aqui.
-rem Internet sigue por el Wi-Fi. Para deshacerlo: red-QUITAR-ps2link.bat
+rem 02-12: sin -DefaultGateway el PC se quedo SIN internet (el Wi-Fi no daba
+rem salida); ahora se pone la puerta 192.168.0.1 y DNS. Para deshacerlo:
+rem red-QUITAR-ps2link.bat.
+rem MEJOR SIN TOCAR EL PC: abrir PS2LINK desde wLaunchELF en la USB FAT32 (D:),
+rem asi lee su IPCONFIG.DAT (192.168.0.42) y basta lanzar-juego con PS2IP=.0.42.
 rem No toca el firewall.
 
 net session >nul 2>&1
@@ -19,7 +23,8 @@ if errorlevel 1 (
 )
 
 powershell -NoProfile -Command ^
-  "New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.0.18 -PrefixLength 24 -ErrorAction SilentlyContinue | Out-Null;" ^
+  "New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.0.18 -PrefixLength 24 -DefaultGateway 192.168.0.1 -ErrorAction SilentlyContinue | Out-Null;" ^
+  "Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 192.168.0.1,8.8.8.8;" ^
   "New-NetIPAddress -InterfaceAlias Ethernet -IPAddress 192.168.1.50 -PrefixLength 24 -ErrorAction SilentlyContinue | Out-Null;" ^
   "Set-NetIPAddress -IPAddress 192.168.1.50 -SkipAsSource $false -ErrorAction SilentlyContinue"
 

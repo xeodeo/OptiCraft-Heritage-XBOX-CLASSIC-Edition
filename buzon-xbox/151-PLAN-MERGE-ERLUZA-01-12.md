@@ -212,3 +212,19 @@ En ese momento: main listando `newsound/random` (fio dopen/dread) + hilo de mús
 falta mirar el resto de clientes RPC usados desde los dos hilos. Hipótesis: es la misma carrera que en
 wLaunchELF+mass: congela en vez de dar excepción.
 ELF 9:41 copiado también a `E:\APPS\OptiCraft152`.
+
+## ✅ 02-12 ~10:00 — ARREGLADO en consola real (commit bb674b5f en port152-ps2)
+Causa: el hilo de música (fio read + audsrv cada pocos ms) y el hilo principal (fio dopen/dread del
+escaneo) hablaban con el IOP a la vez → congelaba (wLaunchELF/OPL) o excepción en `_request_end`
+sobre `_fio_cd` (ps2link). `src/ps2/system/Ps2IopLock.cpp`: candado único con `-Wl,--wrap` sobre todo
+fio*/audsrv*. Usuario: "esta vez funciona, va lag pero bien", jugó survival desde OPL (E:\APPS\OptiCraft152).
+Red del PC restaurada con red-QUITAR (DHCP .0.18, internet OK). red-PONER corregido (gateway+DNS).
+
+### Pendientes que pidió el usuario (02-12)
+1. Guardar mundo: detectar si hay DOS memory cards (mc0 y mc1) y dejar elegir.
+2. Falta el bot minero (AdminMiner; en wt-build-152 existe src/mods/adminmode/AdminMiner.*).
+3. Falta el parche del inventario: la cruceta (cursor) se pinta DETRÁS de los objetos.
+4. El chat dice botones de Xbox ("Black"...) en vez de PS2.
+5. Bug árboles: a un lado del árbol no salen las hojas (mitad de hojas).
+6. Duda: ¿mismas semillas que el original pero con menos árboles?
+7. Más FPS. El SDK de Sony (GCC 3.2) no compila nuestro C++17: no sirve para compilar; las VU son las mismas.
