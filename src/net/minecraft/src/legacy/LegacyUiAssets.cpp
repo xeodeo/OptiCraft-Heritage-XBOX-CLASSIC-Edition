@@ -49,7 +49,14 @@ int_t resolveLegacyTitleTextureCached(LegacyTitleTextureCache &cache, RenderEngi
     if (cache.texture >= 0 && renderTextureIsValid(cache.texture))
         return cache.texture;
 
+#if PLATFORM_PS2
+    // The banner is drawn scaled down to ~430 px; with the default nearest
+    // filter the PS2 logo came out jagged (user 02-12-2026). %blur% makes
+    // setupTexture pick the GS bilinear filter.
+    const int_t texture = engine->getTexture(std::string("%blur%") + path);
+#else
     const int_t texture = engine->getTexture(path);
+#endif
     if (!renderTextureIsValid(texture))
         return -1;
 
