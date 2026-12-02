@@ -244,7 +244,14 @@ namespace
 
 // Client boot breadcrumbs use one neutral category. Platform log sinks decide
 // whether to mirror them to a persistent boot log.
+#if PLATFORM_PS2
+// PS2: wait for each boot line to leave over UDP so the last line seen on the
+// PC is really where a hard hang happened (see ps2NetLogSettle).
+extern "C" void ps2NetLogSettle();
+#define PLATFORM_BOOT_LOG(...) do { MC_LOG_INFO("client.boot", __VA_ARGS__); ps2NetLogSettle(); } while (0)
+#else
 #define PLATFORM_BOOT_LOG(...) MC_LOG_INFO("client.boot", __VA_ARGS__)
+#endif
 #define PLATFORM_BOOT_PREFIX "[CLIENT]"
 #include "net/minecraft/src/WorldProvider.h"
 #include "net/minecraft/src/WorldRenderer.h"

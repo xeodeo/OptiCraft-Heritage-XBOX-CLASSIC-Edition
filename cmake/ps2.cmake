@@ -274,6 +274,18 @@ endif()
 add_executable(OptiCraft ${PS2_SOURCES})
 set_target_properties(OptiCraft PROPERTIES SUFFIX ".elf")
 
+# Ps2UsbDrivers.cpp .incbin's the USB/exFAT IRX into the ELF (OPL APPS resets
+# the IOP, and data/ cannot hold them: it lives on the device they mount).
+file(TO_CMAKE_PATH "${PS2SDK}/iop/irx" _PS2_IRX_DIR)
+foreach(_irx iomanX fileXio usbd bdm bdmfs_fatfs usbmass_bd)
+    if(NOT EXISTS "${_PS2_IRX_DIR}/${_irx}.irx")
+        message(FATAL_ERROR "Ps2UsbDrivers needs ${_PS2_IRX_DIR}/${_irx}.irx")
+    endif()
+endforeach()
+set_source_files_properties("${CMAKE_SOURCE_DIR}/src/ps2/system/Ps2UsbDrivers.cpp" PROPERTIES
+    COMPILE_DEFINITIONS "PS2_IRX_DIR=\"${_PS2_IRX_DIR}\""
+    OBJECT_DEPENDS "${_PS2_IRX_DIR}/usbd.irx;${_PS2_IRX_DIR}/bdm.irx;${_PS2_IRX_DIR}/bdmfs_fatfs.irx;${_PS2_IRX_DIR}/usbmass_bd.irx;${_PS2_IRX_DIR}/iomanX.irx;${_PS2_IRX_DIR}/fileXio.irx")
+
 target_compile_features(OptiCraft PRIVATE cxx_std_17)
 
 target_compile_options(OptiCraft PRIVATE
@@ -446,6 +458,17 @@ target_link_options(OptiCraft PRIVATE
     -flto=1
     -flto-partition=none
 )
+
+# Ps2IopLock.cpp: one lock around every fio/audsrv IOP call (music thread and
+# main thread overlapping froze/crashed real hardware; buzon-xbox 151).
+foreach(_ps2_iop_fn
+        fioOpen fioClose fioRead fioWrite fioLseek fioIoctl fioDopen fioDclose
+        fioDread fioGetstat fioRemove fioMkdir fioRmdir
+        audsrv_play_audio audsrv_available audsrv_queued audsrv_set_format
+        audsrv_stop_audio audsrv_set_volume audsrv_load_adpcm audsrv_ch_play_adpcm
+        audsrv_adpcm_set_volume_and_pan audsrv_free_adpcm audsrv_is_adpcm_playing)
+    target_link_options(OptiCraft PRIVATE "-Wl,--wrap=${_ps2_iop_fn}")
+endforeach()
 
 # Mirror the desktop build's predictable output location.
 set(PS2_OUTPUT_DIR "${CMAKE_SOURCE_DIR}/bin/ps2" CACHE PATH

@@ -32,6 +32,16 @@
 #include <algorithm>
 #include <cstdio>
 
+// PS2 only: skipping the startup logos hangs real hardware right after
+// "ModManager init begin" while letting them play does not. These INFO steps
+// pin down which phase or mod never returns; other platforms stay silent.
+#if PLATFORM_PS2
+extern "C" void ps2NetLogSettle();
+#define MODS_BOOT_STEP(...) do { MC_LOG_INFO("client.boot", "[MODS] " __VA_ARGS__); ps2NetLogSettle(); } while (0)
+#else
+#define MODS_BOOT_STEP(...) ((void)0)
+#endif
+
 #if __has_include("net/minecraft/src/BlockHopper.h")
 #define OPTICRAFT_GAME_VERSION "1.5.2"
 #else
@@ -221,19 +231,24 @@ void ModManager::init(Minecraft *mcInstance)
         registerMod(std::make_unique<ServerUtilsMod>());
     if (getMod("adminmode") == nullptr)
         registerMod(std::make_unique<AdminModeMod>());
+    MODS_BOOT_STEP("registered %u built-in mods\n", static_cast<unsigned>(mods.size()));
 
     // Scan and load installed .ochpack packages from the persistent game mods directory
     scanAndLoadPacks();
+    MODS_BOOT_STEP("ochpack scan done\n");
 
     // Load persisted enabled/disabled state from storage
     load();
+    MODS_BOOT_STEP("mod state loaded\n");
 
     // Initialize all registered mods
     for (auto &mod : mods)
     {
         try
         {
+            MODS_BOOT_STEP("onInit %s begin\n", mod->getId().c_str());
             mod->onInit(mc);
+            MODS_BOOT_STEP("onInit %s done\n", mod->getId().c_str());
         }
         catch (...)
         {

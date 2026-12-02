@@ -13,6 +13,7 @@
 #include "ps2/system/Ps2Iop.h"
 #include "ps2/system/Ps2LibcLocks.h"
 #include "ps2/system/Ps2ThreadPriority.h"
+#include "ps2/system/Ps2UsbDrivers.h"
 #include "platform/storage/PathUtils.h"
 
 #include <kernel.h>
@@ -54,6 +55,9 @@ bool initialize(int argc, char** argv)
     Ps2Input::waitUntilReady();
     MC_LOG_DEBUG("ps2.boot", "[PS2] pad init done\n");
 
+    // Before the asset search: under OPL APPS the IOP was reset and mass: has
+    // no driver until we load one (see Ps2UsbDrivers.cpp).
+    Ps2UsbDrivers::ensureForLaunch(argc, argv);
     Ps2Assets::init(argc, argv);
     if (!Ps2Assets::available())
     {

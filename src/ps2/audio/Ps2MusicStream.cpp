@@ -15,8 +15,22 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+
+// Real-hardware diagnosis: starting any music stream (.adp or .pcm) froze the
+// console right after "audio stream started", with nothing else logged.
+// 0 = normal, 1 = read the file from USB but never touch audsrv,
+// 2 = no USB reads, feed audsrv a generated tone, 3 = never start music.
+#ifndef PS2_MUSIC_DIAG
+#define PS2_MUSIC_DIAG 0
+#endif
 #include <cstdint>
 #include <cstring>
+
+// Step breadcrumbs for the real-hardware freeze. A hard hang swallows the UDP
+// lines still queued, so each step waits for its line to leave (settle) before
+// the next IOP call; the last line received is then the call that froze.
+extern "C" void ps2NetLogSettle();
+#define MUSIC_STEP(...) do { MC_LOG_INFO("audio", "[PS2][musicstep] " __VA_ARGS__); ps2NetLogSettle(); } while (0)
 
 namespace
 {
@@ -173,8 +187,11 @@ bool configurePcmOutput(int sampleRate, int channels)
     format.freq = sampleRate;
     format.channels = channels;
 
+    MUSIC_STEP("audsrv_stop_audio...\n");
     audsrv_stop_audio();
+    MUSIC_STEP("audsrv_set_format %d/%d...\n", sampleRate, channels);
     const int result = audsrv_set_format(&format);
+    MUSIC_STEP("audsrv_set_format rc=%d\n", result);
     if (result != 0)
     {
         MC_LOG_WARN("audio", "unsupported PS2 PCM stream rate=%d channels=%d err=%d %s\n",
@@ -183,6 +200,7 @@ bool configurePcmOutput(int sampleRate, int channels)
     }
 
     audsrv_set_volume(static_cast<int>(clampVolume(s_volume) * MAX_VOLUME + 0.5f));
+    MUSIC_STEP("audsrv_set_volume done\n");
     return true;
 }
 
@@ -190,6 +208,11 @@ bool feedBytes(const void *data, int byteCount)
 {
     const unsigned char *bytes = static_cast<const unsigned char *>(data);
     int remaining = byteCount;
+    static int s_stepFeeds = 0;
+    const bool trace = s_stepFeeds < 3;
+    ++s_stepFeeds;
+    if (trace)
+        MUSIC_STEP("feed %d bytes (call %d)\n", byteCount, s_stepFeeds);
     while (remaining > 0 && !s_stopRequested)
     {
         // Poll instead of audsrv_wait_audio(). That call blocks inside the
@@ -198,6 +221,8 @@ bool feedBytes(const void *data, int byteCount)
         // call from the main thread stalls behind it for up to one piece.
         const int piece = std::min(remaining, kAudsrvWriteBytes);
         const int available = audsrv_available();
+        if (trace)
+            MUSIC_STEP("audsrv_available=%d\n", available);
         if (available < 0)
             return false;
         if (available < piece)
@@ -208,6 +233,8 @@ bool feedBytes(const void *data, int byteCount)
 
         const int sent = audsrv_play_audio(
             reinterpret_cast<const char *>(bytes), std::min(remaining, available));
+        if (trace)
+            MUSIC_STEP("audsrv_play_audio sent=%d\n", sent);
         if (sent < 0)
             return false;
         if (sent == 0)
@@ -232,8 +259,10 @@ void waitForQueuedAudio(int sampleRate, int channels);
 bool streamRawPcm()
 {
     Ps2StreamFile &file = s_streamFile;
+    MUSIC_STEP("open...\n");
     if (!file.open(s_path.c_str()))
         return false;
+    MUSIC_STEP("open ok size=%ld\n", file.size());
 
     if (!configurePcmOutput(kRawPcmSampleRate, kRawPcmChannels))
     {
@@ -245,9 +274,15 @@ bool streamRawPcm()
                  s_path.c_str(), kRawPcmSampleRate, kRawPcmChannels);
 
     bool ok = true;
+    int stepReads = 0;
     while (!s_stopRequested)
     {
+        if (stepReads < 3)
+            MUSIC_STEP("read %d...\n", stepReads);
         const int got = file.fill();
+        if (stepReads < 3)
+            MUSIC_STEP("read %d got=%d\n", stepReads, got);
+        ++stepReads;
         if (got < 0)
         {
             ok = false;
@@ -450,8 +485,80 @@ void finishThread()
     ExitThread();
 }
 
+#if PS2_MUSIC_DIAG == 1
+void diagReadOnly()
+{
+    Ps2StreamFile &file = s_streamFile;
+    if (!file.open(s_path.c_str()))
+    {
+        MC_LOG_WARN("audio", "[PS2][musicdiag] open failed %s\n", s_path.c_str());
+        return;
+    }
+    int chunks = 0;
+    while (!s_stopRequested)
+    {
+        const int got = file.fill();
+        if (got <= 0)
+            break;
+        file.consume(got);
+        ++chunks;
+        if (chunks == 1 || chunks % 50 == 0)
+            MC_LOG_INFO("audio", "[PS2][musicdiag] read-only chunk %d (%d bytes)\n", chunks, got);
+        // Pace like real 22050 Hz stereo playback so USB load matches music.
+        DelayThread(static_cast<int>(std::min<long long>(100000, (got * 1000000LL) / 88200)));
+    }
+    file.close();
+    MC_LOG_INFO("audio", "[PS2][musicdiag] read-only done after %d chunks\n", chunks);
+}
+#endif
+
+#if PS2_MUSIC_DIAG == 2
+void diagToneOnly()
+{
+    const bool formatOk = configurePcmOutput(22050, 2);
+    MC_LOG_INFO("audio", "[PS2][musicdiag] tone: format ok=%d\n", formatOk ? 1 : 0);
+    if (!formatOk)
+        return;
+    // 0.2 s of a quiet 441 Hz square wave, generated in RAM.
+    static std::int16_t tone[4410 * 2];
+    for (int i = 0; i < 4410; ++i)
+    {
+        const std::int16_t v = ((i / 25) & 1) ? 3000 : -3000;
+        tone[i * 2] = v;
+        tone[i * 2 + 1] = v;
+    }
+    int feeds = 0;
+    while (!s_stopRequested && feeds < 300)
+    {
+        if (!feedPcm(tone, 4410 * 2))
+        {
+            MC_LOG_WARN("audio", "[PS2][musicdiag] tone: feed failed at %d\n", feeds);
+            break;
+        }
+        ++feeds;
+        if (feeds == 1 || feeds % 25 == 0)
+            MC_LOG_INFO("audio", "[PS2][musicdiag] tone: fed %d x 0.2s\n", feeds);
+    }
+    MC_LOG_INFO("audio", "[PS2][musicdiag] tone done after %d feeds\n", feeds);
+}
+#endif
+
 void musicThread(void *)
 {
+    MUSIC_STEP("thread start mode=%d %s\n", PS2_MUSIC_DIAG, s_path.c_str());
+#if PS2_MUSIC_DIAG == 1
+    // Mode 1 must not call audsrv at all, including audsrv_stop_audio() in finishThread().
+    diagReadOnly();
+    s_active = false;
+    if (s_doneSema >= 0)
+        SignalSema(s_doneSema);
+    ExitThread();
+    return;
+#elif PS2_MUSIC_DIAG == 2
+    diagToneOnly();
+    finishThread();
+    return;
+#endif
     if (audioPathHasExtension(s_path, ".pcm"))
     {
         if (!streamRawPcm())
@@ -522,10 +629,18 @@ namespace Ps2MusicStream
 {
 bool start(const std::string &path, float volume)
 {
+#if PS2_MUSIC_DIAG == 3
+    (void)path;
+    (void)volume;
+    return false;
+#endif
+    MUSIC_STEP("main: start %s\n", path.c_str());
     if (!validStreamFile(path))
         return false;
+    MUSIC_STEP("main: probe ok, stop previous...\n");
 
     stop();
+    MUSIC_STEP("main: previous stopped\n");
 
     ee_sema_t semaphore{};
     semaphore.init_count = 0;
@@ -544,10 +659,18 @@ bool start(const std::string &path, float volume)
     thread.func = reinterpret_cast<void *>(musicThread);
     thread.stack = s_threadStack;
     thread.stack_size = sizeof(s_threadStack);
-    thread.gp_reg = _gp;
+    // kernel.h declares `extern void *_gp`: the GP value is its ADDRESS. Plain
+    // `_gp` loaded whatever word sits there, so this thread ran with a garbage
+    // GP and every small-data global it touched (SIF RPC, fileXio, audsrv)
+    // hit the wrong memory. Real hardware froze on the thread's first IOP call;
+    // PCSX2 happened to survive it. Same form as Ps2PadRuntime and Thread.cpp.
+    thread.gp_reg = &_gp;
     thread.initial_priority = kThreadPriority;
     s_threadId = CreateThread(&thread);
-    if (s_threadId < 0 || StartThread(s_threadId, nullptr) < 0)
+    MUSIC_STEP("main: CreateThread=%d prio=%d, StartThread...\n", s_threadId, kThreadPriority);
+    const int startRc = s_threadId >= 0 ? StartThread(s_threadId, nullptr) : -1;
+    MUSIC_STEP("main: StartThread rc=%d\n", startRc);
+    if (s_threadId < 0 || startRc < 0)
     {
         if (s_threadId >= 0)
             DeleteThread(s_threadId);

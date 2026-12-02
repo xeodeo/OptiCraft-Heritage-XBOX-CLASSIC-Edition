@@ -105,6 +105,15 @@ extern "C" void ps2NetLogSend(const char* line)
 	s_inSend = false;
 }
 
+// Boot breadcrumbs only: a hard hang (GS/DMA spin) can stop the system before
+// the IOP has pushed the last datagrams out, so the log appeared to stop at a
+// different line every run. Sleeping briefly lets each line leave the console.
+extern "C" void ps2NetLogSettle()
+{
+	if (s_socket >= 0)
+		usleep(15000);
+}
+
 #else
 
 #include "platform/Log.h"
@@ -115,6 +124,7 @@ extern "C" void ps2NetLogInit()
 	McLog::flush();
 }
 extern "C" void ps2NetLogSend(const char*) {}
+extern "C" void ps2NetLogSettle() {}
 
 #endif // PS2_NETLOG_HOST
 

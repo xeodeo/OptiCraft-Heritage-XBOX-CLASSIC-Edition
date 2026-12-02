@@ -37,6 +37,10 @@ namespace fs = std::filesystem;
 static int s_localResourceCount = 0;
 #endif
 
+#if PLATFORM_PS2
+extern "C" void ps2NetLogSettle();
+#endif
+
 ThreadDownloadResources::ThreadDownloadResources(const std::string &file, Minecraft *minecraft)
 	: resourcesFolder(GameResources::getAudioResourcesDir())
 	, mc(minecraft)
@@ -173,14 +177,32 @@ void ThreadDownloadResources::loadResource(const std::string &file, const std::s
 		return;
 
 	std::vector<std::string> entries;
+#if PLATFORM_PS2
+	// Real-hardware boot froze somewhere in this scan with no log after
+	// "RenderGlobal ready"; these steps show which folder/file it was on.
+	MC_LOG_INFO("client.boot", "[SCAN] list %s\n", file.c_str());
+	ps2NetLogSettle();
+#endif
 	if (!PlatformStorage::listPathEntries(file, entries))
 		return;
+#if PLATFORM_PS2
+	MC_LOG_INFO("client.boot", "[SCAN] %s: %u entries\n", file.c_str(), static_cast<unsigned>(entries.size()));
+	ps2NetLogSettle();
+	unsigned scanned = 0;
+#endif
 
 	for (const std::string& name : entries)
 	{
 		if (closing)
 			return;
 
+#if PLATFORM_PS2
+		if (++scanned % 25 == 0)
+		{
+			MC_LOG_INFO("client.boot", "[SCAN] %s%s (%u)\n", s.c_str(), name.c_str(), scanned);
+			ps2NetLogSettle();
+		}
+#endif
 		const std::string path = PlatformStorage::join(file, name);
 		if (PlatformStorage::pathIsDirectory(path))
 		{

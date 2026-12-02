@@ -98,11 +98,15 @@ int s_ps2NextVoice = PS2_ADPCM_FIRST_VOICE;
 
 static bool ps2SupportedStreamExtension(const std::string &path)
 {
-    // Ps2MusicStream already decodes raw .pcm, RIFF .wav, and SPU2 .adp streams.
-    // Accept all three case-insensitively (FAT32 / ISO9660 can surface UPPERCASE names).
+    // Music and jukebox streams are raw .pcm (22050 Hz stereo s16le, made by
+    // scripts/ogg to pcm) or .wav, as in the OptiJuegos/erluza PS2 release.
+    // Streaming .adp music froze real hardware as soon as the first track
+    // started (boot never got past the logos, bisected to the commit that
+    // allowed it); Ps2MusicStream can still decode .adp, but nothing routes
+    // music there until that path is proven on a console. SFX stay .adp: the
+    // SPU2 plays those itself, nothing is decoded on the EE.
     return audioPathHasExtension(path, ".pcm") ||
-           audioPathHasExtension(path, ".wav") ||
-           audioPathHasExtension(path, ".adp");
+           audioPathHasExtension(path, ".wav");
 }
 
 int s_ps2RegisteredSounds = 0;
