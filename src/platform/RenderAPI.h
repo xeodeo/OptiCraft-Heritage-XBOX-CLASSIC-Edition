@@ -328,9 +328,10 @@ void renderClearDepth(double depth);
 void renderPolygonOffset(float factor, float units);
 void renderLineWidth(float width);
 void renderViewport(int x, int y, int width, int height);
-// Scissor in back-buffer pixels, origin top-left. Only the Xbox needs it (GUI panels whose
-// GL depth-buffer masking does not carry over); elsewhere it does nothing.
-#if PLATFORM_XBOX
+// Scissor in back-buffer pixels, origin top-left. Xbox and PS2 need it (GUI panels whose
+// GL depth-buffer masking does not carry over: the achievements map spilled lines outside
+// its grey frame on both, user 02-12-2026 for PS2); elsewhere it does nothing.
+#if PLATFORM_XBOX || PLATFORM_PS2
 void renderScissorPixels(bool enable, int x, int y, int width, int height);
 #else
 inline void renderScissorPixels(bool, int, int, int, int) {}

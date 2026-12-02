@@ -18,6 +18,9 @@
 #include "Packet51MapChunk.h"
 #include "java/JavaNetwork.h"
 #include "platform/Log.h"
+#if PLATFORM_PS2
+extern "C" void ps2NetLogSettle();
+#endif
 #include "platform/Diagnostics.h"
 
 namespace
@@ -194,6 +197,21 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 		const uint32_t id = c.varint();
 		if (!c.ok)
 			throw std::runtime_error("Bad 1.12.2 packet id");
+#if PLATFORM_PS2
+		// PS2 hung silently right after the first teleport on a 1.12.2 server
+		// (user 02-12-2026). Breadcrumbs, flushed one by one, show the last
+		// packet that got in and how much heap was left when it froze.
+		{
+			static unsigned s_frames = 0;
+			++s_frames;
+			if (s_frames <= 80 || (s_frames & 63) == 0)
+			{
+				MC_LOG_INFO("net340", "[rx] #%u id=0x%02x len=%u free=%ldKB\n", s_frames, (unsigned)id,
+				            (unsigned)c.left, platformHeapFreeKb());
+				ps2NetLogSettle();
+			}
+		}
+#endif
 
 		translator340::ClientboundOut out;
 		translator340::translateClientbound(session_, id, c.p, c.left, out);

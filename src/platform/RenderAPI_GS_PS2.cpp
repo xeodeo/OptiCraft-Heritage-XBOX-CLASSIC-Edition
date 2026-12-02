@@ -5,6 +5,7 @@
 #include "ps2/diagnostics/Ps2OptimizationValidation.h"
 #include "ps2/render/Ps2LitCapture.h"
 #include "ps2/render/Ps2RenderApi.h"
+#include "ps2/render/Ps2Viewport.h"
 #include "ps2/render/Ps2RenderLighting.h"
 #include "ps2/render/Ps2NativeDraw.h"
 #include "ps2/render/Ps2GsQueue.h"
@@ -364,6 +365,11 @@ void renderPolygonOffset(float factor, float units)
 void renderLineWidth(float width)
 {
     ps2_render_line_width(width);
+}
+
+void renderScissorPixels(bool enable, int x, int y, int width, int height)
+{
+    ps2_scissor_pixels(enable, x, y, width, height);
 }
 
 void renderViewport(int x, int y, int width, int height)

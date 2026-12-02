@@ -70,6 +70,39 @@ void ps2_viewport_set(int x, int y, int width, int height)
         GS_SETREG_SCISSOR(x, x + width - 1, y, y + height - 1));
 }
 
+void ps2_scissor_pixels(bool enable, int x, int y, int width, int height)
+{
+    if (gsGlobal == nullptr)
+        return;
+    // Queued 2D quads were recorded under the old clip; send them first.
+    ps2_draw_2d_flush_pending();
+    if (!enable)
+    {
+        if (s_width > 0.0f && s_height > 0.0f)
+        {
+            gsKit_set_scissor(gsGlobal, GS_SETREG_SCISSOR(s_x, s_x + static_cast<int>(s_width) - 1,
+                                                          s_y, s_y + static_cast<int>(s_height) - 1));
+        }
+        else
+        {
+            gsKit_set_scissor(gsGlobal,
+                GS_SETREG_SCISSOR(0, gsGlobal->Width - 1, 0, gsGlobal->Height - 1));
+        }
+        return;
+    }
+    const int maxW = static_cast<int>(gsGlobal->Width);
+    const int maxH = static_cast<int>(gsGlobal->Height);
+    int x0 = x < 0 ? 0 : x;
+    int y0 = y < 0 ? 0 : y;
+    int x1 = x + width - 1;
+    int y1 = y + height - 1;
+    if (x1 > maxW - 1) x1 = maxW - 1;
+    if (y1 > maxH - 1) y1 = maxH - 1;
+    if (x1 < x0) x1 = x0;
+    if (y1 < y0) y1 = y0;
+    gsKit_set_scissor(gsGlobal, GS_SETREG_SCISSOR(x0, x1, y0, y1));
+}
+
 void ps2_viewport_get(int* values)
 {
     if (values == nullptr)
