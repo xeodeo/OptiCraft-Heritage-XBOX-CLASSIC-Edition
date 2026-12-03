@@ -2,8 +2,11 @@
 
 #include "java/System.h"
 #include "platform/Log.h"
+#include "platform/PlatformConfig.h"
+#include "platform/Mutex.h"
 
 #include <algorithm>
+#include <mutex>
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
@@ -310,6 +313,13 @@ JavaNetwork::HttpResult executeStream(const TcpOps &ops,
                                       bool allowNon2xxBody,
                                       std::string *outErrorDetail)
 {
+#if PLATFORM_PS2
+    // WHY one at a time: on the real PS2 (03-12) a Modrinth download running next to the pack verifier
+    // died with ssl_read -0x7180 (bad record MAC) after 818 KB: two threads reading lwIP sockets at once
+    // corrupted received data. Serialise whole requests; the verifier just waits for the download.
+    static PlatformMutex s_ps2RequestLock;
+    std::lock_guard<PlatformMutex> ps2RequestGuard(s_ps2RequestLock);
+#endif
     if (outStatusCode != nullptr)
         *outStatusCode = -1;
     if (ops.connect == nullptr || ops.sendTimeout == nullptr || ops.recvTimeout == nullptr || ops.close == nullptr)
