@@ -29,6 +29,8 @@ private:
 	EncryptionAdapter340 *crypto_;
 	uint8_t cipher_[kBufferSize];
 	char plain_[kBufferSize];
+	std::size_t decryptedBytes_ = 0;
+	std::uint64_t decryptedNs_ = 0;
 };
 
 class CryptoOStreamBuf final : public std::streambuf

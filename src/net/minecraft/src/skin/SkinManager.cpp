@@ -989,10 +989,14 @@ bool SkinManager::saveDownloadedSkin(const std::string &username,
     // 1. Write original downloaded PNG
     if (!PlatformStorage::writeFile(mainPath, rawPng.data(), rawPng.size()))
     {
+        MC_LOG_ERROR("skins", "Online skin write FAILED: path='%s' bytes=%u\n",
+                     mainPath.c_str(), static_cast<unsigned>(rawPng.size()));
         stbi_image_free(rgba);
         outError = "Failed to save skin to storage.";
         return false;
     }
+    MC_LOG_INFO("skins", "Online skin wrote main='%s' (%u bytes)\n",
+                mainPath.c_str(), static_cast<unsigned>(rawPng.size()));
 
     // 2. Write the 64x32 texture the game draws. Always, also for 64x32 skins:
     // makeRetro32 applies Java's skin fixes (opaque base, an all-opaque hat layer
@@ -1017,15 +1021,20 @@ bool SkinManager::saveDownloadedSkin(const std::string &username,
 
     // 2b. Write the 64x64 texture the game binds (ModelPlayer: second layer on
     // every part, own left arm/leg, slim arms); 64x32 skins are converted like 1.8.
+    bool wrote64 = false;
     {
         std::vector<unsigned char> modern64;
         bool slim = false;
         if (makeModern64(rgba, w, h, modern64, &slim) &&
             writeRgbaPng(model64Path, modern64.data(), 64, 64))
+        {
             s_slimByTexture[model64Path] = slim;
+            wrote64 = true;
+        }
         else
             PlatformStorage::removeFile(model64Path);
     }
+    MC_LOG_INFO("skins", "Online skin model64='%s' ok=%d\n", model64Path.c_str(), wrote64 ? 1 : 0);
 
     // 3. Assemble and write 16x32 front preview (from the fixed texture)
     std::vector<unsigned char> frontRgba;
@@ -1060,6 +1069,11 @@ bool SkinManager::saveDownloadedSkin(const std::string &username,
     {
         std::string activeModelPath = PlatformStorage::exists(model64Path) ? model64Path
                                     : ((h == 64 && PlatformStorage::exists(model32Path)) ? model32Path : mainPath);
+        int_t texId = -1;
+        if (mc != nullptr && mc->renderEngine != nullptr)
+            texId = mc->renderEngine->getTexture(activeModelPath);
+        MC_LOG_INFO("skins", "Online skin texture load path='%s' -> texId=%d\n",
+                    activeModelPath.c_str(), static_cast<int>(texId));
         if (forPlayer2)
         {
             setSelectedSkinIdP2(outSkinId);
@@ -1096,7 +1110,9 @@ bool SkinManager::saveDownloadedSkin(const std::string &username,
         }
     }
 
-    MC_LOG_INFO("skins", "Online skin saved: %s (apply=%d p2=%d)\n", base.c_str(), applyImmediately ? 1 : 0, forPlayer2 ? 1 : 0);
+    MC_LOG_INFO("skins", "Online skin saved: %s dir='%s' customCount=%u (apply=%d p2=%d)\n",
+                base.c_str(), destDir.c_str(), static_cast<unsigned>(s_customSkins.size()),
+                applyImmediately ? 1 : 0, forPlayer2 ? 1 : 0);
     return true;
 }
 

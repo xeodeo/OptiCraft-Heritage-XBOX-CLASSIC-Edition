@@ -4,6 +4,8 @@
 #if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
 
 #include "EncryptionAdapter340.h"
+#include "java/System.h"
+#include "platform/Log.h"
 
 #include <cstring>
 
@@ -41,8 +43,27 @@ std::streambuf::int_type CryptoIStreamBuf::underflow()
 			got += static_cast<std::size_t>(extra);
 	}
 
+	const long_t t0 = System::nanoTime();
 	if (!crypto_->decryptBytes(cipher_, reinterpret_cast<uint8_t *>(plain_), got))
 		return traits_type::eof();
+	const long_t elapsedNs = System::nanoTime() - t0;
+#if MC_LOG_LEVEL > 0
+	// Point 20 telemetry: log AES-128-CFB8 decryption throughput every 64 KiB
+	// to measure CPU cost on the EE read thread (kNetwork=92 vs kMain=96).
+	decryptedBytes_ += got;
+	decryptedNs_ += elapsedNs > 0 ? static_cast<std::uint64_t>(elapsedNs) : 0u;
+	if (decryptedBytes_ >= 64u * 1024u)
+	{
+		const unsigned long kb = static_cast<unsigned long>(decryptedBytes_ / 1024u);
+		const unsigned long ms = static_cast<unsigned long>(decryptedNs_ / 1000000u);
+		const unsigned long usPerKb = kb > 0 ? static_cast<unsigned long>((decryptedNs_ / 1000u) / kb) : 0u;
+		MC_LOG_INFO("net340", "[cfb8] rx %lu KB in %lu ms (%lu us/KB)\n", kb, ms, usPerKb);
+		decryptedBytes_ = 0;
+		decryptedNs_ = 0;
+	}
+#else
+	(void)elapsedNs;
+#endif
 
 	setg(plain_, plain_, plain_ + got);
 	return traits_type::to_int_type(*gptr());
