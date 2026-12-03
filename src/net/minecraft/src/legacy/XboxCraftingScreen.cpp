@@ -1118,9 +1118,6 @@ void XboxCraftingScreen::drawScreen(int_t, int_t, float_t)
             drawRect(ax - r, downY + sc.s(8) - r, ax + r + 1, downY + sc.s(8) - r + 1, 0xff414141);
         }
     }
-    if (columnVisible)
-        drawHighlight(sc.x(selBoxX - 9), sc.y(highlightY - 9), sc.x(selBoxX + 63), sc.y(highlightY + 63), t1);
-
     // Lower recesses
     drawSunken(sc.x(L.leftX0), sc.y(RECESS_Y0), sc.x(L.leftX1), sc.y(RECESS_Y1), t1, C_RECESS);
     drawSunken(sc.x(L.rightX0), sc.y(RECESS_Y0), sc.x(L.rightX1), sc.y(RECESS_Y1), t1, C_RECESS);
@@ -1251,6 +1248,12 @@ void XboxCraftingScreen::drawScreen(int_t, int_t, float_t)
             drawRect(sc.x(selBoxX) + t1, sc.y(tierSlotY[j]) + t1, sc.x(selBoxX + SLOT_PITCH) - t1,
                 sc.y(tierSlotY[j] + SLOT_PITCH) - t1, 0x908b8b8b);
     }
+
+    // The green highlight goes last: its rings reach 9 px into the slots above
+    // and below, and the grey fade of an item that cannot be made covered them
+    // (user 03-12-2026, the variants column).
+    if (columnVisible)
+        drawHighlight(sc.x(selBoxX - 9), sc.y(highlightY - 9), sc.x(selBoxX + 63), sc.y(highlightY + 63), t1);
 
     // Texts
     if (entry != nullptr)
