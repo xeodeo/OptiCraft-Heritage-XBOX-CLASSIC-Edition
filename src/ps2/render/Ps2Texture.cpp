@@ -581,6 +581,42 @@ static bool ps2_texture_upload_mip_level(PS2Tex& te, int level, int width, int h
 static bool ps2_texture_flush_mip_levels(PS2Tex& te);
 #endif
 
+// Jolicraft 1.2.x water came out invisible on the PS2 only (user 03-12-2026)
+// while every step of the RGBA path reads as correct: the tile is alpha 156,
+// so CT16 keeps A=1. This prints the state the GS actually samples so the
+// next run shows whether the index, the CLUT entry or the VRAM is at fault.
+void ps2_texture_log_texel(unsigned int name, int x, int y, const char* tag) {
+    if (name == 0 || name >= PS2_MAX_TEX) {
+        MC_LOG_INFO("render", "[PS2][texel] %s: bad name %u\n", tag, name);
+        return;
+    }
+    const PS2Tex& te = s_tex[name];
+    int index = -1;
+    unsigned int normal = 0xFFFFFFFFu, legacy = 0xFFFFFFFFu;
+#ifdef PS2_ENABLE_PSMT8
+    if (te.cpuIdx && x >= 0 && y >= 0 && (u32)x < te.gs.Width && (u32)y < te.gs.Height) {
+        index = te.cpuIdx[(u32)y * te.gs.Width + (u32)x];
+        if (te.clut) normal = te.clut[ps2_clut_csm1_pos(index)];
+        if (te.legacyClut) legacy = te.legacyClut[ps2_clut_csm1_pos(index)];
+    }
+#if PS2_TEX_MIPS
+    const int mipCount = te.mipLevels;
+#else
+    const int mipCount = 0;
+#endif
+    MC_LOG_INFO("render",
+        "[PS2][texel] %s tex=%u %dx%d valid=%d up=%d evicted=%d atlas=%d psm=%u vram=%u clut=%u/%u "
+        "dirty=%d rows=0x%x legacyDirty=%d mips=%d at(%d,%d) idx=%d ct16=0x%04x legacy=0x%04x remap=%d legacyPass=%d\n",
+        tag, name, (int)te.gs.Width, (int)te.gs.Height, te.valid ? 1 : 0, te.uploaded ? 1 : 0,
+        te.evicted ? 1 : 0, te.tileAtlas ? 1 : 0, (unsigned)te.gs.PSM, (unsigned)te.gs.Vram,
+        (unsigned)te.normalVramClut, (unsigned)te.legacyVramClut, te.dirtyUpload ? 1 : 0,
+        (unsigned)te.dirtyPageRows, te.dirtyLegacyClut ? 1 : 0, mipCount, x, y, index, normal & 0xFFFFu, legacy & 0xFFFFu,
+        te.remap != nullptr ? 1 : 0, s_legacyWorldPass ? 1 : 0);
+#else
+    MC_LOG_INFO("render", "[PS2][texel] %s tex=%u (CT16 build) at(%d,%d)\n", tag, name, x, y);
+#endif
+}
+
 bool ps2_texture_valid(unsigned int name) {
     return name > 0 && name < PS2_MAX_TEX &&
            s_tex[name].valid && s_tex[name].uploaded;

@@ -71,6 +71,11 @@ typedef void (*Ps2TextureReloadFn)(unsigned int name);
 void ps2_texture_set_reload_callback(Ps2TextureReloadFn fn);
 void ps2_texture_frame_tick();
 
+// Logs what the GS will sample at texel (x, y) of `name`: palette index,
+// normal and Legacy CLUT entries, mip depth, VRAM and mirror state. Used once
+// per texture-pack change on the water tile (see RenderEngine).
+void ps2_texture_log_texel(unsigned int name, int x, int y, const char* tag);
+
 #ifdef __cplusplus
 extern "C" {
 #endif
