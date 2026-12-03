@@ -277,6 +277,8 @@ Session *open(const BioOps &bio, const char *host, int timeoutMs,
         sessionEnded();
         return nullptr;
     }
+    // Which suite the server picked, to tie a bad-MAC failure to a cipher.
+    MC_LOG_INFO("tls", "%s: %s\n", host, mbedtls_ssl_get_ciphersuite(&s->ssl));
     return s;
 }
 

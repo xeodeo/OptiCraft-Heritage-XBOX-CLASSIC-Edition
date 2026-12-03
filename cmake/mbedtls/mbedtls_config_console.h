@@ -25,9 +25,14 @@
 #define MBEDTLS_AES_C
 #define MBEDTLS_AES_ROM_TABLES
 #define MBEDTLS_GCM_C
+// WHY not on PS2: Modrinth downloads died at random points (311-818 KB) with ssl_read -0x7180 (bad
+// record MAC) on the real PS2 (03-12), even with one connection at a time. Poly1305 leans on 64-bit
+// multiplies, which the R5900 handles badly; keep PS2 on AES-GCM/CBC (Xbox keeps ChaCha).
+#if !defined(PS2_PLATFORM)
 #define MBEDTLS_CHACHA20_C
 #define MBEDTLS_POLY1305_C
 #define MBEDTLS_CHACHAPOLY_C
+#endif
 #define MBEDTLS_CIPHER_C
 #define MBEDTLS_CIPHER_MODE_CBC
 #define MBEDTLS_CIPHER_MODE_CFB
