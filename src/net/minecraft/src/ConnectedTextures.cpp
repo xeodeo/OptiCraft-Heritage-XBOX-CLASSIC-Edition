@@ -53,6 +53,11 @@ void ConnectedTextures::readConnectedProperties(const std::string &prefix, std::
 	}
 }
 
+void ConnectedTextures::setRenderEngine(RenderEngine *engine)
+{
+	renderEngine = engine;
+}
+
 void ConnectedTextures::update(RenderEngine *engine)
 {
 	renderEngine = engine;

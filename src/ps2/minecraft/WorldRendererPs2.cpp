@@ -32,6 +32,9 @@
 #include "platform/WorkProfiler.h"
 #include "platform/RenderTerrainStaging.h"
 #include "ps2/render/Ps2TerrainMesh.h"
+#include "ps2/render/Ps2TerrainRuntime.h"
+#include "ps2/render/Ps2Texture.h"
+#include "ps2/render/Ps2RenderTextureState.h"
 #include "ps2/render/Ps2BlockRenderInfo.h"
 #include "ps2/render/Ps2CubeFaceMask.h"
 #include "ps2/render/Ps2GreedyMesh.h"
@@ -1397,10 +1400,16 @@ void WorldRenderer::renderExtraTerrainMeshes(int_t pass)
 	if (pass < 0 || pass > 1 || _skipRenderPass[pass] || extraTextureMeshes[pass].empty())
 		return;
 
+	Ps2TerrainRuntimeState &runtime = ps2_terrain_runtime();
+	const unsigned int restoreTex = runtime.terrainTextureId != 0
+		? runtime.terrainTextureId
+		: ps2_texture_bound_name();
+	runtime.extraMeshRendered = true;
+
 	renderPushMatrix();
 	// PS2's native terrain path receives the section transform directly. Captured
-	// CTM groups use the regular matrix path, so reproduce the same translation
-	// and the original WorldRenderer's tiny overlap scale here.
+	// CTM / 26.3 external-atlas groups use the regular matrix path, so reproduce
+	// the same translation and the original WorldRenderer's tiny overlap scale here.
 	renderTranslate((float)((double)posX - s_ps2ViewX),
 	                (float)((double)posY - s_ps2ViewY),
 	                (float)((double)posZ - s_ps2ViewZ));
@@ -1416,8 +1425,11 @@ void WorldRenderer::renderExtraTerrainMeshes(int_t pass)
 	}
 	renderPopMatrix();
 
-	// Terrain state assumes /terrain.png is still bound after each section.
-	renderBindTexture(ConnectedTextures::getTerrainTextureId());
+	// Restore /terrain.png and invalidate clamp cache so subsequent terrain batches
+	// (pass 1 translucent or pass 0 VU0/VU1) never inherit the external atlas or texture 0.
+	const int_t terrainTex = restoreTex != 0 ? static_cast<int_t>(restoreTex) : ConnectedTextures::getTerrainTextureId();
+	renderBindTexture(terrainTex);
+	ps2_texture_state_invalidate();
 }
 
 void WorldRenderer::renderPassCached(int_t pass)

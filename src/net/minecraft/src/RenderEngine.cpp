@@ -212,6 +212,10 @@ RenderEngine::RenderEngine(TexturePackList *texturepacklist, GameSettings *games
 	, texturePack(texturepacklist)
 	, missingTextureImage(createMissingTexture())
 {
+	// Ensure ConnectedTextures::getTerrainTextureId() resolves /terrain.png
+	// immediately on boot (not only after refreshTextures()) so external-atlas
+	// sections (e.g. 26.3 newfeatures.pak) never rebind texture 0.
+	ConnectedTextures::setRenderEngine(this);
 	loadCustomAnimations();
 }
 

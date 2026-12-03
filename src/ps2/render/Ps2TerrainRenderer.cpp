@@ -1,6 +1,7 @@
 #include "ps2/render/Ps2TerrainRenderer.h"
 #include "ps2/render/Ps2RenderBackend.h"
 #include "ps2/render/Ps2RenderStats.h"
+#include "ps2/render/Ps2RenderTextureState.h"
 #include "ps2/render/Ps2TerrainRuntime.h"
 #include "ps2/render/Ps2TerrainCommands.h"
 #include "ps2/render/Ps2Vu1Terrain.h"
@@ -42,6 +43,8 @@ void ps2_terrain_begin(unsigned int textureId, Ps2TerrainPass pass)
         ++ps2_render_stats().translucent.passes;
 #endif
     s_currentPass = pass;
+    runtime.terrainTextureId = textureId;
+    runtime.extraMeshRendered = false;
     ps2_native_begin_terrain_pass(textureId, nativePass(pass));
     ps2_vu1_terrain_begin_pass();
 	s_queuedTerrainCount = 0;
@@ -68,6 +71,16 @@ void ps2_terrain_end(Ps2TerrainPass pass)
     int& s_traceSection = runtime.traceSection;
 	if (pass == PS2_TERRAIN_PASS_OPAQUE && s_queuedTerrainCount > 0)
 	{
+		// External-atlas meshes (e.g. 26.3 newfeatures.pak) draw on Path3 during
+		// the queue phase and change GS TEX0/CLUT/CLAMP state. Re-bind terrain's
+		// texture + CLUT before submitting both the VU1 and VU0 terrain phases.
+		if (runtime.extraMeshRendered && runtime.terrainTextureId != 0)
+		{
+			ps2_native_begin_terrain_pass(runtime.terrainTextureId, nativePass(pass));
+			ps2_texture_state_invalidate();
+			ps2_vu1_terrain_begin_pass();
+		}
+
 		// Opaque depth-tested terrain has no ordering dependency. Submit every
 		// direct VU1 range while Path1 is owned, release it once, then run all
 		// clipping-capable VU0 work through Path3. This removes the per-section
@@ -95,6 +108,11 @@ void ps2_terrain_end(Ps2TerrainPass pass)
 		}
 
 		ps2_render_release_path1();
+		if (runtime.terrainTextureId != 0)
+		{
+			ps2_native_begin_terrain_pass(runtime.terrainTextureId, nativePass(pass));
+			ps2_texture_state_invalidate();
+		}
 		MC_LOG_TRACE("terrain", "[PS2] opaque submit: VU0 phase\n");
 		s_opaqueSubmitPhase = PS2_OPAQUE_SUBMIT_VU0;
 		ps2_terrain_submit_vu0_commands();

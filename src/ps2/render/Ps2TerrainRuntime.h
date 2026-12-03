@@ -40,6 +40,8 @@ struct Ps2TerrainRuntimeState
 {
     Ps2TerrainClusterStats clusterStats = {};
     Ps2TerrainPass currentPass = PS2_TERRAIN_PASS_OPAQUE;
+    unsigned int terrainTextureId = 0;
+    bool extraMeshRendered = false;
     Ps2QueuedTerrainSection queued[PS2_MAX_QUEUED_TERRAIN_SECTIONS] = {};
     int queuedCount = 0;
     Ps2OpaqueSubmitPhase opaqueSubmitPhase = PS2_OPAQUE_SUBMIT_IMMEDIATE;

@@ -12,6 +12,7 @@ class RenderEngine;
 class ConnectedTextures
 {
 public:
+	static void setRenderEngine(RenderEngine *engine);
 	static void update(RenderEngine *engine);
 	static int_t getConnectedTexture(IBlockAccess *blockAccess, Block *block, int_t x, int_t y, int_t z, int_t side, int_t tileNum);
 	static bool isConnectedGlassPanes();
