@@ -12,6 +12,7 @@
 
 #ifdef PS2_PLATFORM
 #include "ps2/storage/assets/Ps2Assets.h"
+#include "platform/storage/PathUtils.h"
 #include "ps2/storage/save/McSavePS2.h"
 #include "ps2/storage/save/Ps2MemoryCard.h"
 #endif
@@ -678,9 +679,13 @@ void SkinManager::init()
 std::string SkinManager::getSkinsDir()
 {
 #ifdef PS2_PLATFORM
-    if (Ps2MemoryCard::isFormatted())
+    // WHY USB: skins saved to the memory card (mc0:OPTCRAFT/skins) did not show on the player nor in the
+    // list on the real PS2 (03-12), and the user wants downloads on the USB, next to texturepacks/.
+    // The memory card is still scanned below so older skins are not lost.
     {
-        return std::string(Ps2MemoryCard::rootPath()) + "OPTCRAFT/skins";
+        const std::string inst = Ps2Assets::installDir();
+        if (!inst.empty() && !PlatformStorage::hasPrefix(inst, "cdrom0:") && !PlatformStorage::hasPrefix(inst, "cdfs:"))
+            return PlatformStorage::join(inst, "skins");
     }
 #endif
     File *dataDir = Minecraft::getMinecraftDir();
@@ -700,6 +705,9 @@ void SkinManager::scanCustomSkins()
     searchDirs.push_back(primaryDir);
 
 #ifdef PS2_PLATFORM
+    // Older skins live on the memory card; read them from both slots (rootPath() has no slash).
+    if (Ps2MemoryCard::isFormatted())
+        searchDirs.push_back(std::string(Ps2MemoryCard::rootPath()) + "OPTCRAFT/skins");
     if (primaryDir != "mc0:/OPTCRAFT/skins")
         searchDirs.push_back("mc0:/OPTCRAFT/skins");
 #endif
