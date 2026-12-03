@@ -8,6 +8,7 @@
 #include "Entity.h"
 #include "EntityFX.h"
 #include "EntityDiggingFX.h"
+#include "NewFeatures.h"
 #include "Block.h"
 #include "MathHelper.h"
 #include "RenderEngine.h"
@@ -27,7 +28,7 @@ EffectRenderer::EffectRenderer(World *world, RenderEngine *renderengine)
     if (world != nullptr)
         worldObj = world;
 
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < kFxLayerCount; i++)
     {
         fxEvictCursor[i] = 0;
         fxLayers[i].clear();
@@ -60,6 +61,11 @@ void EffectRenderer::addEffect(EntityFX *entityfx)
 	}
 #endif
     int_t i = entityfx->getFXLayer();
+    if (i < 0 || i >= kFxLayerCount)
+    {
+        delete entityfx;
+        return;
+    }
     int_t particleCap = PocketOptimizations::enabled()
         ? PocketOptimizations::maxParticlesPerLayer(PLATFORM_MAX_PARTICLES_PER_LAYER)
         : PLATFORM_MAX_PARTICLES_PER_LAYER;
@@ -118,11 +124,11 @@ void EffectRenderer::updateEffects()
     // of the mesh rebuild the edit already costs. Drop them here rather than
     // in addEffect: spawnParticleEffect hands the pointer back to callers that
     // still set colour and velocity on it during the tick that spawned it.
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < kFxLayerCount; i++)
         fxLayers[i].clear();
     return;
 #endif
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < kFxLayerCount; i++)
     {
         for (int j = 0; j < (int)fxLayers[i].size(); j++)
         {
@@ -160,8 +166,17 @@ void EffectRenderer::renderParticles(Entity *entity, float_t f)
     const float pocketDistance = PocketOptimizations::particleRenderDistance();
     const double pocketDistanceSq = static_cast<double>(pocketDistance * pocketDistance);
 
-    for (int i = 0; i < 3; i++)
+    for (int i = 0; i < kFxLayerCount; i++)
     {
+        if (i == 3)
+            continue;
+        // From erluza 997144c6: NewFeatures digging particle layers (4=atlas1, 5=beds, 6=atlas2).
+        if (i == 4 && NewFeatures::textureId() <= 0)
+            continue;
+        if (i == 5 && NewFeatures::bedTextureId() <= 0)
+            continue;
+        if (i == 6 && NewFeatures::textureId2() <= 0)
+            continue;
         if (fxLayers[i].empty())
             continue;
 
@@ -169,6 +184,9 @@ void EffectRenderer::renderParticles(Entity *entity, float_t f)
         if (i == 0) j = renderer->getTexture("/particles.png");
         if (i == 1) j = renderer->getTexture("/terrain.png");
         if (i == 2) j = renderer->getTexture("/gui/items.png");
+        if (i == 4) j = NewFeatures::textureId();
+        if (i == 5) j = NewFeatures::bedTextureId();
+        if (i == 6) j = NewFeatures::textureId2();
 
         renderBindTexture(j);
 
@@ -237,7 +255,7 @@ void EffectRenderer::renderLitParticles(Entity *entity, float_t f)
 void EffectRenderer::clearEffects(World *world)
 {
     worldObj = world;
-    for (int i = 0; i < 4; i++)
+    for (int i = 0; i < kFxLayerCount; i++)
     {
         fxEvictCursor[i] = 0;
         fxLayers[i].clear();
@@ -317,7 +335,7 @@ void EffectRenderer::addBlockHitEffects(int_t i, int_t j, int_t k, int_t l)
 
 int_t EffectRenderer::getLayerParticleCount(int_t layer) const
 {
-    if (layer < 0 || layer >= 4)
+    if (layer < 0 || layer >= kFxLayerCount)
         return 0;
     return static_cast<int_t>(fxLayers[layer].size());
 }
@@ -325,6 +343,7 @@ int_t EffectRenderer::getLayerParticleCount(int_t layer) const
 std::string EffectRenderer::getStatistics()
 {
     std::ostringstream oss;
-    oss << (fxLayers[0].size() + fxLayers[1].size() + fxLayers[2].size());
+    oss << (fxLayers[0].size() + fxLayers[1].size() + fxLayers[2].size()
+            + fxLayers[4].size() + fxLayers[5].size() + fxLayers[6].size());
     return oss.str();
 }

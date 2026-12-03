@@ -14,6 +14,7 @@
 #include "java/Arithmetic.h"
 
 #include "Block.h"
+#include "NewFeatures.h"
 #include "BlockBed.h"
 #include "BlockDoor.h"
 #include "BlockFire.h"
@@ -901,6 +902,9 @@ bool RenderBlocks::renderBlockByRenderType(Block *block, int_t i, int_t j, int_t
 bool RenderBlocks::renderBlockBed(Block *block, int_t i, int_t j, int_t k)
 {
 	Tessellator *tessellator = &Tessellator::instance;
+	// From erluza 997144c6: coloured beds use the external /newfeatures_beds.png atlas.
+	if (block != nullptr && NewFeatures::isBedBlock(block->blockID) && NewFeatures::bedTextureId() > 0)
+		tessellator = Tessellator::instance.getSubTessellator(NewFeatures::bedTextureId());
 	int_t l = accessGetBlockMetadata(i, j, k);
 	int_t i1 = BlockBed::getDirectionFromMetadata(l);
 	bool flag = BlockBed::isBlockFootOfBed(l);
@@ -3986,6 +3990,14 @@ Tessellator *RenderBlocks::resolveFaceTexture(Block *block, int_t side, int_t x,
 	Tessellator *tessellator = &Tessellator::instance;
 	if (overrideBlockTexture >= 0 || blockAccess == nullptr || block == nullptr)
 		return tessellator;
+
+	// From erluza 997144c6: route NewFeatures blocks through sub-tessellator texture groups.
+	if (NewFeatures::available() && std::strcmp(block->getTextureFile(), "/terrain.png") != 0)
+	{
+		const int texId = NewFeatures::textureIdForBlock(block);
+		if (texId > 0)
+			return Tessellator::instance.getSubTessellator(texId);
+	}
 
 	int_t textureId = 0;
 	if (Config::isConnectedTextures())

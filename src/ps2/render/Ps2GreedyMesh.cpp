@@ -4,6 +4,8 @@
 
 #include "ps2/render/Ps2Tuning.h"
 
+#include <cstring>
+
 #include "net/minecraft/src/Block.h"
 #include "net/minecraft/src/BlockGrass.h"
 #include "net/minecraft/src/BlockLeaves.h"
@@ -482,6 +484,11 @@ static void faceCellCoordinates(int_t face, int_t slice, int_t u, int_t v,
 bool ps2_is_greedy_cube(Block *block)
 {
 	if (block == nullptr || block->blockID < 0 || block->blockID >= Block::BLOCK_REGISTRY_SIZE)
+		return false;
+
+	// From erluza 997144c6: blocks using an external atlas (NewFeatures) cannot
+	// enter the /terrain.png greedy mesh; route them through RenderBlocks texture groups.
+	if (block->getTextureFile() != nullptr && std::strcmp(block->getTextureFile(), "/terrain.png") != 0)
 		return false;
 
 	// Grass uses a side overlay/tint path and stays in RenderBlocks. Leaves are

@@ -35,8 +35,9 @@ protected:
     World *worldObj;
 
 private:
-    std::vector<std::unique_ptr<EntityFX>> fxLayers[4];
-    int_t                    fxEvictCursor[4];
+    static constexpr int_t kFxLayerCount = 7;
+    std::vector<std::unique_ptr<EntityFX>> fxLayers[kFxLayerCount];
+    int_t                    fxEvictCursor[kFxLayerCount];
     EntityFX                *currentlyUpdatingEffect;
     RenderEngine            *renderer;
     Random                   rand;

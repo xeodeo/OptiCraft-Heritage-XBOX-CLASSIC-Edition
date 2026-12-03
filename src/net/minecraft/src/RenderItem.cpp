@@ -8,6 +8,7 @@
 #include "EntityItem.h"
 #include "ItemStack.h"
 #include "Block.h"
+#include "NewFeatures.h"
 #include "Tessellator.h"
 #include "Item.h"
 #include "RenderManager.h"
@@ -148,7 +149,7 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
     }
     renderTranslate((float)d, (float)d1 + f2, (float)d2);
     renderEnable(RenderCapability::RescaleNormal);
-    if (itemstack->itemID >= 0 && itemstack->itemID < 256 && Block::blocksList[itemstack->itemID] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[itemstack->itemID]->getRenderType()) && !hasCustomItemIcon(itemstack->getItem())) {
+    if (itemstack->itemID >= 0 && itemstack->itemID < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[itemstack->itemID] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[itemstack->itemID]->getRenderType()) && !hasCustomItemIcon(itemstack->getItem())) {
         if (renderInFrame) {
             renderScale(1.25f, 1.25f, 1.25f);
             renderTranslate(0.0f, 0.05f, 0.0f);
@@ -156,9 +157,16 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
         } else {
             renderRotate(f3, 0.0f, 1.0f, 0.0f);
         }
-        loadTexture("/terrain.png");
+        // From erluza 997144c6: bind external atlas for NewFeatures 3D blocks.
+        Block* block = Block::blocksList[itemstack->itemID];
+        const int blockTexture = NewFeatures::textureForBlock(
+            renderManager != nullptr ? renderManager->renderEngine : nullptr, block);
+        if (blockTexture > 0)
+            renderBindTexture(blockTexture);
+        else
+            loadTexture("/terrain.png");
         float f4 = 0.25f;
-        const int renderType = Block::blocksList[itemstack->itemID]->getRenderType();
+        const int renderType = block->getRenderType();
         if (renderType == 1 || renderType == 19 || renderType == 12 || renderType == 2) {
             f4 = 0.5f;
         }
@@ -171,7 +179,7 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
                 float f9 = ((random.nextFloat() * 2.0f - 1.0f) * 0.2f) / f4;
                 renderTranslate(f5, f7, f9);
             }
-            renderBlocks->renderBlockOnInventory(Block::blocksList[itemstack->itemID], itemstack->getItemDamage(), 1.0f);
+            renderBlocks->renderBlockOnInventory(block, itemstack->getItemDamage(), 1.0f);
             renderPopMatrix();
         }
     } else {
@@ -183,15 +191,29 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
         }
         const char *customTex = item->getCustomIconTexture();
         const bool useCustomTex = (customTex != nullptr && !PlatformResources::resolveAsset(customTex).empty());
-        loadTexture(useCustomTex ? customTex : "/gui/items.png");
+        if (useCustomTex) {
+            loadTexture(customTex);
+        } else {
+            const int itemTexture = NewFeatures::textureForItem(
+                renderManager != nullptr ? renderManager->renderEngine : nullptr, item);
+            if (itemTexture > 0)
+                renderBindTexture(itemTexture);
+            else
+                loadTexture("/gui/items.png");
+        }
         const int renderPasses = (!useCustomTex && item->func_46058_c()) ? 2 : 1;
         for (int renderPass = 0; renderPass < renderPasses; ++renderPass) {
             const int icon = (!useCustomTex && item->func_46058_c())
                 ? item->func_46057_a(itemstack->getItemDamage(), renderPass)
                 : itemstack->getIconIndex();
-            if (!useCustomTex && !item->func_46058_c() && itemstack->itemID < 256 &&
-                (Block::blocksList[itemstack->itemID] == nullptr || Block::blocksList[itemstack->itemID]->getItemIconName() == nullptr)) {
-                loadTexture("/terrain.png");
+            if (!useCustomTex && !item->func_46058_c() && itemstack->itemID >= 0 && itemstack->itemID < Block::BLOCK_REGISTRY_SIZE &&
+                Block::blocksList[itemstack->itemID] != nullptr && Block::blocksList[itemstack->itemID]->getItemIconName() == nullptr) {
+                const int blockTexture = NewFeatures::textureForBlock(
+                    renderManager != nullptr ? renderManager->renderEngine : nullptr, Block::blocksList[itemstack->itemID]);
+                if (blockTexture > 0)
+                    renderBindTexture(blockTexture);
+                else
+                    loadTexture("/terrain.png");
             }
 
             if (field_27004_a) {
@@ -250,10 +272,11 @@ void RenderItem::drawItemIntoGui(FontRenderer* fontrenderer, RenderEngine* rende
         renderEnable(RenderCapability::CullFace);
         return;
     }
-    if (i >= 0 && i < 256 && Block::blocksList[i] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[i]->getRenderType()) && !hasCustomItemIcon(item)) {
+    if (i >= 0 && i < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[i] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[i]->getRenderType()) && !hasCustomItemIcon(item)) {
         int j1 = i;
-        renderengine->bindTexture(renderengine->getTexture("/terrain.png"));
         Block* block = Block::blocksList[j1];
+        const int blockTexture = NewFeatures::textureForBlock(renderengine, block);
+        renderengine->bindTexture(blockTexture > 0 ? blockTexture : renderengine->getTexture("/terrain.png"));
         renderPushMatrix();
         renderTranslate(l - 2, i1 + 3, -3.0f + zLevel);
         renderScale(10.0f, 10.0f, 10.0f);
@@ -273,11 +296,13 @@ void RenderItem::drawItemIntoGui(FontRenderer* fontrenderer, RenderEngine* rende
         renderBlocks->renderBlockOnInventory(block, j, 1.0f);
         renderBlocks->field_31088_b = true;
         renderPopMatrix();
+        renderengine->bindTexture(renderengine->getTexture("/terrain.png"));
     } else if (item->func_46058_c()) {
         renderDisable(RenderCapability::Lighting);
         renderEnable(RenderCapability::AlphaTest);
         renderAlphaFunc(RenderCompare::Greater, 0.1f);
-        renderengine->bindTexture(renderengine->getTexture("/gui/items.png"));
+        const int itemTexture = NewFeatures::textureForItem(renderengine, item);
+        renderengine->bindTexture(itemTexture > 0 ? itemTexture : renderengine->getTexture("/gui/items.png"));
         for (int renderPass = 0; renderPass <= 1; ++renderPass) {
             const int icon = item->func_46057_a(j, renderPass);
             const int color = stack != nullptr ? item->getColorFromItemStack(stack, renderPass) : item->getColorFromDamage(j, renderPass);
@@ -312,10 +337,12 @@ void RenderItem::drawItemIntoGui(FontRenderer* fontrenderer, RenderEngine* rende
             tessellator->addVertexWithUV(l + 0, i1 + 0, zLevel, 0.0f, 0.0f);
             tessellator->draw();
         } else {
-            if (i < 256 && (Block::blocksList[i] == nullptr || Block::blocksList[i]->getItemIconName() == nullptr)) {
-                renderengine->bindTexture(renderengine->getTexture("/terrain.png"));
+            if (i >= 0 && i < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[i] != nullptr && Block::blocksList[i]->getItemIconName() == nullptr) {
+                const int blockTexture = NewFeatures::textureForBlock(renderengine, Block::blocksList[i]);
+                renderengine->bindTexture(blockTexture > 0 ? blockTexture : renderengine->getTexture("/terrain.png"));
             } else {
-                renderengine->bindTexture(renderengine->getTexture("/gui/items.png"));
+                const int itemTexture = NewFeatures::textureForItem(renderengine, item);
+                renderengine->bindTexture(itemTexture > 0 ? itemTexture : renderengine->getTexture("/gui/items.png"));
             }
             int k1 = stack != nullptr ? item->getColorFromItemStack(stack, 0) : item->getColorFromDamage(j, 0);
             float f = (float)(k1 >> 16 & 0xff) / 255.0f;

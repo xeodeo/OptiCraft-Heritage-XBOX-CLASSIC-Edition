@@ -3,6 +3,7 @@
 #include "ItemStack.h"
 #include "Item.h"
 #include "Block.h"
+#include "NewFeatures.h"
 #include "BlockFire.h"
 #include "Material.h"
 #include "MathHelper.h"
@@ -101,15 +102,27 @@ void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, 
     }
 
     renderPushMatrix();
-    if (itemstack->itemID >= 0 && itemstack->itemID < 256 && Block::blocksList[itemstack->itemID] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[itemstack->itemID]->getRenderType()) && !hasCustomItemIcon(itemstack->getItem())) {
+    if (itemstack->itemID >= 0 && itemstack->itemID < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[itemstack->itemID] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[itemstack->itemID]->getRenderType()) && !hasCustomItemIcon(itemstack->getItem())) {
+        // From erluza 997144c6: bind external atlas for NewFeatures 3D blocks in hand.
+        Block* block = Block::blocksList[itemstack->itemID];
+        const int blockTexture = NewFeatures::textureForBlock(mc->renderEngine, block);
+        renderBindTexture(blockTexture > 0 ? blockTexture : mc->renderEngine->getTexture("/terrain.png"));
+        renderBlocksInstance->renderBlockAsItem(block, itemstack->getItemDamage(), 1.0f);
         renderBindTexture(mc->renderEngine->getTexture("/terrain.png"));
-        renderBlocksInstance->renderBlockAsItem(Block::blocksList[itemstack->itemID], itemstack->getItemDamage(), 1.0f);
     } else {
         const char *customTex = item->getCustomIconTexture();
         const bool useCustomTex = (customTex != nullptr && !PlatformResources::resolveAsset(customTex).empty());
-        const bool blockAtlas = !useCustomTex && itemstack->itemID < 256 &&
-            (Block::blocksList[itemstack->itemID] == nullptr || Block::blocksList[itemstack->itemID]->getItemIconName() == nullptr);
-        renderBindTexture(mc->renderEngine->getTexture(useCustomTex ? customTex : (blockAtlas ? "/terrain.png" : "/gui/items.png")));
+        const bool blockAtlas = !useCustomTex && itemstack->itemID >= 0 && itemstack->itemID < Block::BLOCK_REGISTRY_SIZE &&
+            Block::blocksList[itemstack->itemID] != nullptr && Block::blocksList[itemstack->itemID]->getItemIconName() == nullptr;
+        if (useCustomTex) {
+            renderBindTexture(mc->renderEngine->getTexture(customTex));
+        } else if (blockAtlas) {
+            const int blockTexture = NewFeatures::textureForBlock(mc->renderEngine, Block::blocksList[itemstack->itemID]);
+            renderBindTexture(blockTexture > 0 ? blockTexture : mc->renderEngine->getTexture("/terrain.png"));
+        } else {
+            const int itemTexture = NewFeatures::textureForItem(mc->renderEngine, item);
+            renderBindTexture(itemTexture > 0 ? itemTexture : mc->renderEngine->getTexture("/gui/items.png"));
+        }
         Tessellator* tessellator = &Tessellator::instance;
         int icon = entityliving->getItemIcon(itemstack, renderPass);
         float minU = useCustomTex ? 0.0f : (static_cast<float>((icon % 16) * 16) + 0.0f) / 256.0f;
@@ -528,10 +541,10 @@ void ItemRenderer::renderOverlays(float f) {
         int j  = MathHelper::floor_double(mc->thePlayer->posX);
         int l  = MathHelper::floor_double(mc->thePlayer->posY);
         int i1 = MathHelper::floor_double(mc->thePlayer->posZ);
-        int j1 = mc->renderEngine->getTexture("/terrain.png");
-        renderBindTexture(j1);
         int k1 = mc->theWorld->getBlockId(j, l, i1);
-        if (mc->theWorld->isBlockNormalCube(j, l, i1)) {
+        if (mc->theWorld->isBlockNormalCube(j, l, i1) && k1 >= 0 && k1 < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[k1] != nullptr) {
+            const int blockTex = NewFeatures::textureForBlock(mc->renderEngine, Block::blocksList[k1]);
+            renderBindTexture(blockTex > 0 ? blockTex : mc->renderEngine->getTexture("/terrain.png"));
             renderInsideOfBlock(f, Block::blocksList[k1]->getBlockTextureFromSide(2));
         } else {
             for (int l1 = 0; l1 < 8; l1++) {

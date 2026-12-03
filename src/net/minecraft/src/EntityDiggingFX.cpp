@@ -1,6 +1,7 @@
 #include "EntityDiggingFX.h"
 
 #include "Block.h"
+#include "NewFeatures.h"
 #include "Tessellator.h"
 #include "World.h"
 
@@ -11,7 +12,10 @@ EntityDiggingFX::EntityDiggingFX(World *world, double d, double d1, double d2,
 {
 	field_32001_o = 0;
 	field_4082_a = block;
-	particleTextureIndex = block->getBlockTextureFromSideAndMetadata(0, j);
+	// From erluza 997144c6: NewFeatures coloured beds sample their tile in the bed atlas.
+	particleTextureIndex = NewFeatures::isBedBlock(block->blockID)
+		? NewFeatures::bedParticleTile(block->blockID)
+		: block->getBlockTextureFromSideAndMetadata(0, j);
 	particleGravity = block->blockParticleGravity;
 	particleRed = particleGreen = particleBlue = 0.6f;
 	particleScale /= 2.0f;
@@ -33,6 +37,13 @@ EntityDiggingFX *EntityDiggingFX::applyColourMultiplier(int_t i, int_t j, int_t 
 
 int_t EntityDiggingFX::getFXLayer()
 {
+	if (field_4082_a != nullptr && NewFeatures::available())
+	{
+		if (NewFeatures::isBedBlock(field_4082_a->blockID))
+			return 5;
+		if (NewFeatures::isNewFeatureBlock(field_4082_a->blockID))
+			return NewFeatures::usesSecondAtlas(field_4082_a->blockID) ? 6 : 4;
+	}
 	return 1;
 }
 

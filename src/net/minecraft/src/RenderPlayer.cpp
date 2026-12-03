@@ -27,6 +27,7 @@
 
 
 #include "InventoryPlayer.h"
+#include "NewFeatures.h"
 #include "ModelRenderer.h"
 #include "MathHelper.h"
 #include "NBTTagCompound.h"
@@ -73,6 +74,14 @@ int RenderPlayer::setArmorModel(EntityPlayer* entityPlayer, int i, float)
     if (const char* custom = armor->getCustomArmorTexture(i != 2 ? 1 : 2))
     {
         loadTexture(custom);
+    }
+    else if (armor->renderIndex >= 5)
+    {
+        // From erluza 997144c6: copper (5) and netherite (6) worn armor textures.
+        const int texture = NewFeatures::armorTextureForRenderIndex(armor->renderIndex, i == 2);
+        if (texture <= 0)
+            return -1;
+        renderBindTexture(texture);
     }
     else
     {

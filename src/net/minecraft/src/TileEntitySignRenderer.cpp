@@ -3,6 +3,8 @@
 #include "platform/RenderAPI.h"
 #include "TileEntitySign.h"
 #include "SignModel.h"
+#include "BlockSign.h"
+#include "NewFeatures.h"
 #include "Block.h"
 #include "FontRenderer.h"
 #include "ModelRenderer.h"
@@ -25,9 +27,10 @@ bool TileEntitySignRenderer::renderTileEntitySignParts(TileEntitySign *tileentit
         return false;
 
     Block *block = tileentitysign->getBlockType();
+    BlockSign *signBlock = dynamic_cast<BlockSign *>(block);
     renderPushMatrix();
     const float f1 = 0.6666667f;
-    if (block == Block::signPost)
+    if (signBlock != nullptr && signBlock->isFreestandingSign())
     {
         renderTranslate((float)d + 0.5f, (float)d1 + 0.75f * f1, (float)d2 + 0.5f);
         const float f2 = (float)(tileentitysign->getBlockMetadata() * 360) / 16.0f;
@@ -49,7 +52,12 @@ bool TileEntitySignRenderer::renderTileEntitySignParts(TileEntitySign *tileentit
 
     if (renderStaticPart)
     {
-        bindTextureByName("/item/sign.png");
+        // From erluza 997144c6: per-wood sign board texture from newfeatures.pak.
+        const int signTexture = NewFeatures::signTextureForBlock(block != nullptr ? block->blockID : -1);
+        if (signTexture > 0)
+            renderBindTexture(signTexture);
+        else
+            bindTextureByName("/item/sign.png");
         renderPushMatrix();
         renderScale(f1, -f1, -f1);
         signModel->renderStaticPart();
