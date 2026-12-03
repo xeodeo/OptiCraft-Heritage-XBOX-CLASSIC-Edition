@@ -15,7 +15,7 @@
 BlockFire::BlockFire(int_t i, int_t j) :
 	Block(i, j, Material::fire)
 {
-	for (int_t l = 0; l < 256; l++)
+	for (int_t l = 0; l < Block::BLOCK_REGISTRY_SIZE; l++)
 	{
 		chanceToEncourageFire[l] = 0;
 		abilityToCatchFire[l] = 0;
@@ -46,6 +46,8 @@ void BlockFire::initializeBlock()
 
 void BlockFire::setBurnRate(int_t i, int_t j, int_t k)
 {
+	if (i < 0 || i >= Block::BLOCK_REGISTRY_SIZE)
+		return;
 	chanceToEncourageFire[i] = j;
 	abilityToCatchFire[i] = k;
 }
@@ -191,7 +193,8 @@ void BlockFire::updateTick(World *world, int_t i, int_t j, int_t k, Random &rand
 
 void BlockFire::tryToCatchBlockOnFire(World *world, int_t i, int_t j, int_t k, int_t l, Random &random, int_t i1)
 {
-	int_t j1 = abilityToCatchFire[world->getBlockId(i, j, k)];
+	const int_t targetId = world->getBlockId(i, j, k);
+	const int_t j1 = (targetId >= 0 && targetId < Block::BLOCK_REGISTRY_SIZE) ? abilityToCatchFire[targetId] : 0;
 	if (random.nextInt(l) < j1)
 	{
 		bool flag = world->getBlockId(i, j, k) == Block::tnt->blockID;
@@ -251,12 +254,14 @@ bool BlockFire::isCollidable()
 
 bool BlockFire::canBlockCatchFire(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k)
 {
-	return chanceToEncourageFire[iblockaccess->getBlockId(i, j, k)] > 0;
+	const int_t id = iblockaccess->getBlockId(i, j, k);
+	return id >= 0 && id < Block::BLOCK_REGISTRY_SIZE && chanceToEncourageFire[id] > 0;
 }
 
 int_t BlockFire::getChanceToEncourageFire(World *world, int_t i, int_t j, int_t k, int_t l)
 {
-	int_t i1 = chanceToEncourageFire[world->getBlockId(i, j, k)];
+	const int_t id = world->getBlockId(i, j, k);
+	int_t i1 = (id >= 0 && id < Block::BLOCK_REGISTRY_SIZE) ? chanceToEncourageFire[id] : 0;
 	if (i1 > l)
 	{
 		return i1;

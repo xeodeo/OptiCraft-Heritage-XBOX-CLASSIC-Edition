@@ -92,13 +92,13 @@ private:
 	{
 		return y << 8 | z << 4 | x;
 	}
-	// Console builds keep a 256-entry block registry (Block::BLOCK_REGISTRY_SIZE)
-	// and drop stored ids outside it, matching the check in the .cpp before the
-	// readers moved here.
+	// Console builds keep a 1024-entry block registry (Block::BLOCK_REGISTRY_SIZE)
+	// backed by the Anvil Add nibble (blockMSBArray) for ids >= 256, and drop
+	// stored ids outside it.
 	static int_t normalizeStoredBlockId(int_t blockId)
 	{
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
-		if (blockId < 0 || blockId >= 256)
+		if (blockId < 0 || blockId >= 1024)
 			return 0;
 #endif
 		return blockId;

@@ -25,12 +25,13 @@ public:
 	bool func_82506_l() override;
 	void randomDisplayTick(World *world, int_t i, int_t j, int_t k, Random &random) override;
 
-private:
 	void setBurnRate(int_t i, int_t j, int_t k);
+
+private:
 	void tryToCatchBlockOnFire(World *world, int_t i, int_t j, int_t k, int_t l, Random &random, int_t i1);
 	bool hasFlammableNeighbor(World *world, int_t i, int_t j, int_t k);
 	int_t getChanceOfNeighborsEncouragingFire(World *world, int_t i, int_t j, int_t k);
 
-	int_t chanceToEncourageFire[256];
-	int_t abilityToCatchFire[256];
+	int_t chanceToEncourageFire[Block::BLOCK_REGISTRY_SIZE];
+	int_t abilityToCatchFire[Block::BLOCK_REGISTRY_SIZE];
 };

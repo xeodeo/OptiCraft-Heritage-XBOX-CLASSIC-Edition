@@ -14,8 +14,8 @@ namespace
 
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
 // The inline normalizeStoredBlockId() in the header hardcodes this bound.
-static_assert(Block::BLOCK_REGISTRY_SIZE == 256,
-              "ExtendedBlockStorage::normalizeStoredBlockId assumes a 256-entry console registry");
+static_assert(Block::BLOCK_REGISTRY_SIZE == 1024,
+              "ExtendedBlockStorage::normalizeStoredBlockId assumes a 1024-entry console registry");
 #endif
 
 ExtendedBlockStorage::ExtendedBlockStorage(int_t yBaseIn)

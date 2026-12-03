@@ -856,7 +856,8 @@ void Block::harvestBlock(World *world, EntityPlayer *entityplayer, int_t i, int_
 	if (world == nullptr || entityplayer == nullptr)
 		return;
 
-	entityplayer->addStat(StatList::mineBlockStatArray[blockID], 1);
+	if (blockID >= 0 && blockID < 256 && StatList::mineBlockStatArray[blockID] != nullptr)
+		entityplayer->addStat(StatList::mineBlockStatArray[blockID], 1);
 	entityplayer->addExhaustion(0.025f);
 	if (func_50074_q() && EnchantmentHelper::getSilkTouchModifier(entityplayer->inventory))
 	{
@@ -1227,7 +1228,7 @@ void Block::initialize()
 	// Java's in-ctor virtual dispatch gets this right; C++ does not. Recompute here, now that each block
 	// is fully constructed so the override resolves correctly. Preserve any explicit setLightOpacity().
 	// The face-culling and static-opacity contracts have the same ctor-dispatch pitfall, so recompute them too.
-	for (int_t i = 0; i < 256; i++)
+	for (int_t i = 0; i < BLOCK_REGISTRY_SIZE; i++)
 	{
 		if (blocksList[i] != nullptr)
 		{
@@ -1277,7 +1278,7 @@ void Block::cleanup()
 	delete soundAnvilFootstep; soundAnvilFootstep = nullptr;
 
 	// Blocks (via blocksList to avoid double-free)
-	for (int i = 0; i < 256; i++)
+	for (int i = 0; i < BLOCK_REGISTRY_SIZE; i++)
 	{
 		if (blocksList[i] != nullptr)
 		{

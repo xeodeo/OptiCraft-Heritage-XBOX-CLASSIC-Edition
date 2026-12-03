@@ -216,7 +216,9 @@ public:
 	static StepSound *soundAnvilFootstep;
 
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
-	static constexpr int_t BLOCK_REGISTRY_SIZE = 256;
+	// Raised from 256 to 1024 to fit optional 26.3 NewFeatures blocks (512..875)
+	// using 1.5.2 Anvil blockMSBArray while keeping 0..255 reserved for vanilla 1.5.2..1.12.2.
+	static constexpr int_t BLOCK_REGISTRY_SIZE = 1024;
 #else
 	static constexpr int_t BLOCK_REGISTRY_SIZE = 4096;
 #endif
