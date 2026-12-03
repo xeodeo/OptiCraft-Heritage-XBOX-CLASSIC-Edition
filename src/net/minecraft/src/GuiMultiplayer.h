@@ -81,6 +81,7 @@ private:
     GuiButton *buttonEdit;
     GuiButton *buttonSelect;
     GuiButton *buttonDelete;
+    GuiButton *buttonAccount;
     bool deleteClicked;
     bool addClicked;
     bool editClicked;

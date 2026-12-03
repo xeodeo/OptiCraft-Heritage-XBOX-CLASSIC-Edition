@@ -13,7 +13,10 @@
 #include "GuiButton.h"
 #ifndef NO_NETWORK
 #include "GuiConnecting.h"
+#include "GuiMicrosoftLogin.h"
+#include "MicrosoftAccount.h"
 #include "platform/Log.h"
+#include "platform/PlatformConfig.h"
 #include "ProtocolTranslator340IO.h"
 #if defined(XBOX_PLATFORM) && !defined(NO_NETWORK)
 #include "xbox/system/XboxNetwork.h"
@@ -45,6 +48,7 @@
 namespace
 {
 constexpr int_t SERVER_LIST_FOCUS = -1;
+constexpr int_t BUTTON_MICROSOFT_ACCOUNT = 11;
 constexpr int_t TOP_BUTTONS[] = {1, 4, 3};
 constexpr int_t BOTTOM_BUTTONS[] = {7, 2, 8, 0};
 constexpr std::size_t MAX_SERVER_LIST_BYTES = 1024 * 1024;
@@ -54,7 +58,7 @@ std::atomic<int_t> GuiMultiplayer::threadsPending{0};
 
 GuiMultiplayer::GuiMultiplayer(GuiScreen *parent)
     : parentScreen(parent), serverSlotContainer(nullptr), selectedServer(-1),
-      buttonEdit(nullptr), buttonSelect(nullptr), buttonDelete(nullptr),
+      buttonEdit(nullptr), buttonSelect(nullptr), buttonDelete(nullptr), buttonAccount(nullptr),
       deleteClicked(false), addClicked(false), editClicked(false), directClicked(false),
       controllerFocus(SERVER_LIST_FOCUS)
 {
@@ -218,6 +222,21 @@ void GuiMultiplayer::initGuiControls()
                                         translate->translateKey("selectServer.refresh")));
     controlList.push_back(new GuiButton(0, width / 2 + 80, height - 28, 75, 20,
                                         translate->translateKey("gui.cancel")));
+    buttonAccount = nullptr;
+#if PLATFORM_PS2
+    if (MicrosoftAccounts::loginSupported())
+    {
+        const bool es = translate != nullptr && translate->getCurrentLanguage().rfind("es_", 0) == 0;
+        std::string label;
+        if (MicrosoftAccounts::hasAccount())
+            label = "MS: " + MicrosoftAccounts::account().username;
+        else
+            label = es ? "Cuenta Microsoft" : "Microsoft Login";
+        const int_t bw = std::min<int_t>(128, std::max<int_t>(96, width / 3));
+        buttonAccount = new GuiButton(BUTTON_MICROSOFT_ACCOUNT, width - bw - 6, 6, bw, 20, label);
+        controlList.push_back(buttonAccount);
+    }
+#endif
 
     if (serverSlotContainer != nullptr)
         serverSlotContainer->registerScrollButtons(controlList, 9, 10);
@@ -284,6 +303,12 @@ void GuiMultiplayer::actionPerformed(GuiButton *button)
     {
         mc->displayGuiScreen(new GuiMultiplayer(parentScreen));
     }
+#if PLATFORM_PS2
+    else if (button->id == BUTTON_MICROSOFT_ACCOUNT)
+    {
+        mc->displayGuiScreen(new GuiMicrosoftLogin(this));
+    }
+#endif
     else if (serverSlotContainer != nullptr)
     {
         serverSlotContainer->actionPerformed(button);
@@ -546,10 +571,38 @@ void GuiMultiplayer::moveControllerFocusVertical(int_t direction)
                 mc->sndManager->playSoundFX("random.focus", 1.0f, 1.0f);
             return;
         }
+#if PLATFORM_PS2
+        if (direction < 0 && buttonAccount != nullptr)
+        {
+            focusButton(BUTTON_MICROSOFT_ACCOUNT);
+            return;
+        }
+#endif
         if (direction > 0)
             moveControllerFocusHorizontal(1);
         return;
     }
+
+#if PLATFORM_PS2
+    if (controllerFocus == BUTTON_MICROSOFT_ACCOUNT)
+    {
+        if (direction > 0)
+        {
+            if (!serverList.empty())
+            {
+                controllerFocus = SERVER_LIST_FOCUS;
+                syncControllerFocus();
+                if (mc != nullptr && mc->sndManager != nullptr)
+                    mc->sndManager->playSoundFX("random.focus", 1.0f, 1.0f);
+            }
+            else
+            {
+                focusButton(4);
+            }
+        }
+        return;
+    }
+#endif
 
     bool inTopRow = false;
     bool inBottomRow = false;
@@ -564,6 +617,12 @@ void GuiMultiplayer::moveControllerFocusVertical(int_t direction)
             if (mc != nullptr && mc->sndManager != nullptr)
                 mc->sndManager->playSoundFX("random.focus", 1.0f, 1.0f);
         }
+#if PLATFORM_PS2
+        else if (buttonAccount != nullptr)
+        {
+            focusButton(BUTTON_MICROSOFT_ACCOUNT);
+        }
+#endif
         return;
     }
     if ((direction > 0 && inBottomRow) || (direction < 0 && !inBottomRow) ||
@@ -638,6 +697,15 @@ void GuiMultiplayer::handleSpecializedMenuInput()
         openServerInfo(selectedServer);
         return;
     }
+#if PLATFORM_PS2
+    if ((pad.pressed & PLATFORM_TEXT_TAB_LEFT) != 0 && buttonAccount != nullptr)
+    {
+        if (mc != nullptr && mc->sndManager != nullptr)
+            mc->sndManager->playSoundFX("random.click", 1.0f, 1.0f);
+        mc->displayGuiScreen(new GuiMicrosoftLogin(this));
+        return;
+    }
+#endif
     if ((pad.pressed & (PLATFORM_TEXT_TYPE | PLATFORM_TEXT_ENTER)) != 0)
         activateControllerFocus();
 #endif
@@ -676,6 +744,14 @@ void GuiMultiplayer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
     if (serverSlotContainer != nullptr)
         serverSlotContainer->drawScreen(mouseX, mouseY, partialTick);
     drawCenteredString(fontRenderer, translate->translateKey("multiplayer.title"), width / 2, 20, 0xffffff);
+#if PLATFORM_PS2
+    if (buttonAccount != nullptr)
+    {
+        const bool es = translate != nullptr && translate->getCurrentLanguage().rfind("es_", 0) == 0;
+        drawString(fontRenderer, es ? "L1: Microsoft" : "L1: Microsoft", 8, 12,
+                   MicrosoftAccounts::hasAccount() ? 0x55FF55 : 0xA0A0A0);
+    }
+#endif
 #endif
     GuiScreen::drawScreen(mouseX, mouseY, partialTick);
     if (!lagTooltip.empty())

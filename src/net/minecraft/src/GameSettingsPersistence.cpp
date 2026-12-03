@@ -4,6 +4,10 @@
 #include "platform/world/ViewDistancePolicy.h"
 #include "Minecraft.h"
 #include "Session.h"
+#include "platform/PlatformConfig.h"
+#if PLATFORM_PS2
+#include "MicrosoftAccount.h"
+#endif
 #include "java/String.h"
 #include "java/Arithmetic.h"
 #ifdef PS2_PLATFORM
@@ -403,6 +407,10 @@ void GameSettings::loadOptions()
 	// offline name after options.txt has been read so the next handshake uses it.
 	if (mc != nullptr && mc->session != nullptr)
 		mc->session->username = playerName;
+#if PLATFORM_PS2
+	// When signed in with Microsoft on PS2, override the offline name with the profile name.
+	MicrosoftAccounts::applyToSession(mc != nullptr ? mc->session : nullptr);
+#endif
 }
 
 float GameSettings::parseFloat(const std::string &s)
