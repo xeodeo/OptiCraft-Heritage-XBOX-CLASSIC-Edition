@@ -511,7 +511,8 @@ JavaNetwork::HttpResult executeStream(const TcpOps &ops,
 
         if (!allowNon2xxBody)
         {
-            if (statusCode == 404 || statusCode == 400 || statusCode == 403 || statusCode == 410 || statusCode == 422)
+            // WHY no 403: the old Xbox code returned InvalidResponse there, so GuiSearchSkin retries over https.
+            if (statusCode == 404 || statusCode == 400 || statusCode == 410 || statusCode == 422)
                 return JavaNetwork::HttpResult::NotFound;
             if (statusCode < 200 || statusCode >= 300)
                 return JavaNetwork::HttpResult::InvalidResponse;

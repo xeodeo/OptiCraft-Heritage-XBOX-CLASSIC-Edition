@@ -606,6 +606,9 @@ namespace Ps2UsbInput
 
 void initialize()
 {
+    // WHY: disabled for now. On the real PS2 (03-12) the boot hung right after loading ps2kbd.irx on top of
+    // our embedded usbd; until agy fixes it, USB keyboard/mouse stay off so the game boots.
+    return;
     ee_thread_t th = {};
     th.func = (void*)initThread;
     th.stack = s_initStack;

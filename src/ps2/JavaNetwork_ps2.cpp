@@ -695,35 +695,14 @@ HttpResult httpGetToMemory(const std::string &url, std::vector<unsigned char> &o
     return ConsoleHttp::httpGetToMemory(ps2TcpOps(), url, out, maxBytes, outStatusCode, options);
 }
 
-bool readUrl(const std::string &url, std::vector<unsigned char> &data)
-{
-    return httpGetUrl(url, data, nullptr, 256 * 1024, 8000) == HttpResult::Ok;
-}
-
-int getResponseCode(const std::string &url)
-{
-    std::vector<unsigned char> data;
-    int status = -1;
-    httpGetUrl(url, data, &status, 64 * 1024, 8000);
-    return status;
-}
-
-bool postUrl(const std::string &url, const std::string &contentType,
-             const std::string &body, std::vector<unsigned char> &response)
-{
-    ConsoleHttp::Request req;
-    req.method = "POST";
-    req.url = url;
-    if (!contentType.empty())
-        req.headers.emplace_back("Content-Type", contentType);
-    req.body = body;
-    ConsoleHttp::Response resp;
-    const HttpResult res = ConsoleHttp::httpRequest(ps2TcpOps(), req, resp);
-    if (res != HttpResult::Ok || resp.statusCode < 200 || resp.statusCode >= 300)
-        return false;
-    response = std::move(resp.body);
-    return true;
-}
+// WHY: these stay stubbed on PS2 even with HTTPS. Turning them on enabled skin threads per player
+// (ThreadDownloadImage, joined on the main thread), joinserver, the snooper and ThreadDownloadResources;
+// with a blocking lwIP connect that froze the game when leaving a world or with no cable. Only the
+// texture-pack downloader and the skin search use HTTPS on PS2 (httpGetUrl/httpGetStream).
+bool readUrl(const std::string &, std::vector<unsigned char> &) { return false; }
+int getResponseCode(const std::string &) { return -1; }
+bool postUrl(const std::string &, const std::string &, const std::string &,
+             std::vector<unsigned char> &) { return false; }
 #endif
 }
 
