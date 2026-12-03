@@ -37,7 +37,13 @@ bool hasChocoboKwehSound()
     static int s_state = -1;
     if (s_state < 0)
     {
+#if PLATFORM_PS2
+        // PS2 audio only loads .adp (the .ogg are pre-converted and dropped from the USB), so
+        // probing kweh.ogg always failed there and the chocobo fell back to the chicken sounds.
+        s_state = PlatformResources::resolveExisting("resources/newsound/mob/chocobo/kweh.adp").empty() ? 0 : 1;
+#else
         s_state = PlatformResources::resolveExisting("resources/newsound/mob/chocobo/kweh.ogg").empty() ? 0 : 1;
+#endif
     }
     return s_state == 1;
 }
