@@ -385,4 +385,19 @@ bool postUrl(const std::string &url, const std::string &contentType,
 
 } // namespace JavaNetwork
 
+#if defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS && !defined(NO_NETWORK)
+namespace ConsoleHttp
+{
+bool platformAuthSupported()
+{
+	return true;
+}
+
+JavaNetwork::HttpResult platformAuthRequest(const Request &request, Response &response)
+{
+	return httpRequest(JavaNetwork::xboxTcpOps(), request, response);
+}
+} // namespace ConsoleHttp
+#endif
+
 #endif // XBOX_PLATFORM

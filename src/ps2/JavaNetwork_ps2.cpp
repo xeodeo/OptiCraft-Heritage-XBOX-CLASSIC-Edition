@@ -727,4 +727,19 @@ bool postUrl(const std::string &url, const std::string &contentType,
 #endif
 }
 
+#if defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS && !defined(NO_NETWORK) && !defined(PS2_REMOTE_DEBUG)
+namespace ConsoleHttp
+{
+bool platformAuthSupported()
+{
+    return true;
+}
+
+JavaNetwork::HttpResult platformAuthRequest(const Request &request, Response &response)
+{
+    return httpRequest(JavaNetwork::ps2TcpOps(), request, response);
+}
+} // namespace ConsoleHttp
+#endif
+
 #endif

@@ -73,8 +73,13 @@ JavaNetwork::HttpResult httpGetToMemory(const TcpOps &ops,
                                         const JavaNetwork::HttpStreamOptions &options);
 
 // Generic GET/POST request with custom headers and selectable TLS verification
-// (used by postUrl and ready for Phase B2 Microsoft/Mojang auth).
+// (used by postUrl and Microsoft/Mojang auth).
 JavaNetwork::HttpResult httpRequest(const TcpOps &ops,
                                     const Request &request,
                                     Response &response);
+
+// Platform-dispatched StrictCa HTTPS auth transport (implemented by
+// JavaNetworkXbox.cpp on Xbox and JavaNetwork_ps2.cpp on PS2 when TLS is enabled).
+bool platformAuthSupported();
+JavaNetwork::HttpResult platformAuthRequest(const Request &request, Response &response);
 } // namespace ConsoleHttp

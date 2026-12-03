@@ -43,6 +43,10 @@ option(XBOX_AUTOPILOT "Test build: replay a scripted controller from D:/autopilo
 option(XBOX_LIMIT_MEMORY "Limit the title to the retail 64 MB even on 128 MB dev kits / xemu" ON)
 option(XBOX_ASYNC_CHUNK_IO "Experimental performance build: chunk generation and load on a background thread" OFF)
 set(MC_LOG_LEVEL "0" CACHE STRING "Unified diagnostic verbosity: 0=off, 1=info, 2=debug, 3=trace")
+# From erluza 7b484725: Microsoft identity platform client id for device-code login
+# (empty disables login; default is PrismLauncher's public client id).
+set(OPTICRAFT_MSA_CLIENT_ID "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb" CACHE STRING
+    "Microsoft identity platform client id for the login flow (empty = login unavailable)")
 set_property(CACHE MC_LOG_LEVEL PROPERTY STRINGS 0 1 2 3)
 set(XBOX_TITLE_NAME "OptiCraft by xeodeo" CACHE STRING "Title name embedded in the XBE")
 set(XBOX_TITLE_ID "0xFFFF4F43" CACHE STRING "Test title ID embedded in the XBE ('OC')")
@@ -200,6 +204,7 @@ target_compile_definitions(OptiCraft PRIVATE
     "_USE_STD_VECTOR_ALGORITHMS=0"
     "MBEDTLS_CONFIG_FILE=\"mbedtls_config_console.h\""
     $<$<BOOL:${XBOX_ENABLE_NETWORK}>:PLATFORM_CONSOLE_TLS=1>
+    "OPTICRAFT_MSA_CLIENT_ID=\"${OPTICRAFT_MSA_CLIENT_ID}\""
 )
 if(NOT XBOX_ENABLE_SOUND)
     target_compile_definitions(OptiCraft PRIVATE "NO_SOUND")

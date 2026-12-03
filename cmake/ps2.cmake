@@ -72,6 +72,10 @@ set(PS2_STATIC_IP ""      CACHE STRING "PS2 IP     a.b.c.d (vacio = DHCP)")
 set(PS2_STATIC_MASK    "255,255,255,0" CACHE STRING "PS2 mask   a,b,c,d")
 set(PS2_STATIC_GATEWAY "" CACHE STRING "PS2 gateway a.b.c.d (vacio = DHCP)")
 set(PS2_STATIC_DNS ""     CACHE STRING "PS2 DNS    a.b.c.d (vacio = gateway/1.1.1.1)")
+# From erluza 7b484725: Microsoft identity platform client id for device-code login
+# (empty disables login; default is PrismLauncher's public client id).
+set(OPTICRAFT_MSA_CLIENT_ID "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb" CACHE STRING
+    "Microsoft identity platform client id for the login flow (empty = login unavailable)")
 
 if(PS2_OPTIMIZATION_VALIDATION AND MC_LOG_LEVEL LESS 1)
     message(WARNING "PS2_OPTIMIZATION_VALIDATION needs MC_LOG_LEVEL=1 or higher to emit summaries")
@@ -372,6 +376,7 @@ target_compile_definitions(OptiCraft PRIVATE
     $<$<BOOL:${PS2_ENABLE_NETWORK}>:PS2_ENABLE_NETWORK=1>
     $<$<BOOL:${PS2_ENABLE_TLS}>:PLATFORM_CONSOLE_TLS=1>
     $<$<BOOL:${PS2_ENABLE_TLS}>:MBEDTLS_CONFIG_FILE="mbedtls_config_console.h">
+    "OPTICRAFT_MSA_CLIENT_ID=\"${OPTICRAFT_MSA_CLIENT_ID}\""
     $<$<BOOL:${PS2_NTSC_MODE}>:PS2_NTSC_MODE>
     $<$<BOOL:${PS2_VU1_TERRAIN_ACTIVE}>:PS2_ENABLE_VU1_TERRAIN>
     $<$<BOOL:${PS2_VU0_MESH_FINALIZE_ACTIVE}>:PS2_ENABLE_VU0_MESH_FINALIZE>

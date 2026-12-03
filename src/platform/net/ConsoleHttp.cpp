@@ -517,6 +517,8 @@ JavaNetwork::HttpResult executeStream(const TcpOps &ops,
                 return JavaNetwork::HttpResult::InvalidResponse;
         }
 
+        if (statusCode == 204 || statusCode == 304)
+            contentLength = 0;
         if (isChunked)
             contentLength = -1;
         if (!sink.onResponse(statusCode, contentLength))
@@ -660,4 +662,18 @@ JavaNetwork::HttpResult httpRequest(const TcpOps &ops,
         std::vector<unsigned char>().swap(response.body);
     return res;
 }
+
+#if !defined(PLATFORM_CONSOLE_TLS) || !PLATFORM_CONSOLE_TLS
+bool platformAuthSupported()
+{
+    return false;
+}
+
+JavaNetwork::HttpResult platformAuthRequest(const Request &, Response &response)
+{
+    response = Response{};
+    response.errorDetail = "tls disabled";
+    return JavaNetwork::HttpResult::NoConnection;
+}
+#endif
 } // namespace ConsoleHttp
