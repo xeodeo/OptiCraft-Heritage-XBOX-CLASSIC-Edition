@@ -17,6 +17,10 @@
 #include "NetHandler.h"
 #include "Packet.h"
 #include "ProtocolTranslator340IO.h"
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+#include "CryptoStreamBuf.h"
+#include "EncryptionAdapter340.h"
+#endif
 #include "java/JavaNetwork.h"
 #include "java/Arithmetic.h"
 #include "java/System.h"
@@ -56,10 +60,14 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 #if defined(WII_PLATFORM) || defined(PS2_PLATFORM) || defined(XBOX_PLATFORM)
 #ifdef PS2_PLATFORM
 	constexpr int kNetworkThreadPriority = Ps2ThreadPriority::kNetwork;
+	// 1.12.2 online-mode join runs StrictCa Mbed TLS + X.509 on the read thread.
+	const std::size_t readStackSize =
+		(protocolVersion == translator340::kTargetProtocol) ? (64 * 1024) : (32 * 1024);
 #else
 	constexpr int kNetworkThreadPriority = 64;
+	const std::size_t readStackSize = 32 * 1024;
 #endif
-	if (!platformReadThread.start(&NetworkManager::platformReadThreadEntry, this, 32 * 1024, kNetworkThreadPriority))
+	if (!platformReadThread.start(&NetworkManager::platformReadThreadEntry, this, readStackSize, kNetworkThreadPriority))
 	{
 		networkSocket->close();
 		throw std::runtime_error("Could not create network read thread");
@@ -105,6 +113,15 @@ NetworkManager::~NetworkManager()
 	if (writeThread.joinable() && writeThread.get_id() != std::this_thread::get_id())
 		writeThread.join();
 #endif
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+	// Detach crypto streambufs before destroying them or the underlying streams.
+	if (socketInputStream != nullptr && rawInputBuf != nullptr)
+		socketInputStream->rdbuf(rawInputBuf);
+	if (socketOutputStream != nullptr && rawOutputBuf != nullptr)
+		socketOutputStream->rdbuf(rawOutputBuf);
+	cryptoInputBuf.reset();
+	cryptoOutputBuf.reset();
+#endif
 }
 
 void NetworkManager::addToSendQueue(Packet *packet)
@@ -129,6 +146,23 @@ bool NetworkManager::sendPacket()
 	{
 		if (socketOutputStream == nullptr)
 			return false;
+
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+		// Online-mode 1.12.2: flush plaintext Encryption Response, then switch output stream to AES-128-CFB8.
+		if (translatorConn != nullptr && translatorConn->hasReadyEncryptionResponse())
+		{
+			if (EncryptionAdapter340 *enc = translatorConn->writeEncryptionResponse(*socketOutputStream))
+			{
+				socketOutputStream->flush();
+				if (!socketOutputStream->good())
+					throw std::runtime_error("Failed to flush encryption response");
+				rawOutputBuf = socketOutputStream->rdbuf();
+				cryptoOutputBuf.reset(new CryptoOStreamBuf(rawOutputBuf, enc));
+				socketOutputStream->rdbuf(cryptoOutputBuf.get());
+				flag = true;
+			}
+		}
+#endif
 
 		std::unique_ptr<Packet> packet;
 		{
@@ -221,6 +255,22 @@ bool NetworkManager::readPacket()
 		std::unique_ptr<Packet> packet = translatorConn != nullptr
 			? translatorConn->readOneTranslated(*socketInputStream)
 			: Packet::readPacket(*socketInputStream, serverHandler);
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+		if (packet == nullptr && translatorConn != nullptr)
+		{
+			if (EncryptionAdapter340 *enc = translatorConn->takeInputEncryption())
+			{
+				// Wrap input stream FIRST (server waits for Encryption Response before
+				// sending encrypted bytes), then release Encryption Response to writeThread.
+				rawInputBuf = socketInputStream->rdbuf();
+				cryptoInputBuf.reset(new CryptoIStreamBuf(rawInputBuf, enc));
+				socketInputStream->rdbuf(cryptoInputBuf.get());
+				translatorConn->releaseEncryptionResponse();
+				wakeThreads();
+				return true;
+			}
+		}
+#endif
 		if (packet != nullptr)
 		{
 			const int_t packetBytesSigned = packet->getPacketSize() + 1;

@@ -13,6 +13,7 @@
 
 #include "platform/Thread.h"
 #include "platform/Mutex.h"
+#include "platform/PlatformConfig.h"
 
 #include "java/Type.h"
 
@@ -24,6 +25,11 @@ class Socket;
 class NetHandler;
 class Packet;
 class Translator340Connection;
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+class CryptoIStreamBuf;
+class CryptoOStreamBuf;
+class EncryptionAdapter340;
+#endif
 
 // net.minecraft.src.NetworkManager
 class NetworkManager
@@ -118,4 +124,10 @@ private:
 	std::atomic<unsigned int> receivedEntityPackets{0};
 	int_t field_20100_w;
 	std::unique_ptr<Translator340Connection> translatorConn;
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+	std::streambuf *rawInputBuf = nullptr;
+	std::streambuf *rawOutputBuf = nullptr;
+	std::unique_ptr<CryptoIStreamBuf> cryptoInputBuf;
+	std::unique_ptr<CryptoOStreamBuf> cryptoOutputBuf;
+#endif
 };

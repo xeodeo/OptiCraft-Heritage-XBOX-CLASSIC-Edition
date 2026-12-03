@@ -19,7 +19,12 @@
 #include "java/JavaNetwork.h"
 #include "platform/Log.h"
 #if PLATFORM_PS2
+#include "StringTranslate.h"
 extern "C" void ps2NetLogSettle();
+#if defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+#include "EncryptionAdapter340.h"
+#include "MicrosoftAccount.h"
+#endif
 #endif
 #include "platform/Diagnostics.h"
 
@@ -152,6 +157,38 @@ Translator340Connection::Translator340Connection(const std::string &host, int po
 {
 }
 
+Translator340Connection::~Translator340Connection() = default;
+
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+EncryptionAdapter340 *Translator340Connection::takeInputEncryption()
+{
+	if (!inputEncryptionPending_ || encryption_ == nullptr)
+		return nullptr;
+	inputEncryptionPending_ = false;
+	return encryption_.get();
+}
+
+void Translator340Connection::releaseEncryptionResponse()
+{
+	encryptionResponseReady_.store(true, std::memory_order_release);
+}
+
+bool Translator340Connection::hasReadyEncryptionResponse() const
+{
+	return encryptionResponseReady_.load(std::memory_order_acquire);
+}
+
+EncryptionAdapter340 *Translator340Connection::writeEncryptionResponse(std::ostream &os)
+{
+	if (!encryptionResponseReady_.load(std::memory_order_acquire) || encryption_ == nullptr)
+		return nullptr;
+	encryptionResponseReady_.store(false, std::memory_order_release);
+	// Encryption Response (login serverbound 0x01) is the last plaintext frame.
+	emitFrame(os, 0x01, encryption_->encryptionResponse());
+	return encryption_.get();
+}
+#endif
+
 std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream &is)
 {
 	for (;;)
@@ -197,6 +234,55 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 		const uint32_t id = c.varint();
 		if (!c.ok)
 			throw std::runtime_error("Bad 1.12.2 packet id");
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+		// From erluza 7b484725: intercept 1.12.2 Login Encryption Request (0x01)
+		// on PS2 for online-mode servers. Offline-mode servers skip 0x01 completely.
+		if (session_.stage.load(std::memory_order_acquire) ==
+		        static_cast<int>(translator340::Session::Stage::Login) &&
+		    id == 0x01)
+		{
+			auto kickMessage = [&](const std::string &msg) -> std::unique_ptr<Packet> {
+				translator340::Writer w;
+				w.str125(msg, 256);
+				return decodeNative(0xFF, w.b);
+			};
+			StringTranslate *tr = StringTranslate::getInstance();
+			const bool es = tr != nullptr && tr->getCurrentLanguage().rfind("es_", 0) == 0;
+
+			if (!MicrosoftAccounts::hasAccount())
+			{
+				return kickMessage(es
+					? "Este servidor es premium (online-mode). Inicia sesi\xC3\xB3n con Microsoft en Multijugador."
+					: "This server is in online mode. Sign in with Microsoft from Multiplayer.");
+			}
+
+			encryption_.reset(new EncryptionAdapter340());
+			if (!encryption_->setupEncryption(c.p, c.left))
+			{
+				encryption_.reset();
+				return kickMessage(es
+					? "Error al iniciar el cifrado con el servidor."
+					: "Failed to initialize protocol encryption.");
+			}
+
+			MC_LOG_INFO("net340", "online-mode encryption request received; joining Mojang sessionserver\n");
+			std::string joinError;
+			if (!MicrosoftAccounts::joinServer(encryption_->sessionHash(), joinError))
+			{
+				encryption_.reset();
+				return kickMessage(joinError.empty()
+					? (es ? "No se pudo verificar la sesi\xC3\xB3n con Mojang."
+					      : "Failed to verify session with Mojang.")
+					: joinError);
+			}
+
+			inputEncryptionPending_ = true;
+			MC_LOG_INFO("net340", "Mojang session join OK; enabling AES-128-CFB8 stream encryption\n");
+			// Return nullptr so NetworkManager installs CryptoIStreamBuf on readThread
+			// and lets writeThread flush plaintext Encryption Response + enable CryptoOStreamBuf.
+			return nullptr;
+		}
+#endif
 #if PLATFORM_PS2
 		// PS2 hung silently right after the first teleport on a 1.12.2 server
 		// (user 02-12-2026). Breadcrumbs, flushed one by one, show the last

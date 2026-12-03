@@ -13,6 +13,7 @@
 //     needs (teleport confirm, client settings) and is polled by the writer
 //     thread, so the reader never writes to the socket.
 
+#include <atomic>
 #include <cstdint>
 #include <deque>
 #include <map>
@@ -21,18 +22,34 @@
 #include <memory>
 #include <string>
 
+#include "platform/PlatformConfig.h"
 #include "ProtocolTranslator340.h"
 
 class Packet;
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+class EncryptionAdapter340;
+#endif
 
 class Translator340Connection
 {
 public:
 	Translator340Connection(const std::string &host, int port);
+	~Translator340Connection();
 
 	std::unique_ptr<Packet> readOneTranslated(std::istream &is);
 	bool writeTranslated(Packet *packet, std::ostream &os);
 	bool flushInjected(std::ostream &os);
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+	// Online-mode encryption handoff between readThread and writeThread:
+	//   1. readThread calls takeInputEncryption() after readOneTranslated() returns nullptr
+	//      on Encryption Request, wraps socketInputStream, then calls releaseEncryptionResponse().
+	//   2. writeThread polls hasReadyEncryptionResponse(), writes the plaintext Encryption
+	//      Response via writeEncryptionResponse(), flushes, and wraps socketOutputStream.
+	EncryptionAdapter340 *takeInputEncryption();
+	void releaseEncryptionResponse();
+	bool hasReadyEncryptionResponse() const;
+	EncryptionAdapter340 *writeEncryptionResponse(std::ostream &os);
+#endif
 
 	// Status ping (server list). protocolOut receives the server's protocol
 	// number (Auto mode). Returns false when unreachable or not a 1.7+ server.
@@ -70,4 +87,9 @@ private:
 	translator340::Session session_;
 	std::vector<uint8_t> frame_;
 	std::vector<uint8_t> plain_;
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+	std::unique_ptr<EncryptionAdapter340> encryption_;
+	bool inputEncryptionPending_ = false;
+	std::atomic_bool encryptionResponseReady_{false};
+#endif
 };
