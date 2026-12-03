@@ -198,7 +198,8 @@ target_compile_definitions(OptiCraft PRIVATE
     "_M_FP_FAST"
     # libcpmt's vectorized algorithms are SSE2+; keep the STL scalar on the P3.
     "_USE_STD_VECTOR_ALGORITHMS=0"
-    "MBEDTLS_CONFIG_FILE=\"xbox/system/mbedtls_config.h\""
+    "MBEDTLS_CONFIG_FILE=\"mbedtls_config_console.h\""
+    $<$<BOOL:${XBOX_ENABLE_NETWORK}>:PLATFORM_CONSOLE_TLS=1>
 )
 if(NOT XBOX_ENABLE_SOUND)
     target_compile_definitions(OptiCraft PRIVATE "NO_SOUND")
@@ -216,6 +217,7 @@ target_include_directories(OptiCraft PRIVATE
     "${CMAKE_SOURCE_DIR}/external/stb"
     "${CMAKE_SOURCE_DIR}/external/zlib"
     "${CMAKE_SOURCE_DIR}/external/zlib/contrib/minizip"
+    "${CMAKE_SOURCE_DIR}/cmake/mbedtls"
     "${CMAKE_SOURCE_DIR}/external/mbedtls/include"
     "${CMAKE_BINARY_DIR}/zlib"
     ${XBOX_STL_INCLUDES}

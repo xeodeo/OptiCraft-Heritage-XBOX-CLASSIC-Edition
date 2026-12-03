@@ -71,6 +71,7 @@ set(PS2_NETLOG_HOST "" CACHE STRING
 set(PS2_STATIC_IP ""      CACHE STRING "PS2 IP     a.b.c.d (vacio = DHCP)")
 set(PS2_STATIC_MASK    "255,255,255,0" CACHE STRING "PS2 mask   a,b,c,d")
 set(PS2_STATIC_GATEWAY "" CACHE STRING "PS2 gateway a.b.c.d (vacio = DHCP)")
+set(PS2_STATIC_DNS ""     CACHE STRING "PS2 DNS    a.b.c.d (vacio = gateway/1.1.1.1)")
 
 if(PS2_OPTIMIZATION_VALIDATION AND MC_LOG_LEVEL LESS 1)
     message(WARNING "PS2_OPTIMIZATION_VALIDATION needs MC_LOG_LEVEL=1 or higher to emit summaries")
@@ -99,6 +100,14 @@ list(APPEND PS2_SOURCES ${PS2_MINIZIP_SOURCES})
 set_source_files_properties(${PS2_MINIZIP_SOURCES}
     PROPERTIES COMPILE_DEFINITIONS USE_FILE32API
 )
+
+set(PS2_ENABLE_TLS OFF)
+if(PS2_ENABLE_NETWORK AND NOT PS2_REMOTE_DEBUG)
+    # Shared lean Mbed TLS 3.6.2 client (same library & config as Xbox) over EE lwIP/ps2ip.
+    file(GLOB PS2_MBEDTLS_SOURCES CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/external/mbedtls/library/*.c")
+    list(APPEND PS2_SOURCES ${PS2_MBEDTLS_SOURCES})
+    set(PS2_ENABLE_TLS ON)
+endif()
 
 # Console-local stats never instantiate the desktop/server synchronizer.
 mcbeta_exclude_remote_stats_sources(PS2_SOURCES)
@@ -361,6 +370,8 @@ target_compile_definitions(OptiCraft PRIVATE
     "NO_EGL"
     $<$<NOT:$<BOOL:${PS2_ENABLE_NETWORK}>>:NO_NETWORK>
     $<$<BOOL:${PS2_ENABLE_NETWORK}>:PS2_ENABLE_NETWORK=1>
+    $<$<BOOL:${PS2_ENABLE_TLS}>:PLATFORM_CONSOLE_TLS=1>
+    $<$<BOOL:${PS2_ENABLE_TLS}>:MBEDTLS_CONFIG_FILE="mbedtls_config_console.h">
     $<$<BOOL:${PS2_NTSC_MODE}>:PS2_NTSC_MODE>
     $<$<BOOL:${PS2_VU1_TERRAIN_ACTIVE}>:PS2_ENABLE_VU1_TERRAIN>
     $<$<BOOL:${PS2_VU0_MESH_FINALIZE_ACTIVE}>:PS2_ENABLE_VU0_MESH_FINALIZE>
@@ -404,6 +415,10 @@ if(PS2_STATIC_IP AND PS2_STATIC_GATEWAY)
         "PS2_STATIC_IP_BYTES=${_ps2_ip_bytes}"
         "PS2_STATIC_MASK_BYTES=${_ps2_mask_bytes}"
         "PS2_STATIC_GATEWAY_BYTES=${_ps2_gateway_bytes}")
+    if(PS2_STATIC_DNS)
+        string(REPLACE "." "," _ps2_dns_bytes "${PS2_STATIC_DNS}")
+        target_compile_definitions(OptiCraft PRIVATE "PS2_STATIC_DNS_BYTES=${_ps2_dns_bytes}")
+    endif()
     message(STATUS "PS2 static IP: ${PS2_STATIC_IP}/${PS2_STATIC_MASK} gw=${PS2_STATIC_GATEWAY} (DHCP off)")
 endif()
 
@@ -416,6 +431,8 @@ target_include_directories(OptiCraft PRIVATE
     "${CMAKE_SOURCE_DIR}/external/stb"
     "${CMAKE_SOURCE_DIR}/external/miniaudio"
     "${CMAKE_SOURCE_DIR}/external/zlib/contrib/minizip"
+    "${CMAKE_SOURCE_DIR}/cmake/mbedtls"
+    "${CMAKE_SOURCE_DIR}/external/mbedtls/include"
     "${PS2SDK}/ee/include"
     "${PS2SDK}/common/include"
     "${PS2SDK}/ports/include"
