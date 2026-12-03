@@ -12,7 +12,8 @@
 // cancel flag and per-read timeouts instead of httpGetUrl's 8 s total.
 // Follows redirects (cdn.modrinth.com sends none, GitHub-hosted files do),
 // plain or chunked bodies. Blocking: call it from a worker thread.
-// Implemented by the Xbox only (JavaNetworkXbox.cpp).
+// Implemented by Xbox (JavaNetworkXbox.cpp) and PS2 (JavaNetwork_ps2.cpp)
+// over the shared ConsoleHttp/ConsoleTls layer.
 namespace JavaNetwork
 {
 struct HttpStreamOptions

@@ -20,6 +20,7 @@ extern "C" {
 int ps2ipc_ps2ip_getconfig(char *netif_name, t_ip_info *ip_info);
 #else
 #include <ps2ip.h>
+#include <sys/socket.h>
 #endif
 }
 
@@ -205,6 +206,27 @@ bool startStackAndDhcp()
     // connection attempt can then succeed without reinitializing lwIP.
     s_stackInitialized = true;
 #ifdef PS2_STATIC_IP_BYTES
+    {
+        // Configure DNS when DHCP is off; otherwise gethostbyname_r has 0.0.0.0.
+        ip4_addr dns0{};
+        ip4_addr dns1{};
+#ifdef PS2_STATIC_DNS_BYTES
+        #define OC_DNS4_SPLIT(ip, ...) IP4_ADDR((ip), __VA_ARGS__)
+        OC_DNS4_SPLIT(&dns0, PS2_STATIC_DNS_BYTES);
+        #undef OC_DNS4_SPLIT
+#else
+        dns0 = gateway;
+#endif
+        IP4_ADDR(&dns1, 1, 1, 1, 1);
+        ip_addr_t primary = IPADDR4_INIT(dns0.addr);
+        ip_addr_t secondary = IPADDR4_INIT(dns1.addr);
+        dns_setserver(0, &primary);
+        dns_setserver(1, &secondary);
+        char dns0Str[20], dns1Str[20];
+        formatIpv4(dns0.addr, dns0Str, sizeof(dns0Str));
+        formatIpv4(dns1.addr, dns1Str, sizeof(dns1Str));
+        MC_LOG_INFO("network", "[PS2] static DNS configured: primary=%s secondary=%s\n", dns0Str, dns1Str);
+    }
     MC_LOG_INFO("network", "[PS2] ps2ip_setconfig OK rc=%d (static IP mode)\n", setRc);
 #else
     MC_LOG_INFO("network", "[PS2] ps2ip_setconfig OK rc=%d (DHCP client started)\n", setRc);
@@ -253,6 +275,24 @@ bool initialize()
     {
         s_localAddressNetworkOrder = resolved.ipaddr.s_addr;
         logSm0Config("resolved", resolved);
+        const ip_addr_t *curDns = dns_getserver(0);
+        if (curDns == nullptr || ip_addr_isany(curDns))
+        {
+            ip4_addr fallback0{};
+            ip4_addr fallback1{};
+            if (resolved.gw.s_addr != 0)
+                fallback0.addr = resolved.gw.s_addr;
+            else
+                IP4_ADDR(&fallback0, 1, 1, 1, 1);
+            IP4_ADDR(&fallback1, 8, 8, 8, 8);
+            ip_addr_t p0 = IPADDR4_INIT(fallback0.addr);
+            ip_addr_t p1 = IPADDR4_INIT(fallback1.addr);
+            dns_setserver(0, &p0);
+            dns_setserver(1, &p1);
+            char dnsStr[20];
+            formatIpv4(fallback0.addr, dnsStr, sizeof(dnsStr));
+            MC_LOG_INFO("network", "[PS2] DNS fallback configured: primary=%s secondary=8.8.8.8\n", dnsStr);
+        }
     }
     else
     {

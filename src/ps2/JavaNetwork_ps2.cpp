@@ -1,10 +1,15 @@
 #include "java/JavaNetwork.h"
+#include "java/JavaNetworkStream.h"
 
 #if defined(PS2_PLATFORM) && defined(PS2_ENABLE_NETWORK)
 
+#include "java/System.h"
 #include "ps2/network/Ps2Network.h"
 #include "platform/Log.h"
 #include "platform/Mutex.h"
+#ifndef PS2_REMOTE_DEBUG
+#include "platform/net/ConsoleHttp.h"
+#endif
 
 #include <arpa/inet.h>
 #include <netdb.h>
@@ -518,8 +523,9 @@ std::unique_ptr<Socket> createSocket() { return std::make_unique<Ps2Socket>(); }
 std::unique_ptr<std::istream> createInputStream(Socket &socket) { return std::make_unique<SocketInputStream>(socket); }
 std::unique_ptr<std::ostream> createOutputStream(Socket &socket) { return std::make_unique<SocketOutputStream>(socket); }
 
-// The PS2 multiplayer path only needs raw TCP. Keep HTTP/HTTPS disabled so
-// enabling multiplayer does not re-enable desktop resource/auth traffic.
+#ifdef PS2_REMOTE_DEBUG
+// Under PS2_REMOTE_DEBUG (ps2ips RPC sockets), keep HTTP/HTTPS disabled so we
+// never add another RPC workload next to ps2link.
 HttpResult httpGetUrl(const std::string &, std::vector<unsigned char> &outData,
                       int *outStatusCode, std::size_t, int)
 {
@@ -528,10 +534,197 @@ HttpResult httpGetUrl(const std::string &, std::vector<unsigned char> &outData,
         *outStatusCode = 0;
     return HttpResult::NoConnection;
 }
+HttpResult httpGetStream(const std::string &, HttpStreamSink &, int *outStatusCode, const HttpStreamOptions &)
+{
+    if (outStatusCode != nullptr)
+        *outStatusCode = -1;
+    return HttpResult::NoConnection;
+}
+HttpResult httpGetToMemory(const std::string &, std::vector<unsigned char> &out, std::size_t,
+                           int *outStatusCode, const HttpStreamOptions &)
+{
+    out.clear();
+    if (outStatusCode != nullptr)
+        *outStatusCode = -1;
+    return HttpResult::NoConnection;
+}
 bool readUrl(const std::string &, std::vector<unsigned char> &) { return false; }
 int getResponseCode(const std::string &) { return -1; }
 bool postUrl(const std::string &, const std::string &, const std::string &,
              std::vector<unsigned char> &) { return false; }
+#else
+namespace
+{
+// Non-blocking EE lwIP/ps2ip TCP ops for ConsoleHttp + ConsoleTls.
+// Mirrors erluza AuthBackend_PS2.cpp & Ps2Socket: gethostbyname_r for
+// thread-safe DNS, blocking connect on worker thread, ALWAYS MSG_DONTWAIT
+// polling with DelayThread(2000) for send/recv, and close() without shutdown().
+intptr_t ps2TcpConnect(const char *host, int port, int, const char *&outError)
+{
+    if (host == nullptr || host[0] == '\0' || port < 1 || port > 65535)
+    {
+        outError = "invalid host/port";
+        return -1;
+    }
+    if (!Ps2Network::initialize())
+    {
+        outError = "ps2 network not ready";
+        return -1;
+    }
+
+    sockaddr_in target{};
+    target.sin_family = AF_INET;
+    target.sin_port = htons(static_cast<unsigned short>(port));
+
+    if (inet_aton(host, &target.sin_addr) == 0)
+    {
+        struct hostent he{};
+        struct hostent *resolved = nullptr;
+        char dnsBuf[512];
+        int hErr = 0;
+        if (gethostbyname_r(host, &he, dnsBuf, sizeof(dnsBuf), &resolved, &hErr) != 0 ||
+            resolved == nullptr || resolved->h_addr_list == nullptr || resolved->h_addr_list[0] == nullptr)
+        {
+            outError = "dns failed";
+            return -1;
+        }
+        std::memcpy(&target.sin_addr, resolved->h_addr_list[0], sizeof(target.sin_addr));
+    }
+
+    const int fd = ::socket(AF_INET, SOCK_STREAM, IPPROTO_TCP);
+    if (fd < 0)
+    {
+        outError = "socket failed";
+        return -1;
+    }
+
+    const int noDelay = 1;
+    (void)::setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &noDelay, sizeof(noDelay));
+
+    if (::connect(fd, reinterpret_cast<sockaddr *>(&target), sizeof(target)) < 0)
+    {
+        ::close(fd);
+        outError = "tcp connect failed";
+        return -1;
+    }
+    return static_cast<intptr_t>(fd);
+}
+
+int ps2TcpSendTimeout(intptr_t handle, const char *data, int length, int timeoutMs)
+{
+    const int fd = static_cast<int>(handle);
+    if (fd < 0 || data == nullptr || length <= 0)
+        return -1;
+    const long_t deadline = System::currentTimeMillis() + (timeoutMs > 0 ? timeoutMs : 8000);
+    for (;;)
+    {
+        const int n = static_cast<int>(::send(fd, data, static_cast<std::size_t>(length), MSG_DONTWAIT));
+        if (n > 0)
+            return n;
+        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR))
+        {
+            if (System::currentTimeMillis() >= deadline)
+                return -1;
+            DelayThread(2000);
+            continue;
+        }
+        return -1;
+    }
+}
+
+int ps2TcpRecvTimeout(intptr_t handle, char *buffer, int length, int timeoutMs)
+{
+    const int fd = static_cast<int>(handle);
+    if (fd < 0 || buffer == nullptr || length <= 0)
+        return -1;
+    const long_t deadline = System::currentTimeMillis() + (timeoutMs > 0 ? timeoutMs : 8000);
+    for (;;)
+    {
+        const int n = static_cast<int>(::recv(fd, buffer, static_cast<std::size_t>(length), MSG_DONTWAIT));
+        if (n > 0)
+            return n;
+        if (n == 0)
+            return 0;
+        if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)
+        {
+            if (System::currentTimeMillis() >= deadline)
+                return -1;
+            DelayThread(2000);
+            continue;
+        }
+        return -1;
+    }
+}
+
+void ps2TcpClose(intptr_t handle)
+{
+    const int fd = static_cast<int>(handle);
+    if (fd >= 0)
+        ::close(fd);
+}
+
+const ConsoleHttp::TcpOps &ps2TcpOps()
+{
+    static const ConsoleHttp::TcpOps ops = {
+        -1,
+        ps2TcpConnect,
+        ps2TcpSendTimeout,
+        ps2TcpRecvTimeout,
+        ps2TcpClose,
+        "OptiCraft-PS2/1.0 (texture packs; PS2)"
+    };
+    return ops;
+}
+} // namespace
+
+HttpResult httpGetUrl(const std::string &url, std::vector<unsigned char> &outData,
+                      int *outStatusCode, std::size_t maxBytes, int timeoutMs)
+{
+    return ConsoleHttp::httpGetUrl(ps2TcpOps(), url, outData, outStatusCode, maxBytes, timeoutMs);
+}
+
+HttpResult httpGetStream(const std::string &url, HttpStreamSink &sink, int *outStatusCode,
+                         const HttpStreamOptions &options)
+{
+    return ConsoleHttp::httpGetStream(ps2TcpOps(), url, sink, outStatusCode, options);
+}
+
+HttpResult httpGetToMemory(const std::string &url, std::vector<unsigned char> &out, std::size_t maxBytes,
+                           int *outStatusCode, const HttpStreamOptions &options)
+{
+    return ConsoleHttp::httpGetToMemory(ps2TcpOps(), url, out, maxBytes, outStatusCode, options);
+}
+
+bool readUrl(const std::string &url, std::vector<unsigned char> &data)
+{
+    return httpGetUrl(url, data, nullptr, 256 * 1024, 8000) == HttpResult::Ok;
+}
+
+int getResponseCode(const std::string &url)
+{
+    std::vector<unsigned char> data;
+    int status = -1;
+    httpGetUrl(url, data, &status, 64 * 1024, 8000);
+    return status;
+}
+
+bool postUrl(const std::string &url, const std::string &contentType,
+             const std::string &body, std::vector<unsigned char> &response)
+{
+    ConsoleHttp::Request req;
+    req.method = "POST";
+    req.url = url;
+    if (!contentType.empty())
+        req.headers.emplace_back("Content-Type", contentType);
+    req.body = body;
+    ConsoleHttp::Response resp;
+    const HttpResult res = ConsoleHttp::httpRequest(ps2TcpOps(), req, resp);
+    if (res != HttpResult::Ok || resp.statusCode < 200 || resp.statusCode >= 300)
+        return false;
+    response = std::move(resp.body);
+    return true;
+}
+#endif
 }
 
 #endif
