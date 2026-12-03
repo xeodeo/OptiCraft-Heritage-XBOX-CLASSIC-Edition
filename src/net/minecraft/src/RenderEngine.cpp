@@ -2013,34 +2013,6 @@ void RenderEngine::refreshTextures()
 	// every dynamic tile with its atlas source and there may be no normal frame
 	// update before the Options screen is drawn again.
 	updateDynamicTextures();
-
-#if PLATFORM_PS2
-	// Jolicraft 1.2.x water invisible on the PS2 only (user 03-12-2026): log
-	// what the GS holds for the still-water and still-lava texels after each
-	// pack change, next to what the pack's own tile says, to tell an atlas,
-	// palette or VRAM fault apart. Lava shares the water's GS page row.
-	{
-		const int_t tw = Config::getIconWidthTerrain();
-		const int_t terrainTexture = getTexture("/terrain.png");
-		auto logIcon = [&](const char *tag, int_t icon)
-		{
-			const std::vector<byte_t> *tile = getDefaultTerrainFxTile(icon);
-			const int_t c = tw / 2;
-			const std::size_t at = (static_cast<std::size_t>(c) * static_cast<std::size_t>(tw) + static_cast<std::size_t>(c)) * 4u;
-			if (tile != nullptr && at + 3 < tile->size())
-				MC_LOG_INFO("render", "[PS2][texel] %s pack=%s icon=%d tile rgba=%d,%d,%d,%d animWater=%d genWater=%d\n",
-					tag, isDefaultTexturePack() ? "default" : "custom", (int)icon,
-					(int)(*tile)[at], (int)(*tile)[at + 1], (int)(*tile)[at + 2], (int)(*tile)[at + 3],
-					Config::isAnimatedWater() ? 1 : 0, Config::isGeneratedWater() ? 1 : 0);
-			ps2_texture_log_texel(static_cast<unsigned int>(terrainTexture),
-				(icon % 16) * tw + c, (icon / 16) * tw + c, tag);
-		};
-		if (Block::waterMoving != nullptr)
-			logIcon("water", Block::waterMoving->blockIndexInTexture);
-		if (Block::lavaMoving != nullptr)
-			logIcon("lava", Block::lavaMoving->blockIndexInTexture);
-	}
-#endif
 }
 
 
