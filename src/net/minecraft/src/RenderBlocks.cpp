@@ -4683,6 +4683,12 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 		}
 		block->setBlockBoundsForItemRender();
 		renderTranslate(-0.5f, -0.5f, -0.5f);
+		// Grass is drawn white above (its side tile already carries the green),
+		// but the top tile is grey and needs the biome tint, as 1.5.2's
+		// renderBlockAsItem does: without it the grass block in the hotbar and
+		// the one an Enderman carries came out grey (user 03-12-2026, Xbox and
+		// PS2). The top goes in its own batch with getRenderColor().
+		const bool tintGrassTop = field_31088_b && block->blockID == Block::grass->blockID;
 		// One batch for the six faces. The normal is per-vertex state in the
 		// tessellator, so this is the same geometry vanilla emitted as six
 		// draws; the hotbar draws nine of these every frame, and on the
@@ -4690,8 +4696,23 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 		tessellator->startDrawingQuads();
 		tessellator->setNormal(0.0f, -1.0f, 0.0f);
 		renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(0, i));
+		if (tintGrassTop)
+		{
+			tessellator->draw();
+			const int_t tint = block->getRenderColor(i);
+			renderColor4f((float)(tint >> 16 & 0xff) / 255.0f * f,
+			              (float)(tint >> 8 & 0xff) / 255.0f * f,
+			              (float)(tint & 0xff) / 255.0f * f, 1.0f);
+			tessellator->startDrawingQuads();
+		}
 		tessellator->setNormal(0.0f, 1.0f, 0.0f);
 		renderTopFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(1, i));
+		if (tintGrassTop)
+		{
+			tessellator->draw();
+			renderColor4f(f, f, f, 1.0f);
+			tessellator->startDrawingQuads();
+		}
 		tessellator->setNormal(0.0f, 0.0f, -1.0f);
 		renderEastFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(2, i));
 		tessellator->setNormal(0.0f, 0.0f, 1.0f);
