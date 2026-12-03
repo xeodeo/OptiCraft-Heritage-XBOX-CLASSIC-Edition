@@ -678,6 +678,22 @@ intptr_t ps2TcpConnect(const char *host, int port, int, const char *&outError)
     return static_cast<intptr_t>(fd);
 }
 
+// WHY: errno may not be per-thread on the PS2 newlib/libcglue build, and the downloader runs next to
+// the verifier and the main thread. A Modrinth download died after 32 KB on the real PS2 (03-12) with
+// no reason logged. When errno is not a "try again" code, ask the socket itself (SO_ERROR): if it
+// reports no error, the socket simply had nothing yet, so keep waiting instead of failing.
+bool ps2SocketWouldBlock(int fd, int err)
+{
+    if (err == EAGAIN || err == EWOULDBLOCK || err == EINTR)
+        return true;
+    int soError = 0;
+    socklen_t len = sizeof(soError);
+    if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &soError, &len) == 0 && soError == 0)
+        return true;
+    MC_LOG_WARN("network", "[PS2] socket fd=%d error errno=%d so_error=%d\n", fd, err, soError);
+    return false;
+}
+
 int ps2TcpSendTimeout(intptr_t handle, const char *data, int length, int timeoutMs)
 {
     const int fd = static_cast<int>(handle);
@@ -689,10 +705,13 @@ int ps2TcpSendTimeout(intptr_t handle, const char *data, int length, int timeout
         const int n = static_cast<int>(::send(fd, data, static_cast<std::size_t>(length), MSG_DONTWAIT));
         if (n > 0)
             return n;
-        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR))
+        if (n < 0 && ps2SocketWouldBlock(fd, errno))
         {
             if (System::currentTimeMillis() >= deadline)
+            {
+                MC_LOG_WARN("network", "[PS2] send timeout fd=%d after %d ms\n", fd, timeoutMs);
                 return -1;
+            }
             DelayThread(2000);
             continue;
         }
@@ -712,11 +731,17 @@ int ps2TcpRecvTimeout(intptr_t handle, char *buffer, int length, int timeoutMs)
         if (n > 0)
             return n;
         if (n == 0)
+        {
+            MC_LOG_WARN("network", "[PS2] recv fd=%d: peer closed\n", fd);
             return 0;
-        if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)
+        }
+        if (ps2SocketWouldBlock(fd, errno))
         {
             if (System::currentTimeMillis() >= deadline)
+            {
+                MC_LOG_WARN("network", "[PS2] recv timeout fd=%d after %d ms\n", fd, timeoutMs);
                 return -1;
+            }
             DelayThread(2000);
             continue;
         }
