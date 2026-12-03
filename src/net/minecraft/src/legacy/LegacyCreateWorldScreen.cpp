@@ -119,7 +119,11 @@ void LegacyCreateWorldScreen::initGui()
 #if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
     // Preserve the console's existing initial text-entry behavior. Once the user
     // closes the keyboard, focus stays off until row 0 is activated again.
-    textboxWorldName->setFocused(true);
+    // Only on the first open: coming back from Game Options (circle/B) re-runs
+    // initGui, and re-focusing here popped the keyboard up again (PS2 03-12-2026).
+    if (!initialNameFocusDone)
+        textboxWorldName->setFocused(true);
+    initialNameFocusDone = true;
 #endif
 }
 
