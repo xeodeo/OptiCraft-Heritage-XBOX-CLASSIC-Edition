@@ -50,4 +50,8 @@ void close(Session *session);
 // costs 0 bytes of heap during gameplay. If a session is still active, frees
 // automatically when the last session closes.
 void shutdown();
+
+// Monotonic counter incremented on every shutdown() call so late workers that
+// started before shutdown() can release TLS state again when they unwind.
+unsigned int shutdownEpoch();
 }

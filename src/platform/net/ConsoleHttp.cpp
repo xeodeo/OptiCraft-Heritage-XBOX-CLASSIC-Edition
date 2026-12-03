@@ -10,6 +10,7 @@
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 
 namespace ConsoleHttp
 {
@@ -325,6 +326,19 @@ JavaNetwork::HttpResult executeStream(const TcpOps &ops,
     if (ops.connect == nullptr || ops.sendTimeout == nullptr || ops.recvTimeout == nullptr || ops.close == nullptr)
         return JavaNetwork::HttpResult::NoConnection;
 
+    // If a UI screen calls ConsoleTls::shutdown() while this worker is connecting or
+    // handshaking, release the shared TLS state again once this request unwinds.
+    const unsigned int tlsEpochBefore = ConsoleTls::shutdownEpoch();
+    struct LateTlsCleanup
+    {
+        unsigned int epochBefore;
+        ~LateTlsCleanup()
+        {
+            if (ConsoleTls::shutdownEpoch() != epochBefore)
+                ConsoleTls::shutdown();
+        }
+    } lateTlsCleanup{tlsEpochBefore};
+
     const long_t startMs = System::currentTimeMillis();
     auto stepTimeout = [&](int baseMs) -> int {
         if (totalDeadlineMs <= 0)
@@ -363,6 +377,9 @@ JavaNetwork::HttpResult executeStream(const TcpOps &ops,
                 *outErrorDetail = connectErr;
             return JavaNetwork::HttpResult::NoConnection;
         }
+
+        if (isCancelled(cancel))
+            return JavaNetwork::HttpResult::NoConnection;
 
         if (parsed.secure)
         {
@@ -436,10 +453,12 @@ JavaNetwork::HttpResult executeStream(const TcpOps &ops,
         }
 
         // Read header block (up to 16 KB) plus any initial body bytes.
+        // Heap-allocate the 8 KiB I/O scratch buffer to save stack on PS2 worker threads.
+        constexpr std::size_t kIoBufBytes = 8192;
+        std::unique_ptr<unsigned char[]> buffer(new unsigned char[kIoBufBytes]);
         std::vector<unsigned char> head;
         head.reserve(2048);
         std::size_t headerEnd = std::string::npos;
-        unsigned char buffer[8192];
         while (headerEnd == std::string::npos)
         {
             if (isCancelled(cancel))
@@ -447,11 +466,11 @@ JavaNetwork::HttpResult executeStream(const TcpOps &ops,
             const int readBudget = stepTimeout(idleTimeoutMs);
             if (readBudget <= 0)
                 return JavaNetwork::HttpResult::NoConnection;
-            const int n = conn.recv(reinterpret_cast<char *>(buffer), sizeof(buffer), readBudget);
+            const int n = conn.recv(reinterpret_cast<char *>(buffer.get()), static_cast<int>(kIoBufBytes), readBudget);
             if (n <= 0)
                 return head.empty() ? JavaNetwork::HttpResult::NoConnection : JavaNetwork::HttpResult::InvalidResponse;
             const std::size_t searchFrom = head.size() >= 3 ? head.size() - 3 : 0;
-            head.insert(head.end(), buffer, buffer + n);
+            head.insert(head.end(), buffer.get(), buffer.get() + n);
             for (std::size_t i = searchFrom; i + 3 < head.size(); ++i)
             {
                 if (head[i] == '\r' && head[i + 1] == '\n' && head[i + 2] == '\r' && head[i + 3] == '\n')
@@ -563,7 +582,7 @@ JavaNetwork::HttpResult executeStream(const TcpOps &ops,
             const int readBudget = stepTimeout(idleTimeoutMs);
             if (readBudget <= 0)
                 return JavaNetwork::HttpResult::NoConnection;
-            const int n = conn.recv(reinterpret_cast<char *>(buffer), sizeof(buffer), readBudget);
+            const int n = conn.recv(reinterpret_cast<char *>(buffer.get()), static_cast<int>(kIoBufBytes), readBudget);
             if (n == 0)
             {
                 if (!isChunked && contentLength < 0)
@@ -572,7 +591,7 @@ JavaNetwork::HttpResult executeStream(const TcpOps &ops,
             }
             if (n < 0)
                 return JavaNetwork::HttpResult::NoConnection;
-            if (!deliver(buffer, static_cast<std::size_t>(n)))
+            if (!deliver(buffer.get(), static_cast<std::size_t>(n)))
                 return JavaNetwork::HttpResult::InvalidResponse;
         }
         return JavaNetwork::HttpResult::Ok;

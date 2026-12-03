@@ -32,6 +32,7 @@ namespace
 {
 PlatformMutex s_initMutex;
 std::atomic_bool s_ready{false};
+std::atomic_bool s_initializing{false};
 bool s_stackInitialized = false;
 std::uint32_t s_localAddressNetworkOrder = 0;
 
@@ -249,19 +250,38 @@ bool initialize()
 
     MC_LOG_INFO("network", "[PS2] network initialize entered\n");
     McLog::flush();
-    std::lock_guard<PlatformMutex> guard(s_initMutex);
-    MC_LOG_INFO("network", "[PS2] network init lock acquired\n");
-    McLog::flush();
-    if (s_ready.load(std::memory_order_relaxed))
-        return true;
-    if (!startStackAndDhcp())
-        return false;
+
+    // Only hold s_initMutex for the short ps2ipInit / ps2ip_setconfig calls,
+    // never across the 3-10 s grace-period DelayThread.
+    bool isOwner = false;
+    {
+        std::lock_guard<PlatformMutex> guard(s_initMutex);
+        if (s_ready.load(std::memory_order_relaxed))
+            return true;
+        if (!s_initializing.load(std::memory_order_relaxed))
+        {
+            if (!startStackAndDhcp())
+                return false;
+            s_initializing.store(true, std::memory_order_release);
+            isOwner = true;
+        }
+    }
+
+    if (!isOwner)
+    {
+        while (s_initializing.load(std::memory_order_acquire) &&
+               !s_ready.load(std::memory_order_acquire))
+        {
+            DelayThread(50 * 1000);
+        }
+        return s_ready.load(std::memory_order_acquire);
+    }
 
 #ifndef PS2_REMOTE_DEBUG
     // Leave DHCP alone while lwIP negotiates the lease. Repeated EE-side
     // ps2ip_getconfig()/NETMAN RPCs during this window have caused intermittent
     // IOP stalls on real hardware, including loss of PAD input. The network
-    // workers can safely wait here without blocking the render/input thread.
+    // workers can safely wait here without holding s_initMutex.
 #ifdef PS2_STATIC_IP_BYTES
     // Static IP skips DHCP negotiation; wait briefly for SMAP PHY link-up.
     constexpr int kDhcpGracePeriodUs = 3000000;
@@ -270,38 +290,42 @@ bool initialize()
 #endif
     DelayThread(kDhcpGracePeriodUs);
 
-    t_ip_info resolved{};
-    if (ps2ip_getconfig(const_cast<char *>("sm0"), &resolved))
     {
-        s_localAddressNetworkOrder = resolved.ipaddr.s_addr;
-        logSm0Config("resolved", resolved);
-        const ip_addr_t *curDns = dns_getserver(0);
-        if (curDns == nullptr || ip_addr_isany(curDns))
+        std::lock_guard<PlatformMutex> guard(s_initMutex);
+        t_ip_info resolved{};
+        if (ps2ip_getconfig(const_cast<char *>("sm0"), &resolved))
         {
-            ip4_addr fallback0{};
-            ip4_addr fallback1{};
-            if (resolved.gw.s_addr != 0)
-                fallback0.addr = resolved.gw.s_addr;
-            else
-                IP4_ADDR(&fallback0, 1, 1, 1, 1);
-            IP4_ADDR(&fallback1, 8, 8, 8, 8);
-            ip_addr_t p0 = IPADDR4_INIT(fallback0.addr);
-            ip_addr_t p1 = IPADDR4_INIT(fallback1.addr);
-            dns_setserver(0, &p0);
-            dns_setserver(1, &p1);
-            char dnsStr[20];
-            formatIpv4(fallback0.addr, dnsStr, sizeof(dnsStr));
-            MC_LOG_INFO("network", "[PS2] DNS fallback configured: primary=%s secondary=8.8.8.8\n", dnsStr);
+            s_localAddressNetworkOrder = resolved.ipaddr.s_addr;
+            logSm0Config("resolved", resolved);
+            const ip_addr_t *curDns = dns_getserver(0);
+            if (curDns == nullptr || ip_addr_isany(curDns))
+            {
+                ip4_addr fallback0{};
+                ip4_addr fallback1{};
+                if (resolved.gw.s_addr != 0)
+                    fallback0.addr = resolved.gw.s_addr;
+                else
+                    IP4_ADDR(&fallback0, 1, 1, 1, 1);
+                IP4_ADDR(&fallback1, 8, 8, 8, 8);
+                ip_addr_t p0 = IPADDR4_INIT(fallback0.addr);
+                ip_addr_t p1 = IPADDR4_INIT(fallback1.addr);
+                dns_setserver(0, &p0);
+                dns_setserver(1, &p1);
+                char dnsStr[20];
+                formatIpv4(fallback0.addr, dnsStr, sizeof(dnsStr));
+                MC_LOG_INFO("network", "[PS2] DNS fallback configured: primary=%s secondary=8.8.8.8\n", dnsStr);
+            }
         }
-    }
-    else
-    {
-        MC_LOG_ERROR("network", "[PS2] ps2ip_getconfig(sm0) failed after grace period\n");
-        McLog::flush();
+        else
+        {
+            MC_LOG_ERROR("network", "[PS2] ps2ip_getconfig(sm0) failed after grace period\n");
+            McLog::flush();
+        }
     }
 #endif
 
     s_ready.store(true, std::memory_order_release);
+    s_initializing.store(false, std::memory_order_release);
 #ifdef PS2_REMOTE_DEBUG
     MC_LOG_INFO("network", "[PS2] ps2link shared network ready; enabling socket attempts\n");
 #elif defined(PS2_STATIC_IP_BYTES)

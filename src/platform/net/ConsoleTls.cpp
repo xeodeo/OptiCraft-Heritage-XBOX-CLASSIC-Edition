@@ -20,7 +20,9 @@
 #include "mbedtls/ssl.h"
 #include "mbedtls/x509_crt.h"
 
+#include <atomic>
 #include <mutex>
+#include <vector>
 
 namespace
 {
@@ -38,7 +40,9 @@ PlatformMutex &rngLock()
 
 bool s_ready = false;
 int s_sessions = 0;
+int s_strictSessions = 0;
 bool s_shutdownPending = false;
+std::atomic<unsigned int> s_shutdownEpoch{0};
 mbedtls_entropy_context s_entropy;
 mbedtls_ctr_drbg_context s_drbg;
 mbedtls_ssl_config s_relaxedConfig;
@@ -142,13 +146,24 @@ bool acquireConfig(ConsoleTls::VerifyMode verify,
         }
         if (!s_strictReady || s_cachedCaPem != caPem || s_cachedCaPemLen != caPemLen)
         {
+            if (s_strictSessions > 0)
+            {
+                if (error != nullptr && errorSize > 0)
+                {
+                    std::snprintf(error, static_cast<std::size_t>(errorSize), "tls ca: strict session active");
+                    error[errorSize - 1] = '\0';
+                }
+                return false;
+            }
             freeStrictLocked();
             mbedtls_x509_crt_init(&s_caChain);
             mbedtls_ssl_config_init(&s_strictConfig);
-            const std::size_t parseLen = caPem[caPemLen - 1] == '\0' ? caPemLen : caPemLen + 1;
-            int ret = mbedtls_x509_crt_parse(&s_caChain,
-                                             reinterpret_cast<const unsigned char *>(caPem),
-                                             parseLen);
+            // Copy PEM into a NUL-terminated buffer so mbedtls_x509_crt_parse never
+            // reads past caPem[caPemLen - 1] if the caller passed a non-terminated slice.
+            const bool hasNul = caPem[caPemLen - 1] == '\0';
+            std::vector<unsigned char> pemCopy(hasNul ? caPemLen : caPemLen + 1, 0);
+            std::memcpy(pemCopy.data(), caPem, caPemLen);
+            int ret = mbedtls_x509_crt_parse(&s_caChain, pemCopy.data(), pemCopy.size());
             if (ret >= 0)
             {
                 ret = mbedtls_ssl_config_defaults(&s_strictConfig,
@@ -174,6 +189,7 @@ bool acquireConfig(ConsoleTls::VerifyMode verify,
             }
         }
         outConfig = &s_strictConfig;
+        ++s_strictSessions;
     }
     else
     {
@@ -181,13 +197,14 @@ bool acquireConfig(ConsoleTls::VerifyMode verify,
     }
 
     ++s_sessions;
-    s_shutdownPending = false;
     return true;
 }
 
-void sessionEnded()
+void sessionEnded(bool isStrict)
 {
     std::lock_guard<PlatformMutex> guard(stateLock());
+    if (isStrict && s_strictSessions > 0)
+        --s_strictSessions;
     if (s_sessions > 0)
         --s_sessions;
     if (s_sessions == 0 && s_shutdownPending)
@@ -201,6 +218,7 @@ struct Session
 {
     BioOps bio;
     int timeoutMs;
+    bool isStrict = false;
     mbedtls_ssl_context ssl;
 };
 
@@ -245,6 +263,7 @@ Session *open(const BioOps &bio, const char *host, int timeoutMs,
     Session *s = new Session();
     s->bio = bio;
     s->timeoutMs = timeoutMs > 0 ? timeoutMs : 8000;
+    s->isStrict = (verify == VerifyMode::StrictCa);
     mbedtls_ssl_init(&s->ssl);
 
     int ret = mbedtls_ssl_setup(&s->ssl, config);
@@ -272,9 +291,10 @@ Session *open(const BioOps &bio, const char *host, int timeoutMs,
                           "tls handshake %s: %s", host, text);
             error[errorSize - 1] = '\0';
         }
+        const bool wasStrict = s->isStrict;
         mbedtls_ssl_free(&s->ssl);
         delete s;
-        sessionEnded();
+        sessionEnded(wasStrict);
         return nullptr;
     }
     // Which suite the server picked, to tie a bad-MAC failure to a cipher.
@@ -332,19 +352,26 @@ void close(Session *session)
 {
     if (session == nullptr)
         return;
+    const bool wasStrict = session->isStrict;
     mbedtls_ssl_close_notify(&session->ssl);
     mbedtls_ssl_free(&session->ssl);
     delete session;
-    sessionEnded();
+    sessionEnded(wasStrict);
 }
 
 void shutdown()
 {
+    s_shutdownEpoch.fetch_add(1, std::memory_order_acq_rel);
     std::lock_guard<PlatformMutex> guard(stateLock());
     if (s_sessions == 0)
         freeSharedLocked();
     else
         s_shutdownPending = true;
+}
+
+unsigned int shutdownEpoch()
+{
+    return s_shutdownEpoch.load(std::memory_order_acquire);
 }
 } // namespace ConsoleTls
 
@@ -366,6 +393,7 @@ int send(Session *, const char *, int, int) { return -1; }
 int recv(Session *, char *, int, int) { return -1; }
 void close(Session *) {}
 void shutdown() {}
+unsigned int shutdownEpoch() { return 0; }
 } // namespace ConsoleTls
 
 #endif // PLATFORM_CONSOLE_TLS
