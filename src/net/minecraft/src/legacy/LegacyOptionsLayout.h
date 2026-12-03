@@ -30,6 +30,8 @@ struct LegacyOptionsLayout
     }
 };
 
+class Minecraft;
+bool legacyOptionsHideTitle(Minecraft *mc);
 LegacyOptionsLayout legacyOptionsLayout(int_t screenWidth, int_t screenHeight, int_t rowCount,
     LegacyOptionsLayoutPreset preset = LegacyOptionsLayoutPreset::Wide);
 

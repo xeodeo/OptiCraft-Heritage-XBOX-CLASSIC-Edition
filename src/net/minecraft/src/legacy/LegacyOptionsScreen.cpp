@@ -1,4 +1,5 @@
 #include "LegacyOptionsScreen.h"
+#include "LegacyOptionsLayout.h"
 
 #include "LegacyMainMenuLayout.h"
 #include "LegacyMenuHints.h"
@@ -228,15 +229,7 @@ void LegacyOptionsScreen::drawLegacyBackground(float_t partialTick)
             drawGradientRect(0, 0, width, height, static_cast<int_t>(0x14000000u), static_cast<int_t>(0x3c000000u));
     }
 
-    const bool is480 = (mc != nullptr && mc->displayHeight <= 480);
-#if defined(PS2_PLATFORM)
-    // In a world the options come from the pause menu, which has no logo; the
-    // banner sat on top of the panel there (user 03-12-2026).
-    const bool inWorld = mc != nullptr && mc->theWorld != nullptr;
-#else
-    const bool inWorld = false;
-#endif
-    if (!is480 && !inWorld)
+    if (!legacyOptionsHideTitle(mc))
     {
         LegacyMainMenuLayout titleLayout{};
         titleLayout.titleY = legacyLayout.titleY;

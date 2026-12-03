@@ -48,6 +48,18 @@ static inline u16 rgba_to_psmct16(const u8* src) {
     return (u16)((a << 15) | (b << 10) | (g << 5) | r);
 }
 
+// Alpha below which a texel of the terrain atlas becomes the transparent entry.
+// Java alpha-tests terrain at > 0.1, not 0.5: a 1.2.x pack's water is ~40 %
+// alpha (Jolicraft: 102) and was cut to nothing, so water was invisible (user
+// 03-12-2026). The translucent pass blends with a fixed alpha anyway, so the
+// texel only has to survive; anything above Java's 10 % keeps its alpha bit.
+static constexpr u8 PS2_ATLAS_ALPHA_CUT = 26;
+static inline u16 rgba_to_psmct16_atlas(const u8* src) {
+    if (src[3] < PS2_ATLAS_ALPHA_CUT)
+        return 0;
+    return (u16)(rgba_to_psmct16(src) | 0x8000u);
+}
+
 #ifdef PS2_ENABLE_PSMT8
 // ---- PSMT8 palettization ----
 //
@@ -1036,7 +1048,7 @@ bool ps2_texture_upload_rgba(unsigned int name, int level, int width, int height
         // chain (computeTileAverageOpaqueColors), which would add up to one
         // entry per tile and push terrain.png past 256. Fold them all into one.
         for (u32 p = 0; p < npx; p++)
-            px16[p] = src[p * 4 + 3] >= 128 ? rgba_to_psmct16(src + p * 4) : (u16)0;
+            px16[p] = rgba_to_psmct16_atlas(src + p * 4);
     } else {
         for (u32 p = 0; p < npx; p++)
             px16[p] = rgba_to_psmct16(src + p * 4);
@@ -1268,7 +1280,7 @@ static bool ps2_texture_upload_mip_level(PS2Tex& te, int level, int width, int h
         return false;
     const u8* src = (const u8*)pixels;
     for (u32 p = 0; p < npx; p++) {
-        const u16 c = src[p * 4 + 3] >= 128 ? rgba_to_psmct16(src + p * 4) : (u16)0;
+        const u16 c = rgba_to_psmct16_atlas(src + p * 4);
         lv.idx[p] = ps2_t8_remap_color(te, c);
     }
 
@@ -1355,7 +1367,7 @@ static bool ps2_texture_upload_sub_mip_level(PS2Tex& te, int level, int x, int y
         for (int col = 0; col < width; col++) {
             const int dp = (y + row) * (int)lv.width + (x + col);
             const int sp = row * width + col;
-            const u16 c = src[sp * 4 + 3] >= 128 ? rgba_to_psmct16(src + sp * 4) : (u16)0;
+            const u16 c = rgba_to_psmct16_atlas(src + sp * 4);
             lv.idx[dp] = ps2_t8_remap_color(te, c);
         }
     }
@@ -1392,7 +1404,8 @@ bool ps2_texture_upload_sub_rgba(unsigned int name, int level, int x, int y,
         for (int col = 0; col < w; col++) {
             int dp = (yoff+row)*(int)te.gs.Width + (xoff+col);
             int sp = row*w + col;
-            te.cpuIdx[dp] = ps2_t8_remap_color(te, rgba_to_psmct16(src + sp * 4));
+            te.cpuIdx[dp] = ps2_t8_remap_color(te,
+                te.tileAtlas ? rgba_to_psmct16_atlas(src + sp * 4) : rgba_to_psmct16(src + sp * 4));
         }
     }
 #else

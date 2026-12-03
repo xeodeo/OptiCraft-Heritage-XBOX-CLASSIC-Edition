@@ -94,12 +94,28 @@ int_t panelWidthForProfile(const LegacyOptionsLayoutProfile &profile, LegacyOpti
 }
 }
 
+// No banner over the options: at 480 lines there is no room for it, and on PS2
+// in a world the options come from the pause menu, which has none (user
+// 03-12-2026: the panel kept the banner's gap and its bottom was cut off).
+bool legacyOptionsHideTitle(Minecraft *mc)
+{
+    if (mc == nullptr)
+        return false;
+    if (mc->displayHeight <= 480)
+        return true;
+#if defined(PS2_PLATFORM)
+    if (mc->theWorld != nullptr)
+        return true;
+#endif
+    return false;
+}
+
 int_t legacyCenteredPanelY(int_t screenWidth, int_t screenHeight, int_t panelHeight, int_t footerGap)
 {
     const int_t safeWidth = std::max<int_t>(1, screenWidth);
     const int_t safeHeight = std::max<int_t>(1, screenHeight);
     Minecraft *mc = Minecraft::getMinecraft();
-    const bool is480 = (mc != nullptr && mc->displayHeight <= 480);
+    const bool is480 = legacyOptionsHideTitle(mc);
     const LegacySceneLayout scene = legacySceneLayout(safeWidth, safeHeight);
     const int_t availableTop = is480 ? 6 : scene.contentTop;
     const int_t footerTop = legacyHintRowY(safeHeight) - std::max<int_t>(0, footerGap);
@@ -128,7 +144,7 @@ LegacyOptionsLayout legacyOptionsLayout(int_t screenWidth, int_t screenHeight, i
     layout.panelHeight = profile.topPadding + contentHeight + profile.bottomPadding;
 
     Minecraft *mc = Minecraft::getMinecraft();
-    const bool is480 = (mc != nullptr && mc->displayHeight <= 480);
+    const bool is480 = legacyOptionsHideTitle(mc);
     const LegacySceneLayout scene = legacySceneLayout(safeWidth, safeHeight);
     const int_t availableTop = is480 ? 6 : scene.contentTop;
     const int_t footerTop = legacyHintRowY(safeHeight) - std::max<int_t>(0, profile.footerGap);
@@ -166,7 +182,7 @@ int_t legacyOptionsMaxRows(int_t screenWidth, int_t screenHeight, LegacyOptionsL
     const int_t rowSpacing = profile.scaleRows ? scaledRowSpacing(safeHeight, profile.rowSpacing) : profile.rowSpacing;
 
     Minecraft *mc = Minecraft::getMinecraft();
-    const bool is480 = (mc != nullptr && mc->displayHeight <= 480);
+    const bool is480 = legacyOptionsHideTitle(mc);
     const LegacySceneLayout scene = legacySceneLayout(std::max<int_t>(1, screenWidth), safeHeight);
     const int_t contentTop = is480 ? 6 : scene.contentTop;
     // Same budget legacyOptionsLayout() centers within: below the title and above
