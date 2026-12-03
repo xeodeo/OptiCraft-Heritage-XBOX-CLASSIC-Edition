@@ -34,7 +34,7 @@ void ThreadPollServers::run(std::shared_ptr<ServerNBTStorage> server)
 #ifdef PS2_PLATFORM
         if (server->lag == -1)
         {
-            if (server->pollRetryCount < 3)
+            if (server->pollRetryCount < 1) // WHY 1: each failed ping blocks the PS2 main thread up to 1.5 s
             {
                 ++server->pollRetryCount;
                 server->nextPollTime = System::currentTimeMillis() + 5000;
@@ -66,7 +66,7 @@ void ThreadPollServers::run(std::shared_ptr<ServerNBTStorage> server)
         if (server->activity.size() > ServerNBTStorage::kMaxActivityEntries)
             server->activity.erase(server->activity.begin());
 #ifdef PS2_PLATFORM
-        if (server->pollRetryCount < 3)
+        if (server->pollRetryCount < 1) // WHY 1: each failed ping blocks the PS2 main thread up to 1.5 s
         {
             ++server->pollRetryCount;
             server->nextPollTime = System::currentTimeMillis() + 5000;

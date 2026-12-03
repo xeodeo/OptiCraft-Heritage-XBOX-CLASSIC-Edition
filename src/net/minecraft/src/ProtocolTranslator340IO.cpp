@@ -772,6 +772,9 @@ bool Translator340Connection::pollStatus(const std::string &host, int port, std:
 	lagMsOut = 0;
 	protocolOut = 0;
 	std::unique_ptr<JavaNetwork::Socket> socket = JavaNetwork::createSocket();
+	// Server-list ping: give up fast on dead servers (runs on the main thread on PS2).
+	if (socket != nullptr)
+		socket->setConnectTimeoutMs(1500);
 	if (socket == nullptr || !socket->connect(host, port))
 		return false;
 	auto readExact = [&](uint8_t *dst, std::size_t n) {

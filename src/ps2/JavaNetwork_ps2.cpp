@@ -12,6 +12,7 @@
 #endif
 
 #include <arpa/inet.h>
+#include <fcntl.h>
 #include <netdb.h>
 #include <netinet/tcp.h>
 #include <sys/socket.h>
@@ -98,6 +99,8 @@ class Ps2Socket final : public Socket
 public:
     ~Ps2Socket() override { releaseSocket(); }
 
+    void setConnectTimeoutMs(int ms) override { connectTimeoutMs = ms > 0 ? ms : kDefaultConnectTimeoutMs; }
+
     bool connect(const std::string &host, int port) override
     {
         releaseSocket();
@@ -160,10 +163,8 @@ public:
 
         MC_LOG_INFO("network", "[PS2] TCP connect() fd=%d -> %s:%d\n", newFd, host.c_str(), port);
         McLog::flush();
-        if (::connect(newFd, reinterpret_cast<sockaddr *>(&target), sizeof(target)) < 0)
+        if (!connectWithTimeout(newFd, target))
         {
-            const int errorCode = errno;
-            MC_LOG_WARN("network", "[PS2] TCP connect failed errno=%d\n", errorCode);
             releaseSocket();
             return false;
         }
@@ -303,6 +304,73 @@ public:
     std::size_t getSentByteCount() const override { return sentBytes.load(std::memory_order_relaxed); }
 
 private:
+    // WHY: a blocking lwIP connect to a dead host (PC firewall drops the SYN) waits for every SYN
+    // retry, ~20 s. The server-list ping runs on the main thread on PS2, so pressing Refresh with a
+    // dead server froze the game (real PS2, 03-12). Non-blocking connect + select caps the wait.
+    static constexpr int kDefaultConnectTimeoutMs = 5000;
+    int connectTimeoutMs = kDefaultConnectTimeoutMs;
+
+#ifndef PS2_REMOTE_DEBUG
+    bool connectWithTimeout(int socketFd, const sockaddr_in &target)
+    {
+        // fcntl, not ioctlsocket: libcglue maps O_NONBLOCK on a socket fd to lwIP.
+        const int oldFlags = fcntl(socketFd, F_GETFL, 0);
+        if (oldFlags < 0 || fcntl(socketFd, F_SETFL, oldFlags | O_NONBLOCK) < 0)
+        {
+            // Old behaviour if the stack refuses non-blocking mode.
+            if (::connect(socketFd, reinterpret_cast<const sockaddr *>(&target), sizeof(target)) < 0)
+            {
+                MC_LOG_WARN("network", "[PS2] TCP connect failed errno=%d\n", errno);
+                return false;
+            }
+            return true;
+        }
+
+        bool ok = false;
+        if (::connect(socketFd, reinterpret_cast<const sockaddr *>(&target), sizeof(target)) == 0)
+            ok = true;
+        else if (errno == EINPROGRESS || errno == EWOULDBLOCK || errno == EALREADY)
+        {
+            const long_t deadline = System::currentTimeMillis() + connectTimeoutMs;
+            for (;;)
+            {
+                fd_set writeSet;
+                FD_ZERO(&writeSet);
+                FD_SET(socketFd, &writeSet);
+                timeval tv{};
+                tv.tv_usec = 100 * 1000;
+                const int ready = select(socketFd + 1, nullptr, &writeSet, nullptr, &tv);
+                if (ready > 0)
+                {
+                    int socketError = 0;
+                    socklen_t length = sizeof(socketError);
+                    if (getsockopt(socketFd, SOL_SOCKET, SO_ERROR, &socketError, &length) == 0 && socketError == 0)
+                        ok = true;
+                    else
+                        MC_LOG_WARN("network", "[PS2] TCP connect failed so_error=%d\n", socketError);
+                    break;
+                }
+                if (ready < 0 && errno != EINTR)
+                {
+                    MC_LOG_WARN("network", "[PS2] TCP connect select failed errno=%d\n", errno);
+                    break;
+                }
+                if (System::currentTimeMillis() >= deadline)
+                {
+                    MC_LOG_WARN("network", "[PS2] TCP connect timed out after %d ms\n", connectTimeoutMs);
+                    break;
+                }
+            }
+        }
+        else
+            MC_LOG_WARN("network", "[PS2] TCP connect failed errno=%d\n", errno);
+
+        // Back to blocking: the rest of the socket code already passes MSG_DONTWAIT where it needs to.
+        (void)fcntl(socketFd, F_SETFL, oldFlags);
+        return ok;
+    }
+#endif
+
 #ifdef PS2_REMOTE_DEBUG
     static int remoteSocketError(int socketFd)
     {

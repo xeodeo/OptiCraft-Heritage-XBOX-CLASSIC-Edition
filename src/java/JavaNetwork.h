@@ -15,6 +15,8 @@ public:
 	virtual ~Socket() = default;
 
 	virtual bool connect(const std::string &host, int port) = 0;
+	// Hint for the next connect(); backends without a non-blocking connect ignore it.
+	virtual void setConnectTimeoutMs(int) {}
 	virtual int read(char *buffer, int length) = 0;
 	virtual bool write(const char *buffer, int length) = 0;
 	virtual bool flush() = 0;
