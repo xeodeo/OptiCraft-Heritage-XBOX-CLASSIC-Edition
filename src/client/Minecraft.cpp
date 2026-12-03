@@ -3,6 +3,7 @@
 #include "net/minecraft/src/WorldSettings.h"
 #include "net/minecraft/src/WorldType.h"
 #include "net/minecraft/src/WorldInfo.h"
+#include "net/minecraft/src/NewFeatures.h"
 #include "net/minecraft/src/NBTTagCompound.h"
 #include "client/Minecraft.h"
 #include "platform/Log.h"
@@ -2960,6 +2961,10 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
 
     DynamicLights::reset();
     theWorld = world;
+    // Lazy-load newfeatures.pak only when entering a NewFeatures=ON world
+    // so vanilla worlds pay 0 extra VRAM on PS2/Xbox.
+    if (world != nullptr && renderEngine != nullptr && NewFeatures::enabledForWorld(world))
+        NewFeatures::loadAssets(renderEngine);
     if (renderEngine != nullptr && world == nullptr)
         renderEngine->setBackgroundTextureLoadingEnabled(false);
 

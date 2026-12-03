@@ -46,6 +46,7 @@ private:
     LegacyGuiButton *legacyWorldSizeButton;
     LegacyGuiButton *bonusChestButton;
     LegacyGuiButton *legacyAllowCommandsButton;
+    LegacyGuiButton *legacyNewFeaturesButton = nullptr;
     LegacyGuiButton *legacyCustomizeTypeButton;
     LegacyGuiButton *gameOptionsButton = nullptr;
     int_t textFieldHeight;

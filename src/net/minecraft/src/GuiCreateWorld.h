@@ -45,6 +45,7 @@ protected:
     std::string folderName;
     std::string gameMode;
     bool generateStructures;
+    bool newFeatures;
     bool hardcore;
     bool createClicked;
     bool moreOptions;
@@ -56,6 +57,7 @@ protected:
     GuiButton *worldSizeButton;
     GuiButton *bonusItemsButton;
     GuiButton *allowCommandsButton;
+    GuiButton *newFeaturesButton;
     bool bonusItems;
     bool commandsAllowed;
     // LCE "Game Options" (GuiWorldGameOptions), applied to the new world's rules.

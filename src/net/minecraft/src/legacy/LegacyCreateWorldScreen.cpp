@@ -39,7 +39,8 @@ enum LegacyCreateButtonId
     BUTTON_WORLD_SIZE = 7,
     BUTTON_DIFFICULTY = 9,
     BUTTON_CUSTOMIZE_TYPE = 10,
-    BUTTON_GAME_OPTIONS = 11
+    BUTTON_GAME_OPTIONS = 11,
+    BUTTON_NEW_FEATURES = 12
 };
 
 bool pointInside(int_t x, int_t y, int_t left, int_t top, int_t width, int_t height)
@@ -69,7 +70,7 @@ int_t LegacyCreateWorldScreen::selectionCount() const
 {
     if (!moreOptions)
         return 7;
-    return isFlatWorldType() ? 8 : 7;
+    return isFlatWorldType() ? 9 : 8;
 }
 
 void LegacyCreateWorldScreen::configureLayout()
@@ -92,7 +93,7 @@ void LegacyCreateWorldScreen::repositionControls()
         btn->setButtonSize(layout.contentWidth, layout.rowHeight);
     };
     if (!controlList.empty())
-        placeBtn(controlList[0], moreOptions ? (6 + shift) : 6);
+        placeBtn(controlList[0], moreOptions ? (7 + shift) : 6);
     placeBtn(gameOptionsButton, 4);
     placeBtn(gameModeButton, 1);
     placeBtn(difficultySlider, 2);
@@ -102,7 +103,8 @@ void LegacyCreateWorldScreen::repositionControls()
     placeBtn(legacyCustomizeTypeButton, 3);
     placeBtn(bonusChestButton, 3 + shift);
     placeBtn(legacyAllowCommandsButton, 4 + shift);
-    placeBtn(moreWorldOptionsButton, moreOptions ? (5 + shift) : 5);
+    placeBtn(legacyNewFeaturesButton, 5 + shift);
+    placeBtn(moreWorldOptionsButton, moreOptions ? (6 + shift) : 5);
     const bool nameFocused = textboxWorldName != nullptr && textboxWorldName->getFocused();
     const bool seedFocused = textboxSeed != nullptr && textboxSeed->getFocused();
     delete textboxWorldName;
@@ -140,6 +142,10 @@ void LegacyCreateWorldScreen::initGui()
     controlList.push_back(legacyAllowCommandsButton = new LegacyGuiButton(BUTTON_ALLOW_COMMANDS, layout.contentX,
         layout.rowY(4), layout.contentWidth, layout.rowHeight, tr->translateKey("selectWorld.allowCommands")));
     allowCommandsButton = legacyAllowCommandsButton;
+    // From erluza 997144c6: per-world 26.3 NewFeatures toggle (defaults to OFF).
+    controlList.push_back(legacyNewFeaturesButton = new LegacyGuiButton(BUTTON_NEW_FEATURES, layout.contentX,
+        layout.rowY(5), layout.contentWidth, layout.rowHeight, ""));
+    newFeaturesButton = legacyNewFeaturesButton;
     controlList.push_back(moreWorldOptionsButton = new LegacyGuiButton(BUTTON_MORE_OPTIONS, layout.contentX,
         layout.rowY(4), layout.contentWidth, layout.rowHeight,
         tr->translateKey(moreOptions ? "gui.done" : "selectWorld.moreWorldOptions")));
@@ -200,6 +206,8 @@ void LegacyCreateWorldScreen::updateControlVisibility()
         bonusChestButton->enabled2 = moreOptions;
     if (legacyAllowCommandsButton != nullptr)
         legacyAllowCommandsButton->enabled2 = moreOptions;
+    if (legacyNewFeaturesButton != nullptr)
+        legacyNewFeaturesButton->enabled2 = moreOptions;
 }
 
 void LegacyCreateWorldScreen::updateDifficultyControl()
@@ -230,8 +238,9 @@ GuiButton *LegacyCreateWorldScreen::buttonForSelection(int_t index) const
             case 3: return static_cast<GuiButton *>(legacyCustomizeTypeButton);
             case 4: return static_cast<GuiButton *>(bonusChestButton);
             case 5: return static_cast<GuiButton *>(legacyAllowCommandsButton);
-            case 6: return moreWorldOptionsButton;
-            case 7: return !controlList.empty() ? controlList[0] : nullptr;
+            case 6: return static_cast<GuiButton *>(legacyNewFeaturesButton);
+            case 7: return moreWorldOptionsButton;
+            case 8: return !controlList.empty() ? controlList[0] : nullptr;
             default: return nullptr;
             }
         }
@@ -241,8 +250,9 @@ GuiButton *LegacyCreateWorldScreen::buttonForSelection(int_t index) const
         case 2: return worldTypeButton;
         case 3: return static_cast<GuiButton *>(bonusChestButton);
         case 4: return static_cast<GuiButton *>(legacyAllowCommandsButton);
-        case 5: return moreWorldOptionsButton;
-        case 6: return !controlList.empty() ? controlList[0] : nullptr;
+        case 5: return static_cast<GuiButton *>(legacyNewFeaturesButton);
+        case 6: return moreWorldOptionsButton;
+        case 7: return !controlList.empty() ? controlList[0] : nullptr;
         default: return nullptr;
         }
     }
@@ -275,12 +285,14 @@ int_t LegacyCreateWorldScreen::selectionForButton(const GuiButton *button) const
         return 3 + shift;
     if (moreOptions && button == legacyAllowCommandsButton)
         return 4 + shift;
+    if (moreOptions && button == legacyNewFeaturesButton)
+        return 5 + shift;
     if (!moreOptions && button == gameOptionsButton)
         return 4;
     if (button == moreWorldOptionsButton)
-        return moreOptions ? (5 + shift) : 5;
+        return moreOptions ? (6 + shift) : 5;
     if (!controlList.empty() && button == controlList[0])
-        return moreOptions ? (6 + shift) : 6;
+        return moreOptions ? (7 + shift) : 6;
     return -1;
 }
 
@@ -368,10 +380,17 @@ bool LegacyCreateWorldScreen::adjustSelection(int_t direction)
         return false;
     if (selectedControlIndex <= 0)
         return false;
-    if (selectedControlIndex == 3 && worldSizeButton != nullptr)
+    if (!moreOptions && selectedControlIndex == 3 && worldSizeButton != nullptr)
     {
         worldSizeType = (worldSizeType + (direction > 0 ? 1 : 2)) % 3;
         limitedWorld = (worldSizeType != 0);
+        updateButtonText();
+        mc->sndManager->playSoundFX("random.focus", 1.0f, 1.0f);
+        return true;
+    }
+    if (moreOptions && buttonForSelection(selectedControlIndex) == legacyNewFeaturesButton && legacyNewFeaturesButton != nullptr)
+    {
+        newFeatures = !newFeatures;
         updateButtonText();
         mc->sndManager->playSoundFX("random.focus", 1.0f, 1.0f);
         return true;
@@ -514,7 +533,7 @@ void LegacyCreateWorldScreen::actionPerformed(GuiButton *button)
     {
         repositionControls();
         updateControlVisibility();
-        selectControl(moreOptions ? (isFlatWorldType() ? 6 : 5) : 4);
+        selectControl(moreOptions ? (isFlatWorldType() ? 7 : 6) : 5);
     }
     else if (id == BUTTON_WORLD_TYPE)
     {

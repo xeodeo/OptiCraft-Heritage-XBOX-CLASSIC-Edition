@@ -28,6 +28,7 @@ GuiCreateWorld::GuiCreateWorld(GuiScreen *parent)
     , textboxSeed(nullptr)
     , gameMode("survival")
     , generateStructures(true)
+    , newFeatures(false)
     , hardcore(false)
     , createClicked(false)
     , moreOptions(false)
@@ -39,6 +40,7 @@ GuiCreateWorld::GuiCreateWorld(GuiScreen *parent)
     , worldSizeButton(nullptr)
     , bonusItemsButton(nullptr)
     , allowCommandsButton(nullptr)
+    , newFeaturesButton(nullptr)
     , bonusItems(false)
     , commandsAllowed(false)
     , commandsToggled(false)
@@ -75,7 +77,7 @@ void GuiCreateWorld::initGui()
         tr->translateKey("gui.cancel")));
     controlList.push_back(gameModeButton = new GuiButton(2, width / 2 - 75, 100, 150, 20,
         tr->translateKey("selectWorld.gameMode")));
-    controlList.push_back(moreWorldOptionsButton = new GuiButton(3, width / 2 - 75, 187, 150, 20,
+    controlList.push_back(moreWorldOptionsButton = new GuiButton(3, width / 2 - 75, 196, 150, 20,
         tr->translateKey(moreOptions ? "gui.done" : "selectWorld.moreWorldOptions")));
     controlList.push_back(generateStructuresButton = new GuiButton(4, width / 2 - 155, 96, 150, 20,
         tr->translateKey("selectWorld.mapFeatures")));
@@ -93,6 +95,9 @@ void GuiCreateWorld::initGui()
     worldSizeButton->enabled2 = false;
     controlList.push_back(bonusItemsButton = new GuiButton(8, width / 2 + 5, 148, 150, 20, ""));
     bonusItemsButton->enabled2 = false;
+    // From erluza 997144c6: per-world 26.3 NewFeatures toggle (defaults to OFF).
+    controlList.push_back(newFeaturesButton = new GuiButton(12, width / 2 - 75, 172, 150, 20, ""));
+    newFeaturesButton->enabled2 = false;
 
     delete textboxWorldName;
     textboxWorldName = new GuiTextField(this, fontRenderer, width / 2 - 100, 60, 200, 20, "");
@@ -179,6 +184,8 @@ void GuiCreateWorld::updateMoreOptionsVisibility()
         bonusItemsButton->enabled2 = moreOptions;
     if (allowCommandsButton != nullptr)
         allowCommandsButton->enabled2 = moreOptions;
+    if (newFeaturesButton != nullptr)
+        newFeaturesButton->enabled2 = moreOptions;
     if (moreWorldOptionsButton != nullptr)
         moreWorldOptionsButton->displayString = StringTranslate::getInstance()->translateKey(
             moreOptions ? "gui.done" : "selectWorld.moreWorldOptions");
@@ -239,9 +246,18 @@ void GuiCreateWorld::updateButtonText()
                 : "World Size: Infinite";
         }
     }
+    if (newFeaturesButton != nullptr)
+    {
+        const bool isEs = (tr != nullptr && tr->getCurrentLanguage().rfind("es_", 0) == 0);
+        const std::string state = tr != nullptr
+            ? tr->translateKey(newFeatures ? "options.on" : "options.off")
+            : (newFeatures ? "ON" : "OFF");
+        newFeaturesButton->displayString = (isEs ? "Bloques 26.3: " : "New Features (26.3): ") + state;
+    }
+
     // Long translations (e.g. Spanish) must not spill over the 150 px buttons.
     constexpr int_t kOptionButtonWidth = 150;
-    for (GuiButton *b : {generateStructuresButton, worldTypeButton, customizeTypeButton, bonusItemsButton, allowCommandsButton, worldSizeButton, gameModeButton})
+    for (GuiButton *b : {generateStructuresButton, worldTypeButton, customizeTypeButton, bonusItemsButton, allowCommandsButton, worldSizeButton, newFeaturesButton, gameModeButton})
         if (b != nullptr && fontRenderer != nullptr && !(mc != nullptr && mc->gameSettings != nullptr && mc->gameSettings->legacyUI) &&
             fontRenderer->getStringWidth(b->displayString) > kOptionButtonWidth - 8)
             b->displayString = fontRenderer->trimStringToWidth(b->displayString, kOptionButtonWidth - 14) + "...";
@@ -346,6 +362,10 @@ void GuiCreateWorld::actionPerformed(GuiButton *button)
         {
             settings.enableCommands();
         }
+        if (newFeatures)
+        {
+            settings.enableNewFeatures(true);
+        }
         for (const auto &option : gameOptions)
             settings.gameRuleOverrides.emplace_back(option.first, option.second ? "true" : "false");
         mc->startWorld(folderName, textboxWorldName->getText(), &settings);
@@ -379,6 +399,11 @@ void GuiCreateWorld::actionPerformed(GuiButton *button)
     else if (button->id == 8)
     {
         bonusItems = !bonusItems;
+        updateButtonText();
+    }
+    else if (button->id == 12)
+    {
+        newFeatures = !newFeatures;
         updateButtonText();
     }
     else if (button->id == 2)
