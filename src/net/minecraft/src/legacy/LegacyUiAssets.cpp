@@ -83,8 +83,14 @@ bool legacyDrawTitleTexture(Minecraft *mc, const LegacyMainMenuLayout &layout, i
     // existe en los assets, se queda solo el principal.
     const int_t primary = resolveLegacyTitleTextureCached(g_titleTextureCache, mc->renderEngine,
         legacyUiTitleResourcePath());
+#if PLATFORM_PS2
+    // PS2 shows only its own Edition logo (title-ps2.png), no swapping.
+    const int_t edition = -1;
+    (void)g_titleEditionTextureCache;
+#else
     const int_t edition = resolveLegacyTitleTextureCached(g_titleEditionTextureCache, mc->renderEngine,
         legacyUiTitleEditionResourcePath());
+#endif
     int_t texture = primary;
     if (edition >= 0)
     {

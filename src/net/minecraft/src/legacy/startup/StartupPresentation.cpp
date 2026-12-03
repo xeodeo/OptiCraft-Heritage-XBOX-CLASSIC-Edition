@@ -318,8 +318,9 @@ void run(Minecraft* minecraft)
     }
 
     const LogoResult second = playLegacyLogo(minecraft, "/legacy/logo2.png", musicStarted);
-#if PLATFORM_XBOX
-    // Xbox port credit, after the OptiProjects logo.
+#if PLATFORM_XBOX || PLATFORM_PS2
+    // Console port credit (xeodeo), after the OptiProjects logo. PS2 shows it
+    // too since 03-12-2026: the user wants both consoles to boot the same way.
     if (second != LogoResult::Skipped)
         (void)playLegacyLogo(minecraft, "/legacy/logo3.png", musicStarted);
 #else

@@ -13,7 +13,14 @@ bool legacyUiDefaultEnabled()
 // hardcoded badd
 const char *legacyUiTitleResourcePath()
 {
+#if defined(PS2_PLATFORM)
+    // Usuario 03-12: en PS2 solo el logo "Minecraft PlayStation 2 Edition", sin
+    // alternar con el de OptiCraft. Fichero propio para que no lo pise el
+    // title.png comun al copiar los datos de Xbox.
+    return "/legacy/title-ps2.png";
+#else
     return "/legacy/title.png";
+#endif
 }
 
 // Usuario 28-11: queria que en el menu principal se alternen el logo OptiCraft
