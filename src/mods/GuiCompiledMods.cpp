@@ -644,12 +644,22 @@ void GuiCompiledMods::drawLegacyScreen(float_t partialTick)
             const std::string name = legacyFitText(fontRenderer, entry.name, txtMaxW);
             if (l.rowH >= 20)
             {
+                // Two lines of light grey text on the light grey button: the
+                // option-text edge picks a light grey for these colours, so each
+                // glyph got a pale twin one pixel off and the row read as blurred
+                // (user 03-12-2026, worst on PS2 at 640x448). A dark edge, as on
+                // the Legacy buttons, keeps every letter sharp.
+                const auto drawSharp = [this](const std::string &text, int_t x, int_t y, int_t color)
+                {
+                    fontRenderer->drawString(text, x + 1, y + 1, static_cast<int_t>(0xff2a2a2au));
+                    fontRenderer->drawString(text, x, y, color);
+                };
                 const int_t top = ry + (l.rowH - 18) / 2;
-                legacyDrawOptionText(fontRenderer, name, txtX, top, labelColor);
+                drawSharp(name, txtX, top, labelColor);
                 const int_t nameW = fontRenderer->getStringWidth(name) + 4;
                 if (nameW + fontRenderer->getStringWidth(entry.version) <= txtMaxW)
-                    legacyDrawOptionText(fontRenderer, entry.version, txtX + nameW, top, static_cast<int_t>(0xffb8b8b8u));
-                legacyDrawOptionText(fontRenderer, legacyFitText(fontRenderer, entry.description, txtMaxW), txtX, top + 10,
+                    drawSharp(entry.version, txtX + nameW, top, static_cast<int_t>(0xffb8b8b8u));
+                drawSharp(legacyFitText(fontRenderer, entry.description, txtMaxW), txtX, top + 10,
                     sel ? static_cast<int_t>(0xffe8e8e8u) : static_cast<int_t>(0xffc8c8c8u));
             }
             else
