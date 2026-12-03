@@ -54,6 +54,7 @@ bool readFileRange(const std::string& path, std::size_t offset, void* out, std::
 }
 bool writeFile(const std::string& path, const void* data, std::size_t length) { return posixWriteFile(path, data, length); }
 bool appendFile(const std::string& path, const void* data, std::size_t length) { return posixAppendFile(path, data, length); }
+bool writeStreaming(const std::string& path, const std::function<int(void* buffer, std::size_t maxLen)>& readChunk) { return posixWriteStreaming(path, readChunk); }
 bool pathIsDirectory(const std::string& path)
 {
     if (AssetPak::isPakPath(path))

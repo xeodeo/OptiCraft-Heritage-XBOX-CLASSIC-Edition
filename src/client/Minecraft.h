@@ -93,6 +93,11 @@ public:
 
     ISaveFormat *getSaveLoader();
 
+    // From erluza e363820a: rebuild the save format and cached data directory
+    // after the player switches save devices (PS2 world importer moving from
+    // Memory Card to USB when a world is too large).
+    bool switchSaveStorage(const std::string &directory);
+
     bool isMultiplayerWorld();
     bool isDebugKeepInventoryEnabled();
 

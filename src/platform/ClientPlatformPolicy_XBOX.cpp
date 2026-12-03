@@ -29,6 +29,11 @@ std::string minecraftDirectory()
     return std::string(XboxWritableRoot::get()) + "/.minecraft";
 }
 
+std::vector<std::string> storageRoots()
+{
+    return {minecraftDirectory(), std::string(XboxWritableRoot::get()) + "/", "D:/"};
+}
+
 bool saveConverterUsesSavesSubdirectory()
 {
     return true;

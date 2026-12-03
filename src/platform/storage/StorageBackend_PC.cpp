@@ -92,6 +92,40 @@ bool appendFile(const std::string& path, const void* data, std::size_t length)
     return file.good();
 }
 
+// From erluza 574be913: chunked streaming write backend for PC.
+bool writeStreaming(const std::string& path, const std::function<int(void* buffer, std::size_t maxLen)>& readChunk)
+{
+    const std::string parentDir = parent(path);
+    if (!parentDir.empty() && !mkdirs(parentDir))
+        return false;
+    std::ofstream file(path, std::ios::binary | std::ios::trunc);
+    if (!file)
+        return false;
+
+    char buffer[32768];
+    for (;;)
+    {
+        const int count = readChunk(buffer, sizeof(buffer));
+        if (count < 0)
+        {
+            file.close();
+            removeFile(path);
+            return false;
+        }
+        if (count == 0)
+            break;
+        file.write(buffer, count);
+        if (!file.good())
+        {
+            file.close();
+            removeFile(path);
+            return false;
+        }
+    }
+    file.close();
+    return true;
+}
+
 std::int64_t getFileSize(const std::string& path)
 {
     if (AssetPak::isPakPath(path))

@@ -25,6 +25,12 @@ std::string minecraftDirectory()
     return Ps2SaveStorage::root();
 }
 
+// From erluza 574be913: expose PS2 save root, USB mass, disc and host to GuiFileBrowser.
+std::vector<std::string> storageRoots()
+{
+    return {Ps2SaveStorage::root(), "mass:/", "mass0:/", "cdrom0:/", "host:/"};
+}
+
 bool saveConverterUsesSavesSubdirectory()
 {
     return false;

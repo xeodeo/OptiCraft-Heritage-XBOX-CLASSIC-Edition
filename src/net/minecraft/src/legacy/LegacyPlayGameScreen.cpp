@@ -27,6 +27,9 @@
 #include "platform/RenderAPI.h"
 #include "platform/Input.h"
 #include "platform/PlatformConfig.h"
+#if PLATFORM_PS2
+#include "GuiImportWorldList.h"
+#endif
 #include "pc/lwjgl/Mouse.h"
 
 namespace
@@ -35,6 +38,10 @@ enum LegacyPlayButtonId
 {
     BUTTON_CREATE_WORLD = 100,
     BUTTON_TUTORIAL = 101,
+#if PLATFORM_PS2
+    // From erluza 574be913: PS2-only USB Java world importer entry.
+    BUTTON_IMPORT_WORLD = 102,
+#endif
     BUTTON_WORLD_BASE = 200
 };
 
@@ -100,8 +107,15 @@ Block *entryIconBlock(int_t buttonId)
 {
     if (buttonId == BUTTON_CREATE_WORLD)
         return Block::grass;
+#if PLATFORM_PS2
+    // Tutorial and Import World share the second row on PS2; omit the left tile
+    // icon so both labels fit cleanly inside their half-width buttons.
+    if (buttonId == BUTTON_TUTORIAL || buttonId == BUTTON_IMPORT_WORLD)
+        return nullptr;
+#else
     if (buttonId == BUTTON_TUTORIAL)
         return Block::workbench;
+#endif
     if (buttonId < BUTTON_WORLD_BASE)
         return nullptr;
 
@@ -225,8 +239,26 @@ void LegacyPlayGameScreen::rebuildButtons()
     int_t row = 0;
     controlList.push_back(new LegacyGuiButton(BUTTON_CREATE_WORLD, layout.contentX, layout.rowY(row++),
         layout.contentWidth, layout.rowHeight, uiText("Create New World")));
+#if PLATFORM_PS2
+    // From erluza 574be913: share row 1 between Play Tutorial and Import World
+    // so visible save rows stay unchanged on PS2.
+    {
+        const int_t fixedGap = 4;
+        const int_t tutorialWidth = std::max<int_t>(1, (layout.contentWidth - fixedGap) / 2);
+        const int_t importWidth = std::max<int_t>(1, layout.contentWidth - tutorialWidth - fixedGap);
+        StringTranslate *tr = StringTranslate::getInstance();
+        const bool es = tr != nullptr && tr->getCurrentLanguage().rfind("es_", 0) == 0;
+        controlList.push_back(new LegacyGuiButton(BUTTON_TUTORIAL, layout.contentX, layout.rowY(row),
+            tutorialWidth, layout.rowHeight, uiText("Play Tutorial")));
+        controlList.push_back(new LegacyGuiButton(BUTTON_IMPORT_WORLD,
+            layout.contentX + tutorialWidth + fixedGap, layout.rowY(row),
+            importWidth, layout.rowHeight, es ? "Importar mundo" : "Import World"));
+        ++row;
+    }
+#else
     controlList.push_back(new LegacyGuiButton(BUTTON_TUTORIAL, layout.contentX, layout.rowY(row++),
         layout.contentWidth, layout.rowHeight, uiText("Play Tutorial")));
+#endif
 
     for (int_t i = 0; i < visibleWorldCount; ++i)
     {
@@ -308,7 +340,11 @@ void LegacyPlayGameScreen::moveSelection(int_t direction)
     {
         ++page;
         rebuildButtons();
+#if PLATFORM_PS2
+        selectControl(std::min<int_t>(3, static_cast<int_t>(controlList.size()) - 1));
+#else
         selectControl(std::min<int_t>(2, static_cast<int_t>(controlList.size()) - 1));
+#endif
         mc->sndManager->playSoundFX("random.scroll", 1.0f, 1.0f);
     }
 }
@@ -333,6 +369,12 @@ void LegacyPlayGameScreen::updateScreen()
         moveSelection(-1);
     else if ((pad.pressed & PLATFORM_TEXT_DOWN) != 0)
         moveSelection(1);
+#if PLATFORM_PS2
+    else if ((pad.pressed & PLATFORM_TEXT_LEFT) != 0 && selectedControlIndex == 2)
+        moveSelection(-1);
+    else if ((pad.pressed & PLATFORM_TEXT_RIGHT) != 0 && selectedControlIndex == 1)
+        moveSelection(1);
+#endif
 #if PLATFORM_PS2 || PLATFORM_XBOX
     if ((pad.pressed & PLATFORM_TEXT_TYPE) != 0)
         activateSelection();
@@ -396,6 +438,13 @@ void LegacyPlayGameScreen::actionPerformed(GuiButton *button)
         }
         return;
     }
+#if PLATFORM_PS2
+    if (button->id == BUTTON_IMPORT_WORLD)
+    {
+        mc->displayGuiScreen(new GuiImportWorldList(this));
+        return;
+    }
+#endif
     if (button->id >= BUTTON_WORLD_BASE)
     {
         const int_t index = button->id - BUTTON_WORLD_BASE;

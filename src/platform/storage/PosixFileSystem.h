@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
@@ -23,4 +24,7 @@ namespace PlatformStorage
     bool posixReadFile(const std::string& path, std::vector<unsigned char>& out);
     bool posixWriteFile(const std::string& path, const void* data, std::size_t length);
     bool posixAppendFile(const std::string& path, const void* data, std::size_t length);
+    // From erluza 574be913: stream writes without buffering the full extracted file in RAM.
+    bool posixWriteStreaming(const std::string& path,
+                             const std::function<int(void* buffer, std::size_t maxLen)>& readChunk);
 }

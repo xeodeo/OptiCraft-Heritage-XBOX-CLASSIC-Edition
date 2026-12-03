@@ -130,6 +130,7 @@
 #include "net/minecraft/src/RenderGlobal.h"
 #include "net/minecraft/src/RenderManager.h"
 #include "net/minecraft/src/AnvilSaveConverter.h"
+#include "net/minecraft/src/WorldPackReader.h"
 #include "net/minecraft/src/ScaledResolution.h"
 #include <utility>
 #include "net/minecraft/src/ScreenShotHelper.h"
@@ -617,6 +618,10 @@ void Minecraft::startGame()
     {
         saveLoader = new AnvilSaveConverter(mcDataDir->toString());
     }
+#if PLATFORM_PS2
+    // From erluza 574be913: create impworlds/ alongside the PS2 save/install folder.
+    WorldPackReader::ensureImportDirectories(mcDataDir->toString());
+#endif
     PLATFORM_BOOT_LOG(PLATFORM_BOOT_PREFIX " SaveConverter ready\n");
     PLATFORM_BOOT_LOG(PLATFORM_BOOT_PREFIX " GameSettings begin\n");
     gameSettings = new GameSettings(this, mcDataDir->toString());
@@ -3490,6 +3495,39 @@ void Minecraft::installResource(const std::string &s, const std::string &file)
 ISaveFormat *Minecraft::getSaveLoader()
 {
     return saveLoader;
+}
+
+// From erluza e363820a: switch active save directory (e.g. PS2 mc0: -> mass:)
+// without restarting so imported worlds on USB appear immediately in Play Game.
+bool Minecraft::switchSaveStorage(const std::string &directory)
+{
+    if (directory.empty())
+        return false;
+
+    File *newDir = File::open(directory);
+    if (newDir == nullptr)
+        return false;
+    newDir->mkdirs();
+
+    std::string savesRoot = directory;
+    if (ClientPlatformPolicy::saveConverterUsesSavesSubdirectory())
+    {
+        std::unique_ptr<File> savesDirectory(File::open(*newDir, "saves"));
+        savesRoot = savesDirectory->toString();
+    }
+
+    ISaveFormat *newSaveLoader = new AnvilSaveConverter(savesRoot);
+    delete saveLoader;
+    saveLoader = newSaveLoader;
+
+    File *oldDir = minecraftDir;
+    minecraftDir = newDir;
+    mcDataDir = newDir;
+    delete oldDir;
+
+    WorldPackReader::ensureImportDirectories(directory);
+    MC_LOG_INFO("save", "Save storage switched to '%s'\n", directory.c_str());
+    return true;
 }
 
 std::string Minecraft::getDebugLine1() // func_6241_m

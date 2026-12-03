@@ -208,6 +208,58 @@ namespace
         mcWait();
         return ok;
     }
+
+    // From erluza 574be913: stream directly into libmc using the aligned bounce buffer
+    // and our selected Memory Card port (mc0:/mc1:).
+    bool writeStreamingWithLibMc(const std::string& path,
+                                 const std::function<int(void* buffer, std::size_t maxLen)>& readChunk)
+    {
+        std::lock_guard<std::recursive_mutex> lock(s_mcIoMutex);
+        const std::string cardPath = toCardPath(path);
+        mkdirCardPath(PlatformStorage::parent(cardPath));
+
+        mcDelete(Ps2MemoryCard::port(), 0, cardPath.c_str());
+        mcWait();
+
+        const int request = mcOpen(Ps2MemoryCard::port(), 0, cardPath.c_str(), MC_O_CREAT_FILE);
+        if (request < 0)
+            return false;
+        const int fd = mcWait();
+        if (fd < 0)
+            return false;
+
+        bool ok = true;
+        for (;;)
+        {
+            const int count = readChunk(s_bounce, sizeof(s_bounce));
+            if (count < 0)
+            {
+                ok = false;
+                break;
+            }
+            if (count == 0)
+                break;
+
+            const int requestWrite = mcWrite(fd, s_bounce, count);
+            const int result = requestWrite >= 0 ? mcWait() : -1;
+            if (result != count)
+            {
+                ok = false;
+                break;
+            }
+        }
+
+        mcFlush(fd);
+        mcWait();
+        mcClose(fd);
+        mcWait();
+        if (!ok)
+        {
+            mcDelete(Ps2MemoryCard::port(), 0, cardPath.c_str());
+            mcWait();
+        }
+        return ok;
+    }
 }
 
 namespace Ps2MemoryCardFileSystem
@@ -231,6 +283,12 @@ bool writeFile(const std::string& path, const void* data, std::size_t length)
 bool appendFile(const std::string& path, const void* data, std::size_t length)
 {
     return writeWithLibMc(path, data, length, true);
+}
+
+bool writeStreaming(const std::string& path,
+                    const std::function<int(void* buffer, std::size_t maxLen)>& readChunk)
+{
+    return writeStreamingWithLibMc(path, readChunk);
 }
 
 bool readFile(const std::string& path, std::vector<unsigned char>& out)

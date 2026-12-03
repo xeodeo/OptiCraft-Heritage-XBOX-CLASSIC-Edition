@@ -178,6 +178,24 @@ bool isFormatted()
     return s_format == MC_FORMATTED;
 }
 
+// From erluza 574be913: adapted to query the selected Memory Card slot (mc0:/mc1:).
+std::int64_t getFreeBytes()
+{
+    std::lock_guard<std::recursive_mutex> lock(Ps2MemoryCardFileSystem::getMcIoMutex());
+    int type = 0;
+    int freeClusters = 0;
+    int format = 0;
+    int result = -100;
+    if (mcGetInfo(Ps2MemoryCard::port(), 0, &type, &freeClusters, &format) >= 0 && waitResult(&result))
+    {
+        if (result == 0 || result == -1)
+            return static_cast<std::int64_t>(freeClusters) * 1024LL;
+    }
+    if (s_freeClusters > 0)
+        return static_cast<std::int64_t>(s_freeClusters) * 1024LL;
+    return -1;
+}
+
 int port()
 {
     return s_port;

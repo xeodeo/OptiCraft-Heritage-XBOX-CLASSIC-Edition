@@ -12,7 +12,6 @@ namespace
 struct SaveStorageState
 {
     Ps2SaveStorage::Target target = Ps2SaveStorage::Target::Disabled;
-    std::string massRoot;
     std::string displayRoot;
 };
 
@@ -20,6 +19,25 @@ SaveStorageState& state()
 {
     static SaveStorageState value;
     return value;
+}
+
+// From erluza e363820a: saves live inside the install folder, next to data/.
+// Following the resolved install directory lets the folder be named anything
+// (e.g. MCBETA or OptiCraft152). Only when the install cannot hold them
+// (disc or host:) do saves fall back to the conventional name on mass:.
+std::string resolveMassSaveRoot()
+{
+    std::string massRoot = Ps2Storage::massRoot();
+    if (massRoot.empty())
+        massRoot = "mass:/";
+
+    const bool installIsWritable = Ps2Assets::source() == Ps2Assets::Source::UsbMass ||
+                                   Ps2Assets::source() == Ps2Assets::Source::HardDisk;
+    const std::string installDir = Ps2Assets::installDir();
+    if (installIsWritable && !installDir.empty())
+        return installDir;
+
+    return PlatformStorage::join(massRoot, Ps2AssetLocator::INSTALL_FOLDER);
 }
 
 } // namespace
@@ -30,32 +48,10 @@ namespace Ps2SaveStorage
 void setTarget(Target targetValue)
 {
     state().target = targetValue;
-    state().massRoot.clear();
     state().displayRoot.clear();
 
     if (targetValue == Target::MassStorage)
-    {
-        state().massRoot = Ps2Storage::massRoot();
-        if (state().massRoot.empty())
-            state().massRoot = "mass:/";
-
-        // Saves live inside the install folder, next to data/. Following the
-        // resolved install directory rather than a fixed name is what lets the
-        // folder be called anything: rename it and the saves inside travel with
-        // it, so there is nothing to migrate.
-        //
-        // Only when the install cannot hold them -- a read-only disc, or a host:
-        // launch -- do saves need a home of their own, and then the conventional
-        // name on mass storage is the one place both a disc build and a USB
-        // build will agree on.
-        const bool installIsWritable = Ps2Assets::source() == Ps2Assets::Source::UsbMass ||
-                                       Ps2Assets::source() == Ps2Assets::Source::HardDisk;
-        const std::string installDir = Ps2Assets::installDir();
-        if (installIsWritable && !installDir.empty())
-            state().displayRoot = installDir;
-        else
-            state().displayRoot = PlatformStorage::join(state().massRoot, Ps2AssetLocator::INSTALL_FOLDER);
-    }
+        state().displayRoot = resolveMassSaveRoot();
 }
 
 Target target()
@@ -68,18 +64,25 @@ bool enabled()
     return state().target != Target::Disabled;
 }
 
-std::string root()
+std::string rootFor(Target targetValue)
 {
-    switch (state().target)
+    switch (targetValue)
     {
         case Target::MemoryCard:
             return Ps2MemoryCard::rootPath();
         case Target::MassStorage:
-            return state().displayRoot;
+            if (state().target == Target::MassStorage && !state().displayRoot.empty())
+                return state().displayRoot;
+            return resolveMassSaveRoot();
         case Target::Disabled:
         default:
             return "nosave:";
     }
+}
+
+std::string root()
+{
+    return rootFor(state().target);
 }
 
 const char* displayRoot()

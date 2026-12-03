@@ -239,6 +239,51 @@ bool posixAppendFile(const std::string& path, const void* data, std::size_t leng
     return wroteAll && flushed && closed;
 }
 
+// From erluza 574be913: keep PlatformStorage::writeStreaming implemented on Xbox too.
+bool posixWriteStreaming(const std::string& path,
+                         const std::function<int(void* buffer, std::size_t maxLen)>& readChunk)
+{
+    if (isDirectory(path))
+        removePath(path);
+
+    const std::string parentDir = parent(path);
+    if (!parentDir.empty() && !makeDirectories(parentDir))
+        return false;
+
+    std::FILE* output = std::fopen(toXbox(path).c_str(), "wb");
+    if (output == nullptr)
+        return false;
+
+    char buffer[32768];
+    bool ok = true;
+    for (;;)
+    {
+        const int count = readChunk(buffer, sizeof(buffer));
+        if (count < 0)
+        {
+            ok = false;
+            break;
+        }
+        if (count == 0)
+            break;
+
+        if (std::fwrite(buffer, 1, static_cast<std::size_t>(count), output) != static_cast<std::size_t>(count))
+        {
+            ok = false;
+            break;
+        }
+    }
+
+    const bool flushed = std::fflush(output) == 0;
+    const bool closed = std::fclose(output) == 0;
+    if (!ok || !flushed || !closed)
+    {
+        removePath(path);
+        return false;
+    }
+    return true;
+}
+
 } // namespace PlatformStorage
 
 #endif // XBOX_PLATFORM
