@@ -3,6 +3,7 @@
 #include "GuiScreen.h"
 #include "MicrosoftAuthFlow.h"
 
+#include <memory>
 #include <string>
 
 // From erluza 7b484725: Microsoft device-code login screen (PS2-only in this build).
@@ -39,7 +40,7 @@ private:
 	void drawWrappedCentered(const std::string &text, int_t centerX, int_t startY, int_t maxWidth, int_t color);
 
 	GuiScreen *parentGui = nullptr;
-	MicrosoftAuthFlow *flow = nullptr;
+	std::shared_ptr<MicrosoftAuthFlow> flow;
 	MicrosoftAuthFlow::Snapshot lastSnapshot;
 	bool flowRunning = false;
 	bool succeeded = false;

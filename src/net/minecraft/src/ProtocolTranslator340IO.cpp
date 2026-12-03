@@ -256,6 +256,19 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 					: "This server is in online mode. Sign in with Microsoft from Multiplayer.");
 			}
 
+			// Remember this server as online-mode. If Login Start used the offline
+			// name (to preserve offline UUIDs on offline servers), trigger a fast
+			// one-shot reconnect with the Microsoft profile username instead.
+			MicrosoftAccounts::markOnlineModeHost(host_, port_);
+			const MicrosoftAccount acc = MicrosoftAccounts::account();
+			const std::string expectedUser = translator340::truncateUtf8(acc.username, 16);
+			if (session_.username != expectedUser)
+			{
+				MC_LOG_INFO("net340", "online-mode server detected; reconnecting with Microsoft username\n");
+				onlineReconnectNeeded_.store(true, std::memory_order_release);
+				return nullptr;
+			}
+
 			encryption_.reset(new EncryptionAdapter340());
 			if (!encryption_->setupEncryption(c.p, c.left))
 			{
@@ -267,9 +280,11 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 
 			MC_LOG_INFO("net340", "online-mode encryption request received; joining Mojang sessionserver\n");
 			std::string joinError;
-			if (!MicrosoftAccounts::joinServer(encryption_->sessionHash(), joinError))
+			if (!MicrosoftAccounts::joinServer(encryption_->sessionHash(), joinError, cancelFlag_))
 			{
 				encryption_.reset();
+				if (cancelFlag_ != nullptr && cancelFlag_->load(std::memory_order_acquire))
+					return nullptr;
 				return kickMessage(joinError.empty()
 					? (es ? "No se pudo verificar la sesi\xC3\xB3n con Mojang."
 					      : "Failed to verify session with Mojang.")
@@ -737,6 +752,16 @@ bool Translator340Connection::writeTranslated(Packet *packet, std::ostream &os)
 			username.resize(semi);
 		if (username.empty())
 			throw std::runtime_error("Bad native handshake packet");
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+		// Use the Microsoft profile name only for servers known to be online-mode;
+		// offline-mode servers keep the player's offline name & UUID untouched.
+		if (MicrosoftAccounts::hasAccount() && MicrosoftAccounts::isKnownOnlineModeHost(host_, port_))
+		{
+			const MicrosoftAccount acc = MicrosoftAccounts::account();
+			if (!acc.username.empty())
+				username = acc.username;
+		}
+#endif
 		session_.username = translator340::truncateUtf8(username, 16);
 		const std::vector<uint8_t> hs =
 		    translator340::encodeHandshake(host_, static_cast<uint16_t>(port_), 2);

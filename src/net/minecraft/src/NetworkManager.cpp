@@ -49,7 +49,12 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 	if (networkSocket == nullptr || !networkSocket->connect(host, port))
 		throw std::runtime_error("Connection refused: " + host + ":" + std::to_string(port));
 	if (protocolVersion == translator340::kTargetProtocol)
+	{
 		translatorConn.reset(new Translator340Connection(host, static_cast<int>(port)));
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+		translatorConn->setCancelFlag(&terminating);
+#endif
+	}
 
 	remoteSocketAddress = networkSocket->getRemoteSocketAddress();
 	socketInputStream = JavaNetwork::createInputStream(*networkSocket);
@@ -258,6 +263,8 @@ bool NetworkManager::readPacket()
 #if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
 		if (packet == nullptr && translatorConn != nullptr)
 		{
+			if (translatorConn->needsOnlineReconnect())
+				return false;
 			if (EncryptionAdapter340 *enc = translatorConn->takeInputEncryption())
 			{
 				// Wrap input stream FIRST (server waits for Encryption Response before
@@ -477,6 +484,15 @@ bool NetworkManager::isReadThreadActive() const
 bool NetworkManager::isWriteThreadActive() const
 {
 	return numWriteThreads.load(std::memory_order_relaxed) > 0;
+}
+
+bool NetworkManager::needsOnlineReconnect() const
+{
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+	return translatorConn != nullptr && translatorConn->needsOnlineReconnect();
+#else
+	return false;
+#endif
 }
 
 void NetworkManager::closeConnection()

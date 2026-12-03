@@ -49,6 +49,8 @@ public:
 	void releaseEncryptionResponse();
 	bool hasReadyEncryptionResponse() const;
 	EncryptionAdapter340 *writeEncryptionResponse(std::ostream &os);
+	void setCancelFlag(const std::atomic_bool *cancel) { cancelFlag_ = cancel; }
+	bool needsOnlineReconnect() const { return onlineReconnectNeeded_.load(std::memory_order_acquire); }
 #endif
 
 	// Status ping (server list). protocolOut receives the server's protocol
@@ -89,7 +91,9 @@ private:
 	std::vector<uint8_t> plain_;
 #if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
 	std::unique_ptr<EncryptionAdapter340> encryption_;
+	const std::atomic_bool *cancelFlag_ = nullptr;
 	bool inputEncryptionPending_ = false;
 	std::atomic_bool encryptionResponseReady_{false};
+	std::atomic_bool onlineReconnectNeeded_{false};
 #endif
 };

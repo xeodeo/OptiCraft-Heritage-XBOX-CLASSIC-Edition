@@ -56,6 +56,7 @@ public:
 	std::size_t getSocketSentByteCount() const;
 	bool isReadThreadActive() const;
 	bool isWriteThreadActive() const;
+	bool needsOnlineReconnect() const;
 
 	static bool isRunning(NetworkManager *networkmanager);
 	static bool isServerTerminating(NetworkManager *networkmanager);

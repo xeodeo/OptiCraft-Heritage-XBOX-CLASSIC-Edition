@@ -1,5 +1,8 @@
 // From erluza 7b484725: minimal JSON parser and string escaper for auth endpoints.
 #include "AuthJson.h"
+#include "platform/PlatformConfig.h"
+
+#if PLATFORM_PS2
 
 #include <cstdio>
 #include <cstdlib>
@@ -311,3 +314,5 @@ std::string AuthJson::escape(const std::string &text)
 	}
 	return out;
 }
+
+#endif // PLATFORM_PS2

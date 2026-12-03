@@ -13,10 +13,12 @@
 #include "GuiButton.h"
 #ifndef NO_NETWORK
 #include "GuiConnecting.h"
-#include "GuiMicrosoftLogin.h"
-#include "MicrosoftAccount.h"
 #include "platform/Log.h"
 #include "platform/PlatformConfig.h"
+#if PLATFORM_PS2
+#include "GuiMicrosoftLogin.h"
+#include "MicrosoftAccount.h"
+#endif
 #include "ProtocolTranslator340IO.h"
 #if defined(XBOX_PLATFORM) && !defined(NO_NETWORK)
 #include "xbox/system/XboxNetwork.h"

@@ -1,5 +1,8 @@
 // From erluza 7b484725: RFC 8628 Microsoft device-code login flow over StrictCa ConsoleHttp.
 #include "MicrosoftAuthFlow.h"
+#include "platform/PlatformConfig.h"
+
+#if PLATFORM_PS2
 
 #include "AuthJson.h"
 #include "MicrosoftAccount.h"
@@ -8,6 +11,7 @@
 #include "platform/net/ConsoleAuthCaBundle.h"
 #include "platform/net/ConsoleHttp.h"
 #include "platform/net/ConsoleTls.h"
+#include "ps2/system/Ps2ThreadPriority.h"
 
 #include <chrono>
 #include <mutex>
@@ -22,6 +26,30 @@ constexpr const char *kDeviceCodeUrl =
 	"https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode";
 constexpr const char *kTokenUrl =
 	"https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
+
+PlatformMutex &retiredLock()
+{
+	static PlatformMutex mutex;
+	return mutex;
+}
+
+std::vector<std::shared_ptr<MicrosoftAuthFlow>> &retiredFlows()
+{
+	static std::vector<std::shared_ptr<MicrosoftAuthFlow>> list;
+	return list;
+}
+
+void reapRetiredLocked()
+{
+	auto &list = retiredFlows();
+	for (std::size_t i = 0; i < list.size();)
+	{
+		if (list[i] == nullptr || list[i]->hasExited())
+			list.erase(list.begin() + static_cast<std::ptrdiff_t>(i));
+		else
+			++i;
+	}
+}
 
 bool isSpanishUi()
 {
@@ -89,11 +117,30 @@ MicrosoftAuthFlow::~MicrosoftAuthFlow()
 		worker.join();
 }
 
+void MicrosoftAuthFlow::retire(std::shared_ptr<MicrosoftAuthFlow> flow)
+{
+	std::lock_guard<PlatformMutex> guard(retiredLock());
+	reapRetiredLocked();
+	if (flow == nullptr)
+		return;
+	flow->cancel();
+	if (!flow->hasExited())
+		retiredFlows().push_back(std::move(flow));
+}
+
 void MicrosoftAuthFlow::start()
 {
-	// 64 KiB stack for Mbed TLS 3.6.2 X.509 verification + JSON parsing on PS2/Xbox.
-	if (!worker.start(&MicrosoftAuthFlow::threadEntry, this, 64 * 1024, 64))
+	{
+		std::lock_guard<PlatformMutex> guard(retiredLock());
+		reapRetiredLocked();
+	}
+	// Run at Ps2ThreadPriority::kNetwork (92, below lwIP 88) so TLS handshakes never
+	// starve lwIP or freeze the UI, with 64 KiB stack for Mbed TLS X.509 verification.
+	if (!worker.start(&MicrosoftAuthFlow::threadEntry, this, 64 * 1024, Ps2ThreadPriority::kNetwork))
+	{
+		exited.store(true, std::memory_order_release);
 		MC_LOG_ERROR("auth", "Could not create the Microsoft login worker thread\n");
+	}
 }
 
 void MicrosoftAuthFlow::cancel()
@@ -113,7 +160,9 @@ bool MicrosoftAuthFlow::takeSnapshot(Snapshot &out)
 
 void *MicrosoftAuthFlow::threadEntry(void *argument)
 {
-	static_cast<MicrosoftAuthFlow *>(argument)->run();
+	auto *self = static_cast<MicrosoftAuthFlow *>(argument);
+	self->run();
+	self->exited.store(true, std::memory_order_release);
 	return nullptr;
 }
 
@@ -246,7 +295,7 @@ void MicrosoftAuthFlow::run()
 		{
 			if (cancelled.load(std::memory_order_acquire))
 				return;
-			continue; // Retry after the next interval on transient packet loss.
+			continue;
 		}
 
 		AuthJson::Value token;
@@ -310,3 +359,5 @@ void MicrosoftAuthFlow::run()
 	snap.finished = true;
 	publish(snap);
 }
+
+#endif // PLATFORM_PS2

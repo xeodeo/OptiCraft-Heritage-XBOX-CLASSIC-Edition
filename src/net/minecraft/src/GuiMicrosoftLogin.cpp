@@ -1,5 +1,8 @@
 // From erluza 7b484725: bilingual ES/EN Microsoft device-code login screen for PS2.
 #include "GuiMicrosoftLogin.h"
+#include "platform/PlatformConfig.h"
+
+#if PLATFORM_PS2
 
 #include "ControlIcon.h"
 #include "FontRenderer.h"
@@ -84,11 +87,7 @@ void GuiMicrosoftLogin::onGuiClosed()
 void GuiMicrosoftLogin::stopFlow()
 {
 	if (flow != nullptr)
-	{
-		flow->cancel();
-		delete flow;
-		flow = nullptr;
-	}
+		MicrosoftAuthFlow::retire(std::move(flow));
 	flowRunning = false;
 }
 
@@ -202,7 +201,7 @@ void GuiMicrosoftLogin::actionPerformed(GuiButton *button)
 		succeeded = false;
 		failureText.clear();
 		lastSnapshot = MicrosoftAuthFlow::Snapshot();
-		flow = new MicrosoftAuthFlow();
+		flow = std::make_shared<MicrosoftAuthFlow>();
 		flowRunning = true;
 		selectedIndex = 0;
 		rebuildControls();
@@ -216,8 +215,6 @@ void GuiMicrosoftLogin::actionPerformed(GuiButton *button)
 	{
 		stopFlow();
 		MicrosoftAccounts::clear();
-		if (mc != nullptr && mc->session != nullptr && mc->gameSettings != nullptr)
-			mc->session->username = mc->gameSettings->playerName;
 		succeeded = false;
 		failureText.clear();
 		selectedIndex = 0;
@@ -288,7 +285,6 @@ void GuiMicrosoftLogin::updateScreen()
 	{
 		succeeded = true;
 		failureText.clear();
-		MicrosoftAccounts::applyToSession(mc != nullptr ? mc->session : nullptr);
 		play("random.levelup", 1.2f);
 	}
 	else
@@ -461,3 +457,5 @@ void GuiMicrosoftLogin::drawScreen(int_t mouseX, int_t mouseY, float_t partialTi
 	}
 #endif
 }
+
+#endif // PLATFORM_PS2

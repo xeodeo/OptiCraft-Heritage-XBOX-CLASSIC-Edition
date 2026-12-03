@@ -29,4 +29,8 @@ protected:
 	NetClientHandler *clientHandler;
 	ThreadConnectToServer *connectThread;
 	bool cancelled;
+	std::string connectHost;
+	int_t connectPort;
+	int_t connectProtocol;
+	bool onlineReconnectDone;
 };

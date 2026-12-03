@@ -2,6 +2,8 @@
 #include "GuiConnecting.h"
 #include "ThreadConnectToServer.h"
 #include "NetClientHandler.h"
+#include "NetworkManager.h"
+#include "ProtocolTranslator340.h"
 #include "StringTranslate.h"
 #include "GuiButton.h"
 #include "GuiMainMenu.h"
@@ -14,6 +16,10 @@ GuiConnecting::GuiConnecting(Minecraft *minecraft, const std::string &host, int_
 	: clientHandler(nullptr)
 	, connectThread(nullptr)
 	, cancelled(false)
+	, connectHost(host)
+	, connectPort(port)
+	, connectProtocol(protocolVersion)
+	, onlineReconnectDone(false)
 {
 	MC_LOG_INFO("network", "Connecting to %s, %d\n", host.c_str(), port);
 	minecraft->changeWorld1(nullptr);
@@ -51,6 +57,27 @@ void GuiConnecting::updateScreen()
 
 	if (clientHandler != nullptr)
 	{
+		if (!cancelled && !onlineReconnectDone &&
+		    clientHandler->getNetworkManager() != nullptr &&
+		    clientHandler->getNetworkManager()->needsOnlineReconnect())
+		{
+			// Server requested encryption while Login Start sent the offline name:
+			// reconnect once using the Microsoft profile name (now cached as online-mode).
+			onlineReconnectDone = true;
+			clientHandler->disconnect();
+			delete clientHandler;
+			clientHandler = nullptr;
+			if (connectThread != nullptr)
+			{
+				connectThread->cancel();
+				delete connectThread;
+				connectThread = nullptr;
+			}
+			connectThread = new ThreadConnectToServer(this, mc, connectHost, connectPort,
+			                                          translator340::kTargetProtocol);
+			connectThread->start();
+			return;
+		}
 		clientHandler->processReadPackets();
 		if (clientHandler->isOwnedByPlayerController())
 			clientHandler = nullptr;

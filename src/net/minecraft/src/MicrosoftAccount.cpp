@@ -1,30 +1,29 @@
 // From erluza 7b484725: Microsoft -> Xbox Live -> XSTS -> Minecraft Services chain,
 // persistent gzipped-NBT account storage, automatic refresh, and Mojang sessionserver join.
 #include "MicrosoftAccount.h"
+#include "platform/PlatformConfig.h"
+
+#if PLATFORM_PS2
 
 #include "AuthJson.h"
 #include "CompressedStreamTools.h"
-#include "Minecraft.h"
 #include "NBTTagCompound.h"
-#include "Session.h"
 #include "StringTranslate.h"
-#include "java/File.h"
 #include "platform/Log.h"
 #include "platform/Mutex.h"
-#include "platform/PlatformConfig.h"
 #include "platform/Storage.h"
 #include "platform/net/ConsoleAuthCaBundle.h"
 #include "platform/net/ConsoleHttp.h"
 #include "platform/net/ConsoleTls.h"
-#if PLATFORM_PS2
 #include "ps2/storage/assets/Ps2Assets.h"
-#endif
 
 #include <algorithm>
+#include <cctype>
 #include <chrono>
 #include <cstdio>
 #include <memory>
 #include <mutex>
+#include <set>
 #include <utility>
 #include <vector>
 
@@ -53,6 +52,13 @@ PlatformMutex &accountLock()
 
 MicrosoftAccount gAccount;
 bool gLoaded = false;
+std::atomic_bool gTokenFreshThisBoot{false};
+std::set<std::string> gOnlineModeHosts;
+
+bool isCancelled(const std::atomic<bool> *cancel)
+{
+	return cancel != nullptr && cancel->load(std::memory_order_acquire);
+}
 
 bool isSpanishUi()
 {
@@ -71,22 +77,36 @@ long_t nowMs()
 		std::chrono::system_clock::now().time_since_epoch()).count());
 }
 
+std::string normalizeHostKey(const std::string &host, int port)
+{
+	std::string key;
+	key.reserve(host.size() + 8);
+	for (char c : host)
+		key.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(c))));
+	key.push_back(':');
+	key += std::to_string(port);
+	return key;
+}
+
+bool isNonPersistentDir(const std::string &dir)
+{
+	if (dir.empty())
+		return true;
+	std::string lower;
+	lower.reserve(std::min<std::size_t>(dir.size(), 16));
+	for (std::size_t i = 0; i < dir.size() && i < 16; ++i)
+		lower.push_back(static_cast<char>(std::tolower(static_cast<unsigned char>(dir[i]))));
+	return lower.rfind("cdrom0:", 0) == 0 ||
+	       lower.rfind("cdfs:", 0) == 0 ||
+	       lower.rfind("host:", 0) == 0;
+}
+
 std::string accountPath()
 {
 	const std::string dir = MicrosoftAccounts::storageDirectory();
 	if (dir.empty())
 		return std::string();
 	return PlatformStorage::join(dir, "accounts.nbt");
-}
-
-bool isReadOnlyDir(const std::string &dir)
-{
-#if PLATFORM_PS2
-	return dir.rfind("cdrom0:", 0) == 0;
-#else
-	(void)dir;
-	return false;
-#endif
 }
 
 void loadFromDiskLocked()
@@ -131,6 +151,8 @@ bool performAuthHttps(const std::string &method,
 {
 	outStatus = -1;
 	outBody.clear();
+	if (isCancelled(cancel))
+		return false;
 
 	ConsoleHttp::Request request;
 	request.method = method;
@@ -211,6 +233,11 @@ bool refreshWithStoredToken(const MicrosoftAccount &current,
                             std::string &outError,
                             const std::atomic<bool> *cancel)
 {
+	if (isCancelled(cancel))
+	{
+		outError = trText("Operaci\xC3\xB3n cancelada.", "Operation cancelled.");
+		return false;
+	}
 	if (current.msaRefreshToken.empty())
 	{
 		outError = trText("La sesi\xC3\xB3n guardada caduc\xC3\xB3; inicia sesi\xC3\xB3n de nuevo.",
@@ -264,8 +291,16 @@ bool refreshWithStoredToken(const MicrosoftAccount &current,
 // POST https://sessionserver.mojang.com/session/minecraft/join
 // Expects JSON: {"accessToken":"...","selectedProfile":"<undashed-uuid>","serverId":"<signed-sha1-hex>"}
 // Returns HTTP 204 No Content on success.
-int postSessionJoin(const MicrosoftAccount &acc, const std::string &serverId, std::string &outError)
+int postSessionJoin(const MicrosoftAccount &acc,
+                    const std::string &serverId,
+                    std::string &outError,
+                    const std::atomic<bool> *cancel)
 {
+	if (isCancelled(cancel))
+	{
+		outError = trText("Conexi\xC3\xB3n cancelada.", "Connection cancelled.");
+		return -1;
+	}
 	const std::string body = std::string("{\"accessToken\":\"") + AuthJson::escape(acc.mcAccessToken) +
 	                         "\",\"selectedProfile\":\"" + AuthJson::escape(acc.uuid) +
 	                         "\",\"serverId\":\"" + AuthJson::escape(serverId) + "\"}";
@@ -273,7 +308,7 @@ int postSessionJoin(const MicrosoftAccount &acc, const std::string &serverId, st
 	std::string respBody;
 	if (!performAuthHttps("POST", kSessionJoinUrl,
 	                      {{"Content-Type", "application/json"}, {"Accept", "application/json"}},
-	                      body, status, respBody, nullptr))
+	                      body, status, respBody, cancel))
 	{
 		outError = trText("No se pudo conectar con el servidor de sesiones de Mojang.",
 		                  "Minecraft's session server could not be reached.");
@@ -322,67 +357,49 @@ const std::string &clientId()
 
 bool loginSupported()
 {
-#if PLATFORM_PS2
 	return ConsoleHttp::platformAuthSupported() && !clientId().empty();
-#else
-	return false;
-#endif
 }
 
 std::string storageDirectory()
 {
-#if PLATFORM_PS2
 	// Store tokens on the USB/install directory, NEVER on the PS2 Memory Card.
 	const std::string dir = Ps2Assets::installDir();
 	if (!dir.empty())
 		return dir;
 	return "mass:/MCBETA";
-#else
-	// On Xbox this is T:/.minecraft (title's E:/UDATA directory alongside options.txt).
-	File *dataDir = Minecraft::getMinecraftDir();
-	return dataDir != nullptr ? dataDir->toString() : std::string();
-#endif
+}
+
+bool isTokenFreshThisBoot()
+{
+	return gTokenFreshThisBoot.load(std::memory_order_acquire);
+}
+
+bool isKnownOnlineModeHost(const std::string &host, int port)
+{
+	std::lock_guard<PlatformMutex> guard(accountLock());
+	return gOnlineModeHosts.find(normalizeHostKey(host, port)) != gOnlineModeHosts.end();
+}
+
+void markOnlineModeHost(const std::string &host, int port)
+{
+	std::lock_guard<PlatformMutex> guard(accountLock());
+	gOnlineModeHosts.insert(normalizeHostKey(host, port));
 }
 
 bool hasAccount()
 {
-#if !PLATFORM_PS2
-	return false;
-#else
 	std::lock_guard<PlatformMutex> guard(accountLock());
 	if (!gLoaded)
 		loadFromDiskLocked();
 	return !gAccount.username.empty() && !gAccount.uuid.empty();
-#endif
 }
 
-const MicrosoftAccount &account()
+MicrosoftAccount account()
 {
-#if !PLATFORM_PS2
-	static const MicrosoftAccount empty;
-	return empty;
-#else
 	std::lock_guard<PlatformMutex> guard(accountLock());
 	if (!gLoaded)
 		loadFromDiskLocked();
 	return gAccount;
-#endif
-}
-
-void applyToSession(Session *session)
-{
-#if !PLATFORM_PS2
-	(void)session;
-	return;
-#else
-	if (session == nullptr)
-		return;
-	std::lock_guard<PlatformMutex> guard(accountLock());
-	if (!gLoaded)
-		loadFromDiskLocked();
-	if (!gAccount.username.empty() && !gAccount.uuid.empty())
-		session->username = gAccount.username;
-#endif
 }
 
 void save(const MicrosoftAccount &updated)
@@ -392,10 +409,12 @@ void save(const MicrosoftAccount &updated)
 		gLoaded = true;
 		gAccount = updated;
 	}
+	gTokenFreshThisBoot.store(true, std::memory_order_release);
+
 	const std::string dir = storageDirectory();
-	if (dir.empty() || isReadOnlyDir(dir))
+	if (isNonPersistentDir(dir))
 	{
-		MC_LOG_WARN("auth", "accounts.nbt skipped: storage directory unavailable or read-only\n");
+		MC_LOG_WARN("auth", "accounts.nbt skipped: storage directory unavailable or non-persistent\n");
 		return;
 	}
 	const std::string path = PlatformStorage::join(dir, "accounts.nbt");
@@ -427,7 +446,11 @@ void clear()
 		gLoaded = true;
 		gAccount = MicrosoftAccount();
 	}
-	const std::string path = accountPath();
+	gTokenFreshThisBoot.store(false, std::memory_order_release);
+	const std::string dir = storageDirectory();
+	if (isNonPersistentDir(dir))
+		return;
+	const std::string path = PlatformStorage::join(dir, "accounts.nbt");
 	if (!path.empty() && PlatformStorage::exists(path))
 		PlatformStorage::removeFile(path);
 }
@@ -609,9 +632,16 @@ bool exchangeMsaAccessToken(const std::string &msaAccessToken,
 	return true;
 }
 
-bool ensureFreshToken(std::string &outError, const std::atomic<bool> *cancel)
+bool ensureFreshToken(std::string &outError,
+                      const std::atomic<bool> *cancel,
+                      bool forceVerifyThisBoot)
 {
 	outError.clear();
+	struct TlsCleanup
+	{
+		~TlsCleanup() { ConsoleTls::shutdown(); }
+	} cleanup;
+
 	MicrosoftAccount snapshot;
 	{
 		std::lock_guard<PlatformMutex> guard(accountLock());
@@ -622,7 +652,8 @@ bool ensureFreshToken(std::string &outError, const std::atomic<bool> *cancel)
 			outError = trText("No hay sesi\xC3\xB3n iniciada.", "Not signed in.");
 			return false;
 		}
-		if (!gAccount.mcAccessToken.empty() && nowMs() < gAccount.mcTokenExpiresMs)
+		const bool mustRefreshForRtc = forceVerifyThisBoot && !gTokenFreshThisBoot.load(std::memory_order_acquire);
+		if (!mustRefreshForRtc && !gAccount.mcAccessToken.empty() && nowMs() < gAccount.mcTokenExpiresMs)
 			return true;
 		snapshot = gAccount;
 	}
@@ -641,49 +672,44 @@ bool ensureFreshToken(std::string &outError, const std::atomic<bool> *cancel)
 	return true;
 }
 
-bool joinServer(const std::string &serverId, std::string &outError)
+bool joinServer(const std::string &serverId,
+                std::string &outError,
+                const std::atomic<bool> *cancel)
 {
-#if !PLATFORM_PS2
-	(void)serverId;
-	outError = "Microsoft login is only enabled on PS2 in this build.";
-	return false;
-#else
 	outError.clear();
 	struct TlsCleanup
 	{
 		~TlsCleanup() { ConsoleTls::shutdown(); }
 	} cleanup;
 
-	if (!ensureFreshToken(outError))
+	if (!ensureFreshToken(outError, cancel, false))
 		return false;
 
-	MicrosoftAccount snapshot;
+	const MicrosoftAccount snapshot = account();
+	const int status = postSessionJoin(snapshot, serverId, outError, cancel);
+	if (status >= 200 && status < 300)
 	{
-		std::lock_guard<PlatformMutex> guard(accountLock());
-		snapshot = gAccount;
+		gTokenFreshThisBoot.store(true, std::memory_order_release);
+		return true;
 	}
 
-	const int status = postSessionJoin(snapshot, serverId, outError);
-	if (status >= 200 && status < 300)
-		return true;
-
-	// Consoles with a dead RTC battery may boot with a reset clock so nowMs() < mcTokenExpiresMs
-	// even though the cached token expired. Force one refresh and retry on 401/403.
-	if ((status == 401 || status == 403) && !snapshot.msaRefreshToken.empty())
+	// Fallback if token expired mid-session: retry once after refresh (respecting cancel).
+	if ((status == 401 || status == 403) && !isCancelled(cancel) && !snapshot.msaRefreshToken.empty())
 	{
 		MC_LOG_INFO("auth", "sessionserver returned %d; refreshing Microsoft token and retrying join\n", status);
 		MicrosoftAccount refreshed;
 		std::string refreshErr;
-		if (refreshWithStoredToken(snapshot, refreshed, refreshErr, nullptr))
+		if (refreshWithStoredToken(snapshot, refreshed, refreshErr, cancel))
 		{
 			save(refreshed);
 			outError.clear();
-			const int retryStatus = postSessionJoin(refreshed, serverId, outError);
+			const int retryStatus = postSessionJoin(refreshed, serverId, outError, cancel);
 			return retryStatus >= 200 && retryStatus < 300;
 		}
 		outError = refreshErr;
 	}
 	return false;
-#endif
 }
 } // namespace MicrosoftAccounts
+
+#endif // PLATFORM_PS2

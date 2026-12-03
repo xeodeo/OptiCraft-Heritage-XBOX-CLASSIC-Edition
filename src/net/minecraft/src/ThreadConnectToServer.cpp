@@ -1,7 +1,9 @@
 #include "ThreadConnectToServer.h"
 
 #include "platform/Log.h"
-#ifdef PS2_PLATFORM
+#include "platform/PlatformConfig.h"
+#if PLATFORM_PS2
+#include "MicrosoftAccount.h"
 #include "ps2/system/Ps2ThreadPriority.h"
 #endif
 #include <exception>
@@ -43,12 +45,16 @@ ThreadConnectToServer::~ThreadConnectToServer()
 
 void ThreadConnectToServer::start()
 {
-#ifdef PS2_PLATFORM
+#if PLATFORM_PS2
 	constexpr int kConnectPriority = Ps2ThreadPriority::kNetwork;
+	// 64 KiB when targeting 1.12.2 / Auto so pre-connect StrictCa token refresh
+	// (dead-RTC safety) has full Mbed TLS X.509 stack headroom before TCP connect.
+	const std::size_t stackBytes = (protocol != 29) ? (64 * 1024) : (32 * 1024);
 #else
 	constexpr int kConnectPriority = 64;
+	const std::size_t stackBytes = 32 * 1024;
 #endif
-	if (!worker.start(&ThreadConnectToServer::wiiThreadEntry, this, 32 * 1024, kConnectPriority))
+	if (!worker.start(&ThreadConnectToServer::wiiThreadEntry, this, stackBytes, kConnectPriority))
 		throw std::runtime_error("Could not create connection thread");
 }
 
@@ -103,6 +109,22 @@ void ThreadConnectToServer::run()
 			if (cancelled.load())
 				return;
 		}
+#if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+		// Consoles with a dead RTC battery boot at year 2000, so refresh the saved
+		// Microsoft token proactively once per boot BEFORE opening the game TCP
+		// socket (avoids burning the server's 30 s login timeout on readThread).
+		if (protocol == translator340::kTargetProtocol &&
+		    MicrosoftAccounts::hasAccount() &&
+		    !MicrosoftAccounts::isTokenFreshThisBoot())
+		{
+			std::string refreshErr;
+			const bool ok = MicrosoftAccounts::ensureFreshToken(refreshErr, &cancelled, true);
+			if (cancelled.load())
+				return;
+			if (!ok && MicrosoftAccounts::isKnownOnlineModeHost(hostName, port))
+				throw std::runtime_error(refreshErr);
+		}
+#endif
 		NetClientHandler *handler = new NetClientHandler(mc, hostName, port, static_cast<int>(protocol));
 		if (cancelled.load())
 		{

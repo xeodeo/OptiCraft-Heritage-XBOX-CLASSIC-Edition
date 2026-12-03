@@ -135,11 +135,12 @@ bool acquireConfig(ConsoleTls::VerifyMode verify,
 
     if (verify == ConsoleTls::VerifyMode::StrictCa)
     {
-        if (caPem == nullptr || caPemLen == 0)
+        constexpr std::size_t kMaxCaPemBytes = 512 * 1024;
+        if (caPem == nullptr || caPemLen == 0 || caPemLen > kMaxCaPemBytes)
         {
             if (error != nullptr && errorSize > 0)
             {
-                std::snprintf(error, static_cast<std::size_t>(errorSize), "tls ca: empty bundle");
+                std::snprintf(error, static_cast<std::size_t>(errorSize), "tls ca: invalid bundle");
                 error[errorSize - 1] = '\0';
             }
             return false;
