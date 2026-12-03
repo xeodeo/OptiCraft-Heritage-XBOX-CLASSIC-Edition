@@ -488,7 +488,9 @@ bool ps2_is_greedy_cube(Block *block)
 
 	// From erluza 997144c6: blocks using an external atlas (NewFeatures) cannot
 	// enter the /terrain.png greedy mesh; route them through RenderBlocks texture groups.
-	if (block->getTextureFile() != nullptr && std::strcmp(block->getTextureFile(), "/terrain.png") != 0)
+	// Cached per block id: this runs for every block of every rebuilt section, so a
+	// virtual call + strcmp here cost mesh time even in vanilla worlds.
+	if (ps2GetBlockRenderInfo(block->blockID).externalAtlas)
 		return false;
 
 	// Grass uses a side overlay/tint path and stays in RenderBlocks. Leaves are

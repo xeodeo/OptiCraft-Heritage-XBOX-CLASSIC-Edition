@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cmath>
+#include <cstring>
 
 #include "net/minecraft/src/Block.h"
 #include "net/minecraft/src/Material.h"
@@ -44,6 +45,8 @@ namespace
                 const bool normalCube = block->blockMaterial != nullptr &&
                     block->blockMaterial->getIsSolid() && block->renderAsNormalBlock();
                 info.renderType = static_cast<std::int8_t>(renderType);
+                const char *textureFile = block->getTextureFile();
+                info.externalAtlas = textureFile != nullptr && std::strcmp(textureFile, "/terrain.png") != 0;
                 info.renderPass = static_cast<std::uint8_t>(renderPass > 0 ? 1 : 0);
                 info.simpleOpaqueCube = ps2SimpleOpaqueCubeEligible(renderType, renderPass,
                     opaqueCube, normalCube, Block::usesDefaultFaceCullingLookup[id], isUnitBounds(block));

@@ -12,6 +12,8 @@ struct Ps2BlockRenderInfo
     bool simpleOpaqueCube = false;
     bool staticTextureBySide = false;
     bool defaultWhiteColorMultiplier = false;
+    // Texture file is not /terrain.png (NewFeatures atlases): never greedy-meshed.
+    bool externalAtlas = false;
     std::array<std::int16_t, 6> textureBySide{};
 };
 
