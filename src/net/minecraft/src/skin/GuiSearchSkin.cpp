@@ -1,7 +1,7 @@
 #include "GuiSearchSkin.h"
 #include "platform/PlatformConfig.h"
-#if PLATFORM_XBOX
-#include "xbox/system/XboxTls.h"
+#if defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
+#include "platform/net/ConsoleTls.h"
 #endif
 #include "GuiSkinSelector.h"
 #include "SkinManager.h"
@@ -382,9 +382,9 @@ void GuiSearchSkin::initGui()
 
 void GuiSearchSkin::onGuiClosed()
 {
-#if PLATFORM_XBOX
+#if defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
     // Free the shared TLS state so HTTPS costs nothing once back in the game.
-    XboxTls::shutdown();
+    ConsoleTls::shutdown();
 #endif
     lwjgl::Keyboard::enableRepeatEvents(false);
     if (usernameField != nullptr)

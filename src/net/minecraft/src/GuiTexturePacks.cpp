@@ -21,6 +21,11 @@
 #include "platform/Log.h"
 #include "platform/PlatformConfig.h"
 #include "platform/RenderAPI.h"
+#if defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS && (PLATFORM_XBOX || PLATFORM_PS2)
+#define TEXDL_CONSOLE_DOWNLOADER 1
+#else
+#define TEXDL_CONSOLE_DOWNLOADER 0
+#endif
 #if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
 #include "platform/Input.h"
 #endif
@@ -73,7 +78,7 @@ void GuiTexturePacks::initGui()
 	inputLatch = true;
 	if (!isLegacyMode())
 	{
-#if PLATFORM_XBOX
+#if TEXDL_CONSOLE_DOWNLOADER
 		// No folder to open on the console: the left button downloads packs instead.
 		controlList.push_back(new GuiSmallButton(5, width / 2 - 154, height - 48, downloadLabel()));
 #else
@@ -99,7 +104,7 @@ void GuiTexturePacks::initGui()
 
 void GuiTexturePacks::openDownloader()
 {
-#if PLATFORM_XBOX
+#if TEXDL_CONSOLE_DOWNLOADER
 	mc->sndManager->playSoundFX("random.click", 1.0f, 1.0f);
 	mc->displayGuiScreen(new GuiTexturePackDownload(this));
 #endif
@@ -118,8 +123,8 @@ void GuiTexturePacks::applyHighlighted()
 void GuiTexturePacks::handleSpecializedMenuInput()
 {
 #if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
-	// Like the server list: up/down walk the packs, A applies the highlighted
-	// one, B is Done. X (Xbox) opens the downloader; in the Legacy list the
+	// Like the server list: up/down walk the packs, A/Cross applies the highlighted
+	// one, B/Circle is Done. X/Square opens the downloader; in the Legacy list the
 	// row after the last pack is the download button.
 	const PlatformTextInputSnapshot pad = platformTextInputSnapshot(platformMenuPad());
 	if (!pad.connected)
@@ -132,7 +137,7 @@ void GuiTexturePacks::handleSpecializedMenuInput()
 	}
 	const bool legacy = isLegacyMode();
 	const int_t count = static_cast<int_t>(mc->texturePackList->getAvailableTexturePacks().size());
-	const int_t last = legacy && PLATFORM_XBOX ? count : count - 1;
+	const int_t last = legacy && TEXDL_CONSOLE_DOWNLOADER ? count : count - 1;
 	if ((pad.pressed & (PLATFORM_TEXT_CLOSE | PLATFORM_TEXT_SHIFT)) != 0)
 	{
 		mc->sndManager->playSoundFX("random.back", 1.0f, 1.0f);
@@ -140,7 +145,7 @@ void GuiTexturePacks::handleSpecializedMenuInput()
 		mc->displayGuiScreen(guiScreen);
 		return;
 	}
-#if PLATFORM_XBOX
+#if TEXDL_CONSOLE_DOWNLOADER
 	if ((pad.pressed & PLATFORM_TEXT_BACK) != 0)
 	{
 		openDownloader();
@@ -176,7 +181,7 @@ void GuiTexturePacks::actionPerformed(GuiButton *guibutton)
 	if (!guibutton->enabled) return;
 	if (guibutton->id == 5)
 	{
-#if PLATFORM_XBOX
+#if TEXDL_CONSOLE_DOWNLOADER
 		openDownloader();
 #else
 		System::openURL("file://" + fileLocation);
@@ -212,7 +217,7 @@ void GuiTexturePacks::drawLegacyScreen(float_t partialTick)
 	const int_t rowH = height >= 330 ? 26 : 24;
 	const int_t headerH = 20;
 	const int_t buttonH = height >= 330 ? 20 : 18;
-	const int_t footerH = PLATFORM_XBOX ? buttonH + 8 : 4;
+	const int_t footerH = TEXDL_CONSOLE_DOWNLOADER ? buttonH + 8 : 4;
 	const LegacyMenuLayout l = legacyMenuLayout(mc, width, height, wide ? 420 : 300, std::max<int_t>(count, 3),
 		headerH, footerH, rowH);
 	int headerDraws = 0;
@@ -277,12 +282,17 @@ void GuiTexturePacks::drawLegacyScreen(float_t partialTick)
 	}
 	legacyDrawMenuScrollbar(l.contentX + listW - 5, l.firstRowY, listH, legacyScroll, l.visibleRows, count);
 
-#if PLATFORM_XBOX
-	// Download button under the list (reached with D-pad down, or X anywhere).
+#if TEXDL_CONSOLE_DOWNLOADER
+	// Download button under the list (reached with D-pad down, or X/Square anywhere).
 	const int_t bw = std::min<int_t>(200, l.contentW);
 	legacyDrawMenuButton(mc, l.panelX + (l.panelW - bw) / 2, l.footerY + 2, bw, buttonH, downloadLabel(),
 		controllerIndex == count, true);
-	const std::string btns[] = {"D-Pad", "A", "X", "B"};
+	const std::string btns[] = {
+		"D-Pad",
+		PLATFORM_PS2 ? "Cross" : "A",
+		PLATFORM_PS2 ? "Square" : "X",
+		PLATFORM_PS2 ? "Circle" : "B"
+	};
 	const std::string acts[] = {
 		es ? "Mover" : "Move",
 		controllerIndex == count ? (es ? "Abrir" : "Open") : (es ? "Usar" : "Use"),
@@ -323,8 +333,11 @@ void GuiTexturePacks::drawScreen(int_t i, int_t j, float_t f)
 	guiTexturePackSlot->drawScreen(i, j, f);
 	StringTranslate *stringtranslate = StringTranslate::getInstance();
 	drawCenteredString(fontRenderer, stringtranslate->translateKey("texturePack.title"),      width / 2,      16,            0xffffff);
-#if PLATFORM_XBOX
-	drawCenteredString(fontRenderer, packsSpanish() ? "X: descargar packs de internet" : "X: download packs from the internet",
+#if TEXDL_CONSOLE_DOWNLOADER
+	drawCenteredString(fontRenderer,
+		PLATFORM_PS2
+			? (packsSpanish() ? "Cuadrado: descargar packs de internet" : "Square: download packs from the internet")
+			: (packsSpanish() ? "X: descargar packs de internet" : "X: download packs from the internet"),
 		width / 2 - 77, height - 26, 0x808080);
 #else
 	drawCenteredString(fontRenderer, stringtranslate->translateKey("texturePack.folderInfo"), width / 2 - 77, height - 26,   0x808080);

@@ -1,8 +1,8 @@
 #include "texdl/TexDlConvert.h"
 
-// Only the Xbox links minizip in this shape (and only it downloads packs);
+// Consoles (Xbox, PS2) link minizip in this shape and download/convert packs;
 // TEXDL_HOST_TEST builds it on the PC for the converter test.
-#if defined(XBOX_PLATFORM) || defined(TEXDL_HOST_TEST)
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM) || defined(TEXDL_HOST_TEST)
 
 #include "texdl/TexDlJson.h"
 #include "texdl/TexDlTables.h"
@@ -11,7 +11,7 @@
 #include "unzip.h"
 #include "zlib.h"
 
-#if defined(XBOX_PLATFORM)
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
 #include "platform/Storage.h"
 #endif
 
@@ -687,9 +687,23 @@ std::string twoLines(const std::string &text)
     return out;
 }
 
+std::string joinPath(const std::string &dir, const std::string &name)
+{
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
+    return PlatformStorage::join(dir, name);
+#else
+    if (dir.empty())
+        return name;
+    const char last = dir.back();
+    if (last == '/' || last == '\\')
+        return dir + name;
+    return dir + "/" + name;
+#endif
+}
+
 bool removeFile(const std::string &path)
 {
-#if defined(XBOX_PLATFORM)
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
     return PlatformStorage::removeFile(path);
 #else
     return std::remove(path.c_str()) == 0;
@@ -699,7 +713,7 @@ bool removeFile(const std::string &path)
 // Replaces an existing destination.
 bool renameFile(const std::string &from, const std::string &to)
 {
-#if defined(XBOX_PLATFORM)
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
     return PlatformStorage::renameFile(from, to);
 #else
     std::remove(to.c_str());
@@ -984,7 +998,7 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
         if (small)
         {
             report.cell = report.resolution;
-            report.outputPath = in.outDir + "\\" + in.packName + ".zip";
+            report.outputPath = joinPath(in.outDir, in.packName + ".zip");
             // The rename happens in the caller once the zip is closed.
             return ConvertResult::KeptZip;
         }
@@ -1006,7 +1020,7 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
         progress->done.store(0);
     }
 
-    const std::string pakPath = in.outDir + "\\" + in.packName + ".pak";
+    const std::string pakPath = joinPath(in.outDir, in.packName + ".pak");
     const std::string tmpPath = pakPath + ".tmp";
     PakWriter pak;
     if (!pak.open(tmpPath))
@@ -1187,4 +1201,4 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
 }
 } // namespace TexDl
 
-#endif // XBOX_PLATFORM || TEXDL_HOST_TEST
+#endif // XBOX_PLATFORM || PS2_PLATFORM || TEXDL_HOST_TEST

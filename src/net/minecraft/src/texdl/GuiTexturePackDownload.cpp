@@ -1,7 +1,8 @@
 #include "texdl/GuiTexturePackDownload.h"
+#include "platform/PlatformConfig.h"
 
-// Only the Xbox downloads (JavaNetworkStream, TLS, minizip in this shape).
-#if defined(XBOX_PLATFORM)
+// Console Modrinth texture pack downloader (Xbox and PS2 with TLS enabled).
+#if defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS && (PLATFORM_XBOX || PLATFORM_PS2)
 
 #include "texdl/TexDlConvert.h"
 #include "texdl/TexDlImage.h"
@@ -31,7 +32,10 @@
 #include "platform/PlatformConfig.h"
 #include "platform/RenderAPI.h"
 #include "platform/Storage.h"
-#include "xbox/system/XboxTls.h"
+#include "platform/net/ConsoleTls.h"
+#if PLATFORM_PS2
+#include "ps2/storage/assets/Ps2Assets.h"
+#endif
 
 #include "mbedtls/sha1.h"
 
@@ -55,14 +59,37 @@
 namespace
 {
 const char *const kGameVersion = TEXDL_GAME_152 ? "1.5.2" : "1.2.5";
-const char *const kPackDir = "D:\\texturepacks";
 const int kPageSize = 10;
 const int kIconSize = 32;
 const std::size_t kMaxIcons = 24;
 const std::size_t kMaxJsonBytes = 512 * 1024;
 const std::size_t kMaxIconBytes = 384 * 1024;
 
-// Pack icons are kept on disk once decoded (texturepacks\.icon-<project>.rgba, 32x32 RGBA):
+std::string packDir()
+{
+#if PLATFORM_XBOX
+    return "D:\\texturepacks";
+#elif PLATFORM_PS2
+    const std::string dir = Ps2Assets::installDir();
+    if (!dir.empty())
+        return PlatformStorage::join(dir, "texturepacks");
+    return "mass:/MCBETA/texturepacks";
+#else
+    return "texturepacks";
+#endif
+}
+
+bool isReadOnlyPackDir(const std::string &dir)
+{
+#if PLATFORM_PS2
+    return dir.rfind("cdrom0:", 0) == 0;
+#else
+    (void)dir;
+    return false;
+#endif
+}
+
+// Pack icons are kept on disk once decoded (texturepacks/.icon-<project>.rgba, 32x32 RGBA):
 // every search used to download every icon again, one new HTTPS connection per pack,
 // which is what made the list come in slowly (user 26-11).
 std::string iconCachePath(const std::string &projectId)
@@ -71,7 +98,7 @@ std::string iconCachePath(const std::string &projectId)
     for (char c : projectId)
         if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
             safe += c;
-    return std::string(kPackDir) + "\\.icon-" + safe + ".rgba";
+    return PlatformStorage::join(packDir(), ".icon-" + safe + ".rgba");
 }
 
 bool loadCachedIcon(const std::string &projectId, std::vector<unsigned char> &rgba)
@@ -92,6 +119,10 @@ void saveCachedIcon(const std::string &projectId, const std::vector<unsigned cha
 {
     if (projectId.empty() || rgba.size() != static_cast<std::size_t>(kIconSize) * kIconSize * 4)
         return;
+    const std::string dir = packDir();
+    if (isReadOnlyPackDir(dir))
+        return;
+    PlatformStorage::mkdirs(dir);
     if (FILE *f = std::fopen(iconCachePath(projectId).c_str(), "wb"))
     {
         std::fwrite(rgba.data(), 1, rgba.size(), f);
@@ -360,13 +391,19 @@ public:
 void runDownload(std::shared_ptr<GuiTexturePackDownload::DownloadJob> job)
 {
     typedef GuiTexturePackDownload::DownloadJob Job;
-    PlatformStorage::mkdirs(kPackDir);
-    const std::string dlPath = std::string(kPackDir) + "\\" + job->packName + ".dl";
+    const std::string dir = packDir();
     auto finish = [&](Job::Outcome outcome, const std::string &detail) {
         job->outcome = outcome;
         job->detail = detail;
         job->phase.store(Job::Done);
     };
+    if (isReadOnlyPackDir(dir))
+    {
+        finish(Job::WriteError, "read-only " + dir);
+        return;
+    }
+    PlatformStorage::mkdirs(dir);
+    const std::string dlPath = PlatformStorage::join(dir, job->packName + ".dl");
 
     std::FILE *file = std::fopen(dlPath.c_str(), "wb");
     if (file == nullptr)
@@ -418,14 +455,14 @@ void runDownload(std::shared_ptr<GuiTexturePackDownload::DownloadJob> job)
     job->phase.store(Job::Converting);
     TexDl::ConvertInput in;
     in.zipPath = dlPath;
-    in.outDir = kPackDir;
+    in.outDir = dir;
     in.packName = job->packName;
     in.fallbackLine1 = job->title;
     in.fallbackLine2 = "Modrinth - " + job->author;
     in.defaultTerrainPng.swap(job->defaultTerrain);
     in.defaultItemsPng.swap(job->defaultItems);
     in.game152 = TEXDL_GAME_152 != 0;
-    in.maxCell = 32;
+    in.maxCell = PLATFORM_PS2 ? 16 : 32;
     in.freeKb = []() { return platformHeapFreeKb(); };
     const long freeBefore = platformHeapFreeKb();
     const TexDl::ConvertResult converted = TexDl::convertDownloadedPack(in, job->report, &job->convert, &job->cancel);
@@ -539,7 +576,7 @@ void GuiTexturePackDownload::onGuiClosed()
     cancelJobs();
     freeIcons();
     // HTTPS state costs nothing once out of the download screens.
-    XboxTls::shutdown();
+    ConsoleTls::shutdown();
     GuiScreen::onGuiClosed();
 }
 
@@ -715,7 +752,10 @@ void GuiTexturePackDownload::requestPage()
         };
         auto shared = std::make_shared<VerifyShared>();
         shared->cands = std::move(candidates);
-        shared->cachePath = std::string(kPackDir) + "\\.modrinth-" + kGameVersion + ".txt";
+        const std::string verifyDir = packDir();
+        if (!isReadOnlyPackDir(verifyDir))
+            PlatformStorage::mkdirs(verifyDir);
+        shared->cachePath = PlatformStorage::join(verifyDir, std::string(".modrinth-") + kGameVersion + ".txt");
         if (FILE *f = std::fopen(shared->cachePath.c_str(), "rb"))
         {
             char line[128];
@@ -812,11 +852,16 @@ void GuiTexturePackDownload::requestPage()
                 }
             }
         };
+#if PLATFORM_PS2
+        // Keep TLS RAM (~42 KB) and lwIP sockets bounded to one worker on PS2.
+        worker();
+#else
         std::thread second(worker);
         std::thread third(worker);
         worker();
         second.join();
         third.join();
+#endif
     }).detach();
 }
 
@@ -898,7 +943,9 @@ void GuiTexturePackDownload::pollJobs()
             else if (pageJob->result == JavaNetwork::HttpResult::NoConnection)
                 pageError = es ? "Sin conexi\xC3\xB3n a internet (cable de red, DNS)." : "No internet connection (network cable, DNS).";
             else
-                pageError = es ? "Modrinth no respondi\xC3\xB3 bien. A: reintentar." : "Modrinth gave a bad answer. A: retry.";
+                pageError = PLATFORM_PS2
+                    ? (es ? "Modrinth no respondi\xC3\xB3 bien. X: reintentar." : "Modrinth gave a bad answer. X: retry.")
+                    : (es ? "Modrinth no respondi\xC3\xB3 bien. A: reintentar." : "Modrinth gave a bad answer. A: retry.");
         }
         if (pageJob->fetchAll && pageJob->pageTaken && !pageJob->verified.empty())
         {
@@ -1055,12 +1102,13 @@ void GuiTexturePackDownload::startDownload()
     if (v.file.size > kMaxPackBytes)
         return;
 
-    // A name FATX takes, not used by another pack yet.
+    // A filename safe for both FATX and FAT32, not used by another pack yet.
+    const std::string dir = packDir();
     std::string base = TexDl::fatxSafeName(detailHit->title, 34);
     std::string name = base;
     for (int n = 2; n < 100; ++n)
     {
-        const std::string root = std::string(kPackDir) + "\\" + name;
+        const std::string root = PlatformStorage::join(dir, name);
         if (!PlatformStorage::exists(root + ".zip") && !PlatformStorage::exists(root + ".pak") &&
             !PlatformStorage::exists(root))
             break;
@@ -1512,16 +1560,24 @@ void GuiTexturePackDownload::drawBrowse(float_t partialTick)
     // Extra prompts on the panel (the hint row takes four).
     if (!compact)
     {
-        const std::string ib[] = { "White", "Black", "D-Pad" };
+        const std::string ib[] = { PLATFORM_PS2 ? "L1" : "White", PLATFORM_PS2 ? "R1" : "Black", "D-Pad" };
         const std::string ia2[] = { "", es ? "Listas" : "Lists", es ? "Izq/Der: p\xC3\xA1gina" : "Left/Right: page" };
         if (legacy)
             legacyDrawInlineHints(mc, l.panelX + l.panelW / 2, l.panelY + l.panelH - 12, ib, ia2, 3);
         else
-            drawCenteredString(fontRenderer, es ? "White/Black: listas   Izq/Der: p\xC3\xA1gina" : "White/Black: lists   Left/Right: page",
+            drawCenteredString(fontRenderer,
+                PLATFORM_PS2
+                    ? (es ? "L1/R1: listas   Izq/Der: p\xC3\xA1gina" : "L1/R1: lists   Left/Right: page")
+                    : (es ? "White/Black: listas   Izq/Der: p\xC3\xA1gina" : "White/Black: lists   Left/Right: page"),
                 width / 2, l.panelY + l.panelH - 11, 0xA0A0A0);
     }
 
-    const std::string btns[] = { "A", "X", "D-Pad", "B" };
+    const std::string btns[] = {
+        PLATFORM_PS2 ? "Cross" : "A",
+        PLATFORM_PS2 ? "Square" : "X",
+        "D-Pad",
+        PLATFORM_PS2 ? "Circle" : "B"
+    };
     const std::string acts[] = { es ? "Ver" : "View", es ? "Buscar" : "Search", es ? "Mover" : "Move", es ? "Volver" : "Back" };
     drawControlHintRow(mc, width, l.hintY, btns, acts, 4);
 
@@ -1532,7 +1588,10 @@ void GuiTexturePackDownload::drawBrowse(float_t partialTick)
         const int_t bx = (width - bw) / 2;
         const int_t by = l.panelY + 20;
         Gui::drawRect(bx - 4, by - 14, bx + bw + 4, by + 18, static_cast<int_t>(0xE0202020u));
-        drawString(fontRenderer, es ? "Buscar packs (Start: buscar, B: cerrar)" : "Search packs (Start: search, B: close)",
+        drawString(fontRenderer,
+            PLATFORM_PS2
+                ? (es ? "Buscar packs (Start: buscar, O: cerrar)" : "Search packs (Start: search, Circle: close)")
+                : (es ? "Buscar packs (Start: buscar, B: cerrar)" : "Search packs (Start: search, B: close)"),
             bx, by - 11, 0xFFFFFF);
         legacyDrawTextFieldBox(bx, by, bw, 13, true);
         const std::string text = searchField->getText() + ((animTicks / 6) % 2 == 0 ? "_" : "");
@@ -1620,7 +1679,7 @@ void GuiTexturePackDownload::drawDetail()
         drawCenteredString(fontRenderer, label, x + w / 2, buttonY + 5, canDownload ? 0xFFFF55 : 0x808080);
     }
 
-    const std::string btns[] = { "A", "B" };
+    const std::string btns[] = { PLATFORM_PS2 ? "Cross" : "A", PLATFORM_PS2 ? "Circle" : "B" };
     const std::string acts[] = { label, es ? "Volver" : "Back" };
     drawHints(btns, acts, 2);
 }
@@ -1671,10 +1730,10 @@ void GuiTexturePackDownload::drawProgress()
         Gui::drawRect(x + 2, barY + 2, x + 2 + fill, barY + barH - 2,
             phase == DownloadJob::Converting ? static_cast<int_t>(0xFF55AAFFu) : static_cast<int_t>(0xFF55CC55u));
     fontRenderer->drawString(legacyFitText(fontRenderer, line, w), x, barY + barH + 6, textColor);
-    fontRenderer->drawString(legacyFitText(fontRenderer, std::string("texturepacks\\") + j.packName, w), x, barY + barH + 18,
+    fontRenderer->drawString(legacyFitText(fontRenderer, std::string(PLATFORM_PS2 ? "texturepacks/" : "texturepacks\\") + j.packName, w), x, barY + barH + 18,
         legacy ? static_cast<int_t>(0xFF606060u) : static_cast<int_t>(0xFFA0A0A0u));
 
-    const std::string btns[] = { "B" };
+    const std::string btns[] = { PLATFORM_PS2 ? "Circle" : "B" };
     const std::string acts[] = { es ? "Cancelar" : "Cancel" };
     drawHints(btns, acts, 1);
 }
@@ -1697,7 +1756,7 @@ void GuiTexturePackDownload::drawFinished()
     std::string line2;
     if (ok)
     {
-        line1 = std::string("texturepacks\\") + installedName + (j.converted ? ".pak" : ".zip");
+        line1 = std::string(PLATFORM_PS2 ? "texturepacks/" : "texturepacks\\") + installedName + (j.converted ? ".pak" : ".zip");
         if (j.converted)
             line2 = (es ? "Formato " : "Format ") + j.report.format + ", " + std::to_string(j.report.resolution) + "x -> " +
                 std::to_string(j.report.cell) + "x" + (es ? " (convertido en la consola)" : " (converted on the console)");
@@ -1715,21 +1774,19 @@ void GuiTexturePackDownload::drawFinished()
 
     if (ok)
     {
-        const std::string btns[] = { "A", "B" };
+        const std::string btns[] = { PLATFORM_PS2 ? "Cross" : "A", PLATFORM_PS2 ? "Circle" : "B" };
         const std::string acts[] = { es ? "Usar ahora" : "Use now", es ? "Volver" : "Back" };
         drawHints(btns, acts, 2);
     }
     else
     {
-        const std::string btns[] = { "B" };
+        const std::string btns[] = { PLATFORM_PS2 ? "Circle" : "B" };
         const std::string acts[] = { es ? "Volver" : "Back" };
         drawHints(btns, acts, 1);
     }
 }
 
-#else // !XBOX_PLATFORM
-#include "Minecraft.h"
-
+#else // !(PLATFORM_CONSOLE_TLS && (PLATFORM_XBOX || PLATFORM_PS2))
 #include "Minecraft.h"
 
 // Other platforms have no downloader; the class exists so shared code links.
@@ -1747,4 +1804,4 @@ void GuiTexturePackDownload::keyTyped(char_t, int_t key)
 bool GuiTexturePackDownload::usesSpecializedMenuNavigation() const { return false; }
 void GuiTexturePackDownload::handleSpecializedMenuInput() {}
 
-#endif // XBOX_PLATFORM
+#endif // PLATFORM_CONSOLE_TLS && (PLATFORM_XBOX || PLATFORM_PS2)

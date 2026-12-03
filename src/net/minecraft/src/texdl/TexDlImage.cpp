@@ -1,6 +1,6 @@
 #include "texdl/TexDlImage.h"
 
-#if defined(XBOX_PLATFORM) || defined(TEXDL_HOST_TEST)
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM) || defined(TEXDL_HOST_TEST)
 
 #include "stb_image.h"
 #include "external/simplewebp.h"
@@ -125,4 +125,4 @@ bool decodeIcon(const std::vector<unsigned char> &bytes, int size, std::vector<u
 }
 } // namespace TexDl
 
-#endif // XBOX_PLATFORM || TEXDL_HOST_TEST
+#endif // XBOX_PLATFORM || PS2_PLATFORM || TEXDL_HOST_TEST
