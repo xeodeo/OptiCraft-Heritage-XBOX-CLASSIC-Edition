@@ -1,6 +1,7 @@
 #include "StringTranslate.h"
 
 #include "GameResources.h"
+#include "NewFeatures.h"
 #include "platform/Log.h"
 #include <algorithm>
 #include <memory>
@@ -565,6 +566,29 @@ std::string StringTranslate::translateKey(const std::string &s)
             return "Fabricar";
         return "Crafting";
     }
+    // From erluza 997144c6: translate NewFeatures tile.<key>.name and item.<key>.name.
+    const bool isEs = currentLanguage.rfind("es_", 0) == 0;
+    const std::string nameSuffix = ".name";
+    const std::string tilePrefix = "tile.";
+    if (s.size() > tilePrefix.size() + nameSuffix.size() &&
+        s.compare(0, tilePrefix.size(), tilePrefix) == 0 &&
+        s.compare(s.size() - nameSuffix.size(), nameSuffix.size(), nameSuffix) == 0)
+    {
+        const std::string key = s.substr(tilePrefix.size(),
+            s.size() - tilePrefix.size() - nameSuffix.size());
+        if (const char *translated = NewFeatures::translatedName(key, isEs))
+            return translated;
+    }
+    const std::string itemPrefix = "item.";
+    if (s.size() > itemPrefix.size() + nameSuffix.size() &&
+        s.compare(0, itemPrefix.size(), itemPrefix) == 0 &&
+        s.compare(s.size() - nameSuffix.size(), nameSuffix.size(), nameSuffix) == 0)
+    {
+        const std::string key = s.substr(itemPrefix.size(),
+            s.size() - itemPrefix.size() - nameSuffix.size());
+        if (const char *translated = NewFeatures::translatedName(key, isEs))
+            return translated;
+    }
     return s;
 }
 
@@ -657,7 +681,22 @@ bool StringTranslate::containsTranslateKey(const std::string &s) const
 std::string StringTranslate::translateNamedKey(const std::string &s)
 {
     auto it = translateTable.find(s + ".name");
-    return it != translateTable.end() ? it->second : "";
+    if (it != translateTable.end())
+        return it->second;
+    const bool isEs = currentLanguage.rfind("es_", 0) == 0;
+    const std::string tilePrefix = "tile.";
+    if (s.size() > tilePrefix.size() && s.compare(0, tilePrefix.size(), tilePrefix) == 0)
+    {
+        if (const char *translated = NewFeatures::translatedName(s.substr(tilePrefix.size()), isEs))
+            return translated;
+    }
+    const std::string itemPrefix = "item.";
+    if (s.size() > itemPrefix.size() && s.compare(0, itemPrefix.size(), itemPrefix) == 0)
+    {
+        if (const char *translated = NewFeatures::translatedName(s.substr(itemPrefix.size()), isEs))
+            return translated;
+    }
+    return "";
 }
 
 bool StringTranslate::loadLanguageFile(const std::string &path, bool ui)

@@ -27,8 +27,12 @@ ItemPickaxe::ItemPickaxe(int i, EnumToolMaterial enumtoolmaterial)
 }
 
 bool ItemPickaxe::canHarvestBlock(Block* block) {
-    if (block == Block::obsidian) {
-        return EnumToolMaterialHelper::getHarvestLevel(toolMaterial) == 3;
+    // From erluza 997144c6: diamond+ (harvest >= 3) harvests obsidian, ancient
+    // debris and netherite block; stone/copper+ (harvest >= 1) harvests copper ore.
+    if (block == Block::obsidian ||
+        (Block::ancientDebris != nullptr && block == Block::ancientDebris) ||
+        (Block::netheriteBlock != nullptr && block == Block::netheriteBlock)) {
+        return EnumToolMaterialHelper::getHarvestLevel(toolMaterial) >= 3;
     }
     if (block == Block::blockDiamond || block == Block::oreDiamond) {
         return EnumToolMaterialHelper::getHarvestLevel(toolMaterial) >= 2;
@@ -47,6 +51,9 @@ bool ItemPickaxe::canHarvestBlock(Block* block) {
     }
     if (block == Block::oreRedstone || block == Block::oreRedstoneGlowing) {
         return EnumToolMaterialHelper::getHarvestLevel(toolMaterial) >= 2;
+    }
+    if (Block::oreCopper != nullptr && block == Block::oreCopper) {
+        return EnumToolMaterialHelper::getHarvestLevel(toolMaterial) >= 1;
     }
     if (block->blockMaterial == Material::rock) {
         return true;

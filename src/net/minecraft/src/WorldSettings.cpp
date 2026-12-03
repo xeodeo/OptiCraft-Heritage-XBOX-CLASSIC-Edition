@@ -64,6 +64,17 @@ bool WorldSettings::areCommandsAllowed() const
 	return commandsAllowed;
 }
 
+WorldSettings *WorldSettings::enableNewFeatures(bool enabled)
+{
+	newFeaturesEnabled = enabled;
+	return this;
+}
+
+bool WorldSettings::isNewFeaturesEnabled() const
+{
+	return newFeaturesEnabled;
+}
+
 WorldSettings *WorldSettings::func_82750_a(const jstring &options)
 {
 	field_82751_h = options;

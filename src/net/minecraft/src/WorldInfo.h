@@ -91,6 +91,8 @@ public:
 	void setBonusChestEnabled(bool enabled) { bonusChestEnabled = enabled; }
 	bool areCommandsAllowed() const { return allowCommands; }
 	void setAllowCommands(bool allowed) { allowCommands = allowed; }
+	bool isNewFeaturesEnabled() const { return newFeaturesEnabled; }
+	void setNewFeaturesEnabled(bool enabled) { newFeaturesEnabled = enabled; }
 	GameRules &getGameRulesInstance() { return theGameRules; }
 	const GameRules &getGameRulesInstance() const { return theGameRules; }
 
@@ -114,6 +116,7 @@ private:
 	bool mapFeaturesEnabled;
 	bool hardcore;
 	bool allowCommands;
+	bool newFeaturesEnabled = false;
 	bool raining;
 	int_t rainTime;
 	bool thundering;

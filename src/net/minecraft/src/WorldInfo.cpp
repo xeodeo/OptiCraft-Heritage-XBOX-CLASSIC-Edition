@@ -16,6 +16,7 @@ WorldInfo::WorldInfo(NBTTagCompound *nbttagcompound)
 	gameType = nbttagcompound->getInteger("GameType");
 	mapFeaturesEnabled = nbttagcompound->hasKey("MapFeatures") ? nbttagcompound->getBoolean("MapFeatures") : true;
 	bonusChestEnabled = nbttagcompound->hasKey("bonusChestEnabled") ? nbttagcompound->getBoolean("bonusChestEnabled") : false;
+	newFeaturesEnabled = nbttagcompound->hasKey("NewFeatures") ? nbttagcompound->getBoolean("NewFeatures") : false;
 	hardcore = nbttagcompound->getBoolean("hardcore");
 	// Java 1.5.2: old saves without "allowCommands" allow cheats only in Creative worlds.
 	if (nbttagcompound->hasKey("allowCommands"))
@@ -109,6 +110,7 @@ WorldInfo::WorldInfo(long_t l, const jstring &s)
 	hardcore = false;
 	allowCommands = false;
 	bonusChestEnabled = false;
+	newFeaturesEnabled = false;
 	raining = false;
 	rainTime = 0;
 	thundering = false;
@@ -128,6 +130,7 @@ WorldInfo::WorldInfo(WorldSettings *settings, const jstring &s)
 	hardcore = settings != nullptr && settings->getHardcoreEnabled();
 	allowCommands = settings != nullptr && settings->areCommandsAllowed();
 	bonusChestEnabled = settings != nullptr && settings->isBonusChestEnabled();
+	newFeaturesEnabled = settings != nullptr && settings->isNewFeaturesEnabled();
 	if (settings != nullptr)
 		for (const auto &rule : settings->gameRuleOverrides)
 			theGameRules.setOrCreateGameRule(rule.first, rule.second);
@@ -162,6 +165,7 @@ WorldInfo::WorldInfo(WorldInfo *worldinfo)
 	allowCommands = worldinfo->allowCommands;
 	theGameRules = worldinfo->theGameRules;
 	bonusChestEnabled = worldinfo->bonusChestEnabled;
+	newFeaturesEnabled = worldinfo->newFeaturesEnabled;
 	limitedWorld = worldinfo->limitedWorld;
 	worldSizeType = worldinfo->worldSizeType;
 	spawnX = worldinfo->spawnX;
@@ -251,6 +255,7 @@ void WorldInfo::updateTagCompound(NBTTagCompound *nbttagcompound, NBTTagCompound
 	nbttagcompound->setInteger("GameType", gameType);
 	nbttagcompound->setBoolean("MapFeatures", mapFeaturesEnabled);
 	nbttagcompound->setBoolean("bonusChestEnabled", bonusChestEnabled);
+	nbttagcompound->setBoolean("NewFeatures", newFeaturesEnabled);
 	nbttagcompound->setInteger("SpawnX", spawnX);
 	nbttagcompound->setInteger("SpawnY", spawnY);
 	nbttagcompound->setInteger("SpawnZ", spawnZ);

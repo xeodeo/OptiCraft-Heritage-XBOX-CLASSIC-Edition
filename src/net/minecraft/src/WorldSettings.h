@@ -27,6 +27,8 @@ public:
 	bool isBonusChestEnabled() const;
 	WorldSettings *enableCommands();
 	bool areCommandsAllowed() const;
+	WorldSettings *enableNewFeatures(bool enabled = true);
+	bool isNewFeaturesEnabled() const;
 	WorldSettings *func_82750_a(const jstring &options);
 	WorldSettings *setGeneratorOptions(const jstring &options) { return func_82750_a(options); }
 	const jstring &getGeneratorOptions() const;
@@ -40,6 +42,7 @@ private:
 	int_t worldSizeType;
 	bool bonusChestEnabled{false};
 	bool commandsAllowed{false};
+	bool newFeaturesEnabled{false};
 public:
 	// LCE game options chosen when creating the world (rule name, value).
 	std::vector<std::pair<std::string, std::string>> gameRuleOverrides;

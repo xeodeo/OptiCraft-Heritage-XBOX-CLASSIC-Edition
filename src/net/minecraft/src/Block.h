@@ -198,6 +198,7 @@ public:
 	virtual bool hasComparatorInputOverride();
 	virtual int_t getComparatorInputOverride(World *world, int_t x, int_t y, int_t z, int_t side);
 	virtual const char *getItemIconName() const { return nullptr; }
+	virtual const char *getTextureFile() const { return "/terrain.png"; }
 	virtual TileEntity *getBlockEntity();
 
 	static bool isAssociatedBlockID(int_t blockId, int_t otherBlockId);
@@ -403,6 +404,10 @@ public:
 	static Block *hopperBlock;
 	static Block *dropper;
 	static Block *commandBlock;
+	// From erluza 997144c6: optional 26.3 NewFeatures ore/netherite blocks.
+	static Block *oreCopper;
+	static Block *ancientDebris;
+	static Block *netheriteBlock;
 
 	int_t blockIndexInTexture = 0;
 	const int_t blockID;

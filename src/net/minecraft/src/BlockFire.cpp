@@ -10,6 +10,7 @@
 #include "BlockLeaves.h"
 #include "BlockTallGrass.h"
 #include "BlockVine.h"
+#include "NewFeatures.h"
 #include "mods/herobrine/HerobrineMod.h"
 
 BlockFire::BlockFire(int_t i, int_t j) :
@@ -42,6 +43,7 @@ void BlockFire::initializeBlock()
 	setBurnRate(Block::tallGrass->blockID, 60, 100);
 	setBurnRate(Block::cloth->blockID, 30, 60);
 	setBurnRate(Block::vine->blockID, 15, 100);
+	NewFeatures::registerFlammableBlocks(this);
 }
 
 void BlockFire::setBurnRate(int_t i, int_t j, int_t k)

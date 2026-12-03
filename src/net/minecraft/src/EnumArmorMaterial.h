@@ -6,7 +6,9 @@ enum class EnumArmorMaterial
     CHAIN,
     IRON,
     GOLD,
-    DIAMOND
+    DIAMOND,
+    COPPER,
+    NETHERITE
 };
 
 namespace EnumArmorMaterialHelper

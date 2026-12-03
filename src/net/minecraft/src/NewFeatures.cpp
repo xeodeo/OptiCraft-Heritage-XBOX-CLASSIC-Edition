@@ -1,0 +1,1065 @@
+#include "NewFeatures.h"
+
+#include <algorithm>
+#include <cstring>
+#include <memory>
+#include <string>
+#include <vector>
+
+#include "Block.h"
+#include "BlockFire.h"
+#include "CraftingManager.h"
+#include "CreativeTabs.h"
+#include "EnumArmorMaterial.h"
+#include "EnumToolMaterial.h"
+#include "FurnaceRecipes.h"
+#include "GameResources.h"
+#include "IRecipe.h"
+#include "Item.h"
+#include "ItemArmor.h"
+#include "ItemAxe.h"
+#include "ItemBlock.h"
+#include "ItemHoe.h"
+#include "ItemPickaxe.h"
+#include "ItemSpade.h"
+#include "ItemSpear.h"
+#include "ItemStack.h"
+#include "ItemSword.h"
+#include "Material.h"
+#include "Minecraft.h"
+#include "NewFeatureBed.h"
+#include "NewFeatureBedItem.h"
+#include "NewFeatureBlock.h"
+#include "NewFeatureCutout.h"
+#include "NewFeatureGlass.h"
+#include "NewFeatureSign.h"
+#include "NewFeatureSignItem.h"
+#include "NewFeatureStairDisplay.h"
+#include "NewFeatureStairDisplayItem.h"
+#include "NewFeatureStairs.h"
+#include "NewFeatureTintedGlass.h"
+#include "NewFeaturesData.h"
+#include "RenderEngine.h"
+#include "World.h"
+#include "WorldInfo.h"
+#include "java/BufferedImage.h"
+#include "java/File.h"
+#include "platform/Log.h"
+#include "platform/PlatformTuning.h"
+#include "platform/Storage.h"
+#include "platform/storage/PakArchive.h"
+#include "stb_image.h"
+#if PLATFORM_PS2
+#include "ps2/storage/assets/Ps2Assets.h"
+#endif
+
+// From erluza 997144c6: NewFeatures registry, remapped contiguously to 512..875
+// (blocks) and 2300..2352 (items) for 1.5.2 -> 1.12.2 and ChocoCraft compatibility.
+namespace
+{
+std::vector<Block *> s_blocks;
+bool s_registered = false;
+bool s_itemsRegistered = false;
+bool s_assetsAttempted = false;
+bool s_assetsReady = false;
+int s_textureId = -1;
+int s_texture2Id = -1;
+int s_bedTextureId = -1;
+int s_itemTextureId = -1;
+int s_signTextureIds[12] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
+int s_armorTextureIds[4] = {-1, -1, -1, -1};
+Item *s_bedSignItems[kNewFeatureItemDefCount] = {};
+Item *s_craftItems[kNewFeatureCraftItemCount] = {};
+bool s_xrayBlock[Block::BLOCK_REGISTRY_SIZE] = {};
+bool s_xrayTableBuilt = false;
+
+const char *const kSignKeys[12] = {
+    "acacia", "bamboo", "birch", "cherry", "crimson", "dark_oak",
+    "jungle", "mangrove", "pale_oak", "poplar", "spruce", "warped",
+};
+const char *const kArmorKeys[4] = {"copper_1", "copper_2", "netherite_1", "netherite_2"};
+
+inline int defIndexToBlockId(int defIndex)
+{
+    return NewFeatures::DEF_FIRST_BLOCK_ID + defIndex;
+}
+
+inline const NewFeatureDef *findDefByBlockId(int blockId)
+{
+    const int idx = blockId - NewFeatures::DEF_FIRST_BLOCK_ID;
+    if (idx < 0 || idx >= kNewFeatureDefCount)
+        return nullptr;
+    return &kNewFeatureDefs[idx];
+}
+
+int mapErluzaBlockId(int erluzaId)
+{
+    for (int i = 0; i < kNewFeatureDefCount; ++i)
+    {
+        if (kNewFeatureDefs[i].id == erluzaId)
+            return defIndexToBlockId(i);
+    }
+    return -1;
+}
+
+int mapErluzaBedSignRawId(int erluzaRawId)
+{
+    for (int i = 0; i < kNewFeatureItemDefCount; ++i)
+    {
+        if (kNewFeatureItemDefs[i].id == erluzaRawId)
+            return NewFeatures::BED_SIGN_ITEM_FIRST_RAW + i;
+    }
+    return -1;
+}
+
+int mapErluzaBedSignShiftedId(int erluzaRawId)
+{
+    const int raw = mapErluzaBedSignRawId(erluzaRawId);
+    return raw >= 0 ? (raw + 256) : -1;
+}
+
+int mapErluzaStairDisplayId(int erluzaDisplayId)
+{
+    for (int i = 0; i < kNewFeatureStairDisplayCount; ++i)
+    {
+        if (kNewFeatureStairDisplayIds[i] == erluzaDisplayId)
+            return NewFeatures::STAIR_DISPLAY_FIRST_ID + i;
+    }
+    return -1;
+}
+
+Item *findCraftItem(const char *key)
+{
+    for (int i = 0; i < kNewFeatureCraftItemCount; ++i)
+    {
+        if (s_craftItems[i] != nullptr && std::strcmp(kNewFeatureCraftItemDefs[i].key, key) == 0)
+            return s_craftItems[i];
+    }
+    return nullptr;
+}
+
+bool containsWord(const char *haystack, const char *needle)
+{
+    return haystack != nullptr && needle != nullptr && std::strstr(haystack, needle) != nullptr;
+}
+
+void buildXrayTable()
+{
+    if (s_xrayTableBuilt)
+        return;
+    s_xrayTableBuilt = true;
+
+    std::fill(s_xrayBlock, s_xrayBlock + Block::BLOCK_REGISTRY_SIZE, false);
+
+    Block *vanillaOres[] = {
+        Block::oreCoal, Block::oreIron, Block::oreGold, Block::oreDiamond,
+        Block::oreRedstone, Block::oreRedstoneGlowing, Block::oreLapis,
+        Block::oreEmerald, Block::oreNetherQuartz,
+        Block::oreCopper, Block::ancientDebris,
+    };
+    for (Block *ore : vanillaOres)
+    {
+        if (ore != nullptr && ore->blockID >= 0 && ore->blockID < Block::BLOCK_REGISTRY_SIZE)
+            s_xrayBlock[ore->blockID] = true;
+    }
+
+    for (int i = 0; i < kNewFeatureDefCount; ++i)
+    {
+        const NewFeatureDef &def = kNewFeatureDefs[i];
+        const std::size_t length = std::strlen(def.key);
+        if ((length >= 4 && std::strcmp(def.key + length - 4, "_ore") == 0) ||
+            std::strcmp(def.key, "ancient_debris") == 0)
+        {
+            const int mappedId = defIndexToBlockId(i);
+            if (mappedId >= 0 && mappedId < Block::BLOCK_REGISTRY_SIZE)
+                s_xrayBlock[mappedId] = true;
+        }
+    }
+}
+
+// Uploads one PNG from the pak. Returns the texture id, or -1.
+int loadPng(RenderEngine *engine, PakArchive &pak, const std::string &key)
+{
+    const PakArchive::Entry *entry = pak.find(key);
+    if (entry == nullptr)
+        return -1;
+
+    std::vector<unsigned char> bytes(entry->size);
+    if (!pak.read(*entry, 0, bytes.data(), entry->size) || bytes.empty())
+        return -1;
+
+    int width = 0;
+    int height = 0;
+    int channels = 0;
+    unsigned char *raw = stbi_load_from_memory(bytes.data(), static_cast<int>(bytes.size()),
+                                               &width, &height, &channels, 4);
+    if (raw == nullptr || width <= 0 || height <= 0)
+    {
+        if (raw != nullptr)
+            stbi_image_free(raw);
+        return -1;
+    }
+
+    try
+    {
+        const std::size_t byteCount = BufferedImage::checkedRgbaByteCount(width, height);
+        std::unique_ptr<unsigned char[]> pixels(new unsigned char[byteCount]);
+        std::memcpy(pixels.get(), raw, byteCount);
+        stbi_image_free(raw);
+        BufferedImage image(width, height, std::move(pixels));
+        return engine->allocateAndSetupTexture(&image);
+    }
+    catch (...)
+    {
+        stbi_image_free(raw);
+        return -1;
+    }
+}
+
+bool loadExternalAssets(RenderEngine *engine)
+{
+    std::vector<std::string> candidates;
+#if PLATFORM_PS2
+    // The install folder, not the save target: a memory-card save still loads
+    // the pak that sits beside the ELF/assets.pak. PakArchive routes PS2 I/O
+    // through PlatformReadOnlyFile/Ps2IopLock.
+    const std::string installDir = Ps2Assets::installDir();
+    if (!installDir.empty())
+        candidates.push_back(PlatformStorage::join(installDir, "newfeatures.pak"));
+#elif PLATFORM_XBOX
+    // Original Xbox: read-only disc/title root D:/ (explicit slash!) and D:/data,
+    // plus writable T:/ for user-supplied pak.
+    candidates.push_back("D:/newfeatures.pak");
+    candidates.push_back("D:/data/newfeatures.pak");
+    candidates.push_back("T:/newfeatures.pak");
+#else
+    const std::string exeDir = GameResources::getExeDir();
+    if (!exeDir.empty())
+        candidates.push_back(PlatformStorage::join(exeDir, "newfeatures.pak"));
+#endif
+    File *dir = Minecraft::getMinecraftDir();
+    if (dir != nullptr)
+        candidates.push_back(PlatformStorage::join(dir->toString(), "newfeatures.pak"));
+
+    PakArchive pak;
+    std::string path;
+    for (const std::string &candidate : candidates)
+    {
+        if (pak.open(candidate))
+        {
+            path = candidate;
+            break;
+        }
+    }
+    if (path.empty())
+    {
+        MC_LOG_WARN("newfeatures", "newfeatures.pak not found; running with safe fallback textures\n");
+        return false;
+    }
+
+    s_textureId = loadPng(engine, pak, "assets/newfeatures.png");
+    s_texture2Id = loadPng(engine, pak, "assets/newfeatures2.png");
+    s_bedTextureId = loadPng(engine, pak, "assets/newfeatures_beds.png");
+    s_itemTextureId = loadPng(engine, pak, "assets/newfeatures_items.png");
+    for (int i = 0; i < 12; ++i)
+        s_signTextureIds[i] = loadPng(engine, pak, std::string("assets/signs/") + kSignKeys[i] + ".png");
+    for (int i = 0; i < 4; ++i)
+        s_armorTextureIds[i] = loadPng(engine, pak, std::string("assets/armor/") + kArmorKeys[i] + ".png");
+
+    bool ready = s_textureId > 0 && s_texture2Id > 0 && s_bedTextureId > 0 && s_itemTextureId > 0;
+    for (int i = 0; i < 12; ++i)
+        ready = ready && s_signTextureIds[i] > 0;
+
+    MC_LOG_INFO("newfeatures", "atlas=%d atlas2=%d beds=%d items=%d signs=%d armor=%d (%s)\n",
+                s_textureId, s_texture2Id, s_bedTextureId, s_itemTextureId,
+                s_signTextureIds[0], s_armorTextureIds[0], path.c_str());
+    return ready;
+}
+}
+
+namespace NewFeatures
+{
+void registerBlocks()
+{
+    if (s_registered || Material::rock == nullptr)
+        return;
+    s_registered = true;
+    s_xrayTableBuilt = false;
+    s_blocks.clear();
+    s_blocks.reserve(kNewFeatureDefCount);
+
+    static const char *const kStairDisplayNames[] = {
+        "stair_display_0", "stair_display_1", "stair_display_2", "stair_display_3"
+    };
+    for (int i = 0; i < STAIR_DISPLAY_COUNT; ++i)
+        new NewFeatureStairDisplay(STAIR_DISPLAY_FIRST_ID + i, kStairDisplayNames[i]);
+
+    for (int i = 0; i < kNewFeatureDefCount; ++i)
+    {
+        const NewFeatureDef &def = kNewFeatureDefs[i];
+        const int blockId = defIndexToBlockId(i);
+        Material *mat = def.material == 1 ? Material::leaves
+                      : def.material == 2 ? Material::glass
+                      : def.material == 3 ? Material::wood
+                      : Material::rock;
+        StepSound *sound = def.material == 1 ? Block::soundGrassFootstep
+                          : def.material == 2 ? Block::soundGlassFootstep
+                          : def.material == 3 ? Block::soundWoodFootstep
+                          : Block::soundStoneFootstep;
+        const char *atlas = def.textureSet == 3 ? "/newfeatures2.png" : "/newfeatures.png";
+        if (def.kind == 1)
+        {
+            s_blocks.push_back(new NewFeatureCutout(blockId, def.tile, mat, def.key,
+                                                    def.hardness, def.resistance,
+                                                    sound, def.light, atlas));
+        }
+        else if (def.kind == 2)
+        {
+            s_blocks.push_back(new NewFeatureGlass(blockId, def.tile, def.key,
+                                                   def.hardness, def.resistance,
+                                                   def.light, atlas));
+        }
+        else if (def.kind == 3)
+        {
+            s_blocks.push_back(new NewFeatureTintedGlass(blockId, def.tile, def.key,
+                                                         def.hardness, def.resistance));
+        }
+        else if (def.kind == 4)
+        {
+            const int droppedItemId = mapErluzaBedSignShiftedId(def.itemId);
+            s_blocks.push_back(new NewFeatureBed(blockId, def.tile, droppedItemId, def.key));
+        }
+        else if (def.kind == 5 || def.kind == 6)
+        {
+            const int droppedItemId = mapErluzaBedSignShiftedId(def.itemId);
+            s_blocks.push_back(new NewFeatureSign(blockId, def.kind == 5, def.variant,
+                                                  droppedItemId, def.tile, def.key));
+        }
+        else if (def.kind == 7)
+        {
+            Block *model = def.material == 3 ? Block::planks : Block::stone;
+            StepSound *stairSound = def.material == 3 ? Block::soundWoodFootstep
+                                  : def.material == 4 ? Block::soundMetalFootstep
+                                  : Block::soundStoneFootstep;
+            const int displayId = mapErluzaStairDisplayId(def.itemId);
+            s_blocks.push_back(new NewFeatureStairs(blockId, def.tile, def.topTile,
+                                                    def.bottomTile, model, stairSound,
+                                                    def.key, def.hardness, def.resistance,
+                                                    displayId, def.variant));
+        }
+        else if (std::strcmp(def.key, "copper_ore") == 0)
+        {
+            Block *ore = new NewFeatureCopperOre(blockId, def.tile, def.topTile, def.bottomTile,
+                                                 mat, def.key, def.hardness, def.resistance,
+                                                 sound, def.light, atlas);
+            s_blocks.push_back(ore);
+            Block::oreCopper = ore;
+        }
+        else
+        {
+            Block *block = new NewFeatureBlock(blockId, def.tile, def.topTile, def.bottomTile,
+                                               mat, def.key, def.hardness, def.resistance,
+                                               sound, def.light, atlas);
+            s_blocks.push_back(block);
+            if (std::strcmp(def.key, "ancient_debris") == 0)
+                Block::ancientDebris = block;
+            else if (std::strcmp(def.key, "netherite_block") == 0)
+                Block::netheriteBlock = block;
+        }
+    }
+
+    if (Block::fire != nullptr)
+        registerFlammableBlocks(Block::fire);
+
+    s_xrayTableBuilt = false;
+    buildXrayTable();
+}
+
+void registerFlammableBlocks(BlockFire *fire)
+{
+    if (fire == nullptr)
+        return;
+    for (int i = 0; i < kNewFeatureDefCount; ++i)
+    {
+        const NewFeatureDef &def = kNewFeatureDefs[i];
+        const int blockId = defIndexToBlockId(i);
+        if (def.material == 1)
+        {
+            // Leaves burn at vanilla leaves rate.
+            fire->setBurnRate(blockId, 30, 60);
+        }
+        else if (def.material == 3)
+        {
+            // Nether wood (crimson/warped) is fireproof; overworld woods/planks/stairs burn.
+            if (containsWord(def.key, "crimson") || containsWord(def.key, "warped"))
+                continue;
+            if (containsWord(def.key, "log") || containsWord(def.key, "wood") || containsWord(def.key, "stem"))
+                fire->setBurnRate(blockId, 5, 5);
+            else
+                fire->setBurnRate(blockId, 5, 20);
+        }
+    }
+}
+
+void loadAssets(RenderEngine *engine)
+{
+    if (s_assetsAttempted || engine == nullptr)
+        return;
+    s_assetsAttempted = true;
+    s_assetsReady = loadExternalAssets(engine);
+}
+
+void registerItems()
+{
+    if (s_itemsRegistered)
+        return;
+    s_itemsRegistered = true;
+
+    for (int i = 0; i < kNewFeatureItemDefCount; ++i)
+    {
+        const NewFeatureItemDef &def = kNewFeatureItemDefs[i];
+        const int rawId = BED_SIGN_ITEM_FIRST_RAW + i;
+        const int mappedBlockId = mapErluzaBlockId(def.blockId);
+        const int mappedWallId = def.wallBlockId >= 0 ? mapErluzaBlockId(def.wallBlockId) : -1;
+        if (def.kind == 0)
+            s_bedSignItems[i] = new NewFeatureBedItem(rawId, mappedBlockId, def.icon, def.key);
+        else
+            s_bedSignItems[i] = new NewFeatureSignItem(rawId, mappedBlockId, mappedWallId, def.icon, def.key);
+    }
+
+    for (int i = 0; i < STAIR_DISPLAY_COUNT; ++i)
+    {
+        const int_t displayId = STAIR_DISPLAY_FIRST_ID + i;
+        new NewFeatureStairDisplayItem(displayId - 256, displayId);
+    }
+
+    // All NewFeatures blocks live at 516..875, outside Block::initialize()'s
+    // 0..255 automatic ItemBlock pass, so create ItemBlock for every placeable
+    // full/cutout/glass block (kind <= 3) here.
+    for (int i = 0; i < kNewFeatureDefCount; ++i)
+    {
+        const NewFeatureDef &def = kNewFeatureDefs[i];
+        const int blockId = defIndexToBlockId(i);
+        if (def.kind <= 3 && Item::itemsList[blockId] == nullptr)
+            new ItemBlock(blockId - 256);
+    }
+
+    for (int i = 0; i < kNewFeatureCraftItemCount; ++i)
+    {
+        const NewFeatureCraftItemDef &def = kNewFeatureCraftItemDefs[i];
+        const int rawId = CRAFT_ITEM_FIRST_RAW + i;
+        const EnumToolMaterial toolMaterial = def.material == 0
+            ? EnumToolMaterial::COPPER : EnumToolMaterial::NETHERITE;
+        const EnumArmorMaterial armorMaterial = def.material == 0
+            ? EnumArmorMaterial::COPPER : EnumArmorMaterial::NETHERITE;
+        Item *item = nullptr;
+        switch (def.kind)
+        {
+        case 0: item = new Item(rawId); break;
+        case 1: item = new ItemSword(rawId, toolMaterial); break;
+        case 2: item = new ItemPickaxe(rawId, toolMaterial); break;
+        case 3: item = new ItemAxe(rawId, toolMaterial); break;
+        case 4: item = new ItemSpade(rawId, toolMaterial); break;
+        case 5: item = new ItemHoe(rawId, toolMaterial); break;
+        case 6:
+        case 7:
+        case 8:
+        case 9:
+            item = new ItemArmor(rawId, armorMaterial,
+                                 def.material == 0 ? 5 : 6, def.kind - 6);
+            break;
+        case 10: item = new ItemSpear(rawId, toolMaterial); break;
+        default: break;
+        }
+        if (item == nullptr)
+            continue;
+        item->setTextureFile("/newfeatures_items.png");
+        item->setIconIndex(def.icon);
+        item->setItemName(def.key);
+        s_craftItems[i] = item;
+    }
+}
+
+void initCreativeTabs()
+{
+    if (CreativeTabs::tabBlock == nullptr)
+        return;
+
+    // Assign stair display blocks to Building Blocks (getSubBlocks expands all 56 stairs).
+    for (int i = 0; i < STAIR_DISPLAY_COUNT; ++i)
+    {
+        Block *display = Block::blocksList[STAIR_DISPLAY_FIRST_ID + i];
+        if (display != nullptr)
+            display->setCreativeTab(CreativeTabs::tabBlock);
+    }
+
+    for (int i = 0; i < kNewFeatureDefCount; ++i)
+    {
+        const NewFeatureDef &def = kNewFeatureDefs[i];
+        Block *block = Block::blocksList[defIndexToBlockId(i)];
+        if (block == nullptr)
+            continue;
+        if (def.kind == 0)
+            block->setCreativeTab(CreativeTabs::tabBlock);
+        else if (def.kind == 1)
+            block->setCreativeTab(def.material == 1 ? CreativeTabs::tabDecorations : CreativeTabs::tabBlock);
+        else if (def.kind == 2 || def.kind == 3)
+            block->setCreativeTab(CreativeTabs::tabBlock);
+        // Beds (4), signs (5,6) and raw stairs (7) are represented by their items / StairDisplay.
+    }
+
+    for (int i = 0; i < kNewFeatureItemDefCount; ++i)
+    {
+        if (s_bedSignItems[i] != nullptr)
+            s_bedSignItems[i]->setCreativeTab(CreativeTabs::tabDecorations);
+    }
+
+    for (int i = 0; i < kNewFeatureCraftItemCount; ++i)
+    {
+        Item *item = s_craftItems[i];
+        if (item == nullptr)
+            continue;
+        const int kind = kNewFeatureCraftItemDefs[i].kind;
+        if (kind == 0)
+            item->setCreativeTab(CreativeTabs::tabMaterials);
+        else if (kind >= 2 && kind <= 5)
+            item->setCreativeTab(CreativeTabs::tabTools);
+        else
+            item->setCreativeTab(CreativeTabs::tabCombat);
+    }
+}
+
+void addRecipes(CraftingManager *manager)
+{
+    if (manager == nullptr)
+        return;
+    registerBlocks();
+    registerItems();
+    if (s_blocks.size() < kNewFeatureDefCount)
+        return;
+
+    Block *cinnabar = findBlockByKey("cinnabar");
+    Block *polishedCinnabar = findBlockByKey("polished_cinnabar");
+    Block *cinnabarBricks = findBlockByKey("cinnabar_bricks");
+    Block *chiseledCinnabar = findBlockByKey("chiseled_cinnabar");
+    Block *sulfur = findBlockByKey("sulfur");
+    Block *polishedSulfur = findBlockByKey("polished_sulfur");
+    Block *sulfurBricks = findBlockByKey("sulfur_bricks");
+    Block *chiseledSulfur = findBlockByKey("chiseled_sulfur");
+    Block *resinBlock = findBlockByKey("resin_block");
+    Block *resinBricks = findBlockByKey("resin_bricks");
+
+    if (cinnabar && polishedCinnabar && cinnabarBricks && chiseledCinnabar)
+    {
+        manager->addRecipe(new ItemStack(cinnabar, 1), { "###", "###", "###", '#', Item::redstone });
+        manager->addRecipe(new ItemStack(polishedCinnabar, 4), { "##", "##", '#', cinnabar });
+        manager->addRecipe(new ItemStack(cinnabarBricks, 4), { "##", "##", '#', polishedCinnabar });
+        manager->addShapelessRecipe(new ItemStack(chiseledCinnabar, 1), { cinnabarBricks, cinnabarBricks });
+    }
+
+    if (sulfur && polishedSulfur && sulfurBricks && chiseledSulfur)
+    {
+        manager->addRecipe(new ItemStack(sulfur, 1), { "###", "###", "###", '#', Item::gunpowder });
+        manager->addRecipe(new ItemStack(polishedSulfur, 4), { "##", "##", '#', sulfur });
+        manager->addRecipe(new ItemStack(sulfurBricks, 4), { "##", "##", '#', polishedSulfur });
+        manager->addShapelessRecipe(new ItemStack(chiseledSulfur, 1), { sulfurBricks, sulfurBricks });
+    }
+
+    if (resinBlock && resinBricks)
+    {
+        manager->addRecipe(new ItemStack(resinBlock, 1), { "###", "###", "###", '#', Item::slimeBall });
+        manager->addRecipe(new ItemStack(resinBricks, 4), { "##", "##", '#', resinBlock });
+    }
+
+    Item *copperIngot = findCraftItem("copper_ingot");
+    Item *copperNugget = findCraftItem("copper_nugget");
+    Item *rawCopper = findCraftItem("raw_copper");
+    Item *copperSword = findCraftItem("copper_sword");
+    Item *copperPickaxe = findCraftItem("copper_pickaxe");
+    Item *copperAxe = findCraftItem("copper_axe");
+    Item *copperShovel = findCraftItem("copper_shovel");
+    Item *copperHoe = findCraftItem("copper_hoe");
+    Item *copperHelmet = findCraftItem("copper_helmet");
+    Item *copperChestplate = findCraftItem("copper_chestplate");
+    Item *copperLeggings = findCraftItem("copper_leggings");
+    Item *copperBoots = findCraftItem("copper_boots");
+    Item *copperSpear = findCraftItem("copper_spear");
+    Item *netheriteScrap = findCraftItem("netherite_scrap");
+    Item *netheriteIngot = findCraftItem("netherite_ingot");
+    Item *netheriteSword = findCraftItem("netherite_sword");
+    Item *netheritePickaxe = findCraftItem("netherite_pickaxe");
+    Item *netheriteAxe = findCraftItem("netherite_axe");
+    Item *netheriteShovel = findCraftItem("netherite_shovel");
+    Item *netheriteHoe = findCraftItem("netherite_hoe");
+    Item *netheriteHelmet = findCraftItem("netherite_helmet");
+    Item *netheriteChestplate = findCraftItem("netherite_chestplate");
+    Item *netheriteLeggings = findCraftItem("netherite_leggings");
+    Item *netheriteBoots = findCraftItem("netherite_boots");
+    Item *netheriteSpear = findCraftItem("netherite_spear");
+
+    Block *copperBlock = findBlockByKey("copper_block");
+    Block *ancientDebris = findBlockByKey("ancient_debris");
+    Block *netheriteBlock = findBlockByKey("netherite_block");
+
+    if (copperIngot != nullptr && copperNugget != nullptr && copperBlock != nullptr)
+    {
+        manager->addShapelessRecipe(new ItemStack(copperIngot, 9), { copperBlock });
+        manager->addRecipe(new ItemStack(copperBlock, 1), { "###", "###", "###", '#', copperIngot });
+        manager->addShapelessRecipe(new ItemStack(copperNugget, 9), { copperIngot });
+        manager->addRecipe(new ItemStack(copperIngot, 1), { "###", "###", "###", '#', copperNugget });
+    }
+
+    Block *rawCopperBlock = findBlockByKey("raw_copper_block");
+    if (rawCopper != nullptr && rawCopperBlock != nullptr)
+    {
+        manager->addRecipe(new ItemStack(rawCopperBlock, 1), { "###", "###", "###", '#', rawCopper });
+        manager->addShapelessRecipe(new ItemStack(rawCopper, 9), { rawCopperBlock });
+    }
+
+    const int_t copperStairDisplayId = STAIR_DISPLAY_FIRST_ID + 3;
+    auto addCopperFamily = [&](Block *copper, Block *cut, Block *grate,
+                               int_t stairItemId, int_t stairDamage)
+    {
+        if (copper != nullptr && cut != nullptr)
+        {
+            manager->addRecipe(new ItemStack(cut, 4), { "##", "##", '#', copper });
+            manager->addRecipe(new ItemStack(stairItemId, 4, stairDamage),
+                               { "#  ", "## ", "###", '#', cut });
+        }
+        if (copper != nullptr && grate != nullptr)
+        {
+            manager->addRecipe(new ItemStack(grate, 4), { " M ", "M M", " M ", 'M', copper });
+        }
+    };
+
+    addCopperFamily(copperBlock, findBlockByKey("cut_copper"), findBlockByKey("copper_grate"), copperStairDisplayId, 4);
+    addCopperFamily(findBlockByKey("exposed_copper"), findBlockByKey("exposed_cut_copper"), findBlockByKey("exposed_copper_grate"), copperStairDisplayId, 5);
+    addCopperFamily(findBlockByKey("weathered_copper"), findBlockByKey("weathered_cut_copper"), findBlockByKey("weathered_copper_grate"), copperStairDisplayId, 7);
+    addCopperFamily(findBlockByKey("oxidized_copper"), findBlockByKey("oxidized_cut_copper"), findBlockByKey("oxidized_copper_grate"), copperStairDisplayId, 6);
+
+    Block *copperBulb = findBlockByKey("copper_bulb");
+    if (copperBlock != nullptr && copperBulb != nullptr)
+    {
+        manager->addRecipe(new ItemStack(copperBulb, 4),
+                           { " C ", "CBC", " R ",
+                             'C', copperBlock, 'B', Item::blazeRod, 'R', Item::redstone });
+    }
+
+    if (copperIngot != nullptr)
+    {
+        manager->addRecipe(new ItemStack(copperSword, 1), { "X", "X", "#", 'X', copperIngot, '#', Item::stick });
+        manager->addRecipe(new ItemStack(copperPickaxe, 1), { "XXX", " # ", " # ", 'X', copperIngot, '#', Item::stick });
+        manager->addRecipe(new ItemStack(copperAxe, 1), { "XX", "X#", " #", 'X', copperIngot, '#', Item::stick });
+        manager->addRecipe(new ItemStack(copperShovel, 1), { "X", "#", "#", 'X', copperIngot, '#', Item::stick });
+        manager->addRecipe(new ItemStack(copperHoe, 1), { "XX", " #", " #", 'X', copperIngot, '#', Item::stick });
+        manager->addRecipe(new ItemStack(copperSpear, 1), { "  X", " # ", "#  ", 'X', copperIngot, '#', Item::stick });
+        manager->addRecipe(new ItemStack(copperHelmet, 1), { "XXX", "X X", 'X', copperIngot });
+        manager->addRecipe(new ItemStack(copperChestplate, 1), { "X X", "XXX", "XXX", 'X', copperIngot });
+        manager->addRecipe(new ItemStack(copperLeggings, 1), { "XXX", "X X", "X X", 'X', copperIngot });
+        manager->addRecipe(new ItemStack(copperBoots, 1), { "X X", "X X", 'X', copperIngot });
+    }
+
+    if (netheriteIngot != nullptr && netheriteBlock != nullptr && netheriteScrap != nullptr)
+    {
+        manager->addShapelessRecipe(new ItemStack(netheriteIngot, 1),
+            { netheriteScrap, netheriteScrap, netheriteScrap, netheriteScrap,
+              Item::ingotGold, Item::ingotGold, Item::ingotGold, Item::ingotGold });
+        manager->addRecipe(new ItemStack(netheriteBlock, 1), { "###", "###", "###", '#', netheriteIngot });
+        manager->addShapelessRecipe(new ItemStack(netheriteIngot, 9), { netheriteBlock });
+    }
+
+    if (netheriteIngot != nullptr)
+    {
+        manager->addShapelessRecipe(new ItemStack(netheriteSword, 1), { Item::swordDiamond, netheriteIngot });
+        manager->addShapelessRecipe(new ItemStack(netheritePickaxe, 1), { Item::pickaxeDiamond, netheriteIngot });
+        manager->addShapelessRecipe(new ItemStack(netheriteAxe, 1), { Item::axeDiamond, netheriteIngot });
+        manager->addShapelessRecipe(new ItemStack(netheriteShovel, 1), { Item::shovelDiamond, netheriteIngot });
+        manager->addShapelessRecipe(new ItemStack(netheriteHoe, 1), { Item::hoeDiamond, netheriteIngot });
+        manager->addShapelessRecipe(new ItemStack(netheriteHelmet, 1), { Item::helmetDiamond, netheriteIngot });
+        manager->addShapelessRecipe(new ItemStack(netheriteChestplate, 1), { Item::plateDiamond, netheriteIngot });
+        manager->addShapelessRecipe(new ItemStack(netheriteLeggings, 1), { Item::legsDiamond, netheriteIngot });
+        manager->addShapelessRecipe(new ItemStack(netheriteBoots, 1), { Item::bootsDiamond, netheriteIngot });
+        manager->addRecipe(new ItemStack(netheriteSpear, 1), { "  X", " # ", "#  ", 'X', netheriteIngot, '#', Item::stick });
+    }
+
+    if (rawCopper != nullptr && copperIngot != nullptr)
+        FurnaceRecipes::smelting()->addSmelting(rawCopper->shiftedIndex, new ItemStack(copperIngot));
+    if (Block::oreCopper != nullptr && copperIngot != nullptr)
+        FurnaceRecipes::smelting()->addSmelting(Block::oreCopper->blockID, new ItemStack(copperIngot));
+    if (ancientDebris != nullptr && netheriteScrap != nullptr)
+        FurnaceRecipes::smelting()->addSmelting(ancientDebris->blockID, new ItemStack(netheriteScrap));
+}
+
+bool available()
+{
+    return s_assetsReady;
+}
+
+int rawCopperItemId()
+{
+    Item *item = findCraftItem("raw_copper");
+    return item != nullptr ? item->shiftedIndex : 0;
+}
+
+int copperIngotItemId()
+{
+    Item *item = findCraftItem("copper_ingot");
+    return item != nullptr ? item->shiftedIndex : 0;
+}
+
+int netheriteIngotItemId()
+{
+    Item *item = findCraftItem("netherite_ingot");
+    return item != nullptr ? item->shiftedIndex : 0;
+}
+
+int textureId()
+{
+    return s_textureId;
+}
+
+int textureId2()
+{
+    return s_texture2Id;
+}
+
+bool usesSecondAtlas(int blockID)
+{
+    const NewFeatureDef *def = findDefByBlockId(blockID);
+    return def != nullptr && def->textureSet == 3;
+}
+
+int textureIdForBlock(Block *block)
+{
+    if (block == nullptr || !isNewFeatureBlock(block->blockID))
+        return -1;
+    if (isBedBlock(block->blockID))
+        return s_bedTextureId;
+    return usesSecondAtlas(block->blockID) ? s_texture2Id : s_textureId;
+}
+
+int bedTextureId()
+{
+    return s_bedTextureId;
+}
+
+int itemTextureId()
+{
+    return s_itemTextureId;
+}
+
+int armorTextureForRenderIndex(int renderIndex, bool leggings)
+{
+    if (renderIndex < 5 || renderIndex > 6)
+        return -1;
+    const int index = (renderIndex - 5) * 2 + (leggings ? 1 : 0);
+    return s_armorTextureIds[index];
+}
+
+int signTextureForBlock(int blockID)
+{
+    const NewFeatureDef *def = findDefByBlockId(blockID);
+    if (def == nullptr || (def->kind != 5 && def->kind != 6))
+        return -1;
+    if (def->variant < 0 || def->variant >= 12)
+        return -1;
+    return s_signTextureIds[def->variant];
+}
+
+int textureForBlock(RenderEngine *engine, Block *block)
+{
+    if (block == nullptr)
+        return -1;
+    if (isNewFeatureBlock(block->blockID))
+    {
+        if (available())
+        {
+            const int id = textureIdForBlock(block);
+            if (id > 0)
+                return id;
+        }
+        // Safe fallback when newfeatures.pak is absent: bind vanilla /terrain.png.
+        return engine != nullptr ? engine->getTexture("/terrain.png") : -1;
+    }
+    if (engine == nullptr)
+        return -1;
+    return engine->getTexture(block->getTextureFile());
+}
+
+int textureForItem(RenderEngine *engine, Item *item)
+{
+    if (item == nullptr)
+        return -1;
+    if (std::strcmp(item->getTextureFile(), "/newfeatures_items.png") == 0)
+    {
+        if (available() && s_itemTextureId > 0)
+            return s_itemTextureId;
+        // Safe fallback when newfeatures.pak is absent: bind vanilla /gui/items.png.
+        return engine != nullptr ? engine->getTexture("/gui/items.png") : -1;
+    }
+    if (engine == nullptr)
+        return -1;
+    return engine->getTexture(item->getTextureFile());
+}
+
+const std::vector<Block *> &blocks()
+{
+    return s_blocks;
+}
+
+Block *findBlockByKey(const char *key)
+{
+    if (key == nullptr)
+        return nullptr;
+    for (int i = 0; i < kNewFeatureDefCount; ++i)
+    {
+        if (std::strcmp(kNewFeatureDefs[i].key, key) == 0)
+        {
+            const int id = defIndexToBlockId(i);
+            return (id >= 0 && id < Block::BLOCK_REGISTRY_SIZE) ? Block::blocksList[id] : nullptr;
+        }
+    }
+    return nullptr;
+}
+
+bool isNewFeatureBlock(int blockId)
+{
+    return blockId >= STAIR_DISPLAY_FIRST_ID && blockId <= LAST_BLOCK_ID;
+}
+
+bool isPlainFeatureBlock(int blockId)
+{
+    const NewFeatureDef *def = findDefByBlockId(blockId);
+    return def != nullptr && def->kind <= 3;
+}
+
+bool isXrayBlock(int blockId)
+{
+    if (blockId <= 0 || blockId >= Block::BLOCK_REGISTRY_SIZE)
+        return false;
+    if (!s_xrayTableBuilt)
+        buildXrayTable();
+    return s_xrayBlock[blockId];
+}
+
+bool isBedBlock(int blockId)
+{
+    const NewFeatureDef *def = findDefByBlockId(blockId);
+    return def != nullptr && def->kind == 4;
+}
+
+bool isSignBlock(int blockId)
+{
+    const NewFeatureDef *def = findDefByBlockId(blockId);
+    return def != nullptr && (def->kind == 5 || def->kind == 6);
+}
+
+bool isStairBlock(int blockId)
+{
+    const NewFeatureDef *def = findDefByBlockId(blockId);
+    return def != nullptr && def->kind == 7;
+}
+
+bool isStairDisplayBlock(int blockId)
+{
+    return blockId >= STAIR_DISPLAY_FIRST_ID && blockId <= STAIR_DISPLAY_LAST_ID;
+}
+
+namespace
+{
+const NewFeatureDef *stairDefForDisplay(int displayBlockId, int damage, int *outMappedBlockId = nullptr)
+{
+    if (damage < 0 || damage > 15)
+        return nullptr;
+    const int displayIndex = displayBlockId - NewFeatures::STAIR_DISPLAY_FIRST_ID;
+    if (displayIndex < 0 || displayIndex >= NewFeatures::STAIR_DISPLAY_COUNT)
+        return nullptr;
+
+    static const NewFeatureDef *byDisplay[4][16] = {};
+    static int byDisplayBlockId[4][16] = {};
+    static bool built = false;
+    if (!built)
+    {
+        for (int a = 0; a < 4; ++a)
+            for (int b = 0; b < 16; ++b)
+                byDisplayBlockId[a][b] = -1;
+        for (int i = 0; i < kNewFeatureDefCount; ++i)
+        {
+            const NewFeatureDef &def = kNewFeatureDefs[i];
+            if (def.kind != 7)
+                continue;
+            const int mappedDisplay = mapErluzaStairDisplayId(def.itemId);
+            const int slot = mappedDisplay - NewFeatures::STAIR_DISPLAY_FIRST_ID;
+            if (slot >= 0 && slot < NewFeatures::STAIR_DISPLAY_COUNT && def.variant >= 0 && def.variant < 16)
+            {
+                byDisplay[slot][def.variant] = &def;
+                byDisplayBlockId[slot][def.variant] = defIndexToBlockId(i);
+            }
+        }
+        built = true;
+    }
+    if (outMappedBlockId != nullptr)
+        *outMappedBlockId = byDisplayBlockId[displayIndex][damage];
+    return byDisplay[displayIndex][damage];
+}
+}
+
+int stairBlockForDisplay(int displayBlockId, int damage)
+{
+    int mappedId = -1;
+    stairDefForDisplay(displayBlockId, damage, &mappedId);
+    return mappedId;
+}
+
+int stairTextureForDisplay(int displayBlockId, int damage, int side)
+{
+    const NewFeatureDef *def = stairDefForDisplay(displayBlockId, damage);
+    if (def == nullptr)
+        return -1;
+    if (side == 1 && def->topTile >= 0)
+        return def->topTile;
+    if (side == 0 && def->bottomTile >= 0)
+        return def->bottomTile;
+    return def->tile;
+}
+
+const char *stairKeyForDisplay(int displayBlockId, int damage)
+{
+    const NewFeatureDef *def = stairDefForDisplay(displayBlockId, damage);
+    return def != nullptr ? def->key : nullptr;
+}
+
+bool isBedItem(int itemId)
+{
+    return itemId >= BED_SIGN_ITEM_FIRST_ID && itemId < BED_SIGN_ITEM_FIRST_ID + BED_ITEM_COUNT;
+}
+
+bool isSignItem(int itemId)
+{
+    return itemId >= BED_SIGN_ITEM_FIRST_ID + BED_ITEM_COUNT && itemId <= BED_SIGN_ITEM_LAST_ID;
+}
+
+bool isCraftItem(int itemId)
+{
+    return itemId >= CRAFT_ITEM_FIRST_ID && itemId <= CRAFT_ITEM_LAST_ID;
+}
+
+bool craftItemIsEquipment(int itemId)
+{
+    if (!isCraftItem(itemId))
+        return false;
+    const int idx = itemId - CRAFT_ITEM_FIRST_ID;
+    return kNewFeatureCraftItemDefs[idx].kind >= 1;
+}
+
+int bedParticleTile(int blockId)
+{
+    const NewFeatureDef *def = findDefByBlockId(blockId);
+    return def != nullptr && def->kind == 4 ? def->tile : -1;
+}
+
+bool isNewFeatureItem(int itemId)
+{
+    return isNewFeatureBlock(itemId) ||
+           (itemId >= BED_SIGN_ITEM_FIRST_ID && itemId <= BED_SIGN_ITEM_LAST_ID) ||
+           isCraftItem(itemId);
+}
+
+bool isItemAllowedInCurrentWorld(int itemId)
+{
+    if (!isNewFeatureItem(itemId))
+        return true;
+    return enabledForCurrentWorld();
+}
+
+bool isBlockAllowedInCurrentWorld(int blockId)
+{
+    if (!isNewFeatureBlock(blockId))
+        return true;
+    return enabledForCurrentWorld();
+}
+
+bool isRecipeAllowedInCurrentWorld(const IRecipe *recipe)
+{
+    if (recipe == nullptr)
+        return true;
+    ItemStack *output = const_cast<IRecipe *>(recipe)->getRecipeOutput();
+    if (output == nullptr)
+        return true;
+    return isItemAllowedInCurrentWorld(output->itemID);
+}
+
+bool isSmeltingAllowedInCurrentWorld(int inputId, const ItemStack *output)
+{
+    if (isNewFeatureItem(inputId))
+        return enabledForCurrentWorld();
+    if (output != nullptr && isNewFeatureItem(output->itemID))
+        return enabledForCurrentWorld();
+    return true;
+}
+
+int legacyCraftingGroupForItem(int itemId)
+{
+    if (!isNewFeatureItem(itemId))
+        return -1;
+    // Matches LegacyCraftingGroup enum values:
+    // 0=STRUCTURE, 1=TOOL, 2=FOOD, 3=ARMOUR, 4=MECHANISM, 5=TRANSPORT, 6=DECORATION
+    if (isStairDisplayBlock(itemId))
+        return 0; // LEGACY_CRAFT_STRUCTURE
+    if (isNewFeatureBlock(itemId))
+    {
+        const NewFeatureDef *def = findDefByBlockId(itemId);
+        if (def != nullptr)
+        {
+            if (def->kind == 2 || def->kind == 3 || def->kind == 4 || def->kind == 5 || def->kind == 6)
+                return 6; // LEGACY_CRAFT_DECORATION
+            if (containsWord(def->key, "bulb"))
+                return 4; // LEGACY_CRAFT_MECHANISM
+        }
+        return 0; // LEGACY_CRAFT_STRUCTURE
+    }
+    if (isBedItem(itemId) || isSignItem(itemId))
+        return 6; // LEGACY_CRAFT_DECORATION
+    if (isCraftItem(itemId))
+    {
+        const int kind = kNewFeatureCraftItemDefs[itemId - CRAFT_ITEM_FIRST_ID].kind;
+        if (kind == 0)
+            return 6; // materials/ingots/nuggets -> Decoration (same as vanilla ingots/blocks in LCE)
+        if (kind >= 2 && kind <= 5)
+            return 1; // LEGACY_CRAFT_TOOL
+        return 3; // sword, spear, armor -> LEGACY_CRAFT_ARMOUR
+    }
+    return 6;
+}
+
+const char *translatedName(const std::string &key, bool spanish)
+{
+    for (int i = 0; i < kNewFeatureDefCount; ++i)
+    {
+        const NewFeatureDef &def = kNewFeatureDefs[i];
+        if (key == def.key)
+            return spanish ? def.spanish : def.english;
+    }
+    for (int i = 0; i < kNewFeatureCraftItemCount; ++i)
+    {
+        const NewFeatureCraftItemDef &def = kNewFeatureCraftItemDefs[i];
+        if (key == def.key)
+            return spanish ? def.spanish : def.english;
+    }
+    return nullptr;
+}
+
+bool enabledForWorld(World *world)
+{
+    if (world == nullptr)
+        return false;
+    WorldInfo *info = world->getWorldInfo();
+    return info != nullptr && info->isNewFeaturesEnabled();
+}
+
+bool enabledForCurrentWorld()
+{
+    Minecraft *mc = Minecraft::getMinecraft();
+    return mc != nullptr && enabledForWorld(mc->theWorld);
+}
+}

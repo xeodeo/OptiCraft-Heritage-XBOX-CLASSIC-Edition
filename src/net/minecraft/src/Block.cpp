@@ -89,6 +89,7 @@
 #include "BlockEnderChest.h"
 #include "BlockBeacon.h"
 #include "BlockCommandBlock.h"
+#include "NewFeatures.h"
 #include "BlockRail.h"
 #include "BlockRailPowered.h"
 #include "BlockRedstoneOre.h"
@@ -340,6 +341,9 @@ Block *Block::redstoneComparatorActive = nullptr;
 Block *Block::hopperBlock = nullptr;
 Block *Block::dropper = nullptr;
 Block *Block::commandBlock = nullptr;
+Block *Block::oreCopper = nullptr;
+Block *Block::ancientDebris = nullptr;
+Block *Block::netheriteBlock = nullptr;
 
 static TileEntity *createTileEntitySign()
 {
@@ -1222,6 +1226,8 @@ void Block::initialize()
 		}
 	}
 
+	NewFeatures::registerBlocks();
+
 	// The Block base ctor sets opaqueCubeLookup/lightOpacity from the virtual isOpaqueCube(), but in
 	// C++ a virtual call from a base ctor dispatches to Block::isOpaqueCube() (always true), never the
 	// subclass override (e.g. plants/flowers/torches return false) — same pitfall as Entity::entityInit.
@@ -1448,6 +1454,9 @@ void Block::cleanup()
 	hopperBlock = nullptr;
 	dropper = nullptr;
 	commandBlock = nullptr;
+	oreCopper = nullptr;
+	ancientDebris = nullptr;
+	netheriteBlock = nullptr;
 	stairsCobblestone = nullptr;
 	stairsWoodOak = nullptr;
 	stairsStoneBrick = nullptr;

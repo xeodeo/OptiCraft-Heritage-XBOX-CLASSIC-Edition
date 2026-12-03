@@ -5,7 +5,9 @@ enum class EnumToolMaterial {
     STONE,
     IRON,
     EMERALD,
-    GOLD
+    GOLD,
+    COPPER,
+    NETHERITE
 };
 
 namespace EnumToolMaterialHelper {

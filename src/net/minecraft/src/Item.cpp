@@ -1,6 +1,7 @@
 #include "platform/Log.h"
 #include "Texture152Atlas.h"
 #include "Item.h"
+#include "NewFeatures.h"
 #include "ItemStack.h"
 #include "ItemSpade.h"
 #include "ItemPickaxe.h"
@@ -693,6 +694,7 @@ void Item::initItems() {
     recordStrad = (new ItemRecord(2008, "strad"))->setIconCoord(8, 15)->setItemName("record");
     recordWard = (new ItemRecord(2009, "ward"))->setIconCoord(9, 15)->setItemName("record");
     record11 = (new ItemRecord(2010, "11"))->setIconCoord(10, 15)->setItemName("record");
+    NewFeatures::registerItems();
     StatList::initItemStats(); // func_25151_b
 }
 

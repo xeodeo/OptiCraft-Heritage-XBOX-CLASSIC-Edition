@@ -1,0 +1,117 @@
+#pragma once
+
+#include <string>
+#include <vector>
+
+class Block;
+class BlockFire;
+class CraftingManager;
+class IRecipe;
+class Item;
+class ItemStack;
+class RenderEngine;
+class World;
+
+// From erluza 997144c6: optional 26.3 "New features" block/item set.
+// Compiled into the engine for both Original Xbox and PS2; textures live in
+// newfeatures.pak (gracefully degraded if missing) and are lazy-loaded only
+// when a world with NewFeatures=1 in level.dat is opened.
+//
+// Contiguous zero-collision ID layout (1.5.2 -> 1.6.4..1.12.2 + ChocoCraft):
+//   0..255      : vanilla 1.5.2..1.12.2 blocks (ChocoCraft stays at 210..212)
+//   256..511    : vanilla 1.5.2..1.12.2 items
+//   512..515    : NewFeatureStairDisplay blocks (4)
+//   516..875    : kNewFeatureDefs blocks (360, O(1) index = blockId - 516)
+//   2156..2177  : ChocoCraft items (untouched)
+//   2256..2267  : vanilla 1.5.2 music discs (untouched)
+//   2300..2327  : bed + sign items (28, raw 2044..2071)
+//   2328..2352  : copper/netherite craft/tool/armor/spear items (25, raw 2072..2096)
+namespace NewFeatures
+{
+constexpr int STAIR_DISPLAY_FIRST_ID = 512;
+constexpr int STAIR_DISPLAY_COUNT = 4;
+constexpr int STAIR_DISPLAY_LAST_ID = STAIR_DISPLAY_FIRST_ID + STAIR_DISPLAY_COUNT - 1; // 515
+
+constexpr int DEF_FIRST_BLOCK_ID = 516;
+constexpr int BLOCK_COUNT = 360;
+constexpr int LAST_BLOCK_ID = DEF_FIRST_BLOCK_ID + BLOCK_COUNT - 1; // 875
+
+constexpr int BED_SIGN_ITEM_FIRST_RAW = 2044;
+constexpr int BED_SIGN_ITEM_FIRST_ID = BED_SIGN_ITEM_FIRST_RAW + 256; // 2300
+constexpr int BED_ITEM_COUNT = 16;
+constexpr int SIGN_ITEM_COUNT = 12;
+constexpr int BED_SIGN_ITEM_LAST_ID = BED_SIGN_ITEM_FIRST_ID + BED_ITEM_COUNT + SIGN_ITEM_COUNT - 1; // 2327
+
+constexpr int CRAFT_ITEM_FIRST_RAW = 2072;
+constexpr int CRAFT_ITEM_FIRST_ID = CRAFT_ITEM_FIRST_RAW + 256; // 2328
+constexpr int CRAFT_ITEM_COUNT = 25;
+constexpr int CRAFT_ITEM_LAST_ID = CRAFT_ITEM_FIRST_ID + CRAFT_ITEM_COUNT - 1; // 2352
+
+// Called from Block::initialize(), before the post-init lookup fixup loop.
+void registerBlocks();
+
+// Registers flammable NewFeatures wood/leaves blocks into BlockFire.
+void registerFlammableBlocks(BlockFire *fire);
+
+// Creates bed/sign items, block ItemBlocks (516..875), stair display items
+// (512..515), and copper/netherite items (2328..2352). Call from Item::initItems().
+void registerItems();
+
+// Assigns NewFeatures blocks and items to our 1.5.2 CreativeTabs.
+void initCreativeTabs();
+
+// Lazy-loads newfeatures.pak when entering a NewFeatures=ON world. Safe to call
+// repeatedly; no-op after first attempt or if pak is absent (graceful fallback).
+void loadAssets(RenderEngine *engine);
+
+// Adds crafting and furnace recipes (gated at match time by enabledForCurrentWorld()).
+void addRecipes(CraftingManager *manager);
+
+bool available();
+int rawCopperItemId();
+int copperIngotItemId();
+int netheriteIngotItemId();
+int textureId();
+int textureId2();
+int textureIdForBlock(Block *block);
+bool usesSecondAtlas(int blockID);
+int bedTextureId();
+int itemTextureId();
+int armorTextureForRenderIndex(int renderIndex, bool leggings);
+int signTextureForBlock(int blockID);
+int textureForBlock(RenderEngine *engine, Block *block);
+int textureForItem(RenderEngine *engine, Item *item);
+const std::vector<Block *> &blocks();
+Block *findBlockByKey(const char *key);
+
+bool isPlainFeatureBlock(int blockID);
+bool isXrayBlock(int blockID);
+bool isBedBlock(int blockID);
+bool isSignBlock(int blockID);
+bool isStairBlock(int blockID);
+bool isStairDisplayBlock(int blockID);
+bool isBedItem(int itemID);
+bool isSignItem(int itemID);
+bool isCraftItem(int itemID);
+bool craftItemIsEquipment(int itemID);
+int bedParticleTile(int blockID);
+int stairBlockForDisplay(int displayBlockID, int damage);
+int stairTextureForDisplay(int displayBlockID, int damage, int side);
+const char *stairKeyForDisplay(int displayBlockID, int damage);
+
+bool isNewFeatureBlock(int blockId);
+bool isNewFeatureItem(int itemId);
+// Returns true for all non-NewFeatures items/recipes, and enabledForCurrentWorld()
+// for NewFeatures items/recipes. Used to gate CreativeTabs, CraftingManager,
+// FurnaceRecipes and XboxCraftingScreen.
+bool isItemAllowedInCurrentWorld(int itemId);
+bool isBlockAllowedInCurrentWorld(int blockId);
+bool isRecipeAllowedInCurrentWorld(const IRecipe *recipe);
+bool isSmeltingAllowedInCurrentWorld(int inputId, const ItemStack *output);
+// Returns LegacyCraftingGroup index (0..6) for a NewFeatures item/block, or -1 if not NewFeatures.
+int legacyCraftingGroupForItem(int itemId);
+
+const char *translatedName(const std::string &key, bool spanish);
+bool enabledForWorld(World *world);
+bool enabledForCurrentWorld();
+}

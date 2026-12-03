@@ -80,8 +80,11 @@ public:
     virtual bool func_46058_c();
     virtual int func_46057_a(int damage, int renderPass);
     virtual const char *getCustomIconTexture() const { return nullptr; }
+    virtual const char *getTextureFile() const { return textureFile; }
+    Item *setTextureFile(const char *file) { textureFile = file; return this; }
 
     CreativeTabs *tabToDisplayOn = nullptr;
+    const char *textureFile = "/gui/items.png";
     Item *setCreativeTab(CreativeTabs *tab);
     virtual CreativeTabs *getCreativeTab() const;
     virtual void getSubItems(int id, CreativeTabs *tab, std::vector<ItemStack *> &list);
