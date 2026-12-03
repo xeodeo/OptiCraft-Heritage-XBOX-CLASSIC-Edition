@@ -20,10 +20,12 @@
 #include "MapGenVillage.h"
 #include "MapGenStronghold.h"
 #include "MapGenScatteredFeature.h"
+#include "NewFeatures.h"
 #include "SpawnerAnimals.h"
 #include "WorldChunkManager.h"
 #include "WorldGenLakes.h"
 #include "WorldGenDungeons.h"
+#include "WorldGenMinable.h"
 #include "BlockSand.h"
 #include "BlockDeadBush.h"
 #include "BlockFlower.h"
@@ -582,7 +584,50 @@ Chunk *ChunkProviderGenerate::buildGeneratedChunk(int_t chunkX, int_t chunkZ,
 	std::vector<byte_t> &biomeArray = chunk->getBiomeArray();
 	for (std::size_t index = 0; index < biomeArray.size() && index < 256; ++index)
 		biomeArray[index] = biomeIds[index];
+	generateCopperOre(chunk, chunkX, chunkZ);
 	return chunk;
+}
+
+// From erluza 997144c6: generates copper ore directly into the Chunk's 16-bit
+// storage with its own deterministic RNG so vanilla worldgen is byte-identical
+// when NewFeatures is OFF.
+void ChunkProviderGenerate::generateCopperOre(Chunk *chunk, int_t chunkX, int_t chunkZ)
+{
+	if (chunk == nullptr || worldObj == nullptr || Block::oreCopper == nullptr)
+		return;
+	if (!NewFeatures::enabledForWorld(worldObj))
+		return;
+
+	const ulong_t seedBits =
+		static_cast<ulong_t>(static_cast<long_t>(chunkX)) * UINT64_C(341873128712) +
+		static_cast<ulong_t>(static_cast<long_t>(chunkZ)) * UINT64_C(132897987541) +
+		static_cast<ulong_t>(worldObj->getRandomSeed()) +
+		UINT64_C(0x0C0FFEE);
+	Random random(JavaArithmetic::longFromBits(seedBits));
+
+	WorldGenMinable small(Block::oreCopper->blockID, 10);
+	WorldGenMinable large(Block::oreCopper->blockID, 20);
+	const int_t baseX = JavaArithmetic::intMul(chunkX, 16);
+	const int_t baseZ = JavaArithmetic::intMul(chunkZ, 16);
+
+	for (int pass = 0; pass < 2; ++pass)
+	{
+		WorldGenMinable &generator = pass == 0 ? small : large;
+		for (int attempt = 0; attempt < 8; ++attempt)
+		{
+			const int_t x = JavaArithmetic::intSub(
+				JavaArithmetic::intAdd(baseX, random.nextInt(16)), 8);
+			const int_t z = JavaArithmetic::intSub(
+				JavaArithmetic::intAdd(baseZ, random.nextInt(16)), 8);
+			int_t y;
+			do
+			{
+				// trapezoid(-16, 112) with plateau 0: a triangle peaked at Y=48.
+				y = random.nextInt(65) + random.nextInt(65) - 16;
+			} while (y < 0);
+			generator.generateInChunk(chunk, random, chunkX, chunkZ, x, y, z);
+		}
+	}
 }
 
 void ChunkProviderGenerate::finishGeneratedChunkLighting(Chunk *chunk)

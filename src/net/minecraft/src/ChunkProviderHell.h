@@ -40,6 +40,7 @@ public:
 	void recreateStructures(int_t x, int_t z) override;
 
 private:
+	void generateAncientDebris(Chunk *chunk, int_t chunkX, int_t chunkZ);
 	TerrainNoiseBuffer &generateNoiseField(TerrainNoiseBuffer &ad, int_t i, int_t j, int_t k,
 	                                        int_t l, int_t i1, int_t j1); // func_4057_a
 

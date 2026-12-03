@@ -21,6 +21,48 @@
 #include "BlockFlower.h"
 #include "BiomeGenBase.h"
 #include "EnumCreatureType.h"
+#include "NewFeatures.h"
+
+namespace
+{
+bool isHellAirExposedInChunk(Chunk *chunk, int_t x, int_t y, int_t z)
+{
+	static const int_t dx[6] = {1, -1, 0, 0, 0, 0};
+	static const int_t dy[6] = {0, 0, 1, -1, 0, 0};
+	static const int_t dz[6] = {0, 0, 0, 0, 1, -1};
+	for (int_t i = 0; i < 6; ++i)
+	{
+		const int_t nx = x + dx[i];
+		const int_t ny = y + dy[i];
+		const int_t nz = z + dz[i];
+		if (nx < 0 || nx >= 16 || nz < 0 || nz >= 16 || ny < 0 || ny >= 128)
+			continue;
+		if (chunk->getBlockID(nx, ny, nz) == 0)
+			return true;
+	}
+	return false;
+}
+
+void scatterAncientDebrisInChunk(Chunk *chunk, Random &random,
+                                 int_t originX, int_t originY, int_t originZ, int_t size)
+{
+	const int_t netherrackId = Block::netherrack->blockID;
+	const int_t ancientId = Block::ancientDebris->blockID;
+	for (int_t i = 0; i < size; ++i)
+	{
+		const int_t x = originX + random.nextInt(8) - random.nextInt(8);
+		const int_t y = originY + random.nextInt(8) - random.nextInt(8);
+		const int_t z = originZ + random.nextInt(8) - random.nextInt(8);
+		if (x < 0 || x >= 16 || z < 0 || z >= 16 || y < 0 || y >= 128)
+			continue;
+		if (chunk->getBlockID(x, y, z) != netherrackId)
+			continue;
+		if (isHellAirExposedInChunk(chunk, x, y, z))
+			continue;
+		chunk->replaceBlockIDForPopulation(x, y, z, netherrackId, ancientId);
+	}
+}
+}
 
 ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 	: hellRNG(l)
@@ -233,6 +275,7 @@ Chunk *ChunkProviderHell::provideChunk(int_t i, int_t j)
 	caveGenerator->generate(this, worldObj, i, j, abyte0.data());
 	netherBridgeGenerator->generate(this, worldObj, i, j, abyte0.data());
 	Chunk *chunk = new Chunk(worldObj, abyte0, i, j);
+	generateAncientDebris(chunk, i, j);
 	worldObj->getWorldChunkManager()->loadBlockGeneratorData(
 		biomesForGeneration, JavaArithmetic::intMul(i, 16), JavaArithmetic::intMul(j, 16), 16, 16);
 	std::vector<byte_t> &biomeArray = chunk->getBiomeArray();
@@ -243,6 +286,34 @@ Chunk *ChunkProviderHell::provideChunk(int_t i, int_t j)
 	}
 	chunk->resetRelightChecks();
 	return chunk;
+}
+
+// From erluza 997144c6: generates ancient debris on 16-bit ExtendedBlockStorage
+// (blockID >= 512) with its own deterministic RNG so vanilla Nether generation
+// is byte-identical when NewFeatures is OFF.
+void ChunkProviderHell::generateAncientDebris(Chunk *chunk, int_t chunkX, int_t chunkZ)
+{
+	if (chunk == nullptr || worldObj == nullptr || Block::ancientDebris == nullptr)
+		return;
+	if (!NewFeatures::enabledForWorld(worldObj))
+		return;
+
+	const ulong_t seedBits =
+		static_cast<ulong_t>(static_cast<long_t>(chunkX)) * UINT64_C(341873128712) +
+		static_cast<ulong_t>(static_cast<long_t>(chunkZ)) * UINT64_C(132897987541) +
+		static_cast<ulong_t>(worldObj->getRandomSeed()) +
+		UINT64_C(0x0DEB715);
+	Random random(JavaArithmetic::longFromBits(seedBits));
+
+	const int_t largeX = random.nextInt(16);
+	const int_t largeZ = random.nextInt(16);
+	const int_t largeY = 8 + random.nextInt(9) + random.nextInt(9);
+	scatterAncientDebrisInChunk(chunk, random, largeX, largeY, largeZ, 3);
+
+	const int_t smallX = random.nextInt(16);
+	const int_t smallZ = random.nextInt(16);
+	const int_t smallY = 8 + random.nextInt(112);
+	scatterAncientDebrisInChunk(chunk, random, smallX, smallY, smallZ, 2);
 }
 
 TerrainNoiseBuffer &ChunkProviderHell::generateNoiseField(TerrainNoiseBuffer &ad,

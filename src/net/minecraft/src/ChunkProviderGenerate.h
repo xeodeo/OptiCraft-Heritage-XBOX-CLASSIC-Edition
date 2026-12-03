@@ -112,6 +112,7 @@ private:
 	                        const byte_t biomeIds[256]);
 	void seedChunkDecoration(Random &random, int_t chunkX, int_t chunkZ) const;
 #endif
+	void generateCopperOre(Chunk *chunk, int_t chunkX, int_t chunkZ);
 	Chunk *buildGeneratedChunk(int_t chunkX, int_t chunkZ, const byte_t biomeIds[256],
 	                           const byte_t *blocks, std::size_t blockCount,
 	                           const byte_t *metadata = nullptr);
