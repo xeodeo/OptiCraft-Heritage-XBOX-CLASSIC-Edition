@@ -86,6 +86,11 @@ const Ps2BlockRenderInfo &ps2GetBlockRenderInfo(int_t blockId)
     return s_renderInfo[static_cast<std::size_t>(blockId)];
 }
 
+void ps2InvalidateBlockRenderInfo()
+{
+    s_renderInfoReady = false;
+}
+
 #else
 
 const Ps2BlockRenderInfo &ps2GetBlockRenderInfo(int_t)

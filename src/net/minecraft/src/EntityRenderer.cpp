@@ -2685,8 +2685,19 @@ void EntityRenderer::renderRainSnow(float partialTicks)
                 const tess_coord_t maxX = static_cast<tess_coord_t>(static_cast<float>(x) + offsetX) + static_cast<tess_coord_t>(0.5);
                 const tess_coord_t minZ = static_cast<tess_coord_t>(static_cast<float>(z) - offsetZ) + static_cast<tess_coord_t>(0.5);
                 const tess_coord_t maxZ = static_cast<tess_coord_t>(static_cast<float>(z) + offsetZ) + static_cast<tess_coord_t>(0.5);
+#if PLATFORM_PS2
+                // The GS turns STQ into fixed-point texels; V of 20..40 repeats of a
+                // 256-tall texture is past its range and the curtain vanished on the
+                // real PS2 (03-12-2026, only the ground splashes showed). The texture
+                // repeats, so dropping the whole repeats changes nothing on screen.
+                const float rawMinV = static_cast<float>(minY) / 4.0f + textureOffset;
+                const float vBase = std::floor(rawMinV);
+                const float minV = rawMinV - vBase;
+                const float maxV = static_cast<float>(maxY) / 4.0f + textureOffset - vBase;
+#else
                 const float minV = static_cast<float>(minY) / 4.0f + textureOffset;
                 const float maxV = static_cast<float>(maxY) / 4.0f + textureOffset;
+#endif
 
                 tessellator->setBrightness(world->getLightBrightnessForSkyBlocks(x, brightnessY, z, 0));
 #if PLATFORM_PS2 || PLATFORM_XBOX
@@ -2758,8 +2769,19 @@ void EntityRenderer::renderRainSnow(float partialTicks)
                 const tess_coord_t maxX = static_cast<tess_coord_t>(static_cast<float>(x) + offsetX) + static_cast<tess_coord_t>(0.5);
                 const tess_coord_t minZ = static_cast<tess_coord_t>(static_cast<float>(z) - offsetZ) + static_cast<tess_coord_t>(0.5);
                 const tess_coord_t maxZ = static_cast<tess_coord_t>(static_cast<float>(z) + offsetZ) + static_cast<tess_coord_t>(0.5);
+#if PLATFORM_PS2
+                // The GS turns STQ into fixed-point texels; V of 20..40 repeats of a
+                // 256-tall texture is past its range and the curtain vanished on the
+                // real PS2 (03-12-2026, only the ground splashes showed). The texture
+                // repeats, so dropping the whole repeats changes nothing on screen.
+                const float rawMinV = static_cast<float>(minY) / 4.0f + textureV + textureJitter;
+                const float vBase = std::floor(rawMinV);
+                const float minV = rawMinV - vBase;
+                const float maxV = static_cast<float>(maxY) / 4.0f + textureV + textureJitter - vBase;
+#else
                 const float minV = static_cast<float>(minY) / 4.0f + textureV + textureJitter;
                 const float maxV = static_cast<float>(maxY) / 4.0f + textureV + textureJitter;
+#endif
                 const int_t packedLight = world->getLightBrightnessForSkyBlocks(x, brightnessY, z, 0);
 
                 tessellator->setBrightness((packedLight * 3 + 15728880) / 4);
@@ -3114,7 +3136,9 @@ void EntityRenderer::setupFog(int fogMode, float partialTicks)
 
         if (mc->theWorld->worldProvider->func_48218_b((int_t)entityliving->posX, (int_t)entityliving->posZ))
         {
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
+            // PS2 too (03-12-2026): with vanilla's 0.05*far the Nether was a red wall
+            // in the player's face on the real console, as Xbox was before this fix.
             // On Xbox, render distance is 32..128 (default Short = 64). Vanilla's 0.05*far
             // started fog 1.6..6.4 blocks from the camera (a red wall right in front of the
             // player's face). Scale fogStart from OptiFine's Fog Start (0.2..0.8, default 0.8)
@@ -3142,7 +3166,7 @@ void EntityRenderer::setupFog(int fogMode, float partialTicks)
 #endif
         }
 
-#if PLATFORM_XBOX
+#if PLATFORM_XBOX || PLATFORM_PS2
         if (Config::isFogOff() && fogMode >= 0)
 #else
         if (Config::isFogOff() && fogMode >= 0 && !mc->theWorld->worldProvider->isNether)

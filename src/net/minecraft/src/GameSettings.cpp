@@ -32,6 +32,9 @@
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
 #include "pc/render/PcLegacyBlockRenderInfo.h"
 #endif
+#if PLATFORM_PS2
+#include "ps2/render/Ps2BlockRenderInfo.h"
+#endif
 #include "platform/GameSettingsBackend.h"
 #include "platform/PlatformKeyBindings.h"
 #include "platform/PlatformTuning.h"
@@ -348,6 +351,11 @@ void GameSettings::invalidateChunkMeshes()
 {
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
     pcLegacyInvalidateBlockRenderInfo();
+#endif
+#if PLATFORM_PS2
+    // The PS2 mesher caches each block's render pass at first use; without this
+    // opaque ice kept building in the translucent pass (PS2 03-12-2026).
+    ps2InvalidateBlockRenderInfo();
 #endif
     if (mc == nullptr || mc->renderGlobal == nullptr)
         return;

@@ -23,3 +23,5 @@ constexpr bool ps2SimpleOpaqueCubeEligible(int renderType, int renderPass,
 }
 
 const Ps2BlockRenderInfo &ps2GetBlockRenderInfo(int_t blockId);
+// Options that change a block's render pass (opaque ice) must rebuild the table.
+void ps2InvalidateBlockRenderInfo();
