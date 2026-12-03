@@ -558,9 +558,9 @@ void GuiWaypointManager::drawLegacyScreen(float_t partialTick)
             if (l.rowH >= 20)
             {
                 const int_t top = ry + (l.rowH - 18) / 2;
-                legacyDrawOptionText(fontRenderer, legacyFitText(fontRenderer, label, textW), textX, top,
+                legacyDrawListRowText(fontRenderer, legacyFitText(fontRenderer, label, textW), textX, top,
                     wp.enabled ? labelColor : static_cast<int_t>(0xffc0c0c0u));
-                legacyDrawOptionText(fontRenderer, legacyFitText(fontRenderer, coordBuf, textW), textX, top + 10,
+                legacyDrawListRowText(fontRenderer, legacyFitText(fontRenderer, coordBuf, textW), textX, top + 10,
                     sel ? static_cast<int_t>(0xffe0e0e0u) : static_cast<int_t>(0xffc8c8c8u));
             }
             else
