@@ -13,6 +13,8 @@
 
 #include <arpa/inet.h>
 #include <fcntl.h>
+// libcglue socket ioctl (ps2sdkapi.h needs kernel.h first, so declare it here).
+extern "C" int _ps2sdk_ioctl(int fd, int request, void *data);
 #include <netdb.h>
 #include <netinet/tcp.h>
 #include <sys/socket.h>
@@ -313,14 +315,24 @@ private:
 #ifndef PS2_REMOTE_DEBUG
     bool connectWithTimeout(int socketFd, const sockaddr_in &target)
     {
-        // fcntl, not ioctlsocket: libcglue maps O_NONBLOCK on a socket fd to lwIP.
-        const int oldFlags = fcntl(socketFd, F_GETFL, 0);
-        if (oldFlags < 0 || fcntl(socketFd, F_SETFL, oldFlags | O_NONBLOCK) < 0)
+        // Real PS2 03-12: fcntl(F_GETFL) failed on libcglue sockets, so this fell back to the blocking
+        // connect (19 s per try, measured). Try F_SETFL alone, then the libcglue ioctl (FIONBIO).
+        bool nonBlocking = fcntl(socketFd, F_SETFL, O_NONBLOCK) == 0;
+        int fionbio = 1;
+        if (!nonBlocking)
+            nonBlocking = _ps2sdk_ioctl(socketFd, FIONBIO, &fionbio) == 0;
+        static bool s_loggedMode = false;
+        if (!s_loggedMode)
+        {
+            s_loggedMode = true;
+            MC_LOG_INFO("network", "[PS2] non-blocking connect %s\n", nonBlocking ? "enabled" : "UNAVAILABLE (blocking)");
+        }
+        if (!nonBlocking)
         {
             // Old behaviour if the stack refuses non-blocking mode.
             if (::connect(socketFd, reinterpret_cast<const sockaddr *>(&target), sizeof(target)) < 0)
             {
-                MC_LOG_WARN("network", "[PS2] TCP connect failed errno=%d\n", errno);
+                MC_LOG_WARN("network", "[PS2] TCP blocking connect failed errno=%d\n", errno);
                 return false;
             }
             return true;
@@ -366,7 +378,11 @@ private:
             MC_LOG_WARN("network", "[PS2] TCP connect failed errno=%d\n", errno);
 
         // Back to blocking: the rest of the socket code already passes MSG_DONTWAIT where it needs to.
-        (void)fcntl(socketFd, F_SETFL, oldFlags);
+        if (fcntl(socketFd, F_SETFL, 0) != 0)
+        {
+            fionbio = 0;
+            (void)_ps2sdk_ioctl(socketFd, FIONBIO, &fionbio);
+        }
         return ok;
     }
 #endif
