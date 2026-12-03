@@ -670,16 +670,21 @@ void XboxCraftingScreen::drawScreen(int_t, int_t, float_t)
     // Body, then the tab row on top of it.
     drawRaised(sc.x(0), sc.y(TAB_H), sc.x(L.panelW), sc.y(SCENE_H), t1, t2, C_WHITE, C_BODY, false);
     const int_t tabCount = static_cast<int_t>(tabs.size());
+    // Seven tabs of 98 px fill the 689 px 3x3 panel exactly, but the 2x2 panel
+    // (inventory crafting) is only 591 px wide, so the last tab hung past its
+    // right edge (user 03-12-2026, Xbox 1.5.2 and PS2). Share the panel width
+    // out between the tabs instead, never wider than the Legacy 98 px.
+    const int_t tabW = tabCount > 0 ? std::min<int_t>(TAB_W, L.panelW / tabCount) : TAB_W;
     for (int_t i = 0; i < tabCount; ++i)
     {
         if (i != tab)
-            drawRaised(sc.x(i * TAB_W), sc.y(0), sc.x(std::min<int_t>((i + 1) * TAB_W, L.panelW)), sc.y(TAB_H),
+            drawRaised(sc.x(i * tabW), sc.y(0), sc.x(std::min<int_t>((i + 1) * tabW, L.panelW)), sc.y(TAB_H),
                 t1, t2, C_TAB_LIGHT, C_TAB, true);
     }
     // The selected tab is taller and covers the body's top border (Tab_*.png).
     if (tab >= 0 && tab < tabCount)
-        drawRaised(sc.x(tab * TAB_W - 3), sc.y(-5), sc.x(tab * TAB_W + 104), sc.y(TAB_H) + t1 + t2 + 1,
-            t1, t2, C_WHITE, C_BODY, true);
+        drawRaised(sc.x(tab * tabW - 3), sc.y(-5), sc.x(std::min<int_t>(tab * tabW + tabW + 6, L.panelW + 3)),
+            sc.y(TAB_H) + t1 + t2 + 1, t1, t2, C_WHITE, C_BODY, true);
 
     // Group name
     const TabInfo *activeInfo = nullptr;
@@ -745,9 +750,6 @@ void XboxCraftingScreen::drawScreen(int_t, int_t, float_t)
             drawRect(ax - r, downY + sc.s(8) - r, ax + r + 1, downY + sc.s(8) - r + 1, 0xff414141);
         }
     }
-    if (columnVisible)
-        drawHighlight(sc.x(selBoxX - 9), sc.y(highlightY - 9), sc.x(selBoxX + 63), sc.y(highlightY + 63), t1);
-
     // Lower recesses
     drawSunken(sc.x(L.leftX0), sc.y(RECESS_Y0), sc.x(L.leftX1), sc.y(RECESS_Y1), t1, C_RECESS);
     drawSunken(sc.x(L.rightX0), sc.y(RECESS_Y0), sc.x(L.rightX1), sc.y(RECESS_Y1), t1, C_RECESS);
@@ -790,7 +792,7 @@ void XboxCraftingScreen::drawScreen(int_t, int_t, float_t)
         const int_t group = tabs[i];
         const int_t iconY = i == tab ? 9 : 13;
         drawAtlasIcon(iconTexture, (group % 5) * 48, (group / 5) * 48, 48,
-            sc.x(i * TAB_W + 25), sc.y(iconY), sc.s(48), sc.s(48));
+            sc.x(i * tabW + (tabW - 48) / 2), sc.y(iconY), sc.s(48), sc.s(48));
     }
     drawAtlasIcon(iconTexture, 96, 48, 32, sc.x(L.arrowX), sc.y(L.arrowY), sc.s(32), sc.s(32));
 
@@ -878,6 +880,12 @@ void XboxCraftingScreen::drawScreen(int_t, int_t, float_t)
             drawRect(sc.x(selBoxX) + t1, sc.y(tierSlotY[j]) + t1, sc.x(selBoxX + SLOT_PITCH) - t1,
                 sc.y(tierSlotY[j] + SLOT_PITCH) - t1, 0x908b8b8b);
     }
+
+    // The green highlight goes last: its rings reach 9 px into the slots above
+    // and below, and the grey fade of an item that cannot be made covered them
+    // (user 03-12-2026, the variants column).
+    if (columnVisible)
+        drawHighlight(sc.x(selBoxX - 9), sc.y(highlightY - 9), sc.x(selBoxX + 63), sc.y(highlightY + 63), t1);
 
     // Texts
     if (entry != nullptr)
