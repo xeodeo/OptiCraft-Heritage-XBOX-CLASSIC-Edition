@@ -11,6 +11,7 @@
 #include "platform/PlatformTuning.h"
 #include "platform/PlatformCompat.h"
 #include "platform/world/StreamingFrameBudget.h"
+#include "platform/world/ViewDistancePolicy.h"
 #include "platform/ClientPlatformPolicy.h"
 #include "platform/Input.h"
 #if PLATFORM_PS2
@@ -632,8 +633,8 @@ void Minecraft::startGame()
            "gen=%d/tick mesh=%d/%dms loadMin=%dms warmup=%dms\n",
            (int)gameSettings->renderDistance,
            (int)PLATFORM_PRELOAD_RADIUS_BLOCKS,
-           (int)PLATFORM_CHUNK_CACHE_RADIUS,
-           (int)PLATFORM_CHUNK_UNLOAD_RADIUS,
+           (int)platformViewDistanceChunkCacheRadius(),
+           (int)platformViewDistanceChunkUnloadRadius(),
            (int)PLATFORM_GENERATE_CHUNKS_PER_TICK,
            (int)PLATFORM_MAX_RENDERER_UPDATES_PER_FRAME,
            (int)PLATFORM_CHUNK_BUILD_BUDGET_MS,

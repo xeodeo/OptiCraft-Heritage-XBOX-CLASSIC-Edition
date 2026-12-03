@@ -5,6 +5,7 @@
 #include "net/minecraft/src/GameSettings.h"
 #include "net/minecraft/src/KeyBinding.h"
 #include "platform/PlatformTuning.h"
+#include "platform/world/ViewDistancePolicy.h"
 #include "ps2/input/Ps2PadKeyCodes.h"
 
 namespace
@@ -84,15 +85,54 @@ void platformGameSettingsResetControlBindings(GameSettings& settings)
 	platformGameSettingsApplyLegacyCrafting(settings);
 }
 
+namespace
+{
+// From erluza 574be913: bridge the six PS2 view-distance rungs (16..96 blocks)
+// onto the four vanilla renderDistance tiers (3=Tiny, 2=Short, 1=Normal).
+constexpr int_t PS2_MIRROR_TINY = 3;
+constexpr int_t PS2_MIRROR_SHORT = 2;
+constexpr int_t PS2_MIRROR_NORMAL = 1;
+
+int_t ps2FineForMirror(int_t renderDistance)
+{
+	if (renderDistance < PS2_MIRROR_NORMAL)
+		renderDistance = PS2_MIRROR_NORMAL;
+	if (renderDistance > PS2_MIRROR_TINY)
+		renderDistance = PS2_MIRROR_TINY;
+	return platformViewDistanceClampFine(32 << (3 - renderDistance));
+}
+
+int_t ps2MirrorForFine(int_t fineBlocks)
+{
+	const int_t fine = platformViewDistanceClampFine(fineBlocks);
+	if (fine <= 32)
+		return PS2_MIRROR_TINY;
+	if (fine <= 64)
+		return PS2_MIRROR_SHORT;
+	return PS2_MIRROR_NORMAL;
+}
+}
+
 int_t platformGameSettingsDefaultChunkUpdates() { return (int_t)PLATFORM_MAX_RENDERER_UPDATES_PER_FRAME; }
 int_t platformGameSettingsDefaultConnectedTextures() { return 3; }
-int_t platformGameSettingsCycleRenderDistance(int_t, int_t) { return PLATFORM_DEFAULT_RENDER_DISTANCE; }
-int_t platformGameSettingsClampRenderDistance(int_t) { return PLATFORM_DEFAULT_RENDER_DISTANCE; }
+int_t platformGameSettingsCycleRenderDistance(int_t current, int_t delta)
+{
+	const int_t step = platformViewDistanceFineStepBlocks();
+	const int_t fine = ps2FineForMirror(current);
+	return ps2MirrorForFine(fine - delta * step);
+}
+int_t platformGameSettingsClampRenderDistance(int_t value)
+{
+	return ps2MirrorForFine(ps2FineForMirror(value));
+}
 int_t platformGameSettingsClampFineRenderDistance(int_t value)
 {
-	return value < 32 ? 32 : (value > PLATFORM_VISIBLE_CHUNK_RADIUS * 16 ? PLATFORM_VISIBLE_CHUNK_RADIUS * 16 : value);
+	return platformViewDistanceClampFine(value);
 }
-void platformGameSettingsUpdateRenderDistanceFromFine(int_t, int_t&) {}
+void platformGameSettingsUpdateRenderDistanceFromFine(int_t fineDistance, int_t& renderDistance)
+{
+	renderDistance = ps2MirrorForFine(fineDistance);
+}
 bool platformGameSettingsAnaglyphValue(bool, bool requested) { return requested; }
 bool platformGameSettingsLoadOption(GameSettings&, const std::string&, const std::string&) { return false; }
 

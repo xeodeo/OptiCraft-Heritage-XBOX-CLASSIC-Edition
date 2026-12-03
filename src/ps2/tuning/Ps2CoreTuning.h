@@ -19,6 +19,14 @@
 #define PS2_VISIBLE_CHUNK_RADIUS 2
 #define PS2_VISIBLE_CHUNK_DIAMETER (PS2_VISIBLE_CHUNK_RADIUS * 2 + 1)
 
+// From erluza 574be913: runtime view-distance ladder (16-block rungs).
+// Rung 2 (32 blocks, 5x5) stays the default so memory and FPS match earlier
+// builds; singleplayer ranges from 1..6 chunks, multiplayer is capped at 3.
+#define PS2_VIEW_DISTANCE_MIN_RADIUS 1
+#define PS2_VIEW_DISTANCE_DEFAULT_RADIUS PS2_VISIBLE_CHUNK_RADIUS
+#define PS2_VIEW_DISTANCE_MAX_RADIUS 6
+#define PS2_MP_MAX_VIEW_DISTANCE_RADIUS 3
+
 // The vanilla world is 128 blocks tall (8 sections), but a 5x8x5 grid would
 // require 200 renderer slots. Keep three sections centred on the player instead:
 // 5x3x5 = 75 slots, essentially the same fixed cost as the old 3x8x3 = 72 grid,
@@ -61,7 +69,8 @@
 // 3 / 4 is the rollback.
 #define PS2_CHUNK_CACHE_RADIUS 2
 #define PS2_CHUNK_UNLOAD_RADIUS 3
-#define PS2_CHUNK_MAP_RESERVE 64
+// From erluza 574be913: covers the top rung's 15x15 unload ring (225 columns) without rehashing.
+#define PS2_CHUNK_MAP_RESERVE 240
 
 // Eviction rate. Chunks leave the cache only once they are BOTH outside
 // PS2_CHUNK_UNLOAD_RADIUS and untouched for this many world ticks; the tick

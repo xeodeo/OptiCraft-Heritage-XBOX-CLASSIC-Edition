@@ -1,5 +1,6 @@
 #include "platform/Log.h"
 #include "Config.h"
+#include "platform/world/ViewDistancePolicy.h"
 #include "PocketOptimizations.h"
 
 #include <iostream>
@@ -191,18 +192,15 @@ bool Config::isCustomFonts()
 
 int_t Config::getMaxRenderDistanceFine()
 {
-#if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM) || PLATFORM_PC_LEGACY
-	// PLATFORM_VISIBLE_CHUNK_RADIUS is authoritative on fixed-grid backends.
-	return limit(PLATFORM_VISIBLE_CHUNK_RADIUS * 16, 32, 256);
-#else
-	return 256;
-#endif
+	// From erluza 574be913: delegates to ViewDistancePolicy (PS2 16..96 rung ladder;
+	// Xbox/Wii/PC-legacy keep PLATFORM_VISIBLE_CHUNK_RADIUS * 16 clamped to [32, 256]).
+	return platformViewDistanceMaxFineBlocks();
 }
 
 int_t Config::getRenderDistanceFine()
 {
 	int_t dist = gameSettings != nullptr
-		? limit(gameSettings->ofRenderDistanceFine, 32, getMaxRenderDistanceFine())
+		? limit(gameSettings->ofRenderDistanceFine, platformViewDistanceMinFineBlocks(), getMaxRenderDistanceFine())
 		: 128;
 	if (PocketOptimizations::enabled())
 	{

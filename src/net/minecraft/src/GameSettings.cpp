@@ -29,6 +29,7 @@
 #include "platform/ConsoleAspectRatio.h"
 #include "platform/GameDefaults.h"
 #include "platform/PlatformConfig.h"
+#include "platform/world/ViewDistancePolicy.h"
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
 #include "pc/render/PcLegacyBlockRenderInfo.h"
 #endif
@@ -542,15 +543,26 @@ void GameSettings::setOptionFloatValue(const EnumOptions *enumoptions, float f)
     }
     if (enumoptions == EnumOptions::RENDER_DISTANCE_FINE)
     {
+        // From erluza 574be913: use ViewDistancePolicy bounds/step and apply live
+        // rung changes to the PS2 chunk provider (no-op on Xbox/other platforms).
+        const int_t minRenderDistance = platformViewDistanceMinFineBlocks();
         const int_t maxRenderDistance = Config::getMaxRenderDistanceFine();
-        int_t newDistance = 32 + (int_t)(f * (float)(maxRenderDistance - 32));
-        newDistance = (newDistance >> 4) << 4;
-        newDistance = Config::limit(newDistance, 32, maxRenderDistance);
+        const int_t step = platformViewDistanceFineStepBlocks();
+#if PLATFORM_PS2
+        const int_t stops = (maxRenderDistance - minRenderDistance) / step;
+        const int_t stop = Config::limit((int_t)(f * (float)stops + 0.5f), 0, stops);
+        const int_t newDistance = minRenderDistance + stop * step;
+#else
+        int_t newDistance = minRenderDistance + (int_t)(f * (float)(maxRenderDistance - minRenderDistance));
+        newDistance = (newDistance / step) * step;
+        newDistance = Config::limit(newDistance, minRenderDistance, maxRenderDistance);
+#endif
         if (newDistance != ofRenderDistanceFine)
         {
             ofRenderDistanceFine = newDistance;
             platformGameSettingsUpdateRenderDistanceFromFine(ofRenderDistanceFine, renderDistance);
             reloadChunkRenderers();
+            platformViewDistanceApplyToWorld(mc);
         }
     }
     if (enumoptions == EnumOptions::HUD_SAFE_AREA)
@@ -581,9 +593,22 @@ void GameSettings::setOptionValue(const EnumOptions *enumoptions, int_t i)
         invertMouse = !invertMouse;
     if (enumoptions == EnumOptions::RENDER_DISTANCE)
     {
+#if PLATFORM_PS2
+        // From erluza 574be913: step fine distance directly on PS2's 6-rung ladder.
+        const int_t step = platformViewDistanceFineStepBlocks();
+        const int_t newFine = platformViewDistanceClampFine(ofRenderDistanceFine - i * step);
+        if (newFine != ofRenderDistanceFine)
+        {
+            ofRenderDistanceFine = newFine;
+            platformGameSettingsUpdateRenderDistanceFromFine(ofRenderDistanceFine, renderDistance);
+            reloadChunkRenderers();
+            platformViewDistanceApplyToWorld(mc);
+        }
+#else
         renderDistance = platformGameSettingsCycleRenderDistance(renderDistance, i);
         ofRenderDistanceFine = JavaArithmetic::intShl(32, JavaArithmetic::intSub(3, renderDistance));
         ofRenderDistanceFine = platformGameSettingsClampFineRenderDistance(ofRenderDistanceFine);
+#endif
     }
     if (enumoptions == EnumOptions::GUI_SCALE)
     {
@@ -960,8 +985,14 @@ float GameSettings::getOptionFloatValue(const EnumOptions *enumoptions)
     if (enumoptions == EnumOptions::AO_LEVEL)
         return ofAoLevel;
     if (enumoptions == EnumOptions::RENDER_DISTANCE_FINE)
-        return (float)(ofRenderDistanceFine - 32) /
-               (float)(Config::getMaxRenderDistanceFine() - 32);
+    {
+        const int_t minFine = platformViewDistanceMinFineBlocks();
+        const int_t maxFine = Config::getMaxRenderDistanceFine();
+        const int_t effectiveFine = Config::getRenderDistanceFine();
+        if (maxFine <= minFine)
+            return 0.0f;
+        return (float)(effectiveFine - minFine) / (float)(maxFine - minFine);
+    }
     if (enumoptions == EnumOptions::HUD_SAFE_AREA)
         return (float)Config::limit(hudSafeArea, 0, 10) / 10.0f;
     return 0.0f;
@@ -1013,14 +1044,18 @@ std::string GameSettings::getKeyBinding(const EnumOptions *enumoptions)
         }
         if (enumoptions == EnumOptions::RENDER_DISTANCE_FINE)
         {
+            const int_t effectiveFine = Config::getRenderDistanceFine();
             std::string label = uiText("Tiny");
             int_t baseDistance = 32;
-            if (ofRenderDistanceFine >= 64) { label = uiText("Short"); baseDistance = 64; }
-            if (ofRenderDistanceFine >= 128) { label = uiText("Normal"); baseDistance = 128; }
-            if (ofRenderDistanceFine >= 256) { label = uiText("Far"); baseDistance = 256; }
-            if (ofRenderDistanceFine >= 512) { label = uiText("Extreme"); baseDistance = 512; }
-            const int_t difference = ofRenderDistanceFine - baseDistance;
-            return difference == 0 ? s + label : s + label + " +" + std::to_string(difference);
+            if (effectiveFine >= 64) { label = uiText("Short"); baseDistance = 64; }
+            if (effectiveFine >= 128) { label = uiText("Normal"); baseDistance = 128; }
+            if (effectiveFine >= 256) { label = uiText("Far"); baseDistance = 256; }
+            if (effectiveFine >= 512) { label = uiText("Extreme"); baseDistance = 512; }
+            const int_t difference = effectiveFine - baseDistance;
+            if (difference == 0)
+                return s + label;
+            return s + label + (difference > 0 ? " +" : " -") +
+                   std::to_string(difference > 0 ? difference : -difference);
         }
         if (enumoptions == EnumOptions::HUD_SAFE_AREA)
             return s + std::to_string(Config::limit(hudSafeArea, 0, 10)) + "%";

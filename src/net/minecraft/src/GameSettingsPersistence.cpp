@@ -1,6 +1,7 @@
 #include "platform/ConsoleInputClock.h"
 #include "platform/Log.h"
 #include "GameSettings.h"
+#include "platform/world/ViewDistancePolicy.h"
 #include "Minecraft.h"
 #include "Session.h"
 #include "java/String.h"
@@ -355,7 +356,7 @@ void GameSettings::loadOptions()
 				if (key == "ofCustomFonts")
 					ofCustomFonts = value == "true";
 				if (key == "ofRenderDistanceFine")
-					ofRenderDistanceFine = Config::limit((int_t)parseIntJava(value), 32, Config::getMaxRenderDistanceFine());
+					ofRenderDistanceFine = platformViewDistanceClampFine((int_t)parseIntJava(value));
 				if (key == "ofVoidParticles")
 					ofVoidParticles = value == "true";
 				if (key == "ofWaterParticles")
@@ -388,7 +389,7 @@ void GameSettings::loadOptions()
 		particleSetting = 0;
 	fovSetting = Config::limit(fovSetting, 0.0f, 1.0f);
 
-	ofRenderDistanceFine = Config::limit(ofRenderDistanceFine, 32, Config::getMaxRenderDistanceFine());
+	ofRenderDistanceFine = platformViewDistanceClampFine(ofRenderDistanceFine);
 	platformGameSettingsFinalizeLoad(*this);
 	PlatformUserSettings::setControllerDeadzone(controllerDeadzone);
 	// The key lookup table was built in setDefaults() with the default codes;

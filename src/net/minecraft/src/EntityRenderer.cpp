@@ -1,4 +1,5 @@
 #include "EntityRenderer.h"
+#include "platform/world/ViewDistancePolicy.h"
 #include "mods/adminmode/AdminHooks.h"
 #include "BossStatus.h"
 #if PLATFORM_PS2
@@ -133,8 +134,11 @@ namespace
 
         const int rendererDiameter = blocks / 16 + 1;
         int radius = rendererDiameter / 2 + 1;
-        if (radius > PLATFORM_CHUNK_CACHE_RADIUS)
-            radius = PLATFORM_CHUNK_CACHE_RADIUS;
+        // From erluza 574be913: follows the runtime view-distance rung on PS2;
+        // returns PLATFORM_CHUNK_CACHE_RADIUS on Xbox and all other platforms.
+        const int cacheRadius = platformViewDistanceChunkCacheRadius();
+        if (radius > cacheRadius)
+            radius = cacheRadius;
         return radius;
     }
 
@@ -3198,7 +3202,7 @@ void EntityRenderer::setupFog(int fogMode, float partialTicks)
 #if PLATFORM_CHUNK_EDGE_FOG
         if (fogMode >= 0 && !mc->theWorld->worldProvider->isNether && !mc->theWorld->worldProvider->func_48218_b((int_t)entityliving->posX, (int_t)entityliving->posZ))
         {
-            const float loadedEdge = (float)(PLATFORM_VISIBLE_CHUNK_RADIUS * 16);
+            const float loadedEdge = (float)(platformViewDistanceVisibleRadius() * 16);
             const float chunkFogEnd = loadedEdge > 8.0f ? loadedEdge - 8.0f : loadedEdge;
             const float effectiveFogEnd = effectiveFar < chunkFogEnd ? effectiveFar : chunkFogEnd;
             fogEnd = effectiveFogEnd;
@@ -3207,7 +3211,7 @@ void EntityRenderer::setupFog(int fogMode, float partialTicks)
 #elif PLATFORM_CONSOLE_LOW
         if (fogMode >= 0 && !mc->theWorld->worldProvider->isNether && !mc->theWorld->worldProvider->func_48218_b((int_t)entityliving->posX, (int_t)entityliving->posZ))
         {
-            const float loadedEdge = (float)(PLATFORM_VISIBLE_CHUNK_RADIUS * 16);
+            const float loadedEdge = (float)(platformViewDistanceVisibleRadius() * 16);
             fogEnd = loadedEdge < effectiveFar ? loadedEdge : effectiveFar;
             fogStart = fogEnd * 0.55f;
         }

@@ -6,6 +6,7 @@
 #include "java/Math.h"
 #include "java/String.h"
 #include "platform/PlatformTuning.h"
+#include "platform/world/ViewDistancePolicy.h"
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
 #include "pc/render/PcLegacyMeshScheduler.h"
 #include "pc/render/PcLegacyTerrainStaging.h"
@@ -499,11 +500,12 @@ void RenderGlobal::loadRenderers()
 	}
 
 #if PLATFORM_CONSOLE_LOW || PLATFORM_PC_LEGACY
-	// Fixed low-end profile: use a small horizontal/vertical renderer grid.
-	// Do not derive this from the normal desktop render-distance table.
-	renderChunksWide = PLATFORM_VISIBLE_CHUNK_DIAMETER;
+	// From erluza 574be913: PS2 follows the runtime view-distance ladder;
+	// Xbox/Wii/PC-legacy receive the exact compile-time PLATFORM_VISIBLE_CHUNK_DIAMETER.
+	const int_t fixedDiameter = platformViewDistanceVisibleDiameter();
+	renderChunksWide = fixedDiameter;
 	renderChunksTall = PLATFORM_VERTICAL_CHUNK_COUNT;
-	renderChunksDeep = PLATFORM_VISIBLE_CHUNK_DIAMETER;
+	renderChunksDeep = fixedDiameter;
 #else
 	int_t j = 2 * Config::getRenderDistanceFine();
 	if (Config::isLoadChunksFar() && j < 512)
@@ -1283,6 +1285,14 @@ int_t RenderGlobal::sortAndRender(EntityLiving *entityliving, int_t i, double d)
 
 	if (mc->gameSettings->renderDistance != renderDistance && !Config::isLoadChunksFar())
 		loadRenderers();
+#if PLATFORM_PS2
+	else if (renderChunksWide != platformViewDistanceVisibleDiameter())
+	{
+		// From erluza 574be913: keep PS2's section grid synced with the runtime
+		// view-distance ladder even when the vanilla renderDistance tier matches.
+		loadRenderers();
+	}
+#endif
 
 	if (i == 0)
 	{
@@ -1612,7 +1622,7 @@ int_t RenderGlobal::renderSortedRenderers(int_t i, int_t j, int_t k, double d)
 			// passes. This matters in villages as well as oceans: pass 0 otherwise
 			// spends several milliseconds drawing sections already replaced by fog.
 			ps2CullTerrainByFog = true;
-			ps2TerrainCullDistance = static_cast<float>(PLATFORM_VISIBLE_CHUNK_RADIUS * 16);
+			ps2TerrainCullDistance = static_cast<float>(platformViewDistanceVisibleRadius() * 16);
 		}
 
 		if (ps2CullTerrainByFog)
