@@ -102,4 +102,31 @@ PS2_WRAP(int, audsrv_adpcm_set_volume_and_pan, (int ch, int vol, int pan), (ch, 
 PS2_WRAP(int, audsrv_free_adpcm, (audsrv_adpcm_t *adpcm), (adpcm))
 PS2_WRAP(int, audsrv_is_adpcm_playing, (int ch, audsrv_adpcm_t *adpcm), (ch, adpcm))
 
+// Network (ps2ips) is one more SIF RPC client on the same IOP. Real hardware
+// froze ~20 s after joining a Paper 1.12.2 server (user 03-12-2026): the netlog
+// stopped right after "login success", i.e. when the network worker's recv
+// traffic starts overlapping the music thread's fio/audsrv calls -- the same
+// overlap that froze the console with music. libcglue's socket(), recv(),
+// sendto()... reach these through __ps2ipc*Helper in another object of
+// libps2ips, so --wrap catches them too. Sockets are set non-blocking after
+// connect, so a recv never holds the lock for long; connect() and a DNS lookup
+// do, which only stalls other IOP users while "Connecting" is on screen.
+struct sockaddr;
+struct timeval;
+PS2_WRAP(int, ps2ipc_socket, (int domain, int type, int protocol), (domain, type, protocol))
+PS2_WRAP(int, ps2ipc_bind, (int s, const sockaddr *name, int namelen), (s, name, namelen))
+PS2_WRAP(int, ps2ipc_connect, (int s, const sockaddr *name, int namelen), (s, name, namelen))
+PS2_WRAP(int, ps2ipc_disconnect, (int s), (s))
+PS2_WRAP(int, ps2ipc_recv, (int s, void *mem, int len, unsigned int flags), (s, mem, len, flags))
+PS2_WRAP(int, ps2ipc_recvfrom, (int s, void *mem, int len, unsigned int flags, sockaddr *from, int *fromlen),
+    (s, mem, len, flags, from, fromlen))
+PS2_WRAP(int, ps2ipc_send, (int s, const void *data, int len, unsigned int flags), (s, data, len, flags))
+PS2_WRAP(int, ps2ipc_sendto, (int s, const void *data, int len, unsigned int flags, const sockaddr *to, int tolen),
+    (s, data, len, flags, to, tolen))
+PS2_WRAP(int, ps2ipc_ioctl, (int s, long cmd, void *argp), (s, cmd, argp))
+PS2_WRAP(int, ps2ipc_getsockopt, (int s, int level, int optname, void *optval, int *optlen),
+    (s, level, optname, optval, optlen))
+PS2_WRAP(int, ps2ipc_setsockopt, (int s, int level, int optname, const void *optval, int optlen),
+    (s, level, optname, optval, optlen))
+
 #endif // PS2_PLATFORM
