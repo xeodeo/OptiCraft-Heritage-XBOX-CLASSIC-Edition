@@ -37,3 +37,11 @@ void legacyDrawCenteredOptionText(FontRenderer *font, const std::string &text, i
         return;
     legacyDrawOptionText(font, text, centerX - font->getStringWidth(text) / 2, y, color);
 }
+
+void legacyDrawListRowText(FontRenderer *font, const std::string &text, int_t x, int_t y, int_t color)
+{
+    if (font == nullptr)
+        return;
+    font->drawString(text, x + 1, y + 1, static_cast<int_t>(0xff2a2a2au));
+    font->drawString(text, x, y, color);
+}
