@@ -1,12 +1,58 @@
 #include "LegacyPanorama.h"
 
+#include <ctime>
+
+#include "net/minecraft/src/GameSettings.h"
 #include "net/minecraft/src/Minecraft.h"
 #include "net/minecraft/src/RenderEngine.h"
 #include "net/minecraft/src/Tessellator.h"
+#include "net/minecraft/src/World.h"
 #include "platform/RenderAPI.h"
 
 namespace
 {
+constexpr int_t MENU_BACKGROUND_CLASSIC = 0;
+constexpr int_t MENU_BACKGROUND_NIGHT = 1;
+constexpr int_t MENU_BACKGROUND_AUTO = 2;
+
+// hasResource() opens the file (a USB read on PS2), far too slow for a path that
+// is asked for every frame, so the night strip's presence is checked once.
+// -1 = not checked yet, 0 = missing, 1 = present.
+int_t s_nightPanoramaPresent = -1;
+// The strip handed out last time, so the other one can be released when the
+// choice changes: only one panorama may sit in the PS2's 4 MB of VRAM.
+const char *s_lastPanoramaPath = nullptr;
+// The wall clock only matters to the minute, so it is read every few seconds
+// instead of on every frame.
+int_t s_clockCheckCountdown = 0;
+int_t s_clockHour = -1;
+
+int_t localClockHour()
+{
+    if (--s_clockCheckCountdown > 0)
+        return s_clockHour;
+    s_clockCheckCountdown = 300;
+    const std::time_t now = std::time(nullptr);
+    const std::tm *local = std::localtime(&now);
+    // A console whose clock was never set reports a date near the epoch; treat
+    // it as "no clock" rather than trusting its hour.
+    s_clockHour = (local != nullptr && local->tm_year >= 100) ? local->tm_hour : -1;
+    return s_clockHour;
+}
+
+bool autoBackgroundIsNight(Minecraft *mc)
+{
+    // User 03-12-2026: night between 19:00 and 07:00 on the console's clock.
+    const int_t hour = localClockHour();
+    if (hour >= 0)
+        return hour >= 19 || hour < 7;
+    // No usable clock: TU19's UIComponent_Panorama::tick() rule, night when the
+    // loaded world's time of day is past 14000, and day with no world.
+    if (mc != nullptr && mc->theWorld != nullptr)
+        return (mc->theWorld->getWorldTime() % 24000) > 14000;
+    return false;
+}
+
 void drawPanoramaQuad(int_t screenWidth, int_t screenHeight, float_t zLevel,
     const LegacyPanoramaUv &uv, float_t uOffset, float_t vOffset, float_t alpha)
 {
@@ -19,6 +65,41 @@ void drawPanoramaQuad(int_t screenWidth, int_t screenHeight, float_t zLevel,
     tess->addVertexWithUV(0.0, 0.0, zLevel, uv.u0 + uOffset, uv.v0 + vOffset);
     tess->draw();
 }
+}
+
+const char *legacyMenuBackgroundName(int_t mode)
+{
+    if (mode == MENU_BACKGROUND_NIGHT)
+        return "Night";
+    if (mode == MENU_BACKGROUND_AUTO)
+        return "Day/Night";
+    return "Classic";
+}
+
+const char *legacyPanoramaResourcePath()
+{
+    Minecraft *mc = Minecraft::getMinecraft();
+    const int_t mode = (mc != nullptr && mc->gameSettings != nullptr)
+        ? mc->gameSettings->menuBackground : MENU_BACKGROUND_CLASSIC;
+
+    bool night = false;
+    if (mode == MENU_BACKGROUND_NIGHT)
+        night = true;
+    else if (mode == MENU_BACKGROUND_AUTO)
+        night = autoBackgroundIsNight(mc);
+
+    if (night && s_nightPanoramaPresent < 0 && mc != nullptr && mc->renderEngine != nullptr)
+        s_nightPanoramaPresent = mc->renderEngine->hasResource(LEGACY_PANORAMA_NIGHT_PATH) ? 1 : 0;
+    const char *path = (night && s_nightPanoramaPresent == 1)
+        ? LEGACY_PANORAMA_NIGHT_PATH : LEGACY_PANORAMA_DAY_PATH;
+
+    // Switching strips frees the other one right away; the night texture is
+    // never loaded unless it is the one being shown.
+    if (s_lastPanoramaPath != nullptr && s_lastPanoramaPath != path &&
+        mc != nullptr && mc->renderEngine != nullptr)
+        mc->renderEngine->releaseTexture(s_lastPanoramaPath);
+    s_lastPanoramaPath = path;
+    return path;
 }
 
 bool legacyDrawPanorama(Minecraft *mc, int_t screenWidth, int_t screenHeight,

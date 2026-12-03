@@ -209,6 +209,12 @@ void GameSettings::loadOptions()
 					xboxStyleCrafting = value == "true";
 				if (key == "onScreenHints")
 					onScreenHints = value == "true";
+				if (key == "menuBackground")
+				{
+					menuBackground = parseIntJava(value);
+					if (menuBackground < 0 || menuBackground > 2)
+						menuBackground = 0;
+				}
 				if (key == "legacyGuiScaleRestore")
 				{
 					legacyGuiScaleRestore = parseIntJava(value);
@@ -454,7 +460,7 @@ void GameSettings::saveOptionsNow()
 		"music", "sound", "invertYMouse", "mouseSensitivity", "fov", "viewDistance",
 		"guiScale", "particles", "bobView", "anaglyph3d", "advancedOpengl", "fpsLimit",
 		"difficulty", "fancyGraphics", "ao", "skin", "lastServer", "lang", "playerName", "playerName2", "selectedSkin", "selectedSkinP2", "legacyUI",
-		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "legacyGuiScaleRestore",
+		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "legacyGuiScaleRestore",
 		"showCoordinates", "fullbright", "hudSafeArea", "animatedCharacter",
 		"alternativeControllerLayout", "wiiAlternativeControls", "controllerDeadzone", "wiiStickDeadzone",
 		"ofFogFancy", "ofFogOff", "ofFogStart", "ofLoadFar", "ofPreloadedChunks", "ofOcclusionFancy",
@@ -541,6 +547,7 @@ void GameSettings::saveOptionsNow()
 	printwriter << "legacyCreative:" << (legacyCreative ? "true" : "false") << "\n";
 	printwriter << "xboxStyleCrafting:" << (xboxStyleCrafting ? "true" : "false") << "\n";
 	printwriter << "onScreenHints:" << (onScreenHints ? "true" : "false") << "\n";
+	printwriter << "menuBackground:" << menuBackground << "\n";
 	printwriter << "legacyGuiScaleRestore:" << legacyGuiScaleRestore << "\n";
 	printwriter << "alternativeControllerLayout:" << (alternativeControllerLayout ? "true" : "false") << "\n";
 	printwriter << "controllerDeadzone:" << controllerDeadzone << "\n";

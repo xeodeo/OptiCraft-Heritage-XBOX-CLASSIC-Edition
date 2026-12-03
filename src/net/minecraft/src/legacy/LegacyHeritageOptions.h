@@ -1,10 +1,22 @@
 #pragma once
 
+#include <string>
+
 #include "LegacyOptionsScreen.h"
 
+class GameSettings;
 class GuiButton;
 class GuiTextField;
 class LegacyOptionCheckbox;
+
+// "Menu Background" option (user 03-12-2026). It belongs in Heritage, but on a
+// 480-line screen Heritage is already full (PS2 has the split screen row too),
+// so then it goes to Video Options instead. Both screens ask this same question
+// so the option shows up in exactly one of them.
+bool legacyMenuBackgroundInHeritage(int_t screenWidth, int_t screenHeight);
+std::string legacyMenuBackgroundButtonText(const GameSettings *settings);
+// Next value (Classic -> Night -> Day/Night), saved to options.txt.
+void legacyCycleMenuBackground(GameSettings *settings);
 
 class LegacyHeritageOptions : public LegacyOptionsScreen
 {

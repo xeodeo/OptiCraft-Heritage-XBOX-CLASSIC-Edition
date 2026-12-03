@@ -6,6 +6,7 @@
 
 #include "LegacyAdvancedVideoOptions.h"
 #include "LegacyGuiButton.h"
+#include "LegacyHeritageOptions.h"
 #include "LegacyOptionCheckbox.h"
 #include "LegacyOptionSlider.h"
 #include "LegacyOptionState.h"
@@ -42,6 +43,7 @@ enum LegacyVideoButtonId
     BUTTON_OPAQUE_ICE = 313,
     BUTTON_POCKET_OPTIMIZATIONS = 314,
     BUTTON_PROGRESSIVE = 316,
+    BUTTON_MENU_BACKGROUND = 317,
     BUTTON_PREV_PAGE = 397,
     BUTTON_NEXT_PAGE = 398,
     BUTTON_DONE = 399
@@ -122,6 +124,10 @@ void LegacyVideoOptions::rebuildControls()
 #if PLATFORM_PS2
     items.push_back(BUTTON_PROGRESSIVE);
 #endif
+    // Only when Heritage has no room for it (480 lines, see
+    // legacyMenuBackgroundInHeritage).
+    if (!legacyMenuBackgroundInHeritage(width, height))
+        items.push_back(BUTTON_MENU_BACKGROUND);
 
     const int_t totalItems = static_cast<int_t>(items.size());
     const int_t maxRows = legacyOptionsMaxRows(width, height, LegacyOptionsLayoutPreset::Compact);
@@ -224,6 +230,10 @@ void LegacyVideoOptions::rebuildControls()
             break;
         case BUTTON_ADVANCED:
             controlList.push_back(new LegacyGuiButton(BUTTON_ADVANCED, x, y, w, h, uiText("Advanced...")));
+            break;
+        case BUTTON_MENU_BACKGROUND:
+            controlList.push_back(new LegacyGuiButton(BUTTON_MENU_BACKGROUND, x, y, w, h,
+                legacyMenuBackgroundButtonText(settings)));
             break;
 #if PLATFORM_PS2
         case BUTTON_PROGRESSIVE:
@@ -349,6 +359,10 @@ void LegacyVideoOptions::actionPerformed(GuiButton *button)
         return;
     case BUTTON_ADVANCED:
         mc->displayGuiScreen(new LegacyAdvancedVideoOptions(this, settings, backgroundMode));
+        return;
+    case BUTTON_MENU_BACKGROUND:
+        legacyCycleMenuBackground(settings);
+        button->displayString = legacyMenuBackgroundButtonText(settings);
         return;
 #if PLATFORM_PS2
     case BUTTON_PROGRESSIVE:

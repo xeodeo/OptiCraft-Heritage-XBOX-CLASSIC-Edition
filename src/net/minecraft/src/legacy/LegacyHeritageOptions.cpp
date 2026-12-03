@@ -7,6 +7,7 @@
 #include "LegacyOptionText.h"
 #include "LegacyOptionMetrics.h"
 #include "LegacyOptionStyle.h"
+#include "LegacyPanorama.h"
 #include "net/minecraft/src/EnumOptions.h"
 #include "net/minecraft/src/EntityRenderer.h"
 #include "net/minecraft/src/GameSettings.h"
@@ -36,7 +37,47 @@ constexpr int_t BUTTON_LEGACY_CRAFTING = 609;
 constexpr int_t BUTTON_LEGACY_CREATIVE = 610;
 constexpr int_t BUTTON_XBOX_STYLE_CRAFTING = 611;
 constexpr int_t BUTTON_ON_SCREEN_HINTS = 612;
+constexpr int_t BUTTON_MENU_BACKGROUND = 613;
 
+int_t heritageBaseRowCount()
+{
+    int_t rowCount = 8; // player name label, player name field, Legacy UI, Legacy Look, Legacy Crafting, Legacy Creative, On-Screen Hints, Done
+#if PLATFORM_HAS_ASPECT_RATIO_OPTION
+    ++rowCount;
+#endif
+#if PLATFORM_PS2
+    ++rowCount;
+#endif
+#ifdef WII_PLATFORM
+    ++rowCount;
+#endif
+
+#if PLATFORM_HAS_CONTROLLER_CALIBRATION
+    ++rowCount;
+#endif
+    return rowCount;
+}
+
+}
+
+bool legacyMenuBackgroundInHeritage(int_t screenWidth, int_t screenHeight)
+{
+    return heritageBaseRowCount() + 1 <=
+        legacyOptionsMaxRows(screenWidth, screenHeight, LegacyOptionsLayoutPreset::Compact);
+}
+
+std::string legacyMenuBackgroundButtonText(const GameSettings *settings)
+{
+    const int_t mode = settings != nullptr ? settings->menuBackground : 0;
+    return uiText("Menu Background") + ": " + uiText(legacyMenuBackgroundName(mode));
+}
+
+void legacyCycleMenuBackground(GameSettings *settings)
+{
+    if (settings == nullptr)
+        return;
+    settings->menuBackground = (settings->menuBackground + 1) % 3;
+    settings->saveOptions();
 }
 
 LegacyHeritageOptions::LegacyHeritageOptions(GuiScreen *parent, GameSettings *settingsValue,
@@ -57,20 +98,10 @@ LegacyHeritageOptions::~LegacyHeritageOptions()
 
 void LegacyHeritageOptions::initGui()
 {
-    int_t rowCount = 8; // player name label, player name field, Legacy UI, Legacy Look, Legacy Crafting, Legacy Creative, On-Screen Hints, Done
-#if PLATFORM_HAS_ASPECT_RATIO_OPTION
-    ++rowCount;
-#endif
-#if PLATFORM_PS2
-    ++rowCount;
-#endif
-#ifdef WII_PLATFORM
-    ++rowCount;
-#endif
-
-#if PLATFORM_HAS_CONTROLLER_CALIBRATION
-    ++rowCount;
-#endif
+    int_t rowCount = heritageBaseRowCount();
+    const bool showMenuBackground = legacyMenuBackgroundInHeritage(width, height);
+    if (showMenuBackground)
+        ++rowCount;
 
     configureLegacyLayout(rowCount, true, LegacyOptionsLayoutPreset::Compact);
     const int_t x = legacyLayout.contentX;
@@ -141,6 +172,10 @@ void LegacyHeritageOptions::initGui()
     onScreenHintsCheckbox = new LegacyOptionCheckbox(BUTTON_ON_SCREEN_HINTS, x, legacyLayout.rowY(row++), w, h,
         uiText("On-Screen Hints"), settings->onScreenHints);
     controlList.push_back(onScreenHintsCheckbox);
+
+    if (showMenuBackground)
+        controlList.push_back(new LegacyGuiButton(BUTTON_MENU_BACKGROUND, x, legacyLayout.rowY(row++), w, h,
+            legacyMenuBackgroundButtonText(settings)));
 
 #ifdef WII_PLATFORM
     alternativeControlsCheckbox = new LegacyOptionCheckbox(BUTTON_ALTERNATIVE_CONTROLS, x,
@@ -326,6 +361,13 @@ void LegacyHeritageOptions::actionPerformed(GuiButton *button)
         if (legacyCreativeCheckbox != nullptr)
             legacyCreativeCheckbox->setChecked(settings->legacyCreative);
         settings->saveOptions();
+        return;
+    }
+
+    if (button->id == BUTTON_MENU_BACKGROUND)
+    {
+        legacyCycleMenuBackground(settings);
+        button->displayString = legacyMenuBackgroundButtonText(settings);
         return;
     }
 

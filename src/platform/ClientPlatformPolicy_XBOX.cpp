@@ -53,6 +53,8 @@ void releaseWorldEntryAssets(RenderEngine* renderEngine)
     for (int face = 0; face < 6; ++face)
         renderEngine->releaseTexture("/title/bg/panorama" + std::to_string(face) + ".png");
     renderEngine->releaseTexture("/legacy/panorama.png");
+    // Night strip of the Menu Background option (user 03-12-2026).
+    renderEngine->releaseTexture("/legacy/panorama_night.png");
     renderEngine->releaseTexture("/title/mclogo.png");
     renderEngine->releaseTexture("/legacy/title.png");
     renderEngine->clearDecodedTextureCache();

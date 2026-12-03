@@ -175,6 +175,7 @@ void GameSettings::setDefaults()
     legacyCreative = true;
     xboxStyleCrafting = (PLATFORM_XBOX || PLATFORM_PS2) != 0;
     onScreenHints = true;
+    menuBackground = 0;
     alternativeControllerLayout = false;
     controllerDeadzone = 0.20f;
     wiiDeflicker = true;

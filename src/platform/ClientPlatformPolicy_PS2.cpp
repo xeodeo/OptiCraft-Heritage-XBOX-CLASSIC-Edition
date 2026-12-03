@@ -69,6 +69,8 @@ void releaseWorldEntryAssets(RenderEngine* renderEngine)
         renderEngine->releaseTexture(
             "/title/bg/panorama" + std::to_string(face) + ".png");
     renderEngine->releaseTexture("/legacy/panorama.png");
+    // Night strip of the Menu Background option (user 03-12-2026).
+    renderEngine->releaseTexture("/legacy/panorama_night.png");
     renderEngine->releaseTexture("/title/mclogo.png");
 
     // readTextureImageData() keeps at most one decoded helper image on PS2 for

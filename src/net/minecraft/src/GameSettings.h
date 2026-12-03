@@ -155,6 +155,9 @@ public:
 	bool xboxStyleCrafting;
 	// Help and control hint rows at the bottom of menus and gameplay HUD.
 	bool onScreenHints;
+	// Legacy main-menu panorama (user 03-12-2026): 0 = Classic (day strip),
+	// 1 = Night (TU19's night strip), 2 = Day/Night by the console clock.
+	int_t menuBackground;
 	int_t renderBackend;
 	bool alternativeControllerLayout;
 	// Platform-neutral controller settings consumed through PlatformUserSettings.

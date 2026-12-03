@@ -15,13 +15,22 @@ struct LegacyPanoramaUv
     float_t v1 = 1.0f;
 };
 
-inline const char *legacyPanoramaResourcePath()
-{
-    // Keep one source asset for every platform. RenderEngine downsizes this
-    // texture at upload time on Wii/PS2, preserving the original aspect ratio
-    // without requiring a second console-specific panorama resource.
-    return "/legacy/panorama.png";
-}
+// Keep one source asset per background for every platform. RenderEngine
+// downsizes it at upload time on Wii/PS2, preserving the original aspect ratio
+// without requiring a second console-specific panorama resource.
+constexpr const char *LEGACY_PANORAMA_DAY_PATH = "/legacy/panorama.png";
+// TU19's night strip (Panorama_Background_N), resized to the day strip's size
+// by scripts/make_night_panorama.py. Only used when the "Menu Background"
+// option asks for it (user 03-12-2026).
+constexpr const char *LEGACY_PANORAMA_NIGHT_PATH = "/legacy/panorama_night.png";
+
+// Day or night strip, following GameSettings::menuBackground. Falls back to the
+// day strip when the night file is missing, so every caller that checks
+// hasResource() on this path keeps working with old data folders.
+const char *legacyPanoramaResourcePath();
+
+// "Classic" / "Night" / "Day/Night" for the option button.
+const char *legacyMenuBackgroundName(int_t mode);
 
 inline float_t legacyPanoramaLoopTicks()
 {

@@ -463,6 +463,12 @@ std::string StringTranslate::translateUi(const std::string &english)
         if (english == "Cancel") return "Cancelar";
         if (english == "Fullbright") return "Brillo m\xc3\xa1ximo";
         if (english == "Show Coordinates") return "Mostrar coordenadas";
+        // Menu Background option (user 03-12-2026). "D\xc3\xad" "a" is split so
+        // the compiler does not read "\xada" as one hex escape.
+        if (english == "Menu Background") return "Fondo del men\xc3\xba";
+        if (english == "Classic") return "Cl\xc3\xa1sico";
+        if (english == "Night") return "Noche";
+        if (english == "Day/Night") return "D\xc3\xad" "a/Noche";
         if (english == "480p (on restart)") return "480p (al reiniciar)";
         // Dos literales: cortar despues de \xb1 evita que el compilador lea
         // "\xb1ec" como un unico escape hex (error C7744).
