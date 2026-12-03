@@ -417,3 +417,11 @@ scripts/xbox/media/*.h
 # Local commit patch exports
 /patches/
 >>>>>>> origin/pr-59
+
+# tools/make_newfeatures_pak.py outputs (regenerate from the 26.3 jar, see docs/NEWFEATURES.md)
+/newfeatures.pak
+/newfeatures_blocks.txt
+/newfeatures_items.txt
+/resources/newfeatures/pak_root/
+/resources/newfeatures/items/
+/resources/newfeatures/armor/
