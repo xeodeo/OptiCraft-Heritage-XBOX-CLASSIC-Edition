@@ -22,6 +22,7 @@
 #endif
 #include "Minecraft.h"
 #include "GameSettings.h"
+#include "RenderGlobal.h"
 #include "java/String.h"
 
 #if !defined(PS2_PLATFORM) && !defined(WII_PLATFORM) && !defined(XBOX_PLATFORM)
@@ -72,6 +73,15 @@ bool TexturePackList::setTexturePack(TexturePackBase *texturepackbase)
 		mc->gameSettings->skin = currentTexturePack;
 		mc->gameSettings->saveOptions();
 		selectedTexturePack->loadTexturePack();
+		// The chunk meshes bake each vertex's biome colour, and a pack can
+		// bring its own colormaps (CustomColorizer: misc/grasscolor.png,
+		// watercolorX...). Jolicraft's grass map is almost white because its
+		// grass tile is already green; after going back to Default the old
+		// meshes kept that white tint over the grey default tile, so grass
+		// stayed grey until each chunk happened to rebuild (user 03-12-2026,
+		// PS2). Rebuild them on every real pack change.
+		if (mc->theWorld != nullptr && mc->renderGlobal != nullptr)
+			mc->renderGlobal->markAllRenderersDirty();
 		return true;
 	}
 }
