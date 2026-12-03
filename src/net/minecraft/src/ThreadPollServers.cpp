@@ -9,7 +9,9 @@
 
 void ThreadPollServers::start(const std::shared_ptr<ServerNBTStorage> &server)
 {
-#if defined(WII_PLATFORM) || defined(PS2_PLATFORM)
+// WHY not PS2: the inline ping froze the PS2 for 19 s per dead server (real console 03-12); lwIP on
+// libcglue ignores O_NONBLOCK for connect, so the only fix is to keep that wait off the main thread.
+#if defined(WII_PLATFORM)
     run(server);
 #else
     std::thread(&ThreadPollServers::run, server).detach();
