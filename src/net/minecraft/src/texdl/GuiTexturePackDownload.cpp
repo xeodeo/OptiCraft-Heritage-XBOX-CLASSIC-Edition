@@ -1452,10 +1452,10 @@ void GuiTexturePackDownload::drawBrowse(float_t partialTick)
             const int_t tx = listX + 3 + iconSize + 5;
             const int_t tw = listX + rowW - 4 - tx;
             const int_t top = ry + (l.rowH - 18) / 2;
-            legacyDrawOptionText(fontRenderer, legacyFitText(fontRenderer, hit.title, tw), tx, top, labelColor);
+            legacyDrawListRowText(fontRenderer, legacyFitText(fontRenderer, hit.title, tw), tx, top, labelColor);
             const std::string sub = (es ? "de " : "by ") + hit.author + "  \xC2\xB7  " +
                 formatCount(hit.raw.downloads, es) + (es ? " descargas" : " downloads");
-            legacyDrawOptionText(fontRenderer, legacyFitText(fontRenderer, sub, tw), tx, top + 10,
+            legacyDrawListRowText(fontRenderer, legacyFitText(fontRenderer, sub, tw), tx, top + 10,
                 sel ? static_cast<int_t>(0xFFE8E8E8u) : static_cast<int_t>(0xFFC0C0C0u));
         }
         if (legacy)

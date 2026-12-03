@@ -268,11 +268,11 @@ void GuiTexturePacks::drawLegacyScreen(float_t partialTick)
 		const int_t textX = tx + thumb + 5;
 		const int_t textW = tickX - 4 - textX;
 		const int_t top = ry + (l.rowH - 18) / 2;
-		legacyDrawOptionText(fontRenderer, legacyFitText(fontRenderer, pack->texturePackFileName, textW), textX, top, labelColor);
+		legacyDrawListRowText(fontRenderer, legacyFitText(fontRenderer, pack->texturePackFileName, textW), textX, top, labelColor);
 		std::string line = pack->firstDescriptionLine;
 		if (!pack->secondDescriptionLine.empty())
 			line += line.empty() ? pack->secondDescriptionLine : " " + pack->secondDescriptionLine;
-		legacyDrawOptionText(fontRenderer, legacyFitText(fontRenderer, line, textW), textX, top + 10,
+		legacyDrawListRowText(fontRenderer, legacyFitText(fontRenderer, line, textW), textX, top + 10,
 			sel ? static_cast<int_t>(0xffe8e8e8u) : static_cast<int_t>(0xffc0c0c0u));
 	}
 	legacyDrawMenuScrollbar(l.contentX + listW - 5, l.firstRowY, listH, legacyScroll, l.visibleRows, count);
