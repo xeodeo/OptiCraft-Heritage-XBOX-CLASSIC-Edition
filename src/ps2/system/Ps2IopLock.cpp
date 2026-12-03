@@ -16,6 +16,7 @@
 // including those inside libcglue and audsrv's callers, goes to __wrap_fn.
 
 #include <audsrv.h>
+#include <libmc.h>
 #include <kernel.h>
 
 namespace
@@ -128,5 +129,29 @@ PS2_WRAP(int, ps2ipc_getsockopt, (int s, int level, int optname, void *optval, i
     (s, level, optname, optval, optlen))
 PS2_WRAP(int, ps2ipc_setsockopt, (int s, int level, int optname, const void *optval, int optlen),
     (s, level, optname, optval, optlen))
+
+// Memory card (libmc) is another SIF RPC client. Real PS2, 03-12-2026: the game
+// froze right after leaving the pause menu, whose save had just written a
+// region to mc1: for 1.5 s while the music thread kept feeding fio/audsrv --
+// the same cross-client overlap as above. Each libmc call only *sends* the
+// request (NOWAIT); mcSync() just polls for the answer, so it stays unwrapped:
+// holding the lock across a 1.5 s card write would starve the music thread.
+PS2_WRAP(int, mcInit, (int type), (type))
+PS2_WRAP(int, mcGetInfo, (int port, int slot, int *type, int *free, int *format), (port, slot, type, free, format))
+PS2_WRAP(int, mcOpen, (int port, int slot, const char *name, int mode), (port, slot, name, mode))
+PS2_WRAP(int, mcClose, (int fd), (fd))
+PS2_WRAP(int, mcSeek, (int fd, int offset, int origin), (fd, offset, origin))
+PS2_WRAP(int, mcRead, (int fd, void *buffer, int size), (fd, buffer, size))
+PS2_WRAP(int, mcWrite, (int fd, const void *buffer, int size), (fd, buffer, size))
+PS2_WRAP(int, mcFlush, (int fd), (fd))
+PS2_WRAP(int, mcMkDir, (int port, int slot, const char *name), (port, slot, name))
+PS2_WRAP(int, mcChdir, (int port, int slot, const char *newDir, char *currentDir), (port, slot, newDir, currentDir))
+PS2_WRAP(int, mcGetDir, (int port, int slot, const char *name, unsigned mode, int maxent, sceMcTblGetDir *table),
+    (port, slot, name, mode, maxent, table))
+PS2_WRAP(int, mcSetFileInfo, (int port, int slot, const char *name, const sceMcTblGetDir *info, unsigned flags),
+    (port, slot, name, info, flags))
+PS2_WRAP(int, mcDelete, (int port, int slot, const char *name), (port, slot, name))
+PS2_WRAP(int, mcRename, (int port, int slot, const char *oldName, const char *newName), (port, slot, oldName, newName))
+PS2_WRAP(int, mcGetEntSpace, (int port, int slot, const char *path), (port, slot, path))
 
 #endif // PS2_PLATFORM

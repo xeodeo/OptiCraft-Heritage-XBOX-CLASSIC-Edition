@@ -470,7 +470,10 @@ foreach(_ps2_iop_fn
         # ps2ips network RPCs (03-12-2026: freeze after joining a 1.12.2 server)
         ps2ipc_socket ps2ipc_bind ps2ipc_connect ps2ipc_disconnect ps2ipc_recv
         ps2ipc_recvfrom ps2ipc_send ps2ipc_sendto ps2ipc_ioctl ps2ipc_getsockopt
-        ps2ipc_setsockopt)
+        ps2ipc_setsockopt
+        # libmc requests (03-12-2026: freeze after the pause-menu save); mcSync only polls
+        mcInit mcGetInfo mcOpen mcClose mcSeek mcRead mcWrite mcFlush mcMkDir mcChdir
+        mcGetDir mcSetFileInfo mcDelete mcRename mcGetEntSpace)
     target_link_options(OptiCraft PRIVATE "-Wl,--wrap=${_ps2_iop_fn}")
 endforeach()
 
