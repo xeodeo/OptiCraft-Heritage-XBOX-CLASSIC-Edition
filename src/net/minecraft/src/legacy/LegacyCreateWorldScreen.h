@@ -53,4 +53,6 @@ private:
     int_t selectedControlIndex;
     int_t hoveredControlIndex;
     bool panoramaAvailable;
+    // initGui runs again when returning from Game Options; only the first one opens the keyboard.
+    bool initialNameFocusDone = false;
 };
