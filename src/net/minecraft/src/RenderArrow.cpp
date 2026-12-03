@@ -13,8 +13,16 @@ void RenderArrow::renderArrow(EntityArrow* entityArrow, double d, double d1, dou
 
     renderPushMatrix();
     renderTranslate((float)d, (float)d1, (float)d2);
-    renderRotate((entityArrow->prevRotationYaw + (entityArrow->rotationYaw - entityArrow->prevRotationYaw) * f1) - 90.0f, 0.0f, 1.0f, 0.0f);
-    renderRotate(entityArrow->prevRotationPitch + (entityArrow->rotationPitch - entityArrow->prevRotationPitch) * f1, 0.0f, 0.0f, 1.0f);
+    // From erluza 657c54cb: interpolate across the +-180 seam the short way, or
+    // the arrow spins a full turn for one frame when its yaw wraps.
+    float yawDiff = entityArrow->rotationYaw - entityArrow->prevRotationYaw;
+    while (yawDiff < -180.0f) yawDiff += 360.0f;
+    while (yawDiff >= 180.0f) yawDiff -= 360.0f;
+    float pitchDiff = entityArrow->rotationPitch - entityArrow->prevRotationPitch;
+    while (pitchDiff < -180.0f) pitchDiff += 360.0f;
+    while (pitchDiff >= 180.0f) pitchDiff -= 360.0f;
+    renderRotate(entityArrow->prevRotationYaw + yawDiff * f1 - 90.0f, 0.0f, 1.0f, 0.0f);
+    renderRotate(entityArrow->prevRotationPitch + pitchDiff * f1, 0.0f, 0.0f, 1.0f);
 
     Tessellator* tessellator = &Tessellator::instance;
 

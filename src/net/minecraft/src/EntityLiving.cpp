@@ -2143,6 +2143,24 @@ Vec3D *EntityLiving::getLookVec()
 
 Vec3D *EntityLiving::getLook(float f)
 {
+#if PLATFORM_PS2
+	// From erluza 1237fddf: this vector drives the crosshair ray, block
+	// selection and arrows. PS2's MathHelper sine table has 64 entries
+	// (5.625-degree steps), so use real trigonometry there.
+	{
+		float pitch = rotationPitch;
+		float yaw = rotationYaw;
+		if (f != 1.0f)
+		{
+			pitch = prevRotationPitch + (rotationPitch - prevRotationPitch) * f;
+			yaw   = prevRotationYaw   + (rotationYaw   - prevRotationYaw)   * f;
+		}
+		const float yawRad = yaw * 0.017453292f;
+		const float pitchRad = pitch * 0.017453292f;
+		const float cosPitch = std::cos(pitchRad);
+		return Vec3D::createVector(-std::sin(yawRad) * cosPitch, -std::sin(pitchRad), std::cos(yawRad) * cosPitch);
+	}
+#endif
 	if (f == 1.0f)
 	{
 		float f1 = MathHelper::cos(-rotationYaw   * 0.017453292f - 3.1415927f);

@@ -55,6 +55,22 @@ EntityArrow::EntityArrow(World *world, EntityLiving *shooter, float velocity)
 
 	setShootingEntity(shooter);
 	doesArrowBelongToPlayer = shooter->isPlayer();
+#if PLATFORM_PS2
+	// From erluza 1237fddf: PS2's MathHelper sine table has 64 entries, so the
+	// vanilla heading below left the crosshair by up to 5.6 degrees and arrows
+	// landed out of sight (user 03-12-2026: "la flecha se pierde"). Use the
+	// precise look vector and spawn on the eye, i.e. on the crosshair ray.
+	{
+		Vec3D *look = shooter->getLook(1.0f);
+		const double eyeY = shooter->posY +
+			(shooter->yOffset > 0.0f ? 0.0 : (double)shooter->getEyeHeight());
+		setLocationAndAngles(shooter->posX, eyeY, shooter->posZ, shooter->rotationYaw, shooter->rotationPitch);
+		yOffset = 0.0f;
+		const float inaccuracy = velocity >= 2.0f ? 0.0f : (2.0f - velocity) * 0.5f;
+		setArrowHeading(look->xCoord, look->yCoord, look->zCoord, velocity * 1.5f, inaccuracy);
+		return;
+	}
+#endif
 	setLocationAndAngles(shooter->posX, shooter->posY + (double)shooter->getEyeHeight(), shooter->posZ,
 		shooter->rotationYaw, shooter->rotationPitch);
 	posX -= (double)(MathHelper::cos(rotationYaw / 180.0f * (float)M_PI) * 0.16f);
