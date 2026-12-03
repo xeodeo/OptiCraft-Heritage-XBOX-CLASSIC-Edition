@@ -16,6 +16,7 @@
 #include "net/minecraft/src/Container.h"
 #include "net/minecraft/src/ContainerWorkbench.h"
 #include "net/minecraft/src/CraftingManager.h"
+#include "net/minecraft/src/NewFeatures.h"
 #include "mods/ModManager.h"
 #include "net/minecraft/src/EntityPlayerSP.h"
 #include "net/minecraft/src/FontRenderer.h"
@@ -163,7 +164,7 @@ void XboxCraftingScreen::buildEntries()
     {
         if (recipe == nullptr || recipe->getRecipeOutput() == nullptr)
             continue;
-        if (!ModManager::isRecipeAllowed(recipe))
+        if (!ModManager::isRecipeAllowed(recipe) || !NewFeatures::isRecipeAllowedInCurrentWorld(recipe))
             continue;
         // RecipesMapExtending is a ShapedRecipes whose real result is the zoomed
         // copy of the map in the grid, not its placeholder output (an empty
@@ -431,7 +432,13 @@ void XboxCraftingScreen::buildColumns()
     {
         ItemStack *output = entries[i].output;
         const LegacyCraftingGroupEntry *info = groupEntryFor(output->itemID, output->getItemDamage());
-        const int_t entryGroup = info != nullptr ? info->group : LEGACY_CRAFT_DECORATION;
+        int_t entryGroup = info != nullptr ? info->group : LEGACY_CRAFT_DECORATION;
+        if (info == nullptr)
+        {
+            const int_t nfGroup = NewFeatures::legacyCraftingGroupForItem(output->itemID);
+            if (nfGroup >= 0)
+                entryGroup = nfGroup;
+        }
         if (entryGroup != group)
             continue;
         const int_t baseType = info != nullptr ? info->baseType : 0;

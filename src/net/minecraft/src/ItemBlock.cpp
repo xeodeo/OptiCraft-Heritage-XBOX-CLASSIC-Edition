@@ -9,6 +9,7 @@
 #include "StepSound.h"
 #include "EntityPlayer.h"
 #include "Texture152Atlas.h"
+#include "NewFeatures.h"
 #include "mods/ModManager.h"
 
 ItemBlock::ItemBlock(int i)
@@ -35,7 +36,7 @@ int ItemBlock::getBlockID() const {
 }
 
 bool ItemBlock::onItemUse(ItemStack* itemstack, EntityPlayer* entityplayer, World* world, int i, int j, int k, int l) {
-    if (!ModManager::isBlockAllowed(blockID)) {
+    if (!ModManager::isBlockAllowed(blockID) || !NewFeatures::isBlockAllowedInCurrentWorld(blockID)) {
         return false;
     }
     int targetId = world->getBlockId(i, j, k);

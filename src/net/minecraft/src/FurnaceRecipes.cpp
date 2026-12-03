@@ -3,6 +3,7 @@
 #include "Block.h"
 #include "Item.h"
 #include "ItemStack.h"
+#include "NewFeatures.h"
 #include "mods/ModManager.h"
 
 FurnaceRecipes* FurnaceRecipes::smeltingBase = nullptr;
@@ -60,6 +61,8 @@ ItemStack* FurnaceRecipes::getSmeltingResult(int_t itemId)
     {
         if (it->second != nullptr && !ModManager::isItemAllowed(it->second->itemID))
             return nullptr;
+        if (!NewFeatures::isSmeltingAllowedInCurrentWorld(itemId, it->second))
+            return nullptr;
         return it->second;
     }
     return nullptr;
@@ -79,7 +82,9 @@ std::vector<ItemStack*> FurnaceRecipes::getSmeltingValuesInJavaOrder() const
         if (!ModManager::isItemAllowed(itemId))
             continue;
         auto it = smeltingList.find(itemId);
-        if (it != smeltingList.end() && it->second != nullptr && ModManager::isItemAllowed(it->second->itemID))
+        if (it != smeltingList.end() && it->second != nullptr &&
+            ModManager::isItemAllowed(it->second->itemID) &&
+            NewFeatures::isSmeltingAllowedInCurrentWorld(itemId, it->second))
             values.push_back(it->second);
     }
     return values;

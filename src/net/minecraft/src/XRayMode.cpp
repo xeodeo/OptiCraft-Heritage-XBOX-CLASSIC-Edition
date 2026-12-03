@@ -1,6 +1,7 @@
 #include "XRayMode.h"
 
 #include "Minecraft.h"
+#include "NewFeatures.h"
 #include "RenderGlobal.h"
 
 namespace
@@ -46,7 +47,8 @@ bool isVisibleBlock(int blockID)
     case 153: // Nether quartz ore (1.5.2)
         return true;
     default:
-        return false;
+        // From erluza 997144c6: also expose NewFeatures ores (copper, deepslate ores, ancient debris).
+        return NewFeatures::isXrayBlock(blockID);
     }
 }
 

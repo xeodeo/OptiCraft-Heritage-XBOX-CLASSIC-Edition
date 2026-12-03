@@ -22,6 +22,7 @@
 #include "Item.h"
 #include "ItemEnchantedBook.h"
 #include "ItemStack.h"
+#include "NewFeatures.h"
 #include "KeyBinding.h"
 #include "Minecraft.h"
 #include "PlayerController.h"
@@ -508,7 +509,8 @@ void GuiContainerCreative::updateCreativeSearch()
     for (int i = 0; i < Item::ITEM_LIST_SIZE; ++i)
     {
         Item *item = Item::itemsList[i];
-        if (item != nullptr && item->getCreativeTab() != nullptr && ModManager::isItemAllowed(i))
+        if (item != nullptr && item->getCreativeTab() != nullptr &&
+            ModManager::isItemAllowed(i) && NewFeatures::isItemAllowedInCurrentWorld(i))
         {
             item->getSubItems(item->shiftedIndex, nullptr, container->itemList);
         }

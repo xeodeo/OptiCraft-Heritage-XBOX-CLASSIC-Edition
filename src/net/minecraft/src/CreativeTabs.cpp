@@ -8,6 +8,7 @@
 #include "ItemEnchantedBook.h"
 #include "ItemStack.h"
 #include "StringTranslate.h"
+#include "NewFeatures.h"
 #include "mods/ModManager.h"
 
 CreativeTabs *CreativeTabs::creativeTabArray[12] = { nullptr };
@@ -120,7 +121,8 @@ void CreativeTabs::displayAllReleventItems(std::vector<ItemStack *> &list)
     for (int i = 0; i < Item::ITEM_LIST_SIZE; ++i)
     {
         Item *item = Item::itemsList[i];
-        if (item != nullptr && item->getCreativeTab() == this && ModManager::isItemAllowed(i))
+        if (item != nullptr && item->getCreativeTab() == this &&
+            ModManager::isItemAllowed(i) && NewFeatures::isItemAllowedInCurrentWorld(i))
         {
             item->getSubItems(item->shiftedIndex, this, list);
         }
@@ -597,4 +599,5 @@ void CreativeTabs::initTabsForBlocksAndItems()
         if (e.id >= 0 && e.id < Item::ITEM_LIST_SIZE && Item::itemsList[e.id] != nullptr)
             Item::itemsList[e.id]->setCreativeTab(creativeTabArray[e.tab]);
     }
+    NewFeatures::initCreativeTabs();
 }

@@ -13,6 +13,7 @@
 #include "InventoryCrafting.h"
 #include "Item.h"
 #include "ItemStack.h"
+#include "NewFeatures.h"
 #include "RecipeSorter.h"
 #include "RecipesArmor.h"
 #include "RecipesCrafting.h"
@@ -162,6 +163,8 @@ CraftingManager::CraftingManager()
 	recipes.push_back(new RecipesMapExtending());
 	recipes.push_back(new RecipeFireworks());
 	recipes.push_back(new RecipesArmorDyes());
+	// From erluza 997144c6: optional 26.3 crafting & smelting recipes (gated by world flag).
+	NewFeatures::addRecipes(this);
 
 	std::stable_sort(recipes.begin(), recipes.end(), RecipeSorter(this));
 	MC_LOG_INFO("recipe", "%u recipes\n", static_cast<unsigned>(recipes.size()));
@@ -278,7 +281,7 @@ ItemStack *CraftingManager::findMatchingRecipe(InventoryCrafting *inventorycraft
 
 	for (IRecipe *irecipe : recipes)
 	{
-		if (!ModManager::isRecipeAllowed(irecipe))
+		if (!ModManager::isRecipeAllowed(irecipe) || !NewFeatures::isRecipeAllowedInCurrentWorld(irecipe))
 			continue;
 		if (irecipe->matches(inventorycrafting, world))
 		{
