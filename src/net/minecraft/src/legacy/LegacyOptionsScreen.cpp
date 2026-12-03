@@ -229,7 +229,14 @@ void LegacyOptionsScreen::drawLegacyBackground(float_t partialTick)
     }
 
     const bool is480 = (mc != nullptr && mc->displayHeight <= 480);
-    if (!is480)
+#if defined(PS2_PLATFORM)
+    // In a world the options come from the pause menu, which has no logo; the
+    // banner sat on top of the panel there (user 03-12-2026).
+    const bool inWorld = mc != nullptr && mc->theWorld != nullptr;
+#else
+    const bool inWorld = false;
+#endif
+    if (!is480 && !inWorld)
     {
         LegacyMainMenuLayout titleLayout{};
         titleLayout.titleY = legacyLayout.titleY;
