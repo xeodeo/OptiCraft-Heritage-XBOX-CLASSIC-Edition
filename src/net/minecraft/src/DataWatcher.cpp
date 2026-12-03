@@ -37,8 +37,10 @@ int_t DataWatcher::getTypeId(const std::any &obj)
 
 bool DataWatcher::hasObject(int_t id) const
 {
+#if PLATFORM_PS2
     if (id >= 0 && id < 32)
         return fastSlots[id] != nullptr;
+#endif
     return watchedObjects.find(id) != watchedObjects.end();
 }
 
@@ -62,8 +64,10 @@ void DataWatcher::addObject(int_t id, std::any obj)
 
     WatchableObject *wo = new WatchableObject(typeId, id, std::move(obj));
     watchedObjects[id] = wo;
+#if PLATFORM_PS2
     if (id >= 0 && id < 32)
         fastSlots[id] = wo;
+#endif
     watchedObjectOrder.add(id);
 }
 
@@ -80,32 +84,52 @@ void DataWatcher::addObjectByDataType(int_t id, int_t type)
 
 byte_t DataWatcher::getWatchableObjectByte(int_t id)
 {
+#if PLATFORM_PS2
     WatchableObject *wo = findFastSlot(id);
     return std::any_cast<byte_t>((wo != nullptr ? wo : watchedObjects.at(id))->getObject());
+#else
+    return std::any_cast<byte_t>(watchedObjects.at(id)->getObject());
+#endif
 }
 
 short_t DataWatcher::getWatchableObjectShort(int_t id)
 {
+#if PLATFORM_PS2
     WatchableObject *wo = findFastSlot(id);
     return std::any_cast<short_t>((wo != nullptr ? wo : watchedObjects.at(id))->getObject());
+#else
+    return std::any_cast<short_t>(watchedObjects.at(id)->getObject());
+#endif
 }
 
 int_t DataWatcher::getWatchableObjectInt(int_t id)
 {
+#if PLATFORM_PS2
     WatchableObject *wo = findFastSlot(id);
     return std::any_cast<int_t>((wo != nullptr ? wo : watchedObjects.at(id))->getObject());
+#else
+    return std::any_cast<int_t>(watchedObjects.at(id)->getObject());
+#endif
 }
 
 std::string DataWatcher::getWatchableObjectString(int_t id)
 {
+#if PLATFORM_PS2
     WatchableObject *wo = findFastSlot(id);
     return std::any_cast<std::string>((wo != nullptr ? wo : watchedObjects.at(id))->getObject());
+#else
+    return std::any_cast<std::string>(watchedObjects.at(id)->getObject());
+#endif
 }
 
 ItemStack *DataWatcher::getWatchableObjectItemStack(int_t id)
 {
+#if PLATFORM_PS2
     WatchableObject *wo = findFastSlot(id);
     return std::any_cast<ItemStack *>((wo != nullptr ? wo : watchedObjects.at(id))->getObject());
+#else
+    return std::any_cast<ItemStack *>(watchedObjects.at(id)->getObject());
+#endif
 }
 
 static bool anyEquals(const std::any &a, const std::any &b)
@@ -131,9 +155,13 @@ static bool anyEquals(const std::any &a, const std::any &b)
 
 void DataWatcher::updateObject(int_t id, std::any obj)
 {
+#if PLATFORM_PS2
     WatchableObject *wo = findFastSlot(id);
     if (wo == nullptr)
         wo = watchedObjects.at(id);
+#else
+    WatchableObject *wo = watchedObjects.at(id);
+#endif
     if (!anyEquals(obj, wo->getObject()))
     {
         wo->setObject(std::move(obj));
@@ -144,6 +172,7 @@ void DataWatcher::updateObject(int_t id, std::any obj)
 
 void DataWatcher::setObjectWatched(int_t id)
 {
+#if PLATFORM_PS2
     WatchableObject *wo = findFastSlot(id);
     if (wo == nullptr)
     {
@@ -156,6 +185,14 @@ void DataWatcher::setObjectWatched(int_t id)
         wo->setWatching(true);
         objectChanged = true;
     }
+#else
+    auto it = watchedObjects.find(id);
+    if (it != watchedObjects.end() && it->second != nullptr)
+    {
+        it->second->setWatching(true);
+        objectChanged = true;
+    }
+#endif
 }
 
 void DataWatcher::writeWatchableObject(std::ostream &os, WatchableObject *wo)

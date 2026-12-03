@@ -4,6 +4,7 @@
 
 #include "EntityAIBase.h"
 #include "EntityAITaskEntry.h"
+#include "platform/PlatformConfig.h"
 
 EntityAITasks::EntityAITasks() = default;
 
@@ -38,10 +39,14 @@ void EntityAITasks::removeTask(EntityAIBase *action)
 
 void EntityAITasks::onUpdateTasks(bool evaluateTransitions)
 {
+#if PLATFORM_PS2
 	constexpr std::size_t kStackCapacity = 32;
 	EntityAITaskEntry *startingStack[kStackCapacity];
 	std::size_t startingCount = 0;
 	std::vector<EntityAITaskEntry *> startingOverflow;
+#else
+	std::vector<EntityAITaskEntry *> startingTasks;
+#endif
 
 	for (const std::unique_ptr<EntityAITaskEntry> &ownedEntry : tasksToDo)
 	{
@@ -62,19 +67,28 @@ void EntityAITasks::onUpdateTasks(bool evaluateTransitions)
 
 		if (evaluateTransitions && !executing && canUse(entry) && entry->action->shouldExecute())
 		{
+#if PLATFORM_PS2
 			if (startingCount < kStackCapacity)
 				startingStack[startingCount++] = entry;
 			else
 				startingOverflow.push_back(entry);
+#else
+			startingTasks.push_back(entry);
+#endif
 			executingTasks.push_back(entry);
 			entry->executing = true;
 		}
 	}
 
+#if PLATFORM_PS2
 	for (std::size_t i = 0; i < startingCount; ++i)
 		startingStack[i]->action->startExecuting();
 	for (EntityAITaskEntry *entry : startingOverflow)
 		entry->action->startExecuting();
+#else
+	for (EntityAITaskEntry *entry : startingTasks)
+		entry->action->startExecuting();
+#endif
 	for (EntityAITaskEntry *entry : executingTasks)
 		entry->action->updateTask();
 }

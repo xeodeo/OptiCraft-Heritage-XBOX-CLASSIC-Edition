@@ -310,7 +310,9 @@ protected:
 	void trackLoadedEntityPointer(Entity *entity);
 	void untrackLoadedEntityPointer(Entity *entity);
 	void rebuildLoadedEntityPointerSet() const;
+#if PLATFORM_PS2
 	void rebuildLoadedEntityIdIndex() const;
+#endif
 	std::uint32_t entityUntrackGeneration = 1;
 
 public:
@@ -553,7 +555,6 @@ private:
 #elif PLATFORM_PS2
 	mutable Ps2EntityPointerIndex loadedEntityPointerIndex;
 	mutable bool loadedEntityPointerIndexOverflow = false;
-#endif
 	struct LoadedEntityIdIndex
 	{
 		static constexpr std::size_t kCapacity = 512;
@@ -568,6 +569,7 @@ private:
 	mutable std::uint32_t loadedEntityIdIndexGeneration = 0;
 	mutable std::size_t loadedEntityIdIndexListSize = 0;
 	mutable bool loadedEntityIdIndexOverflow = false;
+#endif
 	std::vector<Entity *> unloadedEntityList;
 	std::set<NextTickListEntry *, NextTickListEntryComparator> scheduledTickTreeSet;
 	std::unordered_set<NextTickListEntry *, NextTickListEntryHash, NextTickListEntryEqual> scheduledTickSet;

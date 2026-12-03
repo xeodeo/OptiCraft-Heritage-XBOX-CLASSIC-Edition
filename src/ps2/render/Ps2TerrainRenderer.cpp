@@ -108,7 +108,7 @@ void ps2_terrain_end(Ps2TerrainPass pass)
 		}
 
 		ps2_render_release_path1();
-		if (runtime.terrainTextureId != 0)
+		if (runtime.extraMeshRendered && runtime.terrainTextureId != 0)
 		{
 			ps2_native_begin_terrain_pass(runtime.terrainTextureId, nativePass(pass));
 			ps2_texture_state_invalidate();

@@ -6,6 +6,7 @@
 #include <iostream>
 #include "java/Type.h"
 #include "java/HashSet.h"
+#include "platform/PlatformConfig.h"
 
 class WatchableObject;
 class ItemStack;
@@ -50,12 +51,14 @@ public:
 private:
     static void writeWatchableObject(std::ostream &os, WatchableObject *obj);
     static int_t getTypeId(const std::any &obj);
+#if PLATFORM_PS2
     WatchableObject *findFastSlot(int_t id) const
     {
         return (id >= 0 && id < 32) ? fastSlots[id] : nullptr;
     }
 
     WatchableObject *fastSlots[32]{};
+#endif
     std::map<int_t, WatchableObject*> watchedObjects;
     JavaHashSet<int_t, DataWatcherIdHash, DataWatcherIdEqual> watchedObjectOrder;
     bool objectChanged;

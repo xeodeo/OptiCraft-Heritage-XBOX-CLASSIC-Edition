@@ -3838,6 +3838,7 @@ static Ps2VillagerPerfWindow s_ps2VillagerPerf;
 } // namespace
 #endif
 
+#if PLATFORM_PS2
 void World::rebuildLoadedEntityIdIndex() const
 {
 	std::memset(loadedEntityIdIndex.occupied, 0, sizeof(loadedEntityIdIndex.occupied));
@@ -3866,6 +3867,7 @@ void World::rebuildLoadedEntityIdIndex() const
 		loadedEntityIdIndex.occupied[slot] = 1;
 	}
 }
+#endif
 
 void World::trackLoadedEntityPointer(Entity *entity)
 {
@@ -6424,6 +6426,7 @@ Entity *World::findNearestEntityWithinAABB(const std::type_info &classType, Axis
 
 Entity *World::getEntityByID(int_t entityId)
 {
+#if PLATFORM_PS2
 	if (loadedEntityIdIndexGeneration != entityUntrackGeneration ||
 	    loadedEntityIdIndexListSize != loadedEntityList.size())
 	{
@@ -6453,6 +6456,7 @@ Entity *World::getEntityByID(int_t entityId)
 		}
 		return nullptr;
 	}
+#endif
 
 	for (Entity *entity : loadedEntityList)
 	{
