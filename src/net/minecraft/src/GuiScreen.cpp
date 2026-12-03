@@ -47,7 +47,13 @@ bool menuPointerInputSuppressed(Minecraft *mc, const GuiScreen *screen = nullptr
 	if (target != nullptr && target->suppressesPlatformPointerInput())
 		return true;
 #endif
-#if PLATFORM_PS2 || PLATFORM_XBOX
+#if PLATFORM_PS2
+	// From erluza 574be913: allow USB mouse pointer input in legacy menus when
+	// the USB mouse owns menu focus (last-device-wins against the pad).
+	return mc != nullptr && mc->gameSettings != nullptr && mc->gameSettings->legacyUI &&
+	       (target == nullptr || !target->allowsPlatformPointerInput()) &&
+	       !platformMenuMouseActive();
+#elif PLATFORM_XBOX
 	return mc != nullptr && mc->gameSettings != nullptr && mc->gameSettings->legacyUI &&
 	       (target == nullptr || !target->allowsPlatformPointerInput());
 #elif PLATFORM_WII
@@ -68,7 +74,20 @@ bool menuCursorSuppressed(Minecraft *mc, const GuiScreen *screen = nullptr)
 	if (target != nullptr && target->suppressesPlatformPointerInput())
 		return true;
 #endif
-#if PLATFORM_PS2 || PLATFORM_XBOX
+#if PLATFORM_PS2
+	if (!platformMenuCursorVisible())
+		return true;
+	if (mc == nullptr || mc->gameSettings == nullptr || !mc->gameSettings->legacyUI)
+		return false;
+	if (target == nullptr)
+		return true;
+	if (!target->allowsPlatformPointerInput())
+		return !platformMenuMouseActive();
+	if (dynamic_cast<const GuiContainer *>(target) == nullptr)
+		return false;
+	const int pIdx = target->getOwnerPlayerIndex();
+	return ContainerSlotNavigator::instance(pIdx).controllerSelectionActive();
+#elif PLATFORM_XBOX
 	if (!platformMenuCursorVisible())
 		return true;
 	if (mc == nullptr || mc->gameSettings == nullptr || !mc->gameSettings->legacyUI)

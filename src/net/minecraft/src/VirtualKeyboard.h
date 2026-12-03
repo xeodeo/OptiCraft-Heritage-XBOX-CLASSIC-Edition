@@ -4,6 +4,7 @@
 
 #include "Gui.h"
 #include "java/Type.h"
+#include "platform/PlatformConfig.h"
 
 class GuiTextField;
 class FontRenderer;
@@ -49,6 +50,10 @@ private:
 	float_t        panelY = 0.0f;
 	int            lastMoveMs = 0;
 	bool           panelPositionInitialized = false;
+#if PLATFORM_PS2
+	// From erluza 574be913: hide the on-screen panel while a physical USB keyboard is typing.
+	bool           usbKeyboardHidesPanel = false;
+#endif
 };
 
 #endif // PS2_PLATFORM || WII_PLATFORM

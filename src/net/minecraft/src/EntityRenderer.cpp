@@ -1426,6 +1426,25 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
             }
         }
 #endif
+#if PLATFORM_PS2
+        // From erluza 574be913: USB mouse camera look (Ps2UsbInput pushes into
+        // lwjgl::Mouse while the right stick uses the direct pad path above).
+        if (mc->mouseHelper != nullptr && !mc->isPlayerScreenActive(0))
+        {
+            mc->mouseHelper->mouseXYChange();
+            if (mc->mouseHelper->deltaX != 0 || mc->mouseHelper->deltaY != 0)
+            {
+                float mouseSensitivity = mc->gameSettings->mouseSensitivity * 0.6f + 0.2f;
+                float mouseSensitivityCubed = mouseSensitivity * mouseSensitivity * mouseSensitivity * 8.0f;
+                float mouseDeltaX = (float)mc->mouseHelper->deltaX * mouseSensitivityCubed;
+                float mouseDeltaY = (float)mc->mouseHelper->deltaY * mouseSensitivityCubed;
+                int mouseInvert = mc->gameSettings->invertMouse ? -1 : 1;
+                EntityPlayerSP *mousePlayer = mc->thePlayerOne ? mc->thePlayerOne : mc->thePlayer;
+                if (mousePlayer != nullptr)
+                    mousePlayer->turnEntity(mouseDeltaX, mouseDeltaY * (float)mouseInvert);
+            }
+        }
+#endif
 #else
         mc->mouseHelper->mouseXYChange();
         float sensitivity = mc->gameSettings->mouseSensitivity * 0.6f + 0.2f;

@@ -52,6 +52,9 @@ PlatformGamepadSnapshot platformGamepadSnapshot(int port = 0);
 PlatformGamepadSnapshot platformRawGamepadSnapshot(int port = 0);
 int platformMenuPad();
 bool platformMenuPointerActive();
+// From erluza 574be913: true when the PS2 USB mouse currently owns menu focus
+// (last-device-wins against the pad). Always false on platforms without it.
+bool platformMenuMouseActive();
 bool platformMenuCursorVisible();
 void platformSetMenuCursor(int x, int y);
 
@@ -69,6 +72,10 @@ bool platformContainerNavigationActive();
 // key event, so the existing keyboard-capture flow can store it unchanged.
 void platformSetPadRebindExclusive(bool active);
 bool platformPadRebindExclusive();
+
+// From erluza 574be913: PS2 physical USB keyboard typed within windowMs,
+// used by VirtualKeyboard to hide the on-screen panel while typing.
+bool platformUsbKeyboardTypingRecently(int windowMs);
 
 const PlatformKeyboardHints& platformKeyboardHints();
 const char* platformInputDebugLine();

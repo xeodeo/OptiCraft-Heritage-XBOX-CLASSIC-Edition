@@ -44,6 +44,11 @@ bool platformMenuPointerActive()
     return wiiMenuPointerActive();
 }
 
+bool platformMenuMouseActive()
+{
+    return false;
+}
+
 bool platformMenuCursorVisible()
 {
     return true;
@@ -52,6 +57,12 @@ bool platformMenuCursorVisible()
 void platformSetMenuCursor(int x, int y)
 {
     wiiSetCursorPosition(x, y);
+}
+
+bool platformUsbKeyboardTypingRecently(int windowMs)
+{
+    (void)windowMs;
+    return false;
 }
 
 const PlatformKeyboardHints& platformKeyboardHints()

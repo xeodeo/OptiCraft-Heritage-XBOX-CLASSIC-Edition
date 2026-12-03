@@ -80,6 +80,11 @@ bool platformMenuPointerActive()
     return XboxPad::menuPlayer() == 0;
 }
 
+bool platformMenuMouseActive()
+{
+    return false;
+}
+
 bool platformMenuCursorVisible()
 {
     return XboxPad::menuPlayer() == 0;
@@ -89,6 +94,12 @@ void platformSetMenuCursor(int x, int y)
 {
     if (XboxPad::menuPlayer() == 0)
         XboxInput::setMenuCursor(x, y);
+}
+
+bool platformUsbKeyboardTypingRecently(int windowMs)
+{
+    (void)windowMs;
+    return false;
 }
 
 const PlatformKeyboardHints& platformKeyboardHints()

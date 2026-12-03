@@ -14,6 +14,7 @@
 #include "platform/ClientPlatformPolicy.h"
 #include "platform/Input.h"
 #if PLATFORM_PS2
+#include "ps2/input/Ps2InputMapper.h"
 #include "ps2/input/Ps2PadState.h"
 #include "ps2/input/Ps2PadKeyCodes.h"
 #endif
@@ -2412,6 +2413,12 @@ void Minecraft::runTick()
 
         while (gameSettings->keyBindChat->isPressed())
             displayGuiScreen(new GuiChat());
+#if PLATFORM_PS2
+        // From erluza 574be913: USB keyboard 'T' requests chat cleanly without
+        // leaking 't' into the newly opened GuiChat text field.
+        if (Ps2InputMapper::consumeChatRequest() && currentScreen == nullptr)
+            displayGuiScreen(new GuiChat());
+#endif
 
         if (currentScreen == nullptr &&
             (lwjgl::Keyboard::isKeyDown(lwjgl::Keyboard::KEY_SLASH) ||

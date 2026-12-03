@@ -431,6 +431,8 @@ target_link_directories(OptiCraft PRIVATE
 target_link_libraries(OptiCraft
     gskit dmakit dma graph
     patches pad mc vux
+    # From erluza 574be913: EE-side RPC clients for USB keyboard/mouse (Ps2UsbInput.cpp).
+    kbd mouse
     $<$<BOOL:${PS2_ENABLE_SOUND}>:audsrv>
     z
     $<$<AND:$<BOOL:${PS2_ENABLE_NETWORK}>,$<BOOL:${PS2_REMOTE_DEBUG}>>:ps2ips>
@@ -473,7 +475,12 @@ foreach(_ps2_iop_fn
         ps2ipc_setsockopt
         # libmc requests (03-12-2026: freeze after the pause-menu save); mcSync only polls
         mcInit mcGetInfo mcOpen mcClose mcSeek mcRead mcWrite mcFlush mcMkDir mcChdir
-        mcGetDir mcSetFileInfo mcDelete mcRename mcGetEntSpace)
+        mcGetDir mcSetFileInfo mcDelete mcRename mcGetEntSpace
+        # libkbd / libmouse / loadfile RPCs (from erluza 574be913 USB kbd/mouse)
+        PS2KbdInit PS2KbdRead PS2KbdReadRaw PS2KbdSetReadmode PS2KbdSetBlockingMode
+        PS2KbdFlushBuffer PS2KbdClose
+        PS2MouseInit PS2MouseRead PS2MouseSetReadMode PS2MouseEnum PS2MouseReset
+        SifExecModuleBuffer SifLoadStartModule)
     target_link_options(OptiCraft PRIVATE "-Wl,--wrap=${_ps2_iop_fn}")
 endforeach()
 
@@ -627,3 +634,22 @@ if(PS2_ENABLE_NETWORK)
     endforeach()
     unset(_PS2_NET_IRX_LIST)
 endif()
+
+# From erluza 574be913: package USB HID drivers for native keyboard/mouse support.
+# usbd.irx is loaded only on demand (disc/HDD boot); USB boots keep their live stack.
+foreach(_PS2_USB_IRX usbd ps2kbd ps2mouse)
+    set(_PS2_USB_IRX_SOURCE "${PS2SDK}/iop/irx/${_PS2_USB_IRX}.irx")
+    if(EXISTS "${_PS2_USB_IRX_SOURCE}")
+        add_custom_command(TARGET OptiCraft POST_BUILD
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${PS2_APP_DIR}/data/irx"
+            COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${_PS2_USB_IRX_SOURCE}" "${PS2_APP_DIR}/data/irx/${_PS2_USB_IRX}.irx"
+            COMMENT "Packaging ${PS2_APP_DIR}/data/irx/${_PS2_USB_IRX}.irx"
+            VERBATIM
+        )
+    else()
+        message(WARNING "USB input module not found, keyboard/mouse will be unavailable: ${_PS2_USB_IRX_SOURCE}")
+    endif()
+endforeach()
+unset(_PS2_USB_IRX)
+unset(_PS2_USB_IRX_SOURCE)

@@ -63,13 +63,17 @@ int_t legacyNextSelectableButton(const std::vector<GuiButton *> &buttons, int_t 
 
 int_t legacyHoveredSelectableButton(const std::vector<GuiButton *> &buttons, int_t mouseX, int_t mouseY)
 {
-#if PLATFORM_PS2 || PLATFORM_XBOX
+#if PLATFORM_XBOX
     (void)buttons;
     (void)mouseX;
     (void)mouseY;
     return -1;
 #else
-#if PLATFORM_WII
+#if PLATFORM_PS2
+    // From erluza 574be913: hover legacy buttons only when the PS2 USB mouse owns the menu.
+    if (!platformMenuMouseActive())
+        return -1;
+#elif PLATFORM_WII
     if (!platformMenuPointerActive())
         return -1;
 #endif

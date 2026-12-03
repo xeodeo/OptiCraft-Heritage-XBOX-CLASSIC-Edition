@@ -5,6 +5,7 @@
 #include "ps2/input/Ps2PadState.h"
 #include "ps2/input/Ps2AnalogFilter.h"
 #include "ps2/input/Ps2Pointer.h"
+#include "ps2/input/Ps2UsbInput.h"
 #include "ps2/render/Ps2Tuning.h"
 #include "platform/Input.h"
 #include "ps2/input/Ps2PadKeyCodes.h"
@@ -24,6 +25,7 @@ static int s_cameraWarmup = 0;
 static int s_menuAnalogDirection = 0;
 static float s_menuAnalogRepeat = 0.0f;
 static int s_menuInputLogFrames = 0;
+static bool s_chatRequested = false;
 
 static const float MENU_NAV_ENTER_THRESHOLD = 0.60f;
 static const float MENU_NAV_RELEASE_THRESHOLD = 0.35f;
@@ -160,6 +162,13 @@ void updateMenu(const Ps2PadSnapshot& primary, bool specializedMenuNavigation) {
     }
     const Ps2PadSnapshot& p = menuPad(primary);
 
+    // From erluza 574be913: last-device-wins menu ownership between USB mouse
+    // and pad. Any real pad button press hands the menu back to the pad.
+    if (p.pressed != 0)
+        Ps2UsbInput::notifyMenuPadActivity();
+    const bool usePadNavigation =
+        specializedMenuNavigation && !Ps2UsbInput::menuPointerActive();
+
     if (platformPadRebindExclusive()) {
         // GuiControls is listening for a new binding. Suspend the normal
         // confirm/cancel/scroll synthesis below and report exactly one
@@ -180,7 +189,7 @@ void updateMenu(const Ps2PadSnapshot& primary, bool specializedMenuNavigation) {
     const bool r3 = (p.held & PAD_R3) != 0;
     const bool slotNav = platformContainerNavigationActive();
 
-    if (specializedMenuNavigation)
+    if (usePadNavigation)
     {
         const unsigned short analogPressed = updateMenuAnalogNavigation(p, dt, true);
         if (analogPressed != 0)
@@ -240,14 +249,14 @@ void updateMenu(const Ps2PadSnapshot& primary, bool specializedMenuNavigation) {
         if (fire) lwjgl::Mouse::detail::pushWheel((p.held & PAD_L1) ? 1 : -1, cx, cy);
     } else bumperScroll = 0.0f;
 
-    if (!specializedMenuNavigation)
+    if (!usePadNavigation)
     {
         if (p.pressed & PAD_CROSS) lwjgl::Mouse::detail::pushButton(0, true, cx, cy);
         if (p.released & PAD_CROSS) lwjgl::Mouse::detail::pushButton(0, false, cx, cy);
         if (p.pressed & PAD_SQUARE) lwjgl::Mouse::detail::pushButton(1, true, cx, cy);
         if (p.released & PAD_SQUARE) lwjgl::Mouse::detail::pushButton(1, false, cx, cy);
     }
-    if (!specializedMenuNavigation)
+    if (!usePadNavigation)
     {
         if (p.pressed & PAD_CIRCLE) lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_ESCAPE, true);
         if (p.released & PAD_CIRCLE) lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_ESCAPE, false);
@@ -319,6 +328,15 @@ void updateGameplay(const Ps2PadSnapshot& p) {
 }
 
 namespace Ps2InputMapper {
+void requestChat() { s_chatRequested = true; }
+
+bool consumeChatRequest()
+{
+    const bool requested = s_chatRequested;
+    s_chatRequested = false;
+    return requested;
+}
+
 void update(bool inMenu, bool specializedMenuNavigation) {
     const Ps2PadSnapshot& primary = ps2PadGetSnapshot(0);
     if (inMenu && !s_previousMenu) {

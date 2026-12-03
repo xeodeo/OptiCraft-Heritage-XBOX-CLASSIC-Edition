@@ -71,10 +71,18 @@ void VirtualKeyboard::notifyFocus(GuiTextField* field, bool focused)
 		}
 		lastHeld = platformTextInputSnapshot(platformMenuPad()).held;
 		nextRepeatMs = nowMs() + 250;
+#if PLATFORM_PS2
+		// From erluza 574be913: if the player was typing on a physical USB keyboard,
+		// start with the on-screen panel hidden until a pad press asks for it.
+		usbKeyboardHidesPanel = platformUsbKeyboardTypingRecently(2000);
+#endif
 	}
 	else if (focusedField == field)
 	{
 		focusedField = nullptr;
+#if PLATFORM_PS2
+		usbKeyboardHidesPanel = false;
+#endif
 	}
 	platformSetTextInputExclusive(focusedField != nullptr);
 	if (wasActive != isActive())
@@ -97,6 +105,11 @@ void VirtualKeyboard::tick()
 	if (!isActive())
 		return;
 
+#if PLATFORM_PS2
+	if (platformUsbKeyboardTypingRecently(400))
+		usbKeyboardHidesPanel = true;
+#endif
+
 	unsigned int held = 0;
 	unsigned int pressed = 0;
 	const PlatformTextInputSnapshot pad = platformTextInputSnapshot(platformMenuPad());
@@ -105,6 +118,32 @@ void VirtualKeyboard::tick()
 	held = pad.held;
 	pressed = pad.pressed;
 	lastHeld = held;
+
+#if PLATFORM_PS2
+	// From erluza 574be913: while a physical USB keyboard is actively typing,
+	// hide the panel and let only pad Enter/Close act; any other pad press brings it back.
+	if (usbKeyboardHidesPanel)
+	{
+		if (platformUsbKeyboardTypingRecently(400))
+		{
+			if (pressed & PLATFORM_TEXT_ENTER)
+			{
+				lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_RETURN, true);
+				lwjgl::Keyboard::detail::pushKey(lwjgl::Keyboard::KEY_RETURN, false);
+			}
+			if (pressed & PLATFORM_TEXT_CLOSE)
+			{
+				if (focusedField)
+					focusedField->setFocused(false);
+			}
+			if (pressed & ~(PLATFORM_TEXT_ENTER | PLATFORM_TEXT_CLOSE))
+				usbKeyboardHidesPanel = false;
+			lastMoveMs = nowMs();
+			return;
+		}
+		usbKeyboardHidesPanel = false;
+	}
+#endif
 
 	const int now = nowMs();
 #if defined(PS2_PLATFORM) || defined(XBOX_PLATFORM)
@@ -283,6 +322,10 @@ void VirtualKeyboard::render(FontRenderer* font, int_t screenWidth, int_t screen
 {
 	if (!isActive() || font == nullptr)
 		return;
+#if PLATFORM_PS2
+	if (usbKeyboardHidesPanel)
+		return;
+#endif
 
 	const bool logLayout = (lastScreenWidth != screenWidth || lastScreenHeight != screenHeight || !panelPositionInitialized);
 	lastScreenWidth = screenWidth;

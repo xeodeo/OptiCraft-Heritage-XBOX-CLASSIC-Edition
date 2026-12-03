@@ -11,6 +11,8 @@ namespace Ps2Assets
     using Source = Ps2AssetLocator::Source;
 
     void init(int argc = 0, char* argv[] = nullptr);
+    // From erluza 574be913: true once boot asset resolution has completed.
+    bool initComplete();
 
     bool available();
     const char* dataDir();

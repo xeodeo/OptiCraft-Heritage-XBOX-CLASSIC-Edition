@@ -28,6 +28,11 @@ bool platformMenuPointerActive()
     return true;
 }
 
+bool platformMenuMouseActive()
+{
+    return false;
+}
+
 bool platformMenuCursorVisible()
 {
     return false;
@@ -37,6 +42,12 @@ void platformSetMenuCursor(int x, int y)
 {
     (void)x;
     (void)y;
+}
+
+bool platformUsbKeyboardTypingRecently(int windowMs)
+{
+    (void)windowMs;
+    return false;
 }
 
 const PlatformKeyboardHints& platformKeyboardHints()

@@ -3,6 +3,7 @@
 #include "ps2/input/Ps2AnalogFilter.h"
 #include "ps2/input/Ps2Input.h"
 #include "ps2/input/Ps2PadState.h"
+#include "ps2/input/Ps2UsbInput.h"
 
 namespace
 {
@@ -70,6 +71,11 @@ bool platformMenuPointerActive()
     return true;
 }
 
+bool platformMenuMouseActive()
+{
+    return Ps2UsbInput::menuPointerActive();
+}
+
 bool platformMenuCursorVisible()
 {
     return true;
@@ -78,6 +84,11 @@ bool platformMenuCursorVisible()
 void platformSetMenuCursor(int x, int y)
 {
     Ps2Input::setMenuCursor(x, y);
+}
+
+bool platformUsbKeyboardTypingRecently(int windowMs)
+{
+    return Ps2UsbInput::keyboardTypedWithin(windowMs);
 }
 
 const PlatformKeyboardHints& platformKeyboardHints()

@@ -16,7 +16,10 @@
 // including those inside libcglue and audsrv's callers, goes to __wrap_fn.
 
 #include <audsrv.h>
+#include <libkbd.h>
 #include <libmc.h>
+#include <libmouse.h>
+#include <loadfile.h>
 #include <kernel.h>
 
 namespace
@@ -153,5 +156,29 @@ PS2_WRAP(int, mcSetFileInfo, (int port, int slot, const char *name, const sceMcT
 PS2_WRAP(int, mcDelete, (int port, int slot, const char *name), (port, slot, name))
 PS2_WRAP(int, mcRename, (int port, int slot, const char *oldName, const char *newName), (port, slot, oldName, newName))
 PS2_WRAP(int, mcGetEntSpace, (int port, int slot, const char *path), (port, slot, path))
+
+// USB keyboard (libkbd), USB mouse (libmouse) and IRX loader (loadfile) are
+// additional IOP/SIF RPC clients (libmouse calls sceSifBindRpc/sceSifCallRpc
+// directly, and Ps2UsbInput's init thread loads IRX modules while main runs).
+// Serialize them under the same recursive IOP lock so real PS2 hardware never
+// overlaps SIF RPCs across threads (encargo 155 / buzon-xbox 151).
+PS2_WRAP(int, PS2KbdInit, (void), ())
+PS2_WRAP(int, PS2KbdRead, (char *key), (key))
+PS2_WRAP(int, PS2KbdReadRaw, (PS2KbdRawKey *key), (key))
+PS2_WRAP(int, PS2KbdSetReadmode, (u32 readMode), (readMode))
+PS2_WRAP(int, PS2KbdSetBlockingMode, (u32 readMode), (readMode))
+PS2_WRAP(int, PS2KbdFlushBuffer, (void), ())
+PS2_WRAP(int, PS2KbdClose, (void), ())
+
+PS2_WRAP(int, PS2MouseInit, (void), ())
+PS2_WRAP(int, PS2MouseRead, (PS2MouseData *data), (data))
+PS2_WRAP(int, PS2MouseSetReadMode, (u32 readMode), (readMode))
+PS2_WRAP(u32, PS2MouseEnum, (void), ())
+PS2_WRAP(int, PS2MouseReset, (void), ())
+
+PS2_WRAP(int, SifExecModuleBuffer, (void *ptr, u32 size, u32 arg_len, const char *args, int *mod_res),
+    (ptr, size, arg_len, args, mod_res))
+PS2_WRAP(int, SifLoadStartModule, (const char *path, int arg_len, const char *args, int *mod_res),
+    (path, arg_len, args, mod_res))
 
 #endif // PS2_PLATFORM

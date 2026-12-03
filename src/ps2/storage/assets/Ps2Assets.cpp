@@ -17,6 +17,7 @@ struct AssetState
 {
     bool resolutionAttempted = false;
     bool available = false;
+    volatile bool initCompleted = false;
     std::string dataDir;
     Ps2Assets::Source source = Ps2Assets::Source::Unknown;
 };
@@ -71,6 +72,12 @@ void init(int argc, char* argv[])
     state().dataDir.clear();
     state().source = Source::Unknown;
     ensureResolved();
+    state().initCompleted = true;
+}
+
+bool initComplete()
+{
+    return state().initCompleted;
 }
 
 bool available()
