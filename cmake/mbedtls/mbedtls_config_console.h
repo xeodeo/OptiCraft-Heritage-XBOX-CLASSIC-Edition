@@ -14,7 +14,9 @@
 #ifdef XBOX_PLATFORM
 #define MBEDTLS_HAVE_ASM
 #endif
-#define MBEDTLS_NO_DEFAULT_ENTROPY_SOURCES
+// Keep default entropy registration enabled so mbedtls_entropy_init() registers
+// mbedtls_hardware_poll (XboxTls.cpp on Xbox, Ps2TlsEntropy.cpp on PS2);
+// MBEDTLS_NO_PLATFORM_ENTROPY disables only OS /dev/urandom / CryptGenRandom.
 #define MBEDTLS_NO_PLATFORM_ENTROPY
 #define MBEDTLS_ENTROPY_HARDWARE_ALT
 #define MBEDTLS_DEPRECATED_REMOVED
