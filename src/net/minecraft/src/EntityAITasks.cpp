@@ -38,7 +38,11 @@ void EntityAITasks::removeTask(EntityAIBase *action)
 
 void EntityAITasks::onUpdateTasks(bool evaluateTransitions)
 {
-	std::vector<EntityAITaskEntry *> startingTasks;
+	constexpr std::size_t kStackCapacity = 32;
+	EntityAITaskEntry *startingStack[kStackCapacity];
+	std::size_t startingCount = 0;
+	std::vector<EntityAITaskEntry *> startingOverflow;
+
 	for (const std::unique_ptr<EntityAITaskEntry> &ownedEntry : tasksToDo)
 	{
 		EntityAITaskEntry *entry = ownedEntry.get();
@@ -58,13 +62,18 @@ void EntityAITasks::onUpdateTasks(bool evaluateTransitions)
 
 		if (evaluateTransitions && !executing && canUse(entry) && entry->action->shouldExecute())
 		{
-			startingTasks.push_back(entry);
+			if (startingCount < kStackCapacity)
+				startingStack[startingCount++] = entry;
+			else
+				startingOverflow.push_back(entry);
 			executingTasks.push_back(entry);
 			entry->executing = true;
 		}
 	}
 
-	for (EntityAITaskEntry *entry : startingTasks)
+	for (std::size_t i = 0; i < startingCount; ++i)
+		startingStack[i]->action->startExecuting();
+	for (EntityAITaskEntry *entry : startingOverflow)
 		entry->action->startExecuting();
 	for (EntityAITaskEntry *entry : executingTasks)
 		entry->action->updateTask();

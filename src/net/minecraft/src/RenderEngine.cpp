@@ -1819,6 +1819,9 @@ void RenderEngine::clearDecodedTextureCache()
 
 int_t RenderEngine::getTextureForDownloadableImage(const std::string &s, const std::string &fallback)
 {
+	if (s.empty())
+		return fallback.empty() ? -1 : getTexture(fallback);
+
 	ThreadDownloadImageData *threaddownloadimagedata = nullptr;
 	auto it = urlToImageDataMap.find(s);
 	if (it != urlToImageDataMap.end())

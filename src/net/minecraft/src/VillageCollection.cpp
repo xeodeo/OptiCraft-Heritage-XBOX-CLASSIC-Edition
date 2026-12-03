@@ -7,8 +7,10 @@
 
 #include "Block.h"
 #include "BlockDoor.h"
+#include "Chunk.h"
 #include "Entity.h"
 #include "EntityVillager.h"
+#include "ExtendedBlockStorage.h"
 #include "Village.h"
 #include "VillageDoorInfo.h"
 #include "NBTTagCompound.h"
@@ -202,12 +204,102 @@ void VillageCollection::addNewDoorsToVillageOrCreateVillage()
 
 void VillageCollection::addUnassignedWoodenDoorsAroundToNewDoorsList(const ChunkCoordinates &position)
 {
+	if (worldObj == nullptr || Block::doorWood == nullptr)
+		return;
+
+	const int_t doorBlockId = Block::doorWood->blockID;
 	const int_t minX = JavaArithmetic::intSub(position.x, 16);
 	const int_t maxX = JavaArithmetic::intAdd(position.x, 16);
-	const int_t minY = JavaArithmetic::intSub(position.y, 4);
-	const int_t maxY = JavaArithmetic::intAdd(position.y, 4);
+	int_t minY = JavaArithmetic::intSub(position.y, 4);
+	int_t maxY = JavaArithmetic::intAdd(position.y, 4);
 	const int_t minZ = JavaArithmetic::intSub(position.z, 16);
 	const int_t maxZ = JavaArithmetic::intAdd(position.z, 16);
+
+	if (minY < 0) minY = 0;
+	if (maxY > Chunk::WORLD_HEIGHT) maxY = Chunk::WORLD_HEIGHT;
+	if (minY >= maxY || minX >= maxX || minZ >= maxZ)
+		return;
+
+	// Scan chunk-by-chunk and section-by-section in linear storage order
+	// (y -> z -> x) to avoid 8,192 chunk-map lookups and virtual getBlockId()
+	// calls per villager position update.
+	if (doorBlockId >= 0 && doorBlockId < 256)
+	{
+		const byte_t doorIdByte = static_cast<byte_t>(doorBlockId & 0xff);
+		const int_t minCx = JavaArithmetic::intShr(minX, 4);
+		const int_t maxCx = JavaArithmetic::intShr(JavaArithmetic::intSub(maxX, 1), 4);
+		const int_t minCz = JavaArithmetic::intShr(minZ, 4);
+		const int_t maxCz = JavaArithmetic::intShr(JavaArithmetic::intSub(maxZ, 1), 4);
+		const int_t minSy = minY >> 4;
+		const int_t maxSy = (maxY - 1) >> 4;
+
+		for (int_t cx = minCx; cx <= maxCx; ++cx)
+		{
+			const int_t chunkBaseX = cx << 4;
+			const int_t xStart = minX > chunkBaseX ? minX : chunkBaseX;
+			const int_t xEnd = maxX < (chunkBaseX + 16) ? maxX : (chunkBaseX + 16);
+			const int_t lxStart = xStart - chunkBaseX;
+			const int_t lxEnd = xEnd - chunkBaseX;
+
+			for (int_t cz = minCz; cz <= maxCz; ++cz)
+			{
+				Chunk *chunk = worldObj->getChunkIfExists(cx, cz);
+				if (chunk == nullptr)
+					continue;
+
+				const int_t chunkBaseZ = cz << 4;
+				const int_t zStart = minZ > chunkBaseZ ? minZ : chunkBaseZ;
+				const int_t zEnd = maxZ < (chunkBaseZ + 16) ? maxZ : (chunkBaseZ + 16);
+				const int_t lzStart = zStart - chunkBaseZ;
+				const int_t lzEnd = zEnd - chunkBaseZ;
+
+				for (int_t sy = minSy; sy <= maxSy; ++sy)
+				{
+					const ExtendedBlockStorage *storage = chunk->getBlockStorage(sy);
+					if (storage == nullptr || storage->getIsEmpty())
+						continue;
+
+					const std::vector<byte_t> &lsbVec = storage->func_48692_g();
+					if (lsbVec.size() < static_cast<size_t>(ExtendedBlockStorage::BLOCK_COUNT))
+						continue;
+					const byte_t *lsb = lsbVec.data();
+					const NibbleArray *msb = storage->getBlockMSBArray();
+
+					const int_t secBaseY = sy << 4;
+					const int_t yStart = minY > secBaseY ? minY : secBaseY;
+					const int_t yEnd = maxY < (secBaseY + 16) ? maxY : (secBaseY + 16);
+					const int_t lyStart = yStart - secBaseY;
+					const int_t lyEnd = yEnd - secBaseY;
+
+					for (int_t ly = lyStart; ly < lyEnd; ++ly)
+					{
+						const int_t y = secBaseY + ly;
+						const int_t yOffset = ly << 8;
+						for (int_t lz = lzStart; lz < lzEnd; ++lz)
+						{
+							const byte_t *row = lsb + (yOffset | (lz << 4));
+							for (int_t lx = lxStart; lx < lxEnd; ++lx)
+							{
+								if (row[lx] != doorIdByte)
+									continue;
+								if (msb != nullptr && msb->get(lx, ly, lz) != 0)
+									continue;
+								const int_t x = chunkBaseX + lx;
+								const int_t z = chunkBaseZ + lz;
+								VillageDoorInfo *door = getVillageDoorAt(x, y, z);
+								if (door == nullptr)
+									addDoorToNewListIfAppropriate(x, y, z);
+								else
+									door->lastActivityTimestamp = tickCounter;
+							}
+						}
+					}
+				}
+			}
+		}
+		return;
+	}
+
 	for (int_t x = minX; x < maxX; ++x)
 		for (int_t y = minY; y < maxY; ++y)
 			for (int_t z = minZ; z < maxZ; ++z)

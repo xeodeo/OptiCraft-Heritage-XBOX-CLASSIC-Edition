@@ -50,7 +50,12 @@ public:
 private:
     static void writeWatchableObject(std::ostream &os, WatchableObject *obj);
     static int_t getTypeId(const std::any &obj);
+    WatchableObject *findFastSlot(int_t id) const
+    {
+        return (id >= 0 && id < 32) ? fastSlots[id] : nullptr;
+    }
 
+    WatchableObject *fastSlots[32]{};
     std::map<int_t, WatchableObject*> watchedObjects;
     JavaHashSet<int_t, DataWatcherIdHash, DataWatcherIdEqual> watchedObjectOrder;
     bool objectChanged;

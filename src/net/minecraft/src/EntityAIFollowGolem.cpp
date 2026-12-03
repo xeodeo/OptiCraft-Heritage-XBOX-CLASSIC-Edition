@@ -7,6 +7,7 @@
 #include "EntityVillager.h"
 #include "PathNavigate.h"
 #include "World.h"
+#include "platform/PlatformConfig.h"
 
 EntityAIFollowGolem::EntityAIFollowGolem(EntityVillager *villager)
 	: theVillager(villager), golemEntityId(-1), roseTickTarget(0), movingToGolem(false)
@@ -26,6 +27,10 @@ bool EntityAIFollowGolem::shouldExecute()
 	golemEntityId = -1;
 	if (theVillager == nullptr || theVillager->worldObj == nullptr || theVillager->getGrowingAge() >= 0 || !theVillager->worldObj->isDaytime())
 		return false;
+#if PLATFORM_PS2
+	if (((theVillager->ticksExisted + theVillager->entityId) & 3) != 0)
+		return false;
+#endif
 	const std::vector<Entity *> &entities = theVillager->worldObj->getEntitiesWithinAABB(typeid(EntityIronGolem),
 		theVillager->boundingBox->expand(6.0, 2.0, 6.0));
 	for (Entity *entity : entities)

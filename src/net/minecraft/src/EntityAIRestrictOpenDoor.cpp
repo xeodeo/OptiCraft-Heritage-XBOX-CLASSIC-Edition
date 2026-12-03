@@ -7,6 +7,7 @@
 #include "VillageCollection.h"
 #include "VillageDoorInfo.h"
 #include "World.h"
+#include "platform/PlatformConfig.h"
 
 EntityAIRestrictOpenDoor::EntityAIRestrictOpenDoor(EntityCreature *entity) : entityObj(entity), doorX(0), doorY(0), doorZ(0), hasDoor(false)
 {
@@ -25,6 +26,10 @@ bool EntityAIRestrictOpenDoor::shouldExecute()
 	hasDoor = false;
 	if (entityObj == nullptr || entityObj->worldObj == nullptr || entityObj->worldObj->isDaytime() || entityObj->worldObj->villageCollectionObj == nullptr)
 		return false;
+#if PLATFORM_PS2
+	if (((entityObj->ticksExisted + entityObj->entityId) & 3) != 0)
+		return false;
+#endif
 	Village *village = entityObj->worldObj->villageCollectionObj->findNearestVillage(
 		MathHelper::floor_double(entityObj->posX), MathHelper::floor_double(entityObj->posY), MathHelper::floor_double(entityObj->posZ), 16);
 	if (village == nullptr)

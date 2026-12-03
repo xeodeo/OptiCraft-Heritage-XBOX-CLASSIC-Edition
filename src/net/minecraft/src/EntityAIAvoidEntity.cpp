@@ -6,11 +6,14 @@
 #include "EntityPlayer.h"
 #include "EntitySenses.h"
 #include "EntityTameable.h"
+#include "EntityZombie.h"
+#include "EnumCreatureType.h"
 #include "PathEntity.h"
 #include "PathNavigate.h"
 #include "RandomPositionGenerator.h"
 #include "Vec3D.h"
 #include "World.h"
+#include "platform/PlatformConfig.h"
 
 EntityAIAvoidEntity::EntityAIAvoidEntity(EntityCreature *entity, const std::type_info &type, float distance, float slowSpeed, float fastSpeed)
 	: theEntity(entity), targetType(&type), farSpeed(slowSpeed), nearSpeed(fastSpeed), targetEntityId(-1),
@@ -38,6 +41,12 @@ bool EntityAIAvoidEntity::shouldExecute()
 	path = nullptr;
 	if (theEntity == nullptr || theEntity->worldObj == nullptr || navigator == nullptr)
 		return false;
+#if PLATFORM_PS2
+	// Match vanilla 1.5.2 EntityAITasks tickRate=3 for idle threat polling so
+	// clusters of villagers near the player do not run AABB chunk scans every tick.
+	if (((theEntity->ticksExisted + theEntity->entityId) % 3) != 0)
+		return false;
+#endif
 	Entity *target = nullptr;
 	if (targetType != nullptr && *targetType == typeid(EntityPlayer))
 	{
@@ -46,8 +55,14 @@ bool EntityAIAvoidEntity::shouldExecute()
 			return false;
 		target = theEntity->worldObj->getClosestPlayerToEntity(theEntity, (double)avoidDistance);
 	}
-	else
+	else if (targetType != nullptr)
 	{
+		// Fast exit when avoiding zombies and there are zero monsters loaded in the world.
+		if (*targetType == typeid(EntityZombie) &&
+		    theEntity->worldObj->countEntities(EnumCreatureTypeTag::monster_tag) == 0)
+		{
+			return false;
+		}
 		const std::vector<Entity *> &entities = theEntity->worldObj->getEntitiesWithinAABB(*targetType,
 			theEntity->boundingBox->expand((double)avoidDistance, 3.0, (double)avoidDistance));
 		if (!entities.empty())

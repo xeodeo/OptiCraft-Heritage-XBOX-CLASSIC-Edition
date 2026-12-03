@@ -5,6 +5,9 @@
 #include "NBTTagCompound.h"
 #include "mods/ModManager.h"
 #include "EntitySheep.h"
+#if PLATFORM_PS2 && MC_LOG_LEVEL > 0
+#include "EntityVillager.h"
+#endif
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
@@ -3764,6 +3767,106 @@ std::vector<NextTickListEntry *> World::getPendingBlockUpdates(Chunk *chunk, boo
 static int_t s_pathfindBudgetThisTick = 0;
 #endif
 
+#if PLATFORM_PS2 && MC_LOG_LEVEL > 0
+namespace
+{
+struct Ps2VillagerPerfWindow
+{
+	int_t ticks = 0;
+	int_t lastVillagerCount = 0;
+	std::uint64_t aiTotalUs = 0;
+	std::uint32_t aiMaxTickUs = 0;
+	std::uint64_t villageTotalUs = 0;
+	std::uint32_t villageMaxTickUs = 0;
+	std::uint32_t currentTickAiUs = 0;
+	int_t currentTickVillagers = 0;
+
+	void beginEntityPass()
+	{
+		currentTickAiUs = 0;
+		currentTickVillagers = 0;
+	}
+
+	void recordVillagerUpdate(std::uint32_t us)
+	{
+		++currentTickVillagers;
+		currentTickAiUs += us;
+	}
+
+	void endEntityPass()
+	{
+		lastVillagerCount = currentTickVillagers;
+		if (currentTickVillagers < 5)
+		{
+			ticks = 0;
+			aiTotalUs = 0;
+			aiMaxTickUs = 0;
+			villageTotalUs = 0;
+			villageMaxTickUs = 0;
+			return;
+		}
+		++ticks;
+		aiTotalUs += currentTickAiUs;
+		if (currentTickAiUs > aiMaxTickUs)
+			aiMaxTickUs = currentTickAiUs;
+	}
+
+	void recordVillageTick(std::uint32_t us)
+	{
+		if (lastVillagerCount < 5 || ticks <= 0)
+			return;
+		villageTotalUs += us;
+		if (us > villageMaxTickUs)
+			villageMaxTickUs = us;
+		if (ticks >= 100)
+		{
+			const unsigned long aiAvg = static_cast<unsigned long>(aiTotalUs / static_cast<std::uint64_t>(ticks));
+			const unsigned long vilAvg = static_cast<unsigned long>(villageTotalUs / static_cast<std::uint64_t>(ticks));
+			MC_LOG_INFO("villager",
+			    "[villager] n=%d ai_avg=%luus ai_max=%luus village_avg=%luus village_max=%luus\n",
+			    (int)lastVillagerCount, aiAvg, (unsigned long)aiMaxTickUs,
+			    vilAvg, (unsigned long)villageMaxTickUs);
+			ticks = 0;
+			aiTotalUs = 0;
+			aiMaxTickUs = 0;
+			villageTotalUs = 0;
+			villageMaxTickUs = 0;
+		}
+	}
+};
+static Ps2VillagerPerfWindow s_ps2VillagerPerf;
+} // namespace
+#endif
+
+void World::rebuildLoadedEntityIdIndex() const
+{
+	std::memset(loadedEntityIdIndex.occupied, 0, sizeof(loadedEntityIdIndex.occupied));
+	loadedEntityIdIndexGeneration = entityUntrackGeneration;
+	loadedEntityIdIndexListSize = loadedEntityList.size();
+	if (loadedEntityList.size() > LoadedEntityIdIndex::kMaxEntries)
+	{
+		loadedEntityIdIndexOverflow = true;
+		return;
+	}
+	loadedEntityIdIndexOverflow = false;
+	for (Entity *entity : loadedEntityList)
+	{
+		if (entity == nullptr)
+			continue;
+		const int_t id = entity->entityId;
+		std::size_t slot = (static_cast<std::uint32_t>(id) * 2654435761u) & LoadedEntityIdIndex::kMask;
+		while (loadedEntityIdIndex.occupied[slot])
+		{
+			if (loadedEntityIdIndex.ids[slot] == id)
+				break;
+			slot = (slot + 1u) & LoadedEntityIdIndex::kMask;
+		}
+		loadedEntityIdIndex.ids[slot] = id;
+		loadedEntityIdIndex.entities[slot] = entity;
+		loadedEntityIdIndex.occupied[slot] = 1;
+	}
+}
+
 void World::trackLoadedEntityPointer(Entity *entity)
 {
 #if PLATFORM_PC || PLATFORM_XBOX
@@ -3980,6 +4083,9 @@ void World::updateEntities()
     unsigned xboxSlowChunkChanges = 0;
 #endif
     // Update loaded entities
+#if PLATFORM_PS2 && MC_LOG_LEVEL > 0
+    s_ps2VillagerPerf.beginEntityPass();
+#endif
     for (size_t l = 0; l < loadedEntityList.size(); l++)
     {
         Entity* entity = loadedEntityList[l];
@@ -4005,7 +4111,18 @@ void World::updateEntities()
             const char *xboxTypeName = typeid(*entity).name();
             const std::uint32_t xboxTopologyBefore = chunkProvider->getChunkTopologyVersion();
 #endif
+#if PLATFORM_PS2 && MC_LOG_LEVEL > 0
+            const bool isPs2Villager = (entity->getEntityClassID() == EntityVillager::CLASS_ID);
+            const long_t ps2VillagerStartNs = isPs2Villager ? System::nanoTime() : 0LL;
+#endif
             updateEntity(entity);
+#if PLATFORM_PS2 && MC_LOG_LEVEL > 0
+            if (isPs2Villager)
+            {
+                const long_t elapsedNs = System::nanoTime() - ps2VillagerStartNs;
+                s_ps2VillagerPerf.recordVillagerUpdate(elapsedNs > 0 ? static_cast<std::uint32_t>(elapsedNs / 1000LL) : 0u);
+            }
+#endif
 #if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
             {
                 const long_t spent = System::nanoTime() - xboxOneStart;
@@ -4095,6 +4212,9 @@ void World::updateEntities()
                 static_cast<double>(xboxSlowNs) / 1e6, xboxSlowX, xboxSlowY, xboxSlowZ, xboxSlowChunkChanges);
         }
     }
+#endif
+#if PLATFORM_PS2 && MC_LOG_LEVEL > 0
+    s_ps2VillagerPerf.endEntityPass();
 #endif
 #if PLATFORM_PROFILE_RENDER_PHASES
     platformProfileTickPhase("entTick", System::nanoTime() - platformPhaseStartNs);
@@ -5547,10 +5667,20 @@ void World::tick()
 #if PLATFORM_PROFILE_RENDER_PHASES
     platformPhaseStartNs = System::nanoTime();
 #endif
+#if PLATFORM_PS2 && MC_LOG_LEVEL > 0
+    const long_t ps2VillageStartNs = (s_ps2VillagerPerf.lastVillagerCount >= 5) ? System::nanoTime() : 0LL;
+#endif
     if (villageCollectionObj != nullptr && !multiplayerWorld)
         villageCollectionObj->tick();
     if (villageSiegeObj != nullptr && !multiplayerWorld)
         villageSiegeObj->tick();
+#if PLATFORM_PS2 && MC_LOG_LEVEL > 0
+    if (s_ps2VillagerPerf.lastVillagerCount >= 5)
+    {
+        const long_t elapsedNs = System::nanoTime() - ps2VillageStartNs;
+        s_ps2VillagerPerf.recordVillageTick(elapsedNs > 0 ? static_cast<std::uint32_t>(elapsedNs / 1000LL) : 0u);
+    }
+#endif
 #if PLATFORM_PROFILE_RENDER_PHASES
     platformProfileTickPhase("villages", System::nanoTime() - platformPhaseStartNs);
 #endif
@@ -6294,6 +6424,36 @@ Entity *World::findNearestEntityWithinAABB(const std::type_info &classType, Axis
 
 Entity *World::getEntityByID(int_t entityId)
 {
+	if (loadedEntityIdIndexGeneration != entityUntrackGeneration ||
+	    loadedEntityIdIndexListSize != loadedEntityList.size())
+	{
+		rebuildLoadedEntityIdIndex();
+	}
+
+	if (!loadedEntityIdIndexOverflow)
+	{
+		std::size_t slot = (static_cast<std::uint32_t>(entityId) * 2654435761u) & LoadedEntityIdIndex::kMask;
+		while (loadedEntityIdIndex.occupied[slot])
+		{
+			if (loadedEntityIdIndex.ids[slot] == entityId)
+			{
+				Entity *candidate = loadedEntityIdIndex.entities[slot];
+				if (candidate != nullptr && candidate->entityId == entityId)
+					return candidate;
+			}
+			slot = (slot + 1u) & LoadedEntityIdIndex::kMask;
+		}
+		if (multiplayerWorld)
+		{
+			for (EntityPlayer *player : playerEntities)
+			{
+				if (player != nullptr && player->entityId == entityId)
+					return player;
+			}
+		}
+		return nullptr;
+	}
+
 	for (Entity *entity : loadedEntityList)
 	{
 		if (entity != nullptr && entity->entityId == entityId)
