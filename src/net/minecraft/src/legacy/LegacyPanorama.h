@@ -25,15 +25,16 @@ constexpr const char *LEGACY_PANORAMA_DAY_PATH = "/legacy/panorama.png";
 constexpr const char *LEGACY_PANORAMA_NIGHT_PATH = "/legacy/panorama_night.png";
 // Wii U Edition title strips (skinWiiU Panorama_Background_S/N), 820x144 upscaled
 // to 1230x216 like the TU19 ones. Castle = base game, temples = its last title
-// update (user 04-12-2026). Each pair follows the clock like "Day/Night".
+// update (user 04-12-2026). Each strip is its own option: following the clock
+// hid the temples day strip on the real PS2, whose clock is not on local time.
 constexpr const char *LEGACY_PANORAMA_WIIU_CASTLE_PATH = "/legacy/panorama_wiiu_castle.png";
 constexpr const char *LEGACY_PANORAMA_WIIU_CASTLE_NIGHT_PATH = "/legacy/panorama_wiiu_castle_night.png";
 constexpr const char *LEGACY_PANORAMA_WIIU_TEMPLES_PATH = "/legacy/panorama_wiiu_temples.png";
 constexpr const char *LEGACY_PANORAMA_WIIU_TEMPLES_NIGHT_PATH = "/legacy/panorama_wiiu_temples_night.png";
 
 // Values of GameSettings::menuBackground: 0 Classic, 1 Night, 2 Day/Night,
-// 3 Wii U castle, 4 Wii U temples.
-constexpr int_t LEGACY_MENU_BACKGROUND_COUNT = 5;
+// 3 Wii U castle day, 4 castle night, 5 temples day, 6 temples night.
+constexpr int_t LEGACY_MENU_BACKGROUND_COUNT = 7;
 
 // Strip for GameSettings::menuBackground. Falls back to the TU19 day strip when
 // the chosen file is missing, so every caller that checks hasResource() on this

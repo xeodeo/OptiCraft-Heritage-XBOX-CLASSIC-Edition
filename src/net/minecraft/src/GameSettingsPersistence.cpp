@@ -24,6 +24,7 @@
 #include "platform/PlatformTuning.h"
 #include "platform/PlatformUserSettings.h"
 #include "platform/Storage.h"
+#include "net/minecraft/src/legacy/LegacyPanorama.h"
 #include "net/minecraft/src/legacy/LegacyUiScalePolicy.h"
 #include "skin/SkinManager.h"
 
@@ -213,7 +214,7 @@ void GameSettings::loadOptions()
 				if (key == "menuBackground")
 				{
 					menuBackground = parseIntJava(value);
-					if (menuBackground < 0 || menuBackground > 4) // 3-4 = Wii U castle/temples (04-12)
+					if (menuBackground < 0 || menuBackground >= LEGACY_MENU_BACKGROUND_COUNT) // 3-6 = Wii U strips (04-12)
 						menuBackground = 0;
 				}
 				if (key == "legacyGuiScaleRestore")

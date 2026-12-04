@@ -14,12 +14,19 @@ namespace
 constexpr int_t MENU_BACKGROUND_CLASSIC = 0;
 constexpr int_t MENU_BACKGROUND_NIGHT = 1;
 constexpr int_t MENU_BACKGROUND_AUTO = 2;
-constexpr int_t MENU_BACKGROUND_WIIU_CASTLE = 3;
-constexpr int_t MENU_BACKGROUND_WIIU_TEMPLES = 4;
+// 3..6 = the four Wii U strips, in the same order as kWiiUStrips.
+constexpr int_t MENU_BACKGROUND_WIIU_FIRST = 3;
+struct WiiUStrip { const char *path; const char *name; };
+const WiiUStrip kWiiUStrips[4] = {
+    {LEGACY_PANORAMA_WIIU_CASTLE_PATH, "Wii U Castle (Day)"},
+    {LEGACY_PANORAMA_WIIU_CASTLE_NIGHT_PATH, "Wii U Castle (Night)"},
+    {LEGACY_PANORAMA_WIIU_TEMPLES_PATH, "Wii U Temples (Day)"},
+    {LEGACY_PANORAMA_WIIU_TEMPLES_NIGHT_PATH, "Wii U Temples (Night)"},
+};
 
 // hasResource() opens the file (a USB read on PS2), far too slow for a path that
 // is asked for every frame, so each optional strip's presence is checked once.
-// Slots: 0 TU19 night, 1/2 Wii U castle day/night, 3/4 Wii U temples day/night.
+// Slots: 0 TU19 night, 1..4 the Wii U strips (mode - 2).
 // -1 = not checked yet, 0 = missing, 1 = present.
 int_t s_optionalPanoramaPresent[5] = {-1, -1, -1, -1, -1};
 // The strip handed out last time, so the other one can be released when the
@@ -76,10 +83,8 @@ const char *legacyMenuBackgroundName(int_t mode)
         return "Night";
     if (mode == MENU_BACKGROUND_AUTO)
         return "Day/Night";
-    if (mode == MENU_BACKGROUND_WIIU_CASTLE)
-        return "Wii U Castle";
-    if (mode == MENU_BACKGROUND_WIIU_TEMPLES)
-        return "Wii U Temples";
+    if (mode >= MENU_BACKGROUND_WIIU_FIRST && mode < MENU_BACKGROUND_WIIU_FIRST + 4)
+        return kWiiUStrips[mode - MENU_BACKGROUND_WIIU_FIRST].name;
     return "Classic";
 }
 
@@ -92,20 +97,15 @@ const char *legacyPanoramaResourcePath()
     bool night = false;
     if (mode == MENU_BACKGROUND_NIGHT)
         night = true;
-    else if (mode != MENU_BACKGROUND_CLASSIC)
-        night = autoBackgroundIsNight(mc); // Day/Night and both Wii U pairs follow the clock
+    else if (mode == MENU_BACKGROUND_AUTO)
+        night = autoBackgroundIsNight(mc); // only "Day/Night" follows the clock
 
     const char *wanted = night ? LEGACY_PANORAMA_NIGHT_PATH : LEGACY_PANORAMA_DAY_PATH;
     int_t presentSlot = night ? 0 : -1;
-    if (mode == MENU_BACKGROUND_WIIU_CASTLE)
+    if (mode >= MENU_BACKGROUND_WIIU_FIRST && mode < MENU_BACKGROUND_WIIU_FIRST + 4)
     {
-        wanted = night ? LEGACY_PANORAMA_WIIU_CASTLE_NIGHT_PATH : LEGACY_PANORAMA_WIIU_CASTLE_PATH;
-        presentSlot = night ? 2 : 1;
-    }
-    else if (mode == MENU_BACKGROUND_WIIU_TEMPLES)
-    {
-        wanted = night ? LEGACY_PANORAMA_WIIU_TEMPLES_NIGHT_PATH : LEGACY_PANORAMA_WIIU_TEMPLES_PATH;
-        presentSlot = night ? 4 : 3;
+        wanted = kWiiUStrips[mode - MENU_BACKGROUND_WIIU_FIRST].path;
+        presentSlot = mode - 2;
     }
 
     // The TU19 day strip is always there; any other file is checked once and
