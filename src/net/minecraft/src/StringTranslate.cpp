@@ -475,6 +475,22 @@ std::string StringTranslate::translateUi(const std::string &english)
         if (english == "Wii U Castle (Night)") return "Castillo Wii U (noche)";
         if (english == "Wii U Temples (Day)") return "Templos Wii U (día)";
         if (english == "Wii U Temples (Night)") return "Templos Wii U (noche)";
+        // New "101" title from erluza 997144c6 (user 04-12-2026): option row,
+        // tab/button labels and the GuiWelcome101 text.
+        if (english == "Main Menu") return "Menú principal";
+        if (english == "New (101)") return "Nuevo (101)";
+        if (english == "Play") return "Jugar";
+        if (english == "Exit") return "Salir";
+        if (english == "Options") return "Opciones";
+        if (english == "Continue") return "Continuar";
+        if (english == "Back to Legacy") return "Volver a Legacy";
+        if (english == "Welcome to the new main menu!") return "¡Bienvenido al nuevo menú principal!";
+        if (english == "Move with the D-pad and choose with X.") return "Muévete con la cruceta y elige con X.";
+        if (english == "Move with the D-pad and choose with A.") return "Muévete con la cruceta y elige con A.";
+        if (english == "The player card in the top left corner opens your skins.")
+            return "La tarjeta del jugador (arriba a la izquierda) abre tus skins.";
+        if (english == "You can go back to the Legacy menu in Options (Main Menu).")
+            return "Puedes volver al menú Legacy en Opciones (Menú principal).";
         if (english == "480p (on restart)") return "480p (al reiniciar)";
         // Dos literales: cortar despues de \xb1 evita que el compilador lea
         // "\xb1ec" como un unico escape hex (error C7744).

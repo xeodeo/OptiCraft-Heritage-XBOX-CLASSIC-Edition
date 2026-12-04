@@ -15,6 +15,10 @@
 #include "legacy/LegacyHelpOptions.h"
 #include "legacy/LegacyLanguageOptions.h"
 #include "GuiSelectWorld.h"
+#include "GuiCreateWorld.h"
+#include "GuiWelcome101.h"
+#include "MainMenuStyle.h"
+#include "net/minecraft/src/legacy/LegacyCreateWorldScreen.h"
 #include "GuiMultiplayer.h"
 #include "GuiConnecting.h"
 #include <cstdio>
@@ -189,6 +193,11 @@ void GuiMainMenu::updateScreen()
         }
     }
 #endif
+    if (useNewMainMenu())
+    {
+        updateNewMainMenu();
+        return;
+    }
     if (mc == nullptr || mc->gameSettings == nullptr || !mc->gameSettings->legacyUI)
         return;
 
@@ -216,11 +225,142 @@ bool GuiMainMenu::doesGuiPauseGame()
 
 bool GuiMainMenu::usesSpecializedMenuNavigation() const
 {
-    return mc != nullptr && mc->gameSettings != nullptr && mc->gameSettings->legacyUI;
+    return useNewMainMenu() ||
+        (mc != nullptr && mc->gameSettings != nullptr && mc->gameSettings->legacyUI);
+}
+
+bool GuiMainMenu::useNewMainMenu() const
+{
+    return mc != nullptr && resolveMainMenuStyle(mc->gameSettings) == MainMenuStyle::New;
+}
+
+void GuiMainMenu::updateNewMainMenu()
+{
+    if (mc == nullptr || mc->gameSettings == nullptr)
+        return;
+    // The option can be flipped in Options without this screen being rebuilt
+    // by the time the next tick runs; build the renderer on demand.
+    if (!newMenu)
+        initGui();
+    if (!newMenu)
+        return;
+
+    // One-shot welcome (from erluza 7dfa6be1), only while the New title is
+    // the active style, so Legacy users never see it. tryOffer() latches per
+    // session, so rebuilding the title cannot show it twice in one run.
+    if (GuiWelcome101::tryOffer(mc))
+    {
+        mc->displayGuiScreen(new GuiWelcome101(this));
+        return;
+    }
+
+#if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
+    // erluza's pad handling: left/up step back, right/down step forward
+    // through Play, the five tabs, Exit and the player card; confirm (Cross
+    // on PS2, A on Xbox) activates. Same polling as our Legacy title below.
+    const PlatformTextInputSnapshot pad = platformTextInputSnapshot(platformMenuPad());
+    if ((pad.pressed & (PLATFORM_TEXT_LEFT | PLATFORM_TEXT_UP)) != 0)
+        newMenu->moveFocus(-1);
+    else if ((pad.pressed & (PLATFORM_TEXT_RIGHT | PLATFORM_TEXT_DOWN)) != 0)
+        newMenu->moveFocus(1);
+#if PLATFORM_WII
+    if (!platformMenuPointerActive() && (pad.pressed & PLATFORM_TEXT_TYPE) != 0)
+#else
+    if ((pad.pressed & PLATFORM_TEXT_TYPE) != 0)
+#endif
+        performNewMenuAction(newMenu->activateFocused());
+#endif
+}
+
+void GuiMainMenu::performNewMenuAction(NewMainMenu::Action action)
+{
+    if (action == NewMainMenu::Action::None || mc == nullptr || mc->gameSettings == nullptr)
+        return;
+
+    // Same screens our Legacy/Classic buttons open (actionPerformed), picked by
+    // legacyUI like erluza does. Play keeps his meaning: straight to Create
+    // World. The player card opens our skin selector: erluza's
+    // GuiPlayerSettings needs his Microsoft-account code, which we do not have.
+    const bool legacySubScreens = mc->gameSettings->legacyUI;
+    GuiScreen *next = nullptr;
+    switch (action)
+    {
+    case NewMainMenu::Action::Play:
+        next = legacySubScreens ? static_cast<GuiScreen *>(new LegacyCreateWorldScreen(this))
+                                : static_cast<GuiScreen *>(new GuiCreateWorld(this));
+        break;
+    case NewMainMenu::Action::Singleplayer:
+        next = legacySubScreens ? static_cast<GuiScreen *>(new LegacyPlayGameScreen(this))
+                                : static_cast<GuiScreen *>(new GuiSelectWorld(this));
+        break;
+    case NewMainMenu::Action::Multiplayer:
+#if !PLATFORM_PS2
+        // Our title disables Multiplayer without a session (initGui).
+        if (mc->session == nullptr)
+            return;
+#endif
+        next = new GuiMultiplayer(this);
+        break;
+    case NewMainMenu::Action::Mods:
+        next = new GuiMods(this);
+        break;
+    case NewMainMenu::Action::Skins:
+    case NewMainMenu::Action::PlayerSettings:
+        next = new GuiSkinSelector(this);
+        break;
+    case NewMainMenu::Action::Options:
+        next = legacySubScreens ? static_cast<GuiScreen *>(new LegacyHelpOptions(this, mc->gameSettings))
+                                : static_cast<GuiScreen *>(new GuiOptions(this, mc->gameSettings));
+        break;
+    case NewMainMenu::Action::Exit:
+        // Our title hides Quit when hideQuitButton is set; honour it here too.
+        if (mc->hideQuitButton)
+            return;
+        break;
+    default:
+        return;
+    }
+
+    if (mc->sndManager != nullptr)
+        mc->sndManager->playSoundFX("random.action", 1.0f, 1.0f);
+    if (action == NewMainMenu::Action::Exit)
+    {
+        mc->shutdown();
+        return;
+    }
+    // PS2 VRAM is 4 MB: drop the title's PNGs while another screen is up.
+    NewMainMenu::releaseTextures(mc);
+    mc->displayGuiScreen(next);
+}
+
+void GuiMainMenu::mouseClicked(int_t x, int_t y, int_t button)
+{
+    if (useNewMainMenu())
+    {
+        if (newMenu != nullptr)
+            performNewMenuAction(newMenu->clickAt(x, y, button));
+        return;
+    }
+    GuiScreen::mouseClicked(x, y, button);
 }
 
 void GuiMainMenu::keyTyped(char_t, int_t key)
 {
+    if (useNewMainMenu())
+    {
+#if !PLATFORM_PS2 && !PLATFORM_WII
+        // Keyboard path, guarded like the Legacy one below: the console pad is
+        // polled in updateNewMainMenu().
+        if (newMenu != nullptr)
+        {
+            if (key == lwjgl::Keyboard::KEY_RETURN || key == lwjgl::Keyboard::KEY_SPACE)
+                performNewMenuAction(newMenu->activateFocused());
+            else
+                newMenu->keyTyped(key);
+        }
+#endif
+        return;
+    }
     if (mc == nullptr || mc->gameSettings == nullptr || !mc->gameSettings->legacyUI)
         return;
 #if !PLATFORM_PS2 && !PLATFORM_WII
@@ -283,7 +423,10 @@ void GuiMainMenu::initGui()
     if (viewportTexture >= 0)
         mc->renderEngine->deleteTexture(viewportTexture);
     viewportTexture = -1;
-    legacyPanoramaAvailable = mc->gameSettings != nullptr && mc->gameSettings->legacyUI &&
+    // The New title (erluza 997144c6) draws the same Legacy strip panorama,
+    // honouring Menu Background, even with legacyUI off.
+    const bool newTitle = useNewMainMenu();
+    legacyPanoramaAvailable = mc->gameSettings != nullptr && (mc->gameSettings->legacyUI || newTitle) &&
         mc->renderEngine != nullptr && mc->renderEngine->hasResource(legacyPanoramaResourcePath());
 #if !PLATFORM_PS2 && !PLATFORM_WII
     if (!legacyPanoramaAvailable)
@@ -312,6 +455,19 @@ void GuiMainMenu::initGui()
     if (mc != nullptr && mc->sndManager != nullptr)
         mc->sndManager->playRandomMusicIfReady();
 #endif
+
+    if (newTitle)
+    {
+        // No buttons: NewMainMenu draws and hit-tests its own widgets.
+        if (!newMenu)
+            newMenu.reset(new NewMainMenu(mc));
+        else
+            newMenu->reset();
+        selectedControlIndex = -1;
+        hoveredControlIndex = -1;
+        return;
+    }
+    newMenu.reset();
 
     StringTranslate *tr = StringTranslate::getInstance();
     if (mc->gameSettings != nullptr && mc->gameSettings->legacyUI)
@@ -525,6 +681,28 @@ void GuiMainMenu::renderSkybox(int_t mouseX, int_t mouseY, float_t partialTick)
 
 void GuiMainMenu::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 {
+    if (useNewMainMenu())
+    {
+        if (!newMenu)
+            initGui();
+        if (newMenu != nullptr)
+        {
+            // Background exactly as our Legacy title: the Menu Background strip
+            // (Wii U and Random included) or the cubemap if the strip is missing.
+            const bool stripDrawn = legacyPanoramaAvailable &&
+                legacyDrawPanorama(mc, width, height, legacyScenePanoramaTimer(), partialTick, zLevel);
+            if (!stripDrawn)
+                renderSkybox(mouseX, mouseY, partialTick);
+            newMenu->draw(width, height, mouseX, mouseY, partialTick, stripDrawn,
+                          splashText, "Minecraft 1.5.2");
+            drawLegacyMenuHints(mc, width, height, false);
+#if PLATFORM_XBOX
+            drawString(fontRenderer, xboxBuildStamp(), 2, 2, 0x808080);
+#endif
+            return;
+        }
+    }
+
     const bool legacyUi = mc->gameSettings != nullptr && mc->gameSettings->legacyUI;
     hoveredControlIndex = legacyUi ? legacyHoveredSelectableButton(controlList, mouseX, mouseY) : -1;
     if (hoveredControlIndex >= 0)

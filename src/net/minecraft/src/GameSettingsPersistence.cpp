@@ -217,6 +217,12 @@ void GameSettings::loadOptions()
 					if (menuBackground < 0 || menuBackground >= LEGACY_MENU_BACKGROUND_COUNT) // 3-6 = Wii U strips (04-12)
 						menuBackground = 0;
 				}
+				// New "101" title (from erluza 997144c6). His newMainMenuDefault101 key,
+				// which forced the new title on once, is not ported: ours defaults to Legacy.
+				if (key == "newMainMenu")
+					newMainMenu = value == "true";
+				if (key == "welcome101Seen")
+					welcome101Seen = value == "true";
 				if (key == "legacyGuiScaleRestore")
 				{
 					legacyGuiScaleRestore = parseIntJava(value);
@@ -462,7 +468,7 @@ void GameSettings::saveOptionsNow()
 		"music", "sound", "invertYMouse", "mouseSensitivity", "fov", "viewDistance",
 		"guiScale", "particles", "bobView", "anaglyph3d", "advancedOpengl", "fpsLimit",
 		"difficulty", "fancyGraphics", "ao", "skin", "lastServer", "lang", "playerName", "playerName2", "selectedSkin", "selectedSkinP2", "legacyUI",
-		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "legacyGuiScaleRestore",
+		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "newMainMenu", "welcome101Seen", "legacyGuiScaleRestore",
 		"showCoordinates", "fullbright", "hudSafeArea", "animatedCharacter",
 		"alternativeControllerLayout", "wiiAlternativeControls", "controllerDeadzone", "wiiStickDeadzone",
 		"ofFogFancy", "ofFogOff", "ofFogStart", "ofLoadFar", "ofPreloadedChunks", "ofOcclusionFancy",
@@ -550,6 +556,8 @@ void GameSettings::saveOptionsNow()
 	printwriter << "xboxStyleCrafting:" << (xboxStyleCrafting ? "true" : "false") << "\n";
 	printwriter << "onScreenHints:" << (onScreenHints ? "true" : "false") << "\n";
 	printwriter << "menuBackground:" << menuBackground << "\n";
+	printwriter << "newMainMenu:" << (newMainMenu ? "true" : "false") << "\n";
+	printwriter << "welcome101Seen:" << (welcome101Seen ? "true" : "false") << "\n";
 	printwriter << "legacyGuiScaleRestore:" << legacyGuiScaleRestore << "\n";
 	printwriter << "alternativeControllerLayout:" << (alternativeControllerLayout ? "true" : "false") << "\n";
 	printwriter << "controllerDeadzone:" << controllerDeadzone << "\n";

@@ -180,6 +180,8 @@ void GameSettings::setDefaults()
     xboxStyleCrafting = (PLATFORM_XBOX || PLATFORM_PS2) != 0;
     onScreenHints = true;
     menuBackground = 0;
+    newMainMenu = false;     // erluza defaults it on (newMainMenuDefault101); ours stays Legacy
+    welcome101Seen = false;
     alternativeControllerLayout = false;
     controllerDeadzone = 0.20f;
     wiiDeflicker = true;

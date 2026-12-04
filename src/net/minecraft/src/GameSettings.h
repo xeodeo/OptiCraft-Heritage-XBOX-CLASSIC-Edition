@@ -158,6 +158,12 @@ public:
 	// Legacy main-menu panorama (user 03-12-2026): 0 = Classic (day strip),
 	// 1 = Night (TU19's night strip), 2 = Day/Night by the console clock.
 	int_t menuBackground;
+	// Title screen style (from erluza 997144c6): true draws the New "101" title
+	// (NewMainMenu) instead of Legacy/Classic. Off by default: the user keeps
+	// the Legacy title and the new one is only an option (user 04-12-2026).
+	bool newMainMenu;
+	// The one-shot GuiWelcome101 modal was dismissed (shown only with newMainMenu).
+	bool welcome101Seen;
 	int_t renderBackend;
 	bool alternativeControllerLayout;
 	// Platform-neutral controller settings consumed through PlatformUserSettings.

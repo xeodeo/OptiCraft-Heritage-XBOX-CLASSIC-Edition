@@ -18,6 +18,15 @@ std::string legacyMenuBackgroundButtonText(const GameSettings *settings);
 // Next value (Classic -> Night -> Day/Night), saved to options.txt.
 void legacyCycleMenuBackground(GameSettings *settings);
 
+// "Main Menu: Legacy / New (101)" option (user 04-12-2026, New title from
+// erluza 997144c6). It sits right after Menu Background. Heritage takes it only
+// when it has room for both rows; otherwise it goes to Video Options, so it
+// shows up in exactly one screen, like Menu Background.
+bool legacyMainMenuStyleInHeritage(int_t screenWidth, int_t screenHeight);
+std::string legacyMainMenuStyleButtonText(const GameSettings *settings);
+// Flip GameSettings::newMainMenu and save options.txt.
+void legacyToggleMainMenuStyle(GameSettings *settings);
+
 class LegacyHeritageOptions : public LegacyOptionsScreen
 {
 public:

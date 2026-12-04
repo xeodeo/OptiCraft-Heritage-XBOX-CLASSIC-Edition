@@ -44,6 +44,7 @@ enum LegacyVideoButtonId
     BUTTON_POCKET_OPTIMIZATIONS = 314,
     BUTTON_PROGRESSIVE = 316,
     BUTTON_MENU_BACKGROUND = 317,
+    BUTTON_MAIN_MENU_STYLE = 318,
     BUTTON_PREV_PAGE = 397,
     BUTTON_NEXT_PAGE = 398,
     BUTTON_DONE = 399
@@ -128,6 +129,10 @@ void LegacyVideoOptions::rebuildControls()
     // legacyMenuBackgroundInHeritage).
     if (!legacyMenuBackgroundInHeritage(width, height))
         items.push_back(BUTTON_MENU_BACKGROUND);
+    // Main Menu: Legacy / New (101), right after Menu Background when Heritage
+    // has no room for it (see legacyMainMenuStyleInHeritage).
+    if (!legacyMainMenuStyleInHeritage(width, height))
+        items.push_back(BUTTON_MAIN_MENU_STYLE);
 
     const int_t totalItems = static_cast<int_t>(items.size());
     const int_t maxRows = legacyOptionsMaxRows(width, height, LegacyOptionsLayoutPreset::Compact);
@@ -234,6 +239,10 @@ void LegacyVideoOptions::rebuildControls()
         case BUTTON_MENU_BACKGROUND:
             controlList.push_back(new LegacyGuiButton(BUTTON_MENU_BACKGROUND, x, y, w, h,
                 legacyMenuBackgroundButtonText(settings)));
+            break;
+        case BUTTON_MAIN_MENU_STYLE:
+            controlList.push_back(new LegacyGuiButton(BUTTON_MAIN_MENU_STYLE, x, y, w, h,
+                legacyMainMenuStyleButtonText(settings)));
             break;
 #if PLATFORM_PS2
         case BUTTON_PROGRESSIVE:
@@ -363,6 +372,10 @@ void LegacyVideoOptions::actionPerformed(GuiButton *button)
     case BUTTON_MENU_BACKGROUND:
         legacyCycleMenuBackground(settings);
         button->displayString = legacyMenuBackgroundButtonText(settings);
+        return;
+    case BUTTON_MAIN_MENU_STYLE:
+        legacyToggleMainMenuStyle(settings);
+        button->displayString = legacyMainMenuStyleButtonText(settings);
         return;
 #if PLATFORM_PS2
     case BUTTON_PROGRESSIVE:

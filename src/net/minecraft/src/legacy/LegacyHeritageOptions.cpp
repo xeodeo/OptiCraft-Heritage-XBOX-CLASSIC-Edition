@@ -38,6 +38,7 @@ constexpr int_t BUTTON_LEGACY_CREATIVE = 610;
 constexpr int_t BUTTON_XBOX_STYLE_CRAFTING = 611;
 constexpr int_t BUTTON_ON_SCREEN_HINTS = 612;
 constexpr int_t BUTTON_MENU_BACKGROUND = 613;
+constexpr int_t BUTTON_MAIN_MENU_STYLE = 614;
 
 int_t heritageBaseRowCount()
 {
@@ -72,6 +73,28 @@ std::string legacyMenuBackgroundButtonText(const GameSettings *settings)
     return uiText("Menu Background") + ": " + uiText(legacyMenuBackgroundName(mode));
 }
 
+bool legacyMainMenuStyleInHeritage(int_t screenWidth, int_t screenHeight)
+{
+    // Needs both extra rows (Menu Background + Main Menu); on the 480-line
+    // consoles Heritage is already full, so both end up in Video Options.
+    return heritageBaseRowCount() + 2 <=
+        legacyOptionsMaxRows(screenWidth, screenHeight, LegacyOptionsLayoutPreset::Compact);
+}
+
+std::string legacyMainMenuStyleButtonText(const GameSettings *settings)
+{
+    const bool newMenu = settings != nullptr && settings->newMainMenu;
+    return uiText("Main Menu") + ": " + uiText(newMenu ? "New (101)" : "Legacy");
+}
+
+void legacyToggleMainMenuStyle(GameSettings *settings)
+{
+    if (settings == nullptr)
+        return;
+    settings->newMainMenu = !settings->newMainMenu;
+    settings->saveOptions();
+}
+
 void legacyCycleMenuBackground(GameSettings *settings)
 {
     if (settings == nullptr)
@@ -101,6 +124,9 @@ void LegacyHeritageOptions::initGui()
     int_t rowCount = heritageBaseRowCount();
     const bool showMenuBackground = legacyMenuBackgroundInHeritage(width, height);
     if (showMenuBackground)
+        ++rowCount;
+    const bool showMainMenuStyle = legacyMainMenuStyleInHeritage(width, height);
+    if (showMainMenuStyle)
         ++rowCount;
 
     configureLegacyLayout(rowCount, true, LegacyOptionsLayoutPreset::Compact);
@@ -176,6 +202,9 @@ void LegacyHeritageOptions::initGui()
     if (showMenuBackground)
         controlList.push_back(new LegacyGuiButton(BUTTON_MENU_BACKGROUND, x, legacyLayout.rowY(row++), w, h,
             legacyMenuBackgroundButtonText(settings)));
+    if (showMainMenuStyle)
+        controlList.push_back(new LegacyGuiButton(BUTTON_MAIN_MENU_STYLE, x, legacyLayout.rowY(row++), w, h,
+            legacyMainMenuStyleButtonText(settings)));
 
 #ifdef WII_PLATFORM
     alternativeControlsCheckbox = new LegacyOptionCheckbox(BUTTON_ALTERNATIVE_CONTROLS, x,
@@ -368,6 +397,13 @@ void LegacyHeritageOptions::actionPerformed(GuiButton *button)
     {
         legacyCycleMenuBackground(settings);
         button->displayString = legacyMenuBackgroundButtonText(settings);
+        return;
+    }
+
+    if (button->id == BUTTON_MAIN_MENU_STYLE)
+    {
+        legacyToggleMainMenuStyle(settings);
+        button->displayString = legacyMainMenuStyleButtonText(settings);
         return;
     }
 
