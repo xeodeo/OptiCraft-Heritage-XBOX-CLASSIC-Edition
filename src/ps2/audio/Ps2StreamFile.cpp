@@ -5,12 +5,24 @@
 #include "platform/storage/AssetPak.h"
 
 #include <fcntl.h>
+#include <delaythread.h>
+#include <kernel.h>
 #include <unistd.h>
 
 #include <algorithm>
 #include <cstdint>
 #include <cstring>
 #include <string>
+
+namespace
+{
+volatile int s_quietOwner = -1;
+}
+
+void ps2MusicIoQuiet(bool on)
+{
+    s_quietOwner = on ? GetThreadId() : -1;
+}
 
 Ps2StreamFile::Ps2StreamFile()
     : fd_(-1), pos_(0), len_(0), failed_(false), base_(0), size_(0), filePos_(0)
@@ -102,6 +114,12 @@ int Ps2StreamFile::fill()
     if (remaining <= 0)
         return 0;
     const int want = static_cast<int>(std::min<long>(remaining, kBufferBytes));
+    // User 04-12 (buzon 162): letting the whole intro play froze the real PS2 during the boot scan of
+    // data/resources/newsound (2 of 4 boots), with the music thread reading the USB at the same time.
+    // Ps2IopLock already serialises the calls, so stop the overlap itself: the music thread waits here
+    // while the scan runs; audsrv's ring covers part of it and the rest is a short silence at boot.
+    while (s_quietOwner >= 0 && s_quietOwner != GetThreadId())
+        DelayThread(20000);
     const int got = static_cast<int>(::read(fd_, buffer_, static_cast<std::size_t>(want)));
     if (got < 0)
     {

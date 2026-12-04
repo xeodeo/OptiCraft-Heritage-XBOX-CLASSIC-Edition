@@ -7,6 +7,9 @@
 #include "platform/PlatformConfig.h"
 #include "platform/Storage.h"
 #include "platform/storage/AssetPak.h"
+#if PLATFORM_PS2
+#include "ps2/audio/Ps2StreamFile.h"
+#endif
 
 #include <algorithm>
 #include <vector>
@@ -92,7 +95,14 @@ void ThreadDownloadResources::start()
 void ThreadDownloadResources::run()
 {
 #if PLATFORM_LOCAL_RESOURCES_ONLY
+#if PLATFORM_PS2
+	// No music reads from the USB while this walks it (buzon 162: boot froze here with the intro music on).
+	ps2MusicIoQuiet(true);
 	loadResource(resourcesFolder, "");
+	ps2MusicIoQuiet(false);
+#else
+	loadResource(resourcesFolder, "");
+#endif
 #else
 	try
 	{

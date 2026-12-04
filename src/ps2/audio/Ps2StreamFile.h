@@ -53,3 +53,6 @@ private:
     // bouncing through its unaligned-copy path.
     alignas(64) unsigned char buffer_[kBufferBytes];
 };
+
+// While on, every stream read from another thread waits (see Ps2StreamFile.cpp).
+void ps2MusicIoQuiet(bool on);
