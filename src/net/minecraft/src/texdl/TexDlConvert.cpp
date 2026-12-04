@@ -291,8 +291,14 @@ class Zip
 public:
     ~Zip()
     {
+        close();
+    }
+
+    void close()
+    {
         if (zf != nullptr)
             unzClose(zf);
+        zf = nullptr;
     }
 
     bool open(const std::string &path)
@@ -1210,6 +1216,10 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
         removeFile(tmpPath);
         return ConvertResult::WriteError;
     }
+    // Close the downloaded zip before the copy: on the real PS2 USB a third open file cannot be created.
+    // With the zip still open, moveFile had .dl + .pak.tmp + .pak and failed at "create target", errno 7
+    // (04-12); the first copy version hung the same way (03-12). Nothing reads the zip after finish().
+    zip.close();
     if (!renameFile(tmpPath, pakPath))
     {
         removeFile(tmpPath);

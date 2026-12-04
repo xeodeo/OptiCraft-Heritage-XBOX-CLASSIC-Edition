@@ -13,7 +13,12 @@ constexpr int_t LEGACY_PANORAMA_WII_MAX_WIDTH = 1024;
 std::unique_ptr<BufferedImage> legacyPreparePanoramaForUpload(
 	const std::string &name, std::unique_ptr<BufferedImage> image)
 {
-	if (!image || name != "/legacy/panorama.png")
+	// Every menu strip, not only the TU19 day one: panorama_night.png and the Wii U
+	// panorama_wiiu_*.png went to the PS2 at 1230 px wide and showed as horizontal
+	// stripes on the real console (04-12). Same size, same downscale.
+	static const std::string kPrefix = "/legacy/panorama";
+	if (!image || name.compare(0, kPrefix.size(), kPrefix) != 0 ||
+	    name.size() < 4 || name.compare(name.size() - 4, 4, ".png") != 0)
 		return image;
 
 	int_t maxWidth = 0;
