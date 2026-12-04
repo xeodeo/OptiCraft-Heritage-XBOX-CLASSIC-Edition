@@ -715,6 +715,35 @@ void processMessages()
     Ps2Input::poll(inMenu, specializedMenuNavigation);
 }
 
+// Real-console flicker (04-12-2026): erluza's menu with the 3D doll and the
+// Mods & Textures header over the panorama (nine full-screen blended quads)
+// showed black horizontal bands and a blinking top bar on the PS2, never in
+// PCSX2. gsKit_queue_exec only KICKS the DMA: the GS keeps rasterizing after
+// it returns, and the flip below happened at the next vsync whether the GS
+// had finished or not. On a heavy frame the buffer went on screen half drawn
+// (the layers drawn last -- header, doll -- missing in bursts). PCSX2 draws
+// the whole queue instantly, which is why it never showed.
+//
+// gsKit_queue_exec_real clears CSR.FINISH and appends a FINISH register write
+// to every queue it sends (checked in the disassembly, li v0,97 + sd to
+// 0x12001000), so the bit comes up once the GS has drawn the whole frame.
+// Wait for it here, before the vsync, so the flip lands on the vblank after
+// the frame is complete; a frame that finishes in time costs nothing. Unlike
+// gsKit_finish() it gives up after 50 ms: if no queue was sent the bit is
+// still set from the last one, and nothing may ever stall the console here.
+static void ps2_wait_gs_finish_before_flip()
+{
+    volatile u64* const gsCsr = reinterpret_cast<volatile u64*>(0x12001000);
+    if ((*gsCsr & 2u) != 0)
+        return;
+    const std::uint64_t startUs = PlatformCompat::getMonotonicMicros();
+    while ((*gsCsr & 2u) == 0)
+    {
+        if (PlatformCompat::getMonotonicMicros() - startUs > 50000u)
+            return;
+    }
+}
+
 void swapBuffers()
 {
     if (!gsGlobal) return;
@@ -760,6 +789,7 @@ void swapBuffers()
     ps2_perf_add_sample(static_cast<long long>(queueExecEndUs - queueExecStartUs) * 1000LL,
                         s_perf.queueExecSumNs, s_perf.queueExecMaxNs, s_perf.queueExecCount);
 #endif
+    ps2_wait_gs_finish_before_flip();
     const int activeBeforeFlip = (int)gsGlobal->ActiveBuffer;
     const int contextBeforeFlip = (int)gsGlobal->PrimContext;
     const int firstBeforeFlip = (int)gsGlobal->FirstFrame;
