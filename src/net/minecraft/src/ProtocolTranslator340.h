@@ -228,7 +228,8 @@ int localOpLevel();
 int horseKindOf(int entityId);
 void resetLocalOpLevel();
 
+// playerNamesOut (optional) receives players.sample, the only names a status ping exposes.
 bool statusToNative(const std::string &statusJson, std::string &motdOut, int &onlineOut, int &maxOut,
-                    int *protocolOut = nullptr);
+                    int *protocolOut = nullptr, std::vector<std::string> *playerNamesOut = nullptr);
 
 } // namespace translator340

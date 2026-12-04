@@ -83,6 +83,32 @@ void GuiSlot::bindAmountScrolled()
 	if (amountScrolled > (float_t)maxScroll) amountScrolled = (float_t)maxScroll;
 }
 
+// from erluza d9ac343f (GuiPlayerList paging)
+void GuiSlot::scrollBy(int_t rows)
+{
+	amountScrolled += static_cast<float_t>(rows * posZ);
+	initialClickY = -2.0f;
+	bindAmountScrolled();
+}
+
+int_t GuiSlot::getVisibleRowCount() const
+{
+	const int_t viewportHeight = bottom - top - 8;
+	return viewportHeight < posZ ? 1 : viewportHeight / posZ;
+}
+
+bool GuiSlot::canScrollUp() const
+{
+	return amountScrolled > 0.5f;
+}
+
+bool GuiSlot::canScrollDown()
+{
+	int_t maxScroll = getContentHeight() - (bottom - top - 4);
+	if (maxScroll < 0) maxScroll = 0;
+	return amountScrolled < static_cast<float_t>(maxScroll) - 0.5f;
+}
+
 void GuiSlot::scrollToElement(int_t index)
 {
 	if (index < 0 || index >= getSize())

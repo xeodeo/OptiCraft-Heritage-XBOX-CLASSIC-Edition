@@ -777,8 +777,10 @@ std::string chatToText(const std::string &json)
 }
 
 bool statusToNative(const std::string &statusJson, std::string &motdOut, int &onlineOut, int &maxOut,
-                    int *protocolOut)
+                    int *protocolOut, std::vector<std::string> *playerNamesOut)
 {
+	if (playerNamesOut != nullptr)
+		playerNamesOut->clear();
 	JParser parser{statusJson.data(), statusJson.data() + statusJson.size()};
 	JNode root;
 	if (!parser.value(root) || root.type != JNode::Object)
@@ -801,6 +803,28 @@ bool statusToNative(const std::string &statusJson, std::string &motdOut, int &on
 			onlineOut = std::atoi(o->text.c_str());
 		if (const JNode *m = players->member("max"))
 			maxOut = std::atoi(m->text.c_str());
+		// players.sample (from erluza d9ac343f, GuiPlayerList): optional, only what the
+		// server chose to publish. Capped (erluza used 1024; 256 here for the PS2 heap) so a
+		// hostile or huge response cannot become a giant list.
+		const JNode *sample = playerNamesOut != nullptr ? players->member("sample") : nullptr;
+		if (sample != nullptr && sample->type == JNode::Array)
+		{
+			for (const JNode &entry : sample->items)
+			{
+				if (playerNamesOut->size() >= 256)
+					break;
+				const JNode *name = entry.type == JNode::Object ? entry.member("name") : nullptr;
+				if (name == nullptr || name->type != JNode::String)
+					continue;
+				std::string cleaned;
+				for (char ch : name->text)
+					if (static_cast<unsigned char>(ch) >= 0x20)
+						cleaned.push_back(ch);
+				cleaned = truncateUtf8(cleaned, 32);
+				if (!cleaned.empty())
+					playerNamesOut->push_back(cleaned);
+			}
+		}
 	}
 	if (protocolOut != nullptr)
 	{

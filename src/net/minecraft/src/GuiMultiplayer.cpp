@@ -28,6 +28,7 @@
 #include "GuiScreenAddServer.h"
 #include "GuiScreenServerList.h"
 #include "GuiServerInfo.h"
+#include "GuiPlayerList.h"
 #include "GuiSlotServer.h"
 #include "mods/serverutils/ServerUtilsMod.h"
 #include "GuiYesNo.h"
@@ -700,6 +701,16 @@ void GuiMultiplayer::handleSpecializedMenuInput()
         openServerInfo(selectedServer);
         return;
     }
+    // R1 (PS2) / Black (Xbox): player list of the selected row (erluza's row button,
+    // d9ac343f, which only had a mouse target). Free here: L1 is the Microsoft login.
+    if ((pad.pressed & PLATFORM_TEXT_TAB_RIGHT) != 0 && ServerUtilsMod::isActive() &&
+        selectedServer >= 0 && selectedServer < static_cast<int_t>(serverList.size()))
+    {
+        if (mc != nullptr && mc->sndManager != nullptr)
+            mc->sndManager->playSoundFX("random.click", 1.0f, 1.0f);
+        openPlayerList(selectedServer);
+        return;
+    }
 #if PLATFORM_PS2
     if ((pad.pressed & PLATFORM_TEXT_TAB_LEFT) != 0 && buttonAccount != nullptr)
     {
@@ -732,6 +743,13 @@ void GuiMultiplayer::openServerInfo(int_t index)
     if (mc == nullptr || index < 0 || index >= static_cast<int_t>(serverList.size()))
         return;
     mc->displayGuiScreen(new GuiServerInfo(this, serverList[static_cast<std::size_t>(index)]));
+}
+
+void GuiMultiplayer::openPlayerList(int_t index)
+{
+    if (mc == nullptr || index < 0 || index >= static_cast<int_t>(serverList.size()))
+        return;
+    mc->displayGuiScreen(new GuiPlayerList(this, serverList[static_cast<std::size_t>(index)]));
 }
 
 void GuiMultiplayer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
@@ -811,18 +829,32 @@ void GuiMultiplayer::pollServer(const std::shared_ptr<ServerNBTStorage> &server)
     splitServerAddress(server->host, host, port);
     resolveSrvIfDefault(host, port);
 
+    // Names from the previous poll go first: offline and old 0xFE servers send none, and a
+    // stale list would show people who already left (from erluza d9ac343f, GuiPlayerList).
+    {
+        std::lock_guard<std::mutex> guard(server->stateMutex);
+        if (!server->playerNames.empty())
+        {
+            server->playerNames.clear();
+            ++server->playerNamesRevision;
+        }
+    }
+
     // 1.12.2 (and Auto): modern status ping first.
     if (server->version == 0 || server->version == translator340::kTargetProtocol)
     {
         std::string motd;
         int online = 0, maximum = 0, protocol = 0;
         long long lagMs = 0;
-        if (Translator340Connection::pollStatus(host, port, motd, online, maximum, lagMs, protocol))
+        std::vector<std::string> sampleNames;
+        if (Translator340Connection::pollStatus(host, port, motd, online, maximum, lagMs, protocol, &sampleNames))
         {
             const std::string tag = protocol == translator340::kTargetProtocol
                 ? "\xC2\xA7" "8[1.12.2] "
                 : "\xC2\xA7" "8[" + std::to_string(protocol) + "] ";
             std::lock_guard<std::mutex> guard(server->stateMutex);
+            server->playerNames.assign(sampleNames.begin(), sampleNames.end());
+            ++server->playerNamesRevision;
             server->lag = static_cast<long_t>(lagMs);
             server->motd = tag + "\xC2\xA7" "7" + motd;
             server->playerCount = "\xC2\xA7" "7" + std::to_string(online) + "\xC2\xA7" "8/" "\xC2\xA7" "7" +

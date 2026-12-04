@@ -11,6 +11,9 @@
 #include "java/System.h"
 #include "ThreadPollServers.h"
 #include "mods/serverutils/ServerUtilsMod.h"
+#include "platform/PlatformConfig.h"
+
+#include <string>
 
 GuiSlotServer::GuiSlotServer(GuiMultiplayer *parent)
     : GuiSlot(parent->getMinecraft(), parent->width, parent->height, 32, parent->height - 64, 36),
@@ -65,6 +68,7 @@ void GuiSlotServer::drawSlot(int_t index, int_t x, int_t y, int_t, Tessellator *
     long_t lag = -2;
     bool polled = false;
     bool shouldPoll = false;
+    std::size_t sampleNames = 0;
     {
         std::lock_guard<std::mutex> guard(server->stateMutex);
         name = server->name;
@@ -73,6 +77,7 @@ void GuiSlotServer::drawSlot(int_t index, int_t x, int_t y, int_t, Tessellator *
         playerCount = server->playerCount;
         lag = server->lag;
         polled = server->polled;
+        sampleNames = server->playerNames.size();
 #ifdef PS2_PLATFORM
         constexpr int_t maxPollThreads = 1;
         const long_t now = System::currentTimeMillis();
@@ -117,6 +122,19 @@ void GuiSlotServer::drawSlot(int_t index, int_t x, int_t y, int_t, Tessellator *
         // Server Utils indicator badge [Y:Info] on right side of row
         parentGui->drawRect(x + 184, y + 1, x + 202, y + 11, static_cast<int_t>(0x90284868u));
         parentGui->drawCenteredString(font, "i", x + 193, y + 2, 0x88EEFF);
+#if PLATFORM_PS2 || PLATFORM_XBOX
+        // Player-list prompt (erluza's row button, d9ac343f): only when the server sent names,
+        // so old 0xFE servers never show it.
+        if (sampleNames > 0)
+        {
+#if PLATFORM_PS2
+            const std::string prompt = "R1: " + std::to_string(sampleNames);
+#else
+            const std::string prompt = "Black: " + std::to_string(sampleNames);
+#endif
+            parentGui->drawString(font, prompt, x + 215 - font->getStringWidth(prompt), y + 23, 0x88DDFF);
+        }
+#endif
     }
 
     Minecraft *minecraft = parentGui->getMinecraft();

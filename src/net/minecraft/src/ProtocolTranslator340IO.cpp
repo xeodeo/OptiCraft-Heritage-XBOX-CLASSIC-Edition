@@ -823,8 +823,11 @@ bool Translator340Connection::writeTranslated(Packet *packet, std::ostream &os)
 }
 
 bool Translator340Connection::pollStatus(const std::string &host, int port, std::string &motdOut, int &onlineOut,
-                                         int &maxOut, long long &lagMsOut, int &protocolOut)
+                                         int &maxOut, long long &lagMsOut, int &protocolOut,
+                                         std::vector<std::string> *playerNamesOut)
 {
+	if (playerNamesOut != nullptr)
+		playerNamesOut->clear();
 	motdOut.clear();
 	onlineOut = maxOut = 0;
 	lagMsOut = 0;
@@ -879,7 +882,8 @@ bool Translator340Connection::pollStatus(const std::string &host, int port, std:
 		translator340::Cursor c(frame.data(), frame.size());
 		ok = c.varint() == 0 && c.ok;
 		const std::string json = ok ? c.strMc() : std::string();
-		ok = ok && c.ok && translator340::statusToNative(json, motdOut, onlineOut, maxOut, &protocolOut);
+		ok = ok && c.ok && translator340::statusToNative(json, motdOut, onlineOut, maxOut, &protocolOut,
+		                                                         playerNamesOut);
 	}
 	socket->close();
 	return ok;

@@ -55,8 +55,10 @@ public:
 
 	// Status ping (server list). protocolOut receives the server's protocol
 	// number (Auto mode). Returns false when unreachable or not a 1.7+ server.
+	// playerNamesOut (optional) gets players.sample for GuiPlayerList.
 	static bool pollStatus(const std::string &host, int port, std::string &motdOut, int &onlineOut,
-	                       int &maxOut, long long &lagMsOut, int &protocolOut);
+	                       int &maxOut, long long &lagMsOut, int &protocolOut,
+	                       std::vector<std::string> *playerNamesOut = nullptr);
 
 private:
 	struct Column

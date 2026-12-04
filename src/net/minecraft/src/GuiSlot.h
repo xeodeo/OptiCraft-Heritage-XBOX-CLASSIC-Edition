@@ -34,6 +34,12 @@ public:
 	void registerScrollButtons(std::vector<GuiButton *> &list, int_t upId, int_t downId);
 	void actionPerformed(GuiButton *button);
 	void scrollToElement(int_t index);
+	// Page scrolling for GuiPlayerList's Previous/Next buttons and pad paging
+	// (from erluza d9ac343f): rows, so one press moves exactly one viewport.
+	void scrollBy(int_t rows);
+	int_t getVisibleRowCount() const;
+	bool canScrollUp() const;
+	bool canScrollDown();
 	void drawScreen(int_t mouseX, int_t mouseY, float_t partialTick);
 
 private:

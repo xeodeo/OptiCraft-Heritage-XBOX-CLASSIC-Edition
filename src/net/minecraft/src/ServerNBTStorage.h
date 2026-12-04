@@ -3,6 +3,7 @@
 #include "java/String.h"
 #include "java/Type.h"
 #include <cstddef>
+#include <cstdint>
 #include <mutex>
 #include <vector>
 
@@ -35,7 +36,12 @@ public:
 	// 340 = 1.12.2 through ProtocolTranslator340.
 	int_t version;
 	bool polled;
+	// Online names from a modern status ping (players.sample); old 0xFE pings only send
+	// counts, so it stays empty for them. Guarded by stateMutex. The revision is bumped
+	// on every change so an open GuiPlayerList can tell its snapshot is stale without
+	// copying the vector every frame (from erluza d9ac343f).
 	std::vector<jstring> playerNames;
+	std::uint64_t playerNamesRevision = 0;
 	std::vector<ServerActivityEntry> activity;
 #ifdef PS2_PLATFORM
 	long_t nextPollTime;

@@ -35,6 +35,8 @@ public:
     void joinServer(int_t index);
     void joinServer(const std::shared_ptr<ServerNBTStorage> &server);
     void openServerInfo(int_t index);
+    // Server Utils player list (players.sample), from erluza d9ac343f.
+    void openPlayerList(int_t index);
 
     const std::vector<std::shared_ptr<ServerNBTStorage>> &getServerList() const;
     int_t getSelectedServer() const;
