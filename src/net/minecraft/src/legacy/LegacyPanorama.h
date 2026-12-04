@@ -33,8 +33,9 @@ constexpr const char *LEGACY_PANORAMA_WIIU_TEMPLES_PATH = "/legacy/panorama_wiiu
 constexpr const char *LEGACY_PANORAMA_WIIU_TEMPLES_NIGHT_PATH = "/legacy/panorama_wiiu_temples_night.png";
 
 // Values of GameSettings::menuBackground: 0 Classic, 1 Night, 2 Day/Night,
-// 3 Wii U castle day, 4 castle night, 5 temples day, 6 temples night.
-constexpr int_t LEGACY_MENU_BACKGROUND_COUNT = 7;
+// 3 Wii U castle day, 4 castle night, 5 temples day, 6 temples night,
+// 7 Random (one of the six strips, picked once per boot; user 04-12-2026).
+constexpr int_t LEGACY_MENU_BACKGROUND_COUNT = 8;
 
 // Strip for GameSettings::menuBackground. Falls back to the TU19 day strip when
 // the chosen file is missing, so every caller that checks hasResource() on this

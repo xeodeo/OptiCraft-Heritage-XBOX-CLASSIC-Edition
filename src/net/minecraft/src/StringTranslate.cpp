@@ -470,6 +470,7 @@ std::string StringTranslate::translateUi(const std::string &english)
         if (english == "Classic") return "Cl\xc3\xa1sico";
         if (english == "Night") return "Noche";
         if (english == "Day/Night") return "D\xc3\xad" "a/Noche";
+        if (english == "Random") return "Aleatorio";
         if (english == "Wii U Castle (Day)") return "Castillo Wii U (día)";
         if (english == "Wii U Castle (Night)") return "Castillo Wii U (noche)";
         if (english == "Wii U Temples (Day)") return "Templos Wii U (día)";

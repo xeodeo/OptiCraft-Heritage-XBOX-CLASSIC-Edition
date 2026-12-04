@@ -16,6 +16,7 @@ constexpr int_t MENU_BACKGROUND_NIGHT = 1;
 constexpr int_t MENU_BACKGROUND_AUTO = 2;
 // 3..6 = the four Wii U strips, in the same order as kWiiUStrips.
 constexpr int_t MENU_BACKGROUND_WIIU_FIRST = 3;
+constexpr int_t MENU_BACKGROUND_RANDOM = 7;
 struct WiiUStrip { const char *path; const char *name; };
 const WiiUStrip kWiiUStrips[4] = {
     {LEGACY_PANORAMA_WIIU_CASTLE_PATH, "Wii U Castle (Day)"},
@@ -36,6 +37,22 @@ const char *s_lastPanoramaPath = nullptr;
 // instead of on every frame.
 int_t s_clockCheckCountdown = 0;
 int_t s_clockHour = -1;
+// Mode drawn for "Random": picked the first time it is asked for and kept until
+// the console is turned off, so the menu does not jump between strips.
+int_t s_randomMode = -1;
+
+int_t randomBackgroundMode()
+{
+    if (s_randomMode >= 0)
+        return s_randomMode;
+    // No shared RNG this early; the clock plus the CPU tick count is enough to
+    // vary between boots (an unset PS2 clock still moves the tick count).
+    const unsigned int seed = static_cast<unsigned int>(std::time(nullptr)) * 2654435761u ^
+        static_cast<unsigned int>(std::clock());
+    static const int_t kChoices[6] = {MENU_BACKGROUND_CLASSIC, MENU_BACKGROUND_NIGHT, 3, 4, 5, 6};
+    s_randomMode = kChoices[(seed >> 7) % 6];
+    return s_randomMode;
+}
 
 int_t localClockHour()
 {
@@ -83,6 +100,8 @@ const char *legacyMenuBackgroundName(int_t mode)
         return "Night";
     if (mode == MENU_BACKGROUND_AUTO)
         return "Day/Night";
+    if (mode == MENU_BACKGROUND_RANDOM)
+        return "Random";
     if (mode >= MENU_BACKGROUND_WIIU_FIRST && mode < MENU_BACKGROUND_WIIU_FIRST + 4)
         return kWiiUStrips[mode - MENU_BACKGROUND_WIIU_FIRST].name;
     return "Classic";
@@ -91,8 +110,10 @@ const char *legacyMenuBackgroundName(int_t mode)
 const char *legacyPanoramaResourcePath()
 {
     Minecraft *mc = Minecraft::getMinecraft();
-    const int_t mode = (mc != nullptr && mc->gameSettings != nullptr)
+    int_t mode = (mc != nullptr && mc->gameSettings != nullptr)
         ? mc->gameSettings->menuBackground : MENU_BACKGROUND_CLASSIC;
+    if (mode == MENU_BACKGROUND_RANDOM)
+        mode = randomBackgroundMode();
 
     bool night = false;
     if (mode == MENU_BACKGROUND_NIGHT)
