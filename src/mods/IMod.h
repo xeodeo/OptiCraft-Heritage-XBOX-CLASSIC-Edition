@@ -48,6 +48,10 @@ public:
     virtual bool onContainerMouseClicked(GuiContainer *container, int_t x, int_t y, int_t button) { return false; }
     virtual bool onContainerKeyTyped(char_t c, int_t key) { return false; }
 
+    // Server chat hook: every chat packet, before the HUD shows it (from erluza 574be913,
+    // used by AutoLogin to answer AuthMe's /login prompt).
+    virtual void onChatMessageReceived(const std::string &message) { (void)message; }
+
 protected:
     std::string packPath;
 };

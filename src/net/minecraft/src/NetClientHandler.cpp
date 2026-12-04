@@ -10,6 +10,7 @@
 #include "NetHandler.h"
 #include "Minecraft.h"
 #include "MapStorage.h"
+#include "mods/ModManager.h"
 #include "NetworkManager.h"
 #include "WorldClient.h"
 #include "WorldHeight.h"
@@ -873,6 +874,8 @@ void NetClientHandler::handleCollect(Packet22Collect* packet)
 
 void NetClientHandler::handleChat(Packet3Chat* packet)
 {
+    // Mods see the line first (AutoLogin answers AuthMe prompts), from erluza 574be913.
+    ModManager::getInstance().onChatMessageReceived(packet->message);
     mc->ingameGUI->addChatMessage(packet->message);
 }
 

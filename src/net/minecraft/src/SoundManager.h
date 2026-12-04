@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <vector>
 #include "java/Type.h"
 #include "java/Random.h"
 #include "java/String.h"
@@ -24,6 +25,15 @@ public:
 	void playRandomMusicIfReady();
 	void triggerMusicNow() { ticksBeforeMusic = 0; playRandomMusicIfReady(); }
 	bool playMusicFileNow(const std::string &file);
+#ifdef PS2_PLATFORM
+	// PS2 Music Player mod (from erluza 0f1c6ed5). There is one Ps2MusicStream and start()
+	// stops the previous track, so a chosen track REPLACES the normal music, never plays on
+	// top of it (151: erluza's own rotation ran beside ours and doubled the music).
+	std::vector<std::string> getMusicFiles() const;
+	bool playMusicTrackReplacing(const std::string &file);
+	void stopMusicTrack();
+	std::string currentMusicTrack() const;
+#endif
 	void setListenerPosition(EntityLiving *entityliving, float f);
 	void playStreaming(const jstring &s, float f, float f1, float f2, float f3, float f4);
 	void playSound(const jstring &s, float f, float f1, float f2, float f3, float f4);

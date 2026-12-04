@@ -21,6 +21,10 @@ void SoundManager::addStreaming(const jstring &s, const std::string &file) { sou
 void SoundManager::addMusic(const jstring &s, const std::string &file) { soundPoolMusic.addSound(s, file); }
 void SoundManager::playRandomMusicIfReady() {}
 bool SoundManager::playMusicFileNow(const std::string &) { return false; }
+std::vector<std::string> SoundManager::getMusicFiles() const { return {}; }
+bool SoundManager::playMusicTrackReplacing(const std::string &) { return false; }
+void SoundManager::stopMusicTrack() {}
+std::string SoundManager::currentMusicTrack() const { return std::string(); }
 void SoundManager::setListenerPosition(EntityLiving *, float) {}
 void SoundManager::playStreaming(const jstring &, float, float, float, float, float) {}
 void SoundManager::playSound(const jstring &, float, float, float, float, float) {}
@@ -93,6 +97,7 @@ enum class Ps2StreamKind
 
 Ps2StreamKind s_ps2StreamKind = Ps2StreamKind::None;
 float s_ps2StreamGain = 1.0f;
+std::string s_ps2StreamPath; // what the stream plays, for the Music Player's "now playing"
 Ps2VoiceState s_ps2Voices[PS2_ADPCM_VOICE_COUNT] = {};
 int s_ps2NextVoice = PS2_ADPCM_FIRST_VOICE;
 
@@ -161,6 +166,7 @@ static bool ps2StartFileStream(const std::string &path, float busVolume,
     }
     s_ps2StreamKind = kind;
     s_ps2StreamGain = gain;
+    s_ps2StreamPath = path;
     return true;
 }
 
@@ -550,6 +556,52 @@ void SoundManager::playRandomMusicIfReady()
         return;
 
     ps2StartFileStream(entry->soundUrl, s_ps2MusicVolume, 1.0f, Ps2StreamKind::Music);
+}
+
+// PS2 Music Player mod (from erluza 0f1c6ed5, GuiPs2Playlist). The list is the music pool
+// the boot scan already registered (music + newmusic, .pcm/.wav only), so opening the
+// player reads nothing from the USB.
+std::vector<std::string> SoundManager::getMusicFiles() const
+{
+    std::vector<std::string> out;
+    out.reserve(soundPoolMusic.allSoundPoolEntries.size());
+    for (const SoundPoolEntry *entry : soundPoolMusic.allSoundPoolEntries)
+        if (entry != nullptr)
+            out.push_back(entry->soundUrl);
+    return out;
+}
+
+// Replaces whatever music is playing with the chosen track. Ps2MusicStream::start() stops
+// the previous stream itself (one stream, one thread, under Ps2IopLock), so the normal
+// music and the chosen track can never sound together. A jukebox record keeps the stream.
+bool SoundManager::playMusicTrackReplacing(const std::string &file)
+{
+    if (!loaded || !options || options->musicVolume == 0.0f || !ps2SupportedStreamExtension(file))
+        return false;
+    ps2RefreshStreamState();
+    if (s_ps2StreamKind == Ps2StreamKind::Streaming)
+        return false;
+    if (!ps2StartFileStream(file, s_ps2MusicVolume, 1.0f, Ps2StreamKind::Music))
+        return false;
+    // The usual 10-20 minute gap after the chosen track, as after any vanilla track.
+    ticksBeforeMusic = rand.nextInt(12000) + 12000;
+    return true;
+}
+
+void SoundManager::stopMusicTrack()
+{
+    ps2RefreshStreamState();
+    if (s_ps2StreamKind != Ps2StreamKind::Music)
+        return;
+    ps2StopFileStream();
+    ticksBeforeMusic = rand.nextInt(12000) + 12000;
+}
+
+std::string SoundManager::currentMusicTrack() const
+{
+    if (s_ps2StreamKind != Ps2StreamKind::Music || !Ps2MusicStream::active())
+        return std::string();
+    return s_ps2StreamPath;
 }
 
 void SoundManager::setListenerPosition(EntityLiving *entityliving, float partialTick)

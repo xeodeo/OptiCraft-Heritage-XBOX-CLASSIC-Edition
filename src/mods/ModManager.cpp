@@ -19,6 +19,10 @@
 #include "strongholdlocator/StrongholdLocatorMod.h"
 #include "villagelocator/VillageLocatorMod.h"
 #include "serverutils/ServerUtilsMod.h"
+#include "autologin/AutoLoginMod.h"
+#ifdef PS2_PLATFORM
+#include "ps2playlist/Ps2PlaylistMod.h"
+#endif
 #include "adminmode/AdminModeMod.h"
 
 #include "net/minecraft/src/WorldInfo.h"
@@ -229,6 +233,13 @@ void ModManager::init(Minecraft *mcInstance)
         registerMod(std::make_unique<VillageLocatorMod>());
     if (getMod("serverutils") == nullptr)
         registerMod(std::make_unique<ServerUtilsMod>());
+    if (getMod("autologin") == nullptr)
+        registerMod(std::make_unique<AutoLoginMod>());
+#ifdef PS2_PLATFORM
+    // PS2 only and OFF by default (151: never two musics at once; see Ps2PlaylistMod.h).
+    if (getMod("ps2playlist") == nullptr)
+        registerMod(std::make_unique<Ps2PlaylistMod>());
+#endif
     if (getMod("adminmode") == nullptr)
         registerMod(std::make_unique<AdminModeMod>());
     MODS_BOOT_STEP("registered %u built-in mods\n", static_cast<unsigned>(mods.size()));
@@ -675,4 +686,14 @@ bool ModManager::onContainerKeyTyped(char_t c, int_t key)
         }
     }
     return false;
+}
+
+// from erluza 574be913 (AutoLogin)
+void ModManager::onChatMessageReceived(const std::string &message)
+{
+    for (auto &mod : mods)
+    {
+        if (mod->isEnabled())
+            mod->onChatMessageReceived(message);
+    }
 }
