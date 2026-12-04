@@ -32,6 +32,9 @@ EntityArrow::EntityArrow(World *world)
 	  ticksInAir(0), damage(2.0), knockbackStrength(0), shootingEntityId(-1)
 {
 	ensureEntityInit();
+	// Java sets 10.0 in every EntityArrow constructor and the port had lost it: with the default 1.0 an
+	// arrow (0.5 box) stopped being drawn past ~32 blocks, so shots vanished mid-flight (user 04-12).
+	renderDistanceWeight = 10.0;
 	setSize(0.5f, 0.5f);
 }
 
@@ -65,6 +68,14 @@ EntityArrow::EntityArrow(World *world, EntityLiving *shooter, float velocity)
 		const double eyeY = shooter->posY +
 			(shooter->yOffset > 0.0f ? 0.0 : (double)shooter->getEyeHeight());
 		setLocationAndAngles(shooter->posX, eyeY, shooter->posZ, shooter->rotationYaw, shooter->rotationPitch);
+		// Same small offset as vanilla (0.16 to the side, 0.1 down), with real trig. Spawned exactly on
+		// the eye the arrow started inside the camera and flew end-on down the crosshair, so the player
+		// never saw it leave (user 04-12). The heading stays parallel to the look vector: it lands
+		// within 0.16 blocks of the crosshair.
+		{
+			const double yawRad = (double)rotationYaw * (M_PI / 180.0);
+			setPosition(posX - std::cos(yawRad) * 0.16, posY - 0.1, posZ - std::sin(yawRad) * 0.16);
+		}
 		yOffset = 0.0f;
 		const float inaccuracy = velocity >= 2.0f ? 0.0f : (2.0f - velocity) * 0.5f;
 		setArrowHeading(look->xCoord, look->yCoord, look->zCoord, velocity * 1.5f, inaccuracy);
