@@ -32,6 +32,9 @@ EntityArrow::EntityArrow(World *world)
 	  ticksInAir(0), damage(2.0), knockbackStrength(0), shootingEntityId(-1)
 {
 	ensureEntityInit();
+	// Java sets 10.0 in every EntityArrow constructor and the port had lost it: with the default 1.0 an
+	// arrow (0.5 box) stopped being drawn past ~32 blocks, so shots vanished mid-flight (user 04-12).
+	renderDistanceWeight = 10.0;
 	setSize(0.5f, 0.5f);
 }
 
