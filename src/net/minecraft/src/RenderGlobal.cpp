@@ -40,6 +40,7 @@
 #include "BlockPistonMoving.h"
 #include "BlockBeacon.h"
 #include "Entity.h"
+#include "EntityArrow.h"
 #include "EntityLiving.h"
 #include "EntityPlayer.h"
 #include "EntityPlayerSP.h"
@@ -717,6 +718,17 @@ void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 			MC_LOG_DEBUG("net.entity.render", "id=%d reason=%s attached=%d pos=%.1f,%.1f,%.1f\n",
 				entity->entityId, reason, entity->addedToChunk, entity->posX, entity->posY, entity->posZ);
 	};
+#elif PLATFORM_PS2 && MC_LOG_LEVEL >= 1
+	// TEMP (04-12, quitar en la version final): arrows stuck in a block were invisible on the real PS2
+	// and nothing in the code explains it. Log why an arrow is skipped (or that it was submitted),
+	// once every 60 frames, so one shot with the bow tells us which gate eats it.
+	static unsigned int arrowDiagnosticFrame = 0;
+	const bool sampleArrows = (++arrowDiagnosticFrame % 60u) == 0;
+	auto reportEntity = [&](Entity *entity, const char *reason) {
+		if (sampleArrows && dynamic_cast<EntityArrow *>(entity) != nullptr)
+			MC_LOG_INFO("arrow", "id=%d reason=%s pos=%.2f,%.2f,%.2f\n",
+				entity->entityId, reason, entity->posX, entity->posY, entity->posZ);
+	};
 #else
 	auto reportEntity = [](Entity *, const char *) {};
 #endif
@@ -785,7 +797,12 @@ void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 		// visible through the temporary terrain hole. Reuse the section visibility
 		// result computed for the opaque terrain pass so occluded sections also avoid
 		// the expensive animated-model submission.
-		if (entity1 != mc->renderViewEntity && !entity1->ignoreFrustumCheck)
+		// Arrows skip this gate (user 04-12: an arrow stuck in a wall was never seen). The arrow
+		// sits 0.05 in front of the face it hit, so its section can be the one behind that face,
+		// which the CPU section flood can mark hidden. It is only 6 small quads, so drawing it
+		// over terrain that is not up yet costs nothing.
+		if (entity1 != mc->renderViewEntity && !entity1->ignoreFrustumCheck &&
+			dynamic_cast<EntityArrow *>(entity1) == nullptr)
 		{
 			const int_t sectionX = JavaArithmetic::intShr(MathHelper::floor_double(entity1->posX), 4);
 			const int_t sectionY = JavaArithmetic::intShr(MathHelper::floor_double(entity1->posY), 4);
@@ -832,6 +849,9 @@ void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 		if (forceRenderViewEntity || worldObj->blockExists(MathHelper::floor_double(entity1->posX), l, MathHelper::floor_double(entity1->posZ)))
 		{
 			countEntitiesRendered++;
+#if PLATFORM_PS2 && MC_LOG_LEVEL == 1
+			reportEntity(entity1, "submit"); // TEMP 04-12: only logs arrows, see above
+#endif
 #if PLATFORM_PS2 && MC_LOG_LEVEL > 2
 			platformProfileEntityRendered();
 #endif
