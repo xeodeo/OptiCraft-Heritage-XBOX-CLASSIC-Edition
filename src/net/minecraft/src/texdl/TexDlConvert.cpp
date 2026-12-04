@@ -1044,7 +1044,15 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
     }
 
     const std::string pakPath = joinPath(in.outDir, in.packName + ".pak");
+#if defined(PS2_PLATFORM)
+    // PS2: write the final .pak straight away. The copy from .pak.tmp failed at "create target",
+    // errno 7, on the real USB even with the zip closed (04-12), and the .tmp then could not be
+    // removed either. A half-written pak is harmless: its header stays zero until finish(), and
+    // PakArchive rejects anything without 'MCPK', so it never shows in the list.
+    const std::string tmpPath = pakPath;
+#else
     const std::string tmpPath = pakPath + ".tmp";
+#endif
     PakWriter pak;
     if (!pak.open(tmpPath))
     {
@@ -1220,7 +1228,7 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
     // With the zip still open, moveFile had .dl + .pak.tmp + .pak and failed at "create target", errno 7
     // (04-12); the first copy version hung the same way (03-12). Nothing reads the zip after finish().
     zip.close();
-    if (!renameFile(tmpPath, pakPath))
+    if (tmpPath != pakPath && !renameFile(tmpPath, pakPath))
     {
         removeFile(tmpPath);
         report.detail = "rename " + pakPath;
