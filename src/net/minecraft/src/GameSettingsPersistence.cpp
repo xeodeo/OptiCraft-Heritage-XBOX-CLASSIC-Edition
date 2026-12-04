@@ -213,7 +213,7 @@ void GameSettings::loadOptions()
 				if (key == "menuBackground")
 				{
 					menuBackground = parseIntJava(value);
-					if (menuBackground < 0 || menuBackground > 2)
+					if (menuBackground < 0 || menuBackground > 4) // 3-4 = Wii U castle/temples (04-12)
 						menuBackground = 0;
 				}
 				if (key == "legacyGuiScaleRestore")

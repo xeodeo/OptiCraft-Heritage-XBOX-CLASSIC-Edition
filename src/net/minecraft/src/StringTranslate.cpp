@@ -470,6 +470,8 @@ std::string StringTranslate::translateUi(const std::string &english)
         if (english == "Classic") return "Cl\xc3\xa1sico";
         if (english == "Night") return "Noche";
         if (english == "Day/Night") return "D\xc3\xad" "a/Noche";
+        if (english == "Wii U Castle") return "Castillo Wii U";
+        if (english == "Wii U Temples") return "Templos Wii U";
         if (english == "480p (on restart)") return "480p (al reiniciar)";
         // Dos literales: cortar despues de \xb1 evita que el compilador lea
         // "\xb1ec" como un unico escape hex (error C7744).

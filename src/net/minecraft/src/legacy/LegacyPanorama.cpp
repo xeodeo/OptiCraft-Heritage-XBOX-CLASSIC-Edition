@@ -14,11 +14,14 @@ namespace
 constexpr int_t MENU_BACKGROUND_CLASSIC = 0;
 constexpr int_t MENU_BACKGROUND_NIGHT = 1;
 constexpr int_t MENU_BACKGROUND_AUTO = 2;
+constexpr int_t MENU_BACKGROUND_WIIU_CASTLE = 3;
+constexpr int_t MENU_BACKGROUND_WIIU_TEMPLES = 4;
 
 // hasResource() opens the file (a USB read on PS2), far too slow for a path that
-// is asked for every frame, so the night strip's presence is checked once.
+// is asked for every frame, so each optional strip's presence is checked once.
+// Slots: 0 TU19 night, 1/2 Wii U castle day/night, 3/4 Wii U temples day/night.
 // -1 = not checked yet, 0 = missing, 1 = present.
-int_t s_nightPanoramaPresent = -1;
+int_t s_optionalPanoramaPresent[5] = {-1, -1, -1, -1, -1};
 // The strip handed out last time, so the other one can be released when the
 // choice changes: only one panorama may sit in the PS2's 4 MB of VRAM.
 const char *s_lastPanoramaPath = nullptr;
@@ -73,6 +76,10 @@ const char *legacyMenuBackgroundName(int_t mode)
         return "Night";
     if (mode == MENU_BACKGROUND_AUTO)
         return "Day/Night";
+    if (mode == MENU_BACKGROUND_WIIU_CASTLE)
+        return "Wii U Castle";
+    if (mode == MENU_BACKGROUND_WIIU_TEMPLES)
+        return "Wii U Temples";
     return "Classic";
 }
 
@@ -85,13 +92,34 @@ const char *legacyPanoramaResourcePath()
     bool night = false;
     if (mode == MENU_BACKGROUND_NIGHT)
         night = true;
-    else if (mode == MENU_BACKGROUND_AUTO)
-        night = autoBackgroundIsNight(mc);
+    else if (mode != MENU_BACKGROUND_CLASSIC)
+        night = autoBackgroundIsNight(mc); // Day/Night and both Wii U pairs follow the clock
 
-    if (night && s_nightPanoramaPresent < 0 && mc != nullptr && mc->renderEngine != nullptr)
-        s_nightPanoramaPresent = mc->renderEngine->hasResource(LEGACY_PANORAMA_NIGHT_PATH) ? 1 : 0;
-    const char *path = (night && s_nightPanoramaPresent == 1)
-        ? LEGACY_PANORAMA_NIGHT_PATH : LEGACY_PANORAMA_DAY_PATH;
+    const char *wanted = night ? LEGACY_PANORAMA_NIGHT_PATH : LEGACY_PANORAMA_DAY_PATH;
+    int_t presentSlot = night ? 0 : -1;
+    if (mode == MENU_BACKGROUND_WIIU_CASTLE)
+    {
+        wanted = night ? LEGACY_PANORAMA_WIIU_CASTLE_NIGHT_PATH : LEGACY_PANORAMA_WIIU_CASTLE_PATH;
+        presentSlot = night ? 2 : 1;
+    }
+    else if (mode == MENU_BACKGROUND_WIIU_TEMPLES)
+    {
+        wanted = night ? LEGACY_PANORAMA_WIIU_TEMPLES_NIGHT_PATH : LEGACY_PANORAMA_WIIU_TEMPLES_PATH;
+        presentSlot = night ? 4 : 3;
+    }
+
+    // The TU19 day strip is always there; any other file is checked once and
+    // replaced by it when an old data folder does not have it.
+    const char *path = LEGACY_PANORAMA_DAY_PATH;
+    if (presentSlot < 0)
+        path = wanted;
+    else if (mc != nullptr && mc->renderEngine != nullptr)
+    {
+        if (s_optionalPanoramaPresent[presentSlot] < 0)
+            s_optionalPanoramaPresent[presentSlot] = mc->renderEngine->hasResource(wanted) ? 1 : 0;
+        if (s_optionalPanoramaPresent[presentSlot] == 1)
+            path = wanted;
+    }
 
     // Switching strips frees the other one right away; the night texture is
     // never loaded unless it is the one being shown.

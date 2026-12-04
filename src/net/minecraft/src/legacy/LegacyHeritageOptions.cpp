@@ -76,7 +76,7 @@ void legacyCycleMenuBackground(GameSettings *settings)
 {
     if (settings == nullptr)
         return;
-    settings->menuBackground = (settings->menuBackground + 1) % 3;
+    settings->menuBackground = (settings->menuBackground + 1) % LEGACY_MENU_BACKGROUND_COUNT;
     settings->saveOptions();
 }
 
