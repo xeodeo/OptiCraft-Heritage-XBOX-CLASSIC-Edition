@@ -123,6 +123,10 @@ void NewMainMenu::draw(int_t width, int_t height, int_t mouseX, int_t mouseY, fl
     if (hover >= 0)
         m_hover = static_cast<Item>(hover);
 
+    // PS2 04-12: the user saw a horizontal band flickering near the logo. The 2D layers (wash, logo,
+    // splash) are flat quads at the same depth; with the depth test left on by the panorama/skybox the
+    // GS z-fights them frame to frame. 2D needs no depth: drawCharacter() turns it on for the model only.
+    renderDisable(RenderCapability::DepthTest);
     drawOverlay(legacyPanorama);
     drawLogo();
     drawSplash(splashText);
