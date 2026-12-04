@@ -17,6 +17,9 @@ public:
 	~TexturePackList();
 
 	bool setTexturePack(TexturePackBase *texturepackbase);
+	// Console: deletes a downloaded/copied pack (.pak or .zip) from texturepacks/.
+	// Switches to Default first when it is the one in use. False for Default and folders.
+	bool deleteTexturePack(TexturePackBase *texturepackbase);
 	void updateAvailableTexturePacks();
 	const std::vector<TexturePackBase*> &getAvailableTexturePacks() const;
 	TexturePackBase *getSelectedTexturePack() const;

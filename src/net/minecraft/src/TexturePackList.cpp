@@ -15,6 +15,7 @@
 #include "TexturePackPak.h"
 #include "TexturePackZip.h"
 #include "java/File.h"
+#include "platform/Storage.h"
 #if defined(PS2_PLATFORM)
 #include "platform/storage/PathUtils.h"
 #include "ps2/storage/assets/Ps2Assets.h"
@@ -58,6 +59,51 @@ TexturePackList::~TexturePackList()
 	delete defaultTexturePack;
 	defaultTexturePack = nullptr;
 	selectedTexturePack = nullptr;
+}
+
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
+static std::string consolePackRoot()
+{
+#if defined(XBOX_PLATFORM)
+	return "D:\\texturepacks";
+#else
+	return PlatformStorage::join(Ps2Assets::installDir(), "texturepacks");
+#endif
+}
+#endif
+
+bool TexturePackList::deleteTexturePack(TexturePackBase *pack)
+{
+#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
+	// User 04-12: downloaded packs could not be removed from the console at all (Xbox and PS2).
+	if (pack == nullptr || pack == defaultTexturePack)
+		return false;
+	const std::string key = pack->texturePackFolder;
+	std::string fileName;
+	if (key.rfind("pak:", 0) == 0 || key.rfind("zip:", 0) == 0)
+		fileName = key.substr(4);
+	else
+		return false; // unzipped folders are not deleted from the console
+#if defined(XBOX_PLATFORM)
+	const std::string path = consolePackRoot() + "\\" + fileName;
+#else
+	const std::string path = PlatformStorage::join(consolePackRoot(), fileName);
+#endif
+	if (pack == selectedTexturePack)
+		setTexturePack(defaultTexturePack);
+	// The pack keeps its .pak/.zip open: destroy it before the unlink.
+	soundPool.erase(key);
+	availableTexturePacks.erase(std::remove(availableTexturePacks.begin(), availableTexturePacks.end(), pack),
+		availableTexturePacks.end());
+	delete pack;
+	const bool removed = PlatformStorage::removeFile(path);
+	MC_LOG_INFO("assets", "delete texture pack %s -> %d\n", path.c_str(), removed ? 1 : 0);
+	updateAvailableTexturePacks();
+	return removed;
+#else
+	(void)pack;
+	return false;
+#endif
 }
 
 bool TexturePackList::setTexturePack(TexturePackBase *texturepackbase)
@@ -136,11 +182,7 @@ void TexturePackList::updateAvailableTexturePacks()
 	// <installDir>/texturepacks on PS2 e.g. mass:/MCBETA/texturepacks), either one .pak
 	// file each, an unzipped folder, or a Java pack's .zip as downloaded. What a pack
 	// lacks comes from the game's own data.
-#if defined(XBOX_PLATFORM)
-	const std::string packRootPath = "D:\\texturepacks";
-#else
-	const std::string packRootPath = PlatformStorage::join(Ps2Assets::installDir(), "texturepacks");
-#endif
+	const std::string packRootPath = consolePackRoot();
 	std::unique_ptr<File> packRoot(File::open(jstring(packRootPath)));
 	if (packRoot != nullptr && packRoot->isDirectory())
 	{

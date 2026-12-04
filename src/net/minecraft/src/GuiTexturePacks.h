@@ -19,6 +19,8 @@ public:
 	void drawScreen(int_t mouseX, int_t mouseY, float_t partialTick) override;
 	void handleSpecializedMenuInput() override;
 	bool usesSpecializedMenuNavigation() const override;
+	// GuiYesNo answer for "delete this pack?" (Triangle / Y on a pack row).
+	void confirmClicked(bool confirmed, int_t id) override;
 
 protected:
 	void actionPerformed(GuiButton *button) override;
@@ -34,6 +36,7 @@ protected:
 	void drawLegacyScreen(float_t partialTick);
 	void openDownloader();
 	void applyHighlighted();
+	void askDeleteHighlighted();
 
 private:
 	int_t field_6454_o;

@@ -18,6 +18,7 @@
 #include "legacy/LegacyMenuWidgets.h"
 #include "legacy/LegacyOptionText.h"
 #include "texdl/GuiTexturePackDownload.h"
+#include "GuiYesNo.h"
 #include "platform/Log.h"
 #include "platform/PlatformConfig.h"
 #include "platform/RenderAPI.h"
@@ -120,6 +121,48 @@ void GuiTexturePacks::applyHighlighted()
 	mc->refreshResources();
 }
 
+// Index of the pack waiting for the GuiYesNo answer; GuiYesNo returns to a new initGui().
+static TexturePackBase *s_packToDelete = nullptr;
+static const int_t kDeletePackConfirmId = 77;
+
+void GuiTexturePacks::askDeleteHighlighted()
+{
+	const auto &packs = mc->texturePackList->getAvailableTexturePacks();
+	if (controllerIndex <= 0 || controllerIndex >= static_cast<int_t>(packs.size()))
+		return; // row 0 is Default, which cannot be deleted
+	s_packToDelete = packs[static_cast<std::size_t>(controllerIndex)];
+	const bool es = packsSpanish();
+	mc->sndManager->playSoundFX("random.click", 1.0f, 1.0f);
+	mc->displayGuiScreen(new GuiYesNo(this,
+		es ? "\xC2\xBF" "Borrar este texture pack?" : "Delete this texture pack?",
+		std::string(s_packToDelete->texturePackFileName),
+		es ? "Borrar" : "Delete", es ? "Cancelar" : "Cancel", kDeletePackConfirmId));
+}
+
+void GuiTexturePacks::confirmClicked(bool confirmed, int_t id)
+{
+	if (id != kDeletePackConfirmId)
+	{
+		GuiScreen::confirmClicked(confirmed, id);
+		return;
+	}
+	TexturePackBase *pack = s_packToDelete;
+	s_packToDelete = nullptr;
+	if (confirmed && pack != nullptr)
+	{
+		// Only delete a pointer that is still in the list (it could have been rescanned meanwhile).
+		const auto &packs = mc->texturePackList->getAvailableTexturePacks();
+		if (std::find(packs.begin(), packs.end(), pack) != packs.end())
+		{
+			const bool wasInUse = pack == mc->texturePackList->getSelectedTexturePack();
+			mc->texturePackList->deleteTexturePack(pack);
+			if (wasInUse)
+				mc->refreshResources();
+		}
+	}
+	mc->displayGuiScreen(this);
+}
+
 void GuiTexturePacks::handleSpecializedMenuInput()
 {
 #if PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX
@@ -138,7 +181,13 @@ void GuiTexturePacks::handleSpecializedMenuInput()
 	const bool legacy = isLegacyMode();
 	const int_t count = static_cast<int_t>(mc->texturePackList->getAvailableTexturePacks().size());
 	const int_t last = legacy && TEXDL_CONSOLE_DOWNLOADER ? count : count - 1;
-	if ((pad.pressed & (PLATFORM_TEXT_CLOSE | PLATFORM_TEXT_SHIFT)) != 0)
+	// Triangle / Y deletes the highlighted pack (after a yes/no); it used to be a second Back.
+	if ((pad.pressed & PLATFORM_TEXT_SHIFT) != 0)
+	{
+		askDeleteHighlighted();
+		return;
+	}
+	if ((pad.pressed & PLATFORM_TEXT_CLOSE) != 0)
 	{
 		mc->sndManager->playSoundFX("random.back", 1.0f, 1.0f);
 		mc->refreshResources();
@@ -291,15 +340,17 @@ void GuiTexturePacks::drawLegacyScreen(float_t partialTick)
 		"D-Pad",
 		PLATFORM_PS2 ? "Cross" : "A",
 		PLATFORM_PS2 ? "Square" : "X",
+		PLATFORM_PS2 ? "Triangle" : "Y",
 		PLATFORM_PS2 ? "Circle" : "B"
 	};
 	const std::string acts[] = {
 		es ? "Mover" : "Move",
 		controllerIndex == count ? (es ? "Abrir" : "Open") : (es ? "Usar" : "Use"),
 		es ? "Descargar" : "Download",
+		es ? "Borrar" : "Delete",
 		es ? "Volver" : "Back"
 	};
-	drawControlHintRow(mc, width, l.hintY, btns, acts, 4);
+	drawControlHintRow(mc, width, l.hintY, btns, acts, 5);
 #elif PLATFORM_PS2
 	const std::string btns[] = {"D-Pad", "Cross", "Circle"};
 	const std::string acts[] = {
