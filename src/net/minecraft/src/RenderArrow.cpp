@@ -25,6 +25,10 @@ void RenderArrow::renderArrow(EntityArrow* entityArrow, double d, double d1, dou
     renderRotate(entityArrow->prevRotationPitch + pitchDiff * f1, 0.0f, 0.0f, 1.0f);
 
     Tessellator* tessellator = &Tessellator::instance;
+    // PS2 (04-12, arrows never visible): with lighting on, the GS backend drops any batch without
+    // per-vertex normals (Ps2DrawBackend: lighting && !hasNormals -> not drawn). renderNormal3f only
+    // sets the current normal, so every arrow quad was thrown away. setNormal puts it in the vertices
+    // (like RenderSnowball does); renderNormal3f stays for the GL/D3D backends.
 
     int i = 0;
     float f2 = 0.0f;
@@ -50,6 +54,7 @@ void RenderArrow::renderArrow(EntityArrow* entityArrow, double d, double d1, dou
     renderTranslate(-4.0f, 0.0f, 0.0f);
     renderNormal3f(f10, 0.0f, 0.0f);
     tessellator->startDrawingQuads();
+    tessellator->setNormal(1.0f, 0.0f, 0.0f);
     tessellator->addVertexWithUV(-7.0f, -2.0f, -2.0f, f6, f8);
     tessellator->addVertexWithUV(-7.0f, -2.0f,  2.0f, f7, f8);
     tessellator->addVertexWithUV(-7.0f,  2.0f,  2.0f, f7, f9);
@@ -57,6 +62,7 @@ void RenderArrow::renderArrow(EntityArrow* entityArrow, double d, double d1, dou
     tessellator->draw();
     renderNormal3f(-f10, 0.0f, 0.0f);
     tessellator->startDrawingQuads();
+    tessellator->setNormal(-1.0f, 0.0f, 0.0f);
     tessellator->addVertexWithUV(-7.0f,  2.0f, -2.0f, f6, f8);
     tessellator->addVertexWithUV(-7.0f,  2.0f,  2.0f, f7, f8);
     tessellator->addVertexWithUV(-7.0f, -2.0f,  2.0f, f7, f9);
@@ -67,6 +73,7 @@ void RenderArrow::renderArrow(EntityArrow* entityArrow, double d, double d1, dou
         renderRotate(90.0f, 1.0f, 0.0f, 0.0f);
         renderNormal3f(0.0f, 0.0f, f10);
         tessellator->startDrawingQuads();
+        tessellator->setNormal(0.0f, 0.0f, 1.0f);
         tessellator->addVertexWithUV(-8.0f, -2.0f, 0.0f, f2, f4);
         tessellator->addVertexWithUV( 8.0f, -2.0f, 0.0f, f3, f4);
         tessellator->addVertexWithUV( 8.0f,  2.0f, 0.0f, f3, f5);
