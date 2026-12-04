@@ -217,8 +217,7 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 		const bool crumb = ++s_rawFrames <= 40;
 		if (crumb)
 		{
-			MC_LOG_INFO("net340", "[rx] frame %u len=%u reading
-", s_rawFrames, (unsigned)total);
+			MC_LOG_INFO("net340", "[rx] frame %u len=%u reading\n", s_rawFrames, (unsigned)total);
 			ps2NetLogSettle();
 		}
 #endif
@@ -229,8 +228,7 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 #if PLATFORM_PS2
 		if (crumb && total > 256)
 		{
-			MC_LOG_INFO("net340", "[rx] frame %u read ok
-", s_rawFrames);
+			MC_LOG_INFO("net340", "[rx] frame %u read ok\n", s_rawFrames);
 			ps2NetLogSettle();
 		}
 #endif
@@ -251,8 +249,7 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 #if PLATFORM_PS2
 				if (crumb)
 				{
-					MC_LOG_INFO("net340", "[rx] frame %u inflated %u -> %u
-", s_rawFrames,
+					MC_LOG_INFO("net340", "[rx] frame %u inflated %u -> %u\n", s_rawFrames,
 					            (unsigned)c.left, (unsigned)plainLen);
 					ps2NetLogSettle();
 				}
@@ -359,8 +356,7 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 #if PLATFORM_PS2
 		if (crumb)
 		{
-			MC_LOG_INFO("net340", "[rx] frame %u done
-", s_rawFrames);
+			MC_LOG_INFO("net340", "[rx] frame %u done\n", s_rawFrames);
 			ps2NetLogSettle();
 		}
 #endif
