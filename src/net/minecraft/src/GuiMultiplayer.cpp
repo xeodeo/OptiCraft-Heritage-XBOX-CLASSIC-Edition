@@ -2,6 +2,7 @@
 #include "GuiMultiplayer.h"
 
 #include <algorithm>
+#include <chrono>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -757,6 +758,9 @@ void GuiMultiplayer::pollServer(const std::shared_ptr<ServerNBTStorage> &server)
         }
     }
 
+    // Timed from here, not before the modern ping: in Auto mode that attempt fails first on an old
+    // server and its time is not this server's latency.
+    const auto pingStart = std::chrono::steady_clock::now();
     std::unique_ptr<JavaNetwork::Socket> socket = JavaNetwork::createSocket();
     if (socket == nullptr || !socket->connect(host, port))
     {
@@ -789,6 +793,8 @@ void GuiMultiplayer::pollServer(const std::shared_ptr<ServerNBTStorage> &server)
         markOffline();
         return;
     }
+    const long long legacyLagMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now() - pingStart).count();
     socket->close();
 
     std::vector<jstring> fields;
@@ -815,6 +821,9 @@ void GuiMultiplayer::pollServer(const std::shared_ptr<ServerNBTStorage> &server)
         : "\xC2\xA7" "8???";
     {
         std::lock_guard<std::mutex> guard(server->stateMutex);
+        // The 0xFE ping (1.2.5-1.5.2 servers) never stored the latency, so the green signal bars
+        // stayed empty for them while 1.12.2 servers showed them (user 04-12).
+        server->lag = static_cast<long_t>(legacyLagMs);
         server->motd = resolvedMotd;
         server->playerCount = resolvedCount;
     }
