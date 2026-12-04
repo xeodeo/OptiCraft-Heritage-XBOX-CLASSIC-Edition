@@ -252,6 +252,10 @@ namespace
 // PS2: wait for each boot line to leave over UDP so the last line seen on the
 // PC is really where a hard hang happened (see ps2NetLogSettle).
 extern "C" void ps2NetLogSettle();
+// newlib mallinfo: bytes handed out / free inside the arena. The log's "free=" is only the sbrk gap,
+// which never grows back after free(), so it cannot tell a leak from reuse (04-12).
+extern "C" long ps2_dbg_malloc_used_kb();
+extern "C" long ps2_dbg_malloc_free_kb();
 #define PLATFORM_BOOT_LOG(...) do { MC_LOG_INFO("client.boot", __VA_ARGS__); ps2NetLogSettle(); } while (0)
 #else
 #define PLATFORM_BOOT_LOG(...) MC_LOG_INFO("client.boot", __VA_ARGS__)
@@ -2006,7 +2010,7 @@ void Minecraft::runTick()
 #endif
             delete w;
 #if PLATFORM_PS2
-            MC_LOG_INFO("world", "[exit] old world deleted\n"); ps2NetLogSettle();
+            MC_LOG_INFO("world", "[exit] old world deleted (malloc used %ldKB, free in arena %ldKB)\n", ps2_dbg_malloc_used_kb(), ps2_dbg_malloc_free_kb()); ps2NetLogSettle();
 #endif
             if (!validateProcessHeap("after deferred World destruction"))
                 break;
@@ -2903,7 +2907,7 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
 #if PLATFORM_PS2
     // 04-12: the real PS2 froze on "Save and Quit" with nothing in the log after the pause menu.
     // These steps (exit only) show where it stops.
-    if (world == nullptr) { MC_LOG_INFO("world", "[exit] start\n"); ps2NetLogSettle(); }
+    if (world == nullptr) { MC_LOG_INFO("world", "[exit] start (malloc used %ldKB, free in arena %ldKB)\n", ps2_dbg_malloc_used_kb(), ps2_dbg_malloc_free_kb()); ps2NetLogSettle(); }
 #endif
     // The boss bar and the Wither's darkening must not carry over to the next world.
     BossStatus::statusBarLength = 0;
