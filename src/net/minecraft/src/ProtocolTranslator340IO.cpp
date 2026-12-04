@@ -210,10 +210,30 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 		}
 		if (total == 0 || total > kMaxFrameBytes)
 			throw std::runtime_error("Bad 1.12.2 frame length");
+#if PLATFORM_PS2
+		// 04-12: the join still froze after [rx] #6 (0x2c). These say whether the next frame's
+		// bytes never arrive (stuck in is.read = network) or arrive and inflate hangs.
+		static unsigned s_rawFrames = 0;
+		const bool crumb = ++s_rawFrames <= 40;
+		if (crumb)
+		{
+			MC_LOG_INFO("net340", "[rx] frame %u len=%u reading
+", s_rawFrames, (unsigned)total);
+			ps2NetLogSettle();
+		}
+#endif
 		frame_.resize(total);
 		is.read(reinterpret_cast<char *>(frame_.data()), static_cast<std::streamsize>(total));
 		if (static_cast<uint32_t>(is.gcount()) != total)
 			throw std::runtime_error("Truncated 1.12.2 frame");
+#if PLATFORM_PS2
+		if (crumb && total > 256)
+		{
+			MC_LOG_INFO("net340", "[rx] frame %u read ok
+", s_rawFrames);
+			ps2NetLogSettle();
+		}
+#endif
 
 		translator340::Cursor c(frame_.data(), frame_.size());
 		if (session_.compressionThreshold.load(std::memory_order_acquire) >= 0)
@@ -228,6 +248,15 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 				if (uncompress(plain_.data(), &actual, c.p, static_cast<uLong>(c.left)) != Z_OK ||
 				    actual != plainLen)
 					throw std::runtime_error("Bad 1.12.2 compressed frame");
+#if PLATFORM_PS2
+				if (crumb)
+				{
+					MC_LOG_INFO("net340", "[rx] frame %u inflated %u -> %u
+", s_rawFrames,
+					            (unsigned)c.left, (unsigned)plainLen);
+					ps2NetLogSettle();
+				}
+#endif
 				c = translator340::Cursor(plain_.data(), plain_.size());
 			}
 		}
@@ -327,6 +356,14 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 			routeChunk(out.chunks[ci]);
 		}
 		updateWindow(false);
+#if PLATFORM_PS2
+		if (crumb)
+		{
+			MC_LOG_INFO("net340", "[rx] frame %u done
+", s_rawFrames);
+			ps2NetLogSettle();
+		}
+#endif
 		// Keep the reusable buffers from pinning a huge frame forever.
 		if (frame_.capacity() > 256 * 1024)
 			std::vector<uint8_t>().swap(frame_);
