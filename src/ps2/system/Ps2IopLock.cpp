@@ -80,6 +80,16 @@ struct IopGuard
 struct io_dirent;
 struct io_stat;
 
+#ifdef PS2_WRAP_NETMAN
+// WHY: in release builds lwIP runs on the EE and every frame goes to smap.irx through libnetman's
+// SIF RPC client, which was the one IOP client left outside this lock (agy, 157-PLAN 3.2). On the
+// real PS2 (03-12) boot froze mid directory listing while the netlog was sending hundreds of lines,
+// and MP 1.12.2 froze ~20 s after joining. Same overlap as music/libmc (buzon 151).
+PS2_WRAP(int, NetManRpcNetIFXmit, (void), ())
+PS2_WRAP(int, NetManRpcIoctl, (unsigned int command, void *args, unsigned int args_len, void *output, unsigned int length),
+         (command, args, args_len, output, length))
+#endif
+
 PS2_WRAP(int, fioOpen, (const char *name, int mode), (name, mode))
 PS2_WRAP(int, fioClose, (int fd), (fd))
 PS2_WRAP(int, fioRead, (int fd, void *buf, int size), (fd, buf, size))

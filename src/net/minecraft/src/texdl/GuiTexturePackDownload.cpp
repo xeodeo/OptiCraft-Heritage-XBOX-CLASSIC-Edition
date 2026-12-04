@@ -47,6 +47,7 @@
 #include <iterator>
 #include <map>
 #include <mutex>
+#include <new>
 #include <thread>
 #if PLATFORM_PS2
 #include <unistd.h>
@@ -142,7 +143,10 @@ void cleanupPartialDownloads(const std::string &dir)
     if (!PlatformStorage::listPathEntries(dir, entries))
         return;
     for (const std::string &name : entries)
-        if (name.size() > 3 && name.compare(name.size() - 3, 3, ".dl") == 0)
+        // .pak.tmp too: a convert that died midway (out of memory, failed rename) left them on the
+        // real PS2's USB (03-12), some as folders.
+        if ((name.size() > 3 && name.compare(name.size() - 3, 3, ".dl") == 0) ||
+            (name.size() > 8 && name.compare(name.size() - 8, 8, ".pak.tmp") == 0))
             removePartialDownload(PlatformStorage::join(dir, name));
 }
 
@@ -497,7 +501,17 @@ void runDownload(std::shared_ptr<GuiTexturePackDownload::DownloadJob> job)
     in.maxCell = PLATFORM_PS2 ? 16 : 32;
     in.freeKb = []() { return platformHeapFreeKb(); };
     const long freeBefore = platformHeapFreeKb();
-    const TexDl::ConvertResult converted = TexDl::convertDownloadedPack(in, job->report, &job->convert, &job->cancel);
+    // WHY try: any allocation in the converter can fail with the world loaded on PS2 (32 MB);
+    // an escaped std::bad_alloc closed the game on the real PS2 (03-12). Report it as no memory.
+    TexDl::ConvertResult converted = TexDl::ConvertResult::NoMemory;
+    try
+    {
+        converted = TexDl::convertDownloadedPack(in, job->report, &job->convert, &job->cancel);
+    }
+    catch (const std::bad_alloc &)
+    {
+        job->report.detail = "out of memory";
+    }
     MC_LOG_INFO("texdl", "convert %s: result %d format %s %dx -> %dx, %d files, %d placed, %d skipped (%s) free %ld -> %ld KB\n",
         job->packName.c_str(), static_cast<int>(converted), job->report.format.c_str(), job->report.resolution,
         job->report.cell, job->report.filesWritten, job->report.texturesPlaced, job->report.skipped,
@@ -506,7 +520,7 @@ void runDownload(std::shared_ptr<GuiTexturePackDownload::DownloadJob> job)
     switch (converted)
     {
     case TexDl::ConvertResult::KeptZip:
-        if (!PlatformStorage::renameFile(dlPath, job->report.outputPath))
+        if (!TexDl::moveFile(dlPath, job->report.outputPath))
         {
             PlatformStorage::removeFile(dlPath);
             finish(Job::WriteError, "rename");
@@ -1074,7 +1088,9 @@ void GuiTexturePackDownload::pollJobs()
             statusText = es ? "Demasiado grande para descargarlo aqu\xC3\xAD" : "Too big to download here";
             break;
         case DownloadJob::WriteError:
-            statusText = es ? "No se pudo guardar (\xC2\xBF" "disco lleno?)" : "Could not save it (disk full?)";
+            // Not "disk full?": on the real PS2 (04-12) this showed with 11 GB free, when the cause was the
+            // final copy of the .pak; the log line "texdl ... failed at" says which step.
+            statusText = es ? "No se pudo guardar en la USB" : "Could not save it to the USB";
             break;
         case DownloadJob::BadFile:
             statusText = es ? "El archivo lleg\xC3\xB3 roto o no es un .zip" : "The file arrived broken or is not a .zip";

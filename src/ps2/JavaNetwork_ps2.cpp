@@ -45,6 +45,95 @@ int ps2ipc_setsockopt(int s, int level, int optname, const void *optval, socklen
 }
 #endif
 
+#ifdef PS2_WRAP_NETMAN
+// WHY: ps2sdk builds lwIP on the EE without receive checksums (tcp_in.o never calls ip_chksum_pseudo,
+// so CHECKSUM_CHECK_TCP is 0). A frame damaged on the way from smap.irx is handed to the socket as
+// good data. Every Modrinth download on the real PS2 (03-12) died with ssl_read -0x7180 (bad record
+// MAC) at a random offset (196 KB .. 1.3 MB), with both ChaCha and AES-GCM: TLS was the only thing
+// checking. Verify IPv4 header + TCP checksums here and drop bad packets, so TCP retransmits them.
+// Runs on the tcpip thread: no logging in here (the netlog itself sends through lwIP).
+namespace
+{
+struct Ps2PbufView
+{
+    Ps2PbufView *next;
+    void *payload;
+    unsigned short tot_len;
+    unsigned short len;
+};
+
+std::atomic<unsigned> s_ps2BadChecksumDrops{0};
+
+// One's-complement sum of bytes [start, start+count) of the chain, seen as big-endian 16-bit words
+// starting at 'start' (even offset from the start of the IP header).
+unsigned long ps2ChainSum(const Ps2PbufView *p, unsigned start, unsigned count, unsigned long sum)
+{
+    unsigned pos = 0;      // offset of p's first byte in the chain
+    unsigned index = 0;    // bytes summed so far
+    for (; p != nullptr && index < count; pos += p->len, p = p->next)
+    {
+        if (start >= pos + p->len)
+            continue;
+        const unsigned char *b = static_cast<const unsigned char *>(p->payload);
+        unsigned from = start > pos ? start - pos : 0;
+        for (; from < p->len && index < count; ++from, ++index)
+            sum += (index & 1u) ? b[from] : static_cast<unsigned long>(b[from]) << 8;
+    }
+    return index == count ? sum : ~0ul; // ~0: chain shorter than the header says
+}
+
+unsigned short ps2Fold(unsigned long sum)
+{
+    while (sum >> 16)
+        sum = (sum & 0xFFFFu) + (sum >> 16);
+    return static_cast<unsigned short>(sum);
+}
+
+bool ps2PacketChecksumsOk(const Ps2PbufView *p)
+{
+    if (p == nullptr || p->len < 20)
+        return true; // let lwIP reject it
+    const unsigned char *ip = static_cast<const unsigned char *>(p->payload);
+    if ((ip[0] >> 4) != 4)
+        return true;
+    const unsigned ihl = (ip[0] & 0x0Fu) * 4u;
+    const unsigned ipLen = (static_cast<unsigned>(ip[2]) << 8) | ip[3];
+    if (ihl < 20 || ihl > p->len || ipLen < ihl || ipLen > p->tot_len)
+        return true;
+    if (ps2Fold(ps2ChainSum(p, 0, ihl, 0)) != 0xFFFFu)
+        return false;
+    const bool fragment = ((ip[6] & 0x3Fu) | ip[7]) != 0; // MF flag or offset
+    if (ip[9] != 6 || fragment)
+        return true;
+    const unsigned tcpLen = ipLen - ihl;
+    unsigned long sum = 0;
+    for (int k = 12; k < 20; k += 2) // source + destination address
+        sum += (static_cast<unsigned long>(ip[k]) << 8) | ip[k + 1];
+    sum += 6u + tcpLen;
+    sum = ps2ChainSum(p, ihl, tcpLen, sum);
+    return sum != ~0ul && ps2Fold(sum) == 0xFFFFu;
+}
+} // namespace
+
+extern "C" {
+struct pbuf;
+struct netif;
+signed char __real_ip4_input(struct pbuf *p, struct netif *inp);
+unsigned char pbuf_free(struct pbuf *p);
+
+signed char __wrap_ip4_input(struct pbuf *p, struct netif *inp)
+{
+    if (!ps2PacketChecksumsOk(reinterpret_cast<const Ps2PbufView *>(p)))
+    {
+        s_ps2BadChecksumDrops.fetch_add(1, std::memory_order_relaxed);
+        pbuf_free(p);
+        return 0; // ERR_OK: the packet is consumed, as ip4_input does with packets it drops
+    }
+    return __real_ip4_input(p, inp);
+}
+}
+#endif
+
 namespace JavaNetwork
 {
 namespace
@@ -768,6 +857,15 @@ int ps2TcpRecvTimeout(intptr_t handle, char *buffer, int length, int timeoutMs)
 void ps2TcpClose(intptr_t handle)
 {
     const int fd = static_cast<int>(handle);
+#ifdef PS2_WRAP_NETMAN
+    static unsigned s_reportedDrops = 0;
+    const unsigned drops = s_ps2BadChecksumDrops.load(std::memory_order_relaxed);
+    if (drops != s_reportedDrops)
+    {
+        s_reportedDrops = drops;
+        MC_LOG_WARN("network", "[PS2] dropped %u damaged packets so far (bad IP/TCP checksum)\n", drops);
+    }
+#endif
     if (fd >= 0)
         ::close(fd);
 }
