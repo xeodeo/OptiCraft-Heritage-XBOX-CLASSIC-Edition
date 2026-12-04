@@ -2001,7 +2001,13 @@ void Minecraft::runTick()
                 continue;
             seenWorlds.insert(w);
             MC_LOG_DEBUG("heap", "Deleting deferred World ptr=%p\n", static_cast<void *>(w));
+#if PLATFORM_PS2
+            MC_LOG_INFO("world", "[exit] deleting old world\n"); ps2NetLogSettle();
+#endif
             delete w;
+#if PLATFORM_PS2
+            MC_LOG_INFO("world", "[exit] old world deleted\n"); ps2NetLogSettle();
+#endif
             if (!validateProcessHeap("after deferred World destruction"))
                 break;
         }
@@ -2894,6 +2900,11 @@ void Minecraft::changeWorld2(World *world, const std::string &s)
 void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *entityplayer)
 {
     World *oldWorld = theWorld;
+#if PLATFORM_PS2
+    // 04-12: the real PS2 froze on "Save and Quit" with nothing in the log after the pause menu.
+    // These steps (exit only) show where it stops.
+    if (world == nullptr) { MC_LOG_INFO("world", "[exit] start\n"); ps2NetLogSettle(); }
+#endif
     // The boss bar and the Wither's darkening must not carry over to the next world.
     BossStatus::statusBarLength = 0;
     if (entityRenderer != nullptr)
@@ -2950,6 +2961,9 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
     statFileWriter->prepareStatsForSync();
     if (!ps2MultiplayerExit)
         statFileWriter->syncStats();
+#if PLATFORM_PS2
+    if (world == nullptr) { MC_LOG_INFO("world", "[exit] stats synced, saving world\n"); ps2NetLogSettle(); }
+#endif
     renderViewEntity = nullptr;
     loadingScreen->printText(s);
     loadingScreen->displayLoadingString("");
@@ -2958,6 +2972,9 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
 
     if (oldWorld != nullptr && !ps2MultiplayerExit)
         oldWorld->saveWorldIndirectly(loadingScreen);
+#if PLATFORM_PS2
+    if (world == nullptr) { MC_LOG_INFO("world", "[exit] world saved\n"); ps2NetLogSettle(); }
+#endif
 
     DynamicLights::reset();
     theWorld = world;
@@ -3180,6 +3197,9 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
     {
         AxisAlignedBB::clearBoundingBoxPool();
         Vec3D::initialize();
+#if PLATFORM_PS2
+        MC_LOG_INFO("world", "[exit] changeWorld done\n"); ps2NetLogSettle();
+#endif
     }
     else if (renderEngine != nullptr)
     {

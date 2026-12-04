@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstring>
 #if !defined(PS2_PLATFORM) && !defined(WII_PLATFORM) && !defined(XBOX_PLATFORM)
 #include <filesystem>
 #endif
@@ -153,6 +154,14 @@ void TexturePackList::updateAvailableTexturePacks()
 			const bool isZip = lowerName.size() > 4 && lowerName.compare(lowerName.size() - 4, 4, ".zip") == 0;
 			const bool isFolder = entry->isDirectory();
 			if (!isFolder && !isPak && !isZip)
+				continue;
+			// Downloader leftovers are never packs. On the real PS2's exFAT USB (04-12) a deleted
+			// "<pack>.dl" came back as an empty folder and showed as a second copy of the pack.
+			auto endsWith = [&lowerName](const char *suffix) {
+				const std::size_t n = std::strlen(suffix);
+				return lowerName.size() > n && lowerName.compare(lowerName.size() - n, n, suffix) == 0;
+			};
+			if (endsWith(".dl") || endsWith(".tmp") || (isFolder && (isPak || isZip)))
 				continue;
 			const std::string key = (isFolder ? "folder:" : isPak ? "pak:" : "zip:") + name;
 			auto it = soundPool.find(key);

@@ -680,6 +680,59 @@ bool keepFile(const std::string &rel, bool perFile)
     return false;
 }
 
+// Some pack.txt files carry JSON escapes typed literally ("§9MC New Textures.\n§3By ..."),
+// shown raw in the pack list on the PS2 (04-12). Turn \uXXXX into UTF-8 and \n into a line break.
+std::string decodeTextEscapes(const std::string &text)
+{
+    auto hex = [](char c) -> int {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+        if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+        return -1;
+    };
+    std::string out;
+    out.reserve(text.size());
+    for (std::size_t i = 0; i < text.size(); ++i)
+    {
+        if (text[i] == '\\' && i + 1 < text.size())
+        {
+            const char n = text[i + 1];
+            if (n == 'n') { out.push_back('\n'); ++i; continue; }
+            if (n == 'u' && i + 5 < text.size())
+            {
+                int cp = 0;
+                bool ok = true;
+                for (std::size_t k = 2; k < 6 && ok; ++k)
+                {
+                    const int v = hex(text[i + k]);
+                    ok = v >= 0;
+                    cp = cp * 16 + v;
+                }
+                if (ok)
+                {
+                    if (cp < 0x80)
+                        out.push_back(static_cast<char>(cp));
+                    else if (cp < 0x800)
+                    {
+                        out.push_back(static_cast<char>(0xC0 | (cp >> 6)));
+                        out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+                    }
+                    else
+                    {
+                        out.push_back(static_cast<char>(0xE0 | (cp >> 12)));
+                        out.push_back(static_cast<char>(0x80 | ((cp >> 6) & 0x3F)));
+                        out.push_back(static_cast<char>(0x80 | (cp & 0x3F)));
+                    }
+                    i += 5;
+                    continue;
+                }
+            }
+        }
+        out.push_back(text[i]);
+    }
+    return out;
+}
+
 std::string twoLines(const std::string &text)
 {
     std::string out;
@@ -1116,7 +1169,7 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
         }
         if (rel == "pack.txt")
         {
-            const std::string lines = twoLines(data);
+            const std::string lines = twoLines(decodeTextEscapes(data));
             if (!lines.empty())
                 packText = lines;
             continue;

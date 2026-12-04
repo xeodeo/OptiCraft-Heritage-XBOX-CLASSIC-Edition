@@ -52,7 +52,14 @@ bool removePath(const std::string& path)
     // .pak.tmp) was left behind as an empty broken directory entry: rmdir was being called on files.
     // unlink on a real directory just fails, so directories still go through rmdir.
     if (::unlink(path.c_str()) == 0)
+    {
+        // On the real PS2's exFAT USB (04-12) an unlinked file can come back as an empty folder with
+        // the same name: the next download's .dl showed up as a duplicate pack in the list, and a
+        // later fopen("wb") on that name failed with errno 7. rmdir it right away.
+        if (isDirectory(path))
+            ::rmdir(path.c_str());
         return true;
+    }
     return isDirectory(path) && ::rmdir(path.c_str()) == 0;
 #else
     if (isDirectory(path))
