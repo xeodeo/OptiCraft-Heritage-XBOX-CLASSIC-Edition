@@ -731,6 +731,8 @@ void processMessages()
 // the frame is complete; a frame that finishes in time costs nothing. Unlike
 // gsKit_finish() it gives up after 50 ms: if no queue was sent the bit is
 // still set from the last one, and nothing may ever stall the console here.
+extern "C" void ps2MusicWatchdog(); // Ps2MusicStream.cpp, 05-12 diagnostic
+
 static void ps2_wait_gs_finish_before_flip()
 {
     volatile u64* const gsCsr = reinterpret_cast<volatile u64*>(0x12001000);
@@ -790,6 +792,7 @@ void swapBuffers()
                         s_perf.queueExecSumNs, s_perf.queueExecMaxNs, s_perf.queueExecCount);
 #endif
     ps2_wait_gs_finish_before_flip();
+    ps2MusicWatchdog();
     const int activeBeforeFlip = (int)gsGlobal->ActiveBuffer;
     const int contextBeforeFlip = (int)gsGlobal->PrimContext;
     const int firstBeforeFlip = (int)gsGlobal->FirstFrame;

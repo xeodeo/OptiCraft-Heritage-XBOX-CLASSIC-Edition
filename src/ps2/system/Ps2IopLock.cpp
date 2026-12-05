@@ -62,6 +62,13 @@ void unlockIop()
     }
 }
 
+}
+
+// 05-12 music watchdog: which thread holds the IOP when the music thread stops feeding.
+extern "C" int ps2IopLockOwner() { return s_owner; }
+
+namespace
+{
 struct IopGuard
 {
     IopGuard() { lockIop(); }

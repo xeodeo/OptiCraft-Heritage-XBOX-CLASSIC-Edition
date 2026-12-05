@@ -18,6 +18,9 @@ public:
 
     bool ensureDecompressed();
     std::vector<byte_t> takeCompressedData();
+    // Deflates chunkData into the compressed buffer when only the decoded form exists
+    // (setDecoded). The PS2 deferred chunk cache only stores compressed columns.
+    bool ensureCompressed();
     // Protocol translators hand over an already decoded column (native
     // plane-major layout); no zlib round trip, the buffer is moved in.
     void setDecoded(int_t x, int_t z, bool initialize, int_t primaryMask, std::vector<byte_t> &&data);

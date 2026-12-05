@@ -703,6 +703,16 @@ void NetClientHandler::handleMapChunk(Packet51MapChunk* packet)
         return;
     }
 #endif
+    // 05-12 (real PS2, 1.12.2 server: black world, falling through the void): the 1.12.2
+    // translator hands over decoded columns (Packet51MapChunk::setDecoded) with no
+    // compressed copy, so the cache below stored empty entries that
+    // promoteDeferredChunks() can never inflate and no terrain ever appeared. Xbox
+    // imports the decoded column directly and never saw it.
+    if (!packet->ensureCompressed())
+    {
+        netManager->networkShutdown("disconnect.genericReason", {"Invalid chunk data"});
+        return;
+    }
     worldClient->cacheCompressedChunk(
         packet->xCh, packet->zCh, packet->includeInitialize,
         packet->yChMin, packet->yChMax, packet->takeCompressedData());

@@ -6,6 +6,7 @@
 #include "ps2/audio/Ps2StreamFile.h"
 #include "ps2/system/Ps2ThreadPriority.h"
 #include "platform/Log.h"
+#include "platform/PlatformCompat.h"
 #include "platform/audio/AudioAssetFormat.h"
 
 #include <audsrv.h>
@@ -57,6 +58,12 @@ struct WavStreamInfo
 alignas(16) unsigned char s_threadStack[kThreadStackBytes];
 volatile bool s_stopRequested = false;
 volatile bool s_active = false;
+// 05-12 watchdog (music stuck repeating its last piece after leaving a 1.12.2 server, real PS2):
+// the thread stamps a stage and a beat on every step; ps2MusicWatchdog() (main thread, once a
+// frame) reports a beat that has not moved for 2 s and which thread owns the IOP lock.
+volatile int s_wdStage = 0;
+volatile unsigned s_wdBeat = 0;
+
 int s_threadId = -1;
 int s_doneSema = -1;
 std::string s_path;
@@ -220,6 +227,7 @@ bool feedBytes(const void *data, int byteCount)
         // semaphore, and the IOP handler is single-threaded, so every SFX
         // call from the main thread stalls behind it for up to one piece.
         const int piece = std::min(remaining, kAudsrvWriteBytes);
+        s_wdStage = 3; ++s_wdBeat;
         const int available = audsrv_available();
         if (trace)
             MUSIC_STEP("audsrv_available=%d\n", available);
@@ -227,10 +235,12 @@ bool feedBytes(const void *data, int byteCount)
             return false;
         if (available < piece)
         {
+            s_wdStage = 5;
             DelayThread(kRingPollDelayUs);
             continue;
         }
 
+        s_wdStage = 4;
         const int sent = audsrv_play_audio(
             reinterpret_cast<const char *>(bytes), std::min(remaining, available));
         if (trace)
@@ -279,7 +289,9 @@ bool streamRawPcm()
     {
         if (stepReads < 3)
             MUSIC_STEP("read %d...\n", stepReads);
+        s_wdStage = 1; ++s_wdBeat;
         const int got = file.fill();
+        s_wdStage = 2;
         if (stepReads < 3)
             MUSIC_STEP("read %d got=%d\n", stepReads, got);
         ++stepReads;
@@ -707,6 +719,36 @@ void setVolume(float volume)
     if (s_active)
         audsrv_set_volume(static_cast<int>(s_volume * MAX_VOLUME + 0.5f));
 }
+}
+
+extern "C" int ps2IopLockOwner();
+
+// Main thread, once a frame (Display swapBuffers). See s_wdStage.
+// Stages: 1 reading the file, 2 read returned, 3 audsrv_available, 4 audsrv_play_audio, 5 ring full.
+extern "C" void ps2MusicWatchdog()
+{
+    static unsigned s_lastBeat = 0;
+    static std::uint64_t s_lastMoveUs = 0;
+    static bool s_reported = false;
+    const std::uint64_t nowUs = PlatformCompat::getMonotonicMicros();
+    const unsigned beat = s_wdBeat;
+    if (!s_active || beat != s_lastBeat || s_lastMoveUs == 0)
+    {
+        if (s_reported && s_active)
+            MC_LOG_WARN("audio", "[PS2][musicwd] resumed after %u ms\n",
+                        (unsigned)((nowUs - s_lastMoveUs) / 1000u));
+        s_reported = false;
+        s_lastBeat = beat;
+        s_lastMoveUs = nowUs;
+        return;
+    }
+    if (!s_reported && nowUs - s_lastMoveUs > 2000000u)
+    {
+        s_reported = true;
+        MC_LOG_WARN("audio", "[PS2][musicwd] music thread stuck %u ms stage=%d iopOwner=%d musicThread=%d main=%d\n",
+                    (unsigned)((nowUs - s_lastMoveUs) / 1000u), s_wdStage, ps2IopLockOwner(), s_threadId,
+                    GetThreadId());
+    }
 }
 
 #endif // PS2_PLATFORM

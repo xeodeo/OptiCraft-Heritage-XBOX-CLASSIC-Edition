@@ -99,6 +99,25 @@ void Packet51MapChunk::setDecoded(int_t x, int_t z, bool initialize, int_t prima
     compressedChunk.clear();
 }
 
+bool Packet51MapChunk::ensureCompressed()
+{
+    if (!compressedChunk.empty())
+        return true;
+    if (chunkData.empty())
+        return false;
+    uLongf size = compressBound((uLong)chunkData.size());
+    compressedChunk.resize((std::size_t)size);
+    // Level 1: this runs on the main thread for every column of a 1.12.2 join.
+    if (compress2(reinterpret_cast<Bytef *>(compressedChunk.data()), &size,
+                  reinterpret_cast<const Bytef *>(chunkData.data()), (uLong)chunkData.size(), 1) != Z_OK)
+    {
+        compressedChunk.clear();
+        return false;
+    }
+    compressedChunk.resize((std::size_t)size);
+    return true;
+}
+
 std::vector<byte_t> Packet51MapChunk::takeCompressedData()
 {
     return std::move(compressedChunk);
