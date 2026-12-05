@@ -134,6 +134,22 @@ signed char __wrap_ip4_input(struct pbuf *p, struct netif *inp)
 }
 #endif
 
+#ifndef PS2_REMOTE_DEBUG
+// Layout of lwIP 2.x memp_desc without MEMP_STATS: size, num, base, tab (free list head).
+struct Ps2MempDesc
+{
+    std::uint16_t size;
+    std::uint16_t num;
+    std::uint8_t *base;
+    void **tab;
+};
+extern "C" const Ps2MempDesc memp_PBUF_POOL;
+extern "C" const Ps2MempDesc memp_PBUF;
+extern "C" const Ps2MempDesc memp_TCP_PCB;
+extern "C" const Ps2MempDesc memp_TCP_SEG;
+extern "C" const Ps2MempDesc memp_NETBUF;
+#endif
+
 namespace JavaNetwork
 {
 namespace
@@ -222,6 +238,36 @@ PlatformMutex &ps2DeadTargetsLock()
     return lock;
 }
 
+// 05-12: in MP the world stayed black because recv stopped after ~1.4 KB (one TCP segment)
+// while UDP sends still worked. This counts what is left in lwIP's fixed pools (receive
+// buffers, TCP connections, segments) to tell pool exhaustion from a stalled driver.
+
+int ps2MempFree(const Ps2MempDesc &desc)
+{
+    if (desc.tab == nullptr)
+        return -1;
+    int count = 0;
+    void *node = *desc.tab;
+    // Bounded: the tcpip thread may change the list while we walk it.
+    while (node != nullptr && count <= desc.num)
+    {
+        ++count;
+        node = *static_cast<void **>(node);
+    }
+    return count;
+}
+
+void ps2LogLwipPools(const char *why)
+{
+    MC_LOG_WARN("network", "[PS2] lwip free (%s): pbufPool=%d/%u pbuf=%d/%u tcpPcb=%d/%u tcpSeg=%d/%u netbuf=%d/%u\n",
+                why,
+                ps2MempFree(memp_PBUF_POOL), (unsigned)memp_PBUF_POOL.num,
+                ps2MempFree(memp_PBUF), (unsigned)memp_PBUF.num,
+                ps2MempFree(memp_TCP_PCB), (unsigned)memp_TCP_PCB.num,
+                ps2MempFree(memp_TCP_SEG), (unsigned)memp_TCP_SEG.num,
+                ps2MempFree(memp_NETBUF), (unsigned)memp_NETBUF.num);
+}
+
 struct Ps2DeadTarget
 {
     std::uint32_t addr;
@@ -249,7 +295,9 @@ void ps2MarkTargetDead(const sockaddr_in &target)
             slot = &dead;
     slot->addr = target.sin_addr.s_addr;
     slot->port = target.sin_port;
-    slot->untilMs = System::currentTimeMillis() + 5 * 60 * 1000;
+    // 30 s, not 5 min: on the real PS2 (05-12) a slow failure while the stack was choking
+    // marked BOTH live servers dead and the user got "connection refused" for minutes.
+    slot->untilMs = System::currentTimeMillis() + 30 * 1000;
 }
 
 int ps2GuardedConnect(int fd, const sockaddr_in &target)
@@ -275,6 +323,7 @@ int ps2GuardedConnect(int fd, const sockaddr_in &target)
     const long_t tookMs = System::currentTimeMillis() - startMs;
     MC_LOG_INFO("network", "[PS2] connect() port %u rc=%d errno=%d after %ld ms\n", port, rc,
                 rc == 0 ? 0 : savedErrno, (long)tookMs);
+    ps2LogLwipPools("after connect");
     if (rc < 0 && savedErrno != EINPROGRESS && savedErrno != EWOULDBLOCK && tookMs > 3000)
         ps2MarkTargetDead(target);
     errno = savedErrno;
@@ -381,6 +430,9 @@ public:
                 loggedLongWait = true;
                 MC_LOG_WARN("network", "[PS2] recv waiting >3s fd=%d errno=%d received=%u\n", socketFd,
                             errno, (unsigned)receivedBytes.load(std::memory_order_relaxed));
+#ifndef PS2_REMOTE_DEBUG
+                ps2LogLwipPools("recv waiting");
+#endif
             }
 
 #ifdef PS2_REMOTE_DEBUG
