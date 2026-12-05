@@ -1,3 +1,4 @@
+#include "platform/Diagnostics.h"
 #include "platform/Log.h"
 #include "NetClientHandler.h"
 #include "java/Arithmetic.h"
@@ -200,17 +201,23 @@ void NetClientHandler::processReadPackets()
 
 void NetClientHandler::handleLogin(Packet1Login* packet)
 {
+    // 05-12: the PS2 died on the second 1.12.2 join of one boot right after "join game",
+    // before GuiDownloadTerrain. These checkpoints (memory + step) show which step it was.
+    platformMemoryCheckpoint("login start");
     delete mc->playerController;
     mc->playerController = new PlayerControllerMP(mc, this);
     playerControllerOwnsHandler = true;
     mc->statFileWriter->readStat(StatList::joinMultiplayerStat, 1);
+    platformMemoryCheckpoint("login controller");
     
     WorldType::initialize();
     WorldSettings settings(0LL, packet->serverMode, false, false, packet->terrainType != nullptr ? packet->terrainType : WorldType::DEFAULT);
     worldClient = new WorldClient(this, settings, packet->dimension, packet->difficultySetting);
     worldClient->multiplayerWorld = true;
+    platformMemoryCheckpoint("login WorldClient");
     
     mc->changeWorld1(worldClient);
+    platformMemoryCheckpoint("login changeWorld done");
     mc->thePlayer->dimension = packet->dimension;
     mc->displayGuiScreen(new GuiDownloadTerrain(this));
     mc->thePlayer->entityId = packet->protocolVersion;

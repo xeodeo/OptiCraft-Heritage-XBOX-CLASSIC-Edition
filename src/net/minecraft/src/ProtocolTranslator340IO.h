@@ -90,6 +90,10 @@ private:
 	int port_;
 	translator340::Session session_;
 	std::vector<uint8_t> frame_;
+	// PS2 breadcrumb counters, per connection: as statics the second join of a boot
+	// logged nothing (the counts were past their limits from the first session).
+	unsigned rxRawFrames_ = 0;
+	unsigned rxFrames_ = 0;
 	std::vector<uint8_t> plain_;
 #if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
 	std::unique_ptr<EncryptionAdapter340> encryption_;

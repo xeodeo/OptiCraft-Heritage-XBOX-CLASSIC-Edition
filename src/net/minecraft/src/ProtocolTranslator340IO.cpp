@@ -213,7 +213,7 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 #if PLATFORM_PS2
 		// 04-12: the join still froze after [rx] #6 (0x2c). These say whether the next frame's
 		// bytes never arrive (stuck in is.read = network) or arrive and inflate hangs.
-		static unsigned s_rawFrames = 0;
+		unsigned &s_rawFrames = rxRawFrames_;
 		const bool crumb = ++s_rawFrames <= 40;
 		if (crumb)
 		{
@@ -331,7 +331,7 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 		// (user 02-12-2026). Breadcrumbs, flushed one by one, show the last
 		// packet that got in and how much heap was left when it froze.
 		{
-			static unsigned s_frames = 0;
+			unsigned &s_frames = rxFrames_;
 			++s_frames;
 			if (s_frames <= 80 || (s_frames & 63) == 0)
 			{

@@ -3000,6 +3000,7 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
 
     if (world != nullptr)
     {
+        platformMemoryCheckpoint("changeWorld enter");
         playerController->onWorldChanged(world);
         if (!isMultiplayerWorld())
         {
