@@ -789,11 +789,54 @@ intptr_t ps2TcpConnect(const char *host, int port, int, const char *&outError)
     const int noDelay = 1;
     (void)::setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &noDelay, sizeof(noDelay));
 
-    if (::connect(fd, reinterpret_cast<sockaddr *>(&target), sizeof(target)) < 0)
+    // 05-12 (real PS2): a blocking connect() is one ps2ipc_connect RPC, and that RPC holds
+    // Ps2IopLock for as long as it blocks -- ~19 s to an unreachable host (skins, HTTPS).
+    // For those 19 s nothing else could talk to the IOP: the 1.12.2 join stopped reading
+    // (the server dropped us at exactly 19 s, twice), the UDP log froze mid-line and the
+    // music thread could not feed audsrv, which kept looping its last piece. Same
+    // non-blocking connect + short select() slices as Socket::connectWithTimeout, so the
+    // lock is free between slices, capped at 5 s.
+    bool nonBlocking = fcntl(fd, F_SETFL, O_NONBLOCK) == 0;
+    int fionbio = 1;
+    if (!nonBlocking)
+        nonBlocking = _ps2sdk_ioctl(fd, FIONBIO, &fionbio) == 0;
+    bool ok = false;
+    if (::connect(fd, reinterpret_cast<sockaddr *>(&target), sizeof(target)) == 0)
+        ok = true;
+    else if (nonBlocking && (errno == EINPROGRESS || errno == EWOULDBLOCK || errno == EALREADY))
+    {
+        const long_t deadline = System::currentTimeMillis() + 5000;
+        while (System::currentTimeMillis() < deadline)
+        {
+            fd_set writeSet;
+            FD_ZERO(&writeSet);
+            FD_SET(fd, &writeSet);
+            timeval tv{};
+            tv.tv_usec = 100 * 1000;
+            const int ready = select(fd + 1, nullptr, &writeSet, nullptr, &tv);
+            if (ready > 0)
+            {
+                int socketError = 0;
+                socklen_t length = sizeof(socketError);
+                ok = getsockopt(fd, SOL_SOCKET, SO_ERROR, &socketError, &length) == 0 && socketError == 0;
+                break;
+            }
+            if (ready < 0 && errno != EINTR)
+                break;
+        }
+    }
+    if (!ok)
     {
         ::close(fd);
         outError = "tcp connect failed";
+        MC_LOG_WARN("network", "[PS2] https connect to %s:%d failed (errno=%d)\n", host, port, errno);
         return -1;
+    }
+    // Back to blocking; ConsoleHttp/ConsoleTls already pass MSG_DONTWAIT.
+    if (nonBlocking && fcntl(fd, F_SETFL, 0) != 0)
+    {
+        fionbio = 0;
+        (void)_ps2sdk_ioctl(fd, FIONBIO, &fionbio);
     }
     return static_cast<intptr_t>(fd);
 }
