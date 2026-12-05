@@ -16,6 +16,53 @@ extern "C" void xboxNetLogSend(const char* line);
 // Usuario 30-11-2026: mismo flujo que Xbox para ver el log en vivo y
 // diagnosticar donde se va el lag de PS2.
 extern "C" void ps2NetLogSend(const char* line);
+
+#include <kernel.h>
+
+namespace
+{
+// 05-12: the log had no lock. The 1.12.2 reader thread and the main thread wrote at the same
+// time into one FILE and one lwIP UDP socket, which lwIP does not allow from two threads at
+// once. Each 1.12.2 join that froze did so while both threads were logging (the console, the
+// UDP log and the music all stopped together). The guard is recursive per thread because
+// ps2NetLogSend logs its own send errors through McLog::write.
+int g_ps2LogSema = -1;
+volatile int g_ps2LogOwner = -1;
+
+class Ps2LogGuard
+{
+public:
+    Ps2LogGuard()
+    {
+        if (g_ps2LogSema < 0)
+        {
+            ee_sema_t sema{};
+            sema.init_count = 1;
+            sema.max_count = 1;
+            sema.option = 0;
+            g_ps2LogSema = CreateSema(&sema);
+        }
+        const int me = GetThreadId();
+        if (g_ps2LogSema < 0 || g_ps2LogOwner == me)
+            return;
+        WaitSema(g_ps2LogSema);
+        g_ps2LogOwner = me;
+        owns_ = true;
+    }
+    ~Ps2LogGuard()
+    {
+        if (!owns_)
+            return;
+        g_ps2LogOwner = -1;
+        SignalSema(g_ps2LogSema);
+    }
+    Ps2LogGuard(const Ps2LogGuard&) = delete;
+    Ps2LogGuard& operator=(const Ps2LogGuard&) = delete;
+
+private:
+    bool owns_ = false;
+};
+}
 #endif
 
 #if PLATFORM_WII
@@ -237,6 +284,9 @@ const char* McLog::sessionFilePath()
 void McLog::flush()
 {
 #if MC_LOG_LEVEL > 0
+#if PLATFORM_PS2
+    Ps2LogGuard guard;
+#endif
     if (g_logFile)
         commitFile();
 #endif
@@ -291,6 +341,9 @@ void McLog::write(Level level, const char* category, const char* fmt, ...)
     char line[896];
     ::snprintf(line, sizeof(line), "[MC][%s][%s] %s", levelName(level), safeCategory, message);
 
+#if PLATFORM_PS2
+    Ps2LogGuard guard;
+#endif
     if (g_logFile)
         writeFile(line, level, safeCategory);
     else
