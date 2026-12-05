@@ -184,6 +184,23 @@ bool parseIopIpv4Literal(const std::string &text, in_addr &address)
 
 #else
 constexpr int kSocketDontWait = MSG_DONTWAIT;
+
+// Both routes to lwIP's non-blocking flag. libcglue's fcntl(F_SETFL) answered 0 on the real
+// console while connect() still blocked (05-12), so FIONBIO goes through the socket ioctl too.
+struct Ps2NonBlock
+{
+    bool ioctlOk;
+    bool fcntlOk;
+};
+
+Ps2NonBlock ps2SetNonBlocking(int fd, bool on)
+{
+    int value = on ? 1 : 0;
+    Ps2NonBlock result{};
+    result.ioctlOk = _ps2sdk_ioctl(fd, FIONBIO, &value) == 0;
+    result.fcntlOk = fcntl(fd, F_SETFL, on ? O_NONBLOCK : 0) == 0;
+    return result;
+}
 #endif
 class Ps2Socket final : public Socket
 {
@@ -420,16 +437,18 @@ private:
     bool connectWithTimeout(int socketFd, const sockaddr_in &target)
     {
         // Real PS2 03-12: fcntl(F_GETFL) failed on libcglue sockets, so this fell back to the blocking
-        // connect (19 s per try, measured). Try F_SETFL alone, then the libcglue ioctl (FIONBIO).
-        bool nonBlocking = fcntl(socketFd, F_SETFL, O_NONBLOCK) == 0;
-        int fionbio = 1;
-        if (!nonBlocking)
-            nonBlocking = _ps2sdk_ioctl(socketFd, FIONBIO, &fionbio) == 0;
+        // connect (19 s per try, measured). 05-12: F_SETFL "succeeded" but the connect still blocked
+        // (a server-list ping to a dead port stayed in connect() for minutes and then returned
+        // errno 113, starving the 1.12.2 join behind it). F_SETFL returning 0 does not mean lwIP on
+        // the IOP got the flag, so send FIONBIO through the socket ioctl as well.
+        const Ps2NonBlock mode = ps2SetNonBlocking(socketFd, true);
+        const bool nonBlocking = mode.ioctlOk || mode.fcntlOk;
         static bool s_loggedMode = false;
         if (!s_loggedMode)
         {
             s_loggedMode = true;
-            MC_LOG_INFO("network", "[PS2] non-blocking connect %s\n", nonBlocking ? "enabled" : "UNAVAILABLE (blocking)");
+            MC_LOG_INFO("network", "[PS2] non-blocking connect ioctl=%d fcntl=%d\n", mode.ioctlOk ? 1 : 0,
+                        mode.fcntlOk ? 1 : 0);
         }
         if (!nonBlocking)
         {
@@ -443,7 +462,14 @@ private:
         }
 
         bool ok = false;
-        if (::connect(socketFd, reinterpret_cast<const sockaddr *>(&target), sizeof(target)) == 0)
+        const long_t connectStartMs = System::currentTimeMillis();
+        const int connectRc = ::connect(socketFd, reinterpret_cast<const sockaddr *>(&target), sizeof(target));
+        const int connectErrno = errno;
+        // Diagnostic 05-12: a non-blocking connect returns at once; hundreds of ms means it blocked.
+        MC_LOG_INFO("network", "[PS2] connect() rc=%d errno=%d after %ld ms\n", connectRc,
+                    connectRc == 0 ? 0 : connectErrno, (long)(System::currentTimeMillis() - connectStartMs));
+        errno = connectErrno;
+        if (connectRc == 0)
             ok = true;
         else if (errno == EINPROGRESS || errno == EWOULDBLOCK || errno == EALREADY)
         {
@@ -482,11 +508,7 @@ private:
             MC_LOG_WARN("network", "[PS2] TCP connect failed errno=%d\n", errno);
 
         // Back to blocking: the rest of the socket code already passes MSG_DONTWAIT where it needs to.
-        if (fcntl(socketFd, F_SETFL, 0) != 0)
-        {
-            fionbio = 0;
-            (void)_ps2sdk_ioctl(socketFd, FIONBIO, &fionbio);
-        }
+        (void)ps2SetNonBlocking(socketFd, false);
         return ok;
     }
 #endif
@@ -796,10 +818,8 @@ intptr_t ps2TcpConnect(const char *host, int port, int, const char *&outError)
     // music thread could not feed audsrv, which kept looping its last piece. Same
     // non-blocking connect + short select() slices as Socket::connectWithTimeout, so the
     // lock is free between slices, capped at 5 s.
-    bool nonBlocking = fcntl(fd, F_SETFL, O_NONBLOCK) == 0;
-    int fionbio = 1;
-    if (!nonBlocking)
-        nonBlocking = _ps2sdk_ioctl(fd, FIONBIO, &fionbio) == 0;
+    const Ps2NonBlock mode = ps2SetNonBlocking(fd, true);
+    const bool nonBlocking = mode.ioctlOk || mode.fcntlOk;
     bool ok = false;
     if (::connect(fd, reinterpret_cast<sockaddr *>(&target), sizeof(target)) == 0)
         ok = true;
@@ -833,11 +853,8 @@ intptr_t ps2TcpConnect(const char *host, int port, int, const char *&outError)
         return -1;
     }
     // Back to blocking; ConsoleHttp/ConsoleTls already pass MSG_DONTWAIT.
-    if (nonBlocking && fcntl(fd, F_SETFL, 0) != 0)
-    {
-        fionbio = 0;
-        (void)_ps2sdk_ioctl(fd, FIONBIO, &fionbio);
-    }
+    if (nonBlocking)
+        (void)ps2SetNonBlocking(fd, false);
     return static_cast<intptr_t>(fd);
 }
 
