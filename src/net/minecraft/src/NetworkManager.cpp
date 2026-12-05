@@ -346,6 +346,8 @@ void NetworkManager::networkShutdown(const std::string &s, const std::vector<std
 	if (!running)
 		return;
 
+	// 05-12: a PS2 1.12.2 session ended in GuiConnectFailed with no trace of why.
+	MC_LOG_WARN("network", "connection closed: %s %s\n", s.c_str(), aobj.empty() ? "" : aobj[0].c_str());
 	terminationReason = s;
 	field_20101_t = aobj;
 	terminating = true;

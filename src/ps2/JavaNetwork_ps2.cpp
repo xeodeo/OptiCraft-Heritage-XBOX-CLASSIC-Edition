@@ -201,6 +201,85 @@ Ps2NonBlock ps2SetNonBlocking(int fd, bool on)
     result.fcntlOk = fcntl(fd, F_SETFL, on ? O_NONBLOCK : 0) == 0;
     return result;
 }
+
+// 05-12 (real PS2): connect() blocks in ps2ips whatever flag the socket has -- measured 18 s
+// to a port the PC firewall drops, with FIONBIO and F_SETFL both accepted. ps2ips runs one
+// RPC at a time, so for those 18 s no socket in the game can send or receive: a server-list
+// ping to a dead entry froze the 1.12.2 join that started right after it. Since the wait
+// cannot be shortened, (1) a host:port whose connect failed slowly is skipped for 5 minutes,
+// and (2) connects never overlap: a new one waits for the one in flight.
+// Function-local statics: built on first use (no static-init order risk). The R5900 has no
+// atomic compare-exchange, so both are kernel-semaphore mutexes.
+PlatformMutex &ps2ConnectLock()
+{
+    static PlatformMutex lock;
+    return lock;
+}
+
+PlatformMutex &ps2DeadTargetsLock()
+{
+    static PlatformMutex lock;
+    return lock;
+}
+
+struct Ps2DeadTarget
+{
+    std::uint32_t addr;
+    std::uint16_t port;
+    long_t untilMs;
+};
+Ps2DeadTarget s_deadTargets[8] = {};
+
+bool ps2TargetIsDead(const sockaddr_in &target)
+{
+    std::lock_guard<PlatformMutex> guard(ps2DeadTargetsLock());
+    const long_t now = System::currentTimeMillis();
+    for (const Ps2DeadTarget &dead : s_deadTargets)
+        if (dead.untilMs > now && dead.addr == target.sin_addr.s_addr && dead.port == target.sin_port)
+            return true;
+    return false;
+}
+
+void ps2MarkTargetDead(const sockaddr_in &target)
+{
+    std::lock_guard<PlatformMutex> guard(ps2DeadTargetsLock());
+    Ps2DeadTarget *slot = &s_deadTargets[0];
+    for (Ps2DeadTarget &dead : s_deadTargets)
+        if (dead.untilMs < slot->untilMs)
+            slot = &dead;
+    slot->addr = target.sin_addr.s_addr;
+    slot->port = target.sin_port;
+    slot->untilMs = System::currentTimeMillis() + 5 * 60 * 1000;
+}
+
+int ps2GuardedConnect(int fd, const sockaddr_in &target)
+{
+    const unsigned port = ntohs(target.sin_port);
+    if (ps2TargetIsDead(target))
+    {
+        MC_LOG_WARN("network", "[PS2] connect to port %u skipped: it did not answer a moment ago\n", port);
+        errno = EHOSTUNREACH;
+        return -1;
+    }
+    // One connect at a time: a join started while a ping is stuck waits here instead of
+    // having its own socket starved by ps2ips.
+    std::lock_guard<PlatformMutex> guard(ps2ConnectLock());
+    if (ps2TargetIsDead(target))
+    {
+        errno = EHOSTUNREACH;
+        return -1;
+    }
+    const long_t startMs = System::currentTimeMillis();
+    const int rc = ::connect(fd, reinterpret_cast<const sockaddr *>(&target), sizeof(target));
+    const int savedErrno = errno;
+    const long_t tookMs = System::currentTimeMillis() - startMs;
+    MC_LOG_INFO("network", "[PS2] connect() port %u rc=%d errno=%d after %ld ms\n", port, rc,
+                rc == 0 ? 0 : savedErrno, (long)tookMs);
+    if (rc < 0 && savedErrno != EINPROGRESS && savedErrno != EWOULDBLOCK && tookMs > 3000)
+        ps2MarkTargetDead(target);
+    errno = savedErrno;
+    return rc;
+}
 #endif
 class Ps2Socket final : public Socket
 {
@@ -453,7 +532,7 @@ private:
         if (!nonBlocking)
         {
             // Old behaviour if the stack refuses non-blocking mode.
-            if (::connect(socketFd, reinterpret_cast<const sockaddr *>(&target), sizeof(target)) < 0)
+            if (ps2GuardedConnect(socketFd, target) < 0)
             {
                 MC_LOG_WARN("network", "[PS2] TCP blocking connect failed errno=%d\n", errno);
                 return false;
@@ -462,13 +541,7 @@ private:
         }
 
         bool ok = false;
-        const long_t connectStartMs = System::currentTimeMillis();
-        const int connectRc = ::connect(socketFd, reinterpret_cast<const sockaddr *>(&target), sizeof(target));
-        const int connectErrno = errno;
-        // Diagnostic 05-12: a non-blocking connect returns at once; hundreds of ms means it blocked.
-        MC_LOG_INFO("network", "[PS2] connect() rc=%d errno=%d after %ld ms\n", connectRc,
-                    connectRc == 0 ? 0 : connectErrno, (long)(System::currentTimeMillis() - connectStartMs));
-        errno = connectErrno;
+        const int connectRc = ps2GuardedConnect(socketFd, target);
         if (connectRc == 0)
             ok = true;
         else if (errno == EINPROGRESS || errno == EWOULDBLOCK || errno == EALREADY)
@@ -821,7 +894,7 @@ intptr_t ps2TcpConnect(const char *host, int port, int, const char *&outError)
     const Ps2NonBlock mode = ps2SetNonBlocking(fd, true);
     const bool nonBlocking = mode.ioctlOk || mode.fcntlOk;
     bool ok = false;
-    if (::connect(fd, reinterpret_cast<sockaddr *>(&target), sizeof(target)) == 0)
+    if (ps2GuardedConnect(fd, target) == 0)
         ok = true;
     else if (nonBlocking && (errno == EINPROGRESS || errno == EWOULDBLOCK || errno == EALREADY))
     {
