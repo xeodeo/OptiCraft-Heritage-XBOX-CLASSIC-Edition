@@ -226,7 +226,9 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 		if (static_cast<uint32_t>(is.gcount()) != total)
 			throw std::runtime_error("Truncated 1.12.2 frame");
 #if PLATFORM_PS2
-		if (crumb && total > 256)
+		// 05-12: every size now. The join froze after "frame 1 len=3 reading" with no
+		// "[rx] #1" line, which cannot tell a body that never arrived from a stall after it.
+		if (crumb)
 		{
 			MC_LOG_INFO("net340", "[rx] frame %u read ok\n", s_rawFrames);
 			ps2NetLogSettle();

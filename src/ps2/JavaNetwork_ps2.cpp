@@ -270,11 +270,22 @@ public:
         if (buffer == nullptr || length <= 0)
             return -1;
 
+        // 05-12 diagnostic (1.12.2 join froze reading a 3-byte frame): says once per
+        // wait whether recv keeps answering "would block" while the server has already
+        // sent the login burst, i.e. the bytes never reach the EE.
+        const long_t waitStartMs = System::currentTimeMillis();
+        bool loggedLongWait = false;
         while (!closing.load(std::memory_order_acquire))
         {
             const int socketFd = fd.load(std::memory_order_acquire);
             if (socketFd < 0)
                 return -1;
+            if (!loggedLongWait && System::currentTimeMillis() - waitStartMs > 3000)
+            {
+                loggedLongWait = true;
+                MC_LOG_WARN("network", "[PS2] recv waiting >3s fd=%d errno=%d received=%u\n", socketFd,
+                            errno, (unsigned)receivedBytes.load(std::memory_order_relaxed));
+            }
 
 #ifdef PS2_REMOTE_DEBUG
             const int count = ps2ipc_recv(socketFd, buffer, length, 0);
@@ -304,7 +315,11 @@ public:
             }
 #else
             if (errno != EAGAIN && errno != EWOULDBLOCK)
+            {
+                MC_LOG_WARN("network", "[PS2] recv failed fd=%d count=%d errno=%d received=%u\n", socketFd,
+                            count, errno, (unsigned)receivedBytes.load(std::memory_order_relaxed));
                 return count;
+            }
 #endif
 
             // Keep recv cooperative on real hardware. A blocking recv() otherwise
