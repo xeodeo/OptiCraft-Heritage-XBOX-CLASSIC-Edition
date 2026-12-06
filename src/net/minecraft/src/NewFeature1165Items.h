@@ -6,6 +6,7 @@
 
 class Enchantment;
 class EntityPlayer;
+class Item;
 
 // Mojang 1.16.5 items and enchantments the 1.16.5 Nether structures need
 // (buzon 166, step 2: bastion / ruined portal loot). Only reachable in
@@ -17,6 +18,25 @@ class EntityPlayer;
 namespace Mojang1165Names
 {
 const char *find(const std::string &key, bool spanish);
+}
+
+// Item ids after the NewFeatures item table (2300..2353), never moved.
+namespace Mojang1165Items
+{
+constexpr int FIRST_ID = 2354;
+constexpr int MUSIC_DISC_PIGSTEP_ID = 2354;
+constexpr int LAST_ID = 2354;
+
+// item/generated sprites in the NewFeatures item atlas (make_newfeatures_pak.py
+// MOJANG1165_ITEM_ICONS).
+constexpr int ICON_MUSIC_DISC_PIGSTEP = 54;
+
+extern Item *musicDiscPigstep;
+
+// From NewFeatures::registerItems / initCreativeTabs.
+void registerItems();
+void initCreativeTabs();
+inline bool isItem(int itemId) { return itemId >= FIRST_ID && itemId <= LAST_ID; }
 }
 
 namespace Mojang1165Enchantments

@@ -642,12 +642,17 @@ void registerItems()
         item->setItemName(def.key);
         s_craftItems[i] = item;
     }
+
+    // Mojang 1.16.5 items with classes of their own (ids 2354+).
+    Mojang1165Items::registerItems();
 }
 
 void initCreativeTabs()
 {
     if (CreativeTabs::tabBlock == nullptr)
         return;
+
+    Mojang1165Items::initCreativeTabs();
 
     // Assign stair display blocks to Building Blocks (getSubBlocks expands all 56 stairs).
     for (int i = 0; i < STAIR_DISPLAY_COUNT; ++i)
@@ -1176,7 +1181,7 @@ bool isNewFeatureItem(int itemId)
 {
     return isNewFeatureBlock(itemId) ||
            (itemId >= BED_SIGN_ITEM_FIRST_ID && itemId <= BED_SIGN_ITEM_LAST_ID) ||
-           isCraftItem(itemId);
+           isCraftItem(itemId) || Mojang1165Items::isItem(itemId);
 }
 
 bool isItemAllowedInCurrentWorld(int itemId)

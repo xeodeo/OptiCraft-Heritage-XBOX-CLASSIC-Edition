@@ -620,6 +620,18 @@ CRAFT_ITEMS = [
 ]
 CRAFT_ITEMS_1165 = {"iron_nugget"}
 SOUL_PARTICLE_FIRST_ICON = 112
+# Mojang 1.16.5 item/generated sprites of the items in NewFeature1165Items
+# (icon indices must match Mojang1165Items there).
+MOJANG1165_ITEM_ICONS = {
+    "music_disc_pigstep": 54,
+    "spectral_arrow": 55,
+    "crossbow_standby": 56,
+    "crossbow_pulling_0": 57,
+    "crossbow_pulling_1": 58,
+    "crossbow_pulling_2": 59,
+    "crossbow_arrow": 85,
+    "crossbow_firework": 86,
+}
 
 GLASS = {key for key, _, _ in NEW if key.endswith("_stained_glass")}
 CUTOUT = {"copper_grate", "azalea_leaves", "flowering_azalea_leaves"} | MORE_CUTOUT
@@ -1175,6 +1187,10 @@ def main():
         icon = Image.open(path).convert("RGBA")
         idx = CRAFT_FIRST_ICON + i
         item_atlas.paste(icon, ((idx % 16) * 16, (idx // 16) * 16))
+
+    for key, idx in MOJANG1165_ITEM_ICONS.items():
+        path = os.path.join(MC1165_ITEM_TEXTURES, key + ".png")
+        item_atlas.paste(Image.open(path).convert("RGBA"), ((idx % 16) * 16, (idx // 16) * 16))
 
     # Mojang 1.16.5 particle/soul_0..10 (ParticleTypes.SOUL, soul speed): the
     # 11 animation frames at icons 112..122 (EntitySoulFX, layer 7).

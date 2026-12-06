@@ -7,10 +7,12 @@
 #include "BlockFence.h"
 #include "BlockFenceGate.h"
 #include "BlockWall.h"
+#include "CreativeTabs.h"
 #include "Enchantment.h"
 #include "EnchantmentHelper.h"
 #include "EntityPlayer.h"
 #include "InventoryPlayer.h"
+#include "ItemRecord.h"
 #include "ItemStack.h"
 #include "MathHelper.h"
 #include "NewFeature1165Blocks.h"
@@ -31,6 +33,7 @@ struct Name
 // en_us.json / es_es.json of 1.16.5.
 const Name kNames[] = {
     {"soul_speed", "Soul Speed", "Velocidad del alma"},
+    {"music_disc_pigstep", "Music Disc", "Disco de música"},
 };
 }
 
@@ -61,6 +64,31 @@ public:
     int getMaxEnchantability(int level) const override { return getMinEnchantability(level) + 15; }
     int getMaxLevel() const override { return 3; }
 };
+}
+
+namespace Mojang1165Items
+{
+Item *musicDiscPigstep = nullptr;
+
+void registerItems()
+{
+    if (musicDiscPigstep != nullptr)
+        return;
+    // from Mojang 1.16.5 Items.MUSIC_DISC_PIGSTEP: RecordItem(13, MUSIC_DISC_PIGSTEP),
+    // stacks to 1, rare; "Lena Raine - Pigstep" (item.minecraft.music_disc_pigstep.desc).
+    // Plays streaming/pigstep (records/pigstep of the 1.16.5 assets).
+    musicDiscPigstep = (new ItemRecord(MUSIC_DISC_PIGSTEP_ID - 256, "pigstep", "Lena Raine - Pigstep", 13))
+        ->setTextureFile("/newfeatures_items.png")
+        ->setIconIndex(ICON_MUSIC_DISC_PIGSTEP)
+        ->setItemName("music_disc_pigstep");
+}
+
+void initCreativeTabs()
+{
+    // TAB_MISC, as the other music discs.
+    if (musicDiscPigstep != nullptr)
+        musicDiscPigstep->setCreativeTab(CreativeTabs::tabMisc);
+}
 }
 
 namespace Mojang1165Enchantments

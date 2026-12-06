@@ -3,6 +3,7 @@
 #include "World.h"
 #include "TileEntityRecordPlayer.h"
 #include "Item.h"
+#include "ItemRecord.h"
 #include "EntityItem.h"
 #include "ItemStack.h"
 #include "EntityPlayer.h"
@@ -83,6 +84,10 @@ int_t BlockJukeBox::getComparatorInputOverride(World *world, int_t i, int_t j, i
 	TileEntityRecordPlayer *tile = dynamic_cast<TileEntityRecordPlayer *>(world->getBlockTileEntity(i, j, k));
 	if (tile == nullptr || tile->record <= 0 || Item::record13 == nullptr)
 		return 0;
+	// from Mojang 1.16.5 RecordItem.getAnalogOutput (pigstep: 13).
+	ItemRecord *record = tile->record < Item::ITEM_LIST_SIZE ? dynamic_cast<ItemRecord *>(Item::itemsList[tile->record]) : nullptr;
+	if (record != nullptr && record->analogOutput > 0)
+		return record->analogOutput;
 	return tile->record + 1 - Item::record13->shiftedIndex;
 }
 

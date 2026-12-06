@@ -3524,7 +3524,7 @@ void RenderGlobal::updateAllRenderers()
 void RenderGlobal::playRecord(const jstring &s, int_t i, int_t j, int_t k)
 {
 	if (!s.empty())
-		mc->ingameGUI->setRecordPlayingMessage("C418 - " + s);
+		mc->ingameGUI->setRecordPlayingMessage(ItemRecord::titleForRecord(s));
 
 	mc->sndManager->playStreaming(s, i, j, k, 1.0f, 1.0f);
 }
