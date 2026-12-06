@@ -496,6 +496,9 @@ std::string StringTranslate::translateUi(const std::string &english)
         // "\xb1ec" como un unico escape hex (error C7744).
         if (english == "Animated Character") return "Mu\xc3\xb1" "eco animado";
         if (english == "Safe Area") return "Zona segura";
+        if (english == "Performance Mode") return "Modo rendimiento";
+        if (english == "Unlock FPS") return "Desbloquear FPS";
+        if (english == "LOCKED") return "BLOQUEADO";
         if (english == "30 FPS Limit") return "L\xc3\xadmite de 30 FPS";
         if (english == "Deflicker Filter") return "Filtro antiparpadeo";
         if (english == "Fog") return "Niebla";

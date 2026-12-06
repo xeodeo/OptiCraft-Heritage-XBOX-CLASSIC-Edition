@@ -23,6 +23,9 @@
 // Rung 2 (32 blocks, 5x5) stays the default so memory and FPS match earlier
 // builds; singleplayer ranges from 1..6 chunks, multiplayer is capped at 3.
 #define PS2_VIEW_DISTANCE_MIN_RADIUS 1
+// From erluza 8087fd86: fixed rung used by the reversible Performance Mode toggle.
+#define PS2_PERFORMANCE_VIEW_RADIUS 2
+#define PS2_PERFORMANCE_FINE_BLOCKS (PS2_PERFORMANCE_VIEW_RADIUS * 16)
 #define PS2_VIEW_DISTANCE_DEFAULT_RADIUS PS2_VISIBLE_CHUNK_RADIUS
 #define PS2_VIEW_DISTANCE_MAX_RADIUS 6
 #define PS2_MP_MAX_VIEW_DISTANCE_RADIUS 3

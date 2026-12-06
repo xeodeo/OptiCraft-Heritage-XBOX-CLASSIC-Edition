@@ -8,6 +8,7 @@
 #include "lwjgl/Display.h"
 
 #include "client/Minecraft.h"
+#include "net/minecraft/src/GameSettings.h"
 #include "net/minecraft/src/GuiScreen.h"
 #include "ps2/render/Ps2Tuning.h"
 #include "ps2/render/Ps2Draw2D.h"
@@ -805,15 +806,18 @@ void swapBuffers()
     // the old fallback paid every configured field even if the frame had already
     // overrun its budget. The hardware clock is monotonic and already backs the
     // renderer's per-frame budgets.
-    static int s_fieldsPerFrame = 0;
-    if (s_fieldsPerFrame == 0)
-    {
-        const int fieldHz = (gsGlobal->Mode == GS_MODE_PAL) ? 50 : 60;
-        s_fieldsPerFrame = Ps2FramePacingPolicy::fieldsPerFrame(fieldHz, PS2_TARGET_FPS);
-    }
+    // From erluza 8087fd86: the cap is read every frame so Performance Mode's
+    // "Unlock FPS" can lift it at runtime (0 = present on every field).
+    int targetFps = PS2_TARGET_FPS;
+    Minecraft *pacingMc = Minecraft::getMinecraft();
+    if (pacingMc != nullptr && pacingMc->gameSettings != nullptr &&
+        pacingMc->gameSettings->performanceMode && pacingMc->gameSettings->unlockFps)
+        targetFps = 0;
+    const int fieldHz = (gsGlobal->Mode == GS_MODE_PAL) ? 50 : 60;
+    const int s_fieldsPerFrame = Ps2FramePacingPolicy::fieldsPerFrame(fieldHz, targetFps);
 
     static std::uint64_t s_lastPresentUs = 0;
-    const std::uint64_t periodUs = Ps2FramePacingPolicy::targetPeriodUs(PS2_TARGET_FPS);
+    const std::uint64_t periodUs = Ps2FramePacingPolicy::targetPeriodUs(targetFps);
 
     // The first field is not optional. DISPFB2 is not latched at vblank, so the
     // flip below lands on whatever raster line the CRTC is scanning: presenting

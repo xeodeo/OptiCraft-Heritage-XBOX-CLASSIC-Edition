@@ -24,6 +24,9 @@
 #include "platform/PlatformTuning.h"
 #include "platform/PlatformUserSettings.h"
 #include "platform/Storage.h"
+#if PLATFORM_PS2
+#include "ps2/tuning/Ps2CoreTuning.h"
+#endif
 #include "net/minecraft/src/legacy/LegacyPanorama.h"
 #include "net/minecraft/src/legacy/LegacyUiScalePolicy.h"
 #include "skin/SkinManager.h"
@@ -223,6 +226,10 @@ void GameSettings::loadOptions()
 					newMainMenu = value == "true";
 				if (key == "welcome101Seen")
 					welcome101Seen = value == "true";
+				if (key == "performanceMode")
+					performanceMode = value == "true";
+				if (key == "unlockFps")
+					unlockFps = value == "true";
 				if (key == "legacyGuiScaleRestore")
 				{
 					legacyGuiScaleRestore = parseIntJava(value);
@@ -397,6 +404,17 @@ void GameSettings::loadOptions()
 	fovSetting = Config::limit(fovSetting, 0.0f, 1.0f);
 
 	ofRenderDistanceFine = platformViewDistanceClampFine(ofRenderDistanceFine);
+#if PLATFORM_PS2
+	// From erluza 8087fd86. Invariants, independent of key order in options.txt:
+	// Performance Mode pins the distance to 32 blocks, and the 30 FPS unlock only
+	// exists while Performance Mode is on.
+	unlockFps = unlockFps && performanceMode;
+	if (performanceMode && ofRenderDistanceFine > PS2_PERFORMANCE_FINE_BLOCKS)
+	{
+		ofRenderDistanceFine = PS2_PERFORMANCE_FINE_BLOCKS;
+		platformGameSettingsUpdateRenderDistanceFromFine(ofRenderDistanceFine, renderDistance);
+	}
+#endif
 	platformGameSettingsFinalizeLoad(*this);
 	PlatformUserSettings::setControllerDeadzone(controllerDeadzone);
 	// The key lookup table was built in setDefaults() with the default codes;
@@ -468,7 +486,7 @@ void GameSettings::saveOptionsNow()
 		"music", "sound", "invertYMouse", "mouseSensitivity", "fov", "viewDistance",
 		"guiScale", "particles", "bobView", "anaglyph3d", "advancedOpengl", "fpsLimit",
 		"difficulty", "fancyGraphics", "ao", "skin", "lastServer", "lang", "playerName", "playerName2", "selectedSkin", "selectedSkinP2", "legacyUI",
-		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "newMainMenu", "welcome101Seen", "legacyGuiScaleRestore",
+		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "newMainMenu", "welcome101Seen", "performanceMode", "unlockFps", "legacyGuiScaleRestore",
 		"showCoordinates", "fullbright", "hudSafeArea", "animatedCharacter",
 		"alternativeControllerLayout", "wiiAlternativeControls", "controllerDeadzone", "wiiStickDeadzone",
 		"ofFogFancy", "ofFogOff", "ofFogStart", "ofLoadFar", "ofPreloadedChunks", "ofOcclusionFancy",
@@ -558,6 +576,8 @@ void GameSettings::saveOptionsNow()
 	printwriter << "menuBackground:" << menuBackground << "\n";
 	printwriter << "newMainMenu:" << (newMainMenu ? "true" : "false") << "\n";
 	printwriter << "welcome101Seen:" << (welcome101Seen ? "true" : "false") << "\n";
+	printwriter << "performanceMode:" << (performanceMode ? "true" : "false") << "\n";
+	printwriter << "unlockFps:" << (unlockFps && performanceMode ? "true" : "false") << "\n";
 	printwriter << "legacyGuiScaleRestore:" << legacyGuiScaleRestore << "\n";
 	printwriter << "alternativeControllerLayout:" << (alternativeControllerLayout ? "true" : "false") << "\n";
 	printwriter << "controllerDeadzone:" << controllerDeadzone << "\n";

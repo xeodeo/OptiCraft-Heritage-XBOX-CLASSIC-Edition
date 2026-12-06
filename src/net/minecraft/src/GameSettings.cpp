@@ -182,6 +182,8 @@ void GameSettings::setDefaults()
     menuBackground = 0;
     newMainMenu = false;     // erluza defaults it on (newMainMenuDefault101); ours stays Legacy
     welcome101Seen = false;
+    performanceMode = false;
+    unlockFps = false;
     alternativeControllerLayout = false;
     controllerDeadzone = 0.20f;
     wiiDeflicker = true;

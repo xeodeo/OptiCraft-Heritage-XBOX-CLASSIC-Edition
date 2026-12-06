@@ -8,6 +8,29 @@
 #include "StringTranslate.h"
 #include "ScaledResolution.h"
 #include "Minecraft.h"
+#if PLATFORM_PS2
+#include "ps2/tuning/Ps2CoreTuning.h"
+
+// From erluza 8087fd86: PS2 Performance Mode row in the Java-style menu too
+// (the Legacy video menu has the same two toggles).
+namespace
+{
+constexpr int_t BUTTON_PERFORMANCE_MODE = 201;
+constexpr int_t BUTTON_UNLOCK_FPS = 202;
+
+std::string performanceModeLabel(bool enabled)
+{
+	return uiText("Performance Mode") + ": " + (enabled ? "ON" : "OFF");
+}
+
+std::string unlockFpsLabel(bool enabled, bool performanceMode)
+{
+	if (!performanceMode)
+		return uiText("Unlock FPS") + ": " + uiText("LOCKED");
+	return uiText("Unlock FPS") + ": " + (enabled ? "ON" : "OFF");
+}
+}
+#endif
 
 GuiPerformanceSettingsOF::GuiPerformanceSettingsOF(GuiScreen *parent, GameSettings *gamesettings)
 	: prevScreen(parent)
@@ -37,6 +60,17 @@ void GuiPerformanceSettingsOF::initGui()
 			controlList.push_back(new GuiSlider(opt->returnEnumOrdinal(), x, y, opt, settings->getKeyBinding(opt), settings->getOptionFloatValue(opt)));
 		++i;
 	}
+#if PLATFORM_PS2
+	const int_t profileY = height / 6 + 21 * 4 - 10;
+	controlList.push_back(new GuiSmallButton(BUTTON_PERFORMANCE_MODE, width / 2 - 155, profileY,
+		performanceModeLabel(settings->performanceMode)));
+	{
+		GuiSmallButton *unlock = new GuiSmallButton(BUTTON_UNLOCK_FPS, width / 2 + 5, profileY,
+			unlockFpsLabel(settings->unlockFps, settings->performanceMode));
+		unlock->enabled = settings->performanceMode;
+		controlList.push_back(unlock);
+	}
+#endif
 	controlList.push_back(new GuiButton(200, width / 2 - 100, height / 6 + 168 + 11, tr->translateKey("gui.done")));
 }
 
@@ -45,6 +79,25 @@ void GuiPerformanceSettingsOF::actionPerformed(GuiButton *button)
 	if (!button->enabled)
 		return;
 
+#if PLATFORM_PS2
+	if (button->id == BUTTON_PERFORMANCE_MODE)
+	{
+		settings->performanceMode = !settings->performanceMode;
+		if (!settings->performanceMode)
+			settings->unlockFps = false;
+		// Same as the Legacy menu: on = 32 blocks, off = the default rung.
+		const int_t radius = settings->performanceMode ? PS2_PERFORMANCE_VIEW_RADIUS : PS2_VIEW_DISTANCE_DEFAULT_RADIUS;
+		const float fraction =
+			static_cast<float>(radius - PS2_VIEW_DISTANCE_MIN_RADIUS) /
+			static_cast<float>(PS2_VIEW_DISTANCE_MAX_RADIUS - PS2_VIEW_DISTANCE_MIN_RADIUS);
+		settings->setOptionFloatValue(EnumOptions::RENDER_DISTANCE_FINE, fraction);
+	}
+	else if (button->id == BUTTON_UNLOCK_FPS && settings->performanceMode)
+	{
+		settings->unlockFps = !settings->unlockFps;
+		settings->saveOptions();
+	}
+#endif
 	if (button->id < 100 && dynamic_cast<GuiSmallButton *>(button) != nullptr)
 	{
 		settings->setOptionValue(static_cast<GuiSmallButton *>(button)->returnEnumOptions(), 1);

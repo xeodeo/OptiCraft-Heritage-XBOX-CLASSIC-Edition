@@ -20,6 +20,7 @@
 #include "platform/PlatformUserSettings.h"
 #if PLATFORM_PS2
 #include "ps2/render/Ps2Graphics.h"
+#include "ps2/tuning/Ps2CoreTuning.h"
 #endif
 
 namespace
@@ -45,6 +46,8 @@ enum LegacyVideoButtonId
     BUTTON_PROGRESSIVE = 316,
     BUTTON_MENU_BACKGROUND = 317,
     BUTTON_MAIN_MENU_STYLE = 318,
+    BUTTON_PERFORMANCE_MODE = 319,
+    BUTTON_UNLOCK_FPS = 320,
     BUTTON_PREV_PAGE = 397,
     BUTTON_NEXT_PAGE = 398,
     BUTTON_DONE = 399
@@ -58,7 +61,8 @@ LegacyVideoOptions::LegacyVideoOptions(GuiScreen *parent, GameSettings *settings
       viewBobbingCheckbox(nullptr), cloudsCheckbox(nullptr), fogCheckbox(nullptr), deflickerCheckbox(nullptr),
       frameCapCheckbox(nullptr), coordinatesCheckbox(nullptr), fullbrightCheckbox(nullptr),
       animatedCharacterCheckbox(nullptr),
-      opaqueIceCheckbox(nullptr), pocketOptimizationsCheckbox(nullptr), safeAreaSlider(nullptr), page(0)
+      opaqueIceCheckbox(nullptr), pocketOptimizationsCheckbox(nullptr), performanceModeCheckbox(nullptr),
+      unlockFpsCheckbox(nullptr), safeAreaSlider(nullptr), page(0)
 {
 }
 
@@ -82,6 +86,8 @@ void LegacyVideoOptions::rebuildControls()
     animatedCharacterCheckbox = nullptr;
     opaqueIceCheckbox = nullptr;
     pocketOptimizationsCheckbox = nullptr;
+    performanceModeCheckbox = nullptr;
+    unlockFpsCheckbox = nullptr;
     safeAreaSlider = nullptr;
 
     std::vector<int_t> items;
@@ -124,6 +130,10 @@ void LegacyVideoOptions::rebuildControls()
 #endif
 #if PLATFORM_PS2
     items.push_back(BUTTON_PROGRESSIVE);
+    // From erluza 8087fd86: reversible Performance Mode (32 blocks) and its
+    // 30 FPS cap unlock. The unlock row stays but is disabled while the mode is off.
+    items.push_back(BUTTON_PERFORMANCE_MODE);
+    items.push_back(BUTTON_UNLOCK_FPS);
 #endif
     // Only when Heritage has no room for it (480 lines, see
     // legacyMenuBackgroundInHeritage).
@@ -251,6 +261,17 @@ void LegacyVideoOptions::rebuildControls()
             controlList.push_back(new LegacyOptionCheckbox(BUTTON_PROGRESSIVE, x, y, w, h,
                 uiText("480p (on restart)"), Ps2Graphics::progressivePreference()));
             break;
+        case BUTTON_PERFORMANCE_MODE:
+            performanceModeCheckbox = new LegacyOptionCheckbox(BUTTON_PERFORMANCE_MODE, x, y, w, h,
+                uiText("Performance Mode"), settings->performanceMode);
+            controlList.push_back(performanceModeCheckbox);
+            break;
+        case BUTTON_UNLOCK_FPS:
+            unlockFpsCheckbox = new LegacyOptionCheckbox(BUTTON_UNLOCK_FPS, x, y, w, h,
+                uiText("Unlock FPS"), settings->unlockFps && settings->performanceMode);
+            unlockFpsCheckbox->enabled = settings->performanceMode;
+            controlList.push_back(unlockFpsCheckbox);
+            break;
 #endif
         default:
             break;
@@ -300,6 +321,13 @@ void LegacyVideoOptions::syncCheckboxes()
         opaqueIceCheckbox->setChecked(settings->ofOpaqueIce);
     if (pocketOptimizationsCheckbox != nullptr)
         pocketOptimizationsCheckbox->setChecked(settings->ofPocketOptimizations);
+    if (performanceModeCheckbox != nullptr)
+        performanceModeCheckbox->setChecked(settings->performanceMode);
+    if (unlockFpsCheckbox != nullptr)
+    {
+        unlockFpsCheckbox->setChecked(settings->unlockFps && settings->performanceMode);
+        unlockFpsCheckbox->enabled = settings->performanceMode;
+    }
 }
 
 void LegacyVideoOptions::actionPerformed(GuiButton *button)
@@ -381,6 +409,30 @@ void LegacyVideoOptions::actionPerformed(GuiButton *button)
     case BUTTON_PROGRESSIVE:
         Ps2Graphics::setProgressivePreference(!Ps2Graphics::progressivePreference());
         static_cast<LegacyOptionCheckbox *>(button)->setChecked(Ps2Graphics::progressivePreference());
+        return;
+    case BUTTON_PERFORMANCE_MODE:
+    {
+        settings->performanceMode = !settings->performanceMode;
+        if (!settings->performanceMode)
+            settings->unlockFps = false;
+        // Pins the ladder to PS2_PERFORMANCE_VIEW_RADIUS. Off goes back to the default
+        // rung, not to the maximum like erluza's (6 chunks costs a lot of FPS on the PS2).
+        // setOptionFloatValue saves and reloads the renderer grid.
+        const int_t radius = settings->performanceMode ? PS2_PERFORMANCE_VIEW_RADIUS : PS2_VIEW_DISTANCE_DEFAULT_RADIUS;
+        const float fraction =
+            static_cast<float>(radius - PS2_VIEW_DISTANCE_MIN_RADIUS) /
+            static_cast<float>(PS2_VIEW_DISTANCE_MAX_RADIUS - PS2_VIEW_DISTANCE_MIN_RADIUS);
+        settings->setOptionFloatValue(EnumOptions::RENDER_DISTANCE_FINE, fraction);
+        // Rebuild so the distance slider on this page shows the new value.
+        rebuildControls();
+        return;
+    }
+    case BUTTON_UNLOCK_FPS:
+        if (!settings->performanceMode)
+            return;
+        settings->unlockFps = !settings->unlockFps;
+        settings->saveOptions();
+        syncCheckboxes();
         return;
 #endif
     case BUTTON_PREV_PAGE:

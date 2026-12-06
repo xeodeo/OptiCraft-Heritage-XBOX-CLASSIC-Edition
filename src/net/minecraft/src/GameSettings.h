@@ -164,6 +164,11 @@ public:
 	bool newMainMenu;
 	// The one-shot GuiWelcome101 modal was dismissed (shown only with newMainMenu).
 	bool welcome101Seen;
+	// From erluza 8087fd86 (PS2): reversible Performance Mode. Pins the view distance
+	// to 32 blocks without touching assets or saves.
+	bool performanceMode;
+	// Only meaningful while Performance Mode is on: removes the 30 FPS cap.
+	bool unlockFps;
 	int_t renderBackend;
 	bool alternativeControllerLayout;
 	// Platform-neutral controller settings consumed through PlatformUserSettings.

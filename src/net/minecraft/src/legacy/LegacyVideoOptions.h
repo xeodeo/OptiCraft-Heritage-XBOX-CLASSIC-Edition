@@ -36,6 +36,9 @@ private:
     LegacyOptionCheckbox *animatedCharacterCheckbox;
     LegacyOptionCheckbox *opaqueIceCheckbox;
     LegacyOptionCheckbox *pocketOptimizationsCheckbox;
+    // PS2 only (from erluza 8087fd86): Performance Mode and its 30 FPS unlock.
+    LegacyOptionCheckbox *performanceModeCheckbox;
+    LegacyOptionCheckbox *unlockFpsCheckbox;
     LegacyOptionSlider *safeAreaSlider;
     int_t page;
 };

@@ -7,6 +7,7 @@
 
 #if PLATFORM_PS2
 #include "client/Minecraft.h"
+#include "net/minecraft/src/GameSettings.h"
 #include "net/minecraft/src/ChunkProvider.h"
 #include "net/minecraft/src/ChunkProviderLoadOrGenerate.h"
 #include "net/minecraft/src/Config.h"
@@ -94,6 +95,10 @@ int_t platformViewDistanceVisibleRadius()
 	// entities on top of resident columns; cap multiplayer view distance so a
 	// high singleplayer rung cannot OOM the 32 MB console on server join.
 	Minecraft *minecraft = Minecraft::getMinecraft();
+	// From erluza 8087fd86: Performance Mode pins the distance to its rung.
+	if (minecraft != nullptr && minecraft->gameSettings != nullptr &&
+	    minecraft->gameSettings->performanceMode && radius > PS2_PERFORMANCE_VIEW_RADIUS)
+		radius = PS2_PERFORMANCE_VIEW_RADIUS;
 	if (minecraft != nullptr && minecraft->theWorld != nullptr &&
 	    minecraft->theWorld->multiplayerWorld && radius > PS2_MP_MAX_VIEW_DISTANCE_RADIUS)
 		radius = PS2_MP_MAX_VIEW_DISTANCE_RADIUS;
