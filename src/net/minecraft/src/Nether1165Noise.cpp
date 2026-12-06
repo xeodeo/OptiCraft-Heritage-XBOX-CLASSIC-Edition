@@ -148,11 +148,28 @@ const int_t GRADIENT[16][3] = {
 	{1, 1, 0}, {0, -1, 1}, {-1, 1, 0}, {0, -1, -1},
 };
 
-// SimplexNoise.dot(GRADIENT[hash & 15], x, y, z), same evaluation order.
+// SimplexNoise.dot(GRADIENT[hash & 15], x, y, z). Java evaluates
+// (g0 * x + g1 * y) + g2 * z with g in {-1, 0, 1}: the products are exact and
+// the zero term adds nothing, so the value is a single add/sub of the two
+// non-zero terms (bit-identical except possibly the sign of a zero result,
+// which no later step can see). Saves 4 soft-float ops per corner on the PS2.
 inline double gradDot(int_t hash, double x, double y, double z)
 {
-	const int_t *g = GRADIENT[hash & 15];
-	return static_cast<double>(g[0]) * x + static_cast<double>(g[1]) * y + static_cast<double>(g[2]) * z;
+	switch (hash & 15)
+	{
+	case 0: case 12: return x + y;
+	case 1: case 14: return y - x;
+	case 2: return x - y;
+	case 3: return -x - y;
+	case 4: return x + z;
+	case 5: return z - x;
+	case 6: return x - z;
+	case 7: return -x - z;
+	case 8: return y + z;
+	case 9: case 13: return z - y;
+	case 10: return y - z;
+	default: return -y - z; // 11, 15
+	}
 }
 }
 
@@ -288,6 +305,10 @@ void PerlinNoise::init(WorldgenRandom &random, int_t firstOctave)
 
 double PerlinNoise::wrap(double v)
 {
+	// |v| < 2^24 * 0.95: floor(v / 2^25 + 0.5) is 0 and Java returns v - 0.0,
+	// which is v. Skips three soft-float ops per coordinate on the PS2.
+	if (v > -1.6e7 && v < 1.6e7)
+		return v;
 	return v - static_cast<double>(Mth::lfloor(v / 3.3554432E7 + 0.5)) * 3.3554432E7;
 }
 

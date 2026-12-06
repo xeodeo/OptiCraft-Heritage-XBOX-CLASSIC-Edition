@@ -174,9 +174,23 @@ struct Generator::Impl
 	int_t cacheQx0 = 0, cacheQz0 = 0;
 	std::vector<std::uint8_t> carvingMask; // 16*16*128 bits, BitSet index x | z << 4 | y << 8
 
+	// Noise columns are shared by neighbouring chunks (the 5x5 column grid of a
+	// chunk overlaps its neighbours' by one row): a small direct-mapped cache
+	// keeps them, so a column is sampled once instead of up to four times. The
+	// values are the very same doubles, only not recomputed.
+	struct ColumnCacheEntry
+	{
+		int_t x, z;
+		bool valid;
+		double values[CELLS_Y + 1];
+	};
+	static constexpr int_t COLUMN_CACHE_SIZE = 256;
+	std::vector<ColumnCacheEntry> columnCache;
+
 	double sampleAndClampNoise(int_t x, int_t y, int_t z) const;
 	void fillNoiseColumn(double *column, int_t x, int_t z) const;
-	void fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks) const;
+	const double *noiseColumn(int_t x, int_t z);
+	void fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks);
 	int_t cachedNoiseBiome(const Generator &gen, int_t qx, int_t qz) const;
 	int_t cachedBiomeAt(const Generator &gen, int_t x, int_t y, int_t z) const;
 	void buildSurface(const Generator &gen, int_t cx, int_t cz, std::uint8_t *blocks);
@@ -185,6 +199,7 @@ struct Generator::Impl
 
 Generator::Impl::Impl(long_t seed)
 	: carvingMask(16 * 16 * 128 / 8, 0)
+	, columnCache(COLUMN_CACHE_SIZE)
 {
 	const std::vector<double> amps = {1.0, 1.0}; // DEFAULT_NOISE_PARAMETERS (-7, [1, 1])
 	{
@@ -354,7 +369,12 @@ void Generator::Impl::fillNoiseColumn(double *column, int_t x, int_t z) const
 	const double randomDensity = 0.0;
 	for (int_t y = 0; y <= CELLS_Y; ++y)
 	{
-		double v = sampleAndClampNoise(x, y, z);
+		// Where the top slide factor is <= 0 the slide returns its target
+		// whatever the noise was (clampedLerp(target, v, 0) = target + 0 * ...),
+		// so that sample (y = 16, one in 17) is not computed.
+		const bool slidOut = TOP_SLIDE_SIZE > 0.0 &&
+		                     (static_cast<double>(CELLS_Y - y) - TOP_SLIDE_OFFSET) / TOP_SLIDE_SIZE <= 0.0;
+		double v = slidOut ? 0.0 : sampleAndClampNoise(x, y, z);
 		const double yOffset = 1.0 - static_cast<double>(y) * 2.0 / static_cast<double>(CELLS_Y) + randomDensity;
 		const double density = yOffset * DENSITY_FACTOR + DENSITY_OFFSET;
 		const double d = (density + depthOffset) * depthScale;
@@ -377,21 +397,65 @@ void Generator::Impl::fillNoiseColumn(double *column, int_t x, int_t z) const
 	}
 }
 
+const double *Generator::Impl::noiseColumn(int_t x, int_t z)
+{
+	ColumnCacheEntry &e = columnCache[static_cast<std::size_t>(((x & 15) << 4) | (z & 15))];
+	if (!e.valid || e.x != x || e.z != z)
+	{
+		fillNoiseColumn(e.values, x, z);
+		e.x = x;
+		e.z = z;
+		e.valid = true;
+	}
+	return e.values;
+}
+
+namespace
+{
+// Interpolation fractions of NoiseBasedChunkGenerator.fillFromNoise
+// ((double) i / cellSize), precomputed: same doubles, no per-block division.
+const double FRACTION_Y[CHUNK_HEIGHT] = {0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875};
+const double FRACTION_XZ[CHUNK_WIDTH] = {0.0, 0.25, 0.5, 0.75};
+
+// generateBaseState's "density > 0" for the interpolated value l, where Java
+// computes d = clamp(l / 200, -1, 1); d = d / 2 - d * d * d / 24. For
+// |d| <= 1 the cubic term is at most d / 24, so d keeps the sign of l; only a
+// subnormal l could round to 0 on the way, and that case takes the full path.
+inline bool isSolid(double l)
+{
+	if (l > 1.0e-300)
+		return true;
+	if (!(l > 0.0))
+		return false;
+	double d = Mth::clamp(l / 200.0, -1.0, 1.0);
+	d = d / 2.0 - d * d * d / 24.0;
+	return d > 0.0;
+}
+}
+
 // NoiseBasedChunkGenerator.fillFromNoise without structures: in the 1.16.5
 // Nether only the soul sand valley fossil is noise affecting, and it is not
 // part of this port yet (see 166-INFORME).
-void Generator::Impl::fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks) const
+//
+// PS2 speed-ups, all exact: (1) cached noise columns (noiseColumn); (2) the
+// fractions are tables; (3) the density transform collapses to a sign test
+// (isSolid); (4) a cell whose 8 corners all have the same sign with margin is
+// filled without interpolating: every value the three nested lerps produce is
+// a convex mix of the corners with a rounding error below 2^-50 of the largest
+// corner, so when the smallest corner is above 1e-9 of the largest (or the
+// largest below -1e-9 of the smallest) no block of the cell can change sign.
+void Generator::Impl::fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks)
 {
-	double columns[2][CELLS_Z + 1][CELLS_Y + 1];
+	const double *columns[2][CELLS_Z + 1];
 	for (int_t z = 0; z < CELLS_Z + 1; ++z)
-		fillNoiseColumn(columns[0][z], cx * CELLS_X, cz * CELLS_Z + z);
+		columns[0][z] = noiseColumn(cx * CELLS_X, cz * CELLS_Z + z);
 
 	int_t cur = 0;
 	for (int_t xc = 0; xc < CELLS_X; ++xc)
 	{
 		const int_t nxt = cur ^ 1;
 		for (int_t z = 0; z < CELLS_Z + 1; ++z)
-			fillNoiseColumn(columns[nxt][z], cx * CELLS_X + xc + 1, cz * CELLS_Z + z);
+			columns[nxt][z] = noiseColumn(cx * CELLS_X + xc + 1, cz * CELLS_Z + z);
 
 		for (int_t zc = 0; zc < CELLS_Z; ++zc)
 		{
@@ -406,38 +470,50 @@ void Generator::Impl::fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks) co
 				const double n110 = columns[nxt][zc][yc + 1];
 				const double n111 = columns[nxt][zc + 1][yc + 1];
 
+				const double corners[8] = {n000, n001, n100, n101, n010, n011, n110, n111};
+				double lo = corners[0], hi = corners[0];
+				for (int_t i = 1; i < 8; ++i)
+				{
+					lo = corners[i] < lo ? corners[i] : lo;
+					hi = corners[i] > hi ? corners[i] : hi;
+				}
+				const int_t uniform = lo > 0.0 && lo > hi * 1.0e-9 ? 1
+				                    : (hi < 0.0 && hi < lo * 1.0e-9 ? -1 : 0);
+				if (uniform != 0)
+				{
+					for (int_t yy = 0; yy < CHUNK_HEIGHT; ++yy)
+					{
+						const int_t y = yc * CHUNK_HEIGHT + yy;
+						const std::uint8_t b = uniform > 0 ? NETHERRACK : (y < SEA_LEVEL ? LAVA : AIR);
+						for (int_t xx = 0; xx < CHUNK_WIDTH; ++xx)
+							for (int_t zz = 0; zz < CHUNK_WIDTH; ++zz)
+								blocks[blockIndex(xc * CHUNK_WIDTH + xx, y, zc * CHUNK_WIDTH + zz)] = b;
+					}
+					continue;
+				}
+
 				for (int_t yy = CHUNK_HEIGHT - 1; yy >= 0; --yy)
 				{
 					const int_t y = yc * CHUNK_HEIGHT + yy;
-					const double ty = static_cast<double>(yy) / static_cast<double>(CHUNK_HEIGHT);
+					const double ty = FRACTION_Y[yy];
 					const double x0z0 = Mth::lerp(ty, n000, n010);
 					const double x1z0 = Mth::lerp(ty, n100, n110);
 					const double x0z1 = Mth::lerp(ty, n001, n011);
 					const double x1z1 = Mth::lerp(ty, n101, n111);
+					const std::uint8_t empty = y < SEA_LEVEL ? LAVA : AIR;
 
 					for (int_t xx = 0; xx < CHUNK_WIDTH; ++xx)
 					{
 						const int_t lx = xc * CHUNK_WIDTH + xx;
-						const double tx = static_cast<double>(xx) / static_cast<double>(CHUNK_WIDTH);
+						const double tx = FRACTION_XZ[xx];
 						const double z0 = Mth::lerp(tx, x0z0, x1z0);
 						const double z1 = Mth::lerp(tx, x0z1, x1z1);
 
 						for (int_t zz = 0; zz < CHUNK_WIDTH; ++zz)
 						{
 							const int_t lz = zc * CHUNK_WIDTH + zz;
-							const double tz = static_cast<double>(zz) / static_cast<double>(CHUNK_WIDTH);
-							double d = Mth::lerp(tz, z0, z1);
-							d = Mth::clamp(d / 200.0, -1.0, 1.0);
-							d = d / 2.0 - d * d * d / 24.0;
 							// generateBaseState
-							std::uint8_t b;
-							if (d > 0.0)
-								b = NETHERRACK;
-							else if (y < SEA_LEVEL)
-								b = LAVA;
-							else
-								b = AIR;
-							blocks[blockIndex(lx, y, lz)] = b;
+							blocks[blockIndex(lx, y, lz)] = isSolid(Mth::lerp(FRACTION_XZ[zz], z0, z1)) ? NETHERRACK : empty;
 						}
 					}
 				}

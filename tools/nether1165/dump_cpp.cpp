@@ -4,20 +4,70 @@
 // of a console build.
 //
 //   dump_cpp <seed> <out.bin> [chunkMin=-16] [chunkCount=32]
+//   dump_cpp hash [seed=12345] [chunkMin=-2] [chunkCount=4]
+//
+// "hash" (also the default with no arguments, which is how the PS2 build of
+// build_ps2.bat runs under PCSX2) prints an FNV-1a 64 of the blocks + biomes
+// of the area and the time per chunk, so console builds can be compared with
+// the host build without moving a dump around.
 #include "Nether1165Generator.h"
 
-#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <vector>
+
+namespace
+{
+int hashMode(long_t seed, int chunkMin, int chunkCount)
+{
+	std::vector<std::uint8_t> blocks(16 * 16 * 128);
+	std::uint8_t biomes[256];
+	std::uint64_t h = 1469598103934665603ULL;
+	const std::clock_t c0 = std::clock();
+	Nether1165::Generator gen(seed);
+	const std::clock_t c1 = std::clock();
+	for (int cz = chunkMin; cz < chunkMin + chunkCount; ++cz)
+	{
+		for (int cx = chunkMin; cx < chunkMin + chunkCount; ++cx)
+		{
+			gen.generateChunk(cx, cz, blocks.data(), biomes);
+			for (std::size_t i = 0; i < blocks.size(); ++i)
+				h = (h ^ blocks[i]) * 1099511628211ULL;
+			for (int i = 0; i < 256; ++i)
+				h = (h ^ biomes[i]) * 1099511628211ULL;
+		}
+	}
+	const std::clock_t c2 = std::clock();
+	const double initMs = 1000.0 * static_cast<double>(c1 - c0) / CLOCKS_PER_SEC;
+	const double genMs = 1000.0 * static_cast<double>(c2 - c1) / CLOCKS_PER_SEC;
+	char line[256];
+	std::snprintf(line, sizeof(line), "nether1165 seed %lld chunks %d..%d: hash %016llx, init %.1f ms, %.2f ms/chunk\n",
+	              static_cast<long long>(seed), chunkMin, chunkMin + chunkCount - 1,
+	              static_cast<unsigned long long>(h), initMs, genMs / (chunkCount * chunkCount));
+	std::fputs(line, stdout);
+#ifdef _EE
+	// PCSX2 HostFs: the result lands next to the ELF.
+	if (FILE *f = std::fopen("host:nether_bench.txt", "a"))
+	{
+		std::fputs(line, f);
+		std::fclose(f);
+	}
+#endif
+	return 0;
+}
+}
 
 int main(int argc, char **argv)
 {
-	if (argc < 3)
+	if (argc < 3 || std::strcmp(argv[1], "hash") == 0)
 	{
-		std::fprintf(stderr, "usage: dump_cpp <seed> <out.bin> [chunkMin] [chunkCount]\n");
-		return 1;
+		const bool hashArgs = argc >= 2 && std::strcmp(argv[1], "hash") == 0;
+		const long_t seed = hashArgs && argc > 2 ? std::strtoll(argv[2], nullptr, 10) : 12345;
+		const int chunkMin = hashArgs && argc > 3 ? std::atoi(argv[3]) : -2;
+		const int chunkCount = hashArgs && argc > 4 ? std::atoi(argv[4]) : 4;
+		return hashMode(seed, chunkMin, chunkCount);
 	}
 	if (std::strcmp(argv[1], "sincheck") == 0)
 	{
@@ -48,9 +98,9 @@ int main(int argc, char **argv)
 	std::vector<std::uint8_t> blocks(16 * 16 * 128);
 	std::uint8_t biomes[256];
 
-	const auto t0 = std::chrono::steady_clock::now();
+	const std::clock_t t0 = std::clock();
 	Nether1165::Generator gen(seed);
-	const auto t1 = std::chrono::steady_clock::now();
+	const std::clock_t t1 = std::clock();
 	for (int cz = chunkMin; cz < chunkMin + chunkCount; ++cz)
 	{
 		for (int cx = chunkMin; cx < chunkMin + chunkCount; ++cx)
@@ -70,7 +120,7 @@ int main(int argc, char **argv)
 			}
 		}
 	}
-	const auto t2 = std::chrono::steady_clock::now();
+	const std::clock_t t2 = std::clock();
 
 	FILE *f = std::fopen(argv[2], "wb");
 	if (f == nullptr)
@@ -81,8 +131,8 @@ int main(int argc, char **argv)
 	std::fwrite(&chunkCount, 4, 1, f);
 	std::fwrite(data.data(), 1, data.size(), f);
 	std::fclose(f);
-	const double initMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
-	const double genMs = std::chrono::duration<double, std::milli>(t2 - t1).count();
+	const double initMs = 1000.0 * static_cast<double>(t1 - t0) / CLOCKS_PER_SEC;
+	const double genMs = 1000.0 * static_cast<double>(t2 - t1) / CLOCKS_PER_SEC;
 	std::printf("seed %lld: init %.1f ms, %d chunks in %.1f ms (%.2f ms/chunk)\n",
 	            static_cast<long long>(seed), initMs, chunkCount * chunkCount, genMs, genMs / (chunkCount * chunkCount));
 	return 0;
