@@ -41,9 +41,6 @@ public:
 
 private:
 	void generateAncientDebris(Chunk *chunk, int_t chunkX, int_t chunkZ);
-	// From erluza 8087fd86: 26.3 biome floors and features (NewFeatures worlds only).
-	void applyNetherSurface(Chunk *chunk, const byte_t *blocks);
-	void populateModernNether(int_t originX, int_t originZ);
 	TerrainNoiseBuffer &generateNoiseField(TerrainNoiseBuffer &ad, int_t i, int_t j, int_t k,
 	                                        int_t l, int_t i1, int_t j1); // func_4057_a
 
@@ -62,7 +59,6 @@ public:
 
 private:
 	World *worldObj;
-	bool modernNether = false;
 
 	TerrainNoiseBuffer field_4163_o;
 	TerrainNoiseBuffer field_4162_p;

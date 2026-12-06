@@ -15,7 +15,6 @@
 #include "BiomeGenEnd.h"
 #include "BiomeGenForest.h"
 #include "BiomeGenHell.h"
-#include "BiomeGenNether.h"
 #include "BiomeGenSwamp.h"
 #include "BiomeGenTaiga.h"
 #include "Block.h"
@@ -74,11 +73,6 @@ BiomeGenBase *BiomeGenBase::taigaHills = nullptr;
 BiomeGenBase *BiomeGenBase::extremeHillsEdge = nullptr;
 BiomeGenBase *BiomeGenBase::jungle = nullptr;
 BiomeGenBase *BiomeGenBase::jungleHills = nullptr;
-BiomeGenBase *BiomeGenBase::netherWastes = nullptr;
-BiomeGenBase *BiomeGenBase::soulSandValley = nullptr;
-BiomeGenBase *BiomeGenBase::crimsonForest = nullptr;
-BiomeGenBase *BiomeGenBase::warpedForest = nullptr;
-BiomeGenBase *BiomeGenBase::basaltDeltas = nullptr;
 
 
 BiomeGenBase::BiomeGenBase()
@@ -397,13 +391,6 @@ void BiomeGenBase::initialize()
     extremeHillsEdge = (new BiomeGenHills())->registerBiome(20)->setColor(7501978)->setBiomeName("Extreme Hills Edge")->setMinMaxHeight(0.2f, 0.8f)->setTemperatureRainfall(0.2f, 0.3f);
     jungle = (new BiomeGenJungle())->registerBiome(21)->setColor(5470985)->setBiomeName("Jungle")->getBiomeAtCoords(5470985)->setTemperatureRainfall(1.2f, 0.9f)->setMinMaxHeight(0.2f, 0.4f);
     jungleHills = (new BiomeGenJungle())->registerBiome(22)->setColor(2900485)->setBiomeName("JungleHills")->getBiomeAtCoords(5470985)->setTemperatureRainfall(1.2f, 0.9f)->setMinMaxHeight(1.8f, 0.5f);
-    // From erluza 8087fd86. Ids 23..27 are free in 1.5.2 (overworld GenLayer
-    // only emits 0..22), so registering them does not touch overworld terrain.
-    netherWastes = new BiomeGenNether(23, NetherBiomeType::Wastes);
-    soulSandValley = new BiomeGenNether(24, NetherBiomeType::SoulSandValley);
-    crimsonForest = new BiomeGenNether(25, NetherBiomeType::CrimsonForest);
-    warpedForest = new BiomeGenNether(26, NetherBiomeType::WarpedForest);
-    basaltDeltas = new BiomeGenNether(27, NetherBiomeType::BasaltDeltas);
 
 }
 
@@ -419,5 +406,4 @@ void BiomeGenBase::cleanup()
     hell = sky = frozenOcean = frozenRiver = icePlains = iceMountains = nullptr;
     mushroomIsland = mushroomIslandShore = beach = desertHills = forestHills = nullptr;
     taigaHills = extremeHillsEdge = jungle = jungleHills = nullptr;
-    netherWastes = soulSandValley = crimsonForest = warpedForest = basaltDeltas = nullptr;
 }

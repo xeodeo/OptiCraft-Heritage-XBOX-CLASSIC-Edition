@@ -60,8 +60,6 @@
 #include "InventoryPlayer.h"
 #include "WorldChunkManager.h"
 #include "BiomeGenBase.h"
-#include "BiomeGenNether.h"
-#include "NewFeatures.h"
 #include "EntitySmokeFX.h"
 #include "EntityRainFX.h"
 #include "Tessellator.h"
@@ -2900,52 +2898,9 @@ void EntityRenderer::updateFogColor(float partialTicks)
     const float skyB = (float)skyColor->zCoord;
 
     Vec3D *fogColor = world->getFogColor(partialTicks);
-    const float previousFogRed = fogColorRed;
-    const float previousFogGreen = fogColorGreen;
-    const float previousFogBlue = fogColorBlue;
     fogColorRed = (float)fogColor->xCoord;
     fogColorGreen = (float)fogColor->yCoord;
     fogColorBlue = (float)fogColor->zCoord;
-
-    // From erluza 8087fd86: NewFeatures Nether per-biome fog, blended with the
-    // previous frame so a biome border does not snap the whole frame colour,
-    // plus a sparse ambient particle (1-2 every 18..40 frames). The biome
-    // ambience sounds are not ported: they reuse 1.2.5 sound names that the
-    // PS2 .adp bank does not ship. The gate keeps every other world unchanged.
-    if (world->worldProvider != nullptr && world->worldProvider->isHellWorld &&
-        entityliving != nullptr && NewFeatures::enabledForWorld(world))
-    {
-        BiomeGenBase *biome = world->getBiomeGenForCoords(MathHelper::floor_double(entityliving->posX),
-                                                          MathHelper::floor_double(entityliving->posZ));
-        if (biome != nullptr && biome->netherFogColor != 0)
-        {
-            const float targetR = (float)((biome->netherFogColor >> 16) & 0xff) / 255.0f;
-            const float targetG = (float)((biome->netherFogColor >> 8) & 0xff) / 255.0f;
-            const float targetB = (float)(biome->netherFogColor & 0xff) / 255.0f;
-            fogColorRed = previousFogRed * 0.82f + targetR * 0.18f;
-            fogColorGreen = previousFogGreen * 0.82f + targetG * 0.18f;
-            fogColorBlue = previousFogBlue * 0.82f + targetB * 0.18f;
-        }
-
-        if (biome != nullptr && biome->ambientParticle != 0 && netherAmbientCooldown-- <= 0)
-        {
-            const char *particle = "smoke";
-            if (biome->ambientParticle == static_cast<int_t>(NetherAmbientParticle::CrimsonSpore))
-                particle = "reddust";
-            else if (biome->ambientParticle == static_cast<int_t>(NetherAmbientParticle::WarpedSpore))
-                particle = "portal";
-            const int count = 1 + (random.nextInt(100) < 30 ? 1 : 0);
-            for (int i = 0; i < count; ++i)
-            {
-                world->spawnParticle(particle,
-                                     entityliving->posX + random.nextFloat() * 16.0f - 8.0f,
-                                     entityliving->posY + random.nextFloat() * 8.0f - 3.0f,
-                                     entityliving->posZ + random.nextFloat() * 16.0f - 8.0f,
-                                     0.0, -0.01, 0.0);
-            }
-            netherAmbientCooldown = 18 + random.nextInt(22);
-        }
-    }
 
     if (mc->gameSettings->renderDistance < 2)
     {

@@ -43,13 +43,6 @@ public:
     static BiomeGenBase *extremeHillsEdge;
     static BiomeGenBase *jungle;
     static BiomeGenBase *jungleHills;
-    // From erluza 8087fd86: 26.3 Nether biomes (ids 23..27). Registered always,
-    // but only WorldChunkManagerNether (NewFeatures worlds) hands them out.
-    static BiomeGenBase *netherWastes;
-    static BiomeGenBase *soulSandValley;
-    static BiomeGenBase *crimsonForest;
-    static BiomeGenBase *warpedForest;
-    static BiomeGenBase *basaltDeltas;
 
     static void initialize();
     static void cleanup();
@@ -83,11 +76,6 @@ public:
     float temperature;
     float rainfall;
     int_t waterColorMultiplier;
-    // From erluza 8087fd86: 26.3 Nether presentation. 0 means "not a Nether
-    // biome"; the fog value is 0xRRGGBB, ambientParticle a NetherAmbientParticle.
-    int_t netherFogColor = 0;
-    int_t ambientParticle = 0;
-    float ambientParticleChance = 0.0f;
     int_t biomeID;
     BiomeDecorator *biomeDecorator;
 
