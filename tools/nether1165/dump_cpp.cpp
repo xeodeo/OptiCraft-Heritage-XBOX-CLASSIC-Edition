@@ -5,7 +5,7 @@
 //
 //   dump_cpp <seed> <out.bin> [chunkMin=-16] [chunkCount=32]
 //   dump_cpp hash [seed=12345] [chunkMin=-2] [chunkCount=4]
-//   dump_cpp decor <seed> <out.bin> [chunkMin=-8] [chunkCount=16]
+//   dump_cpp decor <seed> <out.bin> [chunkMin=-8] [chunkCount=16] [order 0|1|2]
 //   dump_cpp decorhash [seed=12345] [chunkMin=-2] [chunkCount=4]
 //
 // "decor" is the twin of NetherDecorDump.java: terrain for the area plus a
@@ -69,6 +69,10 @@ public:
 };
 
 // Terrain of [chunkMin - 2, chunkMin + chunkCount + 2) then decoration of the area.
+// order 0: z-major / x-minor like NetherDecorDump; 1: the reverse; 2: x-major.
+// Only to measure how much the result depends on the order chunks are decorated in.
+int g_decorOrder = 0;
+
 void decorateArea(Nether1165::Generator &gen, ChunkLevel &level, int chunkMin, int chunkCount, double &terrainMs,
                   double &decorMs)
 {
@@ -89,9 +93,18 @@ void decorateArea(Nether1165::Generator &gen, ChunkLevel &level, int chunkMin, i
 	}
 	const std::clock_t t1 = std::clock();
 	Nether1165::Decorator decorator(gen);
-	for (int cz = chunkMin; cz < chunkMin + chunkCount; ++cz)
-		for (int cx = chunkMin; cx < chunkMin + chunkCount; ++cx)
-			decorator.decorate(level, cx, cz);
+	for (int a = 0; a < chunkCount; ++a)
+	{
+		for (int b = 0; b < chunkCount; ++b)
+		{
+			if (g_decorOrder == 1)
+				decorator.decorate(level, chunkMin + chunkCount - 1 - b, chunkMin + chunkCount - 1 - a);
+			else if (g_decorOrder == 2)
+				decorator.decorate(level, chunkMin + a, chunkMin + b);
+			else
+				decorator.decorate(level, chunkMin + b, chunkMin + a);
+		}
+	}
 	const std::clock_t t2 = std::clock();
 	terrainMs = 1000.0 * static_cast<double>(t1 - t0) / CLOCKS_PER_SEC;
 	decorMs = 1000.0 * static_cast<double>(t2 - t1) / CLOCKS_PER_SEC;
@@ -200,8 +213,11 @@ int hashMode(long_t seed, int chunkMin, int chunkCount)
 int main(int argc, char **argv)
 {
 	if (argc >= 4 && std::strcmp(argv[1], "decor") == 0)
+	{
+		g_decorOrder = argc > 6 ? std::atoi(argv[6]) : 0;
 		return decorMode(std::strtoll(argv[2], nullptr, 10), argv[3], argc > 4 ? std::atoi(argv[4]) : -8,
 		                 argc > 5 ? std::atoi(argv[5]) : 16);
+	}
 	if (argc >= 2 && std::strcmp(argv[1], "decorhash") == 0)
 		return decorHashMode(argc > 2 ? std::strtoll(argv[2], nullptr, 10) : 12345, argc > 3 ? std::atoi(argv[3]) : -2,
 		                     argc > 4 ? std::atoi(argv[4]) : 4);
