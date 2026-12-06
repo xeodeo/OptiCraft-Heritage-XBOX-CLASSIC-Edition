@@ -51,7 +51,7 @@ int_t BlockPistonBase::getBlockTextureFromSideAndMetadata(int_t i, int_t j)
 			return blockIndexInTexture;
 		}
 	}
-	return i != PistonBlockTextures::oppositeFacing[k] ? 108 : 109;
+	return i != PistonBlockTextures::oppositeFacing[k] ? 108 : 62;  // 109 (same picture) is the ChocoCraft straw tile
 }
 
 int_t BlockPistonBase::getRenderType()

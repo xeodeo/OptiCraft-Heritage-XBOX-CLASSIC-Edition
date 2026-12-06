@@ -42,6 +42,14 @@ private:
 	int_t sentHistoryCursor;
 	bool playerNamesFound;
 	int_t autocompleteIndex;
+	// Usuario 28-11: sugerencias con navegacion arriba/abajo. Cuando el popup
+	// esta visible, el stick/cruceta mueve este cursor y el boton completar
+	// usa la sugerencia resaltada en vez de ciclar siempre desde 0.
+	int_t suggestionCursor;
+	// Inicio de la palabra bajo cursor cuando se abrio la sesion actual de
+	// autocomplete. Se guarda para que al ciclar (segundo pulso de completar)
+	// se borre desde aqui en vez de solo la ultima palabra.
+	int_t autocompleteWordStart;
 	std::vector<std::string> autocompleteNames;
 	std::vector<std::string> liveSuggestions;
 	int_t dpadScrollHoldTicks;

@@ -3,6 +3,10 @@
 #include "ContainerBeacon.h"
 #include "EntityPlayer.h"
 #include "EntityPlayerSP.h"
+#include "Minecraft.h"
+#include "NetClientHandler.h"
+#include "Packet250CustomPayload.h"
+#include "World.h"
 #include "FontRenderer.h"
 #include "Item.h"
 #include "ItemStack.h"
@@ -270,7 +274,18 @@ void GuiBeacon::actionPerformed(GuiButton *button)
     else if (button->id == -1)
     {
         ContainerBeacon *container = dynamic_cast<ContainerBeacon *>(inventorySlots);
-        if (container != nullptr && container->confirmSelection(pendingPrimaryEffect, pendingSecondaryEffect))
+        if (mc != nullptr && mc->theWorld != nullptr && mc->theWorld->multiplayerWorld && mc->getSendQueue() != nullptr)
+        {
+            // Server decides (takes the payment, sets the effects): Java 1.5.2 MC|Beacon.
+            const int a = pendingPrimaryEffect, b = pendingSecondaryEffect;
+            std::vector<byte_t> d = {static_cast<byte_t>(a >> 24), static_cast<byte_t>(a >> 16),
+                                     static_cast<byte_t>(a >> 8), static_cast<byte_t>(a),
+                                     static_cast<byte_t>(b >> 24), static_cast<byte_t>(b >> 16),
+                                     static_cast<byte_t>(b >> 8), static_cast<byte_t>(b)};
+            mc->getSendQueue()->addToSendQueue(Packet250CustomPayload::make("MC|Beacon", d));
+            closeBeaconScreen();
+        }
+        else if (container != nullptr && container->confirmSelection(pendingPrimaryEffect, pendingSecondaryEffect))
         {
             closeBeaconScreen();
         }

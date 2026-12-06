@@ -1,4 +1,5 @@
 #include "PlayerControllerMP.h"
+#include "platform/Log.h"
 
 #include <cmath>
 
@@ -13,6 +14,9 @@
 #include "Minecraft.h"
 #include "NetClientHandler.h"
 #include "Packet102WindowClick.h"
+#include "Packet11PlayerPosition.h"
+#include "EntityLiving.h"
+#include "mods/adminmode/AdminHooks.h"
 #include "Packet107CreativeSetSlot.h"
 #include "Packet108EnchantItem.h"
 #include "Packet14BlockDig.h"
@@ -259,6 +263,21 @@ void PlayerControllerMP::attackEntity(EntityPlayer *entityplayer, Entity *entity
 	if (entityplayer == nullptr || entity == nullptr)
 		return;
 	syncCurrentPlayItem();
+	// Admin Criticals (SalHack): the server counts a hit as critical when the player is falling,
+	// so right before the attack report a tiny hop (up 0.1, back down, both "not on ground").
+	if (AdminHooks::onFor(AdminHooks::Criticals, entityplayer) && entityplayer->onGround &&
+		!entityplayer->isInWater() && dynamic_cast<EntityLiving *>(entity) != nullptr)
+	{
+		if (AdminHooks::criticalsMode() == 1)
+			entityplayer->motionY = 0.42;
+		else
+		{
+			const double x = entityplayer->posX, y = entityplayer->boundingBox->minY, z = entityplayer->posZ;
+			const double eye = entityplayer->posY - y;
+			netClientHandler->addToSendQueue(new Packet11PlayerPosition(x, y + 0.1, y + 0.1 + eye, z, false));
+			netClientHandler->addToSendQueue(new Packet11PlayerPosition(x, y, y + eye, z, false));
+		}
+	}
 	netClientHandler->addToSendQueue(new Packet7UseEntity(entityplayer->entityId, entity->entityId, 1));
 	entityplayer->attackTargetEntityWithCurrentItem(entity);
 }
@@ -277,6 +296,7 @@ ItemStack *PlayerControllerMP::handleWindowClick(int_t i, int_t j, int_t k, bool
 	short_t word0 = entityplayer->craftingInventory->getNextTransactionID(entityplayer->inventory);
 	ItemStack *itemstack = PlayerController::handleWindowClick(i, j, k, flag, entityplayer);
 	netClientHandler->addToSendQueue(new Packet102WindowClick(i, j, k, flag, itemstack, word0));
+	MC_LOG_WARN("dupe", "TX WindowClick win=%d slot=%d button=%d shift=%d action=%d\n", i, j, k, (int)flag, (int)word0);
 	return itemstack;
 }
 

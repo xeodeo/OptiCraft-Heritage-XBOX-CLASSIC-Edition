@@ -2335,8 +2335,19 @@ void EntityRenderer::addRainParticles()
     // User 27-11 (rebote 136.1): thunder still dipped FPS at 28 splashes/tick.
     // Capping to 16/tick (with EntityRainFX's 3x splash lifetime) keeps rich
     // ground splashes while halving per-tick splash allocations and collision checks.
+    //
+    // User 28-11: aun con lluvia simple baja FPS. Durante tormenta (thunder>0.1)
+    // el cielo esta oscuro y los splashes se ven menos; capamos a 8/tick y
+    // reducimos range a 6 para reducir misses de bioma y lookups del mundo.
     if (particleCount > 16)
         particleCount = 16;
+    const float thunderStrength = mc->theWorld->getThunderStrength(1.0f);
+    if (thunderStrength > 0.1f)
+    {
+        if (particleCount > 8)
+            particleCount = 8;
+        range = 6;
+    }
 #endif
 
     if (mc->gameSettings->particleSetting == 1)

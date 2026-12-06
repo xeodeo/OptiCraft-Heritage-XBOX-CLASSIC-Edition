@@ -39,6 +39,9 @@ void GuiOtherSettingsOF::initGui()
 #if PLATFORM_XBOX
 	enumOptions.push_back(EnumOptions::SHOW_COORDINATES);
 	enumOptions.push_back(EnumOptions::FULLBRIGHT);
+	// LCE "paper doll" al agachar/correr/volar. Aparece aqui en Xbox junto a
+	// las otras opciones de HUD de consola.
+	enumOptions.push_back(EnumOptions::ANIMATED_CHARACTER);
 #endif
 
 	StringTranslate *tr = StringTranslate::getInstance();

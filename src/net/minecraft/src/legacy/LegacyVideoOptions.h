@@ -28,10 +28,12 @@ private:
     LegacyOptionCheckbox *fogCheckbox;
     // Wii only: the EFB->XFB deflicker filter; null elsewhere.
     LegacyOptionCheckbox *deflickerCheckbox;
-    // Xbox only: 30 FPS cap, the coordinates HUD line and Fullbright; null elsewhere.
+    // Xbox only: 30 FPS cap, the coordinates HUD line, Fullbright y el muneco
+    // animado (LCE paper doll); null elsewhere.
     LegacyOptionCheckbox *frameCapCheckbox;
     LegacyOptionCheckbox *coordinatesCheckbox;
     LegacyOptionCheckbox *fullbrightCheckbox;
+    LegacyOptionCheckbox *animatedCharacterCheckbox;
     LegacyOptionCheckbox *opaqueIceCheckbox;
     LegacyOptionCheckbox *pocketOptimizationsCheckbox;
     LegacyOptionSlider *safeAreaSlider;

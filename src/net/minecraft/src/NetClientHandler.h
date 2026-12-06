@@ -148,6 +148,7 @@ public:
     void handleRespawn(Packet9Respawn* packet);                         // func_9448_a
     void handleExplosion(Packet60Explosion* packet);                      // func_12245_a
     void handleOpenWindow(Packet100OpenWindow* packet);                 // func_20087_a
+    static class IMerchant *s_tradeMerchant; // villager window open from a server
     void handleSetSlot(Packet103SetSlot* packet);                       // func_20088_a
     void handleTransaction(Packet106Transaction* packet);               // func_20089_a
     void handleWindowItems(Packet104WindowItems* packet);               // func_20094_a
@@ -223,6 +224,7 @@ public:
     void handlePlayerInfo(Packet201PlayerInfo &p) override              { handlePlayerInfo(&p); }
     void handlePlayerAbilities(Packet202PlayerAbilities &p) override    { handlePlayerAbilities(&p); }
     void handleCloseWindow(Packet101CloseWindow &p) override          { handleCloseWindow(&p); }
+    void handleCustomPayload(Packet250CustomPayload &p) override;
     // handleErrorMessage already has the correct reference signature above — no wrapper needed.
 
     // Getters

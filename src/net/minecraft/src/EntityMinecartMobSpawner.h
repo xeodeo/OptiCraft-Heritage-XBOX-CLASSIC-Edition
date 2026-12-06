@@ -35,6 +35,10 @@ public:
 	void onUpdate() override;
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override;
 	void writeEntityToNBT(NBTTagCompound *nbttagcompound) override;
+	// Clic derecho con huevo de generar cambia el mob interno (usuario 27-11: la
+	// vagoneta no cambiaba el mob al aplicar el huevo). Vanilla Java 1.5.2 lo
+	// hace aqui, no en ItemMonsterPlacer::onItemUse (ese spawnea en el suelo).
+	bool interact(EntityPlayer *entityplayer) override;
 
 private:
 	EntityMinecartMobSpawnerLogic mobSpawnerLogic;

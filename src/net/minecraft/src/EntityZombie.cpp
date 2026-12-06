@@ -83,6 +83,17 @@ void EntityZombie::onUpdate()
 
 void EntityZombie::onLivingUpdate()
 {
+	// Babies (zombie and pigman) get a half-size box, also when the flag arrives from a
+	// server through the data watcher; setPosition rebuilds the box after setSize.
+	{
+		const bool child = isChild();
+		const float w = child ? 0.3f : 0.6f;
+		if (width != w)
+		{
+			setSize(w, child ? 0.9f : 1.8f);
+			setPosition(posX, posY, posZ);
+		}
+	}
 	if (worldObj->isDaytime() && !worldObj->multiplayerWorld && !isChild())
 	{
 		float f = getEntityBrightness(1.0f);

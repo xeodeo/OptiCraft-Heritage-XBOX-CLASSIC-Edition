@@ -14,6 +14,9 @@
 #include "platform/RenderAPI.h"
 #include "RenderHelper.h"
 #include "EntityPlayerSP.h"
+#include "NetClientHandler.h"
+#include "Packet250CustomPayload.h"
+#include "World.h"
 
 GuiRepair::GuiRepair(InventoryPlayer *playerInv, World *world, int x, int y, int z, EntityPlayer *player)
     : GuiContainer(new ContainerRepair(playerInv, world, x, y, z, player), true, player),
@@ -132,6 +135,17 @@ void GuiRepair::drawGuiContainerBackgroundLayer(float_t)
     }
 }
 
+// On a server the rename only counts if the server hears it (Java 1.5.2 MC|ItemName).
+void GuiRepair::sendItemNameToServer()
+{
+    if (mc == nullptr || mc->theWorld == nullptr || !mc->theWorld->multiplayerWorld || mc->getSendQueue() == nullptr ||
+        itemNameField == nullptr)
+        return;
+    const std::string name = itemNameField->getText();
+    std::vector<byte_t> d(name.begin(), name.end());
+    mc->getSendQueue()->addToSendQueue(Packet250CustomPayload::make("MC|ItemName", d));
+}
+
 void GuiRepair::keyTyped(char_t c, int_t key)
 {
     if (itemNameField != nullptr && itemNameField->textboxKeyTyped(c, key))
@@ -139,6 +153,7 @@ void GuiRepair::keyTyped(char_t c, int_t key)
         if (repairContainer != nullptr)
         {
             repairContainer->updateItemName(itemNameField->getText());
+            sendItemNameToServer();
         }
     }
     else

@@ -222,6 +222,7 @@ Item* Item::flowerPot = nullptr;
 Item* Item::skull = nullptr;
 Item* Item::netherStar = nullptr;
 Item* Item::minecartTnt = nullptr;
+Item* Item::minecartMobSpawner = nullptr;
 Item* Item::comparator = nullptr;
 Item* Item::minecartHopper = nullptr;
 Item* Item::record13 = nullptr;
@@ -676,6 +677,11 @@ void Item::initItems() {
     minecartTnt = (new ItemMinecart(151, 3))->setIconIndex(TEX152_ITEM_ICON("minecartTnt.png"))->setItemName("minecartTnt");
     comparator = (new ItemReed(148, Block::redstoneComparatorIdle))->setIconIndex(TEX152_ITEM_ICON("comparator.png"))->setItemName("comparator");
     minecartHopper = (new ItemMinecart(152, 5))->setIconIndex(TEX152_ITEM_ICON("minecartHopper.png"))->setItemName("minecartHopper");
+    // id interno 166 -> shiftedIndex 256+166 = 422 (vanilla Java 1.5.2).
+    // minecartType 4 = EntityMinecartMobSpawner (ver EntityMinecart::createMinecart).
+    // Icono: reusa la coord del minecart vacio porque no tenemos PNG propio todavia;
+    // el PNG dedicado (una vagoneta con jaula) se puede anadir luego.
+    minecartMobSpawner = (new ItemMinecart(166, 4))->setIconCoord(7, 8)->setItemName("minecartMobSpawner");
     record13 = (new ItemRecord(2000, "13"))->setIconCoord(0, 15)->setItemName("record");
     recordCat = (new ItemRecord(2001, "cat"))->setIconCoord(1, 15)->setItemName("record");
     recordBlocks = (new ItemRecord(2002, "blocks"))->setIconCoord(2, 15)->setItemName("record");
@@ -830,6 +836,7 @@ void Item::cleanup()
     skull = nullptr;
     netherStar = nullptr;
     minecartTnt = nullptr;
+    minecartMobSpawner = nullptr;
     comparator = nullptr;
     minecartHopper = nullptr;
     record13 = nullptr;

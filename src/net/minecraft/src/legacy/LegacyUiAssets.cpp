@@ -1,6 +1,7 @@
 #include "LegacyUiAssets.h"
 
 #include "LegacyUiPolicy.h"
+#include "java/System.h"
 #include "net/minecraft/src/Minecraft.h"
 #include "net/minecraft/src/RenderEngine.h"
 #include "net/minecraft/src/Tessellator.h"
@@ -16,38 +17,48 @@ struct LegacyTitleTextureCache
     bool resourceAvailable = false;
 };
 
+// Dos caches: logo OptiCraft (principal) y logo Minecraft Edition (alterno).
+// Usuario 28-11: queria que ambos se vean en el menu principal, alternandose
+// cada unos segundos. El de Edition se carga solo si existe el PNG; si no,
+// siempre se dibuja el principal.
 LegacyTitleTextureCache g_titleTextureCache;
+LegacyTitleTextureCache g_titleEditionTextureCache;
 
-int_t resolveLegacyTitleTexture(RenderEngine *engine, const char *path)
+int_t resolveLegacyTitleTextureCached(LegacyTitleTextureCache &cache, RenderEngine *engine, const char *path)
 {
     if (engine == nullptr || path == nullptr)
         return -1;
 
-    if (g_titleTextureCache.engine != engine)
+    if (cache.engine != engine)
     {
-        g_titleTextureCache.engine = engine;
-        g_titleTextureCache.texture = -1;
-        g_titleTextureCache.resourceChecked = false;
-        g_titleTextureCache.resourceAvailable = false;
+        cache.engine = engine;
+        cache.texture = -1;
+        cache.resourceChecked = false;
+        cache.resourceAvailable = false;
     }
 
-    if (!g_titleTextureCache.resourceChecked)
+    if (!cache.resourceChecked)
     {
-        g_titleTextureCache.resourceAvailable = engine->hasResource(path);
-        g_titleTextureCache.resourceChecked = true;
+        cache.resourceAvailable = engine->hasResource(path);
+        cache.resourceChecked = true;
     }
-    if (!g_titleTextureCache.resourceAvailable)
+    if (!cache.resourceAvailable)
         return -1;
 
-    if (g_titleTextureCache.texture >= 0 && renderTextureIsValid(g_titleTextureCache.texture))
-        return g_titleTextureCache.texture;
+    if (cache.texture >= 0 && renderTextureIsValid(cache.texture))
+        return cache.texture;
 
     const int_t texture = engine->getTexture(path);
     if (!renderTextureIsValid(texture))
         return -1;
 
-    g_titleTextureCache.texture = texture;
+    cache.texture = texture;
     return texture;
+}
+
+int_t resolveLegacyTitleTexture(RenderEngine *engine, const char *path)
+{
+    return resolveLegacyTitleTextureCached(g_titleTextureCache, engine, path);
 }
 }
 
@@ -59,8 +70,21 @@ bool legacyDrawTitleTexture(Minecraft *mc, const LegacyMainMenuLayout &layout, i
     if (mc == nullptr || mc->renderEngine == nullptr)
         return false;
 
-    const char *path = legacyUiTitleResourcePath();
-    const int_t texture = resolveLegacyTitleTexture(mc->renderEngine, path);
+    // Usuario 28-11: alternar logo OptiCraft (title.png) con logo Minecraft
+    // <plataforma> Edition (title-edition.png) cada 4 s. Si el PNG edition no
+    // existe en los assets, se queda solo el principal.
+    const int_t primary = resolveLegacyTitleTextureCached(g_titleTextureCache, mc->renderEngine,
+        legacyUiTitleResourcePath());
+    const int_t edition = resolveLegacyTitleTextureCached(g_titleEditionTextureCache, mc->renderEngine,
+        legacyUiTitleEditionResourcePath());
+    int_t texture = primary;
+    if (edition >= 0)
+    {
+        const long_t halfCycleMs = 4000;
+        const bool showEdition = ((System::currentTimeMillis() / halfCycleMs) & 1LL) != 0;
+        if (showEdition)
+            texture = edition;
+    }
     if (texture < 0)
         return false;
     int_t textureWidth = 0;

@@ -230,11 +230,19 @@ void EntityEnderman::onLivingUpdate()
 			{
 				moveStrafing = moveForward = 0.0f;
 				moveSpeed = 0.0f;
-				if (target->getDistanceSqToEntity(this) < 16.0)
+				// Usuario 27-11: con el umbral vanilla 1.5.2 (<16 = 4 bloques)
+				// el enderman se teletransportaba cada vez que te acercabas a
+				// pegarle, y en consola con el stick se sentia como "se olvida".
+				// Bajado a <8 (~2.8 bloques, rango de espada) para que puedas
+				// acercarte y pegarle 1-2 veces antes de que escape.
+				if (target->getDistanceSqToEntity(this) < 8.0)
 					teleportRandomly();
 				teleportDelay = 0;
 			}
-			else if (target->getDistanceSqToEntity(this) > 256.0 && teleportDelay++ >= 30 && teleportToEntity(target))
+			// Antes esperaba 30 ticks (1.5 s) para volver si estaba lejos;
+			// lo bajo a 15 (0.75 s) para que no "se olvide" del jugador tras
+			// el teleport de huida.
+			else if (target->getDistanceSqToEntity(this) > 256.0 && teleportDelay++ >= 15 && teleportToEntity(target))
 			{
 				teleportDelay = 0;
 			}

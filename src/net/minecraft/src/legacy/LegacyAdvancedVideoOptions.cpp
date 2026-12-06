@@ -450,6 +450,10 @@ void LegacyAdvancedVideoOptions::buildCategoryItems()
         addOption(EnumOptions::TIME);
         addOption(EnumOptions::AUTOSAVE_TICKS);
         addOption(EnumOptions::ANAGLYPH);
+        // "Muneco animado" (LCE paper doll al agachar/correr/volar). Tambien esta
+        // en "Otros Ajustes" (menu OF) para Xbox; aqui para que el menu Legacy
+        // tenga la misma entrada.
+        addOption(EnumOptions::ANIMATED_CHARACTER);
         break;
 
     case Category::Hub:

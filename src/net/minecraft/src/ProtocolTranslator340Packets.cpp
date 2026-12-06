@@ -4,6 +4,8 @@
 // cross-checked against plushmonkey/mclib (Protocol_1_12_1 tables).
 
 #include "ProtocolTranslator340.h"
+#include <map>
+#include <mutex>
 #include "platform/Log.h"
 
 #include <cmath>
@@ -38,6 +40,7 @@ enum Clientbound : uint32_t
 	cWindowItems = 0x14,
 	cWindowProperty = 0x15,
 	cSetSlot = 0x16,
+	cPluginMessage = 0x18,
 	cDisconnect = 0x1A,
 	cEntityStatus = 0x1B,
 	cExplosion = 0x1C,
@@ -163,8 +166,10 @@ enum Native : uint8_t
 	nCreativeSetSlot = 0x6B,
 	nEnchantItem = 0x6C,
 	nUpdateSign = 0x82,
+	nTileEntityData = 0x84,
 	nPlayerInfo = 0xC9,
 	nAbilities = 0xCA,
+	nCustomPayload = 0xFA,
 	nKick = 0xFF,
 };
 
@@ -407,6 +412,22 @@ struct MobPlan
 	EntityKind kind = EntityKind::Living;
 };
 
+std::mutex g_horseLock;
+std::map<int32_t, uint8_t> g_horseKinds;
+
+void setHorseKind(int32_t eid, uint32_t type)
+{
+	const bool horse = type == 100 || type == 31 || type == 32 || type == 28 || type == 29 || type == 103;
+	std::lock_guard<std::mutex> g(g_horseLock);
+	if (horse)
+	{
+		if (g_horseKinds.size() < 512)
+			g_horseKinds[eid] = static_cast<uint8_t>(type);
+	}
+	else
+		g_horseKinds.erase(eid);
+}
+
 MobPlan planMob(uint32_t t)
 {
 	MobPlan p;
@@ -609,6 +630,123 @@ bool signFromNbt(const uint8_t *d, std::size_t len, ClientboundOut &out)
 	return true;
 }
 
+// Mob spawner block entity NBT -> native Packet132 (action 1, numeric entity id). Without
+// it every spawner from a 1.12 server showed the default pig (user 26-11: spider spawner).
+int32_t spawnerEntityId(const std::string &name)
+{
+	std::string n = name.compare(0, 10, "minecraft:") == 0 ? name.substr(10) : name;
+	struct M { const char *n; int32_t id; };
+	static const M map[] = {
+		{"creeper", 50}, {"skeleton", 51}, {"stray", 51}, {"wither_skeleton", 51}, {"spider", 52},
+		{"giant", 53}, {"zombie", 54}, {"husk", 54}, {"zombie_villager", 54}, {"slime", 55}, {"ghast", 56},
+		{"zombie_pigman", 57}, {"enderman", 58}, {"cave_spider", 59}, {"silverfish", 60}, {"endermite", 60},
+		{"blaze", 61}, {"magma_cube", 62}, {"ender_dragon", 63}, {"wither", 64}, {"bat", 65}, {"witch", 66},
+		{"pig", 90}, {"sheep", 91}, {"cow", 92}, {"chicken", 93}, {"squid", 94}, {"wolf", 95},
+		{"mooshroom", 96}, {"snowman", 97}, {"ocelot", 98}, {"villager_golem", 99}, {"villager", 120},
+		// 1.5.2 Java names, in case a server sends them
+		{"Creeper", 50}, {"Skeleton", 51}, {"Spider", 52}, {"Zombie", 54}, {"CaveSpider", 59}, {"Blaze", 61},
+		{"Silverfish", 60}, {"LavaSlime", 62}, {"PigZombie", 57}, {"Pig", 90},
+	};
+	for (const M &m : map)
+		if (n == m.n)
+			return m.id;
+	return -1;
+}
+
+// Walks one compound (off just past its name); finds x/y/z ints, the root "id" and the
+// "id" inside "SpawnData".
+bool walkSpawnerNbt(const uint8_t *d, std::size_t len, std::size_t &off, int depth, bool inSpawnData,
+                    int32_t &x, int32_t &y, int32_t &z, std::string &rootId, std::string &mob)
+{
+	if (depth > 8)
+		return false;
+	for (;;)
+	{
+		if (off >= len)
+			return false;
+		const uint8_t tag = d[off++];
+		if (tag == 0)
+			return true;
+		if (off + 2 > len)
+			return false;
+		const std::size_t nameLen = static_cast<std::size_t>((d[off] << 8) | d[off + 1]);
+		off += 2;
+		if (off + nameLen > len)
+			return false;
+		const std::string name(reinterpret_cast<const char *>(d + off), nameLen);
+		off += nameLen;
+		if (tag == 8)
+		{
+			if (off + 2 > len)
+				return false;
+			const std::size_t sl = static_cast<std::size_t>((d[off] << 8) | d[off + 1]);
+			if (off + 2 + sl > len)
+				return false;
+			const std::string value(reinterpret_cast<const char *>(d + off + 2), sl);
+			off += 2 + sl;
+			if (name == "id")
+			{
+				if (inSpawnData)
+					mob = value;
+				else if (depth == 0)
+					rootId = value;
+			}
+			else if (name == "EntityId" && depth == 0 && mob.empty())
+				mob = value; // pre-1.9 servers
+		}
+		else if (tag == 3 && depth == 0)
+		{
+			if (off + 4 > len)
+				return false;
+			const int32_t v = static_cast<int32_t>((static_cast<uint32_t>(d[off]) << 24) |
+			                                       (static_cast<uint32_t>(d[off + 1]) << 16) |
+			                                       (static_cast<uint32_t>(d[off + 2]) << 8) | d[off + 3]);
+			off += 4;
+			if (name == "x") x = v;
+			else if (name == "y") y = v;
+			else if (name == "z") z = v;
+		}
+		else if (tag == 10 && depth == 0 && name == "SpawnData")
+		{
+			if (!walkSpawnerNbt(d, len, off, depth + 1, true, x, y, z, rootId, mob))
+				return false;
+		}
+		else
+		{
+			const std::size_t used = skipNbtPayload(d + off, len - off, tag);
+			if (used == 0)
+				return false;
+			off += used;
+		}
+	}
+}
+
+bool spawnerFromNbt(const uint8_t *d, std::size_t len, ClientboundOut &out)
+{
+	if (len < 3 || d[0] != 10)
+		return false;
+	std::size_t off = 3 + static_cast<std::size_t>((d[1] << 8) | d[2]);
+	int32_t x = 0, y = -1, z = 0;
+	std::string rootId, mob;
+	if (!walkSpawnerNbt(d, len, off, 0, false, x, y, z, rootId, mob))
+		return false;
+	if ((rootId != "minecraft:mob_spawner" && rootId != "MobSpawner") || y < 0 || y > 255)
+		return false;
+	const int32_t eid = spawnerEntityId(mob);
+	if (eid < 0)
+		return false;
+	Writer w;
+	w.i32(x);
+	w.i16(static_cast<int16_t>(y));
+	w.i32(z);
+	w.i8(1);
+	w.i32(eid);
+	w.i32(0);
+	w.i32(0);
+	push(out, nTileEntityData, w);
+	return true;
+}
+
 // 1.12 world effect id -> native aux SFX (0 = drop).
 int32_t mapEffect(int32_t id)
 {
@@ -660,6 +798,54 @@ std::vector<uint8_t> encodeLoginStart(const std::string &username)
 	frame.varint(static_cast<uint32_t>(body.b.size()));
 	frame.raw(body.b);
 	return frame.b;
+}
+
+// -- 1.5.2 windows (user 26-11: hoppers/enchanting tables did not open on the SMP) ----
+// The 1.5.2 engine has hopper (9), beacon (7), anvil (8), enchanting (4) and brewing (5)
+// windows. Two of them lost a slot against 1.12: enchanting has no lapis slot (1.12 slot 1)
+// and brewing no blaze powder slot (1.12 slot 4). Those slots are hidden from the native
+// client (indices shifted) and filled by the translator from the player's inventory.
+namespace
+{
+bool native152()
+{
+	return g_nativeBlockExists != nullptr && g_nativeBlockExists(158);
+}
+// 1.12 slot that the native window does not have, or -1.
+int hiddenSlotFor(int kind)
+{
+	return kind == 4 ? 1 : (kind == 5 ? 4 : -1);
+}
+int g_fillWindow = -1;               // window waiting for its lapis/blaze auto-fill
+const int16_t kInjectedActionBase = 30000;
+int16_t g_injectedAction = kInjectedActionBase;
+
+int g_fillSecondWindow = -1;          // after the pick-up click is confirmed: drop it here
+int16_t g_fillSecondSlot = -1;
+
+// "bogus" sends a stone as the clicked item: the server sees a mismatch, still applies the
+// click and then resyncs the window, so the native client shows the real result.
+void injectClick(Session &s, uint8_t windowId, int16_t slot, bool bogus = false)
+{
+	Writer w;
+	w.u8(windowId);
+	w.i16(slot);
+	w.i8(0);                       // left button
+	if (++g_injectedAction < kInjectedActionBase)
+		g_injectedAction = kInjectedActionBase;
+	w.i16(g_injectedAction);
+	w.varint(0u);                  // normal click
+	if (bogus)
+	{
+		w.i16(1); // stone x1, no NBT
+		w.u8(1);
+		w.i16(0);
+		w.u8(0);
+	}
+	else
+		w.i16(-1); // "empty": differs from the real stack, so the server applies + resyncs
+	s.inject(sClickWindow, w);
+}
 }
 
 // -- serverbound -----------------------------------------------------------------
@@ -854,8 +1040,15 @@ bool translateServerbound(Session &s, uint8_t nativeId, const uint8_t *payload, 
 		Writer stack;
 		if (!convertSlotFromNative(c, stack))
 			return false;
+		int16_t serverSlot = slot;
+		{
+			const auto kind = s.windowKinds.find(static_cast<uint8_t>(windowId));
+			const int hidden = kind != s.windowKinds.end() ? hiddenSlotFor(kind->second) : -1;
+			if (hidden >= 0 && slot >= hidden)
+				serverSlot = static_cast<int16_t>(slot + 1);
+		}
 		w.u8(static_cast<uint8_t>(windowId));
-		w.i16(slot);
+		w.i16(serverSlot);
 		w.i8(button);
 		w.i16(action);
 		w.varint(shift ? 1u : 0u);
@@ -880,6 +1073,25 @@ bool translateServerbound(Session &s, uint8_t nativeId, const uint8_t *payload, 
 		w.i16(slot);
 		w.raw(stack.b);
 		id = sCreativeAction;
+		break;
+	}
+	case nCustomPayload:
+	{
+		// Anvil rename, beacon effect, villager trade choice (Java 1.5.2 channels).
+		const std::string channel = c.str125(20);
+		const int16_t len = c.i16();
+		if (!c.ok || len < 0 || static_cast<std::size_t>(len) > c.left)
+			return false;
+		const uint8_t *data = c.p;
+		c.skip(static_cast<std::size_t>(len));
+		if (channel != "MC|ItemName" && channel != "MC|Beacon" && channel != "MC|TrSel")
+			return false;
+		w.strMc(channel);
+		if (channel == "MC|ItemName")
+			w.strMc(std::string(reinterpret_cast<const char *>(data), static_cast<std::size_t>(len))); // 1.12 reads a string
+		else
+			w.raw(data, static_cast<std::size_t>(len)); // ints: same bytes in both
+		id = sPluginMessage;
 		break;
 	}
 	case nEnchantItem:
@@ -993,6 +1205,10 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		s.entities.clear();
 		s.passengers.clear();
 		s.windowKinds.clear();
+		{
+			std::lock_guard<std::mutex> g(g_horseLock);
+			g_horseKinds.clear();
+		}
 		w.i32(eid);
 		w.str125(truncateUtf8(s.username, 16), 16);
 		w.str125(level == "flat" ? "flat" : "default", 16);
@@ -1077,6 +1293,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		w.i16(static_cast<int16_t>(food));
 		w.f32(saturation);
 		push(out, nHealth, w);
+		MC_LOG_WARN("nofall", "server health=%.1f food=%d", health, food);
 		return;
 	}
 	case cRespawn:
@@ -1320,6 +1537,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		const MobPlan plan = planMob(type);
 		if (plan.drop)
 			return;
+		setHorseKind(eid, type);
 		EntityTrack &t = track(s, eid, plan.kind, x, y, z);
 		t.yaw = yaw;
 		t.pitch = pitch;
@@ -1414,6 +1632,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			const int32_t eid = c.svarint();
 			if (!c.ok)
 				return;
+			setHorseKind(eid, 0);
 			auto it = s.entities.find(eid);
 			const bool pending = it != s.entities.end() && it->second.pending;
 			if (it != s.entities.end())
@@ -1706,6 +1925,21 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			nativeType = 2;
 		else if (type == "minecraft:dispenser" || type == "minecraft:dropper")
 			nativeType = 3;
+		else if (native152())
+		{
+			if (type == "minecraft:hopper")
+				nativeType = 9;
+			else if (type == "minecraft:beacon")
+				nativeType = 7;
+			else if (type == "minecraft:anvil")
+				nativeType = 8;
+			else if (type == "minecraft:enchanting_table")
+				nativeType = 4;
+			else if (type == "minecraft:brewing_stand")
+				nativeType = 5;
+			else if (type == "minecraft:villager")
+				nativeType = 6;
+		}
 		if (nativeType < 0)
 		{
 			// Enchanting/brewing changed their slot layout, villagers, anvils,
@@ -1718,12 +1952,56 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			return;
 		}
 		s.windowKinds[windowId] = nativeType;
+		if (hiddenSlotFor(nativeType) >= 0)
+			g_fillWindow = windowId;
 		std::string text = chatToText(title);
 		w.u8(windowId);
 		w.u8(static_cast<uint8_t>(nativeType));
 		w.str125(truncateUtf8(text, 32), 32);
-		w.u8(slots);
+		w.u8(hiddenSlotFor(nativeType) >= 0 && slots > 0 ? static_cast<uint8_t>(slots - 1) : slots);
 		push(out, nOpenWindow, w);
+		return;
+	}
+	case cPluginMessage:
+	{
+		const std::string channel = c.strMc();
+		if (!c.ok || channel != "MC|TrList")
+			return;
+		// 1.12: int window, byte n, per trade: slot in1, slot out, bool hasIn2, [slot in2],
+		// bool disabled, int uses, int maxUses. Native (Java 1.5.2) drops the two ints.
+		const int32_t window = c.i32();
+		const uint8_t n = c.u8();
+		if (!c.ok)
+			return;
+		Writer d;
+		d.i32(window);
+		d.u8(n);
+		for (unsigned i = 0; i < n; i++)
+		{
+			Writer in1, out1, in2;
+			if (!convertSlotToNative(c, in1) || !convertSlotToNative(c, out1))
+				return;
+			const bool has2 = c.u8() != 0;
+			if (has2 && !convertSlotToNative(c, in2))
+				return;
+			const bool disabled = c.u8() != 0;
+			c.i32();
+			c.i32();
+			if (!c.ok)
+				return;
+			d.raw(in1.b);
+			d.raw(out1.b);
+			d.u8(has2 ? 1 : 0);
+			if (has2)
+				d.raw(in2.b);
+			d.u8(disabled ? 1 : 0);
+		}
+		if (d.b.size() > 32000)
+			return;
+		w.str125("MC|TrList", 20);
+		w.i16(static_cast<int16_t>(d.b.size()));
+		w.raw(d.b);
+		push(out, nCustomPayload, w);
 		return;
 	}
 	case cCloseWindow:
@@ -1745,8 +2023,17 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		Writer stack;
 		if (!convertSlotToNative(c, stack))
 			return;
+		int16_t nativeSlot = slot;
+		if (windowId > 0)
+		{
+			const int hidden = hiddenSlotFor(s.windowKinds[windowId]);
+			if (hidden >= 0 && slot == hidden)
+				return; // lapis / blaze powder: no such slot natively
+			if (hidden >= 0 && slot > hidden)
+				nativeSlot = static_cast<int16_t>(slot - 1);
+		}
 		w.i8(windowId);
-		w.i16(slot);
+		w.i16(nativeSlot);
 		w.raw(stack.b);
 		push(out, nSetSlot, w);
 		return;
@@ -1760,17 +2047,51 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		if (windowId > 0 && s.windowKinds.find(windowId) == s.windowKinds.end())
 			return;
 		const int16_t keep = windowId == 0 && count > 45 ? 45 : count;
+		const int hidden = windowId > 0 ? hiddenSlotFor(s.windowKinds[windowId]) : -1;
+		// Lapis (351:4) for enchanting, blaze powder (377) for brewing.
+		const int16_t wantId = hidden == 1 ? 351 : 377;
+		const int16_t wantDamage = hidden == 1 ? 4 : -1;
+		bool hiddenEmpty = false;
+		int16_t fillFrom = -1;
 		w.i8(static_cast<int8_t>(windowId));
-		w.i16(keep);
+		w.i16(hidden >= 0 && keep > hidden ? static_cast<int16_t>(keep - 1) : keep);
 		for (int16_t i = 0; i < count; i++)
 		{
+			if (hidden >= 0)
+			{
+				Cursor peek = c;
+				const int16_t pid = peek.i16();
+				int16_t pdamage = 0;
+				if (pid >= 0)
+				{
+					peek.u8();
+					pdamage = peek.i16();
+				}
+				if (i == hidden)
+					hiddenEmpty = pid < 0;
+				else if (i > hidden && fillFrom < 0 && pid == wantId && (wantDamage < 0 || pdamage == wantDamage))
+					fillFrom = i;
+			}
 			Writer stack;
 			if (!convertSlotToNative(c, stack))
 				return;
-			if (i < keep)
+			if (i < keep && i != hidden)
 				w.raw(stack.b);
 		}
 		push(out, nWindowItems, w);
+		if (hidden >= 0 && g_fillWindow == windowId)
+		{
+			g_fillWindow = -1;
+			if (hiddenEmpty && fillFrom >= 0)
+			{
+				// Pick the stack up now; the drop into the hidden slot goes only after the server
+				// confirmed this one: until it gets the "apology" it ignores further clicks
+				// (26-11: the lapis stayed on the cursor and nothing could be enchanted).
+				injectClick(s, windowId, fillFrom);
+				g_fillSecondWindow = windowId;
+				g_fillSecondSlot = static_cast<int16_t>(hidden);
+			}
+		}
 		return;
 	}
 	case cWindowProperty:
@@ -1784,6 +2105,10 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		// cook; native 0 cook progress, 1 burn time, 2 total burn.
 		int16_t nativeProp = property;
 		int16_t nativeValue = value;
+		if (s.windowKinds[windowId] == 4 && property > 2)
+			return; // 1.12 adds seed and enchantment hints
+		if (s.windowKinds[windowId] == 5 && property != 0)
+			return; // 1.12 adds the fuel bar
 		if (s.windowKinds[windowId] == 2)
 		{
 			if (property == 2)
@@ -1803,11 +2128,34 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 	}
 	case cConfirmTransaction:
 	{
-		w.i8(c.i8());
-		w.i16(c.i16());
-		w.u8(c.u8());
+		const int8_t windowId = c.i8();
+		const int16_t action = c.i16();
+		const uint8_t accepted = c.u8();
 		if (!c.ok)
 			return;
+		if (action >= kInjectedActionBase)
+		{
+			// Our own auto-fill click: the server refuses it on purpose (empty item) and then
+			// waits for the "apology" before taking more clicks in that window. Answer it here.
+			if (!accepted)
+			{
+				Writer ack;
+				ack.i8(windowId);
+				ack.i16(action);
+				ack.u8(1);
+				s.inject(sConfirmTransaction, ack);
+			}
+			if (g_fillSecondSlot >= 0 && g_fillSecondWindow == static_cast<uint8_t>(windowId))
+			{
+				injectClick(s, static_cast<uint8_t>(windowId), g_fillSecondSlot, true);
+				g_fillSecondSlot = -1;
+				g_fillSecondWindow = -1;
+			}
+			return;
+		}
+		w.i8(windowId);
+		w.i16(action);
+		w.u8(accepted);
 		push(out, nTransaction, w);
 		return;
 	}
@@ -1840,7 +2188,8 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			const std::size_t nbt = skipNbt(c.p, c.left);
 			if (nbt == 0)
 				break;
-			signFromNbt(c.p, nbt, out);
+			if (!signFromNbt(c.p, nbt, out))
+				spawnerFromNbt(c.p, nbt, out);
 			c.skip(nbt);
 		}
 		return;
@@ -1920,11 +2269,16 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		int32_t x, y, z;
 		decodePosition(c.i64(), x, y, z);
 		const uint8_t action = c.u8();
-		if (!c.ok || action != 9)
+		if (!c.ok || (action != 9 && action != 1))
 			return;
 		const std::size_t nbt = skipNbt(c.p, c.left);
 		if (nbt > 1)
-			signFromNbt(c.p, nbt, out);
+		{
+			if (action == 9)
+				signFromNbt(c.p, nbt, out);
+			else
+				spawnerFromNbt(c.p, nbt, out);
+		}
 		return;
 	}
 	case cEffect:
@@ -2052,6 +2406,13 @@ int localOpLevel()
 void resetLocalOpLevel()
 {
 	s_localOpLevel.store(-1, std::memory_order_relaxed);
+}
+
+int horseKindOf(int entityId)
+{
+	std::lock_guard<std::mutex> g(g_horseLock);
+	auto it = g_horseKinds.find(entityId);
+	return it != g_horseKinds.end() ? it->second : 0;
 }
 
 } // namespace translator340

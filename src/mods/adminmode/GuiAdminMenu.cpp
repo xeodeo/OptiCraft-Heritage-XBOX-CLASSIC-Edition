@@ -32,11 +32,11 @@ const int_t kDoneId = 900;
 const int_t kTabId = 800;
 
 namespace AH = AdminHooks;
-const int kTabCombat[] = {AH::Aimbot, AH::BowAimbot, AH::ClickAimbot, AH::Forcefield, AH::AutoEgg, AH::NoFlinch, AH::Health};
-const int kTabMove[] = {AH::Fly, AH::Freecam, AH::Sprint, AH::NoFall, AH::HighJump, AH::Step, AH::Spider, AH::Water, AH::NoSlowDown, AH::Sneak, AH::AutoWalk, AH::Timer};
+const int kTabCombat[] = {AH::Aimbot, AH::BowAimbot, AH::ClickAimbot, AH::Criticals, AH::Forcefield, AH::AutoEgg, AH::NoFlinch, AH::Health};
+const int kTabMove[] = {AH::Fly, AH::Freecam, AH::Sprint, AH::NoFall, AH::HighJump, AH::Step, AH::Spider, AH::Water, AH::Jesus, AH::NoSlowDown, AH::Sneak, AH::AutoWalk, AH::Timer};
 const int kTabVisual[] = {AH::ESP, AH::Tracers, AH::BlockESP, AH::ChestFinder, AH::CaveFinder, AH::FullBright, AH::WallHack, AH::NoRender,
                           AH::DisableNametags, AH::NoSwing, AH::Day, AH::Weather};
-const int kTabWorld[] = {AH::Nuker, AH::Build, AH::FastBreak, AH::FastPlace, AH::AutoMine};
+const int kTabWorld[] = {AH::Nuker, AH::Build, AH::FastBreak, AH::FastPlace, AH::AutoMine, AH::Miner};
 const int kTabItems[] = {AH::Dupe, AH::AutoTool, AH::AutoEnchant, AH::AutoFish, AH::AutoSign};
 const int kTabOther[] = {AH::Notifications, AH::Flood, AH::Derp};
 

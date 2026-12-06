@@ -4,6 +4,15 @@
 
 #include "NetHandler.h"
 
+Packet250CustomPayload *Packet250CustomPayload::make(const jstring &channel, const std::vector<byte_t> &payload)
+{
+	Packet250CustomPayload *p = new Packet250CustomPayload();
+	p->channel = channel;
+	p->data = payload;
+	p->length = static_cast<int_t>(payload.size());
+	return p;
+}
+
 void Packet250CustomPayload::readPacketData(std::istream &is)
 {
 	channel = readString(is, 16);
