@@ -278,6 +278,119 @@ def more_blocks():
     ]
     return out
 
+# --- 26.3 Nether additions (from erluza 8087fd86) ----------------------------
+# These live in the second block atlas (textureSet 3) and use a dedicated id
+# range above the existing New Features cubes. Full cubes reuse the normal
+# block renderer; kind 8 is a crossed plant/vine/fire sprite.
+NETHER_BLOCK_FIRST_ID = 2200
+NETHER_ICON_FIRST = 60
+
+NETHER_BLOCKS = [
+    dict(key="crimson_nylium", english="Crimson Nylium", spanish="Nylium carmesí",
+         side="crimson_nylium_side", top="crimson_nylium", bottom="netherrack",
+         kind=0, material=0, hardness=0.4, resistance=0.4, light=0.0, variant=0),
+    dict(key="warped_nylium", english="Warped Nylium", spanish="Nylium distorsionado",
+         side="warped_nylium_side", top="warped_nylium", bottom="netherrack",
+         kind=0, material=0, hardness=0.4, resistance=0.4, light=0.0, variant=0),
+    dict(key="crimson_fungus", english="Crimson Fungus", spanish="Hongo carmesí",
+         side="crimson_fungus", top=None, bottom=None,
+         kind=8, material=4, hardness=0.0, resistance=0.0, light=1.0, variant=0,
+         icon_texture="crimson_fungus"),
+    dict(key="warped_fungus", english="Warped Fungus", spanish="Hongo distorsionado",
+         side="warped_fungus", top=None, bottom=None,
+         kind=8, material=4, hardness=0.0, resistance=0.0, light=1.0, variant=0,
+         icon_texture="warped_fungus"),
+    dict(key="crimson_roots", english="Crimson Roots", spanish="Raíces carmesí",
+         side="crimson_roots", top=None, bottom=None,
+         kind=8, material=4, hardness=0.0, resistance=0.0, light=0.0, variant=0,
+         icon_texture="crimson_roots"),
+    dict(key="warped_roots", english="Warped Roots", spanish="Raíces distorsionadas",
+         side="warped_roots", top=None, bottom=None,
+         kind=8, material=4, hardness=0.0, resistance=0.0, light=0.0, variant=0,
+         icon_texture="warped_roots"),
+    dict(key="nether_sprouts", english="Nether Sprouts", spanish="Brotes del Nether",
+         side="nether_sprouts", top=None, bottom=None,
+         kind=8, material=4, hardness=0.0, resistance=0.0, light=0.0, variant=0,
+         icon_texture="nether_sprouts"),
+    dict(key="weeping_vines", english="Weeping Vines", spanish="Enredaderas lloronas",
+         side="weeping_vines_plant", top=None, bottom=None,
+         kind=8, material=5, hardness=0.2, resistance=0.2, light=0.0, variant=1,
+         icon_texture="weeping_vines"),
+    dict(key="twisting_vines", english="Twisting Vines", spanish="Enredaderas retorcidas",
+         side="twisting_vines_plant", top=None, bottom=None,
+         kind=8, material=5, hardness=0.2, resistance=0.2, light=0.0, variant=1,
+         icon_texture="twisting_vines"),
+    dict(key="magma_block", english="Magma Block", spanish="Bloque de magma",
+         side="magma", top=None, bottom=None,
+         kind=0, material=0, hardness=0.5, resistance=0.5, light=3.0, variant=0),
+    dict(key="crying_obsidian", english="Crying Obsidian", spanish="Obsidiana llorona",
+         side="crying_obsidian", top=None, bottom=None,
+         kind=0, material=0, hardness=50.0, resistance=1200.0, light=10.0, variant=0),
+    dict(key="soul_fire", english="Soul Fire", spanish="Fuego de alma",
+         side="soul_fire_0", top=None, bottom=None,
+         kind=8, material=5, hardness=0.0, resistance=0.0, light=10.0, variant=2,
+         icon_texture="soul_fire_0"),
+    dict(key="soul_torch", english="Soul Torch", spanish="Antorcha de alma",
+         side="soul_torch", top=None, bottom=None,
+         kind=8, material=4, hardness=0.0, resistance=0.0, light=10.0, variant=2,
+         icon_texture="soul_torch"),
+    dict(key="soul_lantern", english="Soul Lantern", spanish="Linterna de alma",
+         side="soul_lantern", top=None, bottom=None,
+         kind=8, material=4, hardness=3.5, resistance=3.5, light=10.0, variant=2,
+         icon_texture="soul_lantern"),
+    dict(key="respawn_anchor", english="Respawn Anchor", spanish="Ancla de reaparición",
+         side="respawn_anchor_side0", top="respawn_anchor_top", bottom="respawn_anchor_bottom",
+         kind=0, material=0, hardness=50.0, resistance=1200.0, light=0.0, variant=0),
+    dict(id=2233, key="crimson_fence", english="Crimson Fence", spanish="Cerca carmesí",
+         side="crimson_planks", top=None, bottom=None,
+         kind=11, material=3, hardness=2.0, resistance=3.0, light=0.0, variant=0),
+    dict(id=2234, key="warped_fence", english="Warped Fence", spanish="Cerca distorsionada",
+         side="warped_planks", top=None, bottom=None,
+         kind=11, material=3, hardness=2.0, resistance=3.0, light=0.0, variant=0),
+    dict(id=2235, key="crimson_trapdoor", english="Crimson Trapdoor", spanish="Trampilla carmesí",
+         side="crimson_planks", top=None, bottom=None,
+         kind=12, material=3, hardness=3.0, resistance=3.0, light=0.0, variant=0),
+    dict(id=2236, key="warped_trapdoor", english="Warped Trapdoor", spanish="Trampilla distorsionada",
+         side="warped_planks", top=None, bottom=None,
+         kind=12, material=3, hardness=3.0, resistance=3.0, light=0.0, variant=0),
+    dict(id=2237, key="crimson_button", english="Crimson Button", spanish="Botón carmesí",
+         side="crimson_planks", top=None, bottom=None,
+         kind=13, material=3, hardness=0.5, resistance=0.5, light=0.0, variant=0),
+    dict(id=2238, key="warped_button", english="Warped Button", spanish="Botón distorsionado",
+         side="warped_planks", top=None, bottom=None,
+         kind=13, material=3, hardness=0.5, resistance=0.5, light=0.0, variant=0),
+    dict(id=2239, key="crimson_pressure_plate", english="Crimson Pressure Plate", spanish="Placa de presión carmesí",
+         side="crimson_planks", top=None, bottom=None,
+         kind=14, material=3, hardness=0.5, resistance=0.5, light=0.0, variant=0),
+    dict(id=2240, key="warped_pressure_plate", english="Warped Pressure Plate", spanish="Placa de presión distorsionada",
+         side="warped_planks", top=None, bottom=None,
+         kind=14, material=3, hardness=0.5, resistance=0.5, light=0.0, variant=0),
+]
+
+# 26.3 Nether slab pairs. kind 9 is the single block, kind 10 the double
+# block. The single def's itemId stores the double block id so the item can
+# merge two halves without a second table.
+NETHER_SLABS = [
+    ("nether_brick_slab", "Nether Brick Slab", "Losa de ladrillos del Nether",
+     "nether_bricks", "nether_bricks", "nether_bricks", 2215, 2216, 2.0, 6.0, 0),
+    ("red_nether_brick_slab", "Red Nether Brick Slab", "Losa de ladrillos del Nether rojos",
+     "red_nether_bricks", "red_nether_bricks", "red_nether_bricks", 2217, 2218, 2.0, 6.0, 0),
+    ("blackstone_slab", "Blackstone Slab", "Losa de piedra negra",
+     "blackstone", "blackstone_top", "blackstone_top", 2219, 2220, 1.5, 6.0, 0),
+    ("polished_blackstone_slab", "Polished Blackstone Slab", "Losa de piedra negra pulida",
+     "polished_blackstone", "polished_blackstone", "polished_blackstone", 2221, 2222, 1.5, 6.0, 0),
+    ("polished_blackstone_brick_slab", "Polished Blackstone Brick Slab", "Losa de ladrillos de piedra negra pulida",
+     "polished_blackstone_bricks", "polished_blackstone_bricks", "polished_blackstone_bricks", 2223, 2224, 1.5, 6.0, 0),
+    ("quartz_slab", "Quartz Slab", "Losa de cuarzo",
+     "quartz_block_side", "quartz_block_top", "quartz_block_top", 2225, 2226, 0.8, 0.8, 0),
+    ("smooth_quartz_slab", "Smooth Quartz Slab", "Losa de cuarzo liso",
+     "quartz_block_bottom", "quartz_block_bottom", "quartz_block_bottom", 2227, 2228, 0.8, 0.8, 0),
+    ("crimson_slab", "Crimson Slab", "Losa carmesí",
+     "crimson_planks", "crimson_planks", "crimson_planks", 2229, 2230, 2.0, 3.0, 3),
+    ("warped_slab", "Warped Slab", "Losa distorsionada",
+     "warped_planks", "warped_planks", "warped_planks", 2231, 2232, 2.0, 3.0, 3),
+]
+
 MORE_KEYS = [k for k, _ in more_blocks()]
 MORE_LEAVES = {k for k in MORE_KEYS if k.endswith("_leaves")}
 MORE_WOOD = set()
@@ -644,6 +757,18 @@ def alloc(tile_of, name, next_tile):
     return tile_of[name], next_tile
 
 
+def first_frame(image):
+    """Return a 16x16 tile from an animated 16xN (or larger) texture."""
+    image = image.convert("RGBA")
+    if image.size == (16, 16):
+        return image
+    if image.width != 16 or image.height != 16:
+        image = image.crop((0, 0, min(16, image.width), min(16, image.height)))
+    if image.size != (16, 16):
+        image = image.resize((16, 16), Image.Resampling.NEAREST)
+    return image
+
+
 def build_merchant_atlas(jar):
     """Builds the 26.3 merchant GUI atlas (512x256) for newfeatures.pak.
 
@@ -811,6 +936,46 @@ def main():
             "itemId": 0, "variant": -1, "itemIcon": -1,
         })
 
+    # 26.3 Nether blocks. IDs are fixed so existing worlds keep their cubes
+    # and the new set stays together above the old atlas-2 range.
+    for i, spec in enumerate(NETHER_BLOCKS):
+        specs.append({
+            "id": spec.get("id", NETHER_BLOCK_FIRST_ID + i), "key": spec["key"],
+            "english": spec["english"], "spanish": spec["spanish"],
+            "side": spec["side"], "top": spec["top"], "bottom": spec["bottom"],
+            "kind": spec["kind"], "material": spec["material"], "textureSet": 3,
+            "itemId": 0, "variant": spec["variant"],
+            "itemIcon": (NETHER_ICON_FIRST + i) if spec["kind"] == 8 else -1,
+            "iconTexture": spec.get("icon_texture"),
+            "hardness": spec["hardness"], "resistance": spec["resistance"],
+            "light": spec["light"],
+        })
+        texture_names.add(spec["side"])
+        if spec["top"]:
+            texture_names.add(spec["top"])
+        if spec["bottom"]:
+            texture_names.add(spec["bottom"])
+        if spec.get("icon_texture"):
+            texture_names.add(spec["icon_texture"])
+
+    for key, english, spanish, side, top, bottom, single_id, double_id, hardness, resistance, slab_material in NETHER_SLABS:
+        for block_id, block_kind in ((single_id, 9), (double_id, 10)):
+            specs.append({
+                "id": block_id, "key": key + ("_double" if block_kind == 10 else ""),
+                "english": english, "spanish": spanish,
+                "side": side, "top": top, "bottom": bottom,
+                "kind": block_kind, "material": slab_material, "textureSet": 3,
+                "itemId": double_id if block_kind == 9 else 0,
+                "variant": 0 if block_kind == 9 else single_id,
+                "itemIcon": -1, "hardness": hardness, "resistance": resistance,
+                "light": 0.0,
+            })
+            texture_names.add(side)
+            if top:
+                texture_names.add(top)
+            if bottom:
+                texture_names.add(bottom)
+
     # Extract every texture referenced by the block atlas (plus the bed wood).
     texture_names.add("oak_planks")
     for name in sorted(texture_names):
@@ -853,16 +1018,12 @@ def main():
 
     block_atlas = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     for name, tile in tile_of.items():
-        image = Image.open(os.path.join(TEXTURES, name + ".png")).convert("RGBA")
-        if image.size != (16, 16):
-            image = image.resize((16, 16), Image.NEAREST)
+        image = first_frame(Image.open(os.path.join(TEXTURES, name + ".png")))
         block_atlas.paste(image, ((tile % 16) * 16, (tile // 16) * 16))
 
     block_atlas2 = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
     for name, tile in tile_of2.items():
-        image = Image.open(os.path.join(TEXTURES, name + ".png")).convert("RGBA")
-        if image.size != (16, 16):
-            image = image.resize((16, 16), Image.NEAREST)
+        image = first_frame(Image.open(os.path.join(TEXTURES, name + ".png")))
         block_atlas2.paste(image, ((tile % 16) * 16, (tile // 16) * 16))
 
     # Bed atlas: 16 colours, each a 3x2 tile area (base, +1, +2, +16, +17, +18).
@@ -912,6 +1073,15 @@ def main():
         icon = Image.open(path).convert("RGBA")
         idx = CRAFT_FIRST_ICON + i
         item_atlas.paste(icon, ((idx % 16) * 16, (idx // 16) * 16))
+
+    # Nether plant/vine/fire item icons use the same 16x16 texture as the
+    # crossed block sprite, pasted into the free item-atlas space.
+    for spec in specs:
+        icon = spec.get("itemIcon", -1)
+        if icon < 0 or not spec.get("iconTexture"):
+            continue
+        path = os.path.join(TEXTURES, spec["iconTexture"] + ".png")
+        item_atlas.paste(first_frame(Image.open(path)), ((icon % 16) * 16, (icon // 16) * 16))
 
     # Armor overlays. Modern equipment textures are 64x32; scale them to the
     # 128x64 PSM-T8 page so the external uploader never reads page padding.
@@ -994,12 +1164,12 @@ def main():
         out.write(item_list_text)
 
     with open(OUTPUT_HEADER, "w", encoding="utf-8") as out:
-        out.write("// From erluza 997144c6: 26.3 NewFeatures catalog (IDs remapped contiguously in NewFeatures.cpp to 512..875 / 2300..2352).\n")
+        out.write("// From erluza 997144c6 + 8087fd86 (Nether): 26.3 NewFeatures catalog (IDs remapped contiguously in NewFeatures.cpp to 512..916 / 2300..2352).\n")
         out.write("// Generated by tools/make_newfeatures_pak.py. Do not edit.\n")
         out.write("#pragma once\n\n")
         out.write("struct NewFeatureDef\n{\n")
         out.write("    int id;\n    int tile;\n    int topTile;\n    int bottomTile;\n")
-        out.write("    int kind;      // 0 opaque, 1 cutout, 2 glass, 3 tinted glass, 4 bed, 5 sign post, 6 sign wall, 7 stairs\n")
+        out.write("    int kind;      // 0 opaque, 1 cutout, 2 glass, 3 tinted glass, 4 bed, 5 sign post, 6 sign wall, 7 stairs, 8 plant, 9 slab, 10 double slab, 11 fence, 12 trapdoor, 13 button, 14 pressure plate\n")
         out.write("    int material;  // 0 rock, 1 leaves, 2 glass, 3 wood\n")
         out.write("    int textureSet; // 0 block atlas, 1 bed atlas, 2 sign, 3 second block atlas\n")
         out.write("    int itemId;\n    int variant;\n    int itemIcon;\n")

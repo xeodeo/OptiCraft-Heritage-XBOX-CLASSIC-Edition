@@ -22,6 +22,7 @@ class World;
 //   256..511    : vanilla 1.5.2..1.12.2 items
 //   512..515    : NewFeatureStairDisplay blocks (4)
 //   516..875    : kNewFeatureDefs blocks (360, O(1) index = blockId - 516)
+//   876..916    : Nether blocks from erluza 8087fd86 (41, appended to the same table)
 //   2156..2177  : ChocoCraft items (untouched)
 //   2256..2267  : vanilla 1.5.2 music discs (untouched)
 //   2300..2327  : bed + sign items (28, raw 2044..2071)
@@ -33,8 +34,11 @@ constexpr int STAIR_DISPLAY_COUNT = 4;
 constexpr int STAIR_DISPLAY_LAST_ID = STAIR_DISPLAY_FIRST_ID + STAIR_DISPLAY_COUNT - 1; // 515
 
 constexpr int DEF_FIRST_BLOCK_ID = 516;
-constexpr int BLOCK_COUNT = 360;
-constexpr int LAST_BLOCK_ID = DEF_FIRST_BLOCK_ID + BLOCK_COUNT - 1; // 875
+// From erluza 8087fd86: +41 Nether defs (plants, slabs, fences, trapdoors,
+// buttons, pressure plates, magma, crying obsidian...) appended at the end so
+// every id up to 875 keeps its value in existing NewFeatures worlds.
+constexpr int BLOCK_COUNT = 401;
+constexpr int LAST_BLOCK_ID = DEF_FIRST_BLOCK_ID + BLOCK_COUNT - 1; // 916
 
 constexpr int BED_SIGN_ITEM_FIRST_RAW = 2044;
 constexpr int BED_SIGN_ITEM_FIRST_ID = BED_SIGN_ITEM_FIRST_RAW + 256; // 2300
