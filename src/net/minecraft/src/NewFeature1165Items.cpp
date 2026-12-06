@@ -1,0 +1,229 @@
+#include "NewFeature1165Items.h"
+
+#include <cstring>
+
+#include "AxisAlignedBB.h"
+#include "Block.h"
+#include "BlockFence.h"
+#include "BlockFenceGate.h"
+#include "BlockWall.h"
+#include "Enchantment.h"
+#include "EnchantmentHelper.h"
+#include "EntityPlayer.h"
+#include "InventoryPlayer.h"
+#include "ItemStack.h"
+#include "MathHelper.h"
+#include "NewFeature1165Blocks.h"
+#include "NewFeatures.h"
+#include "World.h"
+
+namespace Mojang1165Names
+{
+namespace
+{
+struct Name
+{
+    const char *key;
+    const char *english;
+    const char *spanish;
+};
+
+// en_us.json / es_es.json of 1.16.5.
+const Name kNames[] = {
+    {"soul_speed", "Soul Speed", "Velocidad del alma"},
+};
+}
+
+const char *find(const std::string &key, bool spanish)
+{
+    for (const Name &name : kNames)
+    {
+        if (key == name.key)
+            return spanish ? name.spanish : name.english;
+    }
+    return nullptr;
+}
+}
+
+namespace
+{
+// from Mojang 1.16.5 SoulSpeedEnchantment: VERY_RARE (weight 1), ARMOR_FEET,
+// cost level * 10 .. + 15, max level 3, treasure only, not tradeable, not
+// discoverable.
+class EnchantmentSoulSpeed : public Enchantment
+{
+public:
+    explicit EnchantmentSoulSpeed(int id) : Enchantment(id, 1, EnumEnchantmentType::armor_feet)
+    {
+        setName("soul_speed");
+    }
+    int getMinEnchantability(int level) const override { return level * 10; }
+    int getMaxEnchantability(int level) const override { return getMinEnchantability(level) + 15; }
+    int getMaxLevel() const override { return 3; }
+};
+}
+
+namespace Mojang1165Enchantments
+{
+Enchantment *soulSpeed = nullptr;
+
+void init()
+{
+    soulSpeed = new EnchantmentSoulSpeed(SOUL_SPEED_ID);
+}
+
+void clear()
+{
+    soulSpeed = nullptr;
+}
+
+bool is1165(const Enchantment *enchantment)
+{
+    return enchantment != nullptr && enchantment->effectId >= FIRST_ID;
+}
+
+bool isTreasureOnly(const Enchantment *enchantment)
+{
+    return enchantment != nullptr && enchantment == soulSpeed;
+}
+
+bool allowedInCurrentWorld(const Enchantment *enchantment)
+{
+    return !is1165(enchantment) || NewFeatures::enabledForCurrentWorld();
+}
+}
+
+namespace Mojang1165SoulSpeed
+{
+namespace
+{
+// Tag SOUL_SPEED_BLOCKS: soul_sand, soul_soil.
+bool isSoulSpeedBlock(int_t id)
+{
+    return id > 0 && ((Block::slowSand != nullptr && id == Block::slowSand->blockID) ||
+                      (Block::soulSoil != nullptr && id == Block::soulSoil->blockID));
+}
+
+// Entity.getOnPos / getBlockStateOn: the block 0.2 below the feet, or the one
+// under it when that is air and the lower one is a fence, wall or fence gate.
+int_t blockIdOn(EntityPlayer *player)
+{
+    World *world = player->worldObj;
+    const int_t x = MathHelper::floor_double(player->posX);
+    const int_t y = MathHelper::floor_double(player->boundingBox->minY - 0.20000000298023224);
+    const int_t z = MathHelper::floor_double(player->posZ);
+    int_t id = world->getBlockId(x, y, z);
+    if (id == 0)
+    {
+        const int_t below = world->getBlockId(x, y - 1, z);
+        Block *block = below > 0 ? Block::blocksList[below] : nullptr;
+        if (block != nullptr && (dynamic_cast<BlockFence *>(block) != nullptr ||
+                                 dynamic_cast<BlockFenceGate *>(block) != nullptr ||
+                                 dynamic_cast<BlockWall *>(block) != nullptr ||
+                                 dynamic_cast<NewFeatureWall *>(block) != nullptr))
+            id = below;
+    }
+    return id;
+}
+
+// removeSoulSpeed + tryAddSoulSpeed, as onChangedBlock and checkFallDamage
+// run them (shouldRemoveSoulSpeed: the block on is not air; no elytra here).
+void refresh(EntityPlayer *player, bool removeFirst)
+{
+    const bool onAir = blockIdOn(player) == 0;
+    if (removeFirst)
+        player->soulSpeedBoost = 0.0f;
+    if (onAir)
+        return;
+    const int lvl = level(player);
+    if (lvl > 0 && onSoulSpeedBlock(player))
+    {
+        player->soulSpeedBoost = 0.03f * (1.0f + (float)lvl * 0.35f);
+        // 4% per change: the boots wear (ItemStack.hurtAndBreak, not in creative).
+        if (player->getRNG().nextFloat() < 0.04f && !player->capabilities.isCreativeMode)
+        {
+            ItemStack *&boots = player->inventory->armorInventory[0];
+            if (boots != nullptr)
+            {
+                boots->damageItem(1, player);
+                if (boots->stackSize == 0)
+                {
+                    boots->onItemDestroyedByUse(player);
+                    delete boots;
+                    boots = nullptr;
+                }
+            }
+        }
+    }
+}
+}
+
+int level(EntityPlayer *player)
+{
+    if (player == nullptr || player->inventory == nullptr || Mojang1165Enchantments::soulSpeed == nullptr)
+        return 0;
+    return EnchantmentHelper::getEnchantmentLevel(Mojang1165Enchantments::SOUL_SPEED_ID,
+                                                  player->inventory->armorInventory[0]);
+}
+
+bool onSoulSpeedBlock(EntityPlayer *player)
+{
+    const int_t x = MathHelper::floor_double(player->posX);
+    const int_t y = MathHelper::floor_double(player->boundingBox->minY - 0.5000001);
+    const int_t z = MathHelper::floor_double(player->posZ);
+    return isSoulSpeedBlock(player->worldObj->getBlockId(x, y, z));
+}
+
+void tick(EntityPlayer *player)
+{
+    if (player == nullptr || player->worldObj == nullptr)
+        return;
+
+    // canSpawnSoulSpeedParticle / spawnSoulSpeedParticle.
+    if (player->ticksExisted % 5 == 0 && player->motionX != 0.0 && player->motionZ != 0.0 &&
+        level(player) > 0 && onSoulSpeedBlock(player))
+    {
+        Random &random = player->getRNG();
+        const double feetY = player->boundingBox->minY;
+        const double px = player->posX + (random.nextDouble() - 0.5) * (double)player->width;
+        const double pz = player->posZ + (random.nextDouble() - 0.5) * (double)player->width;
+        player->worldObj->spawnParticle("soul", px, feetY + 0.1, pz,
+                                        player->motionX * -0.2, 0.1, player->motionZ * -0.2);
+        const float volume = random.nextFloat() * 0.4f + random.nextFloat() > 0.9f ? 0.6f : 0.0f;
+        const float pitch = 0.6f + random.nextFloat() * 0.4f;
+        // A 0 volume is not heard (SoundEngine.play skips it).
+        if (volume > 0.0f)
+            player->worldObj->playSoundAtEntity(player, "particle.soul_escape", volume, pitch);
+    }
+
+    // onChangedBlock when blockPosition() changes (server side).
+    if (player->worldObj->multiplayerWorld)
+        return;
+    const int_t x = MathHelper::floor_double(player->posX);
+    const int_t y = MathHelper::floor_double(player->boundingBox->minY);
+    const int_t z = MathHelper::floor_double(player->posZ);
+    if (x == player->soulSpeedLastX && y == player->soulSpeedLastY && z == player->soulSpeedLastZ)
+        return;
+    player->soulSpeedLastX = x;
+    player->soulSpeedLastY = y;
+    player->soulSpeedLastZ = z;
+    refresh(player, blockIdOn(player) != 0);
+}
+
+void landed(EntityPlayer *player)
+{
+    if (player == nullptr || player->worldObj == nullptr || player->worldObj->multiplayerWorld)
+        return;
+    refresh(player, true);
+}
+
+float speedBonus(EntityPlayer *player)
+{
+    return player != nullptr ? player->soulSpeedBoost : 0.0f;
+}
+
+bool ignoresSoulSandSlowdown(EntityPlayer *player)
+{
+    return player != nullptr && level(player) > 0 && onSoulSpeedBlock(player);
+}
+}

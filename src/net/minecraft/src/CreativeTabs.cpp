@@ -9,6 +9,7 @@
 #include "ItemStack.h"
 #include "StringTranslate.h"
 #include "NewFeatures.h"
+#include "NewFeature1165Items.h"
 #include "mods/ModManager.h"
 
 CreativeTabs *CreativeTabs::creativeTabArray[12] = { nullptr };
@@ -140,7 +141,8 @@ void CreativeTabs::func_92116_a(std::vector<ItemStack *> &list, const std::vecto
     for (int i = 0; i < 256; ++i)
     {
         Enchantment *ench = Enchantment::enchantmentsList[i];
-        if (ench != nullptr)
+        // Mojang 1.16.5 enchantment books only in NewFeatures worlds, like the 26.3 items.
+        if (ench != nullptr && Mojang1165Enchantments::allowedInCurrentWorld(ench))
         {
             bool match = false;
             for (EnumEnchantmentType t : types)

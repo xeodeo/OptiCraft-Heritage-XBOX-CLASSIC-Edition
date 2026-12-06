@@ -614,7 +614,12 @@ CRAFT_ITEMS = [
     ("netherite_leggings", "Netherite Leggings", "Grebas de netherita", 8, 1),
     ("netherite_boots", "Netherite Boots", "Botas de netherita", 9, 1),
     ("netherite_spear", "Netherite Spear", "Lanza de netherita", 10, 1),
+    # Mojang 1.16.5 Items.IRON_NUGGET (buzon 166: bastion loot), appended so no
+    # item id moves. Its sprite comes from the 1.16.5 assets (CRAFT_ITEMS_1165).
+    ("iron_nugget", "Iron Nugget", "Pepita de hierro", 0, 0),
 ]
+CRAFT_ITEMS_1165 = {"iron_nugget"}
+SOUL_PARTICLE_FIRST_ICON = 112
 
 GLASS = {key for key, _, _ in NEW if key.endswith("_stained_glass")}
 CUTOUT = {"copper_grate", "azalea_leaves", "flowering_azalea_leaves"} | MORE_CUTOUT
@@ -1160,13 +1165,23 @@ def main():
     items_root = os.path.join(ROOT, "resources", "newfeatures", "items")
     os.makedirs(items_root, exist_ok=True)
     for i, (key, english, spanish, craft_kind, craft_material) in enumerate(CRAFT_ITEMS):
-        data = jar.read("assets/minecraft/textures/item/%s.png" % key)
+        if key in CRAFT_ITEMS_1165:
+            data = open(os.path.join(MC1165_ITEM_TEXTURES, key + ".png"), "rb").read()
+        else:
+            data = jar.read("assets/minecraft/textures/item/%s.png" % key)
         path = os.path.join(items_root, key + ".png")
         with open(path, "wb") as out:
             out.write(data)
         icon = Image.open(path).convert("RGBA")
         idx = CRAFT_FIRST_ICON + i
         item_atlas.paste(icon, ((idx % 16) * 16, (idx // 16) * 16))
+
+    # Mojang 1.16.5 particle/soul_0..10 (ParticleTypes.SOUL, soul speed): the
+    # 11 animation frames at icons 112..122 (EntitySoulFX, layer 7).
+    for i in range(11):
+        path = os.path.join(os.path.dirname(MC1165_ITEM_TEXTURES), "particle", "soul_%d.png" % i)
+        idx = SOUL_PARTICLE_FIRST_ICON + i
+        item_atlas.paste(Image.open(path).convert("RGBA"), ((idx % 16) * 16, (idx // 16) * 16))
 
     # Nether plant/vine/fire item icons use the same 16x16 texture as the
     # crossed block sprite, pasted into the free item-atlas space.

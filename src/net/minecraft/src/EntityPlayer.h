@@ -286,6 +286,12 @@ public:
 	float experience;
 	FoodStats foodStats;
 	EntityFish *fishEntity;
+	// Mojang 1.16.5 soul speed (Mojang1165SoulSpeed): the transient "Soul
+	// speed boost" MOVEMENT_SPEED modifier (0 = none) and LivingEntity.lastPos.
+	float soulSpeedBoost = 0.0f;
+	int_t soulSpeedLastX = 0x7fffffff;
+	int_t soulSpeedLastY = 0x7fffffff;
+	int_t soulSpeedLastZ = 0x7fffffff;
 private:
 	ItemStack *itemInUse;
 	int_t itemInUseCount;

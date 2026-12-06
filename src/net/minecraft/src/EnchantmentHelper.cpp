@@ -18,6 +18,7 @@
 #include "NBTTagCompound.h"
 #include "NBTTagList.h"
 #include "WeightedRandom.h"
+#include "NewFeature1165Items.h"
 #include "java/Random.h"
 
 namespace
@@ -307,6 +308,12 @@ std::vector<EnchantmentData> EnchantmentHelper::mapEnchantmentData(int enchantab
     for (Enchantment *enchantment : Enchantment::enchantmentsList)
     {
         if (enchantment == nullptr || (!EnumEnchantmentTypeHelper::canEnchantItem(enchantment->type, item) && !isBook))
+            continue;
+        // from Mojang 1.16.5 EnchantmentHelper.getAvailableEnchantmentResults:
+        // no treasure enchantment (soul speed); and the 1.16.5 ones only in
+        // NewFeatures worlds, so 1.5.2 worlds enchant exactly as before.
+        if (Mojang1165Enchantments::isTreasureOnly(enchantment) ||
+            !Mojang1165Enchantments::allowedInCurrentWorld(enchantment))
             continue;
 
         int selectedLevel = 0;

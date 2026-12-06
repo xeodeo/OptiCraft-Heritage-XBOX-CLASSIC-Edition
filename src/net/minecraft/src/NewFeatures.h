@@ -29,6 +29,7 @@ class World;
 //   2256..2267  : vanilla 1.5.2 music discs (untouched)
 //   2300..2327  : bed + sign items (28, raw 2044..2071)
 //   2328..2352  : copper/netherite craft/tool/armor/spear items (25, raw 2072..2096)
+//   2353        : Mojang 1.16.5 iron_nugget (same table, raw 2097)
 namespace NewFeatures
 {
 constexpr int STAIR_DISPLAY_FIRST_ID = 512;
@@ -54,8 +55,9 @@ constexpr int BED_SIGN_ITEM_LAST_ID = BED_SIGN_ITEM_FIRST_ID + BED_ITEM_COUNT + 
 
 constexpr int CRAFT_ITEM_FIRST_RAW = 2072;
 constexpr int CRAFT_ITEM_FIRST_ID = CRAFT_ITEM_FIRST_RAW + 256; // 2328
-constexpr int CRAFT_ITEM_COUNT = 25;
-constexpr int CRAFT_ITEM_LAST_ID = CRAFT_ITEM_FIRST_ID + CRAFT_ITEM_COUNT - 1; // 2352
+// +1: Mojang 1.16.5 iron_nugget (2353), appended so no id moves.
+constexpr int CRAFT_ITEM_COUNT = 26;
+constexpr int CRAFT_ITEM_LAST_ID = CRAFT_ITEM_FIRST_ID + CRAFT_ITEM_COUNT - 1; // 2353
 
 // Called from Block::initialize(), before the post-init lookup fixup loop.
 void registerBlocks();

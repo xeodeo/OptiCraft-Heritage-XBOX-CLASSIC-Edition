@@ -23,6 +23,7 @@
 #include "ItemEnchantedBook.h"
 #include "ItemStack.h"
 #include "NewFeatures.h"
+#include "NewFeature1165Items.h"
 #include "KeyBinding.h"
 #include "Minecraft.h"
 #include "PlayerController.h"
@@ -524,7 +525,7 @@ void GuiContainerCreative::updateCreativeSearch()
             for (int i = 0; i < 256; ++i)
             {
                 Enchantment *ench = Enchantment::enchantmentsList[i];
-                if (ench != nullptr)
+                if (ench != nullptr && Mojang1165Enchantments::allowedInCurrentWorld(ench))
                 {
                     enchantedBookItem->func_92113_a(ench, container->itemList);
                 }

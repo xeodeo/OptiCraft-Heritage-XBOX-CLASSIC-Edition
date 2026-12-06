@@ -28,6 +28,7 @@
 #include "Material.h"
 #include "Minecraft.h"
 #include "NewFeature1165Blocks.h"
+#include "NewFeature1165Items.h"
 #include "NewFeatureBed.h"
 #include "NewFeatureBedItem.h"
 #include "NewFeatureBlock.h"
@@ -83,6 +84,7 @@ int s_signTextureIds[12] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 int s_armorTextureIds[4] = {-1, -1, -1, -1};
 Item *s_bedSignItems[kNewFeatureItemDefCount] = {};
 Item *s_craftItems[kNewFeatureCraftItemCount] = {};
+const IRecipe *s_ironIngotFromNuggets = nullptr;
 bool s_xrayBlock[Block::BLOCK_REGISTRY_SIZE] = {};
 bool s_xrayTableBuilt = false;
 
@@ -864,6 +866,29 @@ void addRecipes(CraftingManager *manager)
         FurnaceRecipes::smelting()->addSmelting(Block::oreCopper->blockID, new ItemStack(copperIngot));
     if (ancientDebris != nullptr && netheriteScrap != nullptr)
         FurnaceRecipes::smelting()->addSmelting(ancientDebris->blockID, new ItemStack(netheriteScrap));
+
+    // from Mojang 1.16.5 recipes iron_nugget, iron_ingot_from_nuggets and
+    // iron_nugget_from_smelting (0.1 xp). The 1.16.5 list also has the iron
+    // horse armor, which the port does not have.
+    Item *ironNugget = findCraftItem("iron_nugget");
+    if (ironNugget != nullptr && Item::ingotIron != nullptr)
+    {
+        manager->addShapelessRecipe(new ItemStack(ironNugget, 9), { Item::ingotIron });
+        manager->addRecipe(new ItemStack(Item::ingotIron, 1), { "###", "###", "###", '#', ironNugget });
+        // Its output is a 1.5.2 item: remembered so worlds without NewFeatures
+        // (no nuggets there) do not list it.
+        s_ironIngotFromNuggets = manager->getRecipeList().back();
+        Item *const smeltable[] = {
+            Item::pickaxeSteel, Item::shovelSteel, Item::axeSteel, Item::hoeSteel, Item::swordSteel,
+            Item::helmetSteel, Item::plateSteel, Item::legsSteel, Item::bootsSteel,
+            Item::helmetChain, Item::plateChain, Item::legsChain, Item::bootsChain,
+        };
+        for (Item *item : smeltable)
+        {
+            if (item != nullptr)
+                FurnaceRecipes::smelting()->addSmelting(item->shiftedIndex, new ItemStack(ironNugget), 0.1f);
+        }
+    }
 }
 
 bool available()
@@ -1172,6 +1197,8 @@ bool isRecipeAllowedInCurrentWorld(const IRecipe *recipe)
 {
     if (recipe == nullptr)
         return true;
+    if (recipe == s_ironIngotFromNuggets)
+        return enabledForCurrentWorld();
     ItemStack *output = const_cast<IRecipe *>(recipe)->getRecipeOutput();
     if (output == nullptr)
         return true;
@@ -1238,7 +1265,7 @@ const char *translatedName(const std::string &key, bool spanish)
         if (key == def.key)
             return spanish ? def.spanish : def.english;
     }
-    return nullptr;
+    return Mojang1165Names::find(key, spanish);
 }
 
 bool enabledForWorld(World *world)

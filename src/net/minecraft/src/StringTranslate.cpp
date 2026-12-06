@@ -2,6 +2,7 @@
 
 #include "GameResources.h"
 #include "NewFeatures.h"
+#include "NewFeature1165Items.h"
 #include "platform/Log.h"
 #include <algorithm>
 #include <memory>
@@ -611,6 +612,13 @@ std::string StringTranslate::translateKey(const std::string &s)
         const std::string key = s.substr(itemPrefix.size(),
             s.size() - itemPrefix.size() - nameSuffix.size());
         if (const char *translated = NewFeatures::translatedName(key, isEs))
+            return translated;
+    }
+    // Mojang 1.16.5 enchantment names (enchantment.<1.16.5 key>).
+    const std::string enchantmentPrefix = "enchantment.";
+    if (s.size() > enchantmentPrefix.size() && s.compare(0, enchantmentPrefix.size(), enchantmentPrefix) == 0)
+    {
+        if (const char *translated = Mojang1165Names::find(s.substr(enchantmentPrefix.size()), isEs))
             return translated;
     }
     return s;

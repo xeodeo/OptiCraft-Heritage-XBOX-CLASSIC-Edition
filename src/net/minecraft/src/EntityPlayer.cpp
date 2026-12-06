@@ -64,6 +64,7 @@
 #include "mods/reiminimap/ReiMinimap.h"
 #include "EnumGameType.h"
 #include "WorldProvider.h"
+#include "NewFeature1165Items.h"
 
 namespace
 {
@@ -493,12 +494,16 @@ void EntityPlayer::onLivingUpdate()
 	}
 	inventory->decrementAnimations();
 	field_775_e = field_774_f;
+	Mojang1165SoulSpeed::tick(this);
 	EntityLiving::onLivingUpdate();
-	landMovementFactor = speedOnGround;
+	// from Mojang 1.16.5 LivingEntity.tryAddSoulSpeed: the soul speed boost is
+	// an ADDITION modifier, so it adds to the base before the sprint * 1.3.
+	const float baseSpeed = speedOnGround + Mojang1165SoulSpeed::speedBonus(this);
+	landMovementFactor = baseSpeed;
 	jumpMovementFactor = speedInAir;
 	if (isSprinting())
 	{
-		landMovementFactor = (float)((double)landMovementFactor + (double)speedOnGround * 0.3);
+		landMovementFactor = (float)((double)landMovementFactor + (double)baseSpeed * 0.3);
 		jumpMovementFactor = (float)((double)jumpMovementFactor + (double)speedInAir * 0.3);
 	}
 #if PLATFORM_FLOAT_ENTITY_CORE_MATH
@@ -1497,6 +1502,8 @@ void EntityPlayer::addMountedMovementStat(double d, double d1, double d2)
 
 void EntityPlayer::fall(float f)
 {
+	// from Mojang 1.16.5 LivingEntity.checkFallDamage: landing re-checks soul speed.
+	Mojang1165SoulSpeed::landed(this);
 	if (ridingEntity != nullptr)
 	{
 		fallDistance = 0.0f;

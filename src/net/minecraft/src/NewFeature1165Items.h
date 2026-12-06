@@ -1,0 +1,60 @@
+#pragma once
+
+#include <string>
+
+#include "java/Type.h"
+
+class Enchantment;
+class EntityPlayer;
+
+// Mojang 1.16.5 items and enchantments the 1.16.5 Nether structures need
+// (buzon 166, step 2: bastion / ruined portal loot). Only reachable in
+// NewFeatures worlds: worlds without it keep the 1.5.2 enchanting, loot and
+// creative lists exactly as they were.
+
+// en_us / es_es names from the 1.16.5 language files for the keys the port
+// adds outside the NewFeatures tables (enchantments, effects, items).
+namespace Mojang1165Names
+{
+const char *find(const std::string &key, bool spanish);
+}
+
+namespace Mojang1165Enchantments
+{
+// 1.16.5 saves enchantments by name; 1.5.2 stores a numeric id in "ench".
+// These ids are the port's, after the highest 1.12 id (71), so no 1.5.2 or
+// later numeric id is ever reused.
+constexpr int FIRST_ID = 80;
+constexpr int SOUL_SPEED_ID = 80;
+
+extern Enchantment *soulSpeed;
+
+// Called from Enchantment::initEnchantments, before field_92090_c is built
+// (they are left out of it: 1.5.2 random books and librarian trades).
+void init();
+void clear();
+
+bool is1165(const Enchantment *enchantment);
+// from Mojang 1.16.5 Enchantment.isTreasureOnly (never from the enchanting table).
+bool isTreasureOnly(const Enchantment *enchantment);
+// Creative books and the enchanting table only offer them in NewFeatures worlds.
+bool allowedInCurrentWorld(const Enchantment *enchantment);
+}
+
+// from Mojang 1.16.5 LivingEntity soul speed (only players wear boots in the port).
+namespace Mojang1165SoulSpeed
+{
+// EnchantmentHelper.getEnchantmentLevel(SOUL_SPEED, entity): the boots.
+int level(EntityPlayer *player);
+// onSoulSpeedBlock: getBlockPosBelowThatAffectsMyMovement is tag SOUL_SPEED_BLOCKS.
+bool onSoulSpeedBlock(EntityPlayer *player);
+// LivingEntity.baseTick part: particle + sound every 5 ticks, and
+// onChangedBlock when the block position changes.
+void tick(EntityPlayer *player);
+// checkFallDamage on landing: removeSoulSpeed + tryAddSoulSpeed.
+void landed(EntityPlayer *player);
+// The ADDITION modifier on MOVEMENT_SPEED: 0.03 * (1 + level * 0.35), 0 without it.
+float speedBonus(EntityPlayer *player);
+// getBlockSpeedFactor: soul sand does not slow a soul speed wearer.
+bool ignoresSoulSandSlowdown(EntityPlayer *player);
+}

@@ -519,5 +519,6 @@ static const NewFeatureCraftItemDef kNewFeatureCraftItemDefs[] = {
     {2052, 8, 1, 50, "netherite_leggings", "Netherite Leggings", "Grebas de netherita"},
     {2053, 9, 1, 51, "netherite_boots", "Netherite Boots", "Botas de netherita"},
     {2054, 10, 1, 52, "netherite_spear", "Netherite Spear", "Lanza de netherita"},
+    {2055, 0, 0, 53, "iron_nugget", "Iron Nugget", "Pepita de hierro"},
 };
-static const int kNewFeatureCraftItemCount = 25;
+static const int kNewFeatureCraftItemCount = 26;

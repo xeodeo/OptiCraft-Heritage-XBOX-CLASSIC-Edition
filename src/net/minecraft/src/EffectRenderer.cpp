@@ -177,6 +177,8 @@ void EffectRenderer::renderParticles(Entity *entity, float_t f)
             continue;
         if (i == 6 && NewFeatures::textureId2() <= 0)
             continue;
+        if (i == 7 && NewFeatures::itemTextureId() <= 0)
+            continue;
         if (fxLayers[i].empty())
             continue;
 
@@ -187,6 +189,7 @@ void EffectRenderer::renderParticles(Entity *entity, float_t f)
         if (i == 4) j = NewFeatures::textureId();
         if (i == 5) j = NewFeatures::bedTextureId();
         if (i == 6) j = NewFeatures::textureId2();
+        if (i == 7) j = NewFeatures::itemTextureId();
 
         renderBindTexture(j);
 
@@ -344,6 +347,6 @@ std::string EffectRenderer::getStatistics()
 {
     std::ostringstream oss;
     oss << (fxLayers[0].size() + fxLayers[1].size() + fxLayers[2].size()
-            + fxLayers[4].size() + fxLayers[5].size() + fxLayers[6].size());
+            + fxLayers[4].size() + fxLayers[5].size() + fxLayers[6].size() + fxLayers[7].size());
     return oss.str();
 }

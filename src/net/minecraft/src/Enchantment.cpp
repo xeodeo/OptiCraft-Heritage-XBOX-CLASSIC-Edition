@@ -19,6 +19,7 @@
 #include "EnchantmentUntouching.h"
 #include "EnchantmentWaterWorker.h"
 #include "StatCollector.h"
+#include "NewFeature1165Items.h"
 
 Enchantment *Enchantment::enchantmentsList[256] = { nullptr };
 std::vector<Enchantment *> Enchantment::field_92090_c;
@@ -99,11 +100,14 @@ void Enchantment::initEnchantments()
     punch = new EnchantmentArrowKnockback(49, 2);
     flame = new EnchantmentArrowFire(50, 2);
     infinity = new EnchantmentArrowInfinite(51, 1);
+    Mojang1165Enchantments::init();
 
+    // The Mojang 1.16.5 ones stay out: this is the 1.5.2 list of random
+    // enchanted books (dungeon loot, librarians), unchanged.
     field_92090_c.clear();
     for (Enchantment *ench : enchantmentsList)
     {
-        if (ench != nullptr)
+        if (ench != nullptr && !Mojang1165Enchantments::is1165(ench))
             field_92090_c.push_back(ench);
     }
 }
@@ -120,4 +124,5 @@ void Enchantment::cleanup() {
     sharpness = smite = baneOfArthropods = knockback = fireAspect = looting = nullptr;
     efficiency = silkTouch = unbreaking = fortune = nullptr;
     power = punch = flame = infinity = nullptr;
+    Mojang1165Enchantments::clear();
 }

@@ -60,6 +60,7 @@
 #include "EntitySnowShovelFX.h"
 #include "EntityHeartFX.h"
 #include "EntityAuraFX.h"
+#include "EntitySoulFX.h"
 #include "EntityBreakingFX.h"
 #include "EntityCloudFX.h"
 #include "EntityCritFX.h"
@@ -3447,6 +3448,9 @@ EntityFX *RenderGlobal::spawnParticleEffect(const jstring &name, double x, doubl
 		effect->setParticleTextureIndex(81);
 		effect->setParticleColor(1.0f, 1.0f, 1.0f);
 	}
+	// from Mojang 1.16.5 ParticleTypes.SOUL (soul speed).
+	else if (name == "soul")
+		effect = new EntitySoulFX(worldObj, x, y, z, velocityX, velocityY, velocityZ);
 	else if (name == "happyVillager")
 	{
 		effect = new EntityAuraFX(worldObj, x, y, z, velocityX, velocityY, velocityZ);
