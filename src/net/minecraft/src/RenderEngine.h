@@ -165,6 +165,10 @@ private:
 	bool clampTexture;
 	bool blurTexture;
 	bool backgroundTextureLoadingEnabled;
+	// Fast-path cache for the two item/block atlases queried on every GUI slot
+	// (~66-120x/frame in GuiContainerCreative), bypassing 3 std::map lookups.
+	int_t cachedTerrainTextureId;
+	int_t cachedItemsTextureId;
 	std::map<std::string, bool> asyncTextureLoads;
 #if PLATFORM_PS2
 	// Paths whose native GS VRAM upload failed, mapped to the earliest

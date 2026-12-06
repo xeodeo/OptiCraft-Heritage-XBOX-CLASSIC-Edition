@@ -278,12 +278,14 @@ void RenderItem::drawItemIntoGui(FontRenderer* fontrenderer, RenderEngine* rende
         const int blockTexture = NewFeatures::textureForBlock(renderengine, block);
         renderengine->bindTexture(blockTexture > 0 ? blockTexture : renderengine->getTexture("/terrain.png"));
         renderPushMatrix();
-        renderTranslate(l - 2, i1 + 3, -3.0f + zLevel);
-        renderScale(10.0f, 10.0f, 10.0f);
-        renderTranslate(1.0f, 0.5f, 1.0f);
-        renderScale(1.0f, 1.0f, -1.0f);
+        // WHY: Algebraically identical to vanilla T(l-2,i1+3,-3+z)*S(10,10,10)*
+        // T(1,0.5,1)*S(1,1,-1)*Rx(210)*Ry(45)*Ry(-90), collapsed from 7 matrix
+        // multiplies + 3 sin/cos/sqrtf calls down to 4 multiplies + 2 trig calls
+        // per 3D GUI slot (50+ times/frame in creative).
+        renderTranslate(static_cast<float>(l + 8), static_cast<float>(i1 + 8), 7.0f + zLevel);
+        renderScale(10.0f, 10.0f, -10.0f);
         renderRotate(210.0f, 1.0f, 0.0f, 0.0f);
-        renderRotate(45.0f, 0.0f, 1.0f, 0.0f);
+        renderRotate(-45.0f, 0.0f, 1.0f, 0.0f);
         int l1 = stack != nullptr ? item->getColorFromItemStack(stack, 0) : item->getColorFromDamage(j, 0);
         float f2 = (float)(l1 >> 16 & 0xff) / 255.0f;
         float f4 = (float)(l1 >> 8 & 0xff) / 255.0f;
@@ -291,12 +293,12 @@ void RenderItem::drawItemIntoGui(FontRenderer* fontrenderer, RenderEngine* rende
         if (field_27004_a) {
             renderColor4f(f2, f4, f5, 1.0f);
         }
-        renderRotate(-90.0f, 0.0f, 1.0f, 0.0f);
         renderBlocks->field_31088_b = field_27004_a;
+        renderBlocks->inventoryGuiIsoOnly = true;
         renderBlocks->renderBlockOnInventory(block, j, 1.0f);
+        renderBlocks->inventoryGuiIsoOnly = false;
         renderBlocks->field_31088_b = true;
         renderPopMatrix();
-        renderengine->bindTexture(renderengine->getTexture("/terrain.png"));
     } else if (item->func_46058_c()) {
         renderDisable(RenderCapability::Lighting);
         renderEnable(RenderCapability::AlphaTest);

@@ -235,6 +235,11 @@ public:
 	bool flipTexture;
 	bool renderAllFaces;
 	bool field_31088_b;
+	// WHY: Set by RenderItem::drawItemIntoGui around renderBlockOnInventory()
+	// so full opaque cubes can omit their 3 back-facing isometric sides in GUI
+	// (invisible in the fixed GUI angle, but rasterized on PS2 where Ps2Draw2D
+	// runs with allowCull=false). World EntityItems keep this false.
+	bool inventoryGuiIsoOnly;
 	// Renombrado de field_31087_g: rotación de textura para cara este
 	int_t eastFaceRotation;
 	// Renombrado de field_31086_h: rotación de textura para cara oeste

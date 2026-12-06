@@ -112,6 +112,7 @@ RenderBlocks::RenderBlocks(IBlockAccess *iblockaccess) :
 	flipTexture(false),
 	renderAllFaces(false),
 	field_31088_b(true),
+	inventoryGuiIsoOnly(false),
 	eastFaceRotation(0),
 	westFaceRotation(0),
 	southFaceRotation(0),
@@ -159,6 +160,7 @@ RenderBlocks::RenderBlocks() :
 	flipTexture(false),
 	renderAllFaces(false),
 	field_31088_b(true),
+	inventoryGuiIsoOnly(false),
 	eastFaceRotation(0),
 	westFaceRotation(0),
 	southFaceRotation(0),
@@ -4863,36 +4865,59 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 		// the one an Enderman carries came out grey (user 03-12-2026, Xbox and
 		// PS2). The top goes in its own batch with getRenderColor().
 		const bool tintGrassTop = field_31088_b && block->blockID == Block::grass->blockID;
-		// One batch for the six faces. The normal is per-vertex state in the
-		// tessellator, so this is the same geometry vanilla emitted as six
-		// draws; the hotbar draws nine of these every frame, and on the
-		// consoles the draw call, not the four vertices, is the cost.
-		tessellator->startDrawingQuads();
-		tessellator->setNormal(0.0f, -1.0f, 0.0f);
-		renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(0, i));
+		// WHY: In the fixed GUI isometric angle (RenderItem::drawItemIntoGui:
+		// S(1,1,-1) * Rx(210) * Ry(-45)), only Top (+Y), West (+Z) and South (+X)
+		// face the viewer; Bottom (-Y), East (-Z) and North (-X) are completely
+		// occluded on opaque unit cubes, yet Ps2Draw2D has allowCull=false and
+		// used to transform, light and rasterize all 6 faces per slot.
+		const bool skipHiddenCubeFaces = inventoryGuiIsoOnly && k == 0 && block->isOpaqueCube();
+		// One batch for the six (or three visible) faces. The normal is per-vertex
+		// state in the tessellator, so this is the same geometry vanilla emitted
+		// as six draws; the hotbar and creative grid draw dozens of these every
+		// frame, and on the consoles the draw call, not the four vertices, is the cost.
 		if (tintGrassTop)
 		{
-			tessellator->draw();
+			if (!skipHiddenCubeFaces)
+			{
+				tessellator->startDrawingQuads();
+				tessellator->setNormal(0.0f, -1.0f, 0.0f);
+				renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(0, i));
+				tessellator->draw();
+			}
 			const int_t tint = block->getRenderColor(i);
 			renderColor4f((float)(tint >> 16 & 0xff) / 255.0f * f,
 			              (float)(tint >> 8 & 0xff) / 255.0f * f,
 			              (float)(tint & 0xff) / 255.0f * f, 1.0f);
 			tessellator->startDrawingQuads();
-		}
-		tessellator->setNormal(0.0f, 1.0f, 0.0f);
-		renderTopFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(1, i));
-		if (tintGrassTop)
-		{
+			tessellator->setNormal(0.0f, 1.0f, 0.0f);
+			renderTopFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(1, i));
 			tessellator->draw();
 			renderColor4f(f, f, f, 1.0f);
 			tessellator->startDrawingQuads();
 		}
-		tessellator->setNormal(0.0f, 0.0f, -1.0f);
-		renderEastFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(2, i));
+		else
+		{
+			tessellator->startDrawingQuads();
+			if (!skipHiddenCubeFaces)
+			{
+				tessellator->setNormal(0.0f, -1.0f, 0.0f);
+				renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(0, i));
+			}
+			tessellator->setNormal(0.0f, 1.0f, 0.0f);
+			renderTopFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(1, i));
+		}
+		if (!skipHiddenCubeFaces)
+		{
+			tessellator->setNormal(0.0f, 0.0f, -1.0f);
+			renderEastFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(2, i));
+		}
 		tessellator->setNormal(0.0f, 0.0f, 1.0f);
 		renderWestFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(3, i));
-		tessellator->setNormal(-1.0f, 0.0f, 0.0f);
-		renderNorthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(4, i));
+		if (!skipHiddenCubeFaces)
+		{
+			tessellator->setNormal(-1.0f, 0.0f, 0.0f);
+			renderNorthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(4, i));
+		}
 		tessellator->setNormal(1.0f, 0.0f, 0.0f);
 		renderSouthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(5, i));
 		tessellator->draw();
@@ -4922,36 +4947,28 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 	}
 	else if (k == 13)
 	{
+		// WHY: Batch all 6 cactus faces into one Tessellator draw (6 -> 1) with
+		// identical per-vertex normals and offsets (same win as cubes above).
 		block->setBlockBoundsForItemRender();
 		renderTranslate(-0.5f, -0.5f, -0.5f);
 		float f2 = 0.0625f;
 		tessellator->startDrawingQuads();
 		tessellator->setNormal(0.0f, -1.0f, 0.0f);
 		renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(0));
-		tessellator->draw();
-		tessellator->startDrawingQuads();
 		tessellator->setNormal(0.0f, 1.0f, 0.0f);
 		renderTopFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(1));
-		tessellator->draw();
-		tessellator->startDrawingQuads();
 		tessellator->setNormal(0.0f, 0.0f, -1.0f);
 		tessellator->setTranslationF(0.0f, 0.0f, f2);
 		renderEastFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(2));
 		tessellator->setTranslationF(0.0f, 0.0f, -f2);
-		tessellator->draw();
-		tessellator->startDrawingQuads();
 		tessellator->setNormal(0.0f, 0.0f, 1.0f);
 		tessellator->setTranslationF(0.0f, 0.0f, -f2);
 		renderWestFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(3));
 		tessellator->setTranslationF(0.0f, 0.0f, f2);
-		tessellator->draw();
-		tessellator->startDrawingQuads();
 		tessellator->setNormal(-1.0f, 0.0f, 0.0f);
 		tessellator->setTranslationF(f2, 0.0f, 0.0f);
 		renderNorthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(4));
 		tessellator->setTranslationF(-f2, 0.0f, 0.0f);
-		tessellator->draw();
-		tessellator->startDrawingQuads();
 		tessellator->setNormal(1.0f, 0.0f, 0.0f);
 		tessellator->setTranslationF(-f2, 0.0f, 0.0f);
 		renderSouthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(5));
@@ -4975,6 +4992,11 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 	}
 	else if (k == 10)
 	{
+		// WHY: Creative Building Blocks shows ~10-15 stair variants at once;
+		// batching both stair boxes into one draw cuts 12 draws/slot down to 1
+		// on both PS2 and Xbox with identical geometry and per-vertex normals.
+		renderTranslate(-0.5f, -0.5f, -0.5f);
+		tessellator->startDrawingQuads();
 		for (int_t l = 0; l < 2; l++)
 		{
 			if (l == 0)
@@ -4985,33 +5007,21 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 			{
 				block->setBlockBounds(0.0f, 0.0f, 0.5f, 1.0f, 0.5f, 1.0f);
 			}
-			renderTranslate(-0.5f, -0.5f, -0.5f);
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, -1.0f, 0.0f);
 			renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(0));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, 1.0f, 0.0f);
 			renderTopFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(1));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, 0.0f, -1.0f);
 			renderEastFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(2));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, 0.0f, 1.0f);
 			renderWestFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(3));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(-1.0f, 0.0f, 0.0f);
 			renderNorthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(4));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(1.0f, 0.0f, 0.0f);
 			renderSouthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(5));
-			tessellator->draw();
-			renderTranslate(0.5f, 0.5f, 0.5f);
 		}
+		tessellator->draw();
+		renderTranslate(0.5f, 0.5f, 0.5f);
 	}
 	else if (k == 27)
 	{
@@ -5058,6 +5068,9 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 	}
 	else if (k == 11)
 	{
+		// WHY: Batch all 4 fence parts into one draw (24 draws/slot -> 1).
+		renderTranslate(-0.5f, -0.5f, -0.5f);
+		tessellator->startDrawingQuads();
 		for (int_t i1 = 0; i1 < 4; i1++)
 		{
 			float f4 = 0.125f;
@@ -5078,37 +5091,28 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 			{
 				block->setBlockBounds(0.5f - f4, 0.5f - f4 * 3.0f, -f4 * 2.0f, 0.5f + f4, 0.5f - f4, 1.0f + f4 * 2.0f);
 			}
-			renderTranslate(-0.5f, -0.5f, -0.5f);
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, -1.0f, 0.0f);
 			renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(0));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, 1.0f, 0.0f);
 			renderTopFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(1));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, 0.0f, -1.0f);
 			renderEastFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(2));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, 0.0f, 1.0f);
 			renderWestFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(3));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(-1.0f, 0.0f, 0.0f);
 			renderNorthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(4));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(1.0f, 0.0f, 0.0f);
 			renderSouthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(5));
-			tessellator->draw();
-			renderTranslate(0.5f, 0.5f, 0.5f);
 		}
+		tessellator->draw();
+		renderTranslate(0.5f, 0.5f, 0.5f);
 		block->setBlockBounds(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 	}
 	else if (k == 21)
 	{
+		// WHY: Batch all 3 fence-gate parts into one draw (18 draws/slot -> 1).
+		renderTranslate(-0.5f, -0.5f, -0.5f);
+		tessellator->startDrawingQuads();
 		for (int_t part = 0; part < 3; ++part)
 		{
 			float inset = 1.0f / 16.0f;
@@ -5119,33 +5123,21 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 			if (part == 2)
 				block->setBlockBounds(0.5f - inset, 0.5f, 0.0f, 0.5f + inset, 1.0f - inset, 1.0f);
 
-			renderTranslate(-0.5f, -0.5f, -0.5f);
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, -1.0f, 0.0f);
 			renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(0));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, 1.0f, 0.0f);
 			renderTopFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(1));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, 0.0f, -1.0f);
 			renderEastFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(2));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, 0.0f, 1.0f);
 			renderWestFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(3));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(-1.0f, 0.0f, 0.0f);
 			renderNorthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(4));
-			tessellator->draw();
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(1.0f, 0.0f, 0.0f);
 			renderSouthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSide(5));
-			tessellator->draw();
-			renderTranslate(0.5f, 0.5f, 0.5f);
 		}
+		tessellator->draw();
+		renderTranslate(0.5f, 0.5f, 0.5f);
 		block->setBlockBounds(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 	}
 	else if (k == 22)
@@ -5159,6 +5151,9 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 	}
 	else if (k == 32)
 	{
+		// WHY: Batch both wall parts into one draw (2 draws/slot -> 1).
+		renderTranslate(-0.5f, -0.5f, -0.5f);
+		tessellator->startDrawingQuads();
 		for (int_t pass = 0; pass < 2; ++pass)
 		{
 			if (pass == 0)
@@ -5169,8 +5164,6 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 			{
 				block->setBlockBounds(0.25, 0.0, 0.25, 0.75, 1.0, 0.75);
 			}
-			renderTranslate(-0.5f, -0.5f, -0.5f);
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, -1.0f, 0.0f);
 			renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(0, i));
 			tessellator->setNormal(0.0f, 1.0f, 0.0f);
@@ -5183,22 +5176,23 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 			renderNorthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(4, i));
 			tessellator->setNormal(1.0f, 0.0f, 0.0f);
 			renderSouthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(5, i));
-			tessellator->draw();
-			renderTranslate(0.5f, 0.5f, 0.5f);
 		}
+		tessellator->draw();
+		renderTranslate(0.5f, 0.5f, 0.5f);
 		block->setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
 	}
 	else if (k == RENDER_TYPE_WALL_1165)
 	{
 		// models/block/wall_inventory.json: post 4..12 and the 13 high wall 5..11 x 0..16.
+		// WHY: Batch both wall parts into one draw (2 draws/slot -> 1).
+		renderTranslate(-0.5f, -0.5f, -0.5f);
+		tessellator->startDrawingQuads();
 		for (int_t pass = 0; pass < 2; ++pass)
 		{
 			if (pass == 0)
 				block->setBlockBounds(0.25f, 0.0f, 0.25f, 0.75f, 1.0f, 0.75f);
 			else
 				block->setBlockBounds(0.3125f, 0.0f, 0.0f, 0.6875f, 0.8125f, 1.0f);
-			renderTranslate(-0.5f, -0.5f, -0.5f);
-			tessellator->startDrawingQuads();
 			tessellator->setNormal(0.0f, -1.0f, 0.0f);
 			renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(0, i));
 			tessellator->setNormal(0.0f, 1.0f, 0.0f);
@@ -5211,9 +5205,9 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 			renderNorthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(4, i));
 			tessellator->setNormal(1.0f, 0.0f, 0.0f);
 			renderSouthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(5, i));
-			tessellator->draw();
-			renderTranslate(0.5f, 0.5f, 0.5f);
 		}
+		tessellator->draw();
+		renderTranslate(0.5f, 0.5f, 0.5f);
 		block->setBlockBounds(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
 	}
 	else if (k == 34)

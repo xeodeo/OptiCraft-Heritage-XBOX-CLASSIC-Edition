@@ -27,50 +27,61 @@ void RenderHelper::enableStandardItemLighting() {
     const RenderLightingProfile lightingProfile = renderGetStandardItemLightingProfile();
     const float f = lightingProfile.ambient;
     const float f1 = lightingProfile.diffuse;
-    float f2 = 0.0f;
+    const float f2 = 0.0f;
+    // WHY: Stack float[4] arrays avoid 9 heap std::vector<float> allocations per
+    // call (18/frame in GuiContainerCreative, plus entities and HUD items).
 #if PLATFORM_FLOAT_VERTEX_MATH
     const float lightX = 0.2f;
     const float lightY = 1.0f;
     const float lightZ = -0.7f;
     const float inverseLightLength = 1.0f / std::sqrt(lightX * lightX + lightY * lightY + lightZ * lightZ);
-    std::vector<float> light0Pos = createFloatBuffer(lightX * inverseLightLength,
-                                                     lightY * inverseLightLength,
-                                                     lightZ * inverseLightLength,
-                                                     0.0f);
+    const float light0Pos[4] = {
+        lightX * inverseLightLength,
+        lightY * inverseLightLength,
+        lightZ * inverseLightLength,
+        0.0f
+    };
+    const float light1Pos[4] = {
+        -lightX * inverseLightLength,
+        lightY * inverseLightLength,
+        -lightZ * inverseLightLength,
+        0.0f
+    };
 #else
     Vec3D* vec3d = Vec3D::createVector(0.20000000298023224, 1.0, -0.69999998807907104);
     vec3d = vec3d->normalize();
-    std::vector<float> light0Pos = createFloatBufferFromDoubles(vec3d->xCoord, vec3d->yCoord, vec3d->zCoord, 0.0);
-#endif
-    renderLightfv(0, RenderLightParameter::Position, light0Pos.data());
-    std::vector<float> light0Diffuse = createFloatBuffer(f1, f1, f1, 1.0f);
-    renderLightfv(0, RenderLightParameter::Diffuse, light0Diffuse.data());
-    std::vector<float> light0Ambient = createFloatBuffer(0.0f, 0.0f, 0.0f, 1.0f);
-    renderLightfv(0, RenderLightParameter::Ambient, light0Ambient.data());
-    std::vector<float> light0Specular = createFloatBuffer(f2, f2, f2, 1.0f);
-    renderLightfv(0, RenderLightParameter::Specular, light0Specular.data());
-
-#if PLATFORM_FLOAT_VERTEX_MATH
-    std::vector<float> light1Pos = createFloatBuffer(-lightX * inverseLightLength,
-                                                     lightY * inverseLightLength,
-                                                     -lightZ * inverseLightLength,
-                                                     0.0f);
-#else
+    const float light0Pos[4] = {
+        static_cast<float>(vec3d->xCoord),
+        static_cast<float>(vec3d->yCoord),
+        static_cast<float>(vec3d->zCoord),
+        0.0f
+    };
     vec3d = Vec3D::createVector(-0.20000000298023224, 1.0, 0.69999998807907104);
     vec3d = vec3d->normalize();
-    std::vector<float> light1Pos = createFloatBufferFromDoubles(vec3d->xCoord, vec3d->yCoord, vec3d->zCoord, 0.0);
+    const float light1Pos[4] = {
+        static_cast<float>(vec3d->xCoord),
+        static_cast<float>(vec3d->yCoord),
+        static_cast<float>(vec3d->zCoord),
+        0.0f
+    };
 #endif
-    renderLightfv(1, RenderLightParameter::Position, light1Pos.data());
-    std::vector<float> light1Diffuse = createFloatBuffer(f1, f1, f1, 1.0f);
-    renderLightfv(1, RenderLightParameter::Diffuse, light1Diffuse.data());
-    std::vector<float> light1Ambient = createFloatBuffer(0.0f, 0.0f, 0.0f, 1.0f);
-    renderLightfv(1, RenderLightParameter::Ambient, light1Ambient.data());
-    std::vector<float> light1Specular = createFloatBuffer(f2, f2, f2, 1.0f);
-    renderLightfv(1, RenderLightParameter::Specular, light1Specular.data());
+    const float lightDiffuse[4] = { f1, f1, f1, 1.0f };
+    const float lightAmbient[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    const float lightSpecular[4] = { f2, f2, f2, 1.0f };
+
+    renderLightfv(0, RenderLightParameter::Position, light0Pos);
+    renderLightfv(0, RenderLightParameter::Diffuse, lightDiffuse);
+    renderLightfv(0, RenderLightParameter::Ambient, lightAmbient);
+    renderLightfv(0, RenderLightParameter::Specular, lightSpecular);
+
+    renderLightfv(1, RenderLightParameter::Position, light1Pos);
+    renderLightfv(1, RenderLightParameter::Diffuse, lightDiffuse);
+    renderLightfv(1, RenderLightParameter::Ambient, lightAmbient);
+    renderLightfv(1, RenderLightParameter::Specular, lightSpecular);
 
     renderShadeModel(RenderShadeModel::Flat);
-    std::vector<float> lightModelAmbient = createFloatBuffer(f, f, f, 1.0f);
-    renderLightModelAmbient(lightModelAmbient.data());
+    const float lightModelAmbient[4] = { f, f, f, 1.0f };
+    renderLightModelAmbient(lightModelAmbient);
 }
 
 void RenderHelper::enableGUIStandardItemLighting() {

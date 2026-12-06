@@ -209,6 +209,8 @@ RenderEngine::RenderEngine(TexturePackList *texturepacklist, GameSettings *games
 	, clampTexture(false)
 	, blurTexture(false)
 	, backgroundTextureLoadingEnabled(false)
+	, cachedTerrainTextureId(-1)
+	, cachedItemsTextureId(-1)
 	, texturePack(texturepacklist)
 	, missingTextureImage(createMissingTexture())
 {
@@ -719,6 +721,23 @@ int_t RenderEngine::getTexture(const std::string &s)
 	if (s_ps2ReloadEngine != this)
 		registerPs2Reload();
 #endif
+	// WHY: RenderItem::drawItemIntoGui queries /terrain.png or /gui/items.png
+	// once or twice per slot (66+ slots/frame in GuiContainerCreative). A direct
+	// check for the two steady-state atlases avoids 3 std::map lookups per slot.
+	if (cachedTerrainTextureId > 0 && s == "/terrain.png")
+	{
+#if PLATFORM_PS2
+		if (!ps2_texture_evicted(static_cast<unsigned int>(cachedTerrainTextureId)))
+#endif
+			return cachedTerrainTextureId;
+	}
+	else if (cachedItemsTextureId > 0 && s == "/gui/items.png")
+	{
+#if PLATFORM_PS2
+		if (!ps2_texture_evicted(static_cast<unsigned int>(cachedItemsTextureId)))
+#endif
+			return cachedItemsTextureId;
+	}
 	auto it = textureMap.find(s);
 	if (it != textureMap.end())
 	{
@@ -766,6 +785,13 @@ int_t RenderEngine::getTexture(const std::string &s)
 		if (!retriedLoad)
 			platformProfileTextureLookup(s.c_str(), true, true, 0);
 #endif
+		if (failedIt == failedTextures.end() && it->second > 0)
+		{
+			if (s == "/terrain.png")
+				cachedTerrainTextureId = it->second;
+			else if (s == "/gui/items.png")
+				cachedItemsTextureId = it->second;
+		}
 		return it->second;
 	}
 
@@ -868,6 +894,13 @@ int_t RenderEngine::getTexture(const std::string &s)
 	textureMap[s] = texture;
 	if (!loaded)
 		failedTextures[s] = TEXTURE_RETRY_INTERVAL;
+	else if (texture > 0)
+	{
+		if (s == "/terrain.png")
+			cachedTerrainTextureId = texture;
+		else if (s == "/gui/items.png")
+			cachedItemsTextureId = texture;
+	}
 	return texture;
 }
 
@@ -1810,6 +1843,10 @@ bool RenderEngine::updateStaticProceduralTextureFx(TextureFX *texturefx)
 
 void RenderEngine::deleteTexture(int_t i)
 {
+	if (i == cachedTerrainTextureId)
+		cachedTerrainTextureId = -1;
+	if (i == cachedItemsTextureId)
+		cachedItemsTextureId = -1;
 	textureNameToImageMap.erase(i);
 	textureHighPrecision.erase(i);
 	textureDimensions.erase(i);
@@ -1984,6 +2021,8 @@ void RenderEngine::updateDynamicTextures()
 
 void RenderEngine::refreshTextures()
 {
+	cachedTerrainTextureId = -1;
+	cachedItemsTextureId = -1;
 #if PLATFORM_PS2
 	Ps2AsyncAssetLoader::cancelAll();
 	asyncTextureLoads.clear();
