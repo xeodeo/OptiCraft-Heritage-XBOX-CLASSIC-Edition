@@ -24,6 +24,7 @@ class World;
 //   516..875    : kNewFeatureDefs blocks (360, O(1) index = blockId - 516)
 //   876..916    : Nether blocks from erluza 8087fd86 (41, appended to the same table)
 //   917..918    : Mojang 1.16.5 weeping/twisting_vines_plant (Nether 1.16.5 decoration)
+//   919..923    : Mojang 1.16.5 lantern, chain, blackstone/stone brick wall, lodestone
 //   2156..2177  : ChocoCraft items (untouched)
 //   2256..2267  : vanilla 1.5.2 music discs (untouched)
 //   2300..2327  : bed + sign items (28, raw 2044..2071)
@@ -40,8 +41,10 @@ constexpr int DEF_FIRST_BLOCK_ID = 516;
 // every id up to 875 keeps its value in existing NewFeatures worlds.
 // +2 (Mojang 1.16.5 weeping/twisting_vines_plant, the vine body blocks of the
 // 1.16.5 Nether decoration), appended the same way.
-constexpr int BLOCK_COUNT = 403;
-constexpr int LAST_BLOCK_ID = DEF_FIRST_BLOCK_ID + BLOCK_COUNT - 1; // 918
+// +5 (Mojang 1.16.5 lantern, chain, blackstone_wall, stone_brick_wall,
+// lodestone: blocks of the bastion / ruined portal templates).
+constexpr int BLOCK_COUNT = 408;
+constexpr int LAST_BLOCK_ID = DEF_FIRST_BLOCK_ID + BLOCK_COUNT - 1; // 923
 
 constexpr int BED_SIGN_ITEM_FIRST_RAW = 2044;
 constexpr int BED_SIGN_ITEM_FIRST_ID = BED_SIGN_ITEM_FIRST_RAW + 256; // 2300

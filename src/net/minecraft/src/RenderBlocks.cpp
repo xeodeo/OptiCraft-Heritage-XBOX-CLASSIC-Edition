@@ -15,6 +15,7 @@
 
 #include "Block.h"
 #include "NewFeatures.h"
+#include "NewFeature1165Blocks.h"
 #include "BlockBed.h"
 #include "BlockDoor.h"
 #include "BlockFire.h"
@@ -896,7 +897,157 @@ bool RenderBlocks::renderBlockByRenderType(Block *block, int_t i, int_t j, int_t
 	{
 		return renderBlockQuartz(block, i, j, k);
 	}
+	if (l == RENDER_TYPE_LANTERN_1165)
+	{
+		return renderBlockLantern1165(block, i, j, k);
+	}
+	if (l == RENDER_TYPE_CHAIN_1165)
+	{
+		return renderBlockChain1165(block, i, j, k);
+	}
+	if (l == RENDER_TYPE_WALL_1165)
+	{
+		return renderBlockWall1165(block, i, j, k);
+	}
 	return false;
+}
+
+// Mojang 1.16.5 block models (FaceBakery): every element face is a quad with
+// FaceInfo's vertex order and BlockFaceUV's corner mapping (uv0/uv1 at vertex
+// 0, u0 v1 at 1, u1 v1 at 2, u1 v0 at 3), the element's 45 degree y rotation
+// around 8,8,8 without rescale, then the blockstate x/y rotation
+// (BlockModelRotation: x first, both negative angles). Shaded faces take the
+// 1.5.2 face brightness (down 0.5, up 1, north/south 0.8, west/east 0.6);
+// "shade": false faces take full brightness. Lighting is the block's own
+// mixed brightness, as for the other non-cube 1.5.2 shapes.
+void RenderBlocks::renderModelElements1165(Block *block, const ModelElement1165 *elements, int count, int tile,
+                                           tess_coord_t x, tess_coord_t y, tess_coord_t z, int rotX, int rotY, bool shaded)
+{
+	Tessellator *tessellator = &Tessellator::instance;
+	if (overrideBlockTexture < 0 && NewFeatures::available() && block != nullptr &&
+		std::strcmp(block->getTextureFile(), "/terrain.png") != 0)
+	{
+		const int texId = NewFeatures::textureIdForBlock(block);
+		if (texId > 0)
+			tessellator = Tessellator::instance.getSubTessellator(texId);
+	}
+	if (overrideBlockTexture >= 0)
+		tile = overrideBlockTexture;
+	const float tileU = (float)((tile & 0xf) << 4);
+	const float tileV = (float)(tile & 0xf0);
+	static const float kFaceShade[6] = {0.5f, 1.0f, 0.8f, 0.8f, 0.6f, 0.6f};
+	const float c45 = 0.70710677f;
+	for (int e = 0; e < count; ++e)
+	{
+		const ModelElement1165 &el = elements[e];
+		const float x0 = el.from[0], y0 = el.from[1], z0 = el.from[2];
+		const float x1 = el.to[0], y1 = el.to[1], z1 = el.to[2];
+		// FaceInfo vertex corners per face (down, up, north, south, west, east).
+		const float corners[6][4][3] = {
+			{{x0, y0, z1}, {x0, y0, z0}, {x1, y0, z0}, {x1, y0, z1}},
+			{{x0, y1, z0}, {x0, y1, z1}, {x1, y1, z1}, {x1, y1, z0}},
+			{{x1, y1, z0}, {x1, y0, z0}, {x0, y0, z0}, {x0, y1, z0}},
+			{{x0, y1, z1}, {x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}},
+			{{x0, y1, z0}, {x0, y0, z0}, {x0, y0, z1}, {x0, y1, z1}},
+			{{x1, y1, z1}, {x1, y0, z1}, {x1, y0, z0}, {x1, y1, z0}},
+		};
+		for (int f = 0; f < 6; ++f)
+		{
+			if (!el.hasFace[f])
+				continue;
+			const float *uv = el.uv[f];
+			const float us[4] = {uv[0], uv[0], uv[2], uv[2]};
+			const float vs[4] = {uv[1], uv[3], uv[3], uv[1]};
+			const float shade = (shaded && el.shade) ? kFaceShade[f] : 1.0f;
+			tessellator->setColorOpaque_F(shade, shade, shade);
+			for (int v = 0; v < 4; ++v)
+			{
+				float px = corners[f][v][0] - 8.0f, py = corners[f][v][1] - 8.0f, pz = corners[f][v][2] - 8.0f;
+				if (el.rotateY45)
+				{
+					// Vector3f.YP.rotationDegrees(45).
+					const float rx = px * c45 + pz * c45;
+					const float rz = -px * c45 + pz * c45;
+					px = rx;
+					pz = rz;
+				}
+				if (rotX == 90)
+				{
+					// Rotation by -90 degrees around +X.
+					const float ry = pz;
+					const float rz = -py;
+					py = ry;
+					pz = rz;
+				}
+				if (rotY == 90)
+				{
+					// Rotation by -90 degrees around +Y.
+					const float rx = -pz;
+					const float rz = px;
+					px = rx;
+					pz = rz;
+				}
+				tessellator->addVertexWithUV(x + (px + 8.0f) / 16.0f, y + (py + 8.0f) / 16.0f, z + (pz + 8.0f) / 16.0f,
+				                             (tileU + us[v]) / 256.0f, (tileV + vs[v]) / 256.0f);
+			}
+		}
+	}
+}
+
+bool RenderBlocks::renderBlockLantern1165(Block *block, int_t i, int_t j, int_t k)
+{
+	Tessellator::instance.setBrightness(block->getMixedBrightnessForBlock(blockAccess, i, j, k));
+	int count = 0;
+	const ModelElement1165 *model = NewFeatureLantern::model((accessGetBlockMetadata(i, j, k) & 1) != 0, count);
+	renderModelElements1165(block, model, count, block->getBlockTextureFromSideAndMetadata(0, 0), i, j, k, 0, 0, true);
+	return true;
+}
+
+bool RenderBlocks::renderBlockChain1165(Block *block, int_t i, int_t j, int_t k)
+{
+	Tessellator::instance.setBrightness(block->getMixedBrightnessForBlock(blockAccess, i, j, k));
+	int count = 0;
+	const ModelElement1165 *model = NewFeatureChain::model(count);
+	// blockstates/chain.json: axis=x -> x 90 y 90, axis=z -> x 90.
+	const int_t axis = accessGetBlockMetadata(i, j, k);
+	renderModelElements1165(block, model, count, block->getBlockTextureFromSideAndMetadata(0, 0), i, j, k,
+	                        axis == 0 ? 0 : 90, axis == 1 ? 90 : 0, true);
+	return true;
+}
+
+bool RenderBlocks::renderBlockWall1165(Block *block, int_t x, int_t y, int_t z)
+{
+	// blockstates/*_wall.json multipart: post when up, side (14 high) or
+	// side_tall (16 high) per connected direction. uvlock = world-aligned uv,
+	// which is how renderStandardBlock maps a box.
+	const Mojang1165Shapes::WallState s = Mojang1165Shapes::wallState(blockAccess, x, y, z);
+	if (s.up)
+	{
+		block->setBlockBounds(0.25f, 0.0f, 0.25f, 0.75f, 1.0f, 0.75f);
+		renderStandardBlock(block, x, y, z);
+	}
+	if (s.north)
+	{
+		block->setBlockBounds(0.3125f, 0.0f, 0.0f, 0.6875f, s.north == 2 ? 1.0f : 0.875f, 0.5f);
+		renderStandardBlock(block, x, y, z);
+	}
+	if (s.south)
+	{
+		block->setBlockBounds(0.3125f, 0.0f, 0.5f, 0.6875f, s.south == 2 ? 1.0f : 0.875f, 1.0f);
+		renderStandardBlock(block, x, y, z);
+	}
+	if (s.west)
+	{
+		block->setBlockBounds(0.0f, 0.0f, 0.3125f, 0.5f, s.west == 2 ? 1.0f : 0.875f, 0.6875f);
+		renderStandardBlock(block, x, y, z);
+	}
+	if (s.east)
+	{
+		block->setBlockBounds(0.5f, 0.0f, 0.3125f, 1.0f, s.east == 2 ? 1.0f : 0.875f, 0.6875f);
+		renderStandardBlock(block, x, y, z);
+	}
+	block->setBlockBoundsBasedOnState(blockAccess, x, y, z);
+	return true;
 }
 
 bool RenderBlocks::renderBlockBed(Block *block, int_t i, int_t j, int_t k)
@@ -5037,6 +5188,34 @@ void RenderBlocks::renderBlockOnInventory(Block *block, int_t i, float f)
 		}
 		block->setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
 	}
+	else if (k == RENDER_TYPE_WALL_1165)
+	{
+		// models/block/wall_inventory.json: post 4..12 and the 13 high wall 5..11 x 0..16.
+		for (int_t pass = 0; pass < 2; ++pass)
+		{
+			if (pass == 0)
+				block->setBlockBounds(0.25f, 0.0f, 0.25f, 0.75f, 1.0f, 0.75f);
+			else
+				block->setBlockBounds(0.3125f, 0.0f, 0.0f, 0.6875f, 0.8125f, 1.0f);
+			renderTranslate(-0.5f, -0.5f, -0.5f);
+			tessellator->startDrawingQuads();
+			tessellator->setNormal(0.0f, -1.0f, 0.0f);
+			renderBottomFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(0, i));
+			tessellator->setNormal(0.0f, 1.0f, 0.0f);
+			renderTopFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(1, i));
+			tessellator->setNormal(0.0f, 0.0f, -1.0f);
+			renderEastFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(2, i));
+			tessellator->setNormal(0.0f, 0.0f, 1.0f);
+			renderWestFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(3, i));
+			tessellator->setNormal(-1.0f, 0.0f, 0.0f);
+			renderNorthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(4, i));
+			tessellator->setNormal(1.0f, 0.0f, 0.0f);
+			renderSouthFace(block, 0.0, 0.0, 0.0, block->getBlockTextureFromSideAndMetadata(5, i));
+			tessellator->draw();
+			renderTranslate(0.5f, 0.5f, 0.5f);
+		}
+		block->setBlockBounds(0.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f);
+	}
 	else if (k == 34)
 	{
 		for (int_t pass = 0; pass < 3; ++pass)
@@ -5443,6 +5622,12 @@ bool RenderBlocks::renderItemIn3d(int_t i)
 		return true;
 	}
 	if (i == 31 || i == 32 || i == 34 || i == 35 || i == 39)
+	{
+		return true;
+	}
+	// Mojang 1.16.5 walls show models/block/wall_inventory; lanterns and the
+	// chain use their flat item textures (item/generated).
+	if (i == RENDER_TYPE_WALL_1165)
 	{
 		return true;
 	}

@@ -396,7 +396,7 @@ static const NewFeatureDef kNewFeatureDefs[] = {
     {2210, 210, -1, -1, 0, 0, 3, 0, 0, -1, 50.000f, 1200.000f, 10.000f, "crying_obsidian", "Crying Obsidian", "Obsidiana llorona"},
     {2211, 211, -1, -1, 8, 5, 3, 0, 2, 71, 0.000f, 0.000f, 10.000f, "soul_fire", "Soul Fire", "Fuego de alma"},
     {2212, 212, -1, -1, 8, 4, 3, 0, 2, 72, 0.000f, 0.000f, 10.000f, "soul_torch", "Soul Torch", "Antorcha de alma"},
-    {2213, 213, -1, -1, 8, 4, 3, 0, 2, 73, 3.500f, 3.500f, 10.000f, "soul_lantern", "Soul Lantern", "Linterna de alma"},
+    {2213, 213, -1, -1, 15, 6, 3, 0, 0, 73, 3.500f, 3.500f, 10.000f, "soul_lantern", "Soul Lantern", "Linterna de alma"},
     {2214, 214, 215, 216, 0, 0, 3, 0, 0, -1, 50.000f, 1200.000f, 0.000f, "respawn_anchor", "Respawn Anchor", "Ancla de reaparición"},
     {2233, 217, -1, -1, 11, 3, 3, 0, 0, -1, 2.000f, 3.000f, 0.000f, "crimson_fence", "Crimson Fence", "Cerca carmesí"},
     {2234, 218, -1, -1, 11, 3, 3, 0, 0, -1, 2.000f, 3.000f, 0.000f, "warped_fence", "Warped Fence", "Cerca distorsionada"},
@@ -426,11 +426,16 @@ static const NewFeatureDef kNewFeatureDefs[] = {
     {2232, 218, 218, 218, 10, 3, 3, 0, 2231, -1, 2.000f, 3.000f, 0.000f, "warped_slab_double", "Warped Slab", "Losa distorsionada"},
     {2241, 225, -1, -1, 8, 5, 3, 0, 1, -1, 0.000f, 0.000f, 0.000f, "weeping_vines_plant", "Weeping Vines Plant", "Enredaderas lloronas"},
     {2242, 226, -1, -1, 8, 5, 3, 0, 1, -1, 0.000f, 0.000f, 0.000f, "twisting_vines_plant", "Twisting Vines Plant", "Enredaderas retorcidas"},
+    {2243, 227, -1, -1, 15, 6, 3, 0, 0, 83, 3.500f, 3.500f, 15.000f, "lantern", "Lantern", "Farol"},
+    {2244, 228, -1, -1, 16, 6, 3, 0, 0, 84, 5.000f, 6.000f, 0.000f, "chain", "Chain", "Cadena"},
+    {2245, 221, -1, -1, 17, 0, 3, 0, 0, -1, 1.500f, 6.000f, 0.000f, "blackstone_wall", "Blackstone Wall", "Muro de piedra negra"},
+    {2246, 221, -1, -1, 17, 0, 3, 0, 0, -1, 1.500f, 6.000f, 0.000f, "stone_brick_wall", "Stone Brick Wall", "Muro de ladrillos de piedra"},
+    {2247, 229, 230, 230, 0, 7, 3, 0, 0, -1, 3.500f, 3.500f, 0.000f, "lodestone", "Lodestone", "Magnetita"},
 };
-static const int kNewFeatureDefCount = 403;
+static const int kNewFeatureDefCount = 408;
 
 static const int kNewFeatureAtlas2FirstId = 2000;
-static const int kNewFeatureAtlas2LastId = 2242;
+static const int kNewFeatureAtlas2LastId = 2247;
 
 static const int kNewFeatureStairDisplayIds[] = {166, 167, 168, 169};
 static const int kNewFeatureStairDisplayCount = 4;

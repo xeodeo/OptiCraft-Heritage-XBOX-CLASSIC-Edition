@@ -4,6 +4,7 @@
 #include "IBlockAccess.h"
 #include "ItemStack.h"
 #include "Material.h"
+#include "NewFeature1165Blocks.h"
 #include "World.h"
 
 const char *const BlockWall::types[2] = {"normal", "mossy"};
@@ -35,6 +36,10 @@ bool BlockWall::canConnectWallTo(IBlockAccess *iblockaccess, int_t i, int_t j, i
 	if (id != blockID && (Block::fenceGate == nullptr || id != Block::fenceGate->blockID))
 	{
 		Block *block = Block::blocksList[id];
+		// Mojang 1.16.5 walls (BlockTags.WALLS) join each other; the 1.16.5
+		// walls only exist in NewFeatures worlds.
+		if (block != nullptr && dynamic_cast<NewFeatureWall *>(block) != nullptr)
+			return true;
 		return (block != nullptr && block->blockMaterial != nullptr && block->blockMaterial->isOpaque() && block->renderAsNormalBlock()) ? (block->blockMaterial != Material::pumpkin) : false;
 	}
 	return true;

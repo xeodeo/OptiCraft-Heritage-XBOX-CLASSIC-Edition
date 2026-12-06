@@ -1,6 +1,7 @@
 #include "BlockPane.h"
 
 #include "IBlockAccess.h"
+#include "NewFeature1165Blocks.h"
 #include "Material.h"
 #include "World.h"
 
@@ -134,5 +135,8 @@ bool BlockPane::canThisPaneConnectToThisBlockID(int_t id) const
 	{
 		return false;
 	}
-	return opaqueCubeLookup[id] || id == blockID || (glass != nullptr && id == glass->blockID);
+	// Mojang 1.16.5 IronBarsBlock.attachsTo also takes BlockTags.WALLS; only
+	// the 1.16.5 walls (NewFeatures worlds) use it, so 1.5.2 worlds are unchanged.
+	return opaqueCubeLookup[id] || id == blockID || (glass != nullptr && id == glass->blockID) ||
+		(blocksList[id] != nullptr && dynamic_cast<NewFeatureWall *>(blocksList[id]) != nullptr);
 }

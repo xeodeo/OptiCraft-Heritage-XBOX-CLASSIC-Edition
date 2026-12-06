@@ -41,7 +41,9 @@ NETHER_1165_TEXTURES = {
     "nether_bricks", "red_nether_bricks", "cracked_nether_bricks", "chiseled_nether_bricks",
     "crimson_stem", "crimson_stem_top", "warped_stem", "warped_stem_top",
     "stripped_crimson_stem", "stripped_crimson_stem_top", "stripped_warped_stem", "stripped_warped_stem_top",
+    "soul_lantern", "lantern", "chain", "lodestone_side", "lodestone_top",
 }
+MC1165_ITEM_TEXTURES = os.path.join(os.path.dirname(MC1165_BLOCK_TEXTURES), "item")
 # respawn_anchor_top and soul_fire_0 differ from 1.16.5 only in alpha (same
 # colours), so the 26.3 copies stay: an opaque block must not carry alpha.
 
@@ -351,10 +353,12 @@ NETHER_BLOCKS = [
          side="soul_torch", top=None, bottom=None,
          kind=8, material=4, hardness=0.0, resistance=0.0, light=10.0, variant=2,
          icon_texture="soul_torch"),
+    # Mojang 1.16.5 Lantern (kind 15): the template_lantern model, Material.METAL,
+    # strength 3.5, light 10, and the item/soul_lantern.png sprite as its item.
     dict(key="soul_lantern", english="Soul Lantern", spanish="Linterna de alma",
          side="soul_lantern", top=None, bottom=None,
-         kind=8, material=4, hardness=3.5, resistance=3.5, light=10.0, variant=2,
-         icon_texture="soul_lantern"),
+         kind=15, material=6, hardness=3.5, resistance=3.5, light=10.0, variant=0,
+         icon_item="soul_lantern"),
     dict(key="respawn_anchor", english="Respawn Anchor", spanish="Ancla de reaparición",
          side="respawn_anchor_side0", top="respawn_anchor_top", bottom="respawn_anchor_bottom",
          kind=0, material=0, hardness=50.0, resistance=1200.0, light=0.0, variant=0),
@@ -420,6 +424,32 @@ NETHER_VINE_PLANTS = [
          side="twisting_vines_plant", top=None, bottom=None,
          kind=8, material=5, hardness=0.0, resistance=0.0, light=0.0, variant=1,
          icon_texture="twisting_vines"),
+]
+
+# Mojang 1.16.5 blocks of the bastion remnant / ruined portal templates
+# (buzon 166 step 1), after every other def so no existing id moves. kind 15
+# Lantern, 16 ChainBlock, 17 WallBlock (textured with its base block), 0 cube.
+# material 6 = Material.METAL, 7 = HEAVY_METAL. Strengths from Blocks.java.
+NETHER_STRUCTURE_BLOCKS = [
+    dict(id=2243, key="lantern", english="Lantern", spanish="Farol",
+         side="lantern", top=None, bottom=None,
+         kind=15, material=6, hardness=3.5, resistance=3.5, light=15.0, variant=0,
+         icon=83, icon_item="lantern"),
+    dict(id=2244, key="chain", english="Chain", spanish="Cadena",
+         side="chain", top=None, bottom=None,
+         kind=16, material=6, hardness=5.0, resistance=6.0, light=0.0, variant=0,
+         icon=84, icon_item="chain"),
+    dict(id=2245, key="blackstone_wall", english="Blackstone Wall", spanish="Muro de piedra negra",
+         side="blackstone", top=None, bottom=None,
+         kind=17, material=0, hardness=1.5, resistance=6.0, light=0.0, variant=0),
+    # The wall draws with Block::stoneBrick (the port's own stone bricks, like
+    # the stone bricks of the same templates); "side" only reuses a tile.
+    dict(id=2246, key="stone_brick_wall", english="Stone Brick Wall", spanish="Muro de ladrillos de piedra",
+         side="blackstone", top=None, bottom=None,
+         kind=17, material=0, hardness=1.5, resistance=6.0, light=0.0, variant=0),
+    dict(id=2247, key="lodestone", english="Lodestone", spanish="Magnetita",
+         side="lodestone_side", top="lodestone_top", bottom="lodestone_top",
+         kind=0, material=7, hardness=3.5, resistance=3.5, light=0.0, variant=0),
 ]
 
 MORE_KEYS = [k for k, _ in more_blocks()]
@@ -976,8 +1006,9 @@ def main():
             "side": spec["side"], "top": spec["top"], "bottom": spec["bottom"],
             "kind": spec["kind"], "material": spec["material"], "textureSet": 3,
             "itemId": 0, "variant": spec["variant"],
-            "itemIcon": (NETHER_ICON_FIRST + i) if spec["kind"] == 8 else -1,
+            "itemIcon": (NETHER_ICON_FIRST + i) if (spec["kind"] == 8 or spec.get("icon_item")) else -1,
             "iconTexture": spec.get("icon_texture"),
+            "iconItem": spec.get("icon_item"),
             "hardness": spec["hardness"], "resistance": spec["resistance"],
             "light": spec["light"],
         })
@@ -1018,6 +1049,21 @@ def main():
             "light": spec["light"],
         })
         texture_names.add(spec["side"])
+
+    for spec in NETHER_STRUCTURE_BLOCKS:
+        specs.append({
+            "id": spec["id"], "key": spec["key"],
+            "english": spec["english"], "spanish": spec["spanish"],
+            "side": spec["side"], "top": spec["top"], "bottom": spec["bottom"],
+            "kind": spec["kind"], "material": spec["material"], "textureSet": 3,
+            "itemId": 0, "variant": spec["variant"], "itemIcon": spec.get("icon", -1),
+            "iconItem": spec.get("icon_item"),
+            "hardness": spec["hardness"], "resistance": spec["resistance"],
+            "light": spec["light"],
+        })
+        for name in (spec["side"], spec["top"], spec["bottom"]):
+            if name:
+                texture_names.add(name)
 
     # Extract every texture referenced by the block atlas (plus the bed wood).
     texture_names.add("oak_planks")
@@ -1126,9 +1172,13 @@ def main():
     # crossed block sprite, pasted into the free item-atlas space.
     for spec in specs:
         icon = spec.get("itemIcon", -1)
-        if icon < 0 or not spec.get("iconTexture"):
+        if icon < 0 or not (spec.get("iconTexture") or spec.get("iconItem")):
             continue
-        path = os.path.join(TEXTURES, spec["iconTexture"] + ".png")
+        if spec.get("iconItem"):
+            # 1.16.5 item/generated sprite (lantern, soul lantern, chain).
+            path = os.path.join(MC1165_ITEM_TEXTURES, spec["iconItem"] + ".png")
+        else:
+            path = os.path.join(TEXTURES, spec["iconTexture"] + ".png")
         item_atlas.paste(first_frame(Image.open(path)), ((icon % 16) * 16, (icon // 16) * 16))
 
     # Armor overlays. Modern equipment textures are 64x32; scale them to the

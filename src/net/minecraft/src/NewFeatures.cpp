@@ -27,6 +27,7 @@
 #include "ItemSword.h"
 #include "Material.h"
 #include "Minecraft.h"
+#include "NewFeature1165Blocks.h"
 #include "NewFeatureBed.h"
 #include "NewFeatureBedItem.h"
 #include "NewFeatureBlock.h"
@@ -366,12 +367,19 @@ void registerBlocks()
                       : def.material == 3 ? Material::wood
                       : def.material == 4 ? Material::plants
                       : def.material == 5 ? Material::vine
+                      // Mojang 1.16.5 Material.METAL / HEAVY_METAL (lantern,
+                      // chain, lodestone): 1.5.2 iron and anvil, both need a pickaxe.
+                      : def.material == 6 ? Material::iron
+                      : def.material == 7 ? Material::anvil
                       : Material::rock;
         StepSound *sound = def.material == 1 ? Block::soundGrassFootstep
                           : def.material == 2 ? Block::soundGlassFootstep
                           : def.material == 3 ? Block::soundWoodFootstep
                           : def.material == 4 ? Block::soundGrassFootstep
                           : def.material == 5 ? Block::soundGrassFootstep
+                          // 1.16.5 SoundType.LANTERN/CHAIN/LODESTONE have no
+                          // 1.5.2 sound files: the metal step is the closest.
+                          : def.material == 6 || def.material == 7 ? Block::soundMetalFootstep
                           : Block::soundStoneFootstep;
         const char *atlas = def.textureSet == 3 ? "/newfeatures2.png" : "/newfeatures.png";
         const float light = defLightFraction(def);
@@ -454,6 +462,31 @@ void registerBlocks()
         {
             s_blocks.push_back(new NewFeaturePressurePlate(blockId, def.tile, def.key,
                                                            def.hardness, def.resistance, atlas));
+        }
+        // Kinds 15..17: Mojang 1.16.5 Lantern, ChainBlock and WallBlock
+        // (buzon 166, blocks the bastion and ruined portal templates use).
+        else if (def.kind == 15)
+        {
+            Block *block = new NewFeatureLantern(blockId, def.tile, def.key, def.hardness, def.resistance,
+                                                 light, atlas, def.itemIcon);
+            s_blocks.push_back(block);
+            assignNetherPointer(def.key, block);
+        }
+        else if (def.kind == 16)
+        {
+            Block *block = new NewFeatureChain(blockId, def.tile, def.key, def.hardness, def.resistance,
+                                               atlas, def.itemIcon);
+            s_blocks.push_back(block);
+            assignNetherPointer(def.key, block);
+        }
+        else if (def.kind == 17)
+        {
+            // WallBlock(Properties.copy(base)): blackstone_wall copies blackstone,
+            // stone_brick_wall the (1.5.2) stone bricks.
+            Block *base = std::strcmp(def.key, "blackstone_wall") == 0 ? Block::blackstone : Block::stoneBrick;
+            Block *block = new NewFeatureWall(blockId, base, def.key, def.hardness, def.resistance);
+            s_blocks.push_back(block);
+            assignNetherPointer(def.key, block);
         }
         else if (std::strcmp(def.key, "copper_ore") == 0)
         {
@@ -542,7 +575,7 @@ void registerItems()
         new NewFeatureStairDisplayItem(displayId - 256, displayId);
     }
 
-    // All NewFeatures blocks live at 516..918, outside Block::initialize()'s
+    // All NewFeatures blocks live at 516..923, outside Block::initialize()'s
     // 0..255 automatic ItemBlock pass, so create ItemBlock for every placeable
     // full/cutout/glass block (kind <= 3) here. Kinds 8 and 11..14 (erluza
     // 8087fd86) are plain ItemBlocks too: their GUI icon is the block's own
@@ -555,8 +588,16 @@ void registerItems()
         const int blockId = defIndexToBlockId(i);
         if (Item::itemsList[blockId] != nullptr)
             continue;
-        if (def.kind <= 3 || def.kind == 8 || (def.kind >= 11 && def.kind <= 14))
+        if (def.kind <= 3 || def.kind == 8 || (def.kind >= 11 && def.kind <= 14) || def.kind == 17)
             new ItemBlock(blockId - 256);
+        else if (def.kind == 15 || def.kind == 16)
+        {
+            // Lantern and chain items are item/generated sprites in 1.16.5
+            // (item/lantern.png, item/chain.png), not the block model.
+            Item *item = new ItemBlock(blockId - 256);
+            item->setIconIndex(def.itemIcon);
+            item->setTextureFile("/newfeatures_items.png");
+        }
         else if (def.kind == 9)
             new NewFeatureSlabItem(blockId - 256, blockId, mapErluzaBlockId(def.itemId));
     }
@@ -632,6 +673,9 @@ void initCreativeTabs()
             block->setCreativeTab(CreativeTabs::tabBlock);
         else if (def.kind >= 12 && def.kind <= 14)
             block->setCreativeTab(CreativeTabs::tabRedstone);
+        // 1.16.5 CreativeModeTab.TAB_DECORATIONS: lanterns, chain, walls.
+        else if (def.kind >= 15 && def.kind <= 17)
+            block->setCreativeTab(CreativeTabs::tabDecorations);
         // Beds (4), signs (5,6), raw stairs (7) and double slabs (10) are
         // represented by their items / StairDisplay / single slab.
     }
@@ -863,6 +907,18 @@ int textureIdForBlock(Block *block)
         return -1;
     if (isBedBlock(block->blockID))
         return s_bedTextureId;
+    // A 1.16.5 wall draws with its base block's texture, which can be the
+    // first atlas (blackstone) or the vanilla /terrain.png (stone bricks).
+    const NewFeatureDef *def = findDefByBlockId(block->blockID);
+    if (def != nullptr && def->kind == 17)
+    {
+        const char *file = block->getTextureFile();
+        if (std::strcmp(file, "/newfeatures2.png") == 0)
+            return s_texture2Id;
+        if (std::strcmp(file, "/newfeatures.png") == 0)
+            return s_textureId;
+        return -1;
+    }
     return usesSecondAtlas(block->blockID) ? s_texture2Id : s_textureId;
 }
 
@@ -1141,7 +1197,7 @@ int legacyCraftingGroupForItem(int itemId)
         if (def != nullptr)
         {
             if (def->kind == 2 || def->kind == 3 || def->kind == 4 || def->kind == 5 || def->kind == 6 ||
-                def->kind == 8 || def->kind == 11)
+                def->kind == 8 || def->kind == 11 || (def->kind >= 15 && def->kind <= 17))
                 return 6; // LEGACY_CRAFT_DECORATION
             if (def->kind >= 12 && def->kind <= 14)
                 return 4; // LEGACY_CRAFT_MECHANISM

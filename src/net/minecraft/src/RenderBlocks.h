@@ -11,6 +11,7 @@ class PcLegacySectionCache;
 class Block;
 class BlockRail;
 class BlockWall;
+struct ModelElement1165;
 class BlockFlowerPot;
 class BlockCocoa;
 class BlockAnvil;
@@ -145,6 +146,12 @@ public:
 	bool renderBlockEndPortalFrame(Block *block, int_t i, int_t j, int_t k);
 	bool renderBlockDragonEgg(Block *block, int_t i, int_t j, int_t k);
 	bool renderBlockWall(BlockWall *block, int_t x, int_t y, int_t z);
+	// Mojang 1.16.5 model blocks (NewFeature1165Blocks.h): lantern, chain, wall.
+	bool renderBlockLantern1165(Block *block, int_t x, int_t y, int_t z);
+	bool renderBlockChain1165(Block *block, int_t x, int_t y, int_t z);
+	bool renderBlockWall1165(Block *block, int_t x, int_t y, int_t z);
+	void renderModelElements1165(Block *block, const ModelElement1165 *elements, int count, int tile,
+	                             tess_coord_t x, tess_coord_t y, tess_coord_t z, int rotX, int rotY, bool shaded);
 	bool renderBlockFlowerpot(BlockFlowerPot *block, int_t x, int_t y, int_t z);
 	bool renderBlockCocoa(BlockCocoa *block, int_t x, int_t y, int_t z);
 	bool renderBlockLog(Block *block, int_t x, int_t y, int_t z);
