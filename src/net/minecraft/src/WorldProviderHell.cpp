@@ -1,5 +1,7 @@
 #include "WorldProviderHell.h"
 #include "WorldChunkManagerHell.h"
+#include "WorldChunkManagerNether1165.h"
+#include "NewFeatures.h"
 #include "ChunkProviderHell.h"
 #include "BiomeGenBase.h"
 #include "Block.h"
@@ -8,7 +10,12 @@
 
 void WorldProviderHell::registerWorldChunkManager()
 {
-    worldChunkMgr = new WorldChunkManagerHell(BiomeGenBase::hell, 1.0, 0.0);
+    // NewFeatures ("Bloques 26.3") worlds get the Mojang 1.16.5 Nether biomes;
+    // every other world keeps the single Hell biome, so its Nether is unchanged.
+    if (NewFeatures::enabledForWorld(worldObj))
+        worldChunkMgr = new WorldChunkManagerNether1165(worldObj->getRandomSeed());
+    else
+        worldChunkMgr = new WorldChunkManagerHell(BiomeGenBase::hell, 1.0, 0.0);
     isNether    = true;
     isHellWorld = true;
     hasNoSky    = true;

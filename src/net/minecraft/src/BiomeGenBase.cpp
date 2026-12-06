@@ -15,6 +15,7 @@
 #include "BiomeGenEnd.h"
 #include "BiomeGenForest.h"
 #include "BiomeGenHell.h"
+#include "BiomeGenNether1165.h"
 #include "BiomeGenSwamp.h"
 #include "BiomeGenTaiga.h"
 #include "Block.h"
@@ -73,6 +74,11 @@ BiomeGenBase *BiomeGenBase::taigaHills = nullptr;
 BiomeGenBase *BiomeGenBase::extremeHillsEdge = nullptr;
 BiomeGenBase *BiomeGenBase::jungle = nullptr;
 BiomeGenBase *BiomeGenBase::jungleHills = nullptr;
+BiomeGenBase *BiomeGenBase::netherWastes = nullptr;
+BiomeGenBase *BiomeGenBase::soulSandValley = nullptr;
+BiomeGenBase *BiomeGenBase::crimsonForest = nullptr;
+BiomeGenBase *BiomeGenBase::warpedForest = nullptr;
+BiomeGenBase *BiomeGenBase::basaltDeltas = nullptr;
 
 
 BiomeGenBase::BiomeGenBase()
@@ -391,6 +397,13 @@ void BiomeGenBase::initialize()
     extremeHillsEdge = (new BiomeGenHills())->registerBiome(20)->setColor(7501978)->setBiomeName("Extreme Hills Edge")->setMinMaxHeight(0.2f, 0.8f)->setTemperatureRainfall(0.2f, 0.3f);
     jungle = (new BiomeGenJungle())->registerBiome(21)->setColor(5470985)->setBiomeName("Jungle")->getBiomeAtCoords(5470985)->setTemperatureRainfall(1.2f, 0.9f)->setMinMaxHeight(0.2f, 0.4f);
     jungleHills = (new BiomeGenJungle())->registerBiome(22)->setColor(2900485)->setBiomeName("JungleHills")->getBiomeAtCoords(5470985)->setTemperatureRainfall(1.2f, 0.9f)->setMinMaxHeight(1.8f, 0.5f);
+    // Ids 23..27 are free in 1.5.2 (the overworld GenLayer only emits 0..22),
+    // so registering them never changes overworld or vanilla Nether terrain.
+    netherWastes = new BiomeGenNether1165(0);
+    soulSandValley = new BiomeGenNether1165(1);
+    crimsonForest = new BiomeGenNether1165(2);
+    warpedForest = new BiomeGenNether1165(3);
+    basaltDeltas = new BiomeGenNether1165(4);
 
 }
 
@@ -406,4 +419,5 @@ void BiomeGenBase::cleanup()
     hell = sky = frozenOcean = frozenRiver = icePlains = iceMountains = nullptr;
     mushroomIsland = mushroomIslandShore = beach = desertHills = forestHills = nullptr;
     taigaHills = extremeHillsEdge = jungle = jungleHills = nullptr;
+    netherWastes = soulSandValley = crimsonForest = warpedForest = basaltDeltas = nullptr;
 }

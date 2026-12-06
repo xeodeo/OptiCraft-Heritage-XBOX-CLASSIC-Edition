@@ -22,6 +22,7 @@
 #include "BiomeGenBase.h"
 #include "EnumCreatureType.h"
 #include "NewFeatures.h"
+#include "Nether1165Generator.h"
 
 namespace
 {
@@ -76,18 +77,24 @@ ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 	, worldObj(world)
 	, caveGenerator(nullptr)
 	, netherBridgeGenerator(nullptr)
+	, modernGenerator(nullptr)
 {
 	field_4162_p.resize(256);
 	field_4161_q.resize(256);
 	field_4160_r.resize(256);
 	caveGenerator = new MapGenCavesHell();
 	netherBridgeGenerator = new MapGenNetherBridge();
+	// The 1.5.2 noise generators above are still built (and consume hellRNG)
+	// in NewFeatures worlds, so nothing about the OFF path depends on the flag.
+	if (NewFeatures::enabledForWorld(world))
+		modernGenerator = new Nether1165::Generator(l);
 }
 
 ChunkProviderHell::~ChunkProviderHell()
 {
 	delete caveGenerator;
 	delete netherBridgeGenerator;
+	delete modernGenerator;
 }
 
 void ChunkProviderHell::generateHellTerrain(int_t i, int_t j, byte_t *abyte0)
@@ -266,6 +273,8 @@ Chunk *ChunkProviderHell::prepareChunk(int_t i, int_t j)
 
 Chunk *ChunkProviderHell::provideChunk(int_t i, int_t j)
 {
+	if (modernGenerator != nullptr)
+		return provideModernChunk(i, j);
 	const ulong_t chunkSeedBits = static_cast<ulong_t>(static_cast<long_t>(i)) * 0x4f9939f508ULL
 	                            + static_cast<ulong_t>(static_cast<long_t>(j)) * 0x1ef1565bd5ULL;
 	hellRNG.setSeed(JavaArithmetic::longFromBits(chunkSeedBits));
@@ -284,6 +293,89 @@ Chunk *ChunkProviderHell::provideChunk(int_t i, int_t j)
 		if (biomesForGeneration[index] != nullptr)
 			biomeArray[index] = static_cast<byte_t>(biomesForGeneration[index]->biomeID);
 	}
+	chunk->resetRelightChecks();
+	return chunk;
+}
+
+namespace
+{
+// Nether1165 palette -> 1.5.2 block. The 26.3 blocks live above id 255 (16-bit
+// ExtendedBlockStorage) and may be missing in a build without the pak; then the
+// column keeps netherrack rather than leaving holes.
+int_t modernBlockId(int_t paletteIndex)
+{
+	Block *block = nullptr;
+	switch (paletteIndex)
+	{
+	case Nether1165::AIR: return 0;
+	case Nether1165::NETHERRACK: block = Block::netherrack; break;
+	case Nether1165::LAVA: block = Block::lavaStill; break;
+	case Nether1165::BEDROCK: block = Block::bedrock; break;
+	case Nether1165::SOUL_SAND: block = Block::slowSand; break;
+	case Nether1165::SOUL_SOIL: block = Block::soulSoil; break;
+	case Nether1165::GRAVEL: block = Block::gravel; break;
+	case Nether1165::BLACKSTONE: block = Block::blackstone; break;
+	case Nether1165::BASALT: block = Block::basalt; break;
+	case Nether1165::CRIMSON_NYLIUM: block = Block::crimsonNylium; break;
+	case Nether1165::WARPED_NYLIUM: block = Block::warpedNylium; break;
+	case Nether1165::MAGMA_BLOCK: block = Block::magmaBlock; break;
+	case Nether1165::NETHER_WART_BLOCK: block = Block::netherWartBlock; break;
+	case Nether1165::WARPED_WART_BLOCK: block = Block::warpedWartBlock; break;
+	default: break;
+	}
+	return (block != nullptr ? block : Block::netherrack)->blockID;
+}
+}
+
+// From Mojang 1.16.5 NoiseBasedChunkGenerator + NetherWorldCarver (NewFeatures
+// worlds only): terrain, biome surfaces, bedrock and carvers come from
+// Nether1165::Generator, checked column by column against the 1.16.5 jar
+// (tools/nether1165). The 1.5.2 replaceHellBlocks and MapGenCavesHell are not
+// run: 1.16.5 has neither. Fortresses still use the 1.5.2 MapGenNetherBridge.
+Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
+{
+	// populate() still reads hellRNG; seed it like the 1.5.2 path does.
+	const ulong_t chunkSeedBits = static_cast<ulong_t>(static_cast<long_t>(i)) * 0x4f9939f508ULL
+	                            + static_cast<ulong_t>(static_cast<long_t>(j)) * 0x1ef1565bd5ULL;
+	hellRNG.setSeed(JavaArithmetic::longFromBits(chunkSeedBits));
+
+	std::vector<std::uint8_t> palette(32768);
+	std::uint8_t biomes[256];
+	modernGenerator->generateChunk(i, j, palette.data(), biomes);
+
+	int_t ids[Nether1165::BLOCK_COUNT];
+	for (int_t p = 0; p < Nether1165::BLOCK_COUNT; ++p)
+		ids[p] = modernBlockId(p);
+	const int_t placeholder = Block::netherrack->blockID;
+
+	std::vector<byte_t> abyte0(32768, 0);
+	bool hasWideIds = false;
+	for (std::size_t n = 0; n < palette.size(); ++n)
+	{
+		const int_t id = ids[palette[n]];
+		if (id > 255)
+		{
+			abyte0[n] = static_cast<byte_t>(placeholder);
+			hasWideIds = true;
+		}
+		else
+			abyte0[n] = static_cast<byte_t>(id);
+	}
+	netherBridgeGenerator->generate(this, worldObj, i, j, abyte0.data());
+	Chunk *chunk = new Chunk(worldObj, abyte0, i, j);
+	if (hasWideIds)
+	{
+		for (std::size_t n = 0; n < palette.size(); ++n)
+		{
+			const int_t id = ids[palette[n]];
+			if (id > 255)
+				chunk->replaceBlockIDForPopulation(static_cast<int_t>(n >> 11), static_cast<int_t>(n & 127),
+				                                   static_cast<int_t>((n >> 7) & 15), placeholder, id);
+		}
+	}
+	std::vector<byte_t> &biomeArray = chunk->getBiomeArray();
+	for (std::size_t index = 0; index < biomeArray.size() && index < 256; ++index)
+		biomeArray[index] = static_cast<byte_t>(biomes[index]);
 	chunk->resetRelightChecks();
 	return chunk;
 }

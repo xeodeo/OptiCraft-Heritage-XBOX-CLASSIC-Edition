@@ -15,6 +15,12 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/SourceSelection.cmake)
 file(GLOB FDLIBM_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/java/fdlibm/*.c"
 )
+# The Mojang 1.16.5 Nether port (Nether1165*.cpp) must match the Java jar bit
+# for bit (tools/nether1165 harness), so it gets the same no-contraction rule.
+list(APPEND FDLIBM_SOURCES
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/net/minecraft/src/Nether1165Noise.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/net/minecraft/src/Nether1165Generator.cpp"
+)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     set_source_files_properties(
         "${CMAKE_CURRENT_SOURCE_DIR}/src/java/StrictMathCompat.cpp"

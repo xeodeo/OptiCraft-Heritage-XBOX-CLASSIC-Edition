@@ -1,0 +1,87 @@
+#pragma once
+
+// From Mojang 1.16.5: the Nether chunk generator, ported line by line from
+// MultiNoiseBiomeSource (preset NETHER), FuzzyOffsetBiomeZoomer,
+// NoiseBasedChunkGenerator with the NETHER NoiseGeneratorSettings, the four
+// Nether surface builders and NetherWorldCarver. Only used by worlds created
+// with NewFeatures ("Bloques 26.3"); every other world keeps the 1.5.2 Nether.
+//
+// Engine independent (see Nether1165Noise.h): it writes a 16x16x128 column
+// buffer of the small palette below, indexed like the 1.5.2 byte chunk array
+// ((x << 11) | (z << 7) | y). ChunkProviderHell maps the palette to block ids;
+// tools/nether1165 builds the same file on the PC to compare with the jar.
+
+#include "Nether1165Noise.h"
+
+#include <cstdint>
+
+namespace Nether1165
+{
+
+enum Block : std::uint8_t
+{
+	AIR = 0, // AIR and CAVE_AIR
+	NETHERRACK,
+	LAVA,
+	BEDROCK,
+	SOUL_SAND,
+	SOUL_SOIL,
+	GRAVEL,
+	BLACKSTONE,
+	BASALT,
+	CRIMSON_NYLIUM,
+	WARPED_NYLIUM,
+	MAGMA_BLOCK,
+	NETHER_WART_BLOCK,
+	WARPED_WART_BLOCK,
+	BLOCK_COUNT
+};
+
+// Order of MultiNoiseBiomeSource.Preset.NETHER; biome id = BIOME_ID_BASE + index.
+enum Biome : std::uint8_t
+{
+	NETHER_WASTES = 0,
+	SOUL_SAND_VALLEY,
+	CRIMSON_FOREST,
+	WARPED_FOREST,
+	BASALT_DELTAS,
+	BIOME_COUNT
+};
+constexpr int_t BIOME_ID_BASE = 23;
+constexpr int_t HEIGHT = 128;
+constexpr int_t SEA_LEVEL = 32;
+// The 2D chunk biome array stores the 3D 1.16.5 biome sampled at this height.
+constexpr int_t BIOME_ARRAY_Y = 64;
+
+inline int_t blockIndex(int_t x, int_t y, int_t z) { return (x << 11) | (z << 7) | y; }
+
+class Generator
+{
+public:
+	explicit Generator(long_t seed);
+	~Generator();
+	Generator(const Generator &) = delete;
+	Generator &operator=(const Generator &) = delete;
+
+	long_t seed() const { return worldSeed; }
+
+	// MultiNoiseBiomeSource.getNoiseBiome(qx, qy, qz); the NETHER preset has
+	// useY = false, so the quart y is ignored.
+	int_t noiseBiome(int_t qx, int_t qz) const;
+	// BiomeManager.getBiome(BlockPos) with FuzzyOffsetBiomeZoomer: 3D, because
+	// the zoomer's jitter includes y even though the noise biome does not.
+	int_t biomeAt(int_t x, int_t y, int_t z) const;
+
+	// Biomes, NOISE, SURFACE (+bedrock) and CARVERS of chunk (cx, cz).
+	// blocks: 16*16*128 palette bytes; biomes (optional): 256 indices z*16+x,
+	// each biomeAt(x, BIOME_ARRAY_Y, z) as an id (BIOME_ID_BASE + Biome).
+	// carve = false is only for the comparison tool (stops before CARVERS).
+	void generateChunk(int_t cx, int_t cz, std::uint8_t *blocks, std::uint8_t *biomes, bool carve = true);
+
+private:
+	struct Impl;
+	Impl *impl;
+	long_t worldSeed;
+};
+
+}

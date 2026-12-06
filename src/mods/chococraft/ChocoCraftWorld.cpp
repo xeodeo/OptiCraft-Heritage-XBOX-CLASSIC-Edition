@@ -7,6 +7,7 @@
 #include "net/minecraft/src/World.h"
 #include "net/minecraft/src/WorldProvider.h"
 #include "net/minecraft/src/BiomeGenBase.h"
+#include "net/minecraft/src/Nether1165Generator.h"
 #include "net/minecraft/src/Material.h"
 #include "net/minecraft/src/MathHelper.h"
 #include "net/minecraft/src/IChunkProvider.h"
@@ -102,7 +103,9 @@ bool isSpawnBiome(const BiomeGenBase *b)
            b == BiomeGenBase::plains || b == BiomeGenBase::swampland ||
            b == BiomeGenBase::taiga || b == BiomeGenBase::taigaHills ||
            b == BiomeGenBase::iceMountains || b == BiomeGenBase::icePlains ||
-           b == BiomeGenBase::hell;
+           b == BiomeGenBase::hell ||
+           // NewFeatures worlds split the Nether into the five 1.16.5 biomes.
+           (b->biomeID >= Nether1165::BIOME_ID_BASE && b->biomeID < Nether1165::BIOME_ID_BASE + Nether1165::BIOME_COUNT);
 }
 
 bool isWorldHell(World *world)

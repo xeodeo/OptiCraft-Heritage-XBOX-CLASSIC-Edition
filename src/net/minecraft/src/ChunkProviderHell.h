@@ -15,6 +15,10 @@ class Chunk;
 class MapGenBase;
 class MapGenNetherBridge;
 class IProgressUpdate;
+namespace Nether1165
+{
+class Generator;
+}
 
 // net.minecraft.src.ChunkProviderHell
 class ChunkProviderHell : public IChunkProvider
@@ -41,6 +45,7 @@ public:
 
 private:
 	void generateAncientDebris(Chunk *chunk, int_t chunkX, int_t chunkZ);
+	Chunk *provideModernChunk(int_t i, int_t j);
 	TerrainNoiseBuffer &generateNoiseField(TerrainNoiseBuffer &ad, int_t i, int_t j, int_t k,
 	                                        int_t l, int_t i1, int_t j1); // func_4057_a
 
@@ -67,6 +72,9 @@ private:
 
 	MapGenBase *caveGenerator;  // field_4159_s
 	MapGenNetherBridge *netherBridgeGenerator;
+	// From Mojang 1.16.5 (NoiseBasedChunkGenerator, nether settings): only
+	// created for NewFeatures worlds; nullptr keeps the 1.5.2 Nether untouched.
+	Nether1165::Generator *modernGenerator;
 
 	std::vector<BiomeGenBase *> biomesForGeneration;
 	TerrainNoiseBuffer field_4175_c;

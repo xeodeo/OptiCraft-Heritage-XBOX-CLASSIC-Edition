@@ -43,6 +43,13 @@ public:
     static BiomeGenBase *extremeHillsEdge;
     static BiomeGenBase *jungle;
     static BiomeGenBase *jungleHills;
+    // From Mojang 1.16.5: the five Nether biomes (ids 23..27), handed out only
+    // in NewFeatures worlds (see BiomeGenNether1165).
+    static BiomeGenBase *netherWastes;
+    static BiomeGenBase *soulSandValley;
+    static BiomeGenBase *crimsonForest;
+    static BiomeGenBase *warpedForest;
+    static BiomeGenBase *basaltDeltas;
 
     static void initialize();
     static void cleanup();
