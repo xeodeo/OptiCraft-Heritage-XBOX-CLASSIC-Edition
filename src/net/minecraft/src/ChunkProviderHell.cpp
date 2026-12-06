@@ -21,6 +21,7 @@
 #include "BlockFlower.h"
 #include "BiomeGenBase.h"
 #include "EnumCreatureType.h"
+#include "NetherFeatures.h"
 #include "NewFeatures.h"
 
 namespace
@@ -80,6 +81,9 @@ ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 	field_4162_p.resize(256);
 	field_4161_q.resize(256);
 	field_4160_r.resize(256);
+	// From erluza 8087fd86: read once; every 26.3 change below is behind it, and
+	// none of them touches hellRNG when it is false.
+	modernNether = NewFeatures::enabledForWorld(world);
 	caveGenerator = new MapGenCavesHell();
 	netherBridgeGenerator = new MapGenNetherBridge();
 }
@@ -284,6 +288,7 @@ Chunk *ChunkProviderHell::provideChunk(int_t i, int_t j)
 		if (biomesForGeneration[index] != nullptr)
 			biomeArray[index] = static_cast<byte_t>(biomesForGeneration[index]->biomeID);
 	}
+	applyNetherSurface(chunk, abyte0.data());
 	chunk->resetRelightChecks();
 	return chunk;
 }
@@ -314,6 +319,87 @@ void ChunkProviderHell::generateAncientDebris(Chunk *chunk, int_t chunkX, int_t 
 	const int_t smallZ = random.nextInt(16);
 	const int_t smallY = 8 + random.nextInt(112);
 	scatterAncientDebrisInChunk(chunk, random, smallX, smallY, smallZ, 2);
+}
+
+// From erluza 8087fd86 (applyNetherSurface): 26.3 biome floors. Upstream
+// scanned each column from y=127 down and stopped at the first lava/bedrock,
+// but the Nether roof is bedrock at y=127 in every column, so it never painted
+// anything. OptiCraft paints every floor instead (a terrain block with air
+// above it), on all levels like 26.3. The terrain bytes (ids < 256) are read
+// from the generation buffer; the 26.3 blocks (ids >= 516) are written through
+// the chunk, only over netherrack/soul sand/gravel, so ancient debris,
+// bedrock, lava and glowstone are never replaced.
+void ChunkProviderHell::applyNetherSurface(Chunk *chunk, const byte_t *blocks)
+{
+	if (!modernNether || chunk == nullptr || blocks == nullptr)
+		return;
+
+	const int_t netherrackId = Block::netherrack->blockID;
+	const int_t soulSandId = Block::slowSand->blockID;
+	const int_t gravelId = Block::gravel->blockID;
+	const std::vector<byte_t> &biomeArray = chunk->getBiomeArray();
+	const int_t crimsonId = Block::crimsonNylium != nullptr ? Block::crimsonNylium->blockID : 0;
+	const int_t warpedId = Block::warpedNylium != nullptr ? Block::warpedNylium->blockID : 0;
+	const int_t soulSoilId = Block::soulSoil != nullptr ? Block::soulSoil->blockID : 0;
+	const int_t basaltId = Block::basalt != nullptr ? Block::basalt->blockID : 0;
+	const int_t blackstoneId = Block::blackstone != nullptr ? Block::blackstone->blockID : 0;
+
+	auto isTerrain = [&](int_t id) {
+		return id == netherrackId || id == soulSandId || id == gravelId;
+	};
+	auto paint = [&](int_t x, int_t y, int_t z, int_t newId) {
+		if (newId <= 0 || y < 1 || y >= 127)
+			return;
+		const int_t current = blocks[(x << 11) | (z << 7) | y] & 0xff;
+		if (isTerrain(current) && current != newId)
+			chunk->replaceBlockIDForPopulation(x, y, z, current, newId);
+	};
+
+	for (int_t x = 0; x < 16; ++x)
+	{
+		for (int_t z = 0; z < 16; ++z)
+		{
+			const int_t biomeId = biomeArray.size() > static_cast<std::size_t>(x + z * 16)
+				? (biomeArray[static_cast<std::size_t>(x + z * 16)] & 0xff) : 23;
+			if (biomeId < 24 || biomeId > 27)
+				continue; // Nether Wastes keeps the vanilla floor.
+
+			const byte_t *column = blocks + ((x << 11) | (z << 7));
+			for (int_t y = 125; y >= 1; --y)
+			{
+				if (column[y + 1] != 0 || !isTerrain(column[y] & 0xff))
+					continue;
+
+				switch (biomeId)
+				{
+				case 25: // Crimson Forest: nylium skin over netherrack.
+					paint(x, y, z, crimsonId);
+					break;
+				case 26: // Warped Forest
+					paint(x, y, z, warpedId);
+					break;
+				case 24: // Soul Sand Valley: soul sand / soul soil mix, 4 deep.
+				{
+					const int_t top = soulSoilId > 0 && ((x * 31 + z * 17) & 1) == 0 ? soulSoilId : soulSandId;
+					paint(x, y, z, top);
+					for (int_t d = 1; d <= 3; ++d)
+						paint(x, y - d, z, soulSoilId > 0 ? soulSoilId : soulSandId);
+					break;
+				}
+				case 27: // Basalt Deltas: basalt with blackstone flecks, 5 deep.
+				{
+					const int_t top = blackstoneId > 0 && (x * 13 + z * 7) % 11 == 0 ? blackstoneId : basaltId;
+					paint(x, y, z, top);
+					for (int_t d = 1; d <= 4; ++d)
+						paint(x, y - d, z, basaltId);
+					break;
+				}
+				default:
+					break;
+				}
+			}
+		}
+	}
 }
 
 TerrainNoiseBuffer &ChunkProviderHell::generateNoiseField(TerrainNoiseBuffer &ad,
@@ -439,7 +525,10 @@ void ChunkProviderHell::populate(IChunkProvider *ichunkprovider, int_t i, int_t 
 	int_t l = JavaArithmetic::intMul(j, 16);
 	netherBridgeGenerator->generateStructuresInChunk(worldObj, hellRNG, i, j);
 
-	for (int_t i1 = 0; i1 < 8; i1++)
+	// From erluza 8087fd86: the 26.3 Nether has fewer lava springs and less
+	// glowstone; the vanilla counts stay for worlds without NewFeatures.
+	const int_t lavaAttempts = modernNether ? 4 : 8;
+	for (int_t i1 = 0; i1 < lavaAttempts; i1++)
 	{
 		int_t k1 = JavaArithmetic::intAdd(JavaArithmetic::intAdd(k, hellRNG.nextInt(16)), 8);
 		int_t i3 = hellRNG.nextInt(120) + 4;
@@ -465,7 +554,8 @@ void ChunkProviderHell::populate(IChunkProvider *ichunkprovider, int_t i, int_t 
 		WorldGenGlowStone1().generate(worldObj, hellRNG, k3, i5, j6);
 	}
 
-	for (int_t j2 = 0; j2 < 10; j2++)
+	const int_t glowAttempts = modernNether ? 6 : 10;
+	for (int_t j2 = 0; j2 < glowAttempts; j2++)
 	{
 		int_t l3 = JavaArithmetic::intAdd(JavaArithmetic::intAdd(k, hellRNG.nextInt(16)), 8);
 		int_t j5 = hellRNG.nextInt(128);
@@ -508,7 +598,96 @@ void ChunkProviderHell::populate(IChunkProvider *ichunkprovider, int_t i, int_t 
 		WorldGenHellLava(Block::lavaMoving->blockID, true).generate(worldObj, hellRNG, x, y, z);
 	}
 
+	if (modernNether)
+		populateModernNether(k, l);
+
 	BlockSand::fallInstantly = false;
+}
+
+// From erluza 8087fd86 (the modernNether block of populate()). OptiCraft
+// changes: feature origins are k+8+nextInt(16) like every 1.5.2 decorator (see
+// NetherFeatures.h); Nether quartz uses the vanilla 1.5.2 ore (153) instead of
+// erluza's duplicate New Features quartz, so it drops quartz like the rest.
+void ChunkProviderHell::populateModernNether(int_t k, int_t l)
+{
+	BiomeGenBase *biome = worldObj->getBiomeGenForCoords(k + 8, l + 8);
+	const int_t biomeId = biome != nullptr ? biome->biomeID : 23;
+
+	const int_t quartz = Block::oreNetherQuartz != nullptr ? Block::oreNetherQuartz->blockID : 0;
+	const int_t gold = Block::netherGoldOre != nullptr ? Block::netherGoldOre->blockID : 0;
+	const int_t magma = Block::magmaBlock != nullptr ? Block::magmaBlock->blockID : 0;
+
+	auto randomX = [&]() { return JavaArithmetic::intAdd(JavaArithmetic::intAdd(k, hellRNG.nextInt(16)), 8); };
+	auto randomZ = [&]() { return JavaArithmetic::intAdd(JavaArithmetic::intAdd(l, hellRNG.nextInt(16)), 8); };
+	// Argument evaluation order is unspecified in C++; draw x, y, z in a fixed
+	// order so a seed gives the same Nether on every compiler.
+	auto ore = [&](int_t count, int_t baseY, int_t rangeY, int_t blockId, int_t size) {
+		for (int_t n = 0; n < count; ++n)
+		{
+			const int_t x = randomX();
+			const int_t y = baseY + hellRNG.nextInt(rangeY);
+			const int_t z = randomZ();
+			NetherFeatures::generateOre(worldObj, hellRNG, x, y, z, blockId, size);
+		}
+	};
+	auto at = [&](int_t y, auto &&feature) {
+		const int_t x = randomX();
+		const int_t z = randomZ();
+		feature(x, y, z);
+	};
+
+	switch (biomeId)
+	{
+	case 24: // Soul Sand Valley
+		ore(4, 8, 110, quartz, 5);
+		ore(3, 8, 110, gold, 5);
+		ore(3, 20, 20, Block::slowSand->blockID, 8);
+		at(90, [&](int_t x, int_t y, int_t z) { NetherFeatures::generateBasaltColumns(worldObj, hellRNG, x, y, z); });
+		for (int_t n = 0; n < 4; ++n)
+			at(85, [&](int_t x, int_t y, int_t z) { NetherFeatures::generatePlants(worldObj, hellRNG, x, y, z, 2); });
+		for (int_t n = 0; n < 4; ++n)
+			at(85, [&](int_t x, int_t y, int_t z) { NetherFeatures::generatePlants(worldObj, hellRNG, x, y, z, 3); });
+		if (hellRNG.nextInt(10) == 0)
+			at(90, [&](int_t x, int_t y, int_t z) { NetherFeatures::generateFossil(worldObj, hellRNG, x, y, z); });
+		break;
+	case 25: // Crimson Forest
+	case 26: // Warped Forest
+	{
+		const bool warped = biomeId == 26;
+		ore(4, 8, 110, quartz, 5);
+		ore(3, 8, 110, gold, 5);
+		ore(2, 20, 20, magma, 8);
+		if (hellRNG.nextInt(4) != 0)
+			at(90, [&](int_t x, int_t y, int_t z) { NetherFeatures::generateHugeFungus(worldObj, hellRNG, x, y, z, warped); });
+		for (int_t n = 0; n < 2; ++n)
+			at(85, [&](int_t x, int_t y, int_t z) { NetherFeatures::generatePlants(worldObj, hellRNG, x, y, z, warped ? 1 : 0); });
+		for (int_t n = 0; n < 2; ++n)
+			at(85, [&](int_t x, int_t y, int_t z) { NetherFeatures::generateVines(worldObj, hellRNG, x, y, z, !warped); });
+		break;
+	}
+	case 27: // Basalt Deltas
+		ore(3, 8, 110, quartz, 4);
+		ore(3, 8, 110, gold, 4);
+		ore(4, 24, 14, magma, 10);
+		for (int_t n = 0; n < 2; ++n)
+			at(90, [&](int_t x, int_t y, int_t z) { NetherFeatures::generateBasaltColumns(worldObj, hellRNG, x, y, z); });
+		for (int_t n = 0; n < 4; ++n)
+			at(85, [&](int_t x, int_t y, int_t z) { NetherFeatures::generateDelta(worldObj, hellRNG, x, y, z); });
+		break;
+	case 23: // Nether Wastes
+	default:
+		ore(4, 8, 110, quartz, 5);
+		ore(3, 8, 110, gold, 5);
+		ore(2, 20, 20, magma, 8);
+		break;
+	}
+
+	// Bounded structures: the bastion is a 9x9x6 module and the ruined portal
+	// a 5x6 frame (no 26.3 NBT templates), so both fit the PS2 budget.
+	if (biomeId != 27 && hellRNG.nextInt(900) == 0)
+		at(90, [&](int_t x, int_t y, int_t z) { NetherFeatures::generateBastion(worldObj, hellRNG, x, y, z); });
+	if (hellRNG.nextInt(1200) == 0)
+		at(90, [&](int_t x, int_t y, int_t z) { NetherFeatures::generateRuinedPortal(worldObj, hellRNG, x, y, z); });
 }
 
 std::vector<SpawnListEntry> *ChunkProviderHell::getPossibleCreatures(const EnumCreatureType &type, int_t x, int_t y, int_t z)
