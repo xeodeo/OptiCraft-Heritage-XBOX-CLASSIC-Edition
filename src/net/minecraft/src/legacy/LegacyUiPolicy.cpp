@@ -18,6 +18,11 @@ const char *legacyUiTitleResourcePath()
     // alternar con el de OptiCraft. Fichero propio para que no lo pise el
     // title.png comun al copiar los datos de Xbox.
     return "/legacy/title-ps2.png";
+#elif defined(XBOX_PLATFORM)
+    // Usuario 06-12: la Xbox igual que la PS2, solo su logo "Minecraft Xbox
+    // Classic Edition" fijo. El title-edition.png viejo traia el fondo de
+    // cuadros pintado y al alternar cada 4 s parecia que parpadeaba.
+    return "/legacy/title-xbox.png";
 #else
     return "/legacy/title.png";
 #endif
