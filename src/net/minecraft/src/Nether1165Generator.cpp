@@ -182,14 +182,28 @@ struct Generator::Impl
 	{
 		int_t x, z;
 		bool valid;
-		double values[CELLS_Y + 1];
+		nreal values[CELLS_Y + 1];
 	};
 	static constexpr int_t COLUMN_CACHE_SIZE = 256;
 	std::vector<ColumnCacheEntry> columnCache;
 
-	double sampleAndClampNoise(int_t x, int_t y, int_t z) const;
-	void fillNoiseColumn(double *column, int_t x, int_t z) const;
-	const double *noiseColumn(int_t x, int_t z);
+	// Y axes of every terrain octave, per noise cell height: they only depend
+	// on y and the octave, so they are computed once per generator instead of
+	// once per sample (exact: same doubles, see ImprovedNoise::noiseAxes).
+	NoiseAxis mainY[8][CELLS_Y + 1];
+	NoiseAxis minY[16][CELLS_Y + 1];
+	NoiseAxis maxY[16][CELLS_Y + 1];
+	struct ColumnAxes
+	{
+		NoiseAxis mainX[8], mainZ[8];
+		NoiseAxis minX[16], minZ[16];
+		NoiseAxis maxX[16], maxZ[16];
+	};
+	void buildYAxes();
+	void columnAxes(ColumnAxes &axes, int_t x, int_t z) const;
+	double sampleAndClampNoise(const ColumnAxes &axes, int_t y) const;
+	void fillNoiseColumn(nreal *column, int_t x, int_t z) const;
+	const nreal *noiseColumn(int_t x, int_t z);
 	void fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks);
 	int_t cachedNoiseBiome(const Generator &gen, int_t qx, int_t qz) const;
 	int_t cachedBiomeAt(const Generator &gen, int_t x, int_t y, int_t z) const;
@@ -223,6 +237,7 @@ Generator::Impl::Impl(long_t seed)
 		mainNoise = new PerlinNoise(random, -7, 0);
 		surfaceNoise = new PerlinNoise(random, -3, 0);
 	}
+	buildYAxes();
 
 	{
 		// fillNoiseColumn's biome blend. All five Nether biomes are depth 0.1F,
@@ -316,7 +331,69 @@ Generator::Impl::~Impl()
 // clampedLerp discards is skipped: clampedLerp(min, max, t) returns min for
 // t < 0 and max for t > 1 without reading the other one, so the result is
 // bit-identical and the PS2 (soft-float doubles) saves 16 octaves there.
-double Generator::Impl::sampleAndClampNoise(int_t x, int_t y, int_t z) const
+void Generator::Impl::buildYAxes()
+{
+	double f = 1.0;
+	for (int_t i = 0; i < 8; ++i)
+	{
+		const ImprovedNoise *n = mainNoise->getOctaveNoise(i);
+		for (int_t y = 0; y <= CELLS_Y; ++y)
+			if (n != nullptr)
+				mainY[i][y] = n->axisY(PerlinNoise::wrap(static_cast<double>(y) * Y_MAIN_SCALE * f),
+				                       Y_MAIN_SCALE * f, static_cast<double>(y) * Y_MAIN_SCALE * f);
+		f /= 2.0;
+	}
+	f = 1.0;
+	for (int_t i = 0; i < 16; ++i)
+	{
+		const double yScale = Y_SCALE * f;
+		const ImprovedNoise *lo = minLimitNoise->getOctaveNoise(i);
+		const ImprovedNoise *hi = maxLimitNoise->getOctaveNoise(i);
+		for (int_t y = 0; y <= CELLS_Y; ++y)
+		{
+			const double ny = PerlinNoise::wrap(static_cast<double>(y) * Y_SCALE * f);
+			if (lo != nullptr)
+				minY[i][y] = lo->axisY(ny, yScale, static_cast<double>(y) * yScale);
+			if (hi != nullptr)
+				maxY[i][y] = hi->axisY(ny, yScale, static_cast<double>(y) * yScale);
+		}
+		f /= 2.0;
+	}
+}
+
+void Generator::Impl::columnAxes(ColumnAxes &axes, int_t x, int_t z) const
+{
+	double f = 1.0;
+	for (int_t i = 0; i < 8; ++i)
+	{
+		const ImprovedNoise *n = mainNoise->getOctaveNoise(i);
+		if (n != nullptr)
+		{
+			axes.mainX[i] = n->axisX(PerlinNoise::wrap(static_cast<double>(x) * XZ_MAIN_SCALE * f));
+			axes.mainZ[i] = n->axisZ(PerlinNoise::wrap(static_cast<double>(z) * XZ_MAIN_SCALE * f));
+		}
+		f /= 2.0;
+	}
+	f = 1.0;
+	for (int_t i = 0; i < 16; ++i)
+	{
+		const double nx = PerlinNoise::wrap(static_cast<double>(x) * XZ_SCALE * f);
+		const double nz = PerlinNoise::wrap(static_cast<double>(z) * XZ_SCALE * f);
+		if (const ImprovedNoise *n = minLimitNoise->getOctaveNoise(i))
+		{
+			axes.minX[i] = n->axisX(nx);
+			axes.minZ[i] = n->axisZ(nz);
+		}
+		if (const ImprovedNoise *n = maxLimitNoise->getOctaveNoise(i))
+		{
+			axes.maxX[i] = n->axisX(nx);
+			axes.maxZ[i] = n->axisZ(nz);
+		}
+		f /= 2.0;
+	}
+}
+
+double Generator::Impl::sampleAndClampNoise(const ColumnAxes &axes, int_t y) const
 {
 	double mainSum = 0.0;
 	double f = 1.0;
@@ -324,13 +401,7 @@ double Generator::Impl::sampleAndClampNoise(int_t x, int_t y, int_t z) const
 	{
 		const ImprovedNoise *n = mainNoise->getOctaveNoise(i);
 		if (n != nullptr)
-		{
-			mainSum += n->noise(PerlinNoise::wrap(static_cast<double>(x) * XZ_MAIN_SCALE * f),
-			                    PerlinNoise::wrap(static_cast<double>(y) * Y_MAIN_SCALE * f),
-			                    PerlinNoise::wrap(static_cast<double>(z) * XZ_MAIN_SCALE * f),
-			                    Y_MAIN_SCALE * f,
-			                    static_cast<double>(y) * Y_MAIN_SCALE * f) / f;
-		}
+			mainSum += n->noiseAxes(axes.mainX[i], mainY[i][y], axes.mainZ[i]) / f;
 		f /= 2.0;
 	}
 	const double delta = (mainSum / 10.0 + 1.0) / 2.0;
@@ -342,21 +413,17 @@ double Generator::Impl::sampleAndClampNoise(int_t x, int_t y, int_t z) const
 	f = 1.0;
 	for (int_t i = 0; i < 16; ++i)
 	{
-		const double nx = PerlinNoise::wrap(static_cast<double>(x) * XZ_SCALE * f);
-		const double ny = PerlinNoise::wrap(static_cast<double>(y) * Y_SCALE * f);
-		const double nz = PerlinNoise::wrap(static_cast<double>(z) * XZ_SCALE * f);
-		const double yScale = Y_SCALE * f;
 		if (needMin)
 		{
 			const ImprovedNoise *n = minLimitNoise->getOctaveNoise(i);
 			if (n != nullptr)
-				minSum += n->noise(nx, ny, nz, yScale, static_cast<double>(y) * yScale) / f;
+				minSum += n->noiseAxes(axes.minX[i], minY[i][y], axes.minZ[i]) / f;
 		}
 		if (needMax)
 		{
 			const ImprovedNoise *n = maxLimitNoise->getOctaveNoise(i);
 			if (n != nullptr)
-				maxSum += n->noise(nx, ny, nz, yScale, static_cast<double>(y) * yScale) / f;
+				maxSum += n->noiseAxes(axes.maxX[i], maxY[i][y], axes.maxZ[i]) / f;
 		}
 		f /= 2.0;
 	}
@@ -364,8 +431,10 @@ double Generator::Impl::sampleAndClampNoise(int_t x, int_t y, int_t z) const
 }
 
 // NoiseBasedChunkGenerator.fillNoiseColumn (x, z in noise cells).
-void Generator::Impl::fillNoiseColumn(double *column, int_t x, int_t z) const
+void Generator::Impl::fillNoiseColumn(nreal *column, int_t x, int_t z) const
 {
+	ColumnAxes axes;
+	columnAxes(axes, x, z);
 	const double randomDensity = 0.0;
 	for (int_t y = 0; y <= CELLS_Y; ++y)
 	{
@@ -374,7 +443,7 @@ void Generator::Impl::fillNoiseColumn(double *column, int_t x, int_t z) const
 		// so that sample (y = 16, one in 17) is not computed.
 		const bool slidOut = TOP_SLIDE_SIZE > 0.0 &&
 		                     (static_cast<double>(CELLS_Y - y) - TOP_SLIDE_OFFSET) / TOP_SLIDE_SIZE <= 0.0;
-		double v = slidOut ? 0.0 : sampleAndClampNoise(x, y, z);
+		double v = slidOut ? 0.0 : sampleAndClampNoise(axes, y);
 		const double yOffset = 1.0 - static_cast<double>(y) * 2.0 / static_cast<double>(CELLS_Y) + randomDensity;
 		const double density = yOffset * DENSITY_FACTOR + DENSITY_OFFSET;
 		const double d = (density + depthOffset) * depthScale;
@@ -393,11 +462,11 @@ void Generator::Impl::fillNoiseColumn(double *column, int_t x, int_t z) const
 			const double t = (static_cast<double>(y) - BOTTOM_SLIDE_OFFSET) / BOTTOM_SLIDE_SIZE;
 			v = Mth::clampedLerp(BOTTOM_SLIDE_TARGET, v, t);
 		}
-		column[y] = v;
+		column[y] = static_cast<nreal>(v);
 	}
 }
 
-const double *Generator::Impl::noiseColumn(int_t x, int_t z)
+const nreal *Generator::Impl::noiseColumn(int_t x, int_t z)
 {
 	ColumnCacheEntry &e = columnCache[static_cast<std::size_t>(((x & 15) << 4) | (z & 15))];
 	if (!e.valid || e.x != x || e.z != z)
@@ -414,8 +483,10 @@ namespace
 {
 // Interpolation fractions of NoiseBasedChunkGenerator.fillFromNoise
 // ((double) i / cellSize), precomputed: same doubles, no per-block division.
-const double FRACTION_Y[CHUNK_HEIGHT] = {0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875};
-const double FRACTION_XZ[CHUNK_WIDTH] = {0.0, 0.25, 0.5, 0.75};
+// (Exact in float too: they are k/8 and k/4.)
+const nreal FRACTION_Y[CHUNK_HEIGHT] = {0.0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875};
+const nreal FRACTION_XZ[CHUNK_WIDTH] = {0.0, 0.25, 0.5, 0.75};
+inline nreal lerpN(nreal delta, nreal start, nreal end) { return start + delta * (end - start); }
 
 // generateBaseState's "density > 0" for the interpolated value l, where Java
 // computes d = clamp(l / 200, -1, 1); d = d / 2 - d * d * d / 24. For
@@ -431,6 +502,15 @@ inline bool isSolid(double l)
 	d = d / 2.0 - d * d * d / 24.0;
 	return d > 0.0;
 }
+#if NETHER1165_FLOAT_CORE
+// Float core (PS2): the cubic keeps the sign of l (see above), so the state is
+// just the sign; no subnormal subtlety worth soft-float double work here.
+inline bool isSolid(float l) { return l > 0.0f; }
+// Rounding margin of the uniform-cell test: float lerps err ~2^-22 relative.
+const nreal UNIFORM_MARGIN = 1.0e-5f;
+#else
+const nreal UNIFORM_MARGIN = 1.0e-9;
+#endif
 }
 
 // NoiseBasedChunkGenerator.fillFromNoise without structures: in the 1.16.5
@@ -446,7 +526,7 @@ inline bool isSolid(double l)
 // largest below -1e-9 of the smallest) no block of the cell can change sign.
 void Generator::Impl::fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks)
 {
-	const double *columns[2][CELLS_Z + 1];
+	const nreal *columns[2][CELLS_Z + 1];
 	for (int_t z = 0; z < CELLS_Z + 1; ++z)
 		columns[0][z] = noiseColumn(cx * CELLS_X, cz * CELLS_Z + z);
 
@@ -461,24 +541,24 @@ void Generator::Impl::fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks)
 		{
 			for (int_t yc = CELLS_Y - 1; yc >= 0; --yc)
 			{
-				const double n000 = columns[cur][zc][yc];
-				const double n001 = columns[cur][zc + 1][yc];
-				const double n100 = columns[nxt][zc][yc];
-				const double n101 = columns[nxt][zc + 1][yc];
-				const double n010 = columns[cur][zc][yc + 1];
-				const double n011 = columns[cur][zc + 1][yc + 1];
-				const double n110 = columns[nxt][zc][yc + 1];
-				const double n111 = columns[nxt][zc + 1][yc + 1];
+				const nreal n000 = columns[cur][zc][yc];
+				const nreal n001 = columns[cur][zc + 1][yc];
+				const nreal n100 = columns[nxt][zc][yc];
+				const nreal n101 = columns[nxt][zc + 1][yc];
+				const nreal n010 = columns[cur][zc][yc + 1];
+				const nreal n011 = columns[cur][zc + 1][yc + 1];
+				const nreal n110 = columns[nxt][zc][yc + 1];
+				const nreal n111 = columns[nxt][zc + 1][yc + 1];
 
-				const double corners[8] = {n000, n001, n100, n101, n010, n011, n110, n111};
-				double lo = corners[0], hi = corners[0];
+				const nreal corners[8] = {n000, n001, n100, n101, n010, n011, n110, n111};
+				nreal lo = corners[0], hi = corners[0];
 				for (int_t i = 1; i < 8; ++i)
 				{
 					lo = corners[i] < lo ? corners[i] : lo;
 					hi = corners[i] > hi ? corners[i] : hi;
 				}
-				const int_t uniform = lo > 0.0 && lo > hi * 1.0e-9 ? 1
-				                    : (hi < 0.0 && hi < lo * 1.0e-9 ? -1 : 0);
+				const int_t uniform = lo > 0 && lo > hi * UNIFORM_MARGIN ? 1
+				                    : (hi < 0 && hi < lo * UNIFORM_MARGIN ? -1 : 0);
 				if (uniform != 0)
 				{
 					for (int_t yy = 0; yy < CHUNK_HEIGHT; ++yy)
@@ -495,25 +575,25 @@ void Generator::Impl::fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks)
 				for (int_t yy = CHUNK_HEIGHT - 1; yy >= 0; --yy)
 				{
 					const int_t y = yc * CHUNK_HEIGHT + yy;
-					const double ty = FRACTION_Y[yy];
-					const double x0z0 = Mth::lerp(ty, n000, n010);
-					const double x1z0 = Mth::lerp(ty, n100, n110);
-					const double x0z1 = Mth::lerp(ty, n001, n011);
-					const double x1z1 = Mth::lerp(ty, n101, n111);
+					const nreal ty = FRACTION_Y[yy];
+					const nreal x0z0 = lerpN(ty, n000, n010);
+					const nreal x1z0 = lerpN(ty, n100, n110);
+					const nreal x0z1 = lerpN(ty, n001, n011);
+					const nreal x1z1 = lerpN(ty, n101, n111);
 					const std::uint8_t empty = y < SEA_LEVEL ? LAVA : AIR;
 
 					for (int_t xx = 0; xx < CHUNK_WIDTH; ++xx)
 					{
 						const int_t lx = xc * CHUNK_WIDTH + xx;
-						const double tx = FRACTION_XZ[xx];
-						const double z0 = Mth::lerp(tx, x0z0, x1z0);
-						const double z1 = Mth::lerp(tx, x0z1, x1z1);
+						const nreal tx = FRACTION_XZ[xx];
+						const nreal z0 = lerpN(tx, x0z0, x1z0);
+						const nreal z1 = lerpN(tx, x0z1, x1z1);
 
 						for (int_t zz = 0; zz < CHUNK_WIDTH; ++zz)
 						{
 							const int_t lz = zc * CHUNK_WIDTH + zz;
 							// generateBaseState
-							blocks[blockIndex(lx, y, lz)] = isSolid(Mth::lerp(FRACTION_XZ[zz], z0, z1)) ? NETHERRACK : empty;
+							blocks[blockIndex(lx, y, lz)] = isSolid(lerpN(FRACTION_XZ[zz], z0, z1)) ? NETHERRACK : empty;
 						}
 					}
 				}
@@ -821,6 +901,26 @@ namespace
 // From Mojang 1.16.5 NetherWorldCarver (CaveWorldCarver + WorldCarver), the
 // carver of Carvers.NETHER_CAVE (probability 0.2), the only carver of every
 // Nether biome. genHeight 128, getRange() 4.
+// Carver arithmetic. Java does it in float (jf*: exact Java rounding) and
+// double. On the PS2 (NETHER1165_FLOAT_CORE) both become native float: walking
+// the tunnels of the 17x17 start chunks around every chunk was ~0.4 s of
+// soft-float double per chunk on the EE. Caves there come out almost, not
+// exactly, like Java (user decision 06-12); every other target stays exact.
+#define NR(v) static_cast<nreal>(v)
+#if NETHER1165_FLOAT_CORE
+inline float cfAdd(float a, float b) { return a + b; }
+inline float cfSub(float a, float b) { return a - b; }
+inline float cfMul(float a, float b) { return a * b; }
+inline float cfDiv(float a, float b) { return a / b; }
+inline float cfFromInt(int_t v) { return static_cast<float>(v); }
+#else
+inline float cfAdd(float a, float b) { return jfAdd(a, b); }
+inline float cfSub(float a, float b) { return jfSub(a, b); }
+inline float cfMul(float a, float b) { return jfMul(a, b); }
+inline float cfDiv(float a, float b) { return jfDiv(a, b); }
+inline float cfFromInt(int_t v) { return jfFromInt(v); }
+#endif
+
 class NetherCarver
 {
 public:
@@ -838,11 +938,11 @@ private:
 	int_t chunkX;
 	int_t chunkZ;
 
-	void genRoom(long_t seed, double x, double y, double z, float radius, double yScale);
-	void genTunnel(long_t seed, double x, double y, double z, float thickness, float yaw, float pitch,
-	               int_t branchIndex, int_t branchCount, double yScale);
-	bool canReach(double x, double z, int_t branchIndex, int_t branchCount, float thickness) const;
-	bool carveSphere(double x, double y, double z, double horizontalRadius, double verticalRadius);
+	void genRoom(long_t seed, nreal x, nreal y, nreal z, float radius, nreal yScale);
+	void genTunnel(long_t seed, nreal x, nreal y, nreal z, float thickness, float yaw, float pitch,
+	               int_t branchIndex, int_t branchCount, nreal yScale);
+	bool canReach(nreal x, nreal z, int_t branchIndex, int_t branchCount, float thickness) const;
+	bool carveSphere(nreal x, nreal y, nreal z, nreal horizontalRadius, nreal verticalRadius);
 	bool hasLiquid(int_t x0, int_t x1, int_t y0, int_t y1, int_t z0, int_t z1) const;
 };
 
@@ -854,86 +954,86 @@ void NetherCarver::carve(Random &r, int_t startX, int_t startZ)
 	const int_t caves = r.nextInt(b);
 	for (int_t c = 0; c < caves; ++c)
 	{
-		const double x = static_cast<double>(startX * 16 + r.nextInt(16));
-		const double y = static_cast<double>(r.nextInt(GEN_HEIGHT)); // NetherWorldCarver.getCaveY
-		const double z = static_cast<double>(startZ * 16 + r.nextInt(16));
+		const nreal x = static_cast<nreal>(startX * 16 + r.nextInt(16));
+		const nreal y = static_cast<nreal>(r.nextInt(GEN_HEIGHT)); // NetherWorldCarver.getCaveY
+		const nreal z = static_cast<nreal>(startZ * 16 + r.nextInt(16));
 		int_t tunnels = 1;
 		if (r.nextInt(4) == 0)
 		{
-			const float radius = jfAdd(1.0f, jfMul(r.nextFloat(), 6.0f));
-			genRoom(r.nextLong(), x, y, z, radius, 0.5);
+			const float radius = cfAdd(1.0f, cfMul(r.nextFloat(), 6.0f));
+			genRoom(r.nextLong(), x, y, z, radius, NR(0.5));
 			tunnels += r.nextInt(4);
 		}
 		for (int_t t = 0; t < tunnels; ++t)
 		{
-			const float yaw = jfMul(r.nextFloat(), static_cast<float>(3.141592653589793 * 2.0));
-			const float pitch = jfDiv(jfSub(r.nextFloat(), 0.5f), 4.0f);
+			const float yaw = cfMul(r.nextFloat(), static_cast<float>(NR(3.141592653589793) * NR(2.0)));
+			const float pitch = cfDiv(cfSub(r.nextFloat(), 0.5f), 4.0f);
 			// NetherWorldCarver.getThickness: (nextFloat() * 2 + nextFloat()) * 2
-			const float t1 = jfMul(r.nextFloat(), 2.0f);
-			const float thickness = jfMul(jfAdd(t1, r.nextFloat()), 2.0f);
+			const float t1 = cfMul(r.nextFloat(), 2.0f);
+			const float thickness = cfMul(cfAdd(t1, r.nextFloat()), 2.0f);
 			const int_t length = maxLength - r.nextInt(maxLength / 4);
-			genTunnel(r.nextLong(), x, y, z, thickness, yaw, pitch, 0, length, 5.0); // getYScale 5.0
+			genTunnel(r.nextLong(), x, y, z, thickness, yaw, pitch, 0, length, NR(5.0)); // getYScale 5.0
 		}
 	}
 }
 
-void NetherCarver::genRoom(long_t, double x, double y, double z, float radius, double yScale)
+void NetherCarver::genRoom(long_t, nreal x, nreal y, nreal z, float radius, nreal yScale)
 {
-	const double horizontal = 1.5 + static_cast<double>(jfMul(Mth::sin(static_cast<float>(3.141592653589793 / 2.0)), radius));
-	const double vertical = horizontal * yScale;
+	const nreal horizontal = NR(1.5) + static_cast<nreal>(cfMul(Mth::sin(static_cast<float>(NR(3.141592653589793) / NR(2.0))), radius));
+	const nreal vertical = horizontal * yScale;
 	// CaveWorldCarver.genRoom really offsets x, not y.
-	carveSphere(x + 1.0, y, z, horizontal, vertical);
+	carveSphere(x + NR(1.0), y, z, horizontal, vertical);
 }
 
-void NetherCarver::genTunnel(long_t seed, double x, double y, double z, float thickness, float yaw, float pitch,
-                             int_t branchIndex, int_t branchCount, double yScale)
+void NetherCarver::genTunnel(long_t seed, nreal x, nreal y, nreal z, float thickness, float yaw, float pitch,
+                             int_t branchIndex, int_t branchCount, nreal yScale)
 {
 	Random rr(seed);
 	const int_t splitAt = rr.nextInt(branchCount / 2) + branchCount / 4;
 	const bool steep = rr.nextInt(6) == 0;
 	float yawChange = 0.0f;
 	float pitchChange = 0.0f;
-	const float pif = static_cast<float>(3.141592653589793);
-	const float halfPif = static_cast<float>(3.141592653589793 / 2.0);
+	const float pif = static_cast<float>(NR(3.141592653589793));
+	const float halfPif = static_cast<float>(NR(3.141592653589793) / NR(2.0));
 
 	for (int_t i = branchIndex; i < branchCount; ++i)
 	{
-		const float s = Mth::sin(jfDiv(jfMul(pif, jfFromInt(i)), jfFromInt(branchCount)));
-		const double horizontal = 1.5 + static_cast<double>(jfMul(s, thickness));
-		const double vertical = horizontal * yScale;
+		const float s = Mth::sin(cfDiv(cfMul(pif, cfFromInt(i)), cfFromInt(branchCount)));
+		const nreal horizontal = NR(1.5) + static_cast<nreal>(cfMul(s, thickness));
+		const nreal vertical = horizontal * yScale;
 		const float cosPitch = Mth::cos(pitch);
-		x += static_cast<double>(jfMul(Mth::cos(yaw), cosPitch));
-		y += static_cast<double>(Mth::sin(pitch));
-		z += static_cast<double>(jfMul(Mth::sin(yaw), cosPitch));
-		pitch = jfMul(pitch, steep ? 0.92f : 0.7f);
-		pitch = jfAdd(pitch, jfMul(pitchChange, 0.1f));
-		yaw = jfAdd(yaw, jfMul(yawChange, 0.1f));
-		pitchChange = jfMul(pitchChange, 0.9f);
-		yawChange = jfMul(yawChange, 0.75f);
+		x += static_cast<nreal>(cfMul(Mth::cos(yaw), cosPitch));
+		y += static_cast<nreal>(Mth::sin(pitch));
+		z += static_cast<nreal>(cfMul(Mth::sin(yaw), cosPitch));
+		pitch = cfMul(pitch, steep ? 0.92f : 0.7f);
+		pitch = cfAdd(pitch, cfMul(pitchChange, 0.1f));
+		yaw = cfAdd(yaw, cfMul(yawChange, 0.1f));
+		pitchChange = cfMul(pitchChange, 0.9f);
+		yawChange = cfMul(yawChange, 0.75f);
 		{
 			const float f1 = rr.nextFloat();
 			const float f2 = rr.nextFloat();
 			const float f3 = rr.nextFloat();
-			pitchChange = jfAdd(pitchChange, jfMul(jfMul(jfSub(f1, f2), f3), 2.0f));
+			pitchChange = cfAdd(pitchChange, cfMul(cfMul(cfSub(f1, f2), f3), 2.0f));
 		}
 		{
 			const float f1 = rr.nextFloat();
 			const float f2 = rr.nextFloat();
 			const float f3 = rr.nextFloat();
-			yawChange = jfAdd(yawChange, jfMul(jfMul(jfSub(f1, f2), f3), 4.0f));
+			yawChange = cfAdd(yawChange, cfMul(cfMul(cfSub(f1, f2), f3), 4.0f));
 		}
 
 		if (i == splitAt && thickness > 1.0f)
 		{
 			{
 				const long_t s1 = rr.nextLong();
-				const float th = jfAdd(jfMul(rr.nextFloat(), 0.5f), 0.5f);
-				genTunnel(s1, x, y, z, th, jfSub(yaw, halfPif), jfDiv(pitch, 3.0f), i, branchCount, 1.0);
+				const float th = cfAdd(cfMul(rr.nextFloat(), 0.5f), 0.5f);
+				genTunnel(s1, x, y, z, th, cfSub(yaw, halfPif), cfDiv(pitch, 3.0f), i, branchCount, NR(1.0));
 			}
 			{
 				const long_t s2 = rr.nextLong();
-				const float th = jfAdd(jfMul(rr.nextFloat(), 0.5f), 0.5f);
-				genTunnel(s2, x, y, z, th, jfAdd(yaw, halfPif), jfDiv(pitch, 3.0f), i, branchCount, 1.0);
+				const float th = cfAdd(cfMul(rr.nextFloat(), 0.5f), 0.5f);
+				genTunnel(s2, x, y, z, th, cfAdd(yaw, halfPif), cfDiv(pitch, 3.0f), i, branchCount, NR(1.0));
 			}
 			return;
 		}
@@ -947,14 +1047,14 @@ void NetherCarver::genTunnel(long_t seed, double x, double y, double z, float th
 	}
 }
 
-bool NetherCarver::canReach(double x, double z, int_t branchIndex, int_t branchCount, float thickness) const
+bool NetherCarver::canReach(nreal x, nreal z, int_t branchIndex, int_t branchCount, float thickness) const
 {
-	const double cx = static_cast<double>(chunkX * 16 + 8);
-	const double cz = static_cast<double>(chunkZ * 16 + 8);
-	const double dx = x - cx;
-	const double dz = z - cz;
-	const double remaining = static_cast<double>(branchCount - branchIndex);
-	const double reach = static_cast<double>(jfAdd(jfAdd(thickness, 2.0f), 16.0f));
+	const nreal cx = static_cast<nreal>(chunkX * 16 + 8);
+	const nreal cz = static_cast<nreal>(chunkZ * 16 + 8);
+	const nreal dx = x - cx;
+	const nreal dz = z - cz;
+	const nreal remaining = static_cast<nreal>(branchCount - branchIndex);
+	const nreal reach = static_cast<nreal>(cfAdd(cfAdd(thickness, 2.0f), 16.0f));
 	return dx * dx + dz * dz - remaining * remaining <= reach * reach;
 }
 
@@ -979,11 +1079,11 @@ bool NetherCarver::hasLiquid(int_t x0, int_t x1, int_t y0, int_t y1, int_t z0, i
 	return false;
 }
 
-bool NetherCarver::carveSphere(double x, double y, double z, double hr, double vr)
+bool NetherCarver::carveSphere(nreal x, nreal y, nreal z, nreal hr, nreal vr)
 {
-	const double cx = static_cast<double>(chunkX * 16 + 8);
-	const double cz = static_cast<double>(chunkZ * 16 + 8);
-	if (x < cx - 16.0 - hr * 2.0 || z < cz - 16.0 - hr * 2.0 || x > cx + 16.0 + hr * 2.0 || z > cz + 16.0 + hr * 2.0)
+	const nreal cx = static_cast<nreal>(chunkX * 16 + 8);
+	const nreal cz = static_cast<nreal>(chunkZ * 16 + 8);
+	if (x < cx - NR(16.0) - hr * NR(2.0) || z < cz - NR(16.0) - hr * NR(2.0) || x > cx + NR(16.0) + hr * NR(2.0) || z > cz + NR(16.0) + hr * NR(2.0))
 		return false;
 #ifdef NETHER1165_CARVE_LOG
 	std::printf("S %.17g %.17g %.17g %.17g %.17g\n", x, y, z, hr, vr);
@@ -1002,18 +1102,18 @@ bool NetherCarver::carveSphere(double x, double y, double z, double hr, double v
 	for (int_t lx = x0; lx < x1; ++lx)
 	{
 		const int_t wx = lx + chunkX * 16;
-		const double dx = (static_cast<double>(wx) + 0.5 - x) / hr;
+		const nreal dx = (static_cast<nreal>(wx) + NR(0.5) - x) / hr;
 		for (int_t lz = z0; lz < z1; ++lz)
 		{
 			const int_t wz = lz + chunkZ * 16;
-			const double dz = (static_cast<double>(wz) + 0.5 - z) / hr;
-			if (dx * dx + dz * dz >= 1.0)
+			const nreal dz = (static_cast<nreal>(wz) + NR(0.5) - z) / hr;
+			if (dx * dx + dz * dz >= NR(1.0))
 				continue;
 			for (int_t ly = y1; ly > y0; --ly)
 			{
-				const double dy = (static_cast<double>(ly) - 0.5 - y) / vr;
+				const nreal dy = (static_cast<nreal>(ly) - NR(0.5) - y) / vr;
 				// CaveWorldCarver.skip
-				if (dy <= -0.7 || dx * dx + dy * dy + dz * dz >= 1.0)
+				if (dy <= -NR(0.7) || dx * dx + dy * dy + dz * dz >= NR(1.0))
 					continue;
 				// NetherWorldCarver.carveBlock
 				const int_t bit = lx | lz << 4 | ly << 8;
@@ -1032,6 +1132,7 @@ bool NetherCarver::carveSphere(double x, double y, double z, double hr, double v
 	return carved;
 }
 }
+#undef NR
 
 // ChunkGenerator.applyCarvers (Carving.AIR; the Nether has no LIQUID carvers).
 void Generator::Impl::applyCarvers(long_t seed, int_t cx, int_t cz, std::uint8_t *blocks)

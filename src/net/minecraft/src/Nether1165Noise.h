@@ -23,8 +23,40 @@
 #include <cstdint>
 #include <vector>
 
+// PS2 only (user decision 06-12): the gradient/lerp core of the noise and the
+// terrain interpolation run in float. The EE has a single-precision FPU but no
+// double one, so the exact double path cost ~1.4 s per chunk there. Coordinates
+// (offset add, floor, fraction) stay double so far-away positions keep their
+// precision; only the [0,1) math after that is float. The PS2 Nether is then
+// "almost" the Java one (same biomes and shapes, a few borderline blocks
+// differ), like the 1.5.2 Nether already was on PS2. Every other target, and
+// the host comparison tool, keep the exact double path.
+#ifndef NETHER1165_FLOAT_CORE
+#  if defined(PS2_PLATFORM)
+#    define NETHER1165_FLOAT_CORE 1
+#  else
+#    define NETHER1165_FLOAT_CORE 0
+#  endif
+#endif
+
 namespace Nether1165
 {
+
+#if NETHER1165_FLOAT_CORE
+typedef float nreal;
+#else
+typedef double nreal;
+#endif
+
+// One axis of an ImprovedNoise sample, computed once and reused: the integer
+// cell, the fraction fed to the gradients (for Y: already minus the yFudge of
+// ImprovedNoise.noise) and the smoothstep of the plain fraction.
+struct NoiseAxis
+{
+	int_t i;
+	nreal f;
+	nreal s;
+};
 
 // ---- Java float arithmetic, exact on every target -------------------------
 inline float jfAdd(float a, float b) { return static_cast<float>(static_cast<double>(a) + static_cast<double>(b)); }
@@ -89,13 +121,25 @@ public:
 	explicit ImprovedNoise(Random &random);
 	double noise(double x, double y, double z, double yScale, double yMax) const;
 
+	// noise() split per axis: the same operations in the same order, so with
+	// double nreal the result is bit-identical; callers that sample a grid
+	// compute each X/Z axis once per column and each Y axis once per generator.
+	NoiseAxis axisX(double x) const { return axis(x + xo); }
+	NoiseAxis axisZ(double z) const { return axis(z + zo); }
+	NoiseAxis axisY(double y, double yScale, double yMax) const;
+	double noiseAxes(const NoiseAxis &ax, const NoiseAxis &ay, const NoiseAxis &az) const
+	{
+		return static_cast<double>(sampleAndLerp(ax.i, ay.i, az.i, ax.f, ay.f, az.f, ax.s, ay.s, az.s));
+	}
+
 	double xo;
 	double yo;
 	double zo;
 
 private:
-	double sampleAndLerp(int_t x, int_t y, int_t z, double fx, double fy, double fz,
-	                     double sx, double sy, double sz) const;
+	static NoiseAxis axis(double p);
+	nreal sampleAndLerp(int_t x, int_t y, int_t z, nreal fx, nreal fy, nreal fz,
+	                    nreal sx, nreal sy, nreal sz) const;
 	int_t p(int_t i) const { return perm[i & 0xFF]; }
 	std::uint8_t perm[256];
 };

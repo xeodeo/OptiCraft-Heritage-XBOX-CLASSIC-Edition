@@ -153,7 +153,7 @@ const int_t GRADIENT[16][3] = {
 // the zero term adds nothing, so the value is a single add/sub of the two
 // non-zero terms (bit-identical except possibly the sign of a zero result,
 // which no later step can see). Saves 4 soft-float ops per corner on the PS2.
-inline double gradDot(int_t hash, double x, double y, double z)
+inline nreal gradDot(int_t hash, nreal x, nreal y, nreal z)
 {
 	switch (hash & 15)
 	{
@@ -191,18 +191,26 @@ ImprovedNoise::ImprovedNoise(Random &random)
 
 double ImprovedNoise::noise(double x, double y, double z, double yScale, double yMax) const
 {
-	const double px = x + xo;
+	return noiseAxes(axisX(x), axisY(y, yScale, yMax), axisZ(z));
+}
+
+NoiseAxis ImprovedNoise::axis(double p)
+{
+	NoiseAxis a;
+	a.i = Mth::floor(p);
+	const double f = p - static_cast<double>(a.i);
+	a.f = static_cast<nreal>(f);
+	a.s = static_cast<nreal>(Mth::smoothstep(f));
+	return a;
+}
+
+NoiseAxis ImprovedNoise::axisY(double y, double yScale, double yMax) const
+{
 	const double py = y + yo;
-	const double pz = z + zo;
-	const int_t ix = Mth::floor(px);
-	const int_t iy = Mth::floor(py);
-	const int_t iz = Mth::floor(pz);
-	const double fx = px - static_cast<double>(ix);
-	const double fy = py - static_cast<double>(iy);
-	const double fz = pz - static_cast<double>(iz);
-	const double sx = Mth::smoothstep(fx);
-	const double sy = Mth::smoothstep(fy);
-	const double sz = Mth::smoothstep(fz);
+	NoiseAxis a;
+	a.i = Mth::floor(py);
+	const double fy = py - static_cast<double>(a.i);
+	a.s = static_cast<nreal>(Mth::smoothstep(fy));
 	double yFudge;
 	if (yScale != 0.0)
 	{
@@ -213,27 +221,38 @@ double ImprovedNoise::noise(double x, double y, double z, double yScale, double 
 	{
 		yFudge = 0.0;
 	}
-	return sampleAndLerp(ix, iy, iz, fx, fy - yFudge, fz, sx, sy, sz);
+	a.f = static_cast<nreal>(fy - yFudge);
+	return a;
 }
 
-double ImprovedNoise::sampleAndLerp(int_t x, int_t y, int_t z, double fx, double fy, double fz,
-                                    double sx, double sy, double sz) const
+namespace
 {
+// Mth.lerp in nreal: double on every target but the PS2 (see NETHER1165_FLOAT_CORE).
+inline nreal lerpN(nreal delta, nreal start, nreal end) { return start + delta * (end - start); }
+}
+
+nreal ImprovedNoise::sampleAndLerp(int_t x, int_t y, int_t z, nreal fx, nreal fy, nreal fz,
+                                   nreal sx, nreal sy, nreal sz) const
+{
+	const nreal one = static_cast<nreal>(1);
 	const int_t a = p(x) + y;
 	const int_t aa = p(a) + z;
 	const int_t ab = p(a + 1) + z;
 	const int_t b = p(x + 1) + y;
 	const int_t ba = p(b) + z;
 	const int_t bb = p(b + 1) + z;
-	const double g000 = gradDot(p(aa), fx, fy, fz);
-	const double g100 = gradDot(p(ba), fx - 1.0, fy, fz);
-	const double g010 = gradDot(p(ab), fx, fy - 1.0, fz);
-	const double g110 = gradDot(p(bb), fx - 1.0, fy - 1.0, fz);
-	const double g001 = gradDot(p(aa + 1), fx, fy, fz - 1.0);
-	const double g101 = gradDot(p(ba + 1), fx - 1.0, fy, fz - 1.0);
-	const double g011 = gradDot(p(ab + 1), fx, fy - 1.0, fz - 1.0);
-	const double g111 = gradDot(p(bb + 1), fx - 1.0, fy - 1.0, fz - 1.0);
-	return Mth::lerp3(sx, sy, sz, g000, g100, g010, g110, g001, g101, g011, g111);
+	const nreal g000 = gradDot(p(aa), fx, fy, fz);
+	const nreal g100 = gradDot(p(ba), fx - one, fy, fz);
+	const nreal g010 = gradDot(p(ab), fx, fy - one, fz);
+	const nreal g110 = gradDot(p(bb), fx - one, fy - one, fz);
+	const nreal g001 = gradDot(p(aa + 1), fx, fy, fz - one);
+	const nreal g101 = gradDot(p(ba + 1), fx - one, fy, fz - one);
+	const nreal g011 = gradDot(p(ab + 1), fx, fy - one, fz - one);
+	const nreal g111 = gradDot(p(bb + 1), fx - one, fy - one, fz - one);
+	// Mth.lerp3, same nesting.
+	return lerpN(sz,
+	             lerpN(sy, lerpN(sx, g000, g100), lerpN(sx, g010, g110)),
+	             lerpN(sy, lerpN(sx, g001, g101), lerpN(sx, g011, g111)));
 }
 
 // ---- PerlinNoise ------------------------------------------------------------
