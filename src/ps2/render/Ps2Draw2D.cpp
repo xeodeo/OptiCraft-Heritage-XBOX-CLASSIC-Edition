@@ -338,118 +338,182 @@ bool ps2_draw_2d_mesh(const Ps2NativeMeshView& mesh, const Ps2Draw2DState& state
         batchTriangles++;
     };
 
-    // One axis-aligned, flat-coloured, textured quad as a GS sprite: two
-    // vertices and one primitive instead of six vertices and two triangles, and
-    // the GS rasterises a sprite without any edge setup. The GUI, the HUD and
-    // every glyph the font draws are exactly that shape.
-    //
-    // Returns false for anything a sprite cannot represent, which then takes the
-    // triangle path unchanged.
-    auto emitQuadSprite = [&](int i0, int i1, int i2, int i3) -> bool {
-        if (!state.texture || !mesh.texCoordEnabled)
-            return false;
-
+    // Emit one quad, projecting and lighting its 4 corners once instead of
+    // once in emitQuadSprite and again across two emitTriangle calls (10 -> 4
+    // projections/light evals per 3D block face in inventory/creative GUIs).
+    // Axis-aligned, flat-coloured, textured, unlit quads emit as a GS sprite;
+    // everything else (rotated 3D GUI blocks, gradients, tiled backgrounds)
+    // falls straight through to two triangles sharing corners 0 and 2.
+    const bool allowSprite = state.texture != nullptr && mesh.texCoordEnabled &&
+                             state.render.lightVertex == nullptr;
+    auto emitQuad = [&](int i0, int i1, int i2, int i3) {
         const int index[4] = { i0, i1, i2, i3 };
         float px[4], py[4];
         int pz[4];
         unsigned char cr[4], cg[4], cb[4], ca[4];
-        const float* uv[4];
         for (int k = 0; k < 4; k++) {
             project(index[k], px[k], py[k], pz[k]);
             fetchColor(index[k], cr[k], cg[k], cb[k], ca[k]);
-            uv[k] = floatAt(texCoords, index[k]);
         }
-        if (!state.render.smoothShading) {
-            for (int k = 0; k < 3; ++k) {
-                cr[k] = cr[3]; cg[k] = cg[3]; cb[k] = cb[3]; ca[k] = ca[3];
+
+        if (!state.texture || !mesh.texCoordEnabled) {
+#ifdef PS2_RENDER_STATS
+            if (state.debugSpriteFallbacks) (*state.debugSpriteFallbacks)++;
+#endif
+            flushSprites();
+            if (state.queueGuard)
+                state.queueGuard(6);
+            if (!state.render.smoothShading) {
+                const u64 cTri0 = makeColor(cr[2], cg[2], cb[2], ca[2]);
+                const u64 cTri1 = makeColor(cr[3], cg[3], cb[3], ca[3]);
+                gsKit_prim_triangle_gouraud_3d(state.gsGlobal,
+                    px[0], py[0], pz[0], px[1], py[1], pz[1], px[2], py[2], pz[2],
+                    cTri0, cTri0, cTri0);
+                gsKit_prim_triangle_gouraud_3d(state.gsGlobal,
+                    px[0], py[0], pz[0], px[2], py[2], pz[2], px[3], py[3], pz[3],
+                    cTri1, cTri1, cTri1);
+            } else {
+                const u64 c0 = makeColor(cr[0], cg[0], cb[0], ca[0]);
+                const u64 c1 = makeColor(cr[1], cg[1], cb[1], ca[1]);
+                const u64 c2 = makeColor(cr[2], cg[2], cb[2], ca[2]);
+                const u64 c3 = makeColor(cr[3], cg[3], cb[3], ca[3]);
+                gsKit_prim_triangle_gouraud_3d(state.gsGlobal,
+                    px[0], py[0], pz[0], px[1], py[1], pz[1], px[2], py[2], pz[2],
+                    c0, c1, c2);
+                gsKit_prim_triangle_gouraud_3d(state.gsGlobal,
+                    px[0], py[0], pz[0], px[2], py[2], pz[2], px[3], py[3], pz[3],
+                    c0, c2, c3);
+            }
+            return;
+        }
+
+        const float* uv[4] = {
+            floatAt(texCoords, i0),
+            floatAt(texCoords, i1),
+            floatAt(texCoords, i2),
+            floatAt(texCoords, i3)
+        };
+
+        if (allowSprite) {
+            bool flatColorAndDepth = (pz[1] == pz[0] && pz[2] == pz[0] && pz[3] == pz[0]);
+            unsigned char sr = cr[0], sg = cg[0], sb = cb[0], sa = ca[0];
+            if (!state.render.smoothShading) {
+                sr = cr[3]; sg = cg[3]; sb = cb[3]; sa = ca[3];
+            } else if (flatColorAndDepth) {
+                for (int k = 1; k < 4; k++) {
+                    if (cr[k] != cr[0] || cg[k] != cg[0] || cb[k] != cb[0] || ca[k] != ca[0]) {
+                        flatColorAndDepth = false;
+                        break;
+                    }
+                }
+            }
+
+            if (flatColorAndDepth) {
+                const bool orderA = px[0] == px[3] && px[1] == px[2] &&
+                                    py[0] == py[1] && py[2] == py[3] &&
+                                    uv[0][0] == uv[3][0] && uv[1][0] == uv[2][0] &&
+                                    uv[0][1] == uv[1][1] && uv[2][1] == uv[3][1];
+                const bool orderB = px[0] == px[1] && px[2] == px[3] &&
+                                    py[0] == py[3] && py[1] == py[2] &&
+                                    uv[0][0] == uv[1][0] && uv[2][0] == uv[3][0] &&
+                                    uv[0][1] == uv[3][1] && uv[1][1] == uv[2][1];
+                if (orderA || orderB) {
+                    const float u0 = uv[0][0] * texW, v0 = uv[0][1] * texH;
+                    const float u2 = uv[2][0] * texW, v2 = uv[2][1] * texH;
+                    const float minU = u0 < u2 ? u0 : u2;
+                    const float maxU = u0 < u2 ? u2 : u0;
+                    const float minV = v0 < v2 ? v0 : v2;
+                    const float maxV = v0 < v2 ? v2 : v0;
+                    if (minU >= 0.0f && minV >= 0.0f && maxU <= texW && maxV <= texH) {
+                        ensureClamp(minU, minV, maxU, maxV);
+                        flushBatch();
+                        if (batchSprites == PS2_DRAW2D_BATCH_SPRITES)
+                            flushSprites();
+
+                        const bool swapX = px[0] > px[2];
+                        const bool swapY = py[0] > py[2];
+                        const float loX = swapX ? px[2] : px[0], hiX = swapX ? px[0] : px[2];
+                        const float loY = swapY ? py[2] : py[0], hiY = swapY ? py[0] : py[2];
+                        const float loU = swapX ? u2 : u0,       hiU = swapX ? u0 : u2;
+                        const float loV = swapY ? v2 : v0,       hiV = swapY ? v0 : v2;
+
+                        GSPRIMUVPOINT* point = &s_spriteBatch[batchSprites * 2];
+                        point[0].rgbaq = color_to_RGBAQ(PS2_TEXCOL_GUI(sr), PS2_TEXCOL_GUI(sg),
+                                                        PS2_TEXCOL_GUI(sb), static_cast<u8>(sa >> 1), 1.0f);
+                        point[0].uv = vertex_to_UV(state.texture, loU, loV);
+                        point[0].xyz2 = vertex_to_XYZ2(state.gsGlobal, loX, loY, pz[0]);
+                        point[1].rgbaq = point[0].rgbaq;
+                        point[1].uv = vertex_to_UV(state.texture, hiU, hiV);
+                        point[1].xyz2 = vertex_to_XYZ2(state.gsGlobal, hiX, hiY, pz[0]);
+                        batchSprites++;
+#ifdef PS2_RENDER_STATS
+                        if (state.debugSprites) (*state.debugSprites)++;
+#endif
+                        return;
+                    }
+                }
             }
         }
 
-        // A sprite carries one RGBAQ for the whole rectangle and one depth, so
-        // gouraud-shaded quads (the gradient the GUI background uses) and
-        // non-coplanar ones cannot be represented.
-        for (int k = 1; k < 4; k++) {
-            if (cr[k] != cr[0] || cg[k] != cg[0] || cb[k] != cb[0] || ca[k] != ca[0])
-                return false;
-            if (pz[k] != pz[0])
-                return false;
-        }
-
-        // Axis-aligned rectangle whose u depends only on x and v only on y.
-        // Both perimeter windings the game emits are accepted; corners 0 and 2
-        // are the diagonal pair either way. The comparisons are exact on
-        // purpose: a quad that is merely close to axis-aligned must fall back,
-        // not be silently squared off.
-        const bool orderA = px[0] == px[3] && px[1] == px[2] &&
-                            py[0] == py[1] && py[2] == py[3] &&
-                            uv[0][0] == uv[3][0] && uv[1][0] == uv[2][0] &&
-                            uv[0][1] == uv[1][1] && uv[2][1] == uv[3][1];
-        const bool orderB = px[0] == px[1] && px[2] == px[3] &&
-                            py[0] == py[3] && py[1] == py[2] &&
-                            uv[0][0] == uv[1][0] && uv[2][0] == uv[3][0] &&
-                            uv[0][1] == uv[3][1] && uv[1][1] == uv[2][1];
-        if (!orderA && !orderB)
-            return false;
-
-        const float u0 = uv[0][0] * texW, v0 = uv[0][1] * texH;
-        const float u2 = uv[2][0] * texW, v2 = uv[2][1] * texH;
-
-        // vertex_to_UV clamps to the texture rectangle, so a tiling draw -- the
-        // menu background walks terrain.png's dirt tile well past 1.0 -- would
-        // be squashed against the edge instead of repeating. Those keep the STQ
-        // triangle path, where REGION_REPEAT still covers them.
-        const float minU = u0 < u2 ? u0 : u2;
-        const float maxU = u0 < u2 ? u2 : u0;
-        const float minV = v0 < v2 ? v0 : v2;
-        const float maxV = v0 < v2 ? v2 : v0;
-        if (minU < 0.0f || minV < 0.0f || maxU > texW || maxV > texH)
-            return false;
-
+#ifdef PS2_RENDER_STATS
+        if (state.debugSpriteFallbacks) (*state.debugSpriteFallbacks)++;
+#endif
+        const float u0p = uv[0][0] * texW, v0p = uv[0][1] * texH;
+        const float u1p = uv[1][0] * texW, v1p = uv[1][1] * texH;
+        const float u2p = uv[2][0] * texW, v2p = uv[2][1] * texH;
+        const float u3p = uv[3][0] * texW, v3p = uv[3][1] * texH;
+        float minU = u0p, maxU = u0p, minV = v0p, maxV = v0p;
+        if (u1p < minU) minU = u1p; else if (u1p > maxU) maxU = u1p;
+        if (u2p < minU) minU = u2p; else if (u2p > maxU) maxU = u2p;
+        if (u3p < minU) minU = u3p; else if (u3p > maxU) maxU = u3p;
+        if (v1p < minV) minV = v1p; else if (v1p > maxV) maxV = v1p;
+        if (v2p < minV) minV = v2p; else if (v2p > maxV) maxV = v2p;
+        if (v3p < minV) minV = v3p; else if (v3p > maxV) maxV = v3p;
         ensureClamp(minU, minV, maxU, maxV);
 
-        flushBatch();
-        if (batchSprites == PS2_DRAW2D_BATCH_SPRITES)
-            flushSprites();
+        flushSprites();
+        if (batchTriangles + 2 > PS2_DRAW2D_BATCH_TRIS)
+            flushBatch();
 
-        // The GS fills from the first vertex to the second, so they must be
-        // ordered lower-left to upper-right in screen space; the quad's corner 0
-        // is neither in general. Picking the extremes per axis and taking each
-        // one's own u/v keeps mirrored source rectangles mirrored, because the
-        // GS simply interpolates from the first u to the second.
-        const bool swapX = px[0] > px[2];
-        const bool swapY = py[0] > py[2];
-        const float loX = swapX ? px[2] : px[0], hiX = swapX ? px[0] : px[2];
-        const float loY = swapY ? py[2] : py[0], hiY = swapY ? py[0] : py[2];
-        const float loU = swapX ? u2 : u0,       hiU = swapX ? u0 : u2;
-        const float loV = swapY ? v2 : v0,       hiV = swapY ? v0 : v2;
+        const u64 stq0 = vertex_to_STQ(uv[0][0], uv[0][1]);
+        const u64 stq1 = vertex_to_STQ(uv[1][0], uv[1][1]);
+        const u64 stq2 = vertex_to_STQ(uv[2][0], uv[2][1]);
+        const u64 stq3 = vertex_to_STQ(uv[3][0], uv[3][1]);
+        const u64 xyz0 = vertex_to_XYZ2(state.gsGlobal, px[0], py[0], pz[0]);
+        const u64 xyz1 = vertex_to_XYZ2(state.gsGlobal, px[1], py[1], pz[1]);
+        const u64 xyz2 = vertex_to_XYZ2(state.gsGlobal, px[2], py[2], pz[2]);
+        const u64 xyz3 = vertex_to_XYZ2(state.gsGlobal, px[3], py[3], pz[3]);
 
-        GSPRIMUVPOINT* point = &s_spriteBatch[batchSprites * 2];
-        point[0].rgbaq = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[0]), PS2_TEXCOL_GUI(cg[0]),
-                                        PS2_TEXCOL_GUI(cb[0]), static_cast<u8>(ca[0] >> 1), 1.0f);
-        point[0].uv = vertex_to_UV(state.texture, loU, loV);
-        point[0].xyz2 = vertex_to_XYZ2(state.gsGlobal, loX, loY, pz[0]);
-        point[1].rgbaq = point[0].rgbaq;
-        point[1].uv = vertex_to_UV(state.texture, hiU, hiV);
-        point[1].xyz2 = vertex_to_XYZ2(state.gsGlobal, hiX, hiY, pz[0]);
-        batchSprites++;
-        return true;
+        GSPRIMSTQPOINT* point = &s_batch[batchTriangles * 3];
+        if (!state.render.smoothShading) {
+            const u64 colTri0 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[2]), PS2_TEXCOL_GUI(cg[2]), PS2_TEXCOL_GUI(cb[2]), static_cast<u8>(ca[2] >> 1), 1.0f);
+            const u64 colTri1 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[3]), PS2_TEXCOL_GUI(cg[3]), PS2_TEXCOL_GUI(cb[3]), static_cast<u8>(ca[3] >> 1), 1.0f);
+            point[0].rgbaq = colTri0; point[0].stq = stq0; point[0].xyz2 = xyz0;
+            point[1].rgbaq = colTri0; point[1].stq = stq1; point[1].xyz2 = xyz1;
+            point[2].rgbaq = colTri0; point[2].stq = stq2; point[2].xyz2 = xyz2;
+            point[3].rgbaq = colTri1; point[3].stq = stq0; point[3].xyz2 = xyz0;
+            point[4].rgbaq = colTri1; point[4].stq = stq2; point[4].xyz2 = xyz2;
+            point[5].rgbaq = colTri1; point[5].stq = stq3; point[5].xyz2 = xyz3;
+        } else {
+            const u64 col0 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[0]), PS2_TEXCOL_GUI(cg[0]), PS2_TEXCOL_GUI(cb[0]), static_cast<u8>(ca[0] >> 1), 1.0f);
+            const u64 col1 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[1]), PS2_TEXCOL_GUI(cg[1]), PS2_TEXCOL_GUI(cb[1]), static_cast<u8>(ca[1] >> 1), 1.0f);
+            const u64 col2 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[2]), PS2_TEXCOL_GUI(cg[2]), PS2_TEXCOL_GUI(cb[2]), static_cast<u8>(ca[2] >> 1), 1.0f);
+            const u64 col3 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[3]), PS2_TEXCOL_GUI(cg[3]), PS2_TEXCOL_GUI(cb[3]), static_cast<u8>(ca[3] >> 1), 1.0f);
+            point[0].rgbaq = col0; point[0].stq = stq0; point[0].xyz2 = xyz0;
+            point[1].rgbaq = col1; point[1].stq = stq1; point[1].xyz2 = xyz1;
+            point[2].rgbaq = col2; point[2].stq = stq2; point[2].xyz2 = xyz2;
+            point[3].rgbaq = col0; point[3].stq = stq0; point[3].xyz2 = xyz0;
+            point[4].rgbaq = col2; point[4].stq = stq2; point[4].xyz2 = xyz2;
+            point[5].rgbaq = col3; point[5].stq = stq3; point[5].xyz2 = xyz3;
+        }
+        batchTriangles += 2;
     };
 
     if (mesh.drawMode == PS2_NATIVE_PRIM_QUADS) {
         const int quadCount = mesh.count / 4;
         for (int q = 0; q < quadCount; q++) {
             const int base = mesh.first + q * 4;
-            if (emitQuadSprite(base + 0, base + 1, base + 2, base + 3)) {
-#ifdef PS2_RENDER_STATS
-                if (state.debugSprites) (*state.debugSprites)++;
-#endif
-                continue;
-            }
-#ifdef PS2_RENDER_STATS
-            if (state.debugSpriteFallbacks) (*state.debugSpriteFallbacks)++;
-#endif
-            emitTriangle(base + 0, base + 1, base + 2);
-            emitTriangle(base + 0, base + 2, base + 3);
+            emitQuad(base + 0, base + 1, base + 2, base + 3);
         }
     } else if (mesh.drawMode == PS2_NATIVE_PRIM_TRIANGLES) {
         const int triangleCount = mesh.count / 3;

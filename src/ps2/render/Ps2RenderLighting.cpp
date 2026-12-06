@@ -31,6 +31,8 @@ float s_normalMatrix[9] = {
     0.0f, 1.0f, 0.0f,
     0.0f, 0.0f, 1.0f
 };
+bool s_normalMatrixValid = false;
+float s_lastModelView3x3[9] = {};
 
 bool s_lightmapEnabled = false;
 bool s_legacyWorldPass = false;
@@ -135,13 +137,31 @@ LightFactor& ps2_light_factor_insert(float nx, float ny, float nz)
 
 void ps2_prepare_normal_matrix()
 {
-    // Reset before the early return below, not after the matrix is written.
-    ps2_light_factor_reset();
-
     const float* matrix = ps2_matrix_model_view();
     const float a = matrix[0], b = matrix[4], c = matrix[8];
     const float d = matrix[1], e = matrix[5], f = matrix[9];
     const float g = matrix[2], h = matrix[6], i = matrix[10];
+
+    // WHY: Every 3D block icon in GUI containers (50+ per frame in creative)
+    // shares the exact same isometric 3x3 rotation/scale and differs only in
+    // translation. When the upper-left 3x3 is unchanged, keep s_normalMatrix
+    // and the s_lightFactors memo intact instead of inverting 3x3 and
+    // recomputing diffuse dot/sqrtf on every slot.
+    if (s_normalMatrixValid &&
+        a == s_lastModelView3x3[0] && b == s_lastModelView3x3[1] && c == s_lastModelView3x3[2] &&
+        d == s_lastModelView3x3[3] && e == s_lastModelView3x3[4] && f == s_lastModelView3x3[5] &&
+        g == s_lastModelView3x3[6] && h == s_lastModelView3x3[7] && i == s_lastModelView3x3[8])
+    {
+        return;
+    }
+
+    s_lastModelView3x3[0] = a; s_lastModelView3x3[1] = b; s_lastModelView3x3[2] = c;
+    s_lastModelView3x3[3] = d; s_lastModelView3x3[4] = e; s_lastModelView3x3[5] = f;
+    s_lastModelView3x3[6] = g; s_lastModelView3x3[7] = h; s_lastModelView3x3[8] = i;
+    s_normalMatrixValid = true;
+
+    // Reset before the early return below, not after the matrix is written.
+    ps2_light_factor_reset();
 
     const float c00 = e * i - f * h;
     const float c01 = f * g - d * i;

@@ -492,16 +492,24 @@ void ps2_gs_state_apply_draw_state()
     ps2_gs_state_apply_texa();
 
     const bool wantAlpha = context.blend || context.alphaTest;
-    gsGlobal->PrimAlphaEnable = wantAlpha ? GS_SETTING_ON : GS_SETTING_OFF;
-    ps2_gs_state_record_prim_alpha(wantAlpha);
+    // WHY: gsGlobal->PrimAlphaEnable controls the PRIM alpha bit when gsKit
+    // flushes staged 2D draws, so flush before toggling it. Keeping the cached
+    // s_blendAlphaReg instead of calling ps2_gs_state_invalidate_blend_alpha()
+    // unconditionally lets consecutive GUI/item draws with AlphaTest or the
+    // same blend mode stay in one PS2_BATCH_2D_SPRITES/triangle batch instead
+    // of flushing on every slot (creative inventory has 66+ items/frame).
+    if (!s_primAlphaEnableValid || s_primAlphaEnable != wantAlpha)
+    {
+        ps2_draw_2d_flush_pending();
+        gsGlobal->PrimAlphaEnable = wantAlpha ? GS_SETTING_ON : GS_SETTING_OFF;
+        ps2_gs_state_record_prim_alpha(wantAlpha);
+    }
     if (context.blend)
     {
-        ps2_gs_state_invalidate_blend_alpha();
         ps2_gs_state_apply_blend();
     }
     else if (context.alphaTest)
     {
-        ps2_gs_state_invalidate_blend_alpha();
         ps2_gs_state_set_blend_alpha(GS_SETREG_ALPHA(0, 1, 0, 1, 0));
     }
 
