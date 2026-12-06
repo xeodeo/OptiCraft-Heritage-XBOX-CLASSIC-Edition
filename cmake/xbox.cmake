@@ -258,7 +258,7 @@ endif()
 # (`extern double HUGE`, DOMAIN, ...) collide with fdlibm's own macros.
 if(NOT XBOX_BRINGUP AND NOT XBOX_LAUNCHER)
     set(XBOX_STRICT_MATH_SOURCES ${XBOX_SOURCES})
-    list(FILTER XBOX_STRICT_MATH_SOURCES INCLUDE REGEX "([/\\]java[/\\]fdlibm[/\\].*\\.c|[/\\]java[/\\]StrictMathCompat\\.cpp|[/\\]Nether1165(Noise|Generator)\\.cpp)$")
+    list(FILTER XBOX_STRICT_MATH_SOURCES INCLUDE REGEX "([/\\]java[/\\]fdlibm[/\\].*\\.c|[/\\]java[/\\]StrictMathCompat\\.cpp|[/\\]Nether1165(Noise|Generator|Features)\\.cpp)$")
     set_property(SOURCE ${XBOX_STRICT_MATH_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "/fp:strict")
     set_property(SOURCE ${XBOX_STRICT_MATH_SOURCES} APPEND PROPERTY COMPILE_DEFINITIONS "_CRT_DECLARE_NONSTDC_NAMES=0")
 endif()

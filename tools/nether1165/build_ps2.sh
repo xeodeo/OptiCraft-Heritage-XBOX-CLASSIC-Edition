@@ -3,8 +3,8 @@
 # 1.16.5 Nether generator on the EE and check its hash against the host build:
 #   sh build_ps2.sh <outdir>
 #   pcsx2-qt.exe -fastboot -elf <outdir>/nether_bench.elf
-# With no arguments dump_cpp runs "hash 12345 -2 4" and appends the line to
-# host:nether_bench.txt (PCSX2 HostFs, next to the ELF).
+# With no arguments dump_cpp runs "hash 12345 -2 4" and "decorhash 12345 -2 4"
+# and appends the lines to host:nether_bench.txt (PCSX2 HostFs, next to the ELF).
 # Same EE float flags as the game (cmake/ps2.cmake + -ffp-contract=off).
 HERE=$(cd "$(dirname "$0")" && pwd)
 ROOT="$HERE/../.."
@@ -18,6 +18,7 @@ mkdir -p "$OUT"
   "$HERE/dump_cpp.cpp" \
   "$ROOT/src/net/minecraft/src/Nether1165Noise.cpp" \
   "$ROOT/src/net/minecraft/src/Nether1165Generator.cpp" \
+  "$ROOT/src/net/minecraft/src/Nether1165Features.cpp" \
   "$ROOT/src/java/Random.cpp" "$ROOT/src/java/StrictMathCompat.cpp" \
   -x c "$ROOT"/src/java/fdlibm/*.c -x none \
   -T"$PSDEV/ps2sdk/ee/startup/linkfile" -L"$PSDEV/ps2sdk/ee/lib" \

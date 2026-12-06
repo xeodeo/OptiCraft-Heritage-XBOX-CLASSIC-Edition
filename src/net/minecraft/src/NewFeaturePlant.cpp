@@ -37,6 +37,15 @@ bool NewFeaturePlant::isNetherGround(int_t blockId) const
            (Block::basalt != nullptr && blockId == Block::basalt->blockID);
 }
 
+bool NewFeaturePlant::isVineBlock(int_t blockId)
+{
+    const Block *vines[4] = {Block::weepingVines, Block::weepingVinesPlant, Block::twistingVines, Block::twistingVinesPlant};
+    for (const Block *vine : vines)
+        if (vine != nullptr && vine->blockID == blockId)
+            return true;
+    return false;
+}
+
 bool NewFeaturePlant::hasSupport(World *world, int_t x, int_t y, int_t z) const
 {
     const int_t below = world->getBlockId(x, y - 1, z);
@@ -45,9 +54,11 @@ bool NewFeaturePlant::hasSupport(World *world, int_t x, int_t y, int_t z) const
         // Upstream only accepted "vine above" or "ground below", so the top of a
         // twisting vine (vine below, air above) broke on the first neighbour
         // update and the whole column cascaded. A vine below is support too.
+        // Since the 1.16.5 Nether generation each vine is a head block plus a
+        // *_vines_plant body block (two ids), so any vine block counts.
         const int_t above = world->getBlockId(x, y + 1, z);
-        return above == blockID || below == blockID || Block::isNormalCube(above) ||
-               isNetherGround(below);
+        return above == blockID || below == blockID || isVineBlock(above) || isVineBlock(below) ||
+               Block::isNormalCube(above) || isNetherGround(below);
     }
     if (variant == 2)
     {
@@ -101,6 +112,11 @@ int_t NewFeaturePlant::getRenderType()
 
 int_t NewFeaturePlant::idDropped(int_t, Random &)
 {
+    // A vine body block drops its head (1.16.5 has no item for the body).
+    if (this == Block::weepingVinesPlant && Block::weepingVines != nullptr)
+        return Block::weepingVines->blockID;
+    if (this == Block::twistingVinesPlant && Block::twistingVines != nullptr)
+        return Block::twistingVines->blockID;
     return blockID;
 }
 

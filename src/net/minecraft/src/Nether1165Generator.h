@@ -34,7 +34,42 @@ enum Block : std::uint8_t
 	MAGMA_BLOCK,
 	NETHER_WART_BLOCK,
 	WARPED_WART_BLOCK,
-	BLOCK_COUNT
+	BLOCK_COUNT, // generateChunk only writes the blocks above
+
+	// Blocks the 1.16.5 biome decoration (Nether1165Features) places or reads.
+	// FIRE..TWISTING_VINES_PLANT keep the order of tools/nether1165/NetherDecorDump.java.
+	FIRE = BLOCK_COUNT,
+	SOUL_FIRE,
+	GLOWSTONE,
+	BROWN_MUSHROOM,
+	RED_MUSHROOM,
+	NETHER_QUARTZ_ORE,
+	NETHER_GOLD_ORE,
+	ANCIENT_DEBRIS,
+	CRIMSON_ROOTS,
+	WARPED_ROOTS,
+	NETHER_SPROUTS,
+	CRIMSON_FUNGUS,
+	WARPED_FUNGUS,
+	CRIMSON_STEM,
+	WARPED_STEM,
+	SHROOMLIGHT,
+	WEEPING_VINES,
+	WEEPING_VINES_PLANT,
+	TWISTING_VINES,
+	TWISTING_VINES_PLANT,
+	// Only read, never placed: what the world can hold besides the above
+	// (the 1.5.2 fortress and anything else, by shape).
+	NETHER_BRICKS,
+	NETHER_BRICK_FENCE,
+	NETHER_BRICK_STAIRS,
+	NETHER_WART,
+	CHEST,
+	SPAWNER,
+	WATER,
+	OTHER_SOLID,    // full opaque cube (isSolidRender, sturdy, blocks motion)
+	OTHER_NONSOLID, // anything else that is not air (blocks motion, not replaceable)
+	PALETTE_COUNT
 };
 
 // Order of MultiNoiseBiomeSource.Preset.NETHER; biome id = BIOME_ID_BASE + index.

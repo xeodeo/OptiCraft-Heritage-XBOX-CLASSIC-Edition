@@ -3,6 +3,7 @@
 #include "java/Arithmetic.h"
 
 #include <cmath>
+#include <cstring>
 #include <stdexcept>
 
 #include "World.h"
@@ -19,10 +20,86 @@
 #include "WorldGenFlowers.h"
 #include "BlockSand.h"
 #include "BlockFlower.h"
+#include "BlockFire.h"
 #include "BiomeGenBase.h"
 #include "EnumCreatureType.h"
 #include "NewFeatures.h"
+#include "Nether1165Features.h"
 #include "Nether1165Generator.h"
+
+#include <list>
+
+// The 1.16.5 FEATURES step decorates a chunk only once every neighbour has
+// its terrain; its features read and write up to ~12 blocks into them. Here a
+// chunk is decorated in populate(), when only its +x/+z neighbours are sure
+// to be loaded. A neighbour that is not loaded gets its 1.16.5 terrain built
+// into this cache (the same bytes provideModernChunk would build), the
+// decoration reads/writes it there, and provideModernChunk later takes the
+// entry instead of generating the chunk again, so the writes land in it.
+// Bounded: if an entry is dropped (or its chunk was saved to disk and is
+// loaded from there instead), the writes into it are lost.
+struct ChunkProviderHell::ModernTerrainCache
+{
+	static const std::size_t MAX_ENTRIES = 8; // 8 x 32.25 KB
+	struct HighBlock
+	{
+		std::uint8_t x, y, z, block; // y - 128 (roof mushrooms)
+	};
+	struct Entry
+	{
+		int_t cx, cz;
+		std::vector<std::uint8_t> blocks; // 16x16x128 palette, Nether1165::blockIndex
+		std::uint8_t biomes[256];
+		std::vector<HighBlock> high;
+	};
+	std::list<Entry> entries; // most recently used first
+	// 1.5.2 block id <-> palette, built on first use (the blocks exist by then).
+	std::vector<std::uint8_t> paletteOfId;
+	int_t idOfPalette[Nether1165::PALETTE_COUNT];
+
+	Entry *find(int_t cx, int_t cz)
+	{
+		for (auto it = entries.begin(); it != entries.end(); ++it)
+		{
+			if (it->cx == cx && it->cz == cz)
+			{
+				if (it != entries.begin())
+					entries.splice(entries.begin(), entries, it);
+				return &entries.front();
+			}
+		}
+		return nullptr;
+	}
+
+	Entry &obtain(Nether1165::Generator &gen, int_t cx, int_t cz)
+	{
+		if (Entry *e = find(cx, cz))
+			return *e;
+		if (entries.size() >= MAX_ENTRIES)
+			entries.pop_back();
+		entries.emplace_front();
+		Entry &e = entries.front();
+		e.cx = cx;
+		e.cz = cz;
+		e.blocks.resize(16 * 16 * Nether1165::HEIGHT);
+		gen.generateChunk(cx, cz, e.blocks.data(), e.biomes);
+		return e;
+	}
+
+	bool take(int_t cx, int_t cz, Entry &out)
+	{
+		for (auto it = entries.begin(); it != entries.end(); ++it)
+		{
+			if (it->cx == cx && it->cz == cz)
+			{
+				out = std::move(*it);
+				entries.erase(it);
+				return true;
+			}
+		}
+		return false;
+	}
+};
 
 namespace
 {
@@ -78,6 +155,8 @@ ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 	, caveGenerator(nullptr)
 	, netherBridgeGenerator(nullptr)
 	, modernGenerator(nullptr)
+	, modernDecorator(nullptr)
+	, modernCache(nullptr)
 {
 	field_4162_p.resize(256);
 	field_4161_q.resize(256);
@@ -87,13 +166,19 @@ ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 	// The 1.5.2 noise generators above are still built (and consume hellRNG)
 	// in NewFeatures worlds, so nothing about the OFF path depends on the flag.
 	if (NewFeatures::enabledForWorld(world))
+	{
 		modernGenerator = new Nether1165::Generator(l);
+		modernDecorator = new Nether1165::Decorator(*modernGenerator);
+		modernCache = new ModernTerrainCache();
+	}
 }
 
 ChunkProviderHell::~ChunkProviderHell()
 {
 	delete caveGenerator;
 	delete netherBridgeGenerator;
+	delete modernCache;
+	delete modernDecorator;
 	delete modernGenerator;
 }
 
@@ -299,6 +384,38 @@ Chunk *ChunkProviderHell::provideChunk(int_t i, int_t j)
 
 namespace
 {
+// Nether1165 decoration palette -> 1.5.2 block id; -1 if the block is missing
+// (no newfeatures.pak): the feature then skips that write.
+int_t decorationBlockId(int_t paletteIndex)
+{
+	Block *block = nullptr;
+	switch (paletteIndex)
+	{
+	case Nether1165::FIRE: block = Block::fire; break;
+	case Nether1165::SOUL_FIRE: block = Block::soulFire; break;
+	case Nether1165::GLOWSTONE: block = Block::glowStone; break;
+	case Nether1165::BROWN_MUSHROOM: block = Block::mushroomBrown; break;
+	case Nether1165::RED_MUSHROOM: block = Block::mushroomRed; break;
+	case Nether1165::NETHER_QUARTZ_ORE: block = Block::oreNetherQuartz; break;
+	case Nether1165::NETHER_GOLD_ORE: block = Block::netherGoldOre; break;
+	case Nether1165::ANCIENT_DEBRIS: block = Block::ancientDebris; break;
+	case Nether1165::CRIMSON_ROOTS: block = Block::crimsonRoots; break;
+	case Nether1165::WARPED_ROOTS: block = Block::warpedRoots; break;
+	case Nether1165::NETHER_SPROUTS: block = Block::netherSprouts; break;
+	case Nether1165::CRIMSON_FUNGUS: block = Block::crimsonFungus; break;
+	case Nether1165::WARPED_FUNGUS: block = Block::warpedFungus; break;
+	case Nether1165::CRIMSON_STEM: block = Block::crimsonStem; break;
+	case Nether1165::WARPED_STEM: block = Block::warpedStem; break;
+	case Nether1165::SHROOMLIGHT: block = Block::shroomlight; break;
+	case Nether1165::WEEPING_VINES: block = Block::weepingVines; break;
+	case Nether1165::WEEPING_VINES_PLANT: block = Block::weepingVinesPlant; break;
+	case Nether1165::TWISTING_VINES: block = Block::twistingVines; break;
+	case Nether1165::TWISTING_VINES_PLANT: block = Block::twistingVinesPlant; break;
+	default: return -1;
+	}
+	return block != nullptr ? block->blockID : -1;
+}
+
 // Nether1165 palette -> 1.5.2 block. The 26.3 blocks live above id 255 (16-bit
 // ExtendedBlockStorage) and may be missing in a build without the pak; then the
 // column keeps netherrack rather than leaving holes.
@@ -321,10 +438,159 @@ int_t modernBlockId(int_t paletteIndex)
 	case Nether1165::MAGMA_BLOCK: block = Block::magmaBlock; break;
 	case Nether1165::NETHER_WART_BLOCK: block = Block::netherWartBlock; break;
 	case Nether1165::WARPED_WART_BLOCK: block = Block::warpedWartBlock; break;
-	default: break;
+	default: return decorationBlockId(paletteIndex) > 0 ? decorationBlockId(paletteIndex) : 0;
 	}
 	return (block != nullptr ? block : Block::netherrack)->blockID;
 }
+}
+
+namespace
+{
+// 1.5.2 block id -> Nether1165 palette, for what the features read.
+std::uint8_t paletteOfBlockId(int_t id)
+{
+	if (id <= 0 || id >= Block::BLOCK_REGISTRY_SIZE)
+		return Nether1165::AIR;
+	struct Known
+	{
+		Block *block;
+		std::uint8_t palette;
+	};
+	const Known known[] = {
+		{Block::netherrack, Nether1165::NETHERRACK}, {Block::lavaStill, Nether1165::LAVA},
+		{Block::lavaMoving, Nether1165::LAVA}, {Block::bedrock, Nether1165::BEDROCK},
+		{Block::slowSand, Nether1165::SOUL_SAND}, {Block::soulSoil, Nether1165::SOUL_SOIL},
+		{Block::gravel, Nether1165::GRAVEL}, {Block::blackstone, Nether1165::BLACKSTONE},
+		{Block::basalt, Nether1165::BASALT}, {Block::crimsonNylium, Nether1165::CRIMSON_NYLIUM},
+		{Block::warpedNylium, Nether1165::WARPED_NYLIUM}, {Block::magmaBlock, Nether1165::MAGMA_BLOCK},
+		{Block::netherWartBlock, Nether1165::NETHER_WART_BLOCK}, {Block::warpedWartBlock, Nether1165::WARPED_WART_BLOCK},
+		{Block::fire, Nether1165::FIRE}, {Block::soulFire, Nether1165::SOUL_FIRE},
+		{Block::glowStone, Nether1165::GLOWSTONE}, {Block::mushroomBrown, Nether1165::BROWN_MUSHROOM},
+		{Block::mushroomRed, Nether1165::RED_MUSHROOM}, {Block::oreNetherQuartz, Nether1165::NETHER_QUARTZ_ORE},
+		{Block::netherGoldOre, Nether1165::NETHER_GOLD_ORE}, {Block::ancientDebris, Nether1165::ANCIENT_DEBRIS},
+		{Block::crimsonRoots, Nether1165::CRIMSON_ROOTS}, {Block::warpedRoots, Nether1165::WARPED_ROOTS},
+		{Block::netherSprouts, Nether1165::NETHER_SPROUTS}, {Block::crimsonFungus, Nether1165::CRIMSON_FUNGUS},
+		{Block::warpedFungus, Nether1165::WARPED_FUNGUS}, {Block::crimsonStem, Nether1165::CRIMSON_STEM},
+		{Block::warpedStem, Nether1165::WARPED_STEM}, {Block::shroomlight, Nether1165::SHROOMLIGHT},
+		{Block::weepingVines, Nether1165::WEEPING_VINES}, {Block::weepingVinesPlant, Nether1165::WEEPING_VINES_PLANT},
+		{Block::twistingVines, Nether1165::TWISTING_VINES}, {Block::twistingVinesPlant, Nether1165::TWISTING_VINES_PLANT},
+		{Block::netherBrick, Nether1165::NETHER_BRICKS}, {Block::netherFence, Nether1165::NETHER_BRICK_FENCE},
+		{Block::stairsNetherBrick, Nether1165::NETHER_BRICK_STAIRS}, {Block::netherStalk, Nether1165::NETHER_WART},
+		{Block::chest, Nether1165::CHEST}, {Block::mobSpawner, Nether1165::SPAWNER},
+		{Block::waterStill, Nether1165::WATER}, {Block::waterMoving, Nether1165::WATER},
+	};
+	for (const Known &k : known)
+		if (k.block != nullptr && k.block->blockID == id)
+			return k.palette;
+	Block *block = Block::blocksList[id];
+	if (block == nullptr)
+		return Nether1165::AIR;
+	return block->isOpaqueCube() ? Nether1165::OTHER_SOLID : Nether1165::OTHER_NONSOLID;
+}
+
+// What Nether1165::Decorator sees: loaded chunks through the World, the rest
+// through the terrain cache.
+class ModernDecorationLevel : public Nether1165::DecorationLevel
+{
+public:
+	ModernDecorationLevel(World *world, IChunkProvider *provider, Nether1165::Generator &gen,
+	                      ChunkProviderHell::ModernTerrainCache &cache)
+		: world(world), provider(provider), gen(gen), cache(cache)
+	{
+		if (cache.paletteOfId.empty())
+		{
+			const int_t size = Block::BLOCK_REGISTRY_SIZE;
+			cache.paletteOfId.resize(static_cast<std::size_t>(size));
+			for (int_t id = 0; id < size; ++id)
+				cache.paletteOfId[static_cast<std::size_t>(id)] = paletteOfBlockId(id);
+			for (int_t p = 0; p < Nether1165::PALETTE_COUNT; ++p)
+				cache.idOfPalette[p] = p < Nether1165::BLOCK_COUNT ? modernBlockId(p) : decorationBlockId(p);
+			cache.idOfPalette[Nether1165::AIR] = 0;
+		}
+	}
+
+	std::uint8_t getBlock(int_t x, int_t y, int_t z) override
+	{
+		select(x >> 4, z >> 4);
+		if (chunk != nullptr)
+			return cache.paletteOfId[static_cast<std::size_t>(chunk->getBlockID(x & 15, y, z & 15))];
+		if (y < Nether1165::HEIGHT)
+			return entry->blocks[Nether1165::blockIndex(x & 15, y, z & 15)];
+		for (const auto &h : entry->high)
+			if (h.x == (x & 15) && h.z == (z & 15) && h.y == y - Nether1165::HEIGHT)
+				return h.block;
+		return Nether1165::AIR;
+	}
+
+	void setBlock(int_t x, int_t y, int_t z, std::uint8_t block, int_t age) override
+	{
+		int_t id = cache.idOfPalette[block];
+		if (id < 0)
+			return;
+		// SpringFeature schedules a liquid tick: flowing lava does that in onBlockAdded.
+		if (block == Nether1165::LAVA && age == 1 && Block::lavaMoving != nullptr)
+			id = Block::lavaMoving->blockID;
+		select(x >> 4, z >> 4);
+		if (chunk != nullptr)
+		{
+			// GrowingPlantHeadBlock.AGE is not kept: the 1.5.2 vines do not grow.
+			world->setBlockAndMetadataForPopulation(x, y, z, id, 0);
+			return;
+		}
+		if (y < Nether1165::HEIGHT)
+		{
+			entry->blocks[Nether1165::blockIndex(x & 15, y, z & 15)] = block;
+			return;
+		}
+		for (auto &h : entry->high)
+		{
+			if (h.x == (x & 15) && h.z == (z & 15) && h.y == y - Nether1165::HEIGHT)
+			{
+				h.block = block;
+				return;
+			}
+		}
+		entry->high.push_back({static_cast<std::uint8_t>(x & 15), static_cast<std::uint8_t>(y - Nether1165::HEIGHT),
+		                       static_cast<std::uint8_t>(z & 15), block});
+	}
+
+private:
+	void select(int_t cx, int_t cz)
+	{
+		if (valid && cx == lastCx && cz == lastCz)
+			return;
+		valid = true;
+		lastCx = cx;
+		lastCz = cz;
+		chunk = provider->chunkExists(cx, cz) ? provider->getChunkIfExists(cx, cz) : nullptr;
+		if (chunk != nullptr && chunk->isEmptyChunk())
+			chunk = nullptr;
+		entry = chunk == nullptr ? &cache.obtain(gen, cx, cz) : nullptr;
+	}
+
+	World *world;
+	IChunkProvider *provider;
+	Nether1165::Generator &gen;
+	ChunkProviderHell::ModernTerrainCache &cache;
+	bool valid = false;
+	int_t lastCx = 0, lastCz = 0;
+	Chunk *chunk = nullptr;
+	ChunkProviderHell::ModernTerrainCache::Entry *entry = nullptr;
+};
+}
+
+// From Mojang 1.16.5 ChunkGenerator.applyBiomeDecoration (NewFeatures worlds
+// only): the 1.5.2 Nether decoration (WorldGenHellLava, WorldGenFire,
+// glowstone, mushrooms, quartz) is replaced by Nether1165::Decorator, checked
+// block by block against the 1.16.5 jar (tools/nether1165, NetherDecorDump).
+// The fortress pieces still come first, from the 1.5.2 MapGenNetherBridge.
+void ChunkProviderHell::populateModern(IChunkProvider *ichunkprovider, int_t i, int_t j)
+{
+	BlockSand::fallInstantly = true;
+	netherBridgeGenerator->generateStructuresInChunk(worldObj, hellRNG, i, j);
+	ModernDecorationLevel level(worldObj, ichunkprovider, *modernGenerator, *modernCache);
+	modernDecorator->decorate(level, i, j);
+	BlockSand::fallInstantly = false;
 }
 
 // From Mojang 1.16.5 NoiseBasedChunkGenerator + NetherWorldCarver (NewFeatures
@@ -339,12 +605,25 @@ Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 	                            + static_cast<ulong_t>(static_cast<long_t>(j)) * 0x1ef1565bd5ULL;
 	hellRNG.setSeed(JavaArithmetic::longFromBits(chunkSeedBits));
 
-	std::vector<std::uint8_t> palette(32768);
+	// A neighbour's decoration may already have built (and written into) this
+	// chunk's terrain: take it from the cache instead of generating it again.
+	ModernTerrainCache::Entry cached;
+	const bool fromCache = modernCache->take(i, j, cached);
+	std::vector<std::uint8_t> palette;
 	std::uint8_t biomes[256];
-	modernGenerator->generateChunk(i, j, palette.data(), biomes);
+	if (fromCache)
+	{
+		palette.swap(cached.blocks);
+		std::memcpy(biomes, cached.biomes, sizeof biomes);
+	}
+	else
+	{
+		palette.resize(32768);
+		modernGenerator->generateChunk(i, j, palette.data(), biomes);
+	}
 
-	int_t ids[Nether1165::BLOCK_COUNT];
-	for (int_t p = 0; p < Nether1165::BLOCK_COUNT; ++p)
+	int_t ids[Nether1165::PALETTE_COUNT];
+	for (int_t p = 0; p < Nether1165::PALETTE_COUNT; ++p)
 		ids[p] = modernBlockId(p);
 	const int_t placeholder = Block::netherrack->blockID;
 
@@ -372,6 +651,12 @@ Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 				chunk->replaceBlockIDForPopulation(static_cast<int_t>(n >> 11), static_cast<int_t>(n & 127),
 				                                   static_cast<int_t>((n >> 7) & 15), placeholder, id);
 		}
+	}
+	for (const ModernTerrainCache::HighBlock &h : cached.high)
+	{
+		const int_t id = modernBlockId(h.block);
+		if (id > 0)
+			chunk->setBlockIDWithMetadata(h.x, h.y + Nether1165::HEIGHT, h.z, id, 0);
 	}
 	std::vector<byte_t> &biomeArray = chunk->getBiomeArray();
 	for (std::size_t index = 0; index < biomeArray.size() && index < 256; ++index)
@@ -526,6 +811,11 @@ bool ChunkProviderHell::chunkExists(int_t i, int_t j)
 
 void ChunkProviderHell::populate(IChunkProvider *ichunkprovider, int_t i, int_t j)
 {
+	if (modernGenerator != nullptr)
+	{
+		populateModern(ichunkprovider, i, j);
+		return;
+	}
 	BlockSand::fallInstantly = true;
 	int_t k = JavaArithmetic::intMul(i, 16);
 	int_t l = JavaArithmetic::intMul(j, 16);

@@ -168,6 +168,8 @@ void assignNetherPointer(const char *key, Block *block)
     else if (std::strcmp(key, "nether_sprouts") == 0) Block::netherSprouts = block;
     else if (std::strcmp(key, "weeping_vines") == 0) Block::weepingVines = block;
     else if (std::strcmp(key, "twisting_vines") == 0) Block::twistingVines = block;
+    else if (std::strcmp(key, "weeping_vines_plant") == 0) Block::weepingVinesPlant = block;
+    else if (std::strcmp(key, "twisting_vines_plant") == 0) Block::twistingVinesPlant = block;
     else if (std::strcmp(key, "magma_block") == 0) Block::magmaBlock = block;
     else if (std::strcmp(key, "crying_obsidian") == 0) Block::cryingObsidian = block;
     else if (std::strcmp(key, "soul_fire") == 0) Block::soulFire = block;
@@ -540,7 +542,7 @@ void registerItems()
         new NewFeatureStairDisplayItem(displayId - 256, displayId);
     }
 
-    // All NewFeatures blocks live at 516..916, outside Block::initialize()'s
+    // All NewFeatures blocks live at 516..918, outside Block::initialize()'s
     // 0..255 automatic ItemBlock pass, so create ItemBlock for every placeable
     // full/cutout/glass block (kind <= 3) here. Kinds 8 and 11..14 (erluza
     // 8087fd86) are plain ItemBlocks too: their GUI icon is the block's own
@@ -622,7 +624,9 @@ void initCreativeTabs()
             block->setCreativeTab(CreativeTabs::tabBlock);
         // From erluza 8087fd86 (there they only appear in the 26.3 creative,
         // which we do not port): same tabs as the vanilla 1.5.2 equivalents.
-        else if (def.kind == 8 || def.kind == 11)
+        // The vine body blocks (*_vines_plant) have no item in 1.16.5 and stay
+        // out of the creative tabs.
+        else if ((def.kind == 8 && std::strstr(def.key, "_vines_plant") == nullptr) || def.kind == 11)
             block->setCreativeTab(CreativeTabs::tabDecorations);
         else if (def.kind == 9)
             block->setCreativeTab(CreativeTabs::tabBlock);

@@ -20,6 +20,7 @@ file(GLOB FDLIBM_SOURCES CONFIGURE_DEPENDS
 list(APPEND FDLIBM_SOURCES
     "${CMAKE_CURRENT_SOURCE_DIR}/src/net/minecraft/src/Nether1165Noise.cpp"
     "${CMAKE_CURRENT_SOURCE_DIR}/src/net/minecraft/src/Nether1165Generator.cpp"
+    "${CMAKE_CURRENT_SOURCE_DIR}/src/net/minecraft/src/Nether1165Features.cpp"
 )
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     set_source_files_properties(

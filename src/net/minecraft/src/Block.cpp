@@ -353,6 +353,8 @@ Block *Block::warpedRoots = nullptr;
 Block *Block::netherSprouts = nullptr;
 Block *Block::weepingVines = nullptr;
 Block *Block::twistingVines = nullptr;
+Block *Block::weepingVinesPlant = nullptr;
+Block *Block::twistingVinesPlant = nullptr;
 Block *Block::magmaBlock = nullptr;
 Block *Block::cryingObsidian = nullptr;
 Block *Block::soulFire = nullptr;
@@ -1493,6 +1495,8 @@ void Block::cleanup()
 	netherSprouts = nullptr;
 	weepingVines = nullptr;
 	twistingVines = nullptr;
+	weepingVinesPlant = nullptr;
+	twistingVinesPlant = nullptr;
 	magmaBlock = nullptr;
 	cryingObsidian = nullptr;
 	soulFire = nullptr;

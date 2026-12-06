@@ -26,6 +26,7 @@ public:
     int_t quantityDropped(Random &random) override;
 
 private:
+    static bool isVineBlock(int_t blockId);
     bool isNetherGround(int_t blockId) const;
     bool hasSupport(World *world, int_t x, int_t y, int_t z) const;
     const char *textureFile;

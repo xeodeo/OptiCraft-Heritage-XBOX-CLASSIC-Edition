@@ -327,12 +327,14 @@ NETHER_BLOCKS = [
          side="nether_sprouts", top=None, bottom=None,
          kind=8, material=4, hardness=0.0, resistance=0.0, light=0.0, variant=0,
          icon_texture="nether_sprouts"),
+    # Mojang 1.16.5 splits each vine into a head block (the tip, with its own
+    # texture) and a _plant body block; the Nether generation places both.
     dict(key="weeping_vines", english="Weeping Vines", spanish="Enredaderas lloronas",
-         side="weeping_vines_plant", top=None, bottom=None,
+         side="weeping_vines", top=None, bottom=None,
          kind=8, material=5, hardness=0.0, resistance=0.0, light=0.0, variant=1,
          icon_texture="weeping_vines"),
     dict(key="twisting_vines", english="Twisting Vines", spanish="Enredaderas retorcidas",
-         side="twisting_vines_plant", top=None, bottom=None,
+         side="twisting_vines", top=None, bottom=None,
          kind=8, material=5, hardness=0.0, resistance=0.0, light=0.0, variant=1,
          icon_texture="twisting_vines"),
     dict(key="magma_block", english="Magma Block", spanish="Bloque de magma",
@@ -404,6 +406,20 @@ NETHER_SLABS = [
      "crimson_planks", "crimson_planks", "crimson_planks", 2229, 2230, 2.0, 3.0, 3),
     ("warped_slab", "Warped Slab", "Losa distorsionada",
      "warped_planks", "warped_planks", "warped_planks", 2231, 2232, 2.0, 3.0, 3),
+]
+
+# Body blocks of the vines (Blocks.WEEPING_VINES_PLANT / TWISTING_VINES_PLANT
+# in Mojang 1.16.5): no item and not in the creative tabs. They go after
+# every other def so the runtime ids of the existing blocks do not move.
+NETHER_VINE_PLANTS = [
+    dict(id=2241, key="weeping_vines_plant", english="Weeping Vines Plant", spanish="Enredaderas lloronas",
+         side="weeping_vines_plant", top=None, bottom=None,
+         kind=8, material=5, hardness=0.0, resistance=0.0, light=0.0, variant=1,
+         icon_texture="weeping_vines"),
+    dict(id=2242, key="twisting_vines_plant", english="Twisting Vines Plant", spanish="Enredaderas retorcidas",
+         side="twisting_vines_plant", top=None, bottom=None,
+         kind=8, material=5, hardness=0.0, resistance=0.0, light=0.0, variant=1,
+         icon_texture="twisting_vines"),
 ]
 
 MORE_KEYS = [k for k, _ in more_blocks()]
@@ -990,6 +1006,18 @@ def main():
                 texture_names.add(top)
             if bottom:
                 texture_names.add(bottom)
+
+    for spec in NETHER_VINE_PLANTS:
+        specs.append({
+            "id": spec["id"], "key": spec["key"],
+            "english": spec["english"], "spanish": spec["spanish"],
+            "side": spec["side"], "top": None, "bottom": None,
+            "kind": spec["kind"], "material": spec["material"], "textureSet": 3,
+            "itemId": 0, "variant": spec["variant"], "itemIcon": -1,
+            "hardness": spec["hardness"], "resistance": spec["resistance"],
+            "light": spec["light"],
+        })
+        texture_names.add(spec["side"])
 
     # Extract every texture referenced by the block atlas (plus the bed wood).
     texture_names.add("oak_planks")

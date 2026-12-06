@@ -424,11 +424,13 @@ static const NewFeatureDef kNewFeatureDefs[] = {
     {2230, 217, 217, 217, 10, 3, 3, 0, 2229, -1, 2.000f, 3.000f, 0.000f, "crimson_slab_double", "Crimson Slab", "Losa carmesí"},
     {2231, 218, 218, 218, 9, 3, 3, 2232, 0, -1, 2.000f, 3.000f, 0.000f, "warped_slab", "Warped Slab", "Losa distorsionada"},
     {2232, 218, 218, 218, 10, 3, 3, 0, 2231, -1, 2.000f, 3.000f, 0.000f, "warped_slab_double", "Warped Slab", "Losa distorsionada"},
+    {2241, 225, -1, -1, 8, 5, 3, 0, 1, -1, 0.000f, 0.000f, 0.000f, "weeping_vines_plant", "Weeping Vines Plant", "Enredaderas lloronas"},
+    {2242, 226, -1, -1, 8, 5, 3, 0, 1, -1, 0.000f, 0.000f, 0.000f, "twisting_vines_plant", "Twisting Vines Plant", "Enredaderas retorcidas"},
 };
-static const int kNewFeatureDefCount = 401;
+static const int kNewFeatureDefCount = 403;
 
 static const int kNewFeatureAtlas2FirstId = 2000;
-static const int kNewFeatureAtlas2LastId = 2240;
+static const int kNewFeatureAtlas2LastId = 2242;
 
 static const int kNewFeatureStairDisplayIds[] = {166, 167, 168, 169};
 static const int kNewFeatureStairDisplayCount = 4;

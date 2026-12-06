@@ -18,6 +18,7 @@ class IProgressUpdate;
 namespace Nether1165
 {
 class Generator;
+class Decorator;
 }
 
 // net.minecraft.src.ChunkProviderHell
@@ -46,6 +47,7 @@ public:
 private:
 	void generateAncientDebris(Chunk *chunk, int_t chunkX, int_t chunkZ);
 	Chunk *provideModernChunk(int_t i, int_t j);
+	void populateModern(IChunkProvider *ichunkprovider, int_t i, int_t j);
 	TerrainNoiseBuffer &generateNoiseField(TerrainNoiseBuffer &ad, int_t i, int_t j, int_t k,
 	                                        int_t l, int_t i1, int_t j1); // func_4057_a
 
@@ -75,6 +77,15 @@ private:
 	// From Mojang 1.16.5 (NoiseBasedChunkGenerator, nether settings): only
 	// created for NewFeatures worlds; nullptr keeps the 1.5.2 Nether untouched.
 	Nether1165::Generator *modernGenerator;
+	// From Mojang 1.16.5 (Biome.generate): the biome decoration of the same
+	// worlds, plus the terrain of unloaded neighbour chunks it reads/writes.
+	Nether1165::Decorator *modernDecorator;
+
+public:
+	struct ModernTerrainCache; // ChunkProviderHell.cpp
+
+private:
+	ModernTerrainCache *modernCache;
 
 	std::vector<BiomeGenBase *> biomesForGeneration;
 	TerrainNoiseBuffer field_4175_c;

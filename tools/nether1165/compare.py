@@ -14,7 +14,11 @@ import struct
 import sys
 
 NAMES = ["air", "netherrack", "lava", "bedrock", "soul_sand", "soul_soil", "gravel", "blackstone",
-         "basalt", "crimson_nylium", "warped_nylium", "magma_block", "nether_wart_block", "warped_wart_block"]
+         "basalt", "crimson_nylium", "warped_nylium", "magma_block", "nether_wart_block", "warped_wart_block",
+         "fire", "soul_fire", "glowstone", "brown_mushroom", "red_mushroom", "nether_quartz_ore",
+         "nether_gold_ore", "ancient_debris", "crimson_roots", "warped_roots", "nether_sprouts", "crimson_fungus",
+         "warped_fungus", "crimson_stem", "warped_stem", "shroomlight", "weeping_vines", "weeping_vines_plant",
+         "twisting_vines", "twisting_vines_plant"]
 
 
 def load(path):

@@ -419,6 +419,8 @@ public:
 	static Block *netherSprouts;
 	static Block *weepingVines;
 	static Block *twistingVines;
+	static Block *weepingVinesPlant;  // Mojang 1.16.5 vine body blocks
+	static Block *twistingVinesPlant;
 	static Block *magmaBlock;
 	static Block *cryingObsidian;
 	static Block *soulFire;

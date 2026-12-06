@@ -24,6 +24,7 @@ cl /nologo /O2 %FPFLAGS% /EHsc /std:c++17 /W3 /DPLATFORM_PC=1 ^
    "%HERE%dump_cpp.cpp" ^
    "%ROOT%\src\net\minecraft\src\Nether1165Noise.cpp" ^
    "%ROOT%\src\net\minecraft\src\Nether1165Generator.cpp" ^
+   "%ROOT%\src\net\minecraft\src\Nether1165Features.cpp" ^
    "%ROOT%\src\java\Random.cpp" ^
    "%ROOT%\src\java\StrictMathCompat.cpp" ^
    "%ROOT%\src\java\fdlibm\*.c"
