@@ -79,6 +79,7 @@
 #include "EntityHanging.h"
 #include "EntityArrow.h"
 #include "RenderArrow.h"
+#include "EntitySpectralArrow.h"
 #include "EntitySnowball.h"
 #include "RenderSnowball.h"
 #include "EntityEgg.h"
@@ -224,6 +225,7 @@ void RenderManager::registerRenderers() {
     entityRenderMap[std::type_index(typeid(EntityPainting))] = new RenderPainting();
     entityRenderMap[std::type_index(typeid(EntityItemFrame))] = new RenderItemFrame();
     entityRenderMap[std::type_index(typeid(EntityArrow))] = new RenderArrow();
+    entityRenderMap[std::type_index(typeid(EntitySpectralArrow))] = new RenderSpectralArrow();
     entityRenderMap[std::type_index(typeid(EntitySnowball))] = new RenderSnowball(Item::snowball->getIconFromDamage(0));
     entityRenderMap[std::type_index(typeid(EntityEnderPearl))] = new RenderSnowball(Item::enderPearl->getIconFromDamage(0));
     entityRenderMap[std::type_index(typeid(EntityEnderEye))] = new RenderSnowball(Item::eyeOfEnder->getIconFromDamage(0));
@@ -301,6 +303,7 @@ std::type_index parentEntityType(std::type_index type)
     PARENT_OF(EntityPainting, EntityHanging);
     PARENT_OF(EntityItemFrame, EntityHanging);
     PARENT_OF(EntityArrow, Entity);
+    PARENT_OF(EntitySpectralArrow, EntityArrow);
     PARENT_OF(EntitySnowball, Entity);
     PARENT_OF(EntityEnderPearl, Entity);
     PARENT_OF(EntityEnderEye, Entity);
@@ -380,6 +383,8 @@ Render* RenderManager::getEntityRenderObject(Entity* entity) {
     RESOLVE_BASE(EntityPainting);
     RESOLVE_BASE(EntityItemFrame);
     RESOLVE_BASE(EntityHanging);
+    // Subclass first: dynamic_cast to EntityArrow also matches it.
+    RESOLVE_BASE(EntitySpectralArrow);
     RESOLVE_BASE(EntityArrow);
     RESOLVE_BASE(EntitySnowball);
     RESOLVE_BASE(EntityEnderPearl);

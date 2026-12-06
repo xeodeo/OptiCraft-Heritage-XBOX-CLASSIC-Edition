@@ -6,6 +6,8 @@
 #include "BlockRail.h"
 #include "Container.h"
 #include "EntityArrow.h"
+#include "EntitySpectralArrow.h"
+#include "NewFeature1165Items.h"
 #include "EntityBoat.h"
 #include "EntityEgg.h"
 #include "EntityExpBottle.h"
@@ -197,6 +199,20 @@ void BlockDispenser::dispenseItem(World *world, int_t i, int_t j, int_t k, Rando
     if (Item::arrow != nullptr && stack->itemID == Item::arrow->shiftedIndex)
     {
         EntityArrow *entity = new EntityArrow(world, fx, fy, fz);
+        entity->setArrowHeading((double)dx, (double)dy + 0.1, (double)dz, 1.1f, 6.0f);
+        entity->doesArrowBelongToPlayer = true;
+        if (!world->entityJoinedWorld(entity)) delete entity;
+        consumeOne();
+        world->playAuxSFX(1002, i, j, k, 0);
+        world->playAuxSFX(2000, i, j, k, smokeParam);
+        return;
+    }
+
+    // from Mojang 1.16.5 DispenserBlock (Items.SPECTRAL_ARROW behaviour):
+    // AbstractProjectileDispenseBehavior, power 1.1, uncertainty 6, pickup ALLOWED.
+    if (Mojang1165Items::spectralArrow != nullptr && stack->itemID == Mojang1165Items::spectralArrow->shiftedIndex)
+    {
+        EntityArrow *entity = new EntitySpectralArrow(world, fx, fy, fz);
         entity->setArrowHeading((double)dx, (double)dy + 0.1, (double)dz, 1.1f, 6.0f);
         entity->doesArrowBelongToPlayer = true;
         if (!world->entityJoinedWorld(entity)) delete entity;

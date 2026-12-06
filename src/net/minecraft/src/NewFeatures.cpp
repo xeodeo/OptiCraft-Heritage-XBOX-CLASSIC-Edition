@@ -80,6 +80,8 @@ int s_textureId = -1;
 int s_texture2Id = -1;
 int s_bedTextureId = -1;
 int s_itemTextureId = -1;
+// from Mojang 1.16.5 SpectralArrowRenderer: entity/projectiles/spectral_arrow.png.
+int s_spectralArrowTextureId = -1;
 int s_signTextureIds[12] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 int s_armorTextureIds[4] = {-1, -1, -1, -1};
 Item *s_bedSignItems[kNewFeatureItemDefCount] = {};
@@ -326,6 +328,7 @@ bool loadExternalAssets(RenderEngine *engine)
     s_texture2Id = loadPng(engine, pak, "assets/newfeatures2.png");
     s_bedTextureId = loadPng(engine, pak, "assets/newfeatures_beds.png");
     s_itemTextureId = loadPng(engine, pak, "assets/newfeatures_items.png");
+    s_spectralArrowTextureId = loadPng(engine, pak, "assets/entity/spectral_arrow.png");
     for (int i = 0; i < 12; ++i)
         s_signTextureIds[i] = loadPng(engine, pak, std::string("assets/signs/") + kSignKeys[i] + ".png");
     for (int i = 0; i < 4; ++i)
@@ -894,6 +897,8 @@ void addRecipes(CraftingManager *manager)
                 FurnaceRecipes::smelting()->addSmelting(item->shiftedIndex, new ItemStack(ironNugget), 0.1f);
         }
     }
+
+    Mojang1165Items::addRecipes(manager);
 }
 
 bool available()
@@ -964,6 +969,11 @@ int bedTextureId()
 int itemTextureId()
 {
     return s_itemTextureId;
+}
+
+int spectralArrowTextureId()
+{
+    return s_spectralArrowTextureId;
 }
 
 int armorTextureForRenderIndex(int renderIndex, bool leggings)

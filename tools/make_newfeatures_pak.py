@@ -620,6 +620,7 @@ CRAFT_ITEMS = [
 ]
 CRAFT_ITEMS_1165 = {"iron_nugget"}
 SOUL_PARTICLE_FIRST_ICON = 112
+GLOWING_ICON_X, GLOWING_ICON_Y = 0, 224
 # Mojang 1.16.5 item/generated sprites of the items in NewFeature1165Items
 # (icon indices must match Mojang1165Items there).
 MOJANG1165_ITEM_ICONS = {
@@ -1198,6 +1199,19 @@ def main():
         path = os.path.join(os.path.dirname(MC1165_ITEM_TEXTURES), "particle", "soul_%d.png" % i)
         idx = SOUL_PARTICLE_FIRST_ICON + i
         item_atlas.paste(Image.open(path).convert("RGBA"), ((idx % 16) * 16, (idx // 16) * 16))
+
+    # Mojang 1.16.5 mob_effect/glowing.png (18x18 status icon, MobEffects.GLOWING)
+    # at pixel GLOWING_ICON_X/Y of NewFeature1165Items.h (GuiInventory draws it).
+    glowing = Image.open(os.path.join(os.path.dirname(MC1165_ITEM_TEXTURES), "mob_effect", "glowing.png")).convert("RGBA")
+    assert item_atlas.crop((GLOWING_ICON_X, GLOWING_ICON_Y, GLOWING_ICON_X + 18, GLOWING_ICON_Y + 18)).getbbox() is None
+    item_atlas.paste(glowing, (GLOWING_ICON_X, GLOWING_ICON_Y))
+
+    # Mojang 1.16.5 entity/projectiles/spectral_arrow.png (SpectralArrowRenderer),
+    # same 32x32 layout as item/arrows.png. Scaled to 128x128 (whole PSM-T8
+    # pages, as the armor and signs); the arrow model's UVs are fractions.
+    entity_root = os.path.join(STAGING, "assets", "entity")
+    os.makedirs(entity_root, exist_ok=True)
+    Image.open(os.path.join(os.path.dirname(MC1165_ITEM_TEXTURES), "entity", "projectiles", "spectral_arrow.png"))         .convert("RGBA").resize((128, 128), Image.NEAREST).save(os.path.join(entity_root, "spectral_arrow.png"))
 
     # Nether plant/vine/fire item icons use the same 16x16 texture as the
     # crossed block sprite, pasted into the free item-atlas space.

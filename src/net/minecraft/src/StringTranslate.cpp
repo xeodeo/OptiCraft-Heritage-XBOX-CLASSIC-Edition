@@ -621,6 +621,9 @@ std::string StringTranslate::translateKey(const std::string &s)
         if (const char *translated = Mojang1165Names::find(s.substr(enchantmentPrefix.size()), isEs))
             return translated;
     }
+    // Mojang 1.16.5 effect names (potion.glowing).
+    if (const char *translated = Mojang1165Names::find(s, isEs))
+        return translated;
     return s;
 }
 

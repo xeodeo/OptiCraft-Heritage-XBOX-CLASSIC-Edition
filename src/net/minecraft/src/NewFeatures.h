@@ -89,6 +89,7 @@ int textureIdForBlock(Block *block);
 bool usesSecondAtlas(int blockID);
 int bedTextureId();
 int itemTextureId();
+int spectralArrowTextureId();
 int armorTextureForRenderIndex(int renderIndex, bool leggings);
 int signTextureForBlock(int blockID);
 int textureForBlock(RenderEngine *engine, Block *block);

@@ -7,7 +7,10 @@
 #include "BlockFence.h"
 #include "BlockFenceGate.h"
 #include "BlockWall.h"
+#include "CraftingManager.h"
 #include "CreativeTabs.h"
+#include "Item.h"
+#include "Potion.h"
 #include "Enchantment.h"
 #include "EnchantmentHelper.h"
 #include "EntityPlayer.h"
@@ -34,6 +37,8 @@ struct Name
 const Name kNames[] = {
     {"soul_speed", "Soul Speed", "Velocidad del alma"},
     {"music_disc_pigstep", "Music Disc", "Disco de música"},
+    {"spectral_arrow", "Spectral Arrow", "Flecha espectral"},
+    {"potion.glowing", "Glowing", "Luminiscencia"},
 };
 }
 
@@ -69,6 +74,7 @@ public:
 namespace Mojang1165Items
 {
 Item *musicDiscPigstep = nullptr;
+Item *spectralArrow = nullptr;
 
 void registerItems()
 {
@@ -81,6 +87,35 @@ void registerItems()
         ->setTextureFile("/newfeatures_items.png")
         ->setIconIndex(ICON_MUSIC_DISC_PIGSTEP)
         ->setItemName("music_disc_pigstep");
+
+    // from Mojang 1.16.5 Items.SPECTRAL_ARROW (SpectralArrowItem): stacks of 64.
+    spectralArrow = (new Item(SPECTRAL_ARROW_ID - 256))
+        ->setTextureFile("/newfeatures_items.png")
+        ->setIconIndex(ICON_SPECTRAL_ARROW)
+        ->setItemName("spectral_arrow");
+}
+
+void addRecipes(CraftingManager *manager)
+{
+    // from Mojang 1.16.5 recipe spectral_arrow: glowstone dust around an arrow -> 2.
+    if (manager != nullptr && spectralArrow != nullptr && Item::arrow != nullptr && Item::lightStoneDust != nullptr)
+        manager->addRecipe(new ItemStack(spectralArrow, 2), { " # ", "#X#", " # ", '#', Item::lightStoneDust, 'X', Item::arrow });
+}
+
+int findBowAmmoSlot(EntityPlayer *player)
+{
+    if (player == nullptr || player->inventory == nullptr)
+        return -1;
+    for (int i = 0; i < 36; ++i)
+    {
+        ItemStack *stack = player->inventory->mainInventory[i];
+        if (stack == nullptr)
+            continue;
+        if ((Item::arrow != nullptr && stack->itemID == Item::arrow->shiftedIndex) ||
+            (spectralArrow != nullptr && stack->itemID == spectralArrow->shiftedIndex))
+            return i;
+    }
+    return -1;
 }
 
 void initCreativeTabs()
@@ -88,6 +123,20 @@ void initCreativeTabs()
     // TAB_MISC, as the other music discs.
     if (musicDiscPigstep != nullptr)
         musicDiscPigstep->setCreativeTab(CreativeTabs::tabMisc);
+    // TAB_COMBAT, as the arrow.
+    if (spectralArrow != nullptr)
+        spectralArrow->setCreativeTab(CreativeTabs::tabCombat);
+}
+}
+
+namespace Mojang1165Effects
+{
+Potion *glowing = nullptr;
+
+void init()
+{
+    // No status icon index: GuiInventory draws it from the NewFeatures atlas.
+    glowing = (new Potion(GLOWING_ID, false, 9740385))->setPotionName("potion.glowing");
 }
 }
 

@@ -364,6 +364,7 @@ void EntityArrow::onUpdate()
 					}
 					if (shooter != nullptr)
 						EnchantmentThorns::func_92096_a(shooter, living, rand);
+					doPostHurtEffects(living);
 				}
 				worldObj->playSoundAtEntity(this, "random.bowhit", 1.0f, 1.2f / (rand.nextFloat() * 0.2f + 0.9f));
 				if (dynamic_cast<EntityEnderman *>(hit->entityHit) == nullptr)
@@ -484,7 +485,7 @@ void EntityArrow::onCollideWithPlayer(EntityPlayer *player)
 {
 	if (!worldObj->multiplayerWorld && inGround && doesArrowBelongToPlayer && arrowShake <= 0)
 	{
-		ItemStack *pickup = new ItemStack(Item::arrow, 1);
+		ItemStack *pickup = new ItemStack(getArrowItem(), 1);
 		const bool added = player->inventory->addItemStackToInventory(pickup);
 		delete pickup;
 		if (added)
@@ -500,6 +501,15 @@ void EntityArrow::onCollideWithPlayer(EntityPlayer *player)
 float EntityArrow::getShadowSize()
 {
 	return 0.0f;
+}
+
+Item *EntityArrow::getArrowItem()
+{
+	return Item::arrow;
+}
+
+void EntityArrow::doPostHurtEffects(EntityLiving *)
+{
 }
 
 void EntityArrow::setDamage(double value)

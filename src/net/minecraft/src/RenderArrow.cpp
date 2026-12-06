@@ -4,12 +4,25 @@
 #include "MathHelper.h"
 #include "Entity.h"
 #include "platform/RenderAPI.h"
+#include "NewFeatures.h"
 
 RenderArrow::RenderArrow() {
 }
 
-void RenderArrow::renderArrow(EntityArrow* entityArrow, double d, double d1, double d2, float f, float f1) {
+void RenderArrow::bindArrowTexture() {
     loadTexture("/item/arrows.png");
+}
+
+void RenderSpectralArrow::bindArrowTexture() {
+    const int texture = NewFeatures::spectralArrowTextureId();
+    if (texture > 0)
+        renderBindTexture(texture);
+    else
+        RenderArrow::bindArrowTexture();
+}
+
+void RenderArrow::renderArrow(EntityArrow* entityArrow, double d, double d1, double d2, float f, float f1) {
+    bindArrowTexture();
 
     renderPushMatrix();
     renderTranslate((float)d, (float)d1, (float)d2);

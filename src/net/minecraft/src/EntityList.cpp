@@ -6,6 +6,7 @@
 
 #include "SpawnerAnimals.h"
 #include "EntityArrow.h"
+#include "EntitySpectralArrow.h"
 #include "EntityBoat.h"
 #include "EntityBlaze.h"
 #include "EntityCaveSpider.h"
@@ -233,6 +234,8 @@ static struct EntityListInit
         EntityList::addMapping<EntityTNTPrimed>("PrimedTnt", 20);
         EntityList::addMapping<EntityFallingSand>("FallingSand", 21);
         EntityList::addMapping<EntityFireworkRocket>("FireworksRocketEntity", 22);
+        // from Mojang 1.16.5 EntityType.SPECTRAL_ARROW (1.9+ numeric id 24).
+        EntityList::addMapping<EntitySpectralArrow>("SpectralArrow", 24);
         // Legacy worlds use Minecart+Type (handled in createEntityFromNBT).
         EntityList::addMapping<EntityMinecartEmpty>("MinecartRideable", 42);
         EntityList::addMapping<EntityMinecartChest>("MinecartChest", 43);

@@ -20,6 +20,8 @@
 #include "net/minecraft/src/legacy/LegacyCraftingScreen.h"
 #include "pc/lwjgl/Keyboard.h"
 #include "platform/RenderAPI.h"
+#include "NewFeatures.h"
+#include "NewFeature1165Items.h"
 #include <cmath>
 
 
@@ -175,6 +177,12 @@ void GuiInventory::displayDebuffEffects()
 		{
 			int_t icon = potion->getStatusIconIndex();
 			drawTexturedModalRect(x + 6, y + 7, (icon % 8) * 18, ySize + 32 + (icon / 8) * 18, 18, 18);
+		}
+		else if (potion == Mojang1165Effects::glowing && NewFeatures::itemTextureId() > 0)
+		{
+			// Mojang 1.16.5 mob_effect/glowing.png, kept in the NewFeatures item atlas.
+			mc->renderEngine->bindTexture(NewFeatures::itemTextureId());
+			drawTexturedModalRect(x + 6, y + 7, Mojang1165Effects::GLOWING_ICON_X, Mojang1165Effects::GLOWING_ICON_Y, 18, 18);
 		}
 
 		std::string name = StatCollector::translateToLocal(potion->getName());

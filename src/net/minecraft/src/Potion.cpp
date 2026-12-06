@@ -1,4 +1,5 @@
 #include "Potion.h"
+#include "NewFeature1165Items.h"
 #include "java/Arithmetic.h"
 
 #include <algorithm>
@@ -65,6 +66,7 @@ void Potion::initPotions()
 	weakness = (new Potion(18, true, 4738376))->setPotionName("potion.weakness")->setIconIndex(5, 0);
 	poison = (new Potion(19, true, 5149489))->setPotionName("potion.poison")->setIconIndex(6, 0)->setEffectiveness(0.25);
 	wither = (new Potion(20, true, 3484199))->setPotionName("potion.wither")->setIconIndex(1, 2)->setEffectiveness(0.25);
+	Mojang1165Effects::init();
 }
 
 Potion *Potion::getPotion(int potionId)

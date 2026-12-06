@@ -4,9 +4,11 @@
 
 #include "java/Type.h"
 
+class CraftingManager;
 class Enchantment;
 class EntityPlayer;
 class Item;
+class Potion;
 
 // Mojang 1.16.5 items and enchantments the 1.16.5 Nether structures need
 // (buzon 166, step 2: bastion / ruined portal loot). Only reachable in
@@ -25,18 +27,41 @@ namespace Mojang1165Items
 {
 constexpr int FIRST_ID = 2354;
 constexpr int MUSIC_DISC_PIGSTEP_ID = 2354;
-constexpr int LAST_ID = 2354;
+constexpr int SPECTRAL_ARROW_ID = 2355;
+constexpr int LAST_ID = 2355;
 
 // item/generated sprites in the NewFeatures item atlas (make_newfeatures_pak.py
 // MOJANG1165_ITEM_ICONS).
 constexpr int ICON_MUSIC_DISC_PIGSTEP = 54;
+constexpr int ICON_SPECTRAL_ARROW = 55;
 
 extern Item *musicDiscPigstep;
+extern Item *spectralArrow;
+
+// Recipes (CraftingManager), gated by output like the other NewFeatures items.
+void addRecipes(CraftingManager *manager);
+
+// from Mojang 1.16.5 Player.getProjectile for a bow: the first inventory slot
+// holding an arrow or a spectral arrow (-1: none).
+int findBowAmmoSlot(EntityPlayer *player);
 
 // From NewFeatures::registerItems / initCreativeTabs.
 void registerItems();
 void initCreativeTabs();
 inline bool isItem(int itemId) { return itemId >= FIRST_ID && itemId <= LAST_ID; }
+}
+
+// from Mojang 1.16.5 MobEffects.GLOWING (numeric id 24 in 1.16.5 too):
+// NEUTRAL, colour 9740385, no tick effect. Its outline is not done yet.
+namespace Mojang1165Effects
+{
+constexpr int GLOWING_ID = 24;
+extern Potion *glowing;
+// From Potion::initPotions.
+void init();
+// mob_effect/glowing.png (18x18) in the NewFeatures item atlas at this pixel.
+constexpr int GLOWING_ICON_X = 0;
+constexpr int GLOWING_ICON_Y = 224;
 }
 
 namespace Mojang1165Enchantments

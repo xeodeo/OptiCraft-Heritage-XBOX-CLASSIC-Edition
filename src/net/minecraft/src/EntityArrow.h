@@ -7,6 +7,7 @@ class World;
 class EntityLiving;
 class EntityPlayer;
 class NBTTagCompound;
+class Item;
 
 // net.minecraft.src.EntityArrow
 class EntityArrow : public Entity
@@ -33,6 +34,12 @@ public:
 	void onCollideWithPlayer(EntityPlayer *player) override;
 	float getShadowSize() override;
 	bool canAttackWithItem() override;
+
+	// Mojang 1.16.5 AbstractArrow hooks for its subclasses (SpectralArrow):
+	// the item picked up (getPickupItem) and what a hit does to the living
+	// target after the damage (doPostHurtEffects). 1.5.2 arrow: Item::arrow, nothing.
+	virtual Item *getArrowItem();
+	virtual void doPostHurtEffects(EntityLiving *target);
 
 	void setDamage(double value);
 	double getDamage() const;
