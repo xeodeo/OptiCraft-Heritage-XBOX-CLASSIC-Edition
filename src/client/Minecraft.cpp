@@ -3520,6 +3520,9 @@ void Minecraft::installResource(const std::string &s, const std::string &file)
     // sound3 holds the 1.5 sound set (bat, zombie villager, anvil...).
     if (s1 == "sound" || s1 == "newsound" || s1 == "sound3")
         sndManager->addSound(s2, file);
+    // sound1165 holds the Mojang 1.16.5 files of the NewFeatures sound events.
+    else if (s1 == "sound1165")
+        sndManager->addSound1165(s2, file);
     else if (s1 == "legacy")
         sndManager->addSound("random/" + s2, file);
     else if (s1 == "streaming")

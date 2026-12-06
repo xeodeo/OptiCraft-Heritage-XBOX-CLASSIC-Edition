@@ -13,6 +13,7 @@
 #include "Material.h"
 #include "MathHelper.h"
 #include "RenderBlocks.h"
+#include "StepSound.h"
 #include "World.h"
 
 #include <algorithm>
@@ -67,6 +68,33 @@ int wallBoxes(const Mojang1165Shapes::WallState &s, Mojang1165Shapes::Box *out, 
     if (s.west)  n = addBox(out, n, 0, 0, 5, 11, s.west == 2 ? tall : low, 11);
     if (s.east)  n = addBox(out, n, 5, 0, 5, 16, s.east == 2 ? tall : low, 11);
     return n;
+}
+}
+
+namespace Mojang1165Sounds
+{
+StepSound *lantern()
+{
+    static StepSound1165 sound("block.lantern", 1.0f, 1.0f);
+    return &sound;
+}
+
+StepSound *chain()
+{
+    static StepSound1165 sound("block.chain", 1.0f, 1.0f);
+    return &sound;
+}
+
+StepSound *lodestone()
+{
+    static StepSound1165 sound("block.lodestone", 1.0f, 1.0f);
+    return &sound;
+}
+
+StepSound *soulSoil()
+{
+    static StepSound1165 sound("block.soul_soil", 1.0f, 1.0f);
+    return &sound;
 }
 }
 
@@ -417,8 +445,8 @@ NewFeatureLantern::NewFeatureLantern(int_t id, int_t textureIndex, const char *n
 {
     setHardness(hardness);
     setResistance(resistance);
-    // SoundType.LANTERN has no 1.5.2 sound files; the metal step is the closest the port has.
-    setStepSound(Block::soundMetalFootstep);
+    // from Mojang 1.16.5 Blocks: LANTERN / SOUL_LANTERN use SoundType.LANTERN.
+    setStepSound(Mojang1165Sounds::lantern());
     setBlockName(name);
     setLightValue(light);
     setLightOpacity(0);
@@ -525,8 +553,8 @@ NewFeatureChain::NewFeatureChain(int_t id, int_t textureIndex, const char *name,
 {
     setHardness(hardness);
     setResistance(resistance);
-    // SoundType.CHAIN has no 1.5.2 sound files; the metal step is the closest the port has.
-    setStepSound(Block::soundMetalFootstep);
+    // from Mojang 1.16.5 Blocks: CHAIN uses SoundType.CHAIN.
+    setStepSound(Mojang1165Sounds::chain());
     setBlockName(name);
     setLightOpacity(0);
     setBlockBounds(6.5f / 16, 0.0f, 6.5f / 16, 9.5f / 16, 1.0f, 9.5f / 16);

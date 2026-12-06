@@ -611,6 +611,17 @@ void SoundManager::playSound(const jstring &s, float x, float y, float z, float 
 {
     if (!loaded || !options || options->soundVolume == 0.0f)
         return;
+    std::string url;
+    float range = 0.0f;
+    if (resolveSound1165(s, volume, pitch, range, url))
+    {
+        if (url.empty() || volume <= 0.0f)
+            return;
+        const float attenuation = audioSpatialAttenuationRange(s_listener, x, y, z, range);
+        if (attenuation > 0.0f)
+            playSfx(url, std::min(volume, 1.0f) * attenuation * options->soundVolume, pitch);
+        return;
+    }
     SoundPoolEntry *entry = soundPoolSounds.getRandomSoundFromSoundPool(s);
     if (entry && volume > 0.0f)
     {
@@ -625,6 +636,14 @@ void SoundManager::playSoundFX(const jstring &s, float volume, float pitch)
 {
     if (!loaded || !options || options->soundVolume == 0.0f)
         return;
+    std::string url;
+    float range = 0.0f;
+    if (resolveSound1165(s, volume, pitch, range, url))
+    {
+        if (!url.empty())
+            playSfx(url, std::min(volume, 1.0f) * 0.25f * options->soundVolume, pitch);
+        return;
+    }
     SoundPoolEntry *entry = soundPoolSounds.getRandomSoundFromSoundPool(s);
     if (entry)
         playSfx(entry->soundUrl, std::min(volume, 1.0f) * 0.25f * options->soundVolume, pitch);

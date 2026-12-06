@@ -377,10 +377,14 @@ void registerBlocks()
                           : def.material == 3 ? Block::soundWoodFootstep
                           : def.material == 4 ? Block::soundGrassFootstep
                           : def.material == 5 ? Block::soundGrassFootstep
-                          // 1.16.5 SoundType.LANTERN/CHAIN/LODESTONE have no
-                          // 1.5.2 sound files: the metal step is the closest.
                           : def.material == 6 || def.material == 7 ? Block::soundMetalFootstep
                           : Block::soundStoneFootstep;
+        // from Mojang 1.16.5 Blocks: LODESTONE uses SoundType.LODESTONE and
+        // SOUL_SOIL SoundType.SOUL_SOIL (1.16.5 sound events, SoundEvents1165).
+        if (std::strcmp(def.key, "lodestone") == 0)
+            sound = Mojang1165Sounds::lodestone();
+        else if (std::strcmp(def.key, "soul_soil") == 0)
+            sound = Mojang1165Sounds::soulSoil();
         const char *atlas = def.textureSet == 3 ? "/newfeatures2.png" : "/newfeatures.png";
         const float light = defLightFraction(def);
         if (def.kind == 1)

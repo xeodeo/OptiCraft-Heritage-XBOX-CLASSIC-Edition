@@ -97,7 +97,7 @@ void PlayerControllerSP::sendBlockRemoving(int_t i, int_t j, int_t k, int_t l)
 		Block *block = Block::blocksList[i1];
 		curBlockDamage += block->blockStrength(mc->thePlayer);
 		if (std::fmod(field_1069_h, 4.0f) == 0.0f && block != nullptr)
-			mc->sndManager->playSound(block->stepSound->getStepSound(), (float)i + 0.5f, (float)j + 0.5f, (float)k + 0.5f, (block->stepSound->getVolume() + 1.0f) / 8.0f, block->stepSound->getPitch() * 0.5f);
+			mc->sndManager->playSound(block->stepSound->getHitSound(), (float)i + 0.5f, (float)j + 0.5f, (float)k + 0.5f, (block->stepSound->getVolume() + 1.0f) / 8.0f, block->stepSound->getPitch() * 0.5f);
 		field_1069_h++;
 		const bool adminFast = AdminHooks::on(AdminHooks::FastBreak);
 		if (adminFast && AdminHooks::fastBreakInstant())

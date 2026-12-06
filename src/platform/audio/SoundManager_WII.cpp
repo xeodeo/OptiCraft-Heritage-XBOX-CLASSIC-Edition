@@ -829,10 +829,22 @@ void SoundManager::playStreaming(const jstring &s, float x, float y, float z, fl
         ticksBeforeMusic = rand.nextInt(1200) + 600;
 }
 
-void SoundManager::playSound(const jstring &s, float x, float y, float z, float volume, float)
+void SoundManager::playSound(const jstring &s, float x, float y, float z, float volume, float pitch)
 {
     if (!loaded || !options || options->soundVolume == 0.0f)
         return;
+
+    std::string url;
+    float range = 0.0f;
+    if (resolveSound1165(s, volume, pitch, range, url))
+    {
+        if (url.empty() || volume <= 0.0f)
+            return;
+        const float attenuation = audioSpatialAttenuationRange(s_listener, x, y, z, range);
+        if (attenuation > 0.0f)
+            wiiPlaySfx(url, std::min(volume, 1.0f) * attenuation * options->soundVolume);
+        return;
+    }
 
     SoundPoolEntry *entry = soundPoolSounds.getRandomSoundFromSoundPool(s);
 #if MC_LOG_LEVEL >= 2
@@ -849,10 +861,19 @@ void SoundManager::playSound(const jstring &s, float x, float y, float z, float 
     }
 }
 
-void SoundManager::playSoundFX(const jstring &s, float volume, float)
+void SoundManager::playSoundFX(const jstring &s, float volume, float pitch)
 {
     if (!loaded || !options || options->soundVolume == 0.0f)
         return;
+
+    std::string url;
+    float range = 0.0f;
+    if (resolveSound1165(s, volume, pitch, range, url))
+    {
+        if (!url.empty())
+            wiiPlaySfx(url, std::min(volume, 1.0f) * 0.25f * options->soundVolume);
+        return;
+    }
 
     SoundPoolEntry *entry = soundPoolSounds.getRandomSoundFromSoundPool(s);
 #if MC_LOG_LEVEL >= 2

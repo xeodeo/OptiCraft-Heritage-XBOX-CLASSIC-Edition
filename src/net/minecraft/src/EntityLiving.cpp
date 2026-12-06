@@ -1346,7 +1346,8 @@ void EntityLiving::fall(float f)
 		if (j > 0)
 		{
 			StepSound *stepsound = Block::blocksList[j]->stepSound;
-			worldObj->playSoundAtEntity(this, stepsound->getStepSound(), stepsound->getVolume() * 0.5f, stepsound->getPitch() * 0.75f);
+			// getFallSound: step sound for 1.5.2 blocks, SoundType fall event for 1.16.5 ones (LivingEntity.playBlockFallSound).
+			worldObj->playSoundAtEntity(this, stepsound->getFallSound(), stepsound->getVolume() * 0.5f, stepsound->getPitch() * 0.75f);
 		}
 	}
 }

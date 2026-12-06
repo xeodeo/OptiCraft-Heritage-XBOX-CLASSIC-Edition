@@ -655,10 +655,24 @@ void SoundManager::playStreaming(const jstring &s, float x, float y, float z, fl
                        0.5f * attenuation, Ps2StreamKind::Streaming);
 }
 
-void SoundManager::playSound(const jstring &s, float x, float y, float z, float volume, float)
+void SoundManager::playSound(const jstring &s, float x, float y, float z, float volume, float pitch)
 {
     if (!loaded || !options || options->soundVolume == 0.0f)
         return;
+
+    // 1.16.5 events: exact file, volume and range. Pitch is not applied here,
+    // as for every other PS2 sound (ps2PlayAdpcm has no pitch).
+    std::string url;
+    float range = 0.0f;
+    if (resolveSound1165(s, volume, pitch, range, url))
+    {
+        if (url.empty() || volume <= 0.0f)
+            return;
+        const float attenuation = audioSpatialAttenuationRange(s_listener, x, y, z, range);
+        if (attenuation > 0.0f)
+            ps2PlayAdpcm(url, std::min(volume, 1.0f) * attenuation * s_ps2SoundVolume, false);
+        return;
+    }
 
     SoundPoolEntry *entry = soundPoolSounds.getRandomSoundFromSoundPool(s);
     if (entry && volume > 0.0f)
@@ -671,10 +685,19 @@ void SoundManager::playSound(const jstring &s, float x, float y, float z, float 
     }
 }
 
-void SoundManager::playSoundFX(const jstring &s, float volume, float)
+void SoundManager::playSoundFX(const jstring &s, float volume, float pitch)
 {
     if (!loaded || !options || options->soundVolume == 0.0f)
         return;
+
+    std::string url;
+    float range = 0.0f;
+    if (resolveSound1165(s, volume, pitch, range, url))
+    {
+        if (!url.empty())
+            ps2PlayAdpcm(url, std::min(volume, 1.0f) * 0.25f * s_ps2SoundVolume, false);
+        return;
+    }
 
     if (soundPoolSounds.numberOfSoundPoolEntries == 0)
     {

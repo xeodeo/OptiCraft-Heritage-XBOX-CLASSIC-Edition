@@ -41,16 +41,14 @@ inline float audioStreamingAttenuation(const AudioListenerState &listener,
     return std::max(0.0f, 1.0f - distance / maxDistance);
 }
 
-inline float audioSpatialAttenuation(const AudioListenerState &listener,
-                                     float sourceX,
-                                     float sourceY,
-                                     float sourceZ,
-                                     float sourceVolume)
+// Linear fall-off to 0 at maxDistance (1.16.5 SoundEngine: AL linear distance,
+// range from SoundManager::resolveSound1165).
+inline float audioSpatialAttenuationRange(const AudioListenerState &listener,
+                                          float sourceX,
+                                          float sourceY,
+                                          float sourceZ,
+                                          float maxDistance)
 {
-    float maxDistance = 16.0f;
-    if (sourceVolume > 1.0f)
-        maxDistance *= sourceVolume;
-
     const float dx = sourceX - listener.x;
     const float dy = sourceY - listener.y;
     const float dz = sourceZ - listener.z;
@@ -62,4 +60,16 @@ inline float audioSpatialAttenuation(const AudioListenerState &listener,
 
     const float distance = std::sqrt(distanceSq);
     return std::max(0.0f, 1.0f - distance / maxDistance);
+}
+
+inline float audioSpatialAttenuation(const AudioListenerState &listener,
+                                     float sourceX,
+                                     float sourceY,
+                                     float sourceZ,
+                                     float sourceVolume)
+{
+    float maxDistance = 16.0f;
+    if (sourceVolume > 1.0f)
+        maxDistance *= sourceVolume;
+    return audioSpatialAttenuationRange(listener, sourceX, sourceY, sourceZ, maxDistance);
 }

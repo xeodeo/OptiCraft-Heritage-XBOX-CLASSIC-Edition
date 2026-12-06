@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <string>
 #include <vector>
 #include "java/Type.h"
@@ -22,6 +23,9 @@ public:
 	void addSound(const jstring &s, const std::string &file);
 	void addStreaming(const jstring &s, const std::string &file);
 	void addMusic(const jstring &s, const std::string &file);
+	// resources/sound1165/<1.16.5 path>: registered by exact path for the
+	// Mojang 1.16.5 sound events (SoundEvents1165), never into a 1.5.2 pool.
+	void addSound1165(const jstring &s, const std::string &file);
 	void playRandomMusicIfReady();
 	void triggerMusicNow() { ticksBeforeMusic = 0; playRandomMusicIfReady(); }
 	bool playMusicFileNow(const std::string &file);
@@ -44,6 +48,12 @@ public:
 
 private:
 	void tryToSetLibraryAndCodecs();
+	// True when s is a 1.16.5 event: then url is the picked file (empty if it
+	// is not installed), and volume, pitch and the hearing range are the ones
+	// Mojang 1.16.5 SoundEngine.play uses. SoundManager1165.cpp.
+	bool resolveSound1165(const jstring &s, float &volume, float &pitch, float &range, std::string &url) const;
+
+	std::map<std::string, std::string> sounds1165;
 
 	static void *sndSystem; // SDL2_mixer / OpenAL handle, opaque pointer
 	SoundPool soundPoolSounds;

@@ -16,6 +16,18 @@ class World;
 // face slices, SupportType.FULL/CENTER, WallBlock.updateShape). The 1.5.2
 // blocks around them keep their own collision boxes: a 1.5.2 fence or pane is
 // tested with the box the port collides with, not with the 1.16.5 one.
+class StepSound;
+
+// from Mojang 1.16.5 SoundType: LANTERN, CHAIN, LODESTONE and SOUL_SOIL, all
+// volume 1 pitch 1, each use a 1.16.5 sound event (StepSound1165).
+namespace Mojang1165Sounds
+{
+StepSound *lantern();
+StepSound *chain();
+StepSound *lodestone();
+StepSound *soulSoil();
+}
+
 namespace Mojang1165Shapes
 {
 // One collision/support box in 1/16 block units (Block.box coordinates).

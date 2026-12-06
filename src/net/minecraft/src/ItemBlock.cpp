@@ -71,7 +71,8 @@ bool ItemBlock::onItemUse(ItemStack* itemstack, EntityPlayer* entityplayer, Worl
                 placedBlock->onBlockPlaced(world, i, j, k, l);
                 placedBlock->onBlockPlacedBy(world, i, j, k, entityplayer);
             }
-            world->playSoundEffect((float)i + 0.5f, (float)j + 0.5f, (float)k + 0.5f, placedBlock->stepSound->getStepSound(), (placedBlock->stepSound->getVolume() + 1.0f) / 2.0f, placedBlock->stepSound->getPitch() * 0.8f);
+            // getPlaceSound as in 1.5.2 ItemBlock (and 1.16.5 BlockItem: the SoundType place event).
+            world->playSoundEffect((float)i + 0.5f, (float)j + 0.5f, (float)k + 0.5f, placedBlock->stepSound->getPlaceSound(), (placedBlock->stepSound->getVolume() + 1.0f) / 2.0f, placedBlock->stepSound->getPitch() * 0.8f);
             itemstack->stackSize--;
         }
         return true;

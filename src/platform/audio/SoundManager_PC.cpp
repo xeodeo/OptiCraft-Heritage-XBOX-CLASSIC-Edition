@@ -477,6 +477,18 @@ void SoundManager::playSound(const jstring &s, float f, float f1, float f2, floa
 {
     if (!loaded || !options || options->soundVolume == 0.0f) return;
 
+    std::string url;
+    float range = 0.0f;
+    if (resolveSound1165(s, f3, f4, range, url))
+    {
+        if (url.empty() || f3 <= 0.0f)
+            return;
+        const float attenuation = audioSpatialAttenuationRange(s_listener, f, f1, f2, range);
+        if (attenuation > 0.0f)
+            playPCM(loadSound(url, f4), std::min(f3, 1.0f) * attenuation, false, AudioBus::Sound);
+        return;
+    }
+
     SoundPoolEntry *entry = soundPoolSounds.getRandomSoundFromSoundPool(s);
     if (entry != nullptr && f3 > 0.0f)
     {
@@ -493,6 +505,15 @@ void SoundManager::playSound(const jstring &s, float f, float f1, float f2, floa
 void SoundManager::playSoundFX(const jstring &s, float f, float f1)
 {
     if (!loaded || !options || options->soundVolume == 0.0f) return;
+
+    std::string url;
+    float range = 0.0f;
+    if (resolveSound1165(s, f, f1, range, url))
+    {
+        if (!url.empty())
+            playPCM(loadSound(url, f1), (f > 1.0f ? 1.0f : f) * 0.25f, false, AudioBus::Sound);
+        return;
+    }
 
     SoundPoolEntry *entry = soundPoolSounds.getRandomSoundFromSoundPool(s);
     if (entry != nullptr)
