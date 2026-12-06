@@ -987,19 +987,27 @@ void GuiContainerCreative::drawGuiContainerForegroundLayer()
 void GuiContainerCreative::drawGuiContainerBackgroundLayer(float_t)
 {
     renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
-    RenderHelper::enableGUIStandardItemLighting();
+    renderDisable(RenderCapability::Lighting);
 
     CreativeTabs *currentTab = (selectedTabIndex >= 0 && selectedTabIndex < 12)
         ? CreativeTabs::creativeTabArray[selectedTabIndex]
         : CreativeTabs::tabBlock;
 
+    // WHY: Separate tab background quads from tab item icons so all 11 inactive
+    // tab backgrounds share one /gui/allitems.png bind (and one PS2 2D sprite
+    // batch) instead of alternating /gui/allitems.png <-> item atlases and
+    // toggling DepthTest/Lighting 12 times per frame. Tab icons lie strictly
+    // outside the main panel rect (y = guiTop-19..-3 and guiTop+ySize+3..+19),
+    // so drawing all 12 icons in one pass after the active tab background is
+    // pixel-identical.
+    const int_t allItemsTex = mc->renderEngine->getTexture("/gui/allitems.png");
+    mc->renderEngine->bindTexture(allItemsTex);
     for (int i = 0; i < 12; ++i)
     {
         CreativeTabs *tab = CreativeTabs::creativeTabArray[i];
         if (tab != nullptr && tab->getTabIndex() != selectedTabIndex)
         {
-            mc->renderEngine->bindTexture(mc->renderEngine->getTexture("/gui/allitems.png"));
-            renderCreativeTab(tab);
+            renderCreativeTabBackground(tab);
         }
     }
 
@@ -1017,14 +1025,40 @@ void GuiContainerCreative::drawGuiContainerBackgroundLayer(float_t)
     int_t scrollY = guiTop + 18;
     int_t scrollBottom = scrollY + 112;
 
-    mc->renderEngine->bindTexture(mc->renderEngine->getTexture("/gui/allitems.png"));
+    mc->renderEngine->bindTexture(allItemsTex);
     if (currentTab->shouldHidePlayerInventory())
     {
         int_t thumbOffset = (int_t)((float_t)(scrollBottom - scrollY - 17) * currentScroll);
         drawTexturedModalRect(scrollX, scrollY + thumbOffset, 232 + (needsScrollBars() ? 0 : 12), 0, 12, 15);
     }
 
-    renderCreativeTab(currentTab);
+    renderCreativeTabBackground(currentTab);
+
+    RenderHelper::enableGUIStandardItemLighting();
+    zLevel = 100.0f;
+    itemRenderer->zLevel = 100.0f;
+    renderEnable(RenderCapability::Lighting);
+    renderEnable(RenderCapability::RescaleNormal);
+#if PLATFORM_GUI_FORCE_DEPTH_DISABLED
+    renderEnable(RenderCapability::DepthTest);
+    renderDepthMask(true);
+    renderDepthFunc(RenderCompare::LessEqual);
+#endif
+    for (int i = 0; i < 12; ++i)
+    {
+        CreativeTabs *tab = CreativeTabs::creativeTabArray[i];
+        if (tab != nullptr && tab->getTabIndex() != selectedTabIndex)
+        {
+            renderCreativeTabIcon(tab);
+        }
+    }
+    renderCreativeTabIcon(currentTab);
+#if PLATFORM_GUI_FORCE_DEPTH_DISABLED
+    renderDisable(RenderCapability::DepthTest);
+#endif
+    renderDisable(RenderCapability::Lighting);
+    itemRenderer->zLevel = 0.0f;
+    zLevel = 0.0f;
 
     if (currentTab == CreativeTabs::tabInventory)
     {
@@ -1045,7 +1079,7 @@ void GuiContainerCreative::drawGuiContainerBackgroundLayer(float_t)
 #endif
 }
 
-void GuiContainerCreative::renderCreativeTab(CreativeTabs *tab)
+void GuiContainerCreative::renderCreativeTabBackground(CreativeTabs *tab)
 {
     if (tab == nullptr)
         return;
@@ -1076,15 +1110,31 @@ void GuiContainerCreative::renderCreativeTab(CreativeTabs *tab)
         y += ySize - 4;
     }
 
-    renderDisable(RenderCapability::Lighting);
     drawTexturedModalRect(x, y, u, v, w, h);
-    zLevel = 100.0f;
-    itemRenderer->zLevel = 100.0f;
+}
+
+void GuiContainerCreative::renderCreativeTabIcon(CreativeTabs *tab)
+{
+    if (tab == nullptr)
+        return;
+
+    bool isFirstRow = tab->isTabInFirstRow();
+    int_t col = tab->getTabColumn();
+    int_t x = guiLeft + 28 * col;
+    int_t y = guiTop;
+
+    if (col == 5)
+        x = guiLeft + xSize - 28;
+    else if (col > 0)
+        x += col;
+
+    if (isFirstRow)
+        y -= 28;
+    else
+        y += ySize - 4;
+
     x += 6;
     y += 8 + (isFirstRow ? 1 : -1);
-
-    renderEnable(RenderCapability::Lighting);
-    renderEnable(RenderCapability::RescaleNormal);
 
     int idx = tab->getTabIndex();
     if (idx >= 0 && idx < 12)
@@ -1096,19 +1146,33 @@ void GuiContainerCreative::renderCreativeTab(CreativeTabs *tab)
         ItemStack *icon = s_tabIcons[idx];
         if (icon != nullptr)
         {
-#if PLATFORM_GUI_FORCE_DEPTH_DISABLED
-            renderEnable(RenderCapability::DepthTest);
-            renderDepthMask(true);
-            renderDepthFunc(RenderCompare::LessEqual);
-#endif
             itemRenderer->renderItemIntoGUI(fontRenderer, mc->renderEngine, icon, x, y);
             itemRenderer->renderItemOverlayIntoGUI(fontRenderer, mc->renderEngine, icon, x, y);
-#if PLATFORM_GUI_FORCE_DEPTH_DISABLED
-            renderDisable(RenderCapability::DepthTest);
-#endif
         }
     }
+}
 
+void GuiContainerCreative::renderCreativeTab(CreativeTabs *tab)
+{
+    if (tab == nullptr)
+        return;
+
+    renderDisable(RenderCapability::Lighting);
+    renderCreativeTabBackground(tab);
+
+    zLevel = 100.0f;
+    itemRenderer->zLevel = 100.0f;
+    renderEnable(RenderCapability::Lighting);
+    renderEnable(RenderCapability::RescaleNormal);
+#if PLATFORM_GUI_FORCE_DEPTH_DISABLED
+    renderEnable(RenderCapability::DepthTest);
+    renderDepthMask(true);
+    renderDepthFunc(RenderCompare::LessEqual);
+#endif
+    renderCreativeTabIcon(tab);
+#if PLATFORM_GUI_FORCE_DEPTH_DISABLED
+    renderDisable(RenderCapability::DepthTest);
+#endif
     renderDisable(RenderCapability::Lighting);
     itemRenderer->zLevel = 0.0f;
     zLevel = 0.0f;

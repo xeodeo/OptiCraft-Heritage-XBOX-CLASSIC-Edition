@@ -46,6 +46,8 @@ protected:
     bool func_74232_a(CreativeTabs *tab, int_t mouseX, int_t mouseY);
     bool renderCreativeInventoryHoveringText(CreativeTabs *tab, int_t mouseX, int_t mouseY);
     void renderCreativeTab(CreativeTabs *tab);
+    void renderCreativeTabBackground(CreativeTabs *tab);
+    void renderCreativeTabIcon(CreativeTabs *tab);
     void drawCreativeTabHoveringText(const std::string &text, int_t x, int_t y);
     bool isPointInRegion(int_t x, int_t y, int_t w, int_t h, int_t pointX, int_t pointY);
     bool needsScrollBars();
