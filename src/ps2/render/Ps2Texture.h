@@ -70,6 +70,7 @@ bool ps2_texture_evicted(unsigned int name);
 typedef void (*Ps2TextureReloadFn)(unsigned int name);
 void ps2_texture_set_reload_callback(Ps2TextureReloadFn fn);
 void ps2_texture_frame_tick();
+unsigned int ps2_texture_frame_count();
 
 #ifdef __cplusplus
 extern "C" {

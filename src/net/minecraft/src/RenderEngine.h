@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 #include <map>
 #include <memory>
 #include <string>
@@ -107,6 +108,14 @@ private:
 	// A rejected async request normally means the four PS2 I/O slots are busy.
 	// Retry that queue admission quickly; actual I/O/decode failures use the longer interval above.
 	static constexpr int_t TEXTURE_QUEUE_RETRY_INTERVAL = 4;
+#if PLATFORM_PS2
+	// Frames to wait before retrying a texture whose GS VRAM upload failed.
+	// WHY: On real PS2 with full 4 MB GS VRAM, GuiContainerCreative calls
+	// getTexture("/gui/allitems.png") 12 times per frame; without a cooldown,
+	// each failed call deletes the name (dmaKit_wait_fast) and immediately
+	// re-decodes and PSMT8-quantizes the 256x256 PNG (~55k retries in netlog).
+	static constexpr std::uint32_t PS2_VRAM_RETRY_FRAMES = 60;
+#endif
 	int_t averageColor(int_t i, int_t j);
 	int_t weightedAverageColor(int_t i, int_t j);
 	void updateTextureSubImageRegion(int_t texture, int_t x, int_t y, int_t width, int_t height, const byte_t *pixels);
@@ -157,6 +166,11 @@ private:
 	bool blurTexture;
 	bool backgroundTextureLoadingEnabled;
 	std::map<std::string, bool> asyncTextureLoads;
+#if PLATFORM_PS2
+	// Paths whose native GS VRAM upload failed, mapped to the earliest
+	// ps2_texture_frame_count() at which getTexture() may retry decoding/upload.
+	std::map<std::string, std::uint32_t> ps2VramFailedUntilFrame;
+#endif
 	TexturePackList *texturePack;
 	std::unique_ptr<BufferedImage> missingTextureImage;
 };

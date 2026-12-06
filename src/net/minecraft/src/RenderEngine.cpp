@@ -769,6 +769,23 @@ int_t RenderEngine::getTexture(const std::string &s)
 		return it->second;
 	}
 
+#if PLATFORM_PS2
+	// WHY: When GS VRAM is full, an uncached path used to re-decode and
+	// PSMT8-quantize its PNG on every getTexture() call in the same frame
+	// (e.g. 12x/frame for /gui/allitems.png in GuiContainerCreative). Throttle
+	// retries until PS2_VRAM_RETRY_FRAMES have elapsed or a texture is freed.
+	{
+		auto vramIt = ps2VramFailedUntilFrame.find(s);
+		if (vramIt != ps2VramFailedUntilFrame.end())
+		{
+			const std::uint32_t nowFrame = ps2_texture_frame_count();
+			if (static_cast<std::int32_t>(vramIt->second - nowFrame) > 0)
+				return 0;
+			ps2VramFailedUntilFrame.erase(vramIt);
+		}
+	}
+#endif
+
 	std::vector<int_t> single(1);
 	GLAllocation::generateTextureNames(single);
 	int_t texture = single[0];
@@ -799,9 +816,10 @@ int_t RenderEngine::getTexture(const std::string &s)
 		setupTexture(missingTextureImage.get(), texture, isTileAtlasResource(s), isTerrainAlphaFixResource(s));
 		if (!renderTextureIsValid(texture))
 		{
+			ps2VramFailedUntilFrame[s] = ps2_texture_frame_count() + PS2_VRAM_RETRY_FRAMES;
 			int_t name = texture;
 			renderDeleteTextures(1, &name);
-			return texture;
+			return 0;
 		}
 
 		textureMap[s] = texture;
@@ -834,13 +852,18 @@ int_t RenderEngine::getTexture(const std::string &s)
 #endif
 
 	// Some backends can reject an upload because native texture memory is exhausted.
-	// Do not cache a broken texture id; retry the whole load on the next bind.
+	// Do not cache a broken texture id; retry the whole load on the next bind
+	// (throttled on PS2 by ps2VramFailedUntilFrame so VRAM exhaustion cannot
+	// trigger repeated PNG decodes and dmaKit_wait_fast stalls every frame).
 	if (!textureValid)
 	{
 		MC_LOG_DEBUG("render", "getTexture('%s'): upload failed, will retry next bind\n", s.c_str());
+#if PLATFORM_PS2
+		ps2VramFailedUntilFrame[s] = ps2_texture_frame_count() + PS2_VRAM_RETRY_FRAMES;
+#endif
 		int_t name = texture;
 		renderDeleteTextures(1, &name);
-		return texture;
+		return 0;
 	}
 	textureMap[s] = texture;
 	if (!loaded)
@@ -1792,6 +1815,10 @@ void RenderEngine::deleteTexture(int_t i)
 	textureDimensions.erase(i);
 	int texture = static_cast<int>(i);
 	renderDeleteTextures(1, &texture);
+#if PLATFORM_PS2
+	// Releasing any texture frees GS VRAM, so allow stalled paths to retry immediately.
+	ps2VramFailedUntilFrame.clear();
+#endif
 }
 
 void RenderEngine::releaseTexture(const std::string &s)
@@ -1960,6 +1987,7 @@ void RenderEngine::refreshTextures()
 #if PLATFORM_PS2
 	Ps2AsyncAssetLoader::cancelAll();
 	asyncTextureLoads.clear();
+	ps2VramFailedUntilFrame.clear();
 #endif
 	dynamicTexturesUpdated = false;
 	for (auto &entry : urlToImageDataMap)

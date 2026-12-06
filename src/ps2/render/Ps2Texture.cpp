@@ -437,6 +437,10 @@ void ps2_texture_frame_tick() {
     s_texFrame++;
 }
 
+unsigned int ps2_texture_frame_count() {
+    return static_cast<unsigned int>(s_texFrame);
+}
+
 bool ps2_texture_evicted(unsigned int name) {
     return name > 0 && name < PS2_MAX_TEX && s_tex[name].valid && s_tex[name].evicted;
 }
