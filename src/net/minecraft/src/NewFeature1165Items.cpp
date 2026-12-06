@@ -15,6 +15,7 @@
 #include "EnchantmentHelper.h"
 #include "EntityPlayer.h"
 #include "InventoryPlayer.h"
+#include "ItemCrossbow.h"
 #include "ItemRecord.h"
 #include "ItemStack.h"
 #include "MathHelper.h"
@@ -39,6 +40,11 @@ const Name kNames[] = {
     {"music_disc_pigstep", "Music Disc", "Disco de música"},
     {"spectral_arrow", "Spectral Arrow", "Flecha espectral"},
     {"potion.glowing", "Glowing", "Luminiscencia"},
+    {"crossbow", "Crossbow", "Ballesta"},
+    {"item.minecraft.crossbow.projectile", "Projectile:", "Proyectil:"},
+    {"quick_charge", "Quick Charge", "Carga rápida"},
+    {"multishot", "Multishot", "Multidisparo"},
+    {"piercing", "Piercing", "Perforación"},
 };
 }
 
@@ -69,12 +75,63 @@ public:
     int getMaxEnchantability(int level) const override { return getMinEnchantability(level) + 15; }
     int getMaxLevel() const override { return 3; }
 };
+
+// from Mojang 1.16.5 QuickChargeEnchantment: UNCOMMON (5), CROSSBOW,
+// cost 12 + (level - 1) * 20 .. 50, max level 3.
+class EnchantmentQuickCharge : public Enchantment
+{
+public:
+    explicit EnchantmentQuickCharge(int id) : Enchantment(id, 5, EnumEnchantmentType::crossbow)
+    {
+        setName("quick_charge");
+    }
+    int getMinEnchantability(int level) const override { return 12 + (level - 1) * 20; }
+    int getMaxEnchantability(int) const override { return 50; }
+    int getMaxLevel() const override { return 3; }
+};
+
+// from Mojang 1.16.5 MultiShotEnchantment: RARE (2), CROSSBOW, cost 20 .. 50,
+// max level 1, not with Piercing.
+class EnchantmentMultishot : public Enchantment
+{
+public:
+    explicit EnchantmentMultishot(int id) : Enchantment(id, 2, EnumEnchantmentType::crossbow)
+    {
+        setName("multishot");
+    }
+    int getMinEnchantability(int) const override { return 20; }
+    int getMaxEnchantability(int) const override { return 50; }
+    int getMaxLevel() const override { return 1; }
+    bool canApplyTogether(const Enchantment *other) const override
+    {
+        return Enchantment::canApplyTogether(other) && other != Mojang1165Enchantments::piercing;
+    }
+};
+
+// from Mojang 1.16.5 ArrowPiercingEnchantment: COMMON (10), CROSSBOW,
+// cost 1 + (level - 1) * 10 .. 50, max level 4, not with Multishot.
+class EnchantmentPiercing : public Enchantment
+{
+public:
+    explicit EnchantmentPiercing(int id) : Enchantment(id, 10, EnumEnchantmentType::crossbow)
+    {
+        setName("piercing");
+    }
+    int getMinEnchantability(int level) const override { return 1 + (level - 1) * 10; }
+    int getMaxEnchantability(int) const override { return 50; }
+    int getMaxLevel() const override { return 4; }
+    bool canApplyTogether(const Enchantment *other) const override
+    {
+        return Enchantment::canApplyTogether(other) && other != Mojang1165Enchantments::multishot;
+    }
+};
 }
 
 namespace Mojang1165Items
 {
 Item *musicDiscPigstep = nullptr;
 Item *spectralArrow = nullptr;
+Item *crossbow = nullptr;
 
 void registerItems()
 {
@@ -93,6 +150,12 @@ void registerItems()
         ->setTextureFile("/newfeatures_items.png")
         ->setIconIndex(ICON_SPECTRAL_ARROW)
         ->setItemName("spectral_arrow");
+
+    // from Mojang 1.16.5 Items.CROSSBOW (CrossbowItem, see ItemCrossbow).
+    crossbow = (new ItemCrossbow(CROSSBOW_ID - 256))
+        ->setTextureFile("/newfeatures_items.png")
+        ->setIconIndex(ICON_CROSSBOW_STANDBY)
+        ->setItemName("crossbow");
 }
 
 void addRecipes(CraftingManager *manager)
@@ -100,6 +163,12 @@ void addRecipes(CraftingManager *manager)
     // from Mojang 1.16.5 recipe spectral_arrow: glowstone dust around an arrow -> 2.
     if (manager != nullptr && spectralArrow != nullptr && Item::arrow != nullptr && Item::lightStoneDust != nullptr)
         manager->addRecipe(new ItemStack(spectralArrow, 2), { " # ", "#X#", " # ", '#', Item::lightStoneDust, 'X', Item::arrow });
+    // from Mojang 1.16.5 recipe crossbow: "#&#", "~$~", " # " (stick, iron
+    // ingot, string, tripwire hook).
+    if (manager != nullptr && crossbow != nullptr && Item::stick != nullptr && Item::ingotIron != nullptr &&
+        Item::silk != nullptr && Block::tripWireSource != nullptr)
+        manager->addRecipe(new ItemStack(crossbow, 1), { "#&#", "~$~", " # ", '#', Item::stick, '&', Item::ingotIron,
+                                                         '~', Item::silk, '$', Block::tripWireSource });
 }
 
 int findBowAmmoSlot(EntityPlayer *player)
@@ -126,6 +195,9 @@ void initCreativeTabs()
     // TAB_COMBAT, as the arrow.
     if (spectralArrow != nullptr)
         spectralArrow->setCreativeTab(CreativeTabs::tabCombat);
+    // TAB_COMBAT.
+    if (crossbow != nullptr)
+        crossbow->setCreativeTab(CreativeTabs::tabCombat);
 }
 }
 
@@ -143,15 +215,24 @@ void init()
 namespace Mojang1165Enchantments
 {
 Enchantment *soulSpeed = nullptr;
+Enchantment *quickCharge = nullptr;
+Enchantment *multishot = nullptr;
+Enchantment *piercing = nullptr;
 
 void init()
 {
     soulSpeed = new EnchantmentSoulSpeed(SOUL_SPEED_ID);
+    quickCharge = new EnchantmentQuickCharge(QUICK_CHARGE_ID);
+    multishot = new EnchantmentMultishot(MULTISHOT_ID);
+    piercing = new EnchantmentPiercing(PIERCING_ID);
 }
 
 void clear()
 {
     soulSpeed = nullptr;
+    quickCharge = nullptr;
+    multishot = nullptr;
+    piercing = nullptr;
 }
 
 bool is1165(const Enchantment *enchantment)

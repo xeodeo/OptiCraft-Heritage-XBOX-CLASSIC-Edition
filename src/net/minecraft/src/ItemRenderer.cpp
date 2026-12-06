@@ -23,6 +23,7 @@
 #include "platform/RenderAPI.h"
 #include "platform/Resources.h"
 #include "java/System.h"
+#include "ItemCrossbow.h"
 
 namespace {
 // Mod block items that ship their own flat icon (ChocoCraft straw) draw it
@@ -91,7 +92,16 @@ void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack) 
     renderItem(entityliving, itemstack, 0);
 }
 
+const ItemTransform1165 ItemRenderer::kCrossbowFirstPersonRight = {
+    -90.0f, 0.0f, -55.0f, 1.13f / 16.0f, 3.2f / 16.0f, 1.13f / 16.0f, 0.68f};
+const ItemTransform1165 ItemRenderer::kCrossbowThirdPersonRight = {
+    -90.0f, 0.0f, -60.0f, 2.0f / 16.0f, 0.1f / 16.0f, -3.0f / 16.0f, 0.9f};
+
 void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass) {
+    renderItem(entityliving, itemstack, renderPass, nullptr);
+}
+
+void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass, const ItemTransform1165* display) {
     if (!isRenderableStack(itemstack)) {
         return;
     }
@@ -131,11 +141,27 @@ void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, 
         float maxV = useCustomTex ? 1.0f : (static_cast<float>((icon / 16) * 16) + 15.99f) / 256.0f;
 
         renderEnable(RenderCapability::RescaleNormal);
-        renderTranslate(0.0f, -0.3f, 0.0f);
-        renderScale(1.5f, 1.5f, 1.5f);
-        renderRotate(50.0f, 0.0f, 1.0f, 0.0f);
-        renderRotate(335.0f, 0.0f, 0.0f, 1.0f);
-        renderTranslate(-0.9375f, -0.0625f, 0.0f);
+        if (display != nullptr) {
+            // from Mojang 1.16.5 ItemTransform.apply (translate, Quaternion(x, y, z)
+            // = rotate X then Y then Z, scale) and ItemRenderer.render's
+            // translate(-0.5, -0.5, -0.5). The item/generated layer spans x, y
+            // 0..1 at z 7.5/16..8.5/16 with u growing with x; the 1.5.2 slab below
+            // has u mirrored and z -1/16..0, so it is turned 180 degrees about Y
+            // and moved there: translate(-0.5 + 1, -0.5, -0.5 + 7.5/16).
+            renderTranslate(display->tx, display->ty, display->tz);
+            renderRotate(display->rotX, 1.0f, 0.0f, 0.0f);
+            renderRotate(display->rotY, 0.0f, 1.0f, 0.0f);
+            renderRotate(display->rotZ, 0.0f, 0.0f, 1.0f);
+            renderScale(display->scale, display->scale, display->scale);
+            renderTranslate(0.5f, -0.5f, -0.03125f);
+            renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
+        } else {
+            renderTranslate(0.0f, -0.3f, 0.0f);
+            renderScale(1.5f, 1.5f, 1.5f);
+            renderRotate(50.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(335.0f, 0.0f, 0.0f, 1.0f);
+            renderTranslate(-0.9375f, -0.0625f, 0.0f);
+        }
 #ifdef PS2_PLATFORM
         const bool renderedCachedBow = Item::bow != nullptr && itemstack->itemID == Item::bow->shiftedIndex &&
             renderCachedBowIn2D(tessellator, icon, maxU, minV, minU, maxV);
@@ -396,6 +422,52 @@ void ItemRenderer::renderItemInFirstPerson(float partialTick) {
         MapData* mapdata = static_cast<ItemMap*>(Item::mapItem)->getMapData(itemstack, mc->theWorld);
         if (mapdata != nullptr)
             field_28131_f->renderMap(player, mc->renderEngine, mapdata);
+        renderPopMatrix();
+    } else if (heldItem != nullptr && ItemCrossbow::isCrossbow(itemstack)) {
+        // from Mojang 1.16.5 ItemInHandRenderer.renderArmWithItem, crossbow in
+        // the main (right) hand; equip is 1.16.5 equipProgress (1 - height).
+        renderPushMatrix();
+        const float equip = 1.0f - equipped;
+        const float swing = player->getSwingProgress(partialTick);
+        const bool charged = ItemCrossbow::isCharged(itemstack);
+        if (player->getItemInUse() == itemstack && player->getItemInUseCount() > 0) {
+            renderTranslate(0.56f, -0.52f + equip * -0.6f, -0.72f);
+            renderTranslate(-0.4785682f, -0.094387f, 0.05731531f);
+            renderRotate(-11.935f, 1.0f, 0.0f, 0.0f);
+            renderRotate(65.3f, 0.0f, 1.0f, 0.0f);
+            renderRotate(-9.785f, 0.0f, 0.0f, 1.0f);
+            const float used = static_cast<float>(itemstack->getMaxItemUseDuration()) -
+                               (static_cast<float>(player->getItemInUseCount()) - partialTick + 1.0f);
+            float pull = used / static_cast<float>(ItemCrossbow::getChargeDuration(itemstack));
+            if (pull > 1.0f) {
+                pull = 1.0f;
+            }
+            if (pull > 0.1f) {
+                const float shake = MathHelper::sin((used - 0.1f) * 1.3f) * (pull - 0.1f);
+                renderTranslate(0.0f, shake * 0.004f, 0.0f);
+            }
+            renderTranslate(0.0f, 0.0f, pull * 0.04f);
+            renderScale(1.0f, 1.0f, 1.0f + pull * 0.2f);
+            renderRotate(-45.0f, 0.0f, 1.0f, 0.0f);
+        } else {
+            const float sqrtSwing = MathHelper::sqrt_float(swing);
+            renderTranslate(-0.4f * MathHelper::sin(sqrtSwing * 3.1415927f),
+                            0.2f * MathHelper::sin(sqrtSwing * 3.1415927f * 2.0f),
+                            -0.2f * MathHelper::sin(swing * 3.1415927f));
+            renderTranslate(0.56f, -0.52f + equip * -0.6f, -0.72f);
+            // applyItemArmAttackTransform.
+            const float swingSq = MathHelper::sin(swing * swing * 3.1415927f);
+            renderRotate(45.0f + swingSq * -20.0f, 0.0f, 1.0f, 0.0f);
+            const float swingRoot = MathHelper::sin(sqrtSwing * 3.1415927f);
+            renderRotate(swingRoot * -20.0f, 0.0f, 0.0f, 1.0f);
+            renderRotate(swingRoot * -80.0f, 1.0f, 0.0f, 0.0f);
+            renderRotate(-45.0f, 0.0f, 1.0f, 0.0f);
+            if (charged && swing < 0.001f) {
+                renderTranslate(-0.641864f, 0.0f, 0.0f);
+                renderRotate(10.0f, 0.0f, 1.0f, 0.0f);
+            }
+        }
+        renderItem(player, itemstack, 0, &kCrossbowFirstPersonRight);
         renderPopMatrix();
     } else if (itemstack != nullptr && heldItem != nullptr) {
         renderPushMatrix();

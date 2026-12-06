@@ -275,7 +275,10 @@ void CreativeTabCombat::displayAllReleventItems(std::vector<ItemStack *> &list)
         EnumEnchantmentType::armor_legs,
         EnumEnchantmentType::armor_torso,
         EnumEnchantmentType::bow,
-        EnumEnchantmentType::weapon
+        EnumEnchantmentType::weapon,
+        // from Mojang 1.16.5 CreativeModeTab.TAB_COMBAT (CROSSBOW category);
+        // its books only show in NewFeatures worlds (func_92116_a filter).
+        EnumEnchantmentType::crossbow
     });
 }
 

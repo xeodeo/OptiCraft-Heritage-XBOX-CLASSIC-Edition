@@ -142,6 +142,24 @@ void ModelBiped::setRotationAngles(float f, float f1, float f2, float f3, float 
 	}
 	bipedRightArm->rotateAngleY = 0.0f;
 	bipedLeftArm->rotateAngleY = 0.0f;
+	if (crossbowPose == 1)
+	{
+		// from Mojang 1.16.5 AnimationUtils.animateCrossbowCharge (right handed).
+		bipedRightArm->rotateAngleY = -0.8f;
+		bipedRightArm->rotateAngleX = -0.97079635f;
+		bipedLeftArm->rotateAngleX = bipedRightArm->rotateAngleX;
+		const float t = crossbowCharge;
+		bipedLeftArm->rotateAngleY = 0.4f + t * (0.85f - 0.4f);
+		bipedLeftArm->rotateAngleX = bipedLeftArm->rotateAngleX + t * (-1.5707964f - bipedLeftArm->rotateAngleX);
+	}
+	else if (crossbowPose == 2)
+	{
+		// from Mojang 1.16.5 AnimationUtils.animateCrossbowHold (right handed).
+		bipedRightArm->rotateAngleY = -0.3f + bipedHead->rotateAngleY;
+		bipedLeftArm->rotateAngleY = 0.6f + bipedHead->rotateAngleY;
+		bipedRightArm->rotateAngleX = -1.5707964f + bipedHead->rotateAngleX + 0.1f;
+		bipedLeftArm->rotateAngleX = -1.5f + bipedHead->rotateAngleX;
+	}
 	if (onGround > -9990.0f)
 	{
 		float f6 = onGround;

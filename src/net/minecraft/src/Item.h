@@ -25,7 +25,8 @@ public:
     virtual Item* setMaxStackSize(int size);
     virtual Item* setIconCoord(int x, int y);
     virtual int getIconFromDamage(int damage);
-    int getIconIndex(ItemStack* itemstack);
+    // Virtual for Mojang 1.16.5 item model overrides (crossbow pull/charged).
+    virtual int getIconIndex(ItemStack* itemstack);
     virtual bool onItemUse(ItemStack* itemstack, EntityPlayer* entityplayer, World* world, int i, int j, int k, int l);
     virtual float getStrVsBlock(ItemStack* itemstack, Block* block);
     virtual ItemStack* onItemRightClick(ItemStack* itemstack, World* world, EntityPlayer* entityplayer);
@@ -33,6 +34,11 @@ public:
     virtual EnumAction getItemUseAction(ItemStack* itemstack);
     virtual int getMaxItemUseDuration(ItemStack* itemstack);
     virtual void onPlayerStoppedUsing(ItemStack* itemstack, World* world, EntityPlayer* entityplayer, int timeLeft);
+    // from Mojang 1.16.5 Item.onUseTick (called every tick with the remaining
+    // use ticks) and Item.useOnRelease (the use never completes by itself; only
+    // the crossbow). 1.5.2 items: nothing, false.
+    virtual void onUsingItemTick(ItemStack*, World*, EntityPlayer*, int) {}
+    virtual bool useOnRelease(ItemStack*) { return false; }
     int getItemStackLimit();
     virtual int getMetadata(int damage);
     virtual int getPlacedBlockMetadata(int damage);

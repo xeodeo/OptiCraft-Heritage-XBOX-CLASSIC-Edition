@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "Entity.h"
 #include "java/Type.h"
 
@@ -8,6 +10,8 @@ class EntityLiving;
 class EntityPlayer;
 class NBTTagCompound;
 class Item;
+class Vec3D;
+class MovingObjectPosition;
 
 // net.minecraft.src.EntityArrow
 class EntityArrow : public Entity
@@ -41,6 +45,16 @@ public:
 	virtual Item *getArrowItem();
 	virtual void doPostHurtEffects(EntityLiving *target);
 
+	// from Mojang 1.16.5 Projectile.shoot (crossbow): normalize, add the
+	// gaussian spread, scale; no renormalizing as setArrowHeading does.
+	void shoot1165(double x, double y, double z, float velocity, float inaccuracy);
+	// from Mojang 1.16.5 AbstractArrow crossbow state: PierceLevel, the hit
+	// sound (item.crossbow.hit instead of the arrow hit) and ShotFromCrossbow.
+	void setPierceLevel(int_t level) { pierceLevel = level; }
+	int_t getPierceLevel() const { return pierceLevel; }
+	void setCrossbowHitSound(bool value) { crossbowHitSound = value; }
+	void setShotFromCrossbow(bool value) { shotFromCrossbow = value; }
+
 	void setDamage(double value);
 	double getDamage() const;
 	void setKnockbackStrength(int_t strength);
@@ -57,6 +71,9 @@ public:
 	bool doesArrowBelongToPlayer;
 	int_t arrowShake;
 	bool arrowCritical;
+	// from Mojang 1.16.5 AbstractArrow.Pickup.CREATIVE_ONLY (crossbow extra
+	// shots and creative shots): only a creative player takes it, with no item.
+	bool creativeOnlyPickup = false;
 	// Compatibility alias for older callers. Use getShootingEntity() for lifetime-safe access.
 	EntityLiving *owner;
 
@@ -66,4 +83,13 @@ private:
 	double damage;
 	int_t knockbackStrength;
 	int_t shootingEntityId;
+	int_t pierceLevel = 0;
+	bool crossbowHitSound = false;
+	bool shotFromCrossbow = false;
+	// AbstractArrow.piercingIgnoreEntityIds.
+	std::vector<int_t> piercingIgnoreEntityIds;
+
+	const char *hitSoundName() const;
+	void onArrowHit(MovingObjectPosition *hit, EntityLiving *shooter);
+	Entity *findHitEntity(Vec3D *start, Vec3D *end, EntityLiving *shooter);
 };

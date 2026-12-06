@@ -1,5 +1,6 @@
 #include "EntityPlayer.h"
 #include "mods/adminmode/AdminHooks.h"
+#include "ItemCrossbow.h"
 #include "EnchantmentThorns.h"
 #include "InventoryEnderChest.h"
 #include "java/Math.h"
@@ -202,10 +203,20 @@ void EntityPlayer::onUpdate()
 		}
 		else
 		{
-			if (itemInUseCount <= 25 && itemInUseCount % 4 == 0)
-				updateItemUse(current, 5);
-			if (--itemInUseCount == 0 && !worldObj->multiplayerWorld)
-				handleItemUseFinish();
+			// from Mojang 1.16.5 LivingEntity.updatingUsingItem: onUseTick with the
+			// remaining ticks first; a useOnRelease item (crossbow) never completes,
+			// its count keeps going down until it is released.
+			Item *usedItem = current->getItem();
+			if (usedItem != nullptr)
+				usedItem->onUsingItemTick(current, worldObj, this, itemInUseCount);
+			if (itemInUse == current)
+			{
+				if (itemInUseCount <= 25 && itemInUseCount % 4 == 0)
+					updateItemUse(current, 5);
+				if (--itemInUseCount == 0 && !worldObj->multiplayerWorld &&
+				    (usedItem == nullptr || !usedItem->useOnRelease(current)))
+					handleItemUseFinish();
+			}
 		}
 	}
 
@@ -1551,6 +1562,10 @@ int_t EntityPlayer::getItemIcon(ItemStack *itemstack, int_t renderPass)
 	{
 		return item->func_46057_a(itemstack->getItemDamage(), renderPass);
 	}
+
+	// from Mojang 1.16.5 ItemProperties for the crossbow, with this player as holder.
+	if (ItemCrossbow::isCrossbow(itemstack))
+		return ItemCrossbow::iconFor(itemstack, this);
 
 	if (itemInUse != nullptr && itemstack->itemID == Item::bow->shiftedIndex)
 	{

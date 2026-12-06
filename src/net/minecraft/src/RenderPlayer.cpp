@@ -1,6 +1,8 @@
 #include "RenderPlayer.h"
 #include "EntityPlayer.h"
 #include "EntityPlayerSP.h"
+#include "ItemCrossbow.h"
+#include "ItemRenderer.h"
 #include "ModelBiped.h"
 #include "ModelPlayer.h"
 #include "RenderEngine.h"
@@ -168,6 +170,26 @@ void RenderPlayer::renderPlayer(EntityPlayer* entityPlayer, double d, double d1,
             aimedBow = true;
         }
     }
+    // from Mojang 1.16.5 PlayerRenderer.getArmPose: CROSSBOW_CHARGE while
+    // loading, CROSSBOW_HOLD for a charged crossbow when not swinging.
+    int crossbowPose = 0;
+    float crossbowCharge = 0.0f;
+    if (ItemCrossbow::isCrossbow(itemStack)) {
+        if (entityPlayer->getItemInUse() == itemStack && entityPlayer->getItemInUseCount() > 0) {
+            crossbowPose = 1;
+            const float charge = static_cast<float>(ItemCrossbow::getChargeDuration(itemStack));
+            float used = static_cast<float>(entityPlayer->getItemInUseDuration());
+            if (used < 0.0f) used = 0.0f;
+            if (used > charge) used = charge;
+            crossbowCharge = used / charge;
+        } else if (!entityPlayer->isSwinging && ItemCrossbow::isCharged(itemStack)) {
+            crossbowPose = 2;
+        }
+        if (crossbowPose != 0)
+            heldItemRight = 0;
+    }
+    modelArmorChestplate->crossbowPose = modelArmor->crossbowPose = modelBipedMain->crossbowPose = crossbowPose;
+    modelArmorChestplate->crossbowCharge = modelArmor->crossbowCharge = modelBipedMain->crossbowCharge = crossbowCharge;
 
     modelArmorChestplate->heldItemRight = modelArmor->heldItemRight = modelBipedMain->heldItemRight = heldItemRight;
     modelArmorChestplate->aimedBow = modelArmor->aimedBow = modelBipedMain->aimedBow = aimedBow;
@@ -184,6 +206,7 @@ void RenderPlayer::renderPlayer(EntityPlayer* entityPlayer, double d, double d1,
     modelArmorChestplate->aimedBow = modelArmor->aimedBow = modelBipedMain->aimedBow = false;
     modelArmorChestplate->isSneak = modelArmor->isSneak = modelBipedMain->isSneak = false;
     modelArmorChestplate->heldItemRight = modelArmor->heldItemRight = modelBipedMain->heldItemRight = 0;
+    modelArmorChestplate->crossbowPose = modelArmor->crossbowPose = modelBipedMain->crossbowPose = 0;
     modelBipedMain = modelClassic;
     mainModel = modelClassic;
 }
@@ -199,6 +222,7 @@ void RenderPlayer::drawFirstPersonHand(EntityPlayer* player)
 	model->isSneak = false;
 	model->heldItemRight = 0;
 	model->aimedBow = false;
+	model->crossbowPose = 0;
 	model->setRotationAngles(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0625f);
 	model->isRiding = wasRiding;
 	if (model != modelClassic)
@@ -394,6 +418,19 @@ void RenderPlayer::renderSpecials(EntityPlayer* entityPlayer, float f) {
         EnumAction action = EnumAction::none;
         if (entityPlayer->getItemInUseCount() > 0) {
             action = held->getItemUseAction();
+        }
+
+        if (ItemCrossbow::isCrossbow(held)) {
+            // from Mojang 1.16.5 ItemInHandLayer.renderArmWithItem: undo the 1.5.2
+            // hand offset above, then rotate X -90, Y 180, translate(1/16, 0.125,
+            // -0.625) and draw with crossbow.json thirdperson_righthand.
+            renderTranslate(0.0625f, -0.4375f, -0.0625f);
+            renderRotate(-90.0f, 1.0f, 0.0f, 0.0f);
+            renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
+            renderTranslate(0.0625f, 0.125f, -0.625f);
+            renderManager->itemRenderer->renderItem(entityPlayer, held, 0, &ItemRenderer::kCrossbowThirdPersonRight);
+            renderPopMatrix();
+            return;
         }
 
         if (held->itemID >= 0 && held->itemID < 256 && Block::blocksList[held->itemID] != nullptr &&

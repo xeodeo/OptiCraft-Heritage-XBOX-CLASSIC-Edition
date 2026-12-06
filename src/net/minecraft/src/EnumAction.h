@@ -7,5 +7,7 @@ enum class EnumAction
 	eat,
 	drink,
 	block,
-	bow
+	bow,
+	// from Mojang 1.16.5 UseAnim.CROSSBOW.
+	crossbow
 };

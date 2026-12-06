@@ -7,13 +7,27 @@ class RenderBlocks;
 class MapItemRenderer;
 class Tessellator;
 
+// from Mojang 1.16.5 ItemTransform (a model "display" entry): translation
+// already in blocks (json / 16), rotation in degrees (X, Y, Z), scale.
+struct ItemTransform1165 {
+    float rotX, rotY, rotZ;
+    float tx, ty, tz;
+    float scale;
+};
+
 class ItemRenderer {
 public:
+    // from Mojang 1.16.5 crossbow.json display (right hand).
+    static const ItemTransform1165 kCrossbowFirstPersonRight;
+    static const ItemTransform1165 kCrossbowThirdPersonRight;
+
     ItemRenderer(Minecraft* minecraft);
     ~ItemRenderer();
 
     void renderItem(EntityLiving* entityliving, ItemStack* itemstack);
     void renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass);
+    // A flat item with a 1.16.5 model transform instead of the 1.5.2 one.
+    void renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass, const ItemTransform1165* display);
     void renderItemInFirstPerson(float f);
     void renderOverlays(float f);
     void updateEquippedItem();

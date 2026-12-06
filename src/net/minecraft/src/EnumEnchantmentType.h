@@ -12,7 +12,9 @@ enum class EnumEnchantmentType
     armor_head,
     weapon,
     digger,
-    bow
+    bow,
+    // from Mojang 1.16.5 EnchantmentCategory.CROSSBOW (appended).
+    crossbow
 };
 
 namespace EnumEnchantmentTypeHelper

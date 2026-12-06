@@ -3,6 +3,7 @@
 #include "java/Math.h"
 #include "java/Arithmetic.h"
 
+#include <algorithm>
 #include <cmath>
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -274,47 +275,6 @@ void EntityArrow::onUpdate()
 	if (hit != nullptr)
 		end = Vec3D::createVector(hit->hitVec->xCoord, hit->hitVec->yCoord, hit->hitVec->zCoord);
 
-	Entity *closestEntity = nullptr;
-	double closestDistance = 0.0;
-	std::vector<Entity *> &entities = worldObj->getEntitiesWithinAABBExcludingEntity(
-		this, boundingBox->addCoord(motionX, motionY, motionZ)->expand(1.0, 1.0, 1.0));
-	for (Entity *candidate : entities)
-	{
-		if (candidate == nullptr || !candidate->canBeCollidedWith() || (candidate == shooter && ticksInAir < 5))
-			continue;
-		AxisAlignedBB *expanded = candidate->boundingBox->expand(static_cast<double>(0.3f), static_cast<double>(0.3f), static_cast<double>(0.3f));
-		MovingObjectPosition *intercept = expanded->calculateIntercept(start, end);
-		if (intercept == nullptr)
-			continue;
-		const double distance = start->distanceTo(intercept->hitVec);
-		if (distance < closestDistance || closestDistance == 0.0)
-		{
-			closestEntity = candidate;
-			closestDistance = distance;
-		}
-		delete intercept;
-	}
-
-	if (closestEntity != nullptr)
-	{
-		delete hit;
-		hit = new MovingObjectPosition(closestEntity);
-	}
-
-	// Java 1.5.2: check friendly fire & creative invulnerability on player hits
-	if (hit != nullptr && hit->entityHit != nullptr && hit->entityHit->isPlayer())
-	{
-		EntityPlayer *targetPlayer = static_cast<EntityPlayer *>(hit->entityHit);
-		EntityPlayer *shooterPlayer = (shooter != nullptr && shooter->isPlayer())
-			? static_cast<EntityPlayer *>(shooter) : nullptr;
-		if (targetPlayer->capabilities.disableDamage ||
-		    (shooterPlayer != nullptr && !shooterPlayer->canAttackPlayer(targetPlayer)))
-		{
-			delete hit;
-			hit = nullptr;
-		}
-	}
-
 	// Ignite arrow if its flight path passes through fire or lava (1.5.2)
 	if (!worldObj->multiplayerWorld && !isBurning())
 	{
@@ -336,76 +296,41 @@ void EntityArrow::onUpdate()
 		}
 	}
 
-	if (hit != nullptr)
+	// from Mojang 1.16.5 AbstractArrow.tick: with Piercing the arrow keeps
+	// looking for the next entity along the same segment (the ones already hit
+	// are ignored) until none is left; without it this runs once, as in 1.5.2.
+	while (!isDead)
 	{
-		if (hit->entityHit != nullptr)
+		Entity *closestEntity = findHitEntity(start, end, shooter);
+		if (closestEntity != nullptr)
 		{
-			const float speed = MathHelper::sqrt_double(motionX * motionX + motionY * motionY + motionZ * motionZ);
-			int_t hitDamage = JavaArithmetic::doubleToInt(std::ceil(static_cast<double>(speed) * damage));
-			if (arrowCritical)
-				hitDamage += rand.nextInt(hitDamage / 2 + 2);
+			delete hit;
+			hit = new MovingObjectPosition(closestEntity);
+		}
 
-			DamageSource source = DamageSource::causeArrowDamage(this, shooter != nullptr ? static_cast<Entity *>(shooter) : this);
-			if (isBurning() && dynamic_cast<EntityEnderman *>(hit->entityHit) == nullptr)
-				hit->entityHit->setFire(5);
-
-			if (hit->entityHit->attackEntityFrom(source, hitDamage))
+		// Java 1.5.2: check friendly fire & creative invulnerability on player hits
+		if (hit != nullptr && hit->entityHit != nullptr && hit->entityHit->isPlayer())
+		{
+			EntityPlayer *targetPlayer = static_cast<EntityPlayer *>(hit->entityHit);
+			EntityPlayer *shooterPlayer = (shooter != nullptr && shooter->isPlayer())
+				? static_cast<EntityPlayer *>(shooter) : nullptr;
+			if (targetPlayer->capabilities.disableDamage ||
+			    (shooterPlayer != nullptr && !shooterPlayer->canAttackPlayer(targetPlayer)))
 			{
-				if (hit->entityHit->isLiving())
-				{
-					EntityLiving *living = static_cast<EntityLiving *>(hit->entityHit);
-					++living->arrowHitTempCounter;
-					if (knockbackStrength > 0)
-					{
-						const float horizontal = MathHelper::sqrt_double(motionX * motionX + motionZ * motionZ);
-						if (horizontal > 0.0f)
-							hit->entityHit->addVelocity(motionX * (double)knockbackStrength * static_cast<double>(0.6f) / (double)horizontal, 0.1,
-								motionZ * (double)knockbackStrength * static_cast<double>(0.6f) / (double)horizontal);
-					}
-					if (shooter != nullptr)
-						EnchantmentThorns::func_92096_a(shooter, living, rand);
-					doPostHurtEffects(living);
-				}
-				worldObj->playSoundAtEntity(this, "random.bowhit", 1.0f, 1.2f / (rand.nextFloat() * 0.2f + 0.9f));
-				if (dynamic_cast<EntityEnderman *>(hit->entityHit) == nullptr)
-					setEntityDead();
-			}
-			else
-			{
-				motionX *= static_cast<double>(-0.1f);
-				motionY *= static_cast<double>(-0.1f);
-				motionZ *= static_cast<double>(-0.1f);
-				rotationYaw += 180.0f;
-				prevRotationYaw += 180.0f;
-				ticksInAir = 0;
+				delete hit;
+				hit = nullptr;
+				closestEntity = nullptr;
 			}
 		}
-		else
-		{
-			xTile = hit->blockX;
-			yTile = hit->blockY;
-			zTile = hit->blockZ;
-			inTile = worldObj->getBlockId(xTile, yTile, zTile);
-			inData = worldObj->getBlockMetadata(xTile, yTile, zTile);
-			motionX = (double)(float)(hit->hitVec->xCoord - posX);
-			motionY = (double)(float)(hit->hitVec->yCoord - posY);
-			motionZ = (double)(float)(hit->hitVec->zCoord - posZ);
-			const float speed = MathHelper::sqrt_double(motionX * motionX + motionY * motionY + motionZ * motionZ);
-			if (speed > 0.0f)
-			{
-				posX -= motionX / (double)speed * static_cast<double>(0.05f);
-				posY -= motionY / (double)speed * static_cast<double>(0.05f);
-				posZ -= motionZ / (double)speed * static_cast<double>(0.05f);
-			}
-			worldObj->playSoundAtEntity(this, "random.bowhit", 1.0f, 1.2f / (rand.nextFloat() * 0.2f + 0.9f));
-			inGround = true;
-			arrowShake = 7;
-			arrowCritical = false;
-			if (inTile > 0 && inTile < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[inTile] != nullptr)
-				Block::blocksList[inTile]->onEntityCollidedWithBlock(worldObj, xTile, yTile, zTile, this);
-		}
+
+		if (hit != nullptr)
+			onArrowHit(hit, shooter);
 		delete hit;
+		hit = nullptr;
+		if (closestEntity == nullptr || pierceLevel <= 0)
+			break;
 	}
+	delete hit;
 
 	if (arrowCritical)
 	{
@@ -454,6 +379,146 @@ void EntityArrow::onUpdate()
 	doBlockCollisions();
 }
 
+Entity *EntityArrow::findHitEntity(Vec3D *start, Vec3D *end, EntityLiving *shooter)
+{
+	Entity *closestEntity = nullptr;
+	double closestDistance = 0.0;
+	std::vector<Entity *> &entities = worldObj->getEntitiesWithinAABBExcludingEntity(
+		this, boundingBox->addCoord(motionX, motionY, motionZ)->expand(1.0, 1.0, 1.0));
+	for (Entity *candidate : entities)
+	{
+		if (candidate == nullptr || !candidate->canBeCollidedWith() || (candidate == shooter && ticksInAir < 5))
+			continue;
+		// from Mojang 1.16.5 AbstractArrow.canHitEntity: not the ones it pierced.
+		if (std::find(piercingIgnoreEntityIds.begin(), piercingIgnoreEntityIds.end(), candidate->entityId) !=
+		    piercingIgnoreEntityIds.end())
+			continue;
+		AxisAlignedBB *expanded = candidate->boundingBox->expand(static_cast<double>(0.3f), static_cast<double>(0.3f), static_cast<double>(0.3f));
+		MovingObjectPosition *intercept = expanded->calculateIntercept(start, end);
+		if (intercept == nullptr)
+			continue;
+		const double distance = start->distanceTo(intercept->hitVec);
+		if (distance < closestDistance || closestDistance == 0.0)
+		{
+			closestEntity = candidate;
+			closestDistance = distance;
+		}
+		delete intercept;
+	}
+	return closestEntity;
+}
+
+const char *EntityArrow::hitSoundName() const
+{
+	// SoundEvents.CROSSBOW_HIT (1.16.5 sound layer) or the 1.5.2 arrow hit.
+	return crossbowHitSound ? "item.crossbow.hit" : "random.bowhit";
+}
+
+void EntityArrow::onArrowHit(MovingObjectPosition *hit, EntityLiving *shooter)
+{
+	if (hit->entityHit != nullptr)
+	{
+		// from Mojang 1.16.5 AbstractArrow.onHitEntity: a piercing arrow
+		// remembers each entity and is removed after PierceLevel + 1 of them.
+		if (pierceLevel > 0)
+		{
+			if ((int_t)piercingIgnoreEntityIds.size() >= pierceLevel + 1)
+			{
+				setEntityDead();
+				return;
+			}
+			piercingIgnoreEntityIds.push_back(hit->entityHit->entityId);
+		}
+
+		const float speed = MathHelper::sqrt_double(motionX * motionX + motionY * motionY + motionZ * motionZ);
+		int_t hitDamage = JavaArithmetic::doubleToInt(std::ceil(static_cast<double>(speed) * damage));
+		if (arrowCritical)
+			hitDamage += rand.nextInt(hitDamage / 2 + 2);
+
+		DamageSource source = DamageSource::causeArrowDamage(this, shooter != nullptr ? static_cast<Entity *>(shooter) : this);
+		if (isBurning() && dynamic_cast<EntityEnderman *>(hit->entityHit) == nullptr)
+			hit->entityHit->setFire(5);
+
+		if (hit->entityHit->attackEntityFrom(source, hitDamage))
+		{
+			if (hit->entityHit->isLiving())
+			{
+				EntityLiving *living = static_cast<EntityLiving *>(hit->entityHit);
+				++living->arrowHitTempCounter;
+				if (knockbackStrength > 0)
+				{
+					const float horizontal = MathHelper::sqrt_double(motionX * motionX + motionZ * motionZ);
+					if (horizontal > 0.0f)
+						hit->entityHit->addVelocity(motionX * (double)knockbackStrength * static_cast<double>(0.6f) / (double)horizontal, 0.1,
+							motionZ * (double)knockbackStrength * static_cast<double>(0.6f) / (double)horizontal);
+				}
+				if (shooter != nullptr)
+					EnchantmentThorns::func_92096_a(shooter, living, rand);
+				doPostHurtEffects(living);
+			}
+			worldObj->playSoundAtEntity(this, hitSoundName(), 1.0f, 1.2f / (rand.nextFloat() * 0.2f + 0.9f));
+			// 1.16.5: a piercing arrow flies on.
+			if (dynamic_cast<EntityEnderman *>(hit->entityHit) == nullptr && pierceLevel <= 0)
+				setEntityDead();
+		}
+		else
+		{
+			motionX *= static_cast<double>(-0.1f);
+			motionY *= static_cast<double>(-0.1f);
+			motionZ *= static_cast<double>(-0.1f);
+			rotationYaw += 180.0f;
+			prevRotationYaw += 180.0f;
+			ticksInAir = 0;
+		}
+	}
+	else
+	{
+		xTile = hit->blockX;
+		yTile = hit->blockY;
+		zTile = hit->blockZ;
+		inTile = worldObj->getBlockId(xTile, yTile, zTile);
+		inData = worldObj->getBlockMetadata(xTile, yTile, zTile);
+		motionX = (double)(float)(hit->hitVec->xCoord - posX);
+		motionY = (double)(float)(hit->hitVec->yCoord - posY);
+		motionZ = (double)(float)(hit->hitVec->zCoord - posZ);
+		const float speed = MathHelper::sqrt_double(motionX * motionX + motionY * motionY + motionZ * motionZ);
+		if (speed > 0.0f)
+		{
+			posX -= motionX / (double)speed * static_cast<double>(0.05f);
+			posY -= motionY / (double)speed * static_cast<double>(0.05f);
+			posZ -= motionZ / (double)speed * static_cast<double>(0.05f);
+		}
+		worldObj->playSoundAtEntity(this, hitSoundName(), 1.0f, 1.2f / (rand.nextFloat() * 0.2f + 0.9f));
+		inGround = true;
+		arrowShake = 7;
+		arrowCritical = false;
+		// from Mojang 1.16.5 AbstractArrow.onHitBlock: once stuck it is a plain arrow.
+		pierceLevel = 0;
+		crossbowHitSound = false;
+		shotFromCrossbow = false;
+		piercingIgnoreEntityIds.clear();
+		if (inTile > 0 && inTile < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[inTile] != nullptr)
+			Block::blocksList[inTile]->onEntityCollidedWithBlock(worldObj, xTile, yTile, zTile, this);
+	}
+}
+
+void EntityArrow::shoot1165(double x, double y, double z, float velocity, float inaccuracy)
+{
+	const double length = std::sqrt(x * x + y * y + z * z);
+	if (length < 1.0e-4)
+		return;
+	x = x / length + rand.nextGaussian() * static_cast<double>(0.0075f) * (double)inaccuracy;
+	y = y / length + rand.nextGaussian() * static_cast<double>(0.0075f) * (double)inaccuracy;
+	z = z / length + rand.nextGaussian() * static_cast<double>(0.0075f) * (double)inaccuracy;
+	motionX = x * (double)velocity;
+	motionY = y * (double)velocity;
+	motionZ = z * (double)velocity;
+	const double horizontal = std::sqrt(motionX * motionX + motionZ * motionZ);
+	prevRotationYaw = rotationYaw = (float)(std::atan2(motionX, motionZ) * (180.0 / M_PI));
+	prevRotationPitch = rotationPitch = (float)(std::atan2(motionY, horizontal) * (180.0 / M_PI));
+	ticksInGround = 0;
+}
+
 void EntityArrow::writeEntityToNBT(NBTTagCompound *compound)
 {
 	compound->setShort("xTile", JavaArithmetic::shortFromBits(static_cast<ushort_t>(xTile)));
@@ -465,6 +530,12 @@ void EntityArrow::writeEntityToNBT(NBTTagCompound *compound)
 	compound->setByte("inGround", (byte_t)(inGround ? 1 : 0));
 	compound->setBoolean("player", doesArrowBelongToPlayer);
 	compound->setDouble("damage", damage);
+	// from Mojang 1.16.5 AbstractArrow.addAdditionalSaveData.
+	if (creativeOnlyPickup)
+		compound->setByte("pickup", (byte_t)2);
+	compound->setByte("PierceLevel", JavaArithmetic::byteFromBits(static_cast<ubyte_t>(pierceLevel)));
+	compound->setString("SoundEvent", crossbowHitSound ? "minecraft:item.crossbow.hit" : "minecraft:entity.arrow.hit");
+	compound->setBoolean("ShotFromCrossbow", shotFromCrossbow);
 }
 
 void EntityArrow::readEntityFromNBT(NBTTagCompound *compound)
@@ -479,10 +550,26 @@ void EntityArrow::readEntityFromNBT(NBTTagCompound *compound)
 	doesArrowBelongToPlayer = compound->getBoolean("player");
 	if (compound->hasKey("damage"))
 		damage = compound->getDouble("damage");
+	creativeOnlyPickup = compound->hasKey("pickup") && compound->getByte("pickup") == 2;
+	pierceLevel = compound->getByte("PierceLevel") & 0xff;
+	crossbowHitSound = compound->hasKey("SoundEvent") && compound->getString("SoundEvent") == "minecraft:item.crossbow.hit";
+	shotFromCrossbow = compound->getBoolean("ShotFromCrossbow");
 }
 
 void EntityArrow::onCollideWithPlayer(EntityPlayer *player)
 {
+	// from Mojang 1.16.5 AbstractArrow.tryPickup CREATIVE_ONLY: removed, no item.
+	if (!worldObj->multiplayerWorld && inGround && creativeOnlyPickup && arrowShake <= 0)
+	{
+		if (player->capabilities.isCreativeMode)
+		{
+			worldObj->playSoundAtEntity(this, "random.pop", 0.2f,
+				((rand.nextFloatDifference()) * 0.7f + 1.0f) * 2.0f);
+			player->onItemPickup(this, 1);
+			setEntityDead();
+		}
+		return;
+	}
 	if (!worldObj->multiplayerWorld && inGround && doesArrowBelongToPlayer && arrowShake <= 0)
 	{
 		ItemStack *pickup = new ItemStack(getArrowItem(), 1);

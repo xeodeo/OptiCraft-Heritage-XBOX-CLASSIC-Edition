@@ -19,6 +19,7 @@
 #include "NBTTagList.h"
 #include "WeightedRandom.h"
 #include "NewFeature1165Items.h"
+#include "ItemCrossbow.h"
 #include "java/Random.h"
 
 namespace
@@ -307,7 +308,12 @@ std::vector<EnchantmentData> EnchantmentHelper::mapEnchantmentData(int enchantab
     const bool isBook = Item::book != nullptr && stack->itemID == Item::book->shiftedIndex;
     for (Enchantment *enchantment : Enchantment::enchantmentsList)
     {
-        if (enchantment == nullptr || (!EnumEnchantmentTypeHelper::canEnchantItem(enchantment->type, item) && !isBook))
+        // from Mojang 1.16.5 Enchantments.UNBREAKING (EnchantmentCategory.BREAKABLE):
+        // the table offers it for the crossbow too (1.5.2 items keep the 1.5.2 rule).
+        const bool crossbowUnbreaking = enchantment != nullptr && enchantment == Enchantment::unbreaking &&
+            dynamic_cast<ItemCrossbow *>(item) != nullptr;
+        if (enchantment == nullptr ||
+            (!EnumEnchantmentTypeHelper::canEnchantItem(enchantment->type, item) && !isBook && !crossbowUnbreaking))
             continue;
         // from Mojang 1.16.5 EnchantmentHelper.getAvailableEnchantmentResults:
         // no treasure enchantment (soul speed); and the 1.16.5 ones only in

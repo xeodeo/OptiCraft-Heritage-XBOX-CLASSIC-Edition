@@ -32,4 +32,8 @@ public:
 	int heldItemRight;
 	bool isSneak;
 	bool aimedBow;
+	// from Mojang 1.16.5 HumanoidModel.ArmPose CROSSBOW_CHARGE (1) and
+	// CROSSBOW_HOLD (2) of the right arm; crossbowCharge is ticks using / charge time.
+	int crossbowPose = 0;
+	float crossbowCharge = 0.0f;
 };

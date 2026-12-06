@@ -28,15 +28,24 @@ namespace Mojang1165Items
 constexpr int FIRST_ID = 2354;
 constexpr int MUSIC_DISC_PIGSTEP_ID = 2354;
 constexpr int SPECTRAL_ARROW_ID = 2355;
-constexpr int LAST_ID = 2355;
+constexpr int CROSSBOW_ID = 2356;
+constexpr int LAST_ID = 2356;
 
 // item/generated sprites in the NewFeatures item atlas (make_newfeatures_pak.py
 // MOJANG1165_ITEM_ICONS).
 constexpr int ICON_MUSIC_DISC_PIGSTEP = 54;
 constexpr int ICON_SPECTRAL_ARROW = 55;
+// crossbow.json and its overrides.
+constexpr int ICON_CROSSBOW_STANDBY = 56;
+constexpr int ICON_CROSSBOW_PULLING_0 = 57;
+constexpr int ICON_CROSSBOW_PULLING_1 = 58;
+constexpr int ICON_CROSSBOW_PULLING_2 = 59;
+constexpr int ICON_CROSSBOW_ARROW = 85;
+constexpr int ICON_CROSSBOW_FIREWORK = 86;
 
 extern Item *musicDiscPigstep;
 extern Item *spectralArrow;
+extern Item *crossbow;
 
 // Recipes (CraftingManager), gated by output like the other NewFeatures items.
 void addRecipes(CraftingManager *manager);
@@ -71,8 +80,14 @@ namespace Mojang1165Enchantments
 // later numeric id is ever reused.
 constexpr int FIRST_ID = 80;
 constexpr int SOUL_SPEED_ID = 80;
+constexpr int QUICK_CHARGE_ID = 81;
+constexpr int MULTISHOT_ID = 82;
+constexpr int PIERCING_ID = 83;
 
 extern Enchantment *soulSpeed;
+extern Enchantment *quickCharge;
+extern Enchantment *multishot;
+extern Enchantment *piercing;
 
 // Called from Enchantment::initEnchantments, before field_92090_c is built
 // (they are left out of it: 1.5.2 random books and librarian trades).
