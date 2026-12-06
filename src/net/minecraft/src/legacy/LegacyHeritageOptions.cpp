@@ -63,6 +63,13 @@ int_t heritageBaseRowCount()
 
 bool legacyMenuBackgroundInHeritage(int_t screenWidth, int_t screenHeight)
 {
+#if PLATFORM_XBOX || PLATFORM_PS2
+    // User 06-12: on the Xbox at 720p it landed in Heritage options and could
+    // not be found; keep it in Video Options on both consoles, like the PS2.
+    (void)screenWidth;
+    (void)screenHeight;
+    return false;
+#endif
     return heritageBaseRowCount() + 1 <=
         legacyOptionsMaxRows(screenWidth, screenHeight, LegacyOptionsLayoutPreset::Compact);
 }
@@ -75,6 +82,12 @@ std::string legacyMenuBackgroundButtonText(const GameSettings *settings)
 
 bool legacyMainMenuStyleInHeritage(int_t screenWidth, int_t screenHeight)
 {
+#if PLATFORM_XBOX || PLATFORM_PS2
+    // Same as Menu Background: always in Video Options on the consoles.
+    (void)screenWidth;
+    (void)screenHeight;
+    return false;
+#endif
     // Needs both extra rows (Menu Background + Main Menu); on the 480-line
     // consoles Heritage is already full, so both end up in Video Options.
     return heritageBaseRowCount() + 2 <=
