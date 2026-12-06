@@ -8,6 +8,7 @@
 
 #include "Block.h"
 #include "BlockFire.h"
+#include "BlockVine.h"
 #include "CraftingManager.h"
 #include "CreativeTabs.h"
 #include "EnumArmorMaterial.h"
@@ -87,6 +88,7 @@ int s_armorTextureIds[4] = {-1, -1, -1, -1};
 Item *s_bedSignItems[kNewFeatureItemDefCount] = {};
 Item *s_craftItems[kNewFeatureCraftItemCount] = {};
 const IRecipe *s_ironIngotFromNuggets = nullptr;
+std::vector<const IRecipe *> s_newFeatureOnlyRecipes;
 bool s_xrayBlock[Block::BLOCK_REGISTRY_SIZE] = {};
 bool s_xrayTableBuilt = false;
 
@@ -715,6 +717,68 @@ void initCreativeTabs()
     }
 }
 
+namespace
+{
+// Helpers for NewFeatureRecipes263.inc. A null stack means "not registered
+// here" and the recipe is skipped.
+ItemStack *nfStack(const char *key, int count, bool ingredient)
+{
+    for (int i = 0; i < kNewFeatureItemDefCount; ++i)
+    {
+        if (s_bedSignItems[i] != nullptr && std::strcmp(kNewFeatureItemDefs[i].key, key) == 0)
+            return new ItemStack(s_bedSignItems[i], count, 0);
+    }
+    if (Item *item = findCraftItem(key))
+        return new ItemStack(item, count, 0);
+    for (int i = 0; i < kNewFeatureDefCount; ++i)
+    {
+        const NewFeatureDef &def = kNewFeatureDefs[i];
+        if (def.kind != 7 || std::strcmp(def.key, key) != 0)
+            continue;
+        // Stairs are carried as a StairDisplay item + variant damage.
+        return new ItemStack(mapErluzaStairDisplayId(def.itemId), count, def.variant);
+    }
+    Block *block = findBlockByKey(key);
+    if (block == nullptr)
+        return nullptr;
+    return new ItemStack(block, count, ingredient ? -1 : 0);
+}
+ItemStack *nfOut(const char *key, int count) { return nfStack(key, count, false); }
+ItemStack *nfIn(const char *key) { return nfStack(key, 1, true); }
+ItemStack *nfVan(Block *block, int damage) { return block != nullptr ? new ItemStack(block, 1, damage) : nullptr; }
+ItemStack *nfVan(Item *item, int damage) { return item != nullptr ? new ItemStack(item, 1, damage) : nullptr; }
+ItemStack *nfVanOut(Block *block, int count, int damage) { return block != nullptr ? new ItemStack(block, count, damage) : nullptr; }
+ItemStack *nfVanOut(Item *item, int count, int damage) { return item != nullptr ? new ItemStack(item, count, damage) : nullptr; }
+
+bool nfAllPresent(ItemStack *out, std::initializer_list<RecipeArg> args)
+{
+    if (out == nullptr)
+        return false;
+    for (const RecipeArg &arg : args)
+    {
+        if (arg.kind == RecipeArg::KIND_STACK && arg.stack == nullptr)
+            return false;
+    }
+    return true;
+}
+void nfShaped(CraftingManager *manager, ItemStack *out, std::initializer_list<RecipeArg> args)
+{
+    if (nfAllPresent(out, args))
+        manager->addRecipe(out, args);
+}
+void nfShapeless(CraftingManager *manager, ItemStack *out, std::initializer_list<RecipeArg> args)
+{
+    if (nfAllPresent(out, args))
+        manager->addShapelessRecipe(out, args);
+}
+void nfSmelt(ItemStack *in, ItemStack *out, float xp)
+{
+    if (in != nullptr && out != nullptr)
+        FurnaceRecipes::smelting()->addSmelting(in->itemID, out, xp);
+    delete in;
+}
+}
+
 void addRecipes(CraftingManager *manager)
 {
     if (manager == nullptr)
@@ -724,178 +788,57 @@ void addRecipes(CraftingManager *manager)
     if (s_blocks.size() < kNewFeatureDefCount)
         return;
 
-    Block *cinnabar = findBlockByKey("cinnabar");
-    Block *polishedCinnabar = findBlockByKey("polished_cinnabar");
-    Block *cinnabarBricks = findBlockByKey("cinnabar_bricks");
-    Block *chiseledCinnabar = findBlockByKey("chiseled_cinnabar");
-    Block *sulfur = findBlockByKey("sulfur");
-    Block *polishedSulfur = findBlockByKey("polished_sulfur");
-    Block *sulfurBricks = findBlockByKey("sulfur_bricks");
-    Block *chiseledSulfur = findBlockByKey("chiseled_sulfur");
-    Block *resinBlock = findBlockByKey("resin_block");
-    Block *resinBricks = findBlockByKey("resin_bricks");
-
-    if (cinnabar && polishedCinnabar && cinnabarBricks && chiseledCinnabar)
+    // Every crafting/smelting recipe of Minecraft 26.3 whose result is one of
+    // our blocks/items (user 06-12-2026: crimson stem -> planks was missing and
+    // a few hand-written ones were invented). Generated from the 26.3 jar by
+    // tools/make_recipes_263.py; what has no 1.5.2 equivalent is listed in
+    // tools/recipes_263_report.txt, nothing is made up.
+    const std::size_t firstGenerated = manager->getRecipeList().size();
+#include "NewFeatureRecipes263.inc"
+    // Generated recipes with a 1.5.2 output (sticks, crafting table... from
+    // our new planks): only in worlds with NewFeatures, like their inputs.
+    const std::vector<IRecipe *> &list = manager->getRecipeList();
+    for (std::size_t i = firstGenerated; i < list.size(); ++i)
     {
-        manager->addRecipe(new ItemStack(cinnabar, 1), { "###", "###", "###", '#', Item::redstone });
-        manager->addRecipe(new ItemStack(polishedCinnabar, 4), { "##", "##", '#', cinnabar });
-        manager->addRecipe(new ItemStack(cinnabarBricks, 4), { "##", "##", '#', polishedCinnabar });
-        manager->addShapelessRecipe(new ItemStack(chiseledCinnabar, 1), { cinnabarBricks, cinnabarBricks });
+        ItemStack *out = list[i]->getRecipeOutput();
+        if (out != nullptr && !isNewFeatureItem(out->itemID))
+            s_newFeatureOnlyRecipes.push_back(list[i]);
     }
 
-    if (sulfur && polishedSulfur && sulfurBricks && chiseledSulfur)
-    {
-        manager->addRecipe(new ItemStack(sulfur, 1), { "###", "###", "###", '#', Item::gunpowder });
-        manager->addRecipe(new ItemStack(polishedSulfur, 4), { "##", "##", '#', sulfur });
-        manager->addRecipe(new ItemStack(sulfurBricks, 4), { "##", "##", '#', polishedSulfur });
-        manager->addShapelessRecipe(new ItemStack(chiseledSulfur, 1), { sulfurBricks, sulfurBricks });
-    }
-
-    if (resinBlock && resinBricks)
-    {
-        manager->addRecipe(new ItemStack(resinBlock, 1), { "###", "###", "###", '#', Item::slimeBall });
-        manager->addRecipe(new ItemStack(resinBricks, 4), { "##", "##", '#', resinBlock });
-    }
-
-    Item *copperIngot = findCraftItem("copper_ingot");
-    Item *copperNugget = findCraftItem("copper_nugget");
-    Item *rawCopper = findCraftItem("raw_copper");
-    Item *copperSword = findCraftItem("copper_sword");
-    Item *copperPickaxe = findCraftItem("copper_pickaxe");
-    Item *copperAxe = findCraftItem("copper_axe");
-    Item *copperShovel = findCraftItem("copper_shovel");
-    Item *copperHoe = findCraftItem("copper_hoe");
-    Item *copperHelmet = findCraftItem("copper_helmet");
-    Item *copperChestplate = findCraftItem("copper_chestplate");
-    Item *copperLeggings = findCraftItem("copper_leggings");
-    Item *copperBoots = findCraftItem("copper_boots");
-    Item *copperSpear = findCraftItem("copper_spear");
-    Item *netheriteScrap = findCraftItem("netherite_scrap");
+    // Netherite gear: 26.3 makes it on the smithing table (diamond piece +
+    // netherite ingot + upgrade template), which 1.5.2 does not have. Kept as
+    // the same inputs in the crafting grid, without the template, until the
+    // user decides (06-12). The netherite spear needs a diamond spear, which
+    // does not exist here, so it has no recipe.
     Item *netheriteIngot = findCraftItem("netherite_ingot");
-    Item *netheriteSword = findCraftItem("netherite_sword");
-    Item *netheritePickaxe = findCraftItem("netherite_pickaxe");
-    Item *netheriteAxe = findCraftItem("netherite_axe");
-    Item *netheriteShovel = findCraftItem("netherite_shovel");
-    Item *netheriteHoe = findCraftItem("netherite_hoe");
-    Item *netheriteHelmet = findCraftItem("netherite_helmet");
-    Item *netheriteChestplate = findCraftItem("netherite_chestplate");
-    Item *netheriteLeggings = findCraftItem("netherite_leggings");
-    Item *netheriteBoots = findCraftItem("netherite_boots");
-    Item *netheriteSpear = findCraftItem("netherite_spear");
-
-    Block *copperBlock = findBlockByKey("copper_block");
-    Block *ancientDebris = findBlockByKey("ancient_debris");
-    Block *netheriteBlock = findBlockByKey("netherite_block");
-
-    if (copperIngot != nullptr && copperNugget != nullptr && copperBlock != nullptr)
-    {
-        manager->addShapelessRecipe(new ItemStack(copperIngot, 9), { copperBlock });
-        manager->addRecipe(new ItemStack(copperBlock, 1), { "###", "###", "###", '#', copperIngot });
-        manager->addShapelessRecipe(new ItemStack(copperNugget, 9), { copperIngot });
-        manager->addRecipe(new ItemStack(copperIngot, 1), { "###", "###", "###", '#', copperNugget });
-    }
-
-    Block *rawCopperBlock = findBlockByKey("raw_copper_block");
-    if (rawCopper != nullptr && rawCopperBlock != nullptr)
-    {
-        manager->addRecipe(new ItemStack(rawCopperBlock, 1), { "###", "###", "###", '#', rawCopper });
-        manager->addShapelessRecipe(new ItemStack(rawCopper, 9), { rawCopperBlock });
-    }
-
-    const int_t copperStairDisplayId = STAIR_DISPLAY_FIRST_ID + 3;
-    auto addCopperFamily = [&](Block *copper, Block *cut, Block *grate,
-                               int_t stairItemId, int_t stairDamage)
-    {
-        if (copper != nullptr && cut != nullptr)
-        {
-            manager->addRecipe(new ItemStack(cut, 4), { "##", "##", '#', copper });
-            manager->addRecipe(new ItemStack(stairItemId, 4, stairDamage),
-                               { "#  ", "## ", "###", '#', cut });
-        }
-        if (copper != nullptr && grate != nullptr)
-        {
-            manager->addRecipe(new ItemStack(grate, 4), { " M ", "M M", " M ", 'M', copper });
-        }
-    };
-
-    addCopperFamily(copperBlock, findBlockByKey("cut_copper"), findBlockByKey("copper_grate"), copperStairDisplayId, 4);
-    addCopperFamily(findBlockByKey("exposed_copper"), findBlockByKey("exposed_cut_copper"), findBlockByKey("exposed_copper_grate"), copperStairDisplayId, 5);
-    addCopperFamily(findBlockByKey("weathered_copper"), findBlockByKey("weathered_cut_copper"), findBlockByKey("weathered_copper_grate"), copperStairDisplayId, 7);
-    addCopperFamily(findBlockByKey("oxidized_copper"), findBlockByKey("oxidized_cut_copper"), findBlockByKey("oxidized_copper_grate"), copperStairDisplayId, 6);
-
-    Block *copperBulb = findBlockByKey("copper_bulb");
-    if (copperBlock != nullptr && copperBulb != nullptr)
-    {
-        manager->addRecipe(new ItemStack(copperBulb, 4),
-                           { " C ", "CBC", " R ",
-                             'C', copperBlock, 'B', Item::blazeRod, 'R', Item::redstone });
-    }
-
-    if (copperIngot != nullptr)
-    {
-        manager->addRecipe(new ItemStack(copperSword, 1), { "X", "X", "#", 'X', copperIngot, '#', Item::stick });
-        manager->addRecipe(new ItemStack(copperPickaxe, 1), { "XXX", " # ", " # ", 'X', copperIngot, '#', Item::stick });
-        manager->addRecipe(new ItemStack(copperAxe, 1), { "XX", "X#", " #", 'X', copperIngot, '#', Item::stick });
-        manager->addRecipe(new ItemStack(copperShovel, 1), { "X", "#", "#", 'X', copperIngot, '#', Item::stick });
-        manager->addRecipe(new ItemStack(copperHoe, 1), { "XX", " #", " #", 'X', copperIngot, '#', Item::stick });
-        manager->addRecipe(new ItemStack(copperSpear, 1), { "  X", " # ", "#  ", 'X', copperIngot, '#', Item::stick });
-        manager->addRecipe(new ItemStack(copperHelmet, 1), { "XXX", "X X", 'X', copperIngot });
-        manager->addRecipe(new ItemStack(copperChestplate, 1), { "X X", "XXX", "XXX", 'X', copperIngot });
-        manager->addRecipe(new ItemStack(copperLeggings, 1), { "XXX", "X X", "X X", 'X', copperIngot });
-        manager->addRecipe(new ItemStack(copperBoots, 1), { "X X", "X X", 'X', copperIngot });
-    }
-
-    if (netheriteIngot != nullptr && netheriteBlock != nullptr && netheriteScrap != nullptr)
-    {
-        manager->addShapelessRecipe(new ItemStack(netheriteIngot, 1),
-            { netheriteScrap, netheriteScrap, netheriteScrap, netheriteScrap,
-              Item::ingotGold, Item::ingotGold, Item::ingotGold, Item::ingotGold });
-        manager->addRecipe(new ItemStack(netheriteBlock, 1), { "###", "###", "###", '#', netheriteIngot });
-        manager->addShapelessRecipe(new ItemStack(netheriteIngot, 9), { netheriteBlock });
-    }
-
     if (netheriteIngot != nullptr)
     {
-        manager->addShapelessRecipe(new ItemStack(netheriteSword, 1), { Item::swordDiamond, netheriteIngot });
-        manager->addShapelessRecipe(new ItemStack(netheritePickaxe, 1), { Item::pickaxeDiamond, netheriteIngot });
-        manager->addShapelessRecipe(new ItemStack(netheriteAxe, 1), { Item::axeDiamond, netheriteIngot });
-        manager->addShapelessRecipe(new ItemStack(netheriteShovel, 1), { Item::shovelDiamond, netheriteIngot });
-        manager->addShapelessRecipe(new ItemStack(netheriteHoe, 1), { Item::hoeDiamond, netheriteIngot });
-        manager->addShapelessRecipe(new ItemStack(netheriteHelmet, 1), { Item::helmetDiamond, netheriteIngot });
-        manager->addShapelessRecipe(new ItemStack(netheriteChestplate, 1), { Item::plateDiamond, netheriteIngot });
-        manager->addShapelessRecipe(new ItemStack(netheriteLeggings, 1), { Item::legsDiamond, netheriteIngot });
-        manager->addShapelessRecipe(new ItemStack(netheriteBoots, 1), { Item::bootsDiamond, netheriteIngot });
-        manager->addRecipe(new ItemStack(netheriteSpear, 1), { "  X", " # ", "#  ", 'X', netheriteIngot, '#', Item::stick });
+        const struct { const char *out; Item *diamond; } upgrades[] = {
+            { "netherite_sword", Item::swordDiamond }, { "netherite_pickaxe", Item::pickaxeDiamond },
+            { "netherite_axe", Item::axeDiamond }, { "netherite_shovel", Item::shovelDiamond },
+            { "netherite_hoe", Item::hoeDiamond }, { "netherite_helmet", Item::helmetDiamond },
+            { "netherite_chestplate", Item::plateDiamond }, { "netherite_leggings", Item::legsDiamond },
+            { "netherite_boots", Item::bootsDiamond },
+        };
+        for (const auto &u : upgrades)
+        {
+            Item *out = findCraftItem(u.out);
+            if (out != nullptr && u.diamond != nullptr)
+                manager->addShapelessRecipe(new ItemStack(out, 1), { u.diamond, netheriteIngot });
+        }
     }
-
-    if (rawCopper != nullptr && copperIngot != nullptr)
-        FurnaceRecipes::smelting()->addSmelting(rawCopper->shiftedIndex, new ItemStack(copperIngot));
-    if (Block::oreCopper != nullptr && copperIngot != nullptr)
-        FurnaceRecipes::smelting()->addSmelting(Block::oreCopper->blockID, new ItemStack(copperIngot));
-    if (ancientDebris != nullptr && netheriteScrap != nullptr)
-        FurnaceRecipes::smelting()->addSmelting(ancientDebris->blockID, new ItemStack(netheriteScrap));
 
     // from Mojang 1.16.5 recipes iron_nugget, iron_ingot_from_nuggets and
     // iron_nugget_from_smelting (0.1 xp). The 1.16.5 list also has the iron
     // horse armor, which the port does not have.
+    // (iron_nugget and iron_nugget_from_smelting come from the generated list.)
     Item *ironNugget = findCraftItem("iron_nugget");
     if (ironNugget != nullptr && Item::ingotIron != nullptr)
     {
-        manager->addShapelessRecipe(new ItemStack(ironNugget, 9), { Item::ingotIron });
         manager->addRecipe(new ItemStack(Item::ingotIron, 1), { "###", "###", "###", '#', ironNugget });
         // Its output is a 1.5.2 item: remembered so worlds without NewFeatures
         // (no nuggets there) do not list it.
         s_ironIngotFromNuggets = manager->getRecipeList().back();
-        Item *const smeltable[] = {
-            Item::pickaxeSteel, Item::shovelSteel, Item::axeSteel, Item::hoeSteel, Item::swordSteel,
-            Item::helmetSteel, Item::plateSteel, Item::legsSteel, Item::bootsSteel,
-            Item::helmetChain, Item::plateChain, Item::legsChain, Item::bootsChain,
-        };
-        for (Item *item : smeltable)
-        {
-            if (item != nullptr)
-                FurnaceRecipes::smelting()->addSmelting(item->shiftedIndex, new ItemStack(ironNugget), 0.1f);
-        }
     }
 
     Mojang1165Items::addRecipes(manager);
@@ -1213,6 +1156,9 @@ bool isRecipeAllowedInCurrentWorld(const IRecipe *recipe)
     if (recipe == nullptr)
         return true;
     if (recipe == s_ironIngotFromNuggets)
+        return enabledForCurrentWorld();
+    if (std::find(s_newFeatureOnlyRecipes.begin(), s_newFeatureOnlyRecipes.end(), recipe) !=
+        s_newFeatureOnlyRecipes.end())
         return enabledForCurrentWorld();
     ItemStack *output = const_cast<IRecipe *>(recipe)->getRecipeOutput();
     if (output == nullptr)
