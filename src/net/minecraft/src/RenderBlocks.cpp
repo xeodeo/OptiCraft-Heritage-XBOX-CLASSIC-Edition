@@ -2298,17 +2298,6 @@ void RenderBlocks::renderTorchAtAngle(Block *block, tess_coord_t d, tess_coord_t
 void RenderBlocks::renderCrossedSquares(Block *block, int_t i, tess_coord_t d, tess_coord_t d1, tess_coord_t d2)
 {
 	Tessellator *tessellator = &Tessellator::instance;
-	// From erluza 8087fd86: the 26.3 Nether plants (NewFeaturePlant) are
-	// crossed sprites in /newfeatures2.png; route them to that texture group
-	// like resolveFaceTexture() does for cubes. Not while the break overlay
-	// (overrideBlockTexture) is drawn, which samples /terrain.png.
-	if (overrideBlockTexture < 0 && NewFeatures::available() && block != nullptr &&
-		std::strcmp(block->getTextureFile(), "/terrain.png") != 0)
-	{
-		const int texId = NewFeatures::textureIdForBlock(block);
-		if (texId > 0)
-			tessellator = Tessellator::instance.getSubTessellator(texId);
-	}
 	int_t j = block->getBlockTextureFromSideAndMetadata(0, i);
 	if (overrideBlockTexture >= 0)
 	{

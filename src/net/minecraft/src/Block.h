@@ -408,35 +408,6 @@ public:
 	static Block *oreCopper;
 	static Block *ancientDebris;
 	static Block *netheriteBlock;
-	// From erluza 8087fd86: 26.3 Nether blocks (NewFeatures worlds only). Point at
-	// NewFeatures defs, nullptr until NewFeatures::registerBlocks() runs.
-	static Block *crimsonNylium;
-	static Block *warpedNylium;
-	static Block *crimsonFungus;
-	static Block *warpedFungus;
-	static Block *crimsonRoots;
-	static Block *warpedRoots;
-	static Block *netherSprouts;
-	static Block *weepingVines;
-	static Block *twistingVines;
-	static Block *magmaBlock;
-	static Block *cryingObsidian;
-	static Block *soulFire;
-	static Block *soulTorch;
-	static Block *soulLantern;
-	static Block *respawnAnchor;
-	static Block *soulSoil;
-	static Block *blackstone;
-	static Block *polishedBlackstone;
-	static Block *basalt;
-	static Block *crimsonStem;
-	static Block *warpedStem;
-	static Block *netherWartBlock;
-	static Block *warpedWartBlock;
-	static Block *shroomlight;
-	static Block *netherGoldOre;
-	static Block *boneBlock;
-	static Block *gildedBlackstone;
 
 	int_t blockIndexInTexture = 0;
 	const int_t blockID;

@@ -30,17 +30,10 @@
 #include "NewFeatureBed.h"
 #include "NewFeatureBedItem.h"
 #include "NewFeatureBlock.h"
-#include "NewFeatureButton.h"
 #include "NewFeatureCutout.h"
-#include "NewFeatureFence.h"
 #include "NewFeatureGlass.h"
-#include "NewFeaturePlant.h"
-#include "NewFeaturePressurePlate.h"
 #include "NewFeatureSign.h"
 #include "NewFeatureSignItem.h"
-#include "NewFeatureSlab.h"
-#include "NewFeatureSlabItem.h"
-#include "NewFeatureTrapDoor.h"
 #include "NewFeatureStairDisplay.h"
 #include "NewFeatureStairDisplayItem.h"
 #include "NewFeatureStairs.h"
@@ -62,11 +55,6 @@
 
 // From erluza 997144c6: NewFeatures registry, remapped contiguously to 512..875
 // (blocks) and 2300..2352 (items) for 1.5.2 -> 1.12.2 and ChocoCraft compatibility.
-static_assert(kNewFeatureDefCount == NewFeatures::BLOCK_COUNT,
-              "NewFeaturesData.h and NewFeatures::BLOCK_COUNT disagree: regenerate or fix the id layout");
-static_assert(NewFeatures::LAST_BLOCK_ID < Block::BLOCK_REGISTRY_SIZE,
-              "NewFeatures block ids must fit the console block registry");
-
 namespace
 {
 std::vector<Block *> s_blocks;
@@ -138,54 +126,6 @@ int mapErluzaStairDisplayId(int erluzaDisplayId)
             return NewFeatures::STAIR_DISPLAY_FIRST_ID + i;
     }
     return -1;
-}
-
-// From erluza 8087fd86: the generator writes the 26.3 Nether light as a light
-// level (magma 3, crying obsidian 10, soul fire 10, fungus 1) while the older
-// rows use Block::setLightValue's 0..1 fraction (1.0 = shroomlight, sea
-// lantern). Passing a level straight to setLightValue() would store 15*10 =
-// 150 and break light propagation, so plants and any value above 1 are levels.
-float defLightFraction(const NewFeatureDef &def)
-{
-    if (def.light <= 0.0f)
-        return 0.0f;
-    if (def.kind == 8 || def.light > 1.0f)
-        return std::min(def.light, 15.0f) / 15.0f;
-    return def.light;
-}
-
-// From erluza 8087fd86: named pointers the Nether generator and plants use.
-void assignNetherPointer(const char *key, Block *block)
-{
-    if (key == nullptr || block == nullptr)
-        return;
-    if (std::strcmp(key, "crimson_nylium") == 0) Block::crimsonNylium = block;
-    else if (std::strcmp(key, "warped_nylium") == 0) Block::warpedNylium = block;
-    else if (std::strcmp(key, "crimson_fungus") == 0) Block::crimsonFungus = block;
-    else if (std::strcmp(key, "warped_fungus") == 0) Block::warpedFungus = block;
-    else if (std::strcmp(key, "crimson_roots") == 0) Block::crimsonRoots = block;
-    else if (std::strcmp(key, "warped_roots") == 0) Block::warpedRoots = block;
-    else if (std::strcmp(key, "nether_sprouts") == 0) Block::netherSprouts = block;
-    else if (std::strcmp(key, "weeping_vines") == 0) Block::weepingVines = block;
-    else if (std::strcmp(key, "twisting_vines") == 0) Block::twistingVines = block;
-    else if (std::strcmp(key, "magma_block") == 0) Block::magmaBlock = block;
-    else if (std::strcmp(key, "crying_obsidian") == 0) Block::cryingObsidian = block;
-    else if (std::strcmp(key, "soul_fire") == 0) Block::soulFire = block;
-    else if (std::strcmp(key, "soul_torch") == 0) Block::soulTorch = block;
-    else if (std::strcmp(key, "soul_lantern") == 0) Block::soulLantern = block;
-    else if (std::strcmp(key, "respawn_anchor") == 0) Block::respawnAnchor = block;
-    else if (std::strcmp(key, "soul_soil") == 0) Block::soulSoil = block;
-    else if (std::strcmp(key, "blackstone") == 0) Block::blackstone = block;
-    else if (std::strcmp(key, "polished_blackstone") == 0) Block::polishedBlackstone = block;
-    else if (std::strcmp(key, "basalt") == 0) Block::basalt = block;
-    else if (std::strcmp(key, "crimson_stem") == 0) Block::crimsonStem = block;
-    else if (std::strcmp(key, "warped_stem") == 0) Block::warpedStem = block;
-    else if (std::strcmp(key, "nether_wart_block") == 0) Block::netherWartBlock = block;
-    else if (std::strcmp(key, "warped_wart_block") == 0) Block::warpedWartBlock = block;
-    else if (std::strcmp(key, "shroomlight") == 0) Block::shroomlight = block;
-    else if (std::strcmp(key, "nether_gold_ore") == 0) Block::netherGoldOre = block;
-    else if (std::strcmp(key, "bone_block") == 0) Block::boneBlock = block;
-    else if (std::strcmp(key, "gilded_blackstone") == 0) Block::gildedBlackstone = block;
 }
 
 Item *findCraftItem(const char *key)
@@ -358,28 +298,20 @@ void registerBlocks()
     {
         const NewFeatureDef &def = kNewFeatureDefs[i];
         const int blockId = defIndexToBlockId(i);
-        // Materials 4 (plants) and 5 (vine/fire) come from erluza 8087fd86.
         Material *mat = def.material == 1 ? Material::leaves
                       : def.material == 2 ? Material::glass
                       : def.material == 3 ? Material::wood
-                      : def.material == 4 ? Material::plants
-                      : def.material == 5 ? Material::vine
                       : Material::rock;
         StepSound *sound = def.material == 1 ? Block::soundGrassFootstep
                           : def.material == 2 ? Block::soundGlassFootstep
                           : def.material == 3 ? Block::soundWoodFootstep
-                          : def.material == 4 ? Block::soundGrassFootstep
-                          : def.material == 5 ? Block::soundGrassFootstep
                           : Block::soundStoneFootstep;
         const char *atlas = def.textureSet == 3 ? "/newfeatures2.png" : "/newfeatures.png";
-        const float light = defLightFraction(def);
         if (def.kind == 1)
         {
-            Block *block = new NewFeatureCutout(blockId, def.tile, mat, def.key,
-                                                def.hardness, def.resistance,
-                                                sound, light, atlas);
-            s_blocks.push_back(block);
-            assignNetherPointer(def.key, block);
+            s_blocks.push_back(new NewFeatureCutout(blockId, def.tile, mat, def.key,
+                                                    def.hardness, def.resistance,
+                                                    sound, def.light, atlas));
         }
         else if (def.kind == 2)
         {
@@ -415,49 +347,11 @@ void registerBlocks()
                                                     def.key, def.hardness, def.resistance,
                                                     displayId, def.variant));
         }
-        // Kinds 8..14 from erluza 8087fd86 (Nether plants, slabs, fence,
-        // trapdoor, button, pressure plate). Slab ids in the table are erluza's
-        // (2215..2232); they are remapped to our contiguous ids here.
-        else if (def.kind == 8)
-        {
-            Block *block = new NewFeaturePlant(blockId, def.tile, mat, def.key,
-                                               def.hardness, def.resistance, light,
-                                               atlas, def.variant);
-            s_blocks.push_back(block);
-            assignNetherPointer(def.key, block);
-        }
-        else if (def.kind == 9 || def.kind == 10)
-        {
-            const int singleId = def.kind == 9 ? blockId : mapErluzaBlockId(def.variant);
-            s_blocks.push_back(new NewFeatureSlab(blockId, def.tile, def.topTile, def.bottomTile,
-                                                  mat, def.key, def.hardness, def.resistance, sound,
-                                                  atlas, def.kind == 10, singleId));
-        }
-        else if (def.kind == 11)
-        {
-            s_blocks.push_back(new NewFeatureFence(blockId, def.tile, mat, def.key,
-                                                   def.hardness, def.resistance, atlas));
-        }
-        else if (def.kind == 12)
-        {
-            s_blocks.push_back(new NewFeatureTrapDoor(blockId, def.tile, mat, def.key,
-                                                      def.hardness, def.resistance, atlas));
-        }
-        else if (def.kind == 13)
-        {
-            s_blocks.push_back(new NewFeatureButton(blockId, def.tile, def.key,
-                                                    def.hardness, def.resistance, atlas));
-        }
-        else if (def.kind == 14)
-        {
-            s_blocks.push_back(new NewFeaturePressurePlate(blockId, def.tile, def.key,
-                                                           def.hardness, def.resistance, atlas));
-        }
         else if (std::strcmp(def.key, "copper_ore") == 0)
         {
             Block *ore = new NewFeatureCopperOre(blockId, def.tile, def.topTile, def.bottomTile,
                                                  mat, def.key, def.hardness, def.resistance,
-                                                 sound, light, atlas);
+                                                 sound, def.light, atlas);
             s_blocks.push_back(ore);
             Block::oreCopper = ore;
         }
@@ -465,13 +359,12 @@ void registerBlocks()
         {
             Block *block = new NewFeatureBlock(blockId, def.tile, def.topTile, def.bottomTile,
                                                mat, def.key, def.hardness, def.resistance,
-                                               sound, light, atlas);
+                                               sound, def.light, atlas);
             s_blocks.push_back(block);
             if (std::strcmp(def.key, "ancient_debris") == 0)
                 Block::ancientDebris = block;
             else if (std::strcmp(def.key, "netherite_block") == 0)
                 Block::netheriteBlock = block;
-            assignNetherPointer(def.key, block);
         }
     }
 
@@ -540,23 +433,15 @@ void registerItems()
         new NewFeatureStairDisplayItem(displayId - 256, displayId);
     }
 
-    // All NewFeatures blocks live at 516..916, outside Block::initialize()'s
+    // All NewFeatures blocks live at 516..875, outside Block::initialize()'s
     // 0..255 automatic ItemBlock pass, so create ItemBlock for every placeable
-    // full/cutout/glass block (kind <= 3) here. Kinds 8 and 11..14 (erluza
-    // 8087fd86) are plain ItemBlocks too: their GUI icon is the block's own
-    // tile in /newfeatures2.png (RenderItem binds the block atlas for blocks
-    // without an item icon name), so the item atlas icon erluza adds is unused.
-    // Kind 9 (single slab) gets the merging slab item; kind 10 has no item.
+    // full/cutout/glass block (kind <= 3) here.
     for (int i = 0; i < kNewFeatureDefCount; ++i)
     {
         const NewFeatureDef &def = kNewFeatureDefs[i];
         const int blockId = defIndexToBlockId(i);
-        if (Item::itemsList[blockId] != nullptr)
-            continue;
-        if (def.kind <= 3 || def.kind == 8 || (def.kind >= 11 && def.kind <= 14))
+        if (def.kind <= 3 && Item::itemsList[blockId] == nullptr)
             new ItemBlock(blockId - 256);
-        else if (def.kind == 9)
-            new NewFeatureSlabItem(blockId - 256, blockId, mapErluzaBlockId(def.itemId));
     }
 
     for (int i = 0; i < kNewFeatureCraftItemCount; ++i)
@@ -620,16 +505,7 @@ void initCreativeTabs()
             block->setCreativeTab(def.material == 1 ? CreativeTabs::tabDecorations : CreativeTabs::tabBlock);
         else if (def.kind == 2 || def.kind == 3)
             block->setCreativeTab(CreativeTabs::tabBlock);
-        // From erluza 8087fd86 (there they only appear in the 26.3 creative,
-        // which we do not port): same tabs as the vanilla 1.5.2 equivalents.
-        else if (def.kind == 8 || def.kind == 11)
-            block->setCreativeTab(CreativeTabs::tabDecorations);
-        else if (def.kind == 9)
-            block->setCreativeTab(CreativeTabs::tabBlock);
-        else if (def.kind >= 12 && def.kind <= 14)
-            block->setCreativeTab(CreativeTabs::tabRedstone);
-        // Beds (4), signs (5,6), raw stairs (7) and double slabs (10) are
-        // represented by their items / StairDisplay / single slab.
+        // Beds (4), signs (5,6) and raw stairs (7) are represented by their items / StairDisplay.
     }
 
     for (int i = 0; i < kNewFeatureItemDefCount; ++i)
@@ -954,8 +830,7 @@ bool isNewFeatureBlock(int blockId)
 bool isPlainFeatureBlock(int blockId)
 {
     const NewFeatureDef *def = findDefByBlockId(blockId);
-    return def != nullptr && (def->kind <= 3 || def->kind == 8 || def->kind == 9 ||
-                              (def->kind >= 11 && def->kind <= 14));
+    return def != nullptr && def->kind <= 3;
 }
 
 bool isXrayBlock(int blockId)
@@ -1136,11 +1011,8 @@ int legacyCraftingGroupForItem(int itemId)
         const NewFeatureDef *def = findDefByBlockId(itemId);
         if (def != nullptr)
         {
-            if (def->kind == 2 || def->kind == 3 || def->kind == 4 || def->kind == 5 || def->kind == 6 ||
-                def->kind == 8 || def->kind == 11)
+            if (def->kind == 2 || def->kind == 3 || def->kind == 4 || def->kind == 5 || def->kind == 6)
                 return 6; // LEGACY_CRAFT_DECORATION
-            if (def->kind >= 12 && def->kind <= 14)
-                return 4; // LEGACY_CRAFT_MECHANISM
             if (containsWord(def->key, "bulb"))
                 return 4; // LEGACY_CRAFT_MECHANISM
         }
