@@ -29,6 +29,21 @@ OUTPUT_PAK = os.path.join(ROOT, "newfeatures.pak")
 OUTPUT_LIST = os.path.join(ROOT, "newfeatures_blocks.txt")
 OUTPUT_ITEM_LIST = os.path.join(ROOT, "newfeatures_items.txt")
 OUTPUT_HEADER = os.path.join(ROOT, "src", "net", "minecraft", "src", "NewFeaturesData.h")
+# Nether blocks come from Mojang 1.16.5 (buzon 166): their textures are taken
+# from the 1.16.5 assets when present, not from the 26.3 jar, which repainted
+# blackstone, the nether bricks and the stem tops after 1.16.
+MC1165_BLOCK_TEXTURES = os.environ.get(
+    "MC1165_TEXTURES",
+    os.path.join(ROOT, "..", "mcp-diff", "src1165", "assets", "minecraft", "textures", "block"))
+NETHER_1165_TEXTURES = {
+    "blackstone", "blackstone_top", "polished_blackstone", "polished_blackstone_bricks",
+    "cracked_polished_blackstone_bricks", "chiseled_polished_blackstone", "gilded_blackstone",
+    "nether_bricks", "red_nether_bricks", "cracked_nether_bricks", "chiseled_nether_bricks",
+    "crimson_stem", "crimson_stem_top", "warped_stem", "warped_stem_top",
+    "stripped_crimson_stem", "stripped_crimson_stem_top", "stripped_warped_stem", "stripped_warped_stem_top",
+}
+# respawn_anchor_top and soul_fire_0 differ from 1.16.5 only in alpha (same
+# colours), so the 26.3 copies stay: an opaque block must not carry alpha.
 
 EXISTING = [
     ("cinnabar", "Cinnabar", "Cinabrio"),
@@ -294,11 +309,11 @@ NETHER_BLOCKS = [
          kind=0, material=0, hardness=0.4, resistance=0.4, light=0.0, variant=0),
     dict(key="crimson_fungus", english="Crimson Fungus", spanish="Hongo carmesí",
          side="crimson_fungus", top=None, bottom=None,
-         kind=8, material=4, hardness=0.0, resistance=0.0, light=1.0, variant=0,
+         kind=8, material=4, hardness=0.0, resistance=0.0, light=0.0, variant=0,
          icon_texture="crimson_fungus"),
     dict(key="warped_fungus", english="Warped Fungus", spanish="Hongo distorsionado",
          side="warped_fungus", top=None, bottom=None,
-         kind=8, material=4, hardness=0.0, resistance=0.0, light=1.0, variant=0,
+         kind=8, material=4, hardness=0.0, resistance=0.0, light=0.0, variant=0,
          icon_texture="warped_fungus"),
     dict(key="crimson_roots", english="Crimson Roots", spanish="Raíces carmesí",
          side="crimson_roots", top=None, bottom=None,
@@ -314,11 +329,11 @@ NETHER_BLOCKS = [
          icon_texture="nether_sprouts"),
     dict(key="weeping_vines", english="Weeping Vines", spanish="Enredaderas lloronas",
          side="weeping_vines_plant", top=None, bottom=None,
-         kind=8, material=5, hardness=0.2, resistance=0.2, light=0.0, variant=1,
+         kind=8, material=5, hardness=0.0, resistance=0.0, light=0.0, variant=1,
          icon_texture="weeping_vines"),
     dict(key="twisting_vines", english="Twisting Vines", spanish="Enredaderas retorcidas",
          side="twisting_vines_plant", top=None, bottom=None,
-         kind=8, material=5, hardness=0.2, resistance=0.2, light=0.0, variant=1,
+         kind=8, material=5, hardness=0.0, resistance=0.0, light=0.0, variant=1,
          icon_texture="twisting_vines"),
     dict(key="magma_block", english="Magma Block", spanish="Bloque de magma",
          side="magma", top=None, bottom=None,
@@ -367,7 +382,7 @@ NETHER_BLOCKS = [
          kind=14, material=3, hardness=0.5, resistance=0.5, light=0.0, variant=0),
 ]
 
-# 26.3 Nether slab pairs. kind 9 is the single block, kind 10 the double
+# 26.3 Nether slab pairs (strengths checked against Mojang 1.16.5 Blocks). kind 9 is the single block, kind 10 the double
 # block. The single def's itemId stores the double block id so the item can
 # merge two halves without a second table.
 NETHER_SLABS = [
@@ -376,15 +391,15 @@ NETHER_SLABS = [
     ("red_nether_brick_slab", "Red Nether Brick Slab", "Losa de ladrillos del Nether rojos",
      "red_nether_bricks", "red_nether_bricks", "red_nether_bricks", 2217, 2218, 2.0, 6.0, 0),
     ("blackstone_slab", "Blackstone Slab", "Losa de piedra negra",
-     "blackstone", "blackstone_top", "blackstone_top", 2219, 2220, 1.5, 6.0, 0),
+     "blackstone", "blackstone_top", "blackstone_top", 2219, 2220, 2.0, 6.0, 0),
     ("polished_blackstone_slab", "Polished Blackstone Slab", "Losa de piedra negra pulida",
-     "polished_blackstone", "polished_blackstone", "polished_blackstone", 2221, 2222, 1.5, 6.0, 0),
+     "polished_blackstone", "polished_blackstone", "polished_blackstone", 2221, 2222, 2.0, 6.0, 0),
     ("polished_blackstone_brick_slab", "Polished Blackstone Brick Slab", "Losa de ladrillos de piedra negra pulida",
-     "polished_blackstone_bricks", "polished_blackstone_bricks", "polished_blackstone_bricks", 2223, 2224, 1.5, 6.0, 0),
+     "polished_blackstone_bricks", "polished_blackstone_bricks", "polished_blackstone_bricks", 2223, 2224, 2.0, 6.0, 0),
     ("quartz_slab", "Quartz Slab", "Losa de cuarzo",
-     "quartz_block_side", "quartz_block_top", "quartz_block_top", 2225, 2226, 0.8, 0.8, 0),
+     "quartz_block_side", "quartz_block_top", "quartz_block_top", 2225, 2226, 2.0, 6.0, 0),
     ("smooth_quartz_slab", "Smooth Quartz Slab", "Losa de cuarzo liso",
-     "quartz_block_bottom", "quartz_block_bottom", "quartz_block_bottom", 2227, 2228, 0.8, 0.8, 0),
+     "quartz_block_bottom", "quartz_block_bottom", "quartz_block_bottom", 2227, 2228, 2.0, 6.0, 0),
     ("crimson_slab", "Crimson Slab", "Losa carmesí",
      "crimson_planks", "crimson_planks", "crimson_planks", 2229, 2230, 2.0, 3.0, 3),
     ("warped_slab", "Warped Slab", "Losa distorsionada",
@@ -979,10 +994,15 @@ def main():
     # Extract every texture referenced by the block atlas (plus the bed wood).
     texture_names.add("oak_planks")
     for name in sorted(texture_names):
-        try:
-            data = jar.read("assets/minecraft/textures/block/%s.png" % name)
-        except KeyError:
-            raise SystemExit("Missing texture in jar: %s" % name)
+        original = os.path.join(MC1165_BLOCK_TEXTURES, name + ".png")
+        if name in NETHER_1165_TEXTURES and os.path.exists(original):
+            with open(original, "rb") as src:
+                data = src.read()
+        else:
+            try:
+                data = jar.read("assets/minecraft/textures/block/%s.png" % name)
+            except KeyError:
+                raise SystemExit("Missing texture in jar: %s" % name)
         with open(os.path.join(TEXTURES, name + ".png"), "wb") as out:
             out.write(data)
 
