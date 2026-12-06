@@ -456,6 +456,24 @@ void XboxCraftingScreen::buildColumns()
                 }
             }
         }
+        else if (entries[i].recipe != nullptr)
+        {
+            // The same result from several recipes (26.3 beds from every wood,
+            // sticks from the new planks...) shares one column as its variants
+            // instead of filling the tab with copies (06-12-2026).
+            for (Column &existing : columns)
+            {
+                if (existing.baseType != 0 || existing.entries.empty())
+                    continue;
+                const Entry &head = entries[existing.entries.front()];
+                if (head.recipe != nullptr && head.output->itemID == output->itemID &&
+                    head.output->getItemDamage() == output->getItemDamage())
+                {
+                    target = &existing;
+                    break;
+                }
+            }
+        }
         if (target == nullptr)
         {
             columns.push_back({ baseType, {}, 0 });
