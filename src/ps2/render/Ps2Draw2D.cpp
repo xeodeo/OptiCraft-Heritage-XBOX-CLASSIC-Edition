@@ -475,19 +475,19 @@ bool ps2_draw_2d_mesh(const Ps2NativeMeshView& mesh, const Ps2Draw2DState& state
         if (batchTriangles + 2 > PS2_DRAW2D_BATCH_TRIS)
             flushBatch();
 
-        const u64 stq0 = vertex_to_STQ(uv[0][0], uv[0][1]);
-        const u64 stq1 = vertex_to_STQ(uv[1][0], uv[1][1]);
-        const u64 stq2 = vertex_to_STQ(uv[2][0], uv[2][1]);
-        const u64 stq3 = vertex_to_STQ(uv[3][0], uv[3][1]);
-        const u64 xyz0 = vertex_to_XYZ2(state.gsGlobal, px[0], py[0], pz[0]);
-        const u64 xyz1 = vertex_to_XYZ2(state.gsGlobal, px[1], py[1], pz[1]);
-        const u64 xyz2 = vertex_to_XYZ2(state.gsGlobal, px[2], py[2], pz[2]);
-        const u64 xyz3 = vertex_to_XYZ2(state.gsGlobal, px[3], py[3], pz[3]);
+        const auto stq0 = vertex_to_STQ(uv[0][0], uv[0][1]);
+        const auto stq1 = vertex_to_STQ(uv[1][0], uv[1][1]);
+        const auto stq2 = vertex_to_STQ(uv[2][0], uv[2][1]);
+        const auto stq3 = vertex_to_STQ(uv[3][0], uv[3][1]);
+        const auto xyz0 = vertex_to_XYZ2(state.gsGlobal, px[0], py[0], pz[0]);
+        const auto xyz1 = vertex_to_XYZ2(state.gsGlobal, px[1], py[1], pz[1]);
+        const auto xyz2 = vertex_to_XYZ2(state.gsGlobal, px[2], py[2], pz[2]);
+        const auto xyz3 = vertex_to_XYZ2(state.gsGlobal, px[3], py[3], pz[3]);
 
         GSPRIMSTQPOINT* point = &s_batch[batchTriangles * 3];
         if (!state.render.smoothShading) {
-            const u64 colTri0 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[2]), PS2_TEXCOL_GUI(cg[2]), PS2_TEXCOL_GUI(cb[2]), static_cast<u8>(ca[2] >> 1), 1.0f);
-            const u64 colTri1 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[3]), PS2_TEXCOL_GUI(cg[3]), PS2_TEXCOL_GUI(cb[3]), static_cast<u8>(ca[3] >> 1), 1.0f);
+            const auto colTri0 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[2]), PS2_TEXCOL_GUI(cg[2]), PS2_TEXCOL_GUI(cb[2]), static_cast<u8>(ca[2] >> 1), 1.0f);
+            const auto colTri1 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[3]), PS2_TEXCOL_GUI(cg[3]), PS2_TEXCOL_GUI(cb[3]), static_cast<u8>(ca[3] >> 1), 1.0f);
             point[0].rgbaq = colTri0; point[0].stq = stq0; point[0].xyz2 = xyz0;
             point[1].rgbaq = colTri0; point[1].stq = stq1; point[1].xyz2 = xyz1;
             point[2].rgbaq = colTri0; point[2].stq = stq2; point[2].xyz2 = xyz2;
@@ -495,10 +495,10 @@ bool ps2_draw_2d_mesh(const Ps2NativeMeshView& mesh, const Ps2Draw2DState& state
             point[4].rgbaq = colTri1; point[4].stq = stq2; point[4].xyz2 = xyz2;
             point[5].rgbaq = colTri1; point[5].stq = stq3; point[5].xyz2 = xyz3;
         } else {
-            const u64 col0 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[0]), PS2_TEXCOL_GUI(cg[0]), PS2_TEXCOL_GUI(cb[0]), static_cast<u8>(ca[0] >> 1), 1.0f);
-            const u64 col1 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[1]), PS2_TEXCOL_GUI(cg[1]), PS2_TEXCOL_GUI(cb[1]), static_cast<u8>(ca[1] >> 1), 1.0f);
-            const u64 col2 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[2]), PS2_TEXCOL_GUI(cg[2]), PS2_TEXCOL_GUI(cb[2]), static_cast<u8>(ca[2] >> 1), 1.0f);
-            const u64 col3 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[3]), PS2_TEXCOL_GUI(cg[3]), PS2_TEXCOL_GUI(cb[3]), static_cast<u8>(ca[3] >> 1), 1.0f);
+            const auto col0 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[0]), PS2_TEXCOL_GUI(cg[0]), PS2_TEXCOL_GUI(cb[0]), static_cast<u8>(ca[0] >> 1), 1.0f);
+            const auto col1 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[1]), PS2_TEXCOL_GUI(cg[1]), PS2_TEXCOL_GUI(cb[1]), static_cast<u8>(ca[1] >> 1), 1.0f);
+            const auto col2 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[2]), PS2_TEXCOL_GUI(cg[2]), PS2_TEXCOL_GUI(cb[2]), static_cast<u8>(ca[2] >> 1), 1.0f);
+            const auto col3 = color_to_RGBAQ(PS2_TEXCOL_GUI(cr[3]), PS2_TEXCOL_GUI(cg[3]), PS2_TEXCOL_GUI(cb[3]), static_cast<u8>(ca[3] >> 1), 1.0f);
             point[0].rgbaq = col0; point[0].stq = stq0; point[0].xyz2 = xyz0;
             point[1].rgbaq = col1; point[1].stq = stq1; point[1].xyz2 = xyz1;
             point[2].rgbaq = col2; point[2].stq = stq2; point[2].xyz2 = xyz2;
