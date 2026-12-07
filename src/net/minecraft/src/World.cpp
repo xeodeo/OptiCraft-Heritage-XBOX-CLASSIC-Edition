@@ -55,6 +55,7 @@
 #include <cstdio> // the randomBlocks per-branch breakdown
 #endif
 
+#include "IMob.h"
 #include "java/System.h"
 #include "java/Arithmetic.h"
 #include "IBlockAccess.h"
@@ -6078,7 +6079,11 @@ int_t World::countEntities(EnumCreatureTypeTag tag)
 		countedWaterCreatures = 0;
 		for (Entity *entity : loadedEntityList)
 		{
-			if (entity->isMob()) countedMonsters++;
+			// Vanilla counts EnumCreatureType.monster by IMob, not EntityMob:
+			// slimes, magma cubes and ghasts are IMob without being EntityMob,
+			// and counting only EntityMob left them uncapped (490 magma cubes in
+			// the 1.5.2 Nether on the Xbox, 07-12).
+			if (entity->isMob() || dynamic_cast<const IMob *>(entity) != nullptr) countedMonsters++;
 			if (entity->isAnimal()) countedCreatures++;
 			if (entity->isWaterMob()) countedWaterCreatures++;
 		}
