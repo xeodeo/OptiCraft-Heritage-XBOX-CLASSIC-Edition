@@ -133,6 +133,59 @@ std::unordered_set<std::string> s_sfxRejected;
 std::unordered_map<std::string, DWORD> s_sfxRetryAt;
 constexpr DWORD kSfxRetryDelayMs = 10000;
 size_t s_sfxCacheBytes = 0;
+// resources/sound3, newsound and sound hold the same file under the same name
+// 167 times (lava, pigmen, steps...); the pool lists each copy as a variant,
+// so the cache decoded and kept the same PCM twice (07-12 Nether log: lava.ogg
+// from both roots, cache full at 2.5 MB). Name below the root + pak size
+// identifies a file: no same-name pair in the data differs at equal size.
+std::unordered_map<std::string, std::string> s_sfxIdentity;   // identity -> cached path
+
+std::string sfxIdentity(const std::string &path)
+{
+    if (!AssetPak::isPakPath(path))
+        return std::string();
+    const size_t res = path.find("resources/");
+    if (res == std::string::npos)
+        return std::string();
+    const size_t tail = path.find('/', res + 10);
+    if (tail == std::string::npos)
+        return std::string();
+    std::uint32_t offset = 0;
+    std::uint32_t size = 0;
+    if (!AssetPak::locate(AssetPak::keyOf(path), &offset, &size))
+        return std::string();
+    return path.substr(tail + 1) + "#" + std::to_string(static_cast<unsigned long>(size));
+}
+
+// Halves a decoded sample in place until it fits kSfxMaxSample: first to mono,
+// then to half the rate. The portal sounds are 4-9.5 s of 44.1 kHz stereo
+// (690 KB - 1.6 MB) and were rejected outright, so the portal never made a
+// sound on the Xbox. A quieter-quality portal beats a silent one.
+bool shrinkSfx(short *pcm, int &frames, int &channels, int &rate)
+{
+    while (static_cast<size_t>(frames) * static_cast<size_t>(channels) * sizeof(short) > kSfxMaxSample)
+    {
+        if (channels == 2)
+        {
+            for (int i = 0; i < frames; ++i)
+                pcm[i] = static_cast<short>((static_cast<int>(pcm[2 * i]) + static_cast<int>(pcm[2 * i + 1])) / 2);
+            channels = 1;
+        }
+        else if (channels == 1 && rate >= 16000)
+        {
+            const int half = frames / 2;
+            for (int i = 0; i < half; ++i)
+                pcm[i] = static_cast<short>((static_cast<int>(pcm[2 * i]) + static_cast<int>(pcm[2 * i + 1])) / 2);
+            frames = half;
+            rate /= 2;
+        }
+        else
+        {
+            return false;
+        }
+    }
+    return true;
+}
 SfxVoice s_voices[kSfxVoices];
 
 bool voicePlaying(const SfxVoice &voice)
@@ -189,6 +242,20 @@ const SfxSample *getSfxSample(const std::string &path)
     }
     if (s_sfxRejected.count(path) != 0)
         return nullptr;
+    const std::string identity = sfxIdentity(path);
+    if (!identity.empty())
+    {
+        auto same = s_sfxIdentity.find(identity);
+        if (same != s_sfxIdentity.end())
+        {
+            auto cached = s_sfxCache.find(same->second);
+            if (cached != s_sfxCache.end())
+            {
+                cached->second.lastUsed = GetTickCount();
+                return &cached->second;
+            }
+        }
+    }
     {
         auto retry = s_sfxRetryAt.find(path);
         if (retry != s_sfxRetryAt.end())
@@ -202,13 +269,19 @@ const SfxSample *getSfxSample(const std::string &path)
     int channels = 0, rate = 0;
     short *pcm = nullptr;
     const DWORD decodeStart = GetTickCount();
-    const int frames = platformDecodeVorbis(path, &channels, &rate, &pcm);
+    int frames = platformDecodeVorbis(path, &channels, &rate, &pcm);
     const DWORD decodeMs = GetTickCount() - decodeStart;
     if (decodeMs >= 30)
         MC_LOG_WARN("sound", "sfx decode %lums: %s (cache %luKB)\n", static_cast<unsigned long>(decodeMs),
                     path.c_str(), static_cast<unsigned long>(s_sfxCacheBytes / 1024));
     if (frames <= 0 || pcm == nullptr)
     {
+        s_sfxRejected.insert(path);
+        return nullptr;
+    }
+    if (channels <= 2 && !shrinkSfx(pcm, frames, channels, rate))
+    {
+        std::free(pcm);
         s_sfxRejected.insert(path);
         return nullptr;
     }
@@ -247,6 +320,8 @@ const SfxSample *getSfxSample(const std::string &path)
     sample.sampleRate = rate;
     sample.lastUsed = GetTickCount();
     s_sfxCacheBytes += bytes;
+    if (!identity.empty())
+        s_sfxIdentity[identity] = path;
     return &sample;
 }
 
@@ -304,6 +379,7 @@ void clearSfx()
     s_sfxCache.clear();
     s_sfxCacheBytes = 0;
     s_sfxRetryAt.clear();
+    s_sfxIdentity.clear();
 }
 
 // ---- Streaming (music, records) --------------------------------------------
