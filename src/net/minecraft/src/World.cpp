@@ -61,6 +61,7 @@
 #endif
 
 #include "java/System.h"
+#include "IMob.h"
 #include "java/Arithmetic.h"
 #include "IBlockAccess.h"
 #include "WorldProvider.h"
@@ -6493,7 +6494,9 @@ int_t World::countEntities(EnumCreatureTypeTag tag)
 		countedWaterCreatures = 0;
 		for (Entity *entity : loadedEntityList)
 		{
-			if (entity->isMob()) countedMonsters++;
+			// Vanilla counts monsters by IMob, so slimes, magma cubes and ghasts
+			// share the cap instead of growing unchecked on a memory-limited console.
+			if (entity->isMob() || dynamic_cast<const IMob *>(entity) != nullptr) countedMonsters++;
 			if (entity->isAnimal()) countedCreatures++;
 			if (entity->isAmbientCreature()) countedAmbientCreatures++;
 			if (entity->isWaterMob()) countedWaterCreatures++;

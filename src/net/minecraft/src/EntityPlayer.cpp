@@ -1,3 +1,4 @@
+#include "IMob.h"
 #include "EntityPlayer.h"
 #include "mods/adminmode/AdminHooks.h"
 #include "ItemCrossbow.h"
@@ -1538,7 +1539,8 @@ int_t EntityPlayer::getExperiencePoints(EntityPlayer *player)
 
 void EntityPlayer::onKillEntity(EntityLiving *entityliving)
 {
-	if (entityliving != nullptr && entityliving->isMob())
+	// EntityPlayer.onKillEntity: "if (par1EntityLiving instanceof IMob)".
+	if (entityliving != nullptr && (entityliving->isMob() || dynamic_cast<IMob *>(entityliving) != nullptr))
 	{
 		triggerAchievement(AchievementList::killEnemy);
 	}
