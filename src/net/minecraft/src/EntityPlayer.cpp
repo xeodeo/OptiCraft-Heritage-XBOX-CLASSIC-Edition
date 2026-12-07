@@ -1,7 +1,9 @@
 #include "IMob.h"
 #include "EntityPlayer.h"
 #include "mods/adminmode/AdminHooks.h"
+#include "ItemAxe.h"
 #include "ItemCrossbow.h"
+#include "ItemShield.h"
 #include "EnchantmentThorns.h"
 #include "InventoryEnderChest.h"
 #include "java/Math.h"
@@ -189,9 +191,114 @@ void EntityPlayer::clearItemInUse()
 		setEating(false);
 }
 
+bool EntityPlayer::isBlockingWithShield() const
+{
+	// from Mojang 1.16.5 LivingEntity.isBlocking: shield blocks after 5 ticks of use.
+	if (!isUsingItem() || itemInUse == nullptr || !ItemShield::isShield(itemInUse))
+		return false;
+	return itemInUse->getMaxItemUseDuration() - itemInUseCount >= 5;
+}
+
 bool EntityPlayer::isBlocking()
 {
+	if (isUsingItem() && ItemShield::isShield(itemInUse))
+		return isBlockingWithShield();
 	return isUsingItem() && itemInUse->getItemUseAction() == EnumAction::block;
+}
+
+void EntityPlayer::disableShield(bool guaranteed)
+{
+	// from Mojang 1.16.5 Player.disableShield: 25% base (+75% when guaranteed = 100%),
+	// 100 ticks (5 s) cooldown, drop shield immediately and play break sound.
+	float chance = 0.25f;
+	if (guaranteed)
+		chance += 0.75f;
+	if (rand.nextFloat() < chance)
+	{
+		shieldCooldown = 100;
+		stopUsingItem();
+		worldObj->playSoundAtEntity(this, "random.break", 0.8f, 0.8f + rand.nextFloat() * 0.4f);
+	}
+}
+
+bool EntityPlayer::isDamageSourceBlocked(const DamageSource &source) const
+{
+	// from Mojang 1.16.5 LivingEntity.isDamageSourceBlocked: piercing arrows,
+	// unblockable damage, and hits from behind (> 90 deg from view) bypass the shield.
+	if (!isBlockingWithShield() || source.isUnblockable())
+		return false;
+	Entity *direct = source.getSourceOfDamage();
+	if (EntityArrow *arrow = dynamic_cast<EntityArrow *>(direct))
+	{
+		if (arrow->getPierceLevel() > 0)
+			return false;
+	}
+	double srcX = 0.0, srcY = 0.0, srcZ = 0.0;
+	if (!source.getSourcePosition(srcX, srcY, srcZ))
+		return false;
+	const double pitchRad = static_cast<double>(rotationPitch) * (3.14159265358979323846 / 180.0);
+	const double yawRad = static_cast<double>(-rotationYaw) * (3.14159265358979323846 / 180.0);
+	const double viewX = std::sin(yawRad) * std::cos(pitchRad);
+	const double viewZ = std::cos(yawRad) * std::cos(pitchRad);
+	const double dx = posX - srcX;
+	const double dy = (posY - static_cast<double>(yOffset)) - srcY;
+	const double dz = posZ - srcZ;
+	const double len = std::sqrt(dx * dx + dy * dy + dz * dz);
+	if (len <= 1.0e-6)
+		return false;
+	const double dot = (dx / len) * viewX + (dz / len) * viewZ;
+	return dot < 0.0;
+}
+
+void EntityPlayer::hurtCurrentlyUsedShield(int_t damage)
+{
+	// from Mojang 1.16.5 Player.hurtCurrentlyUsedShield: hits of 3+ damage cost
+	// 1 + floor(damage) durability; breaking clears whichever hand held it.
+	if (itemInUse == nullptr || !ItemShield::isShield(itemInUse))
+		return;
+	if (damage >= 3)
+	{
+		const int_t shieldDamage = 1 + damage;
+		const bool wasOffhand = itemInUseOffhand;
+		ItemStack *used = itemInUse;
+		used->damageItem(shieldDamage, this);
+		if (used->stackSize <= 0)
+		{
+			ItemStack *&slot = wasOffhand ? inventory->offhandInventory : inventory->mainInventory[inventory->currentItem];
+			if (slot == used)
+			{
+				delete slot;
+				slot = nullptr;
+			}
+			clearItemInUse();
+		}
+	}
+}
+
+void EntityPlayer::blockUsingShield(EntityLiving *attacker)
+{
+	if (attacker == nullptr)
+		return;
+	// from Mojang 1.16.5 LivingEntity.blockedByShield: knock attacker back 0.5.
+	const double dx = posX - attacker->posX;
+	const double dz = posZ - attacker->posZ;
+	const float dist = MathHelper::sqrt_double(dx * dx + dz * dz);
+	if (dist > 0.0f)
+	{
+		attacker->isAirBorne = true;
+		attacker->motionX = attacker->motionX * 0.5 - (dx / static_cast<double>(dist)) * 0.5;
+		attacker->motionZ = attacker->motionZ * 0.5 - (dz / static_cast<double>(dist)) * 0.5;
+		if (attacker->onGround)
+		{
+			attacker->motionY = attacker->motionY * 0.5 + 0.4;
+			if (attacker->motionY > 0.4)
+				attacker->motionY = 0.4;
+		}
+	}
+	// from Mojang 1.16.5 Player.blockUsingShield: an axe disables the shield.
+	ItemStack *weapon = attacker->getHeldItem();
+	if (weapon != nullptr && dynamic_cast<ItemAxe *>(weapon->getItem()) != nullptr)
+		disableShield(true);
 }
 
 void EntityPlayer::onUpdate()
@@ -224,6 +331,8 @@ void EntityPlayer::onUpdate()
 
 	if (xpCooldown > 0)
 		--xpCooldown;
+	if (shieldCooldown > 0)
+		--shieldCooldown;
 
 	if (isPlayerSleeping())
 	{
@@ -896,6 +1005,27 @@ bool EntityPlayer::attackEntityFrom(const DamageSource &source, int_t damage)
 	}
 	if (damage == 0)
 		return false;
+
+	// from Mojang 1.16.5 LivingEntity.hurt: block frontal damage with a raised
+	// shield (after 5-tick warmup), wear it, knock back melee attackers and let
+	// axes disable it for 100 ticks. Returns false so arrows bounce off.
+	if (!worldObj->multiplayerWorld && damage > 0 && isDamageSourceBlocked(source))
+	{
+		hurtCurrentlyUsedShield(damage);
+		if (!source.isProjectile())
+		{
+			EntityLiving *attackerLiving = dynamic_cast<EntityLiving *>(source.getSourceOfDamage());
+			if (attackerLiving != nullptr)
+				blockUsingShield(attackerLiving);
+		}
+		if (static_cast<float>(heartsLife) <= static_cast<float>(heartsHalvesLife) / 2.0f)
+		{
+			field_9346_af = 0;
+			heartsLife = heartsHalvesLife;
+			worldObj->playSoundAtEntity(this, "item.shield.block", 1.0f, 0.8f + rand.nextFloat() * 0.4f);
+		}
+		return false;
+	}
 
 	Entity *responsible = attacker;
 	if (EntityArrow *arrow = dynamic_cast<EntityArrow *>(source.getSourceOfDamage()))
@@ -1570,7 +1700,7 @@ int_t EntityPlayer::getItemIcon(ItemStack *itemstack, int_t renderPass)
 	if (ItemCrossbow::isCrossbow(itemstack))
 		return ItemCrossbow::iconFor(itemstack, this);
 
-	if (itemInUse != nullptr && itemstack->itemID == Item::bow->shiftedIndex)
+	if (itemInUse == itemstack && itemstack->itemID == Item::bow->shiftedIndex)
 	{
 		int_t useTicks = itemstack->getMaxItemUseDuration() - itemInUseCount;
 		if (useTicks >= 18)

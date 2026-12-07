@@ -5,6 +5,9 @@
 #include "AxisAlignedBB.h"
 #include "DamageSource.h"
 #include "EntityPlayer.h"
+#include "ItemAxe.h"
+#include "ItemShield.h"
+#include "ItemStack.h"
 #include "EnumSkyBlock.h"
 #include "MathHelper.h"
 #include "Potion.h"
@@ -80,7 +83,18 @@ bool EntityMob::attackEntityAsMob(Entity *target)
 	const bool hit = target->attackEntityFrom(DamageSource::causeMobDamage(this), damage);
 	// Java 1.5.2: the target's Thorns armour hits back.
 	if (hit && target->isLiving())
+	{
 		EnchantmentThorns::func_92096_a(this, static_cast<EntityLiving *>(target), rand);
+		// from Mojang 1.16.5 Mob.maybeDisableShield: axe-wielding mob hitting a
+		// player who is raising a shield has a 25% chance to disable it.
+		if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(target))
+		{
+			ItemStack *weapon = getHeldItem();
+			if (weapon != nullptr && dynamic_cast<ItemAxe *>(weapon->getItem()) != nullptr &&
+				player->isUsingItem() && ItemShield::isShield(player->getItemInUse()))
+				player->disableShield(false);
+		}
+	}
 	return hit;
 }
 

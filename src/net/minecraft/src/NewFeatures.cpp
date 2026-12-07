@@ -90,8 +90,10 @@ int s_bedTextureId = -1;
 int s_itemTextureId = -1;
 // from Mojang 1.16.5 SpectralArrowRenderer: entity/projectiles/spectral_arrow.png.
 int s_spectralArrowTextureId = -1;
-int s_entityTextureIds[NewFeatures::ENTITY_TEXTURE_COUNT] = {-1, -1, -1, -1};
-const char *const kEntityTextureKeys[NewFeatures::ENTITY_TEXTURE_COUNT] = {"hoglin", "zoglin", "piglin", "piglin_brute"};
+int s_entityTextureIds[NewFeatures::ENTITY_TEXTURE_COUNT] = {-1, -1, -1, -1, -1};
+const char *const kEntityTextureKeys[NewFeatures::ENTITY_TEXTURE_COUNT] = {
+    "hoglin", "zoglin", "piglin", "piglin_brute", "shield_base_nopattern"
+};
 int s_signTextureIds[12] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 int s_armorTextureIds[4] = {-1, -1, -1, -1};
 Item *s_bedSignItems[kNewFeatureItemDefCount] = {};

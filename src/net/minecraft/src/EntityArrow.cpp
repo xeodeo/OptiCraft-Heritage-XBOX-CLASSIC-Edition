@@ -436,6 +436,9 @@ void EntityArrow::onArrowHit(MovingObjectPosition *hit, EntityLiving *shooter)
 			hitDamage += rand.nextInt(hitDamage / 2 + 2);
 
 		DamageSource source = DamageSource::causeArrowDamage(this, shooter != nullptr ? static_cast<Entity *>(shooter) : this);
+		// from Mojang 1.16.5 AbstractArrow.onHitEntity: restore fire ticks if
+		// the hit was blocked (shield) so a deflected flame arrow does not ignite.
+		const int_t savedFire = hit->entityHit->fire;
 		if (isBurning() && dynamic_cast<EntityEnderman *>(hit->entityHit) == nullptr)
 			hit->entityHit->setFire(5);
 
@@ -463,6 +466,7 @@ void EntityArrow::onArrowHit(MovingObjectPosition *hit, EntityLiving *shooter)
 		}
 		else
 		{
+			hit->entityHit->fire = savedFire;
 			motionX *= static_cast<double>(-0.1f);
 			motionY *= static_cast<double>(-0.1f);
 			motionZ *= static_cast<double>(-0.1f);

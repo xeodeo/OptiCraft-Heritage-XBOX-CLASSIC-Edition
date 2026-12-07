@@ -58,6 +58,12 @@ public:
 	bool isUsingItem() const;
 	// Minecraft::clickMouse: the use that just started came from the offhand.
 	void markItemInUseOffhand(const ItemStack *stack) { if (itemInUse != nullptr && itemInUse == stack) itemInUseOffhand = true; }
+	bool isUsingOffhand() const { return itemInUse != nullptr && itemInUseOffhand; }
+	bool isBlockingWithShield() const;
+	bool isShieldOnCooldown() const { return shieldCooldown > 0; }
+	int_t getShieldCooldown() const { return shieldCooldown; }
+	// from Mojang 1.16.5 Player.disableShield: axe hit disables shield for 100 ticks.
+	void disableShield(bool guaranteed);
 	int_t getItemInUseDuration();
 	void stopUsingItem();
 	void clearItemInUse();
@@ -299,6 +305,12 @@ private:
 	int_t itemInUseCount;
 	// The item in use came from the offhand (1.16.5 LivingEntity.usingItemHand).
 	bool itemInUseOffhand = false;
+	// from Mojang 1.16.5 Player.cooldowns for Items.SHIELD (100 ticks after axe disable).
+	int_t shieldCooldown = 0;
+
+	bool isDamageSourceBlocked(const DamageSource &source) const;
+	void hurtCurrentlyUsedShield(int_t damage);
+	void blockUsingShield(EntityLiving *attacker);
 
 protected:
 	void updateItemUse(ItemStack *itemstack, int_t count);
