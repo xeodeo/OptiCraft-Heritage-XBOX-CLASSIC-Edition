@@ -9,6 +9,7 @@
 #include "Block.h"
 #include "BlockFire.h"
 #include "BlockVine.h"
+#include "BlockSoulFire1165.h"
 #include "CraftingManager.h"
 #include "CreativeTabs.h"
 #include "EnumArmorMaterial.h"
@@ -79,6 +80,12 @@ bool s_assetsAttempted = false;
 bool s_assetsReady = false;
 int s_textureId = -1;
 int s_texture2Id = -1;
+int s_soulFireTextureId = -1;
+// assets/soul_fire_anim.png: 1.16.5 soul_fire_0.png and soul_fire_1.png (16x512,
+// 32 frames each) side by side, RGBA. 64 KB kept for the animation.
+std::vector<unsigned char> s_soulFireStrip;
+constexpr int kSoulStripW = 32;
+constexpr int kSoulStripH = 512;
 int s_bedTextureId = -1;
 int s_itemTextureId = -1;
 // from Mojang 1.16.5 SpectralArrowRenderer: entity/projectiles/spectral_arrow.png.
@@ -287,6 +294,41 @@ int loadPng(RenderEngine *engine, PakArchive &pak, const std::string &key)
     }
 }
 
+// Mojang 1.16.5 soul fire (BlockSoulFire1165): keep the animation strips and
+// create the 16x32 texture the fire model samples (first frames).
+void loadSoulFireAnimation(RenderEngine *engine, PakArchive &pak)
+{
+    s_soulFireStrip.clear();
+    s_soulFireTextureId = -1;
+    const PakArchive::Entry *entry = pak.find("assets/soul_fire_anim.png");
+    if (entry == nullptr)
+        return;
+    std::vector<unsigned char> bytes(entry->size);
+    if (!pak.read(*entry, 0, bytes.data(), entry->size) || bytes.empty())
+        return;
+    int width = 0, height = 0, channels = 0;
+    unsigned char *raw = stbi_load_from_memory(bytes.data(), static_cast<int>(bytes.size()),
+                                               &width, &height, &channels, 4);
+    if (raw == nullptr)
+        return;
+    if (width == kSoulStripW && height == kSoulStripH)
+        s_soulFireStrip.assign(raw, raw + static_cast<std::size_t>(width) * height * 4);
+    stbi_image_free(raw);
+    if (s_soulFireStrip.empty())
+        return;
+    try
+    {
+        std::unique_ptr<unsigned char[]> pixels(new unsigned char[16 * 32 * 4]);
+        NewFeatures::soulFireFrame(0, pixels.get());
+        BufferedImage image(16, 32, std::move(pixels));
+        s_soulFireTextureId = engine->allocateAndSetupTexture(&image);
+    }
+    catch (...)
+    {
+        s_soulFireTextureId = -1;
+    }
+}
+
 bool loadExternalAssets(RenderEngine *engine)
 {
     std::vector<std::string> candidates;
@@ -330,6 +372,7 @@ bool loadExternalAssets(RenderEngine *engine)
 
     s_textureId = loadPng(engine, pak, "assets/newfeatures.png");
     s_texture2Id = loadPng(engine, pak, "assets/newfeatures2.png");
+    loadSoulFireAnimation(engine, pak);
     s_bedTextureId = loadPng(engine, pak, "assets/newfeatures_beds.png");
     s_itemTextureId = loadPng(engine, pak, "assets/newfeatures_items.png");
     s_spectralArrowTextureId = loadPng(engine, pak, "assets/entity/spectral_arrow.png");
@@ -443,6 +486,13 @@ void registerBlocks()
         // Kinds 8..14 from erluza 8087fd86 (Nether plants, slabs, fence,
         // trapdoor, button, pressure plate). Slab ids in the table are erluza's
         // (2215..2232); they are remapped to our contiguous ids here.
+        // Mojang 1.16.5 SoulFireBlock: the fire model, animated, burns (07-12).
+        else if (def.kind == 8 && std::strcmp(def.key, "soul_fire") == 0)
+        {
+            Block *block = new BlockSoulFire1165(blockId, def.tile, def.key, light);
+            s_blocks.push_back(block);
+            assignNetherPointer(def.key, block);
+        }
         else if (def.kind == 8)
         {
             Block *block = new NewFeaturePlant(blockId, def.tile, mat, def.key,
@@ -879,6 +929,31 @@ int textureId()
 int textureId2()
 {
     return s_texture2Id;
+}
+
+
+int soulFireTextureId()
+{
+    return s_soulFireTextureId;
+}
+
+bool soulFireFrame(int tick, unsigned char *rgba)
+{
+    if (s_soulFireStrip.size() != static_cast<std::size_t>(kSoulStripW * kSoulStripH * 4) || rgba == nullptr)
+        return false;
+    // soul_fire_0.png.mcmeta plays frames 16..31 then 0..15; soul_fire_1 has
+    // no frame list, so it plays 0..31.
+    const int frame0 = (tick + 16) & 31;
+    const int frame1 = tick & 31;
+    for (int y = 0; y < 32; ++y)
+    {
+        const int column = y < 16 ? 0 : 16;
+        const int sourceY = y < 16 ? frame0 * 16 + y : frame1 * 16 + (y - 16);
+        std::memcpy(rgba + y * 16 * 4,
+                    s_soulFireStrip.data() + (static_cast<std::size_t>(sourceY) * kSoulStripW + column) * 4,
+                    16 * 4);
+    }
+    return true;
 }
 
 bool usesSecondAtlas(int blockID)
