@@ -16,6 +16,8 @@
 #include "MathHelper.h"
 #include "PathNavigate.h"
 #include "World.h"
+#include "Chunk.h"
+#include "WorldHeight.h"
 #include "java/Random.h"
 
 namespace B1165
@@ -833,6 +835,77 @@ bool findClosestMatch(const BlockPos &c, int h, int v, const std::function<bool(
                 {
                     p.z = c.z - z;
                     if (pred(p))
+                    {
+                        out = p;
+                        return true;
+                    }
+                }
+            }
+        }
+    }
+    return false;
+}
+
+bool findClosestBlockId(World *world, const BlockPos &c, int h, int v, const int *ids, int idCount, BlockPos &out)
+{
+    if (world == nullptr)
+        return false;
+    // Chunks the box can touch, resolved once (a missing one keeps the World
+    // path, which is what every read did before).
+    const int minCX = (c.x - h) >> 4;
+    const int minCZ = (c.z - h) >> 4;
+    const int spanX = ((c.x + h) >> 4) - minCX + 1;
+    const int spanZ = ((c.z + h) >> 4) - minCZ + 1;
+    Chunk *chunks[3][3] = {};
+    const bool small = spanX <= 3 && spanZ <= 3;
+    if (small)
+        for (int dz = 0; dz < spanZ; ++dz)
+            for (int dx = 0; dx < spanX; ++dx)
+                chunks[dz][dx] = world->chunkExists(minCX + dx, minCZ + dz)
+                    ? world->getChunkFromChunkCoords(minCX + dx, minCZ + dz) : nullptr;
+    auto idAt = [&](int x, int y, int z) -> int
+    {
+        if (small && y >= 0 && y < WorldHeight::HEIGHT)
+        {
+            Chunk *ch = chunks[(z >> 4) - minCZ][(x >> 4) - minCX];
+            if (ch != nullptr)
+                return ch->getBlockID(x & 15, y, z & 15);
+        }
+        return world->getBlockId(x, y, z);
+    };
+    auto matches = [&](const BlockPos &p) -> bool
+    {
+        const int id = idAt(p.x, p.y, p.z);
+        if (id == 0)
+            return false;
+        for (int i = 0; i < idCount; ++i)
+            if (ids[i] > 0 && id == ids[i])
+                return true;
+        return false;
+    };
+    // from Mojang 1.16.5 BlockPos.withinManhattan(center, h, v, h), as above.
+    const int maxDepth = h + v + h;
+    for (int depth = 0; depth <= maxDepth; ++depth)
+    {
+        int maxX = std::min(h, depth);
+        for (int x = -maxX; x <= maxX; ++x)
+        {
+            int maxY = std::min(v, depth - std::abs(x));
+            for (int y = -maxY; y <= maxY; ++y)
+            {
+                int z = depth - std::abs(x) - std::abs(y);
+                if (z > h)
+                    continue;
+                BlockPos p{c.x + x, c.y + y, c.z + z};
+                if (matches(p))
+                {
+                    out = p;
+                    return true;
+                }
+                if (z != 0)
+                {
+                    p.z = c.z - z;
+                    if (matches(p))
                     {
                         out = p;
                         return true;

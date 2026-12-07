@@ -420,6 +420,13 @@ void throwItem(EntityLiving *mob, ItemStack *stack, const Vec3 &towards);
 // withinManhattan iteration order.
 bool findClosestMatch(const BlockPos &center, int horizontal, int vertical,
                       const std::function<bool(const BlockPos &)> &predicate, BlockPos &out);
+// Same search and order as findClosestMatch, for "the block id is one of ids"
+// (ids <= 0 are ignored). The repellent sensors of hoglins and piglins read
+// ~2600 blocks each through World::getBlockId plus a by-name id lookup per
+// block: one sensor tick cost 40-80 ms on the Xbox (07-12). This resolves the
+// at most 2x2 chunks of the box once and compares integers.
+bool findClosestBlockId(World *world, const BlockPos &center, int horizontal, int vertical,
+                        const int *ids, int idCount, BlockPos &out);
 
 // RandomPos.getLandPos / getLandPosAvoid / getPosTowards.
 bool getLandPos(EntityLiving *mob, int horizontal, int vertical, Vec3 &out);

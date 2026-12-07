@@ -1051,7 +1051,10 @@ public:
         Brain &b = *brainOf(mob);
         World *w = mob->worldObj;
         BlockPos rep;
-        if (findClosestMatch(blockPosition(mob), 8, 4, [w](const BlockPos &p) { return isValidRepellent(w, p); }, rep))
+        // isValidRepellent's ids, looked up once.
+        static const int repellentIds[3] = {Mob1165::blockId("soul_fire"), Mob1165::blockId("soul_torch"),
+                                            Mob1165::blockId("soul_lantern")};
+        if (findClosestBlockId(w, blockPosition(mob), 8, 4, repellentIds, 3, rep))
             b.setPos(Mem::NEAREST_REPELLENT, rep);
         else
             b.eraseMemory(Mem::NEAREST_REPELLENT);

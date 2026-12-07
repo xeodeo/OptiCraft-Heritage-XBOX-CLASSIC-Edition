@@ -73,6 +73,11 @@
 #include "platform/Log.h"
 namespace
 {
+// Synchronous light floods (updateLightByType) since the last finish(): time,
+// count and cells written, so a slow tick can be told apart as light or not.
+long long s_floodNs = 0;
+int s_floodCount = 0;
+long long s_floodCells = 0;
 struct TickBlame
 {
     long long ns[4096];
@@ -114,8 +119,9 @@ struct TickBlame
                     }
                 }
             }
-            MC_LOG_INFO("world", "%s %.1fms light=%.1fms probe=%.1fms ids=%d | %d:%.1fms/%d(max %.1f) %d:%.1fms/%d %d:%.1fms/%d\n",
-                        phase, (double)totalNs / 1e6, (double)extraNs / 1e6, (double)probeNs / 1e6, touchedCount,
+            MC_LOG_INFO("world", "%s %.1fms flood=%.1fms/%d cells=%ld light=%.1fms probe=%.1fms ids=%d | %d:%.1fms/%d(max %.1f) %d:%.1fms/%d %d:%.1fms/%d\n",
+                        phase, (double)totalNs / 1e6, (double)s_floodNs / 1e6, s_floodCount, (long)s_floodCells,
+                        (double)extraNs / 1e6, (double)probeNs / 1e6, touchedCount,
                         best[0], best[0] ? (double)ns[best[0]] / 1e6 : 0.0, best[0] ? count[best[0]] : 0,
                         best[0] ? (double)maxNs[best[0]] / 1e6 : 0.0,
                         best[1], best[1] ? (double)ns[best[1]] / 1e6 : 0.0, best[1] ? count[best[1]] : 0,
@@ -130,6 +136,9 @@ struct TickBlame
         touchedCount = 0;
         extraNs = 0;
         probeNs = 0;
+        s_floodNs = 0;
+        s_floodCount = 0;
+        s_floodCells = 0;
     }
 };
 TickBlame s_randomBlame = {};
@@ -5492,6 +5501,19 @@ void World::updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z)
         LightFloodDirtyBatch(const LightFloodDirtyBatch &) = delete;
         LightFloodDirtyBatch &operator=(const LightFloodDirtyBatch &) = delete;
     } lightFloodDirtyBatch(this);
+#if WORLD_TICK_BLAME
+    struct FloodTimer
+    {
+        long long start;
+        const int_t *cells;
+        ~FloodTimer()
+        {
+            s_floodNs += System::nanoTime() - start;
+            ++s_floodCount;
+            s_floodCells += *cells;
+        }
+    };
+#endif
 #define LIGHT_SAVED(k, a, b, c) savedLight((k), (a), (b), (c))
 #define LIGHT_ID(a, b, c) blockIdAt((a), (b), (c))
 #define LIGHT_OPACITY(a, b, c) opacityAt((a), (b), (c))
@@ -5507,6 +5529,9 @@ void World::updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z)
 
     int_t readIndex = 0;
     int_t writeIndex = 0;
+#if PLATFORM_XBOX && WORLD_TICK_BLAME
+    FloodTimer floodTimer{System::nanoTime(), &writeIndex};
+#endif
     const int_t oldLight = LIGHT_SAVED(type, x, y, z);
     int_t blockId = LIGHT_ID(x, y, z);
     int_t opacity = LIGHT_OPACITY(x, y, z);
