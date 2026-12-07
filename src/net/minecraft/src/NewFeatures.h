@@ -123,6 +123,12 @@ bool isRecipeAllowedInCurrentWorld(const IRecipe *recipe);
 bool isSmeltingAllowedInCurrentWorld(int inputId, const ItemStack *output);
 // Returns LegacyCraftingGroup index (0..6) for a NewFeatures item/block, or -1 if not NewFeatures.
 int legacyCraftingGroupForItem(int itemId);
+// Console crafting menu column (LegacyCraftingGroupEntry::baseType) for a
+// NewFeatures result, so crimson planks share the planks column, copper tools
+// the tool columns, etc., like LCE does with its own variants. 0 = own column.
+int legacyCraftingBaseTypeForItem(int itemId);
+// Column shared by every bed (vanilla red bed + the 16 colours).
+constexpr int LEGACY_CRAFT_BASE_BED = 60;
 
 const char *translatedName(const std::string &key, bool spanish);
 bool enabledForWorld(World *world);

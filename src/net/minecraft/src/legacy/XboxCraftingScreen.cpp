@@ -441,7 +441,11 @@ void XboxCraftingScreen::buildColumns()
         }
         if (entryGroup != group)
             continue;
-        const int_t baseType = info != nullptr ? info->baseType : 0;
+        int_t baseType = info != nullptr ? info->baseType : 0;
+        if (info == nullptr)
+            baseType = NewFeatures::legacyCraftingBaseTypeForItem(output->itemID);
+        else if (Item::bed != nullptr && output->itemID == Item::bed->shiftedIndex)
+            baseType = NewFeatures::LEGACY_CRAFT_BASE_BED;
 
         // Items with a base type share a column; the rest get one each.
         Column *target = nullptr;
