@@ -1457,7 +1457,18 @@ bool EntityLiving::isOnLadder()
 	int_t j = MathHelper::floor_double(boundingBox->minY);
 	int_t k = MathHelper::floor_double(posZ);
 	int_t blockId = worldObj->getBlockId(i, j, k);
-	return blockId == Block::ladder->blockID || (Block::vine != nullptr && blockId == Block::vine->blockID);
+	if (blockId == Block::ladder->blockID || (Block::vine != nullptr && blockId == Block::vine->blockID))
+		return true;
+	// Mojang 1.16.5 BlockTags.CLIMBABLE also has the Nether vines (user 07-12:
+	// they could not be climbed). The blocks only exist with NewFeatures.
+	Block *const climbable[] = { Block::weepingVines, Block::twistingVines,
+	                             Block::weepingVinesPlant, Block::twistingVinesPlant };
+	for (Block *block : climbable)
+	{
+		if (block != nullptr && blockId == block->blockID)
+			return true;
+	}
+	return false;
 }
 
 void EntityLiving::writeEntityToNBT(NBTTagCompound *nbttagcompound)

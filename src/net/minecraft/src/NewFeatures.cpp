@@ -1220,11 +1220,61 @@ int legacyCraftingGroupForItem(int itemId)
         const int kind = kNewFeatureCraftItemDefs[itemId - CRAFT_ITEM_FIRST_ID].kind;
         if (kind == 0)
             return 6; // materials/ingots/nuggets -> Decoration (same as vanilla ingots/blocks in LCE)
-        if (kind >= 2 && kind <= 5)
-            return 1; // LEGACY_CRAFT_TOOL
+        if (kind >= 1 && kind <= 5)
+            return 1; // LEGACY_CRAFT_TOOL (swords too, like the vanilla ones)
         return 3; // sword, spear, armor -> LEGACY_CRAFT_ARMOUR
     }
     return 6;
+}
+
+int legacyCraftingBaseTypeForItem(int itemId)
+{
+    // Values are the LCE base types of LegacyCraftingGroups.h (user 07-12:
+    // the Nether planks belong in the planks column).
+    if (!isNewFeatureItem(itemId))
+        return 0;
+    if (isStairDisplayBlock(itemId))
+        return 15; // stairs
+    if (isBedItem(itemId))
+        return LEGACY_CRAFT_BASE_BED;
+    if (isSignItem(itemId))
+        return 32; // HangingItem (sign)
+    if (isCraftItem(itemId))
+    {
+        static const int kByKind[] = { 30, 1, 3, 4, 2, 5, 7, 8, 9, 10, 0 };
+        const int kind = kNewFeatureCraftItemDefs[itemId - CRAFT_ITEM_FIRST_ID].kind;
+        return (kind >= 0 && kind < 11) ? kByKind[kind] : 0;
+    }
+    const NewFeatureDef *def = isNewFeatureBlock(itemId) ? findDefByBlockId(itemId) : nullptr;
+    if (def == nullptr)
+        return 0;
+    switch (def->kind)
+    {
+    case 9: return 21;  // halfslab
+    case 11: case 17: return 28; // fence, wall
+    case 12: return 6;  // trapdoor (door)
+    case 13: return 33; // button
+    case 14: return 14; // pressure plate
+    case 2: return 39;  // stained glass
+    default: break;
+    }
+    const std::string key(def->key);
+    auto endsWith = [&key](const char *suffix)
+    {
+        const std::size_t n = std::strlen(suffix);
+        return key.size() >= n && key.compare(key.size() - n, n, suffix) == 0;
+    };
+    if (endsWith("_planks") || (endsWith("_wood") && key.compare(0, 9, "stripped_") != 0) ||
+        (endsWith("_hyphae") && key.compare(0, 9, "stripped_") != 0))
+        return 18; // structwoodstuff
+    static const char *const kResourceBlocks[] = {
+        "coal_block", "emerald_block", "copper_block", "raw_copper_block", "raw_iron_block",
+        "raw_gold_block", "netherite_block",
+    };
+    for (const char *k : kResourceBlocks)
+        if (key == k)
+            return 13; // block
+    return 0;
 }
 
 const char *translatedName(const std::string &key, bool spanish)
