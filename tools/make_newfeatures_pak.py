@@ -1200,6 +1200,14 @@ def main():
         idx = SOUL_PARTICLE_FIRST_ICON + i
         item_atlas.paste(Image.open(path).convert("RGBA"), ((idx % 16) * 16, (idx // 16) * 16))
 
+    # Mojang 1.16.5 block/soul_fire_0.png and soul_fire_1.png (16x512, 32 frames
+    # each) side by side: BlockSoulFire1165 animates them (NewFeatures::soulFireFrame).
+    soul_strip = Image.new("RGBA", (32, 512), (0, 0, 0, 0))
+    for column, name in ((0, "soul_fire_0"), (16, "soul_fire_1")):
+        soul_strip.paste(Image.open(os.path.join(MC1165_BLOCK_TEXTURES, name + ".png")).convert("RGBA"), (column, 0))
+    os.makedirs(os.path.join(STAGING, "assets"), exist_ok=True)
+    soul_strip.save(os.path.join(STAGING, "assets", "soul_fire_anim.png"))
+
     # Mojang 1.16.5 mob_effect/glowing.png (18x18 status icon, MobEffects.GLOWING)
     # at pixel GLOWING_ICON_X/Y of NewFeature1165Items.h (GuiInventory draws it).
     glowing = Image.open(os.path.join(os.path.dirname(MC1165_ITEM_TEXTURES), "mob_effect", "glowing.png")).convert("RGBA")

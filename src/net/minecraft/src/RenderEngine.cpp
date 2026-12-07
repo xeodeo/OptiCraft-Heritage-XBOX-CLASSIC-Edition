@@ -2,6 +2,7 @@
 #include "platform/ExtendedProfiler.h"
 #include "RenderEngine.h"
 #include "platform/Log.h"
+#include "NewFeatures.h"
 #include "platform/PlatformConfig.h"
 #include "platform/TextureResidencyPolicy.h"
 #include "legacy/LegacyPanoramaUpload.h"
@@ -1952,7 +1953,23 @@ void RenderEngine::updateDynamicTextures()
 	}
 
 	updateCustomAnimations();
+	updateSoulFireAnimation();
 	dynamicTexturesUpdated = true;
+}
+
+void RenderEngine::updateSoulFireAnimation()
+{
+	// Mojang 1.16.5 soul fire animation, one frame per tick (mcmeta frametime
+	// 1). NewFeatures keeps the strips from newfeatures.pak and builds the
+	// 16x32 frame; here it is uploaded into the soul fire texture.
+	static int_t tick = 0;
+	const int_t texture = NewFeatures::soulFireTextureId();
+	if (texture <= 0)
+		return;
+	tick = (tick + 1) & 31;
+	byte_t pixels[16 * 32 * 4];
+	if (NewFeatures::soulFireFrame(tick, reinterpret_cast<unsigned char *>(pixels)))
+		updateTextureSubImageRegion(texture, 0, 0, 16, 32, pixels);
 }
 
 void RenderEngine::refreshTextures()

@@ -47,6 +47,8 @@ public:
 	void releaseImageData(const std::string &s);
 	void registerTextureFX(TextureFX *texturefx, bool takeOwnership = true);
 	void updateDynamicTextures();
+	// Mojang 1.16.5 soul_fire_0/1 animation (NewFeatures soul fire, 16x32 texture).
+	void updateSoulFireAnimation();
 	// Advance PS2 background texture jobs independently of getTexture() calls.
 	// This lets cached texture IDs recover after a transient USB/read/decode failure.
 	void updateBackgroundTextureLoads();

@@ -1807,14 +1807,30 @@ bool RenderBlocks::renderBlockFire(Block *block, int_t i, int_t j, int_t k)
 	{
 		l = overrideBlockTexture;
 	}
+	// Mojang 1.16.5 soul fire uses the same model as fire (BaseFireBlock), with
+	// its own animated soul_fire_0/1 textures. They live in a 16x32 texture of
+	// their own (frame 0 on top, frame 1 below, animated by NewFeatures), so the
+	// UV steps that address 16x16 tiles of /terrain.png are rescaled to it.
+	float fireU = 1.0f / 256.0f;
+	float fireV = 1.0f / 256.0f;
+	if (block == Block::soulFire && overrideBlockTexture < 0)
+	{
+		const int texId = NewFeatures::soulFireTextureId();
+		if (texId <= 0)
+			return false;
+		tessellator = Tessellator::instance.getSubTessellator(texId);
+		l = 0;
+		fireU = 1.0f / 16.0f;
+		fireV = 1.0f / 32.0f;
+	}
 	tessellator->setColorOpaque_F(1.0f, 1.0f, 1.0f);
 	tessellator->setBrightness(block->getMixedBrightnessForBlock(blockAccess, i, j, k));
 	int_t i1 = (l & 0xf) << 4;
 	int_t j1 = l & 0xf0;
-	tess_coord_t d = (float)i1 / 256.0f;
-	tess_coord_t d2 = ((float)i1 + 15.99f) / 256.0f;
-	tess_coord_t d4 = (float)j1 / 256.0f;
-	tess_coord_t d6 = ((float)j1 + 15.99f) / 256.0f;
+	tess_coord_t d = (float)i1 * fireU;
+	tess_coord_t d2 = ((float)i1 + 15.99f) * fireU;
+	tess_coord_t d4 = (float)j1 * fireV;
+	tess_coord_t d6 = ((float)j1 + 15.99f) * fireV;
 	float f1 = 1.4f;
 	if (accessIsBlockNormalCube(i, j - 1, k) || ((BlockFire*)Block::fire)->canBlockCatchFire(blockAccess, i, j - 1, k))
 	{
@@ -1834,10 +1850,10 @@ bool RenderBlocks::renderBlockFire(Block *block, int_t i, int_t j, int_t k)
 		tessellator->addVertexWithUV(d9, j + 0, k + 0, d2, d6);
 		tessellator->addVertexWithUV(d9, j + 0, k + 1, d, d6);
 		tessellator->addVertexWithUV(d18, (float)j + f1, k + 1, d, d4);
-		d = (float)i1 / 256.0f;
-		d2 = ((float)i1 + 15.99f) / 256.0f;
-		d4 = (float)(j1 + 16) / 256.0f;
-		d6 = ((float)j1 + 15.99f + 16.0f) / 256.0f;
+		d = (float)i1 * fireU;
+		d2 = ((float)i1 + 15.99f) * fireU;
+		d4 = (float)(j1 + 16) * fireV;
+		d6 = ((float)j1 + 15.99f + 16.0f) * fireV;
 		tessellator->addVertexWithUV(i + 1, (float)j + f1, d22, d2, d4);
 		tessellator->addVertexWithUV(i + 1, j + 0, d14, d2, d6);
 		tessellator->addVertexWithUV(i + 0, j + 0, d14, d, d6);
@@ -1863,10 +1879,10 @@ bool RenderBlocks::renderBlockFire(Block *block, int_t i, int_t j, int_t k)
 		tessellator->addVertexWithUV(d9, j + 0, k + 1, d, d6);
 		tessellator->addVertexWithUV(d9, j + 0, k + 0, d2, d6);
 		tessellator->addVertexWithUV(d18, (float)j + f1, k + 0, d2, d4);
-		d = (float)i1 / 256.0f;
-		d2 = ((float)i1 + 15.99f) / 256.0f;
-		d4 = (float)j1 / 256.0f;
-		d6 = ((float)j1 + 15.99f) / 256.0f;
+		d = (float)i1 * fireU;
+		d2 = ((float)i1 + 15.99f) * fireU;
+		d4 = (float)j1 * fireV;
+		d6 = ((float)j1 + 15.99f) * fireV;
 		tessellator->addVertexWithUV(i + 0, (float)j + f1, d22, d, d4);
 		tessellator->addVertexWithUV(i + 0, j + 0, d14, d, d6);
 		tessellator->addVertexWithUV(i + 1, j + 0, d14, d2, d6);
@@ -1882,10 +1898,10 @@ bool RenderBlocks::renderBlockFire(Block *block, int_t i, int_t j, int_t k)
 		float f4 = 0.0625f;
 		if ((i + j + k & 1) == 1)
 		{
-			d = (float)i1 / 256.0f;
-			d2 = ((float)i1 + 15.99f) / 256.0f;
-			d4 = (float)(j1 + 16) / 256.0f;
-			d6 = ((float)j1 + 15.99f + 16.0f) / 256.0f;
+			d = (float)i1 * fireU;
+			d2 = ((float)i1 + 15.99f) * fireU;
+			d4 = (float)(j1 + 16) * fireV;
+			d6 = ((float)j1 + 15.99f + 16.0f) * fireV;
 		}
 		if ((i / 2 + j / 2 + k / 2 & 1) == 1)
 		{
@@ -1947,10 +1963,10 @@ bool RenderBlocks::renderBlockFire(Block *block, int_t i, int_t j, int_t k)
 			tess_coord_t d21 = (tess_coord_t)i + 0.5f + 0.5f;
 			tess_coord_t d23 = ((tess_coord_t)k + 0.5f) - 0.5f;
 			tess_coord_t d24 = (tess_coord_t)k + 0.5f + 0.5f;
-			tess_coord_t d1 = (float)i1 / 256.0f;
-			tess_coord_t d3 = ((float)i1 + 15.99f) / 256.0f;
-			tess_coord_t d5 = (float)j1 / 256.0f;
-			tess_coord_t d7 = ((float)j1 + 15.99f) / 256.0f;
+			tess_coord_t d1 = (float)i1 * fireU;
+			tess_coord_t d3 = ((float)i1 + 15.99f) * fireU;
+			tess_coord_t d5 = (float)j1 * fireV;
+			tess_coord_t d7 = ((float)j1 + 15.99f) * fireV;
 			j++;
 			float f2 = -0.2f;
 			if ((i + j + k & 1) == 0)
@@ -1959,10 +1975,10 @@ bool RenderBlocks::renderBlockFire(Block *block, int_t i, int_t j, int_t k)
 				tessellator->addVertexWithUV(d11, j + 0, k + 0, d3, d7);
 				tessellator->addVertexWithUV(d11, j + 0, k + 1, d1, d7);
 				tessellator->addVertexWithUV(d19, (float)j + f2, k + 1, d1, d5);
-				d1 = (float)i1 / 256.0f;
-				d3 = ((float)i1 + 15.99f) / 256.0f;
-				d5 = (float)(j1 + 16) / 256.0f;
-				d7 = ((float)j1 + 15.99f + 16.0f) / 256.0f;
+				d1 = (float)i1 * fireU;
+				d3 = ((float)i1 + 15.99f) * fireU;
+				d5 = (float)(j1 + 16) * fireV;
+				d7 = ((float)j1 + 15.99f + 16.0f) * fireV;
 				tessellator->addVertexWithUV(d21, (float)j + f2, k + 1, d3, d5);
 				tessellator->addVertexWithUV(d13, j + 0, k + 1, d3, d7);
 				tessellator->addVertexWithUV(d13, j + 0, k + 0, d1, d7);
@@ -1974,10 +1990,10 @@ bool RenderBlocks::renderBlockFire(Block *block, int_t i, int_t j, int_t k)
 				tessellator->addVertexWithUV(i + 0, j + 0, d17, d3, d7);
 				tessellator->addVertexWithUV(i + 1, j + 0, d17, d1, d7);
 				tessellator->addVertexWithUV(i + 1, (float)j + f2, d24, d1, d5);
-				d1 = (float)i1 / 256.0f;
-				d3 = ((float)i1 + 15.99f) / 256.0f;
-				d5 = (float)(j1 + 16) / 256.0f;
-				d7 = ((float)j1 + 15.99f + 16.0f) / 256.0f;
+				d1 = (float)i1 * fireU;
+				d3 = ((float)i1 + 15.99f) * fireU;
+				d5 = (float)(j1 + 16) * fireV;
+				d7 = ((float)j1 + 15.99f + 16.0f) * fireV;
 				tessellator->addVertexWithUV(i + 1, (float)j + f2, d23, d3, d5);
 				tessellator->addVertexWithUV(i + 1, j + 0, d15, d3, d7);
 				tessellator->addVertexWithUV(i + 0, j + 0, d15, d1, d7);

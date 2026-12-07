@@ -1,3 +1,4 @@
+#include "BlockSoulFire1165.h"
 #include "ItemFlintAndSteel.h"
 #include "ItemStack.h"
 #include "World.h"
@@ -24,7 +25,10 @@ bool ItemFlintAndSteel::onItemUse(ItemStack* itemstack, EntityPlayer* entityplay
     int i1 = world->getBlockId(i, j, k);
     if (i1 == 0) {
         world->playSoundEffect((double)i + 0.5, (double)j + 0.5, (double)k + 0.5, "fire.ignite", 1.0f, itemRand.nextFloat() * 0.4f + 0.8f);
-        world->setBlockWithNotify(i, j, k, Block::fire->blockID);
+        // Mojang 1.16.5 BaseFireBlock.getState: fire lit on soul sand / soul soil
+        // is soul fire (only with the 26.3 blocks, where Block::soulFire exists).
+        world->setBlockWithNotify(i, j, k, (Block::soulFire != nullptr && BlockSoulFire1165::isSoulFireBase(world->getBlockId(i, j - 1, k)))
+            ? Block::soulFire->blockID : Block::fire->blockID);
     }
     itemstack->damageItem(1, entityplayer);
     return true;

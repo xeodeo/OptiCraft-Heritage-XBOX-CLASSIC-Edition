@@ -85,6 +85,11 @@ int copperIngotItemId();
 int netheriteIngotItemId();
 int textureId();
 int textureId2();
+// Animated Mojang 1.16.5 soul fire: a 16x32 texture (soul_fire_0 frame on top,
+// soul_fire_1 below) that RenderEngine::updateSoulFireAnimation refreshes each tick.
+int soulFireTextureId();
+// Fills rgba (16x32x4) with animation step tick (0..31). False without the pak.
+bool soulFireFrame(int tick, unsigned char *rgba);
 int textureIdForBlock(Block *block);
 bool usesSecondAtlas(int blockID);
 int bedTextureId();
