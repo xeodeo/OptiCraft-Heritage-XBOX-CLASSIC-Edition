@@ -1427,7 +1427,7 @@ void EntityLiving::moveEntityWithHeading(float f, float f1)
 			}
 		}
 		moveEntity(motionX, motionY, motionZ);
-		if (isCollidedHorizontally && isOnLadder())
+		if ((isCollidedHorizontally || (isJumping && isOnNetherVine())) && isOnLadder())
 		{
 			motionY = 0.2;
 		}
@@ -1449,6 +1449,24 @@ void EntityLiving::moveEntityWithHeading(float f, float f1)
 	if (f5 > 1.0f) { f5 = 1.0f; }
 	field_704_R += (f5 - field_704_R) * 0.4f;
 	field_703_S += field_704_R;
+}
+
+bool EntityLiving::isOnNetherVine()
+{
+	// Mojang 1.16.5 LivingEntity: a climbable is climbed when pushing into a
+	// wall OR holding jump. The 1.5.2 ladder only had the wall case, which a
+	// vine hanging in the air never gives (user 07-12: could not climb them).
+	// Kept to the Nether vines so the 1.5.2 ladder/vine behave as before.
+	const int_t blockId = worldObj->getBlockId(MathHelper::floor_double(posX),
+		MathHelper::floor_double(boundingBox->minY), MathHelper::floor_double(posZ));
+	Block *const vines[] = { Block::weepingVines, Block::twistingVines,
+	                         Block::weepingVinesPlant, Block::twistingVinesPlant };
+	for (Block *block : vines)
+	{
+		if (block != nullptr && blockId == block->blockID)
+			return true;
+	}
+	return false;
 }
 
 bool EntityLiving::isOnLadder()

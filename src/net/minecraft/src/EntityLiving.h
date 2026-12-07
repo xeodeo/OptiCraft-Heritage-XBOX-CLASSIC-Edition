@@ -156,6 +156,7 @@ protected:
 public:
 	virtual void moveEntityWithHeading(float f, float f1);
 	virtual bool isOnLadder();
+	bool isOnNetherVine();
 
 	void writeEntityToNBT(NBTTagCompound *nbttagcompound) override;
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override;
