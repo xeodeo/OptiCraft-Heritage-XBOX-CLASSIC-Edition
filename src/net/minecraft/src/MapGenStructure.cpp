@@ -235,6 +235,20 @@ bool MapGenStructure::isInsideStructure(int_t x, int_t y, int_t z) const
 	return false;
 }
 
+bool MapGenStructure::isInsideStructureStart(int_t x, int_t y, int_t z) const
+{
+	const std::vector<ulong_t> structureKeys = coordOrder.valuesInIterationOrder();
+	for (ulong_t key : structureKeys)
+	{
+		auto it = coordMap.find(key);
+		StructureStart *start = it != coordMap.end() ? it->second : nullptr;
+		if (start != nullptr && start->isSizeableStructure() && start->getBoundingBox() != nullptr &&
+		    start->getBoundingBox()->isVecInside(x, y, z))
+			return true;
+	}
+	return false;
+}
+
 ChunkPosition *MapGenStructure::getNearestInstance(World *world, int_t x, int_t y, int_t z)
 {
 	worldObj = world;

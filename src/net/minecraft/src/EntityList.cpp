@@ -303,6 +303,11 @@ static struct EntityListInit
         SPAWN_REG(EntityZoglin);
         SPAWN_REG(EntityPiglin);
         SPAWN_REG(EntityPiglinBrute);
+        SpawnerAnimals_registerFactory(std::type_index(typeid(WitherSkeletonSpawn1165)), [](World *w) -> EntityLiving * {
+            EntitySkeleton *s = new EntitySkeleton(w);
+            s->setSkeletonType(1);
+            return s;
+        });
 #undef SPAWN_REG
     }
 } entityListInit;

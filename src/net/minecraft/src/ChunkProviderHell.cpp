@@ -26,6 +26,12 @@
 #include "NewFeatures.h"
 #include "Nether1165Features.h"
 #include "Nether1165Generator.h"
+#include "EntityBlaze.h"
+#include "EntityMagmaCube.h"
+#include "EntityPigZombie.h"
+#include "EntitySkeleton.h"
+#include "SpawnListEntry.h"
+#include <typeindex>
 
 #include <list>
 
@@ -895,6 +901,30 @@ void ChunkProviderHell::populate(IChunkProvider *ichunkprovider, int_t i, int_t 
 
 std::vector<SpawnListEntry> *ChunkProviderHell::getPossibleCreatures(const EnumCreatureType &type, int_t x, int_t y, int_t z)
 {
+	if (modernGenerator != nullptr)
+	{
+		// from Mojang 1.16.5 NaturalSpawner.mobsAt + NoiseBasedChunkGenerator.getMobsAt:
+		// MONSTER spawns use NetherFortressFeature.FORTRESS_ENEMIES on nether
+		// bricks inside a fortress start's bounding box, or anywhere inside one
+		// of its pieces; elsewhere the 1.16.5 biome lists. This is the only
+		// source of wither skeletons in the NewFeatures Nether (see
+		// EntitySkeleton::initCreature); 1.5.2 worlds keep the code below.
+		static std::vector<SpawnListEntry> fortressEnemies1165 = {
+			SpawnListEntry(std::type_index(typeid(EntityBlaze)), 10, 2, 3),
+			SpawnListEntry(std::type_index(typeid(EntityPigZombie)), 5, 4, 4),
+			SpawnListEntry(std::type_index(typeid(WitherSkeletonSpawn1165)), 8, 5, 5),
+			SpawnListEntry(std::type_index(typeid(EntitySkeleton)), 2, 5, 5),
+			SpawnListEntry(std::type_index(typeid(EntityMagmaCube)), 3, 4, 4)};
+		if (type.getCreatureTag() == EnumCreatureTypeTag::monster_tag && netherBridgeGenerator != nullptr)
+		{
+			const bool onBricks = Block::netherBrick != nullptr && worldObj->getBlockId(x, y - 1, z) == Block::netherBrick->blockID &&
+			                      netherBridgeGenerator->isInsideStructureStart(x, y, z);
+			if (onBricks || netherBridgeGenerator->isInsideStructure(x, y, z))
+				return &fortressEnemies1165;
+		}
+		BiomeGenBase *biome = worldObj->getBiomeGenForCoords(x, z);
+		return biome == nullptr ? nullptr : biome->getSpawnableList(type);
+	}
 	if (type.getCreatureTag() == EnumCreatureTypeTag::monster_tag && netherBridgeGenerator != nullptr &&
 		netherBridgeGenerator->isInsideStructure(x, y, z))
 		return netherBridgeGenerator->getSpawnList();

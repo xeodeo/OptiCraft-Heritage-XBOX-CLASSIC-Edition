@@ -27,6 +27,7 @@
 #include "PotionEffect.h"
 #include "World.h"
 #include "WorldProviderHell.h"
+#include "NewFeatures.h"
 #include "DataWatcher.h"
 
 ItemStack *EntitySkeleton::defaultHeldItem = nullptr;
@@ -119,6 +120,20 @@ void EntitySkeleton::setCombatTask()
 
 void EntitySkeleton::initCreature()
 {
+	if (NewFeatures::enabledForWorld(worldObj) && dynamic_cast<WorldProviderHell *>(worldObj->worldProvider) != nullptr)
+	{
+		// 1.16.5 Nether (NewFeatures worlds): SKELETON and WITHER_SKELETON are
+		// separate entity types there, so a skeleton never turns into a wither
+		// skeleton by itself (no 80 % roll in soul sand valley). Wither
+		// skeletons only come from the fortress spawn list
+		// (WitherSkeletonSpawn1165, made with type 1 before this call), with
+		// WitherSkeleton.populateDefaultEquipmentSlots' stone sword.
+		const bool wither = getSkeletonType() == 1;
+		delete heldItemInstance;
+		heldItemInstance = new ItemStack(wither ? Item::swordStone : Item::bow);
+		setCombatTask();
+		return;
+	}
 	if (dynamic_cast<WorldProviderHell *>(worldObj->worldProvider) != nullptr && rand.nextInt(5) > 0)
 	{
 		setSkeletonType(1);
