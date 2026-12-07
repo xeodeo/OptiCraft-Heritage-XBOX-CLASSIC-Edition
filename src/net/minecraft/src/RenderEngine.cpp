@@ -200,6 +200,41 @@ void RenderEngine::getTextureMemoryStats(std::size_t *textureIds,
 	if (downloadImages) *downloadImages = urlToImageDataMap.size();
 }
 
+void RenderEngine::logTextureInventory(const char *when) const
+{
+#if MC_LOG_LEVEL >= 1
+	struct Row
+	{
+		const std::string *name;
+		long kb;
+		int w, h;
+	};
+	std::vector<Row> rows;
+	long totalKb = 0;
+	for (const auto &entry : textureMap)
+	{
+		const auto dim = textureDimensions.find(entry.second);
+		const int w = dim != textureDimensions.end() ? dim->second.first : 0;
+		const int h = dim != textureDimensions.end() ? dim->second.second : 0;
+		const long kb = (long)w * (long)h * 4L / 1024L;
+		totalKb += kb;
+		rows.push_back({&entry.first, kb, w, h});
+	}
+	std::sort(rows.begin(), rows.end(), [](const Row &a, const Row &b) { return a.kb > b.kb; });
+	std::size_t ids = 0, pixelCache = 0, retained = 0, fx = 0, downloads = 0;
+	getTextureMemoryStats(&ids, &pixelCache, &retained, &fx, &downloads);
+	MC_LOG_INFO("xbox.texinv", "%s: %u textures ~%ldKB, retained images %uKB, pixel cache %uKB, downloads %u\n", when,
+	            (unsigned)rows.size(), totalKb, (unsigned)(retained / 1024), (unsigned)(pixelCache / 1024),
+	            (unsigned)downloads);
+	for (std::size_t i = 0; i < rows.size() && i < 40; ++i)
+		MC_LOG_INFO("xbox.texinv", "  %5ldKB %4dx%-4d %s\n", rows[i].kb, rows[i].w, rows[i].h, rows[i].name->c_str());
+	for (const auto &entry : urlToImageDataMap)
+		MC_LOG_INFO("xbox.texinv", "  download %s\n", entry.first.c_str());
+#else
+	(void)when;
+#endif
+}
+
 RenderEngine::RenderEngine(TexturePackList *texturepacklist, GameSettings *gamesettings)
 	: options(gamesettings)
 	, dynamicTexturesUpdated(false)

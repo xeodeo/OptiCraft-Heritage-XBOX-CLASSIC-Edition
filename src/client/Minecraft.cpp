@@ -1966,6 +1966,21 @@ void Minecraft::runTick()
 {
     if (gameSettings != nullptr && gameSettings->savePending)
         gameSettings->flushPendingSave(false);
+#if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
+    // Log builds: what textures are still resident 10 s into a world (menu art,
+    // online leftovers), once per world or dimension.
+    {
+        static World *s_inventoryWorld = nullptr;
+        static int s_inventoryTicks = 0;
+        if (theWorld != s_inventoryWorld)
+        {
+            s_inventoryWorld = theWorld;
+            s_inventoryTicks = 0;
+        }
+        else if (theWorld != nullptr && renderEngine != nullptr && ++s_inventoryTicks == 200)
+            renderEngine->logTextureInventory("world +10s");
+    }
+#endif
 #if defined(XBOX_PLATFORM) && defined(XBOX_NETLOG_HOST)
     // Diagnostic heartbeat (encargo 135, 1.4): only compiled into UDP-netlog
     // builds so we can verify console->PC UDP 9999 traffic even while sitting
@@ -2114,6 +2129,16 @@ void Minecraft::runTick()
             AxisAlignedBB::trimBoundingBoxPool();
             Vec3D::trimVectorPool();
             MC_LOG_WARN("memory", "low memory relief: free=%ldKB -> %ldKB\n", freeKb, platformHeapFreeKb());
+#if MC_LOG_LEVEL >= 1
+            // Console 07-12-2026: free fell to 212 KB with the pause menu open and
+            // relief freed nothing. Name what is resident, once per world.
+            static World *s_lowMemInventoryWorld = nullptr;
+            if (s_lowMemInventoryWorld != theWorld && renderEngine != nullptr)
+            {
+                s_lowMemInventoryWorld = theWorld;
+                renderEngine->logTextureInventory("low memory");
+            }
+#endif
         }
     }
     #endif

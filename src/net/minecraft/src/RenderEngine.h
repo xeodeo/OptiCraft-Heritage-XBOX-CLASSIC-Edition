@@ -73,6 +73,9 @@ public:
 
 	// Allocation-free census for platform diagnostics. These containers
 	// retain CPU-side image data and are otherwise invisible in allocator stats.
+	// Log builds: every texture still registered, biggest first, so menu art or
+	// online leftovers that stay resident in a world show up (user 07-12-2026).
+	void logTextureInventory(const char *when) const;
 	void getTextureMemoryStats(std::size_t *textureIds,
 	                        std::size_t *pixelCacheBytes,
 	                        std::size_t *retainedImageBytes,
