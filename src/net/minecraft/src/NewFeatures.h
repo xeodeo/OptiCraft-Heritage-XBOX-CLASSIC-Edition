@@ -90,6 +90,12 @@ bool usesSecondAtlas(int blockID);
 int bedTextureId();
 int itemTextureId();
 int spectralArrowTextureId();
+// from Mojang 1.16.5 textures/entity/hoglin/{hoglin,zoglin}.png and
+// textures/entity/piglin/{piglin,piglin_brute}.png (buzon 166 step 3).
+enum EntityTexture { ENTITY_HOGLIN, ENTITY_ZOGLIN, ENTITY_PIGLIN, ENTITY_PIGLIN_BRUTE, ENTITY_TEXTURE_COUNT };
+int entityTextureId(int which);
+// Item id (shiftedIndex) of a copper/netherite craft item by key, -1 if absent.
+int craftItemId(const char *key);
 int armorTextureForRenderIndex(int renderIndex, bool leggings);
 int signTextureForBlock(int blockID);
 int textureForBlock(RenderEngine *engine, Block *block);

@@ -27,6 +27,9 @@ public:
 	virtual EntityAnimal *spawnBabyAnimal(EntityAnimal *mate);
 	virtual bool isWheat(ItemStack *itemstack) const;
 	bool isInLove() const;
+	// from Mojang 1.16.5 Animal.setInLove / getInLoveTime (Brain mobs breed through AnimalMakeLove).
+	void setInLove(int_t ticks) { inLove = ticks; }
+	int_t getInLove() const { return inLove; }
 	void resetInLove();
 	virtual bool canMateWith(EntityAnimal *mate) const;
 

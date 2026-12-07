@@ -291,6 +291,8 @@ int_t SpawnerAnimals::performSpawning(World *world, bool spawnHostiles, bool spa
                     int_t z = baseZ;
                     const int_t spread = 6;
                     SpawnListEntry *spawnEntry = nullptr;
+                    // from Mojang 1.16.5 NaturalSpawner: one SpawnGroupData per pack.
+                    int_t groupFinalized = 0;
 
                     for (int_t subAttempt = 0; subAttempt < 4; ++subAttempt)
                     {
@@ -339,7 +341,9 @@ int_t SpawnerAnimals::performSpawning(World *world, bool spawnHostiles, bool spa
                             if (world->spawnEntityInWorld(entity))
                             {
                                 ++spawnedInGroup;
+                                spawnGroupIndex = groupFinalized++;
                                 creatureSpecificInit(entity, world, spawnX, spawnY, spawnZ);
+                                spawnGroupIndex = -1;
 #if PLATFORM_MOB_SPAWN_INTERVAL_TICKS > 1 || PLATFORM_MAX_LIVE_MOBS < 0x7fffffff
                                 ++liveMobs;
 #endif
@@ -482,6 +486,8 @@ bool SpawnerAnimals::canCreatureTypeSpawnAtLocation(const EnumCreatureType &type
         && !world->getBlockMaterial(i, j, k)->getIsLiquid()
         && !world->isBlockNormalCube(i, j + 1, k);
 }
+
+int_t SpawnerAnimals::spawnGroupIndex = -1;
 
 void SpawnerAnimals::creatureSpecificInit(EntityLiving *entity, World *world, float x, float y, float z)
 {

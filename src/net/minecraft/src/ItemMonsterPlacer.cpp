@@ -10,6 +10,14 @@
 #include "PlayerCapabilities.h"
 #include "StatCollector.h"
 #include "World.h"
+#include "NewFeatures.h"
+
+// The Mojang 1.16.5 Nether mobs (EntityList ids 107..110, buzon 166 step 3)
+// exist only in NewFeatures worlds.
+static bool isNewFeaturesMob(int entityId)
+{
+    return entityId >= 107 && entityId <= 110;
+}
 
 ItemMonsterPlacer::ItemMonsterPlacer(int id)
     : Item(id)
@@ -74,6 +82,8 @@ bool ItemMonsterPlacer::spawnCreature(World *world, int_t entityId, double x, do
 {
     if (EntityList::getEggInfo(entityId) == nullptr)
         return false;
+    if (isNewFeaturesMob(entityId) && !NewFeatures::enabledForWorld(world))
+        return false;
 
     Entity *entity = EntityList::createEntity(entityId, world);
     if (entity == nullptr || !entity->isLiving())
@@ -100,6 +110,8 @@ void ItemMonsterPlacer::getSubItems(int id, CreativeTabs *tab, std::vector<ItemS
     (void)tab;
     for (const auto &pair : EntityList::entityEggs)
     {
+        if (isNewFeaturesMob(pair.second.spawnedID) && !NewFeatures::enabledForCurrentWorld())
+            continue;
         list.push_back(new ItemStack(id, 1, pair.second.spawnedID));
     }
 }

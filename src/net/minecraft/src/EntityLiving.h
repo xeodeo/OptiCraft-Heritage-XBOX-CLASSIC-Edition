@@ -77,6 +77,9 @@ public:
 	virtual bool canBeSteered() { return false; }
 	void setPositionAndUpdate(double x, double y, double z);
 	virtual bool isChild();
+	// from Mojang 1.16.5 LivingEntity.shouldDropExperience (!isBaby); the hoglin
+	// overrides it so its babies drop experience.
+	virtual bool shouldDropExperience() { return !isChild(); }
 	virtual bool isBlocking();
 	virtual float getRenderSizeModifier();
 	virtual void renderBrokenItemStack(ItemStack *itemstack);

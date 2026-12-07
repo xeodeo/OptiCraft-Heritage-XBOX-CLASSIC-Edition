@@ -2,6 +2,7 @@
 
 #include "EntityEnderman.h"
 #include "EntityGhast.h"
+#include "EntityHoglin.h"
 #include "EntityMagmaCube.h"
 #include "EntityPigZombie.h"
 #include "EntitySkeleton.h"
@@ -18,9 +19,9 @@ SpawnListEntry spawn(const std::type_info &type, int_t weight, int_t minCount, i
 }
 
 // From Mojang 1.16.5 VanillaBiomes.*Biome(): names, fog colours and the MONSTER
-// spawns with their 1.16.5 weights and group sizes. Mobs 1.5.2 does not have
-// (piglin, hoglin, strider) are left out rather than replaced; everything else
-// keeps Mojang's numbers. Map colours are ours (1.16 has none).
+// spawns with their 1.16.5 weights and group sizes. The hoglin is the 1.16.5
+// port (buzon 166 step 3); the piglin (still to port) and the strider are
+// left out rather than replaced; everything else keeps Mojang's numbers. Map colours are ours (1.16 has none).
 BiomeGenNether1165::BiomeGenNether1165(int_t index)
 	: BiomeGenBase(Nether1165::BIOME_ID_BASE + index)
 	, netherIndex(index)
@@ -47,6 +48,7 @@ BiomeGenNether1165::BiomeGenNether1165(int_t index)
 		setColor(0x9a2020);
 		fogColor = 3343107; // 0x330303
 		spawnableMonsterList.push_back(spawn(typeid(EntityPigZombie), 1, 2, 4));
+		spawnableMonsterList.push_back(spawn(typeid(EntityHoglin), 9, 3, 4));
 		break;
 	case Nether1165::WARPED_FOREST:
 		setBiomeName("Warped Forest");

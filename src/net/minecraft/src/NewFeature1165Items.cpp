@@ -45,6 +45,11 @@ const Name kNames[] = {
     {"quick_charge", "Quick Charge", "Carga rápida"},
     {"multishot", "Multishot", "Multidisparo"},
     {"piercing", "Piercing", "Perforación"},
+    // entity.minecraft.<name>, under the 1.5.2 EntityList names (entity.<Name>.name).
+    {"entity.Hoglin", "Hoglin", "Hoglin"},
+    {"entity.Zoglin", "Zoglin", "Zoglin"},
+    {"entity.Piglin", "Piglin", "Piglin"},
+    {"entity.PiglinBrute", "Piglin Brute", "Piglin bruto"},
 };
 }
 

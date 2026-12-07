@@ -50,7 +50,7 @@ FOLDER = "sound1165"
 
 # Whole folders kept for content still to come (bell, piglin/brute/hoglin).
 WANTED = re.compile(r"minecraft/sounds/(block/(lantern|chain|lodestone|bell|soul_sand|soul_soil)/|item/crossbow/|"
-                    r"records/pigstep|mob/piglin/|mob/piglin_brute/|mob/hoglin/|enchant/soulspeed/)")
+                    r"records/pigstep|mob/piglin/|mob/piglin_brute/|mob/hoglin/|mob/zoglin/|enchant/soulspeed/)")
 
 # 1.16.5 SoundEvents the port plays. Add here, rerun, rebuild.
 EVENTS = [
@@ -67,6 +67,16 @@ EVENTS = [
     "item.crossbow.quick_charge_1", "item.crossbow.quick_charge_2", "item.crossbow.quick_charge_3",
     "item.crossbow.loading_start", "item.crossbow.loading_middle", "item.crossbow.loading_end",
     "item.crossbow.shoot", "item.crossbow.hit",
+    # Hoglin / Zoglin / Piglin / PiglinBrute (+ their AI) (buzon 166 step 3)
+    "entity.hoglin.ambient", "entity.hoglin.angry", "entity.hoglin.attack", "entity.hoglin.converted_to_zombified",
+    "entity.hoglin.death", "entity.hoglin.hurt", "entity.hoglin.retreat", "entity.hoglin.step",
+    "entity.zoglin.ambient", "entity.zoglin.angry", "entity.zoglin.attack", "entity.zoglin.death",
+    "entity.zoglin.hurt", "entity.zoglin.step",
+    "entity.piglin.admiring_item", "entity.piglin.ambient", "entity.piglin.angry", "entity.piglin.celebrate",
+    "entity.piglin.converted_to_zombified", "entity.piglin.death", "entity.piglin.hurt", "entity.piglin.jealous",
+    "entity.piglin.retreat", "entity.piglin.step",
+    "entity.piglin_brute.ambient", "entity.piglin_brute.angry", "entity.piglin_brute.converted_to_zombified",
+    "entity.piglin_brute.death", "entity.piglin_brute.hurt", "entity.piglin_brute.step",
 ]
 
 

@@ -1213,6 +1213,11 @@ def main():
     os.makedirs(entity_root, exist_ok=True)
     Image.open(os.path.join(os.path.dirname(MC1165_ITEM_TEXTURES), "entity", "projectiles", "spectral_arrow.png"))         .convert("RGBA").resize((128, 128), Image.NEAREST).save(os.path.join(entity_root, "spectral_arrow.png"))
 
+    # Mojang 1.16.5 hoglin/zoglin (128x64, HoglinModel) and piglin/piglin_brute
+    # (64x64, PiglinModel) skins, kept at their own size (whole PSM-T8 pages).
+    for folder, key in (("hoglin", "hoglin"), ("hoglin", "zoglin"), ("piglin", "piglin"), ("piglin", "piglin_brute")):
+        Image.open(os.path.join(os.path.dirname(MC1165_ITEM_TEXTURES), "entity", folder, key + ".png"))             .convert("RGBA").save(os.path.join(entity_root, key + ".png"))
+
     # Nether plant/vine/fire item icons use the same 16x16 texture as the
     # crossed block sprite, pasted into the free item-atlas space.
     for spec in specs:
