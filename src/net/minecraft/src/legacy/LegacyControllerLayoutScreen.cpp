@@ -224,6 +224,8 @@ void LegacyControllerLayoutScreen::initGui()
         appendBinding(settings->keyBindCrafting);
     appendBinding(settings->keyBindDrop);
     appendBinding(settings->keyBindSneak);
+    if (settings->keyBindSwapHands != nullptr)
+        appendBinding(settings->keyBindSwapHands);
 
     const int_t leftCount = (static_cast<int_t>(bindings.size()) + 1) / 2;
     for (int_t i = 0; i < static_cast<int_t>(bindings.size()); ++i)

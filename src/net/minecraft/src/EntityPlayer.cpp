@@ -184,6 +184,7 @@ void EntityPlayer::clearItemInUse()
 {
 	itemInUse = nullptr;
 	itemInUseCount = 0;
+	itemInUseOffhand = false;
 	if (!worldObj->multiplayerWorld)
 		setEating(false);
 }
@@ -197,7 +198,7 @@ void EntityPlayer::onUpdate()
 {
 	if (itemInUse != nullptr)
 	{
-		ItemStack *current = inventory->getCurrentItem();
+		ItemStack *current = itemInUseOffhand ? inventory->offhandInventory : inventory->getCurrentItem();
 		if (current != itemInUse)
 		{
 			clearItemInUse();
@@ -404,7 +405,7 @@ void EntityPlayer::handleItemUseFinish()
 
 	if (result != oldStack || (result != nullptr && result->stackSize != oldSize))
 	{
-		ItemStack *&slot = inventory->mainInventory[inventory->currentItem];
+		ItemStack *&slot = itemInUseOffhand ? inventory->offhandInventory : inventory->mainInventory[inventory->currentItem];
 		if (result != oldStack)
 		{
 			delete slot;

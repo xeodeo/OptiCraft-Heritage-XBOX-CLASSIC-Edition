@@ -1737,6 +1737,7 @@ void Minecraft::clickMouse(int_t i)
         rightClickDelayTimer = 4;
 
     bool flag = true;
+    bool rightActed = false;
     if (objectMouseOver == nullptr)
     {
         if (i == 0 && playerController->isNotCreative())
@@ -1766,6 +1767,7 @@ void Minecraft::clickMouse(int_t i)
             if (playerController->sendPlaceBlock(thePlayer, theWorld, itemstack1, j, k, lv, i1))
             {
                 flag = false;
+                rightActed = true;
                 if (AdminHooks::on(AdminHooks::Build))
                     AdminHooks::onBlockPlaced(j, k, lv, i1);
                 thePlayer->swingItem();
@@ -1789,7 +1791,49 @@ void Minecraft::clickMouse(int_t i)
     {
         ItemStack *itemstack = thePlayer->inventory->getCurrentItem();
         if (itemstack != nullptr && playerController->sendUseItem(thePlayer, theWorld, itemstack))
+        {
+            rightActed = true;
             entityRenderer->getItemRenderer()->resetEquippedProgressAfterItemUse();
+        }
+    }
+
+    // 1.16.5 Minecraft.startUseItem: try MAIN_HAND, then OFF_HAND, stopping at
+    // the first hand that did something. The 1.5.2 use code only knows the
+    // selected hotbar slot, so the offhand stack is put there for the second
+    // try and swapped back after; an item it starts using (food, bow, shield)
+    // is then followed in the offhand by EntityPlayer::itemInUseOffhand.
+    InventoryPlayer *inv = thePlayer->inventory;
+    if (i == 1 && !rightActed && !thePlayer->isUsingItem() && inv != nullptr && inv->offhandInventory != nullptr &&
+        theWorld != nullptr && !theWorld->multiplayerWorld && NewFeatures::enabledForWorld(theWorld) &&
+        inv->currentItem >= 0 && inv->currentItem < 9)
+    {
+        inv->swapOffhand();
+        ItemStack *off = inv->getCurrentItem();
+        bool offActed = false;
+        if (objectMouseOver != nullptr && objectMouseOver->typeOfHit == EnumMovingObjectType::TILE)
+        {
+            const int_t size = off->stackSize;
+            if (playerController->sendPlaceBlock(thePlayer, theWorld, off, objectMouseOver->blockX, objectMouseOver->blockY,
+                                                 objectMouseOver->blockZ, objectMouseOver->sideHit))
+            {
+                offActed = true;
+                thePlayer->swingItem();
+                ItemStack *now = inv->mainInventory[inv->currentItem];
+                if (now != nullptr && now->stackSize == 0)
+                {
+                    delete now;
+                    inv->mainInventory[inv->currentItem] = nullptr;
+                }
+                else if (now != nullptr && (now->stackSize != size || playerController->isInCreativeMode()))
+                    entityRenderer->getItemRenderer()->resetEquippedProgressAfterBlockPlace();
+            }
+        }
+        if (!offActed && inv->getCurrentItem() != nullptr)
+            playerController->sendUseItem(thePlayer, theWorld, inv->getCurrentItem());
+        const bool startedUsing = thePlayer->isUsingItem();
+        inv->swapOffhand();
+        if (startedUsing)
+            thePlayer->markItemInUseOffhand(inv->offhandInventory);
     }
 }
 
@@ -2407,6 +2451,16 @@ void Minecraft::runTick()
         {
             if (!isPlayerScreenActive(0))
                 thePlayer->dropCurrentItem();
+        }
+
+        // 1.16.5 SWAP_ITEM_WITH_OFFHAND. Local NewFeatures worlds only: the
+        // 1.5.2 server has no offhand slot.
+        while (gameSettings->keyBindSwapHands != nullptr && gameSettings->keyBindSwapHands->isPressed())
+        {
+            if (!isPlayerScreenActive(0) && thePlayer != nullptr && thePlayer->inventory != nullptr &&
+                theWorld != nullptr && !theWorld->multiplayerWorld && NewFeatures::enabledForWorld(theWorld) &&
+                !thePlayer->isUsingItem())
+                thePlayer->inventory->swapOffhand();
         }
 
         while (gameSettings->keyBindPrevItem != nullptr && gameSettings->keyBindPrevItem->isPressed())

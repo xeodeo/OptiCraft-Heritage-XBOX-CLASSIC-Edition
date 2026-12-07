@@ -18,6 +18,7 @@ InventoryPlayer::InventoryPlayer(EntityPlayer* player) {
     for (int i = 0; i < 4; i++) {
         armorInventory[i] = nullptr;
     }
+    offhandInventory = nullptr;
     currentItem = 0;
     inventoryChanged = false;
     this->player = player;
@@ -30,6 +31,7 @@ InventoryPlayer::~InventoryPlayer()
         delete mainInventory[i];
     for (int i = 0; i < 4; ++i)
         delete armorInventory[i];
+    delete offhandInventory;
     delete itemStack;
     delete[] mainInventory;
     delete[] armorInventory;
@@ -255,6 +257,8 @@ int_t InventoryPlayer::getSizeInventory() {
 }
 
 ItemStack* InventoryPlayer::getStackInSlot(int_t slot) {
+    if (slot == kOffhandSlot)
+        return offhandInventory;
     if (slot < 0 || slot >= getSizeInventory()) {
         return nullptr;
     }
@@ -269,6 +273,12 @@ ItemStack* InventoryPlayer::getStackInSlot(int_t slot) {
 
 ItemStack *InventoryPlayer::getStackInSlotOnClosing(int_t i)
 {
+    if (i == kOffhandSlot)
+    {
+        ItemStack *stack = offhandInventory;
+        offhandInventory = nullptr;
+        return stack;
+    }
     if (i < 0 || i >= getSizeInventory())
         return nullptr;
     ItemStack **inventory = mainInventory;
@@ -285,6 +295,21 @@ ItemStack *InventoryPlayer::getStackInSlotOnClosing(int_t i)
 }
 
 ItemStack* InventoryPlayer::decrStackSize(int_t slot, int_t amount) {
+    if (slot == kOffhandSlot && amount > 0) {
+        if (offhandInventory == nullptr)
+            return nullptr;
+        if (offhandInventory->stackSize <= amount) {
+            ItemStack* stack = offhandInventory;
+            offhandInventory = nullptr;
+            return stack;
+        }
+        ItemStack* split = offhandInventory->splitStack(amount);
+        if (offhandInventory->stackSize == 0) {
+            delete offhandInventory;
+            offhandInventory = nullptr;
+        }
+        return split;
+    }
     if (slot < 0 || slot >= getSizeInventory() || amount <= 0) {
         return nullptr;
     }
@@ -310,6 +335,12 @@ ItemStack* InventoryPlayer::decrStackSize(int_t slot, int_t amount) {
 }
 
 void InventoryPlayer::setInventorySlotContents(int_t slot, ItemStack* stack) {
+    if (slot == kOffhandSlot) {
+        if (offhandInventory != stack)
+            delete offhandInventory;
+        offhandInventory = stack;
+        return;
+    }
     if (slot < 0 || slot >= getSizeInventory()) {
         delete stack;
         return;
@@ -369,6 +400,13 @@ NBTTagList* InventoryPlayer::writeToNBT(NBTTagList* tagList) {
             tagList->setTag(tag);
         }
     }
+    // 1.16.5 Inventory.save: offhand is "Slot" 150. Old worlds have none.
+    if (offhandInventory != nullptr && offhandInventory->isValid()) {
+        NBTTagCompound* tag = new NBTTagCompound();
+        tag->setByte("Slot", (char)150);
+        offhandInventory->writeToNBT(tag);
+        tagList->setTag(tag);
+    }
     return tagList;
 }
 
@@ -381,6 +419,8 @@ void InventoryPlayer::readFromNBT(NBTTagList* tagList) {
         delete armorInventory[i];
         armorInventory[i] = nullptr;
     }
+    delete offhandInventory;
+    offhandInventory = nullptr;
     for (int i = 0; i < tagList->tagCount(); i++) {
         NBTTagCompound* tag = dynamic_cast<NBTTagCompound*>(tagList->tagAt(i));
         if (tag == nullptr) {
@@ -397,6 +437,9 @@ void InventoryPlayer::readFromNBT(NBTTagList* tagList) {
         } else if (slot >= 100 && slot < 104) {
             delete armorInventory[slot - 100];
             armorInventory[slot - 100] = stack;
+        } else if (slot == 150) {
+            delete offhandInventory;
+            offhandInventory = stack;
         } else {
             delete stack;
         }
@@ -467,6 +510,10 @@ void InventoryPlayer::dropAllItems() {
             armorInventory[j] = nullptr;
         }
     }
+    if (offhandInventory != nullptr) {
+        player->dropPlayerItemWithRandomChoice(offhandInventory, true);
+        offhandInventory = nullptr;
+    }
 }
 
 int InventoryPlayer::clearInventory(int itemId, int metadata) {
@@ -486,6 +533,12 @@ int InventoryPlayer::clearInventory(int itemId, int metadata) {
             delete armorInventory[j];
             armorInventory[j] = nullptr;
         }
+    }
+    if (offhandInventory != nullptr && (itemId <= -1 || offhandInventory->itemID == itemId) &&
+        (metadata <= -1 || offhandInventory->getItemDamage() == metadata)) {
+        removed += offhandInventory->stackSize;
+        delete offhandInventory;
+        offhandInventory = nullptr;
     }
     if (removed > 0)
         inventoryChanged = true;
@@ -522,7 +575,7 @@ bool InventoryPlayer::hasItemStack(ItemStack* stack) const {
             return true;
         }
     }
-    return false;
+    return offhandInventory != nullptr && offhandInventory->isStackEqual(stack);
 }
 
 void InventoryPlayer::openChest() {
@@ -550,5 +603,18 @@ void InventoryPlayer::copyInventory(const InventoryPlayer* other)
         delete armorInventory[i];
         armorInventory[i] = ItemStack::copyItemStack(other->armorInventory[i]);
     }
+    // Respawn and the dimension change copy the inventory to a new player.
+    delete offhandInventory;
+    offhandInventory = ItemStack::copyItemStack(other->offhandInventory);
+    inventoryChanged = true;
+}
+
+void InventoryPlayer::swapOffhand()
+{
+    if (currentItem < 0 || currentItem >= 9)
+        return;
+    ItemStack *main = mainInventory[currentItem];
+    mainInventory[currentItem] = offhandInventory;
+    offhandInventory = main;
     inventoryChanged = true;
 }

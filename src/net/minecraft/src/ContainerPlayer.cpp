@@ -11,6 +11,8 @@
 #include "EntityPlayer.h"
 #include "ItemArmor.h"
 #include "ItemStack.h"
+#include "NewFeatures.h"
+#include "World.h"
 
 ContainerPlayer::ContainerPlayer(InventoryPlayer *inventoryplayer) :
 	ContainerPlayer(inventoryplayer, true)
@@ -48,6 +50,11 @@ ContainerPlayer::ContainerPlayer(InventoryPlayer *inventoryplayer, bool_t flag)
 	{
 		addSlot(new Slot(inventoryplayer, l, 8 + l * 18, 142));
 	}
+	// 1.16.5 InventoryMenu: offhand slot at 77,62 (index 45, after the
+	// hotbar). Only in a local NewFeatures world: a 1.5.2 server's window has
+	// 45 slots and would reject a click on slot 45.
+	if (isSinglePlayer && thePlayer != nullptr && NewFeatures::enabledForWorld(thePlayer->worldObj))
+		addSlot(new Slot(inventoryplayer, InventoryPlayer::kOffhandSlot, 77, 62));
 	onCraftMatrixChanged(craftMatrix);
 }
 
@@ -108,6 +115,11 @@ ItemStack *ContainerPlayer::getStackInSlot(int_t slotIndex)
 	}
 	else if(slotIndex >= 5 && slotIndex < 9)
 	{
+		moved = mergeItemStack(source, 9, 45, false);
+	}
+	else if(slotIndex == 45)
+	{
+		// 1.16.5 InventoryMenu.quickMoveStack: offhand -> inventory.
 		moved = mergeItemStack(source, 9, 45, false);
 	}
 	else if(dynamic_cast<ItemArmor *>(original->getItem()) != nullptr &&
