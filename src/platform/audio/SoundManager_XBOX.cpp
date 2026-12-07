@@ -98,7 +98,12 @@ LONG toDsVolume(float volume)
 }
 
 // ---- One-shot sounds -------------------------------------------------------
-constexpr size_t kSfxCacheBudget = 1024 * 1024;   // decoded PCM kept resident
+// Decoded PCM kept resident. 1 MB was too small: the console log of 07-12-2026
+// showed footsteps, pigmen and lava decoded again and again (30-150 ms each on
+// the game thread) because they were evicted before being played again. A
+// background decode thread was tried and starved (sounds seconds late, music
+// stuck), so the working set is kept instead.
+constexpr size_t kSfxCacheBudget = 2560 * 1024;
 constexpr size_t kSfxMaxSample = 384 * 1024;      // 384 KB fits explode2..4 (280 KB) and fuse (244 KB)
 constexpr int kSfxVoices = 16;
 
@@ -120,6 +125,13 @@ struct SfxVoice
 
 std::unordered_map<std::string, SfxSample> s_sfxCache;
 std::unordered_set<std::string> s_sfxRejected;
+// A sound that decoded fine but could not be kept (cache full of playing
+// voices, or no contiguous memory for the APU) is not retried until this tick.
+// Without it the Nether (lava pops every few ticks, ~3 MB free) decoded the
+// same OGG again on every call: the 340-540 ms `randomDisplay` ticks in the
+// Xbox log of 07-12-2026.
+std::unordered_map<std::string, DWORD> s_sfxRetryAt;
+constexpr DWORD kSfxRetryDelayMs = 10000;
 size_t s_sfxCacheBytes = 0;
 SfxVoice s_voices[kSfxVoices];
 
@@ -177,10 +189,24 @@ const SfxSample *getSfxSample(const std::string &path)
     }
     if (s_sfxRejected.count(path) != 0)
         return nullptr;
+    {
+        auto retry = s_sfxRetryAt.find(path);
+        if (retry != s_sfxRetryAt.end())
+        {
+            if (static_cast<long>(GetTickCount() - retry->second) < 0)
+                return nullptr;
+            s_sfxRetryAt.erase(retry);
+        }
+    }
 
     int channels = 0, rate = 0;
     short *pcm = nullptr;
+    const DWORD decodeStart = GetTickCount();
     const int frames = platformDecodeVorbis(path, &channels, &rate, &pcm);
+    const DWORD decodeMs = GetTickCount() - decodeStart;
+    if (decodeMs >= 30)
+        MC_LOG_WARN("sound", "sfx decode %lums: %s (cache %luKB)\n", static_cast<unsigned long>(decodeMs),
+                    path.c_str(), static_cast<unsigned long>(s_sfxCacheBytes / 1024));
     if (frames <= 0 || pcm == nullptr)
     {
         s_sfxRejected.insert(path);
@@ -199,6 +225,7 @@ const SfxSample *getSfxSample(const std::string &path)
     if (s_sfxCacheBytes + bytes > kSfxCacheBudget)
     {
         std::free(pcm);   // everything resident is playing; drop this one
+        s_sfxRetryAt[path] = GetTickCount() + kSfxRetryDelayMs;
         return nullptr;
     }
     // Memory the APU can DMA from: contiguous, write-combined (see top).
@@ -206,6 +233,9 @@ const SfxSample *getSfxSample(const std::string &path)
     if (apuPcm == nullptr)
     {
         std::free(pcm);
+        MC_LOG_WARN("sound", "sfx no APU memory for %s (%luKB)\n", path.c_str(),
+                    static_cast<unsigned long>(bytes / 1024));
+        s_sfxRetryAt[path] = GetTickCount() + kSfxRetryDelayMs;
         return nullptr;
     }
     std::memcpy(apuPcm, pcm, bytes);
@@ -273,6 +303,7 @@ void clearSfx()
         XPhysicalFree(entry.second.pcm);
     s_sfxCache.clear();
     s_sfxCacheBytes = 0;
+    s_sfxRetryAt.clear();
 }
 
 // ---- Streaming (music, records) --------------------------------------------
