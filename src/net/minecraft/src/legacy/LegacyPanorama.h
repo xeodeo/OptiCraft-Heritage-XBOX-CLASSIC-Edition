@@ -41,6 +41,10 @@ constexpr int_t LEGACY_MENU_BACKGROUND_COUNT = 8;
 // the chosen file is missing, so every caller that checks hasResource() on this
 // path keeps working with old data folders.
 const char *legacyPanoramaResourcePath();
+// Frees the menu art (panorama strip and the console Edition title logo, 2 MB
+// each on Xbox once padded to power-of-two storage) while a world is being
+// played; the menu loads them again when it is drawn.
+void legacyReleaseMenuArt(Minecraft *mc);
 
 // Option button label for a menuBackground value.
 const char *legacyMenuBackgroundName(int_t mode);

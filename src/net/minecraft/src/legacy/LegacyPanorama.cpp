@@ -7,6 +7,7 @@
 #include "net/minecraft/src/RenderEngine.h"
 #include "net/minecraft/src/Tessellator.h"
 #include "net/minecraft/src/World.h"
+#include "net/minecraft/src/legacy/LegacyUiAssets.h"
 #include "platform/RenderAPI.h"
 
 namespace
@@ -195,4 +196,16 @@ bool legacyDrawPanorama(Minecraft *mc, int_t screenWidth, int_t screenHeight,
 #endif
     renderDisable(RenderCapability::Blend);
     return true;
+}
+
+void legacyReleaseMenuArt(Minecraft *mc)
+{
+    if (mc == nullptr || mc->renderEngine == nullptr)
+        return;
+    if (s_lastPanoramaPath != nullptr)
+    {
+        mc->renderEngine->releaseTexture(s_lastPanoramaPath);
+        s_lastPanoramaPath = nullptr;
+    }
+    legacyReleaseTitleTextures(mc);
 }

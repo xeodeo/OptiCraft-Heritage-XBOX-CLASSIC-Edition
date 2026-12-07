@@ -146,6 +146,7 @@
 #include "net/minecraft/src/Tessellator.h"
 #include "net/minecraft/src/legacy/startup/StartupPresentation.h"
 #include "net/minecraft/src/legacy/LegacyDebugOptions.h"
+#include "net/minecraft/src/legacy/LegacyPanorama.h"
 #if PLATFORM_XBOX || PLATFORM_PS2
 #include "net/minecraft/src/legacy/XboxCraftingScreen.h"
 #endif
@@ -2039,6 +2040,13 @@ void Minecraft::runTick()
     }
 
     #if PLATFORM_XBOX
+    // The menu panorama (1230x216 -> 2048x256) and title-xbox.png (995x312 ->
+    // 1024x512) stayed resident in game: 4 MB of the 64 MB. Console log 07-12-2026:
+    // ~2 MB free in the Nether, under the 3 MB chunk generation gate. Free them
+    // whenever the game is being played (no screen open); the pause/main menu
+    // loads them again if it draws them.
+    if (theWorld != nullptr && currentScreen == nullptr && (ticksRan % 20) == 10)
+        legacyReleaseMenuArt(this);
     if (theWorld != nullptr && (ticksRan % 20) == 0)
     {
         const long freeKb = platformHeapFreeKb();

@@ -70,6 +70,26 @@ int_t resolveLegacyTitleTexture(RenderEngine *engine, const char *path)
 }
 }
 
+void legacyReleaseTitleTextures(Minecraft *mc)
+{
+    // The ids came from RenderEngine::getTexture(path): releasing the paths
+    // deletes them once.
+    g_titleTextureCache.texture = -1;
+    g_titleEditionTextureCache.texture = -1;
+    if (mc == nullptr || mc->renderEngine == nullptr)
+        return;
+    const char *paths[2] = {legacyUiTitleResourcePath(), legacyUiTitleEditionResourcePath()};
+    for (const char *path : paths)
+    {
+        if (path == nullptr)
+            continue;
+        mc->renderEngine->releaseTexture(path);
+#if PLATFORM_PS2
+        mc->renderEngine->releaseTexture(std::string("%blur%") + path);
+#endif
+    }
+}
+
 bool legacyDrawTitleTexture(Minecraft *mc, const LegacyMainMenuLayout &layout, int_t screenWidth,
     float_t zLevel, LegacyUiRect *outRect)
 {
