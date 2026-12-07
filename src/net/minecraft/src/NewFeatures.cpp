@@ -608,6 +608,29 @@ void registerFlammableBlocks(BlockFire *fire)
     }
 }
 
+bool isFireproof1165(int blockId)
+{
+    // Built once from the same keys registerFlammableBlocks skips, plus the
+    // vines and sprouts (material vine/plants here, fireproof in 1.16.5).
+    static bool table[Block::BLOCK_REGISTRY_SIZE];
+    static bool built = false;
+    if (!built)
+    {
+        for (int i = 0; i < kNewFeatureDefCount; ++i)
+        {
+            const NewFeatureDef &def = kNewFeatureDefs[i];
+            const int id = defIndexToBlockId(i);
+            if (id <= 0 || id >= Block::BLOCK_REGISTRY_SIZE)
+                continue;
+            table[id] = containsWord(def.key, "crimson") || containsWord(def.key, "warped") ||
+                        containsWord(def.key, "weeping_vines") || containsWord(def.key, "twisting_vines") ||
+                        containsWord(def.key, "nether_sprouts");
+        }
+        built = true;
+    }
+    return blockId > 0 && blockId < Block::BLOCK_REGISTRY_SIZE && table[blockId];
+}
+
 void loadAssets(RenderEngine *engine)
 {
     if (s_assetsAttempted || engine == nullptr)

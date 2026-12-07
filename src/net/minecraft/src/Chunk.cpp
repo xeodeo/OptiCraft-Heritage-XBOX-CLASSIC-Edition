@@ -1930,6 +1930,17 @@ void Chunk::enqueueRelightChecks()
 {
 	if (worldObj == nullptr)
 		return;
+#if PLATFORM_BOUNDED_WORLD
+	// The checks read one block past each chunk edge through World::getBlockId,
+	// which LOADS (or generates) a missing neighbour. Vanilla ticks a smaller
+	// radius than it keeps loaded so the ring is always there; the bounded
+	// console world ticks right up to its edge, so the edge chunks paid a
+	// chunk load inside randomBlocks (50-125 ms "light" ticks in the Nether on
+	// the Xbox, 07-12). Wait, without advancing, until the ring is resident.
+	if (!worldObj->chunkExists(xPosition - 1, zPosition) || !worldObj->chunkExists(xPosition + 1, zPosition) ||
+	    !worldObj->chunkExists(xPosition, zPosition - 1) || !worldObj->chunkExists(xPosition, zPosition + 1))
+		return;
+#endif
 	for (int_t iteration = 0; iteration < 8; ++iteration)
 	{
 		if (queuedLightChecks >= 4096)
