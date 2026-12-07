@@ -67,6 +67,9 @@
 #include "net/minecraft/src/ChunkCoordinates.h"
 #include "net/minecraft/src/ChunkProviderLoadOrGenerate.h"
 #include "net/minecraft/src/ChunkProvider.h"
+#if PLATFORM_XBOX
+void xboxSoundMemoryPressure(bool low);  // platform/audio/SoundManager_XBOX.cpp
+#endif
 #include "net/minecraft/src/ColorizerFoliage.h"
 #include "net/minecraft/src/ColorizerGrass.h"
 #include "net/minecraft/src/ColorizerWater.h"
@@ -2120,6 +2123,20 @@ void Minecraft::runTick()
     if (theWorld != nullptr && (ticksRan % 20) == 0)
     {
         const long freeKb = platformHeapFreeKb();
+        // Sound cache: 3.5 MB when there is room, 1 MB under pressure (the
+        // relief below freed nothing on the console otherwise). Hysteresis so
+        // it does not flip every second around the threshold.
+        static bool s_soundLowMemory = false;
+        if (freeKb >= 0 && freeKb < 4096 && !s_soundLowMemory)
+        {
+            s_soundLowMemory = true;
+            xboxSoundMemoryPressure(true);
+        }
+        else if (freeKb >= 8192 && s_soundLowMemory)
+        {
+            s_soundLowMemory = false;
+            xboxSoundMemoryPressure(false);
+        }
         if (freeKb >= 0 && freeKb < 4096)
         {
             if (effectRenderer != nullptr)
