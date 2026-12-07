@@ -41,6 +41,10 @@ EntityLiving *findNearestValidAttackTarget(EntityLiving *mob)
 EntityZoglin::EntityZoglin(World *world)
     : EntityMob(world)
 {
+    // Entity.h: every concrete entity must run entityInit() first (C++ cannot
+    // dispatch it from the base constructor). Without it the DataWatcher had no
+    // ids and saving the chunk threw "invalid map<K, T> key" (red screen, 07-12).
+    ensureEntityInit();
     texture = "/mob/zoglin.png";
     // from Mojang 1.16.5 EntityType.ZOGLIN: sized(1.3964844F, 1.4F), fireImmune;
     // MAX_HEALTH 40, xpReward 5.
