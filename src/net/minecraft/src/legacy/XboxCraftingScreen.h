@@ -76,6 +76,7 @@ private:
     void addDynamicArmorDyeEntries();
     void buildColumns();
     void refreshAvailability();
+    void sortMakeableFirst();
     void refreshFireworkPreviews();
     void refreshArmorDyePreviews();
     unsigned int inventorySignature() const;
