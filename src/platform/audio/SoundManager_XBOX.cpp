@@ -56,9 +56,11 @@ void SoundManager::tryToSetLibraryAndCodecs() {}
 #include <cmath>
 #include <cstdlib>
 #include <cstring>
+#include <deque>
 #include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "pc/external/stb_vorbis.h"
 #include "platform/audio/VorbisAssetOpen.h"
@@ -120,6 +122,13 @@ struct SfxVoice
 
 std::unordered_map<std::string, SfxSample> s_sfxCache;
 std::unordered_set<std::string> s_sfxRejected;
+// A sound that decoded fine but could not be kept (cache full of playing
+// voices, or no contiguous memory for the APU) is not retried until this tick.
+// Without it the Nether (lava pops every few ticks, ~3 MB free) decoded the
+// same OGG again on every call: the 340-540 ms `randomDisplay` ticks in the
+// Xbox log of 07-12-2026.
+std::unordered_map<std::string, DWORD> s_sfxRetryAt;
+constexpr DWORD kSfxRetryDelayMs = 10000;
 size_t s_sfxCacheBytes = 0;
 SfxVoice s_voices[kSfxVoices];
 
@@ -167,7 +176,8 @@ bool evictOneSfx()
     return true;
 }
 
-const SfxSample *getSfxSample(const std::string &path)
+// Cache lookup only. A miss is decoded by the sfx decode thread (below).
+const SfxSample *findSfxSample(const std::string &path)
 {
     auto it = s_sfxCache.find(path);
     if (it != s_sfxCache.end())
@@ -175,12 +185,28 @@ const SfxSample *getSfxSample(const std::string &path)
         it->second.lastUsed = GetTickCount();
         return &it->second;
     }
-    if (s_sfxRejected.count(path) != 0)
-        return nullptr;
+    return nullptr;
+}
 
-    int channels = 0, rate = 0;
-    short *pcm = nullptr;
-    const int frames = platformDecodeVorbis(path, &channels, &rate, &pcm);
+// False while a sound must not be decoded again (bad file / too big, or the
+// retry delay after a failed store).
+bool sfxMayDecode(const std::string &path)
+{
+    if (s_sfxRejected.count(path) != 0)
+        return false;
+    auto retry = s_sfxRetryAt.find(path);
+    if (retry != s_sfxRetryAt.end())
+    {
+        if (static_cast<long>(GetTickCount() - retry->second) < 0)
+            return false;
+        s_sfxRetryAt.erase(retry);
+    }
+    return true;
+}
+
+// Takes a decoded sound (pcm from malloc, owned here) into the APU cache.
+const SfxSample *storeDecodedSfx(const std::string &path, int frames, int channels, int rate, short *pcm)
+{
     if (frames <= 0 || pcm == nullptr)
     {
         s_sfxRejected.insert(path);
@@ -199,6 +225,7 @@ const SfxSample *getSfxSample(const std::string &path)
     if (s_sfxCacheBytes + bytes > kSfxCacheBudget)
     {
         std::free(pcm);   // everything resident is playing; drop this one
+        s_sfxRetryAt[path] = GetTickCount() + kSfxRetryDelayMs;
         return nullptr;
     }
     // Memory the APU can DMA from: contiguous, write-combined (see top).
@@ -206,6 +233,9 @@ const SfxSample *getSfxSample(const std::string &path)
     if (apuPcm == nullptr)
     {
         std::free(pcm);
+        MC_LOG_WARN("sound", "sfx no APU memory for %s (%luKB)\n", path.c_str(),
+                    static_cast<unsigned long>(bytes / 1024));
+        s_sfxRetryAt[path] = GetTickCount() + kSfxRetryDelayMs;
         return nullptr;
     }
     std::memcpy(apuPcm, pcm, bytes);
@@ -220,14 +250,150 @@ const SfxSample *getSfxSample(const std::string &path)
     return &sample;
 }
 
+// ---- Sfx decode thread -------------------------------------------------------
+// Decoding an OGG took 30-150 ms on the console (log 07-12-2026: lava.ogg 145 ms
+// inside randomDisplay, footsteps and pigmen 30-57 ms inside the entity tick),
+// and with the 1 MB cache the same sounds are decoded again and again. That was
+// the stutter in the Nether and the "laggy" overworld. The game thread now only
+// queues the decode; a low-priority thread does it (each decode opens its own
+// FILE, see VorbisAssetOpen.h) and the sound plays when it is ready if it was
+// asked for less than kSfxLateMs ago (otherwise it is only cached).
+struct SfxDecodeDone
+{
+    std::string path;
+    short *pcm = nullptr;
+    int frames = 0;
+    int channels = 0;
+    int rate = 0;
+};
+
+struct SfxPendingPlay
+{
+    float volume = 1.0f;
+    float pitch = 1.0f;
+    DWORD askedAt = 0;
+};
+
+constexpr DWORD kSfxLateMs = 250;
+CRITICAL_SECTION s_decodeLock;
+bool s_decodeReady = false;
+HANDLE s_decodeEvent = nullptr;
+HANDLE s_decodeThread = nullptr;
+std::deque<std::string> s_decodeQueue;          // under s_decodeLock
+std::vector<SfxDecodeDone> s_decodeDone;        // under s_decodeLock
+std::unordered_set<std::string> s_decodeQueued; // game thread only
+std::unordered_map<std::string, SfxPendingPlay> s_pendingPlays; // game thread only
+
+DWORD WINAPI sfxDecodeThreadMain(LPVOID)
+{
+    for (;;)
+    {
+        WaitForSingleObject(s_decodeEvent, INFINITE);
+        for (;;)
+        {
+            std::string path;
+            EnterCriticalSection(&s_decodeLock);
+            if (!s_decodeQueue.empty())
+            {
+                path = s_decodeQueue.front();
+                s_decodeQueue.pop_front();
+            }
+            LeaveCriticalSection(&s_decodeLock);
+            if (path.empty())
+                break;
+            SfxDecodeDone done;
+            done.path = path;
+            const DWORD start = GetTickCount();
+            done.frames = platformDecodeVorbis(path, &done.channels, &done.rate, &done.pcm);
+            const DWORD ms = GetTickCount() - start;
+            if (ms >= 100)
+                MC_LOG_INFO("sound", "sfx async decode %lums: %s\n", static_cast<unsigned long>(ms), path.c_str());
+            EnterCriticalSection(&s_decodeLock);
+            s_decodeDone.push_back(done);
+            LeaveCriticalSection(&s_decodeLock);
+        }
+    }
+}
+
+bool startSfxDecodeThread()
+{
+    if (s_decodeThread != nullptr)
+        return true;
+    if (!s_decodeReady)
+    {
+        InitializeCriticalSection(&s_decodeLock);
+        s_decodeReady = true;
+    }
+    if (s_decodeEvent == nullptr)
+        s_decodeEvent = CreateEvent(nullptr, FALSE, FALSE, nullptr);
+    if (s_decodeEvent == nullptr)
+        return false;
+    // 64 KB stack like the music stream thread, which also runs stb_vorbis.
+    s_decodeThread = CreateThread(nullptr, 64 * 1024, sfxDecodeThreadMain, nullptr, 0, nullptr);
+    if (s_decodeThread == nullptr)
+        return false;
+    SetThreadPriority(s_decodeThread, THREAD_PRIORITY_BELOW_NORMAL);
+    return true;
+}
+
+void startSfxVoice(const SfxSample *sample, float volume, float pitch);
+
+// Game thread, with s_dsLock held: moves finished decodes into the cache and
+// plays the ones that were asked for recently.
+void drainDecodedSfx()
+{
+    if (!s_decodeReady)
+        return;
+    std::vector<SfxDecodeDone> done;
+    EnterCriticalSection(&s_decodeLock);
+    done.swap(s_decodeDone);
+    LeaveCriticalSection(&s_decodeLock);
+    const DWORD now = GetTickCount();
+    for (SfxDecodeDone &item : done)
+    {
+        s_decodeQueued.erase(item.path);
+        const SfxSample *sample = storeDecodedSfx(item.path, item.frames, item.channels, item.rate, item.pcm);
+        auto pending = s_pendingPlays.find(item.path);
+        if (pending == s_pendingPlays.end())
+            continue;
+        const SfxPendingPlay play = pending->second;
+        s_pendingPlays.erase(pending);
+        if (sample != nullptr && now - play.askedAt <= kSfxLateMs)
+            startSfxVoice(sample, play.volume, play.pitch);
+    }
+}
+
 void playSfx(const std::string &path, float volume, float pitch)
 {
     if (volume <= 0.0f)
         return;
     DsLock lock;
-    const SfxSample *sample = getSfxSample(path);
+    drainDecodedSfx();
+    const SfxSample *sample = findSfxSample(path);
     if (sample == nullptr)
+    {
+        if (!sfxMayDecode(path))
+            return;
+        SfxPendingPlay &play = s_pendingPlays[path];
+        play.volume = volume;
+        play.pitch = pitch;
+        play.askedAt = GetTickCount();
+        if (s_decodeQueued.count(path) != 0)
+            return;
+        if (!startSfxDecodeThread())
+            return;
+        s_decodeQueued.insert(path);
+        EnterCriticalSection(&s_decodeLock);
+        s_decodeQueue.push_back(path);
+        LeaveCriticalSection(&s_decodeLock);
+        SetEvent(s_decodeEvent);
         return;
+    }
+    startSfxVoice(sample, volume, pitch);
+}
+
+void startSfxVoice(const SfxSample *sample, float volume, float pitch)
+{
 
     // Free voice, else the one that started longest ago.
     SfxVoice *voice = nullptr;
@@ -273,6 +439,21 @@ void clearSfx()
         XPhysicalFree(entry.second.pcm);
     s_sfxCache.clear();
     s_sfxCacheBytes = 0;
+    s_sfxRetryAt.clear();
+    s_pendingPlays.clear();
+    if (s_decodeReady)
+    {
+        // Finished decodes are freed; queued ones still arrive later and are
+        // simply cached (no pending play remains for them).
+        EnterCriticalSection(&s_decodeLock);
+        for (SfxDecodeDone &item : s_decodeDone)
+        {
+            std::free(item.pcm);
+            s_decodeQueued.erase(item.path);
+        }
+        s_decodeDone.clear();
+        LeaveCriticalSection(&s_decodeLock);
+    }
 }
 
 // ---- Streaming (music, records) --------------------------------------------
@@ -582,6 +763,8 @@ void SoundManager::setListenerPosition(EntityLiving *entityliving, float partial
         // DirectSound's periodic housekeeping; the XDK wants it every frame.
         DsLock lock;
         DirectSoundDoWork();
+        // Sounds decoded by the sfx thread start here at the latest (next frame).
+        drainDecodedSfx();
     }
     if (options && options->soundVolume != 0.0f)
         updateAudioListener(s_listener, entityliving, partialTick);
