@@ -783,7 +783,7 @@ void EntityLiving::onDeathUpdate()
 	++deathTime;
 	if (deathTime == 20)
 	{
-		if (worldObj != nullptr && !worldObj->multiplayerWorld && (recentlyHit > 0 || isPlayer()) && !isChild() &&
+		if (worldObj != nullptr && !worldObj->multiplayerWorld && (recentlyHit > 0 || isPlayer()) && shouldDropExperience() &&
 		    (isPlayer() || worldObj->getGameRules().getGameRuleBooleanValue("doMobLoot")))
 		{
 			EntityPlayer *attackingPlayer = nullptr;

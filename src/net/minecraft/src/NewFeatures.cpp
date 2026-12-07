@@ -90,6 +90,8 @@ int s_bedTextureId = -1;
 int s_itemTextureId = -1;
 // from Mojang 1.16.5 SpectralArrowRenderer: entity/projectiles/spectral_arrow.png.
 int s_spectralArrowTextureId = -1;
+int s_entityTextureIds[NewFeatures::ENTITY_TEXTURE_COUNT] = {-1, -1, -1, -1};
+const char *const kEntityTextureKeys[NewFeatures::ENTITY_TEXTURE_COUNT] = {"hoglin", "zoglin", "piglin", "piglin_brute"};
 int s_signTextureIds[12] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 int s_armorTextureIds[4] = {-1, -1, -1, -1};
 Item *s_bedSignItems[kNewFeatureItemDefCount] = {};
@@ -374,6 +376,8 @@ bool loadExternalAssets(RenderEngine *engine)
     s_bedTextureId = loadPng(engine, pak, "assets/newfeatures_beds.png");
     s_itemTextureId = loadPng(engine, pak, "assets/newfeatures_items.png");
     s_spectralArrowTextureId = loadPng(engine, pak, "assets/entity/spectral_arrow.png");
+    for (int i = 0; i < NewFeatures::ENTITY_TEXTURE_COUNT; ++i)
+        s_entityTextureIds[i] = loadPng(engine, pak, std::string("assets/entity/") + kEntityTextureKeys[i] + ".png");
     for (int i = 0; i < 12; ++i)
         s_signTextureIds[i] = loadPng(engine, pak, std::string("assets/signs/") + kSignKeys[i] + ".png");
     for (int i = 0; i < 4; ++i)
@@ -992,6 +996,17 @@ int itemTextureId()
 int spectralArrowTextureId()
 {
     return s_spectralArrowTextureId;
+}
+
+int craftItemId(const char *key)
+{
+    Item *item = findCraftItem(key);
+    return item != nullptr ? item->shiftedIndex : -1;
+}
+
+int entityTextureId(int which)
+{
+    return which >= 0 && which < ENTITY_TEXTURE_COUNT ? s_entityTextureIds[which] : -1;
 }
 
 int armorTextureForRenderIndex(int renderIndex, bool leggings)

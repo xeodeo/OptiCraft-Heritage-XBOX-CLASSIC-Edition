@@ -614,6 +614,15 @@ std::string StringTranslate::translateKey(const std::string &s)
         if (const char *translated = NewFeatures::translatedName(key, isEs))
             return translated;
     }
+    // Mojang 1.16.5 mob names (entity.<EntityList name>.name, buzon 166 step 3).
+    const std::string entityPrefix = "entity.";
+    if (s.size() > entityPrefix.size() + nameSuffix.size() &&
+        s.compare(0, entityPrefix.size(), entityPrefix) == 0 &&
+        s.compare(s.size() - nameSuffix.size(), nameSuffix.size(), nameSuffix) == 0)
+    {
+        if (const char *translated = NewFeatures::translatedName(s.substr(0, s.size() - nameSuffix.size()), isEs))
+            return translated;
+    }
     // Mojang 1.16.5 enchantment names (enchantment.<1.16.5 key>).
     const std::string enchantmentPrefix = "enchantment.";
     if (s.size() > enchantmentPrefix.size() && s.compare(0, enchantmentPrefix.size(), enchantmentPrefix) == 0)

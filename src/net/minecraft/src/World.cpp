@@ -1,3 +1,4 @@
+#include "Brain1165.h"
 #include "World.h"
 #include "mods/adminmode/AdminHooks.h"
 #include "DynamicLights.h"
@@ -278,6 +279,10 @@ World::~World()
     std::unordered_set<TileEntity *> tileEntities;
     tileEntities.insert(loadedTileEntityList.begin(), loadedTileEntityList.end());
     tileEntities.insert(tileEntitiesToAdd.begin(), tileEntitiesToAdd.end());
+
+    // Brain1165 memories cache id -> pointer per World; drop this world's
+    // table before its entities are freed below.
+    B1165::Refs::clear(this);
 
     delete pathfinderCache;
     pathfinderCache = nullptr;
@@ -3973,6 +3978,9 @@ void World::destroyEntity(Entity *entity)
     if (entity == nullptr)
         return;
 
+    // Brain memories (1.16.5 mobs) keep entity ids; drop the id before the
+    // entity is freed so it never resolves to a dangling pointer.
+    B1165::Refs::forget(entity);
     if (chunkProvider != nullptr)
         chunkProvider->removeEntityFromLoadedChunks(entity);
     entity->addedToChunk = false;

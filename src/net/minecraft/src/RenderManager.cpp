@@ -140,6 +140,9 @@
 #include "mods/herobrine/RenderHerobrine.h"
 #include "mods/chococraft/EntityChocobo.h"
 #include "mods/chococraft/RenderChocobo.h"
+#include "EntityHoglin.h"
+#include "EntityZoglin.h"
+#include "RenderHoglin.h"
 #include "mods/ModManager.h"
 #include "OpenGlHelper.h"
 #include <unordered_set>
@@ -246,6 +249,8 @@ void RenderManager::registerRenderers() {
     entityRenderMap[std::type_index(typeid(EntityEnderCrystal))] = new RenderEnderCrystal();
     entityRenderMap[std::type_index(typeid(EntityHerobrine))] = new RenderHerobrine();
     entityRenderMap[std::type_index(typeid(EntityChocobo))] = new RenderChocobo();
+    entityRenderMap[std::type_index(typeid(EntityHoglin))] = new RenderHoglin(false);
+    entityRenderMap[std::type_index(typeid(EntityZoglin))] = new RenderHoglin(true);
 
     for (auto& pair : entityRenderMap) {
         pair.second->setRenderManager(this);

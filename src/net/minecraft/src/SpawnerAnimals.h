@@ -44,6 +44,10 @@ public:
     static bool performSleepSpawning(World *world, std::vector<class EntityPlayer*> &list);
     static bool canCreatureTypeSpawnAtLocation(const EnumCreatureType &type, World *world,
                                                 int_t i, int_t j, int_t k);
+    // Members of the current natural-spawn pack already finalized (1.16.5
+    // AgableMobGroupData.groupSize, read by the NewFeatures 1.16.5 mobs in
+    // initCreature); -1 outside natural spawning (spawn egg, commands).
+    static int_t spawnGroupIndex;
 
 protected:
     static class ChunkPosition getRandomSpawningPointInChunk(World *world, int_t chunkX, int_t chunkZ);

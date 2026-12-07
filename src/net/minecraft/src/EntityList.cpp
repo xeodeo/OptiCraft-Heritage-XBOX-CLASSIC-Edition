@@ -63,6 +63,8 @@
 #include "EntityWitherSkull.h"
 #include "mods/herobrine/EntityHerobrine.h"
 #include "mods/chococraft/EntityChocobo.h"
+#include "EntityHoglin.h"
+#include "EntityZoglin.h"
 #include "NBTTagCompound.h"
 #include "World.h"
 
@@ -255,6 +257,12 @@ static struct EntityListInit
         EntityList::addMapping<EntityHerobrine>("Herobrine", 105);
         EntityList::addMapping<EntityChocobo>("Chocobo", 106);
 
+        // from Mojang 1.16.5 EntityType HOGLIN / ZOGLIN with their SpawnEggItem
+        // colours (Items.HOGLIN_SPAWN_EGG / ZOGLIN_SPAWN_EGG). NewFeatures only:
+        // ItemMonsterPlacer hides and refuses these eggs outside such worlds.
+        EntityList::addMapping<EntityHoglin>("Hoglin", 107, 13004373, 6251620);
+        EntityList::addMapping<EntityZoglin>("Zoglin", 108, 13004373, 15132390);
+
         // Register EntityLiving subclasses with SpawnerAnimals so performSpawning can instantiate them.
         // Java used reflection (Class.getConstructor().newInstance()); here we register lambdas.
 #define SPAWN_REG(T) SpawnerAnimals_registerFactory(std::type_index(typeid(T)), [](World *w) -> EntityLiving * { return new T(w); })
@@ -286,6 +294,8 @@ static struct EntityListInit
         // 1.5.2 Mobs: Bat, Witch
         SPAWN_REG(EntityBat);
         SPAWN_REG(EntityWitch);
+        SPAWN_REG(EntityHoglin);
+        SPAWN_REG(EntityZoglin);
 #undef SPAWN_REG
     }
 } entityListInit;
