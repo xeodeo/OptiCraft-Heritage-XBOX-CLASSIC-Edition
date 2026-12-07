@@ -98,7 +98,12 @@ LONG toDsVolume(float volume)
 }
 
 // ---- One-shot sounds -------------------------------------------------------
-constexpr size_t kSfxCacheBudget = 1024 * 1024;   // decoded PCM kept resident
+// Decoded PCM kept resident. 1 MB was too small: the console log of 07-12-2026
+// showed footsteps, pigmen and lava decoded again and again (30-150 ms each on
+// the game thread) because they were evicted before being played again. A
+// background decode thread was tried and starved (sounds seconds late, music
+// stuck), so the working set is kept instead.
+constexpr size_t kSfxCacheBudget = 2560 * 1024;
 constexpr size_t kSfxMaxSample = 384 * 1024;      // 384 KB fits explode2..4 (280 KB) and fuse (244 KB)
 constexpr int kSfxVoices = 16;
 
