@@ -4,6 +4,43 @@
 #include "Material.h"
 #include "Block.h"
 #include "platform/PlatformTuning.h"
+#if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
+#include "platform/Log.h"
+#include "java/System.h"
+namespace
+{
+// Log builds: one flowing-lava tick cost 45-92 ms on the console in the Nether
+// (07-12-2026) with no light flood and no chunk load counted. Time its parts:
+// decay = neighbour reads, self = rewrite of this block, down = flowing down,
+// dirs = getOptimalFlowDirections, spread = flowIntoBlock x4.
+struct FlowBlame
+{
+    long_t start = System::nanoTime();
+    long_t last = start;
+    double part[5] = {};
+    int x, y, z, id;
+    FlowBlame(int x_, int y_, int z_, int id_) : x(x_), y(y_), z(z_), id(id_) {}
+    void mark(int i)
+    {
+        const long_t now = System::nanoTime();
+        part[i] += (double)(now - last) / 1.0e6;
+        last = now;
+    }
+    ~FlowBlame()
+    {
+        const double total = (double)(System::nanoTime() - start) / 1.0e6;
+        if (total >= 30.0)
+            MC_LOG_INFO("world", "flow %d at %d %d %d %.1fms: decay=%.1f self=%.1f down=%.1f dirs=%.1f spread=%.1f\n",
+                        id, x, y, z, total, part[0], part[1], part[2], part[3], part[4]);
+    }
+};
+}
+#define FLOW_BLAME(b, x, y, z, id) FlowBlame b((int)(x), (int)(y), (int)(z), (int)(id))
+#define FLOW_MARK(b, i) (b).mark(i)
+#else
+#define FLOW_BLAME(b, x, y, z, id) ((void)0)
+#define FLOW_MARK(b, i) ((void)0)
+#endif
 
 BlockFlowing::BlockFlowing(int_t i, Material *material) : BlockFluid(i, material)
 {
@@ -21,6 +58,7 @@ void BlockFlowing::getFlowDirection(World *world, int_t i, int_t j, int_t k)
 
 void BlockFlowing::updateTick(World *world, int_t i, int_t j, int_t k, Random &random)
 {
+    FLOW_BLAME(blame, i, j, k, blockID);
     int_t l    = getFlowDecay(world, i, j, k);
     byte_t byte0 = 1;
     if (blockMaterial == Material::lava && !world->worldProvider->isHellWorld) byte0 = 2;
@@ -52,6 +90,7 @@ void BlockFlowing::updateTick(World *world, int_t i, int_t j, int_t k, Random &r
             j1 = l;
             flag = false;
         }
+        FLOW_MARK(blame, 0);
         if (j1 != l)
         {
             l = j1;
@@ -73,6 +112,7 @@ void BlockFlowing::updateTick(World *world, int_t i, int_t j, int_t k, Random &r
     {
         getFlowDirection(world, i, j, k);
     }
+    FLOW_MARK(blame, 1);
     if (liquidCanDisplaceBlock(world, i, j - 1, k))
     {
         if (blockMaterial == Material::lava && world->getBlockMaterial(i, j - 1, k) == Material::water)
@@ -85,10 +125,12 @@ void BlockFlowing::updateTick(World *world, int_t i, int_t j, int_t k, Random &r
             world->setBlockAndMetadataWithNotify(i, j - 1, k, blockID, l);
         else
             world->setBlockAndMetadataWithNotify(i, j - 1, k, blockID, l + 8);
+        FLOW_MARK(blame, 2);
     }
     else if (l >= 0 && (l == 0 || blockBlocksFlow(world, i, j - 1, k)))
     {
         bool *aflag = getOptimalFlowDirections(world, i, j, k);
+        FLOW_MARK(blame, 3);
         int_t k1 = l + byte0;
         if (l >= 8) k1 = 1;
         if (k1 >= 8) return;
@@ -96,6 +138,7 @@ void BlockFlowing::updateTick(World *world, int_t i, int_t j, int_t k, Random &r
         if (aflag[1]) flowIntoBlock(world, i + 1, j, k, k1);
         if (aflag[2]) flowIntoBlock(world, i, j, k - 1, k1);
         if (aflag[3]) flowIntoBlock(world, i, j, k + 1, k1);
+        FLOW_MARK(blame, 4);
     }
 }
 

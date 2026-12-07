@@ -2759,6 +2759,36 @@ void Minecraft::startWorld(ISaveFormat *saveFormat, const std::string &s, const 
     }
 }
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
+namespace
+{
+// Log builds: the dimension change stalled 10.7 s on the console with only
+// gen 764 ms and load 29 ms measured (07-12-2026). Time each step.
+struct PortalSteps
+{
+    long_t start = System::nanoTime();
+    long_t last = start;
+    char text[256] = {};
+    int len = 0;
+    void mark(const char *name)
+    {
+        const long_t now = System::nanoTime();
+        if (len < (int)sizeof(text) - 32)
+            len += std::snprintf(text + len, sizeof(text) - len, " %s=%.0f", name, (double)(now - last) / 1.0e6);
+        last = now;
+    }
+    void finish(int from, int to)
+    {
+        MC_LOG_INFO("world", "portal %d->%d %.0fms:%s\n", from, to, (double)(System::nanoTime() - start) / 1.0e6, text);
+    }
+};
+}
+#define PORTAL_STEP(steps, name) (steps).mark(name)
+#else
+struct PortalSteps { void finish(int, int) {} };
+#define PORTAL_STEP(steps, name) ((void)0)
+#endif
+
 void Minecraft::usePortal(int_t targetDimension)
 {
 #if PLATFORM_DEFER_PORTAL_TRANSITION
@@ -2812,6 +2842,7 @@ void Minecraft::usePortal(int_t targetDimension)
     World *oldWorld = theWorld;
     World *destinationWorld = nullptr;
     std::string transitionMessage;
+    PortalSteps steps;
 
     if (targetDimension == -1)
     {
@@ -2821,6 +2852,7 @@ void Minecraft::usePortal(int_t targetDimension)
             oldWorld->updateEntityWithOptionalForce(thePlayer, false);
 
         destinationWorld = new World(oldWorld, destinationProvider);
+        PORTAL_STEP(steps, "newWorld");
         transitionMessage = "Entering the Nether";
     }
     else if (targetDimension == 0)
@@ -2894,7 +2926,9 @@ void Minecraft::usePortal(int_t targetDimension)
         oldWorld->detachEntityForWorldChange(thePlayer2);
     }
     oldWorld->detachEntityForWorldChange(thePlayer);
+    PORTAL_STEP(steps, "pre");
     oldWorld->saveWorldIndirectly(loadingScreen);
+    PORTAL_STEP(steps, "save");
     renderViewEntity = nullptr;
     if (renderGlobal != nullptr)
         renderGlobal->changeWorld(nullptr);
@@ -2904,9 +2938,11 @@ void Minecraft::usePortal(int_t targetDimension)
     platformMemoryCheckpoint("portal old world pre-delete");
     delete oldWorld;
     platformMemoryCheckpoint("portal old world deleted");
+    PORTAL_STEP(steps, "deleteOld");
 #endif
 
     changeWorld(destinationWorld, transitionMessage, thePlayer);
+    PORTAL_STEP(steps, "changeWorld");
     thePlayer->worldObj = theWorld;
 
     if (thePlayer->isEntityAlive())
@@ -2919,6 +2955,7 @@ void Minecraft::usePortal(int_t targetDimension)
             if (portalTeleporter == nullptr)
                 portalTeleporter = std::make_unique<Teleporter>();
             portalTeleporter->placeInPortal(theWorld, thePlayer);
+            PORTAL_STEP(steps, "placeInPortal");
         }
         else if (targetDimension == 0)
         {
@@ -2941,6 +2978,7 @@ void Minecraft::usePortal(int_t targetDimension)
 
     thePlayerOne = thePlayer;
     renderViewEntity = thePlayer;
+    steps.finish((int)previousDimension, (int)targetDimension);
 }
 
 void Minecraft::flushDeferredPlayers()
