@@ -3,6 +3,7 @@
 class Minecraft;
 class ItemStack;
 class EntityLiving;
+class EntityPlayerSP;
 class RenderBlocks;
 class MapItemRenderer;
 class Tessellator;
@@ -26,17 +27,19 @@ public:
 
     void renderItem(EntityLiving* entityliving, ItemStack* itemstack);
     void renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass);
-    // A flat item with a 1.16.5 model transform instead of the 1.5.2 one.
-    void renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass, const ItemTransform1165* display);
+    // A flat item with a 1.16.5 model transform instead of the 1.5.2 one (leftHand mirrors for offhand).
+    void renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass, const ItemTransform1165* display, bool leftHand = false);
     void renderItemInFirstPerson(float f);
     void renderOverlays(float f);
     void updateEquippedItem();
     void resetEquippedProgress();
     void resetEquippedProgressAfterBlockPlace();
     void resetEquippedProgressAfterItemUse();
+    void resetOffhandEquippedProgress();
     void refreshItem();
 
 private:
+    void renderHandItemInFirstPerson(EntityPlayerSP* player, ItemStack* itemstack, float equipped, float partialTick, float brightness, bool leftHand);
     void emitItemIn2DGeometry(Tessellator* tessellator, float maxU, float minV, float minU, float maxV);
     void renderItemIn2D(Tessellator* tessellator, float maxU, float minV, float minU, float maxV);
 #ifdef PS2_PLATFORM
@@ -51,6 +54,10 @@ public:
     ItemStack* itemToRender;
     float equippedProgress;
     float prevEquippedProgress;
+    // 1.16.5 ItemInHandRenderer offhand state (untouched when offhand is empty).
+    ItemStack* offhandItemToRender;
+    float offhandEquippedProgress;
+    float prevOffhandEquippedProgress;
     RenderBlocks* renderBlocksInstance;
     MapItemRenderer* field_28131_f;
     int field_20099_f;

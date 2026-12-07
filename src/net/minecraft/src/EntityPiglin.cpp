@@ -30,6 +30,7 @@
 #include "EnchantmentThorns.h"
 #include "ItemBow.h"
 #include "ItemCrossbow.h"
+#include "ItemShield.h"
 #include "ItemEnchantedBook.h"
 #include "ItemHoe.h"
 #include "ItemStack.h"
@@ -1414,6 +1415,7 @@ bool EntityAbstractPiglin::doHurtTarget(Entity *target)
             damage += (float)bane * 2.5f;
         knock += (float)EnchantmentHelper::getEnchantmentLevel(Enchantment::knockback->effectId, weapon);
     }
+    const int_t savedFire = target->fire;
     const int fire = !isEmpty(weapon) ? EnchantmentHelper::getEnchantmentLevel(Enchantment::fireAspect->effectId, weapon) : 0;
     if (fire > 0)
         target->setFire(fire * 4);
@@ -1426,6 +1428,14 @@ bool EntityAbstractPiglin::doHurtTarget(Entity *target)
             Mob1165::knockback(t, knock * 0.5f, (double)MathHelper::sin(yaw), (double)-MathHelper::cos(yaw));
             motionX *= 0.6;
             motionZ *= 0.6;
+        }
+        // from Mojang 1.16.5 Mob.maybeDisableShield: axe hit on a player using
+        // a shield (e.g. during warmup or from the side) has a 25% disable chance.
+        if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(target))
+        {
+            if (!isEmpty(weapon) && dynamic_cast<ItemAxe *>(weapon->getItem()) != nullptr &&
+                player->isUsingItem() && ItemShield::isShield(player->getItemInUse()))
+                player->disableShield(false);
         }
         if (t != nullptr)
             EnchantmentThorns::func_92096_a(this, t, getRNG());
@@ -1440,6 +1450,10 @@ bool EntityAbstractPiglin::doHurtTarget(Entity *target)
                     setItemSlot(MAINHAND, nullptr);
             }
         }
+    }
+    else if (fire > 0)
+    {
+        target->fire = savedFire;
     }
     return hurt;
 }

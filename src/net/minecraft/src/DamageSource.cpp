@@ -86,12 +86,18 @@ DamageSource DamageSource::causeThornsDamage(Entity *entity)
 DamageSource DamageSource::setExplosionSource(Explosion *explosionObj)
 {
 	EntityLiving *placedBy = (explosionObj != nullptr) ? explosionObj->func_94613_c() : nullptr;
-	if (placedBy != nullptr)
+	DamageSource source = (placedBy != nullptr)
+		? DamageSource("explosion.player", placedBy, placedBy, SourceKind::EntityDirect)
+		: DamageSource("explosion");
+	if (explosionObj != nullptr)
 	{
-		DamageSource source("explosion.player", placedBy, placedBy, SourceKind::EntityDirect);
-		return source.setDifficultyScaled().setExplosion();
+		// from Mojang 1.16.5 DamageSource.explosion: keep the blast origin so
+		// shields block creepers/TNT in front of the player even when placedBy is null.
+		source.hasSourcePos = true;
+		source.sourcePosX = explosionObj->explosionX;
+		source.sourcePosY = explosionObj->explosionY;
+		source.sourcePosZ = explosionObj->explosionZ;
 	}
-	DamageSource source("explosion");
 	return source.setDifficultyScaled().setExplosion();
 }
 
@@ -129,6 +135,26 @@ Entity *DamageSource::getSourceOfDamage() const
 Entity *DamageSource::getEntity() const
 {
 	return responsibleEntity;
+}
+
+bool DamageSource::getSourcePosition(double &x, double &y, double &z) const
+{
+	if (hasSourcePos)
+	{
+		x = sourcePosX;
+		y = sourcePosY;
+		z = sourcePosZ;
+		return true;
+	}
+	Entity *src = directSource != nullptr ? directSource : responsibleEntity;
+	if (src != nullptr)
+	{
+		x = src->posX;
+		y = src->posY - static_cast<double>(src->yOffset);
+		z = src->posZ;
+		return true;
+	}
+	return false;
 }
 
 DamageSource &DamageSource::setDamageBypassesArmor()

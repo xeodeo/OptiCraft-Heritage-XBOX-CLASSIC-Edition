@@ -11,6 +11,10 @@
 #include "NewFeatures.h"
 #include "Tessellator.h"
 #include "Item.h"
+#include "ItemShield.h"
+#include "NewFeature1165Items.h"
+#include "EntityPlayerSP.h"
+#include "client/Minecraft.h"
 #include "RenderManager.h"
 #include "RenderEngine.h"
 #include "platform/Resources.h"
@@ -149,7 +153,16 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
     }
     renderTranslate((float)d, (float)d1 + f2, (float)d2);
     renderEnable(RenderCapability::RescaleNormal);
-    if (itemstack->itemID >= 0 && itemstack->itemID < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[itemstack->itemID] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[itemstack->itemID]->getRenderType()) && !hasCustomItemIcon(itemstack->getItem())) {
+    if (ItemShield::isShield(itemstack)) {
+        // from Mojang 1.16.5 shield.json (ground / fixed) + ShieldModel.
+        if (renderInFrame) {
+            renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
+            ItemShield::renderModel(renderManager != nullptr ? renderManager->renderEngine : nullptr, ItemShield::kFixed, false);
+        } else {
+            renderRotate(f3, 0.0f, 1.0f, 0.0f);
+            ItemShield::renderModel(renderManager != nullptr ? renderManager->renderEngine : nullptr, ItemShield::kGround, false);
+        }
+    } else if (itemstack->itemID >= 0 && itemstack->itemID < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[itemstack->itemID] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[itemstack->itemID]->getRenderType()) && !hasCustomItemIcon(itemstack->getItem())) {
         if (renderInFrame) {
             renderScale(1.25f, 1.25f, 1.25f);
             renderTranslate(0.0f, 0.05f, 0.0f);
@@ -269,6 +282,19 @@ void RenderItem::drawItemIntoGui(FontRenderer* fontrenderer, RenderEngine* rende
     Item* item = Item::itemsList[i];
     if (Block::endPortal != nullptr && i == Block::endPortal->blockID) {
         renderEndPortalGuiIcon(renderengine, l, i1, zLevel);
+        renderEnable(RenderCapability::CullFace);
+        return;
+    }
+    if (Mojang1165Items::shield != nullptr && i == Mojang1165Items::shield->shiftedIndex) {
+        // from Mojang 1.16.5 ItemRenderer.renderGuiItem + shield.json "gui" + ShieldModel.
+        renderPushMatrix();
+        renderTranslate(static_cast<float>(l) + 8.0f, static_cast<float>(i1) + 8.0f, 10.0f + zLevel);
+        renderScale(16.0f, -16.0f, 16.0f);
+        if (field_27004_a) {
+            renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+        }
+        ItemShield::renderModel(renderengine, ItemShield::kGui, false);
+        renderPopMatrix();
         renderEnable(RenderCapability::CullFace);
         return;
     }
@@ -447,6 +473,37 @@ void RenderItem::renderItemOverlayIntoGUI(FontRenderer* fontrenderer, RenderEngi
         renderEnable(RenderCapability::Lighting);
         renderEnable(RenderCapability::DepthTest);
         renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+    }
+    if (ItemShield::isShield(itemstack)) {
+        // from Mojang 1.16.5 ItemRenderer.renderGuiItemDecorations: translucent
+        // white overlay shrinking from top to bottom during the 100-tick axe cooldown.
+        Minecraft *mc = Minecraft::getMinecraft();
+        EntityPlayerSP *player = mc != nullptr ? mc->thePlayer : nullptr;
+        if (player != nullptr && player->isShieldOnCooldown()) {
+            const float frac = static_cast<float>(player->getShieldCooldown()) / 100.0f;
+            const int h = static_cast<int>(std::ceil(16.0f * frac));
+            if (h > 0) {
+                const int top = j + (16 - h);
+                renderDisable(RenderCapability::Lighting);
+                renderDisable(RenderCapability::DepthTest);
+                renderDisable(RenderCapability::Texture2D);
+                renderEnable(RenderCapability::Blend);
+                renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
+                Tessellator *tessellator = &Tessellator::instance;
+                tessellator->startDrawingQuads();
+                tessellator->setColorRGBA_F(1.0f, 1.0f, 1.0f, 0.5f);
+                tessellator->addVertex(i, top + h, 0.0f);
+                tessellator->addVertex(i + 16, top + h, 0.0f);
+                tessellator->addVertex(i + 16, top, 0.0f);
+                tessellator->addVertex(i, top, 0.0f);
+                tessellator->draw();
+                renderDisable(RenderCapability::Blend);
+                renderEnable(RenderCapability::Texture2D);
+                renderEnable(RenderCapability::Lighting);
+                renderEnable(RenderCapability::DepthTest);
+                renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+            }
+        }
     }
 }
 

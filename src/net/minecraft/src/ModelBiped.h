@@ -32,8 +32,11 @@ public:
 	int heldItemRight;
 	bool isSneak;
 	bool aimedBow;
-	// from Mojang 1.16.5 HumanoidModel.ArmPose CROSSBOW_CHARGE (1) and
-	// CROSSBOW_HOLD (2) of the right arm; crossbowCharge is ticks using / charge time.
+	// from Mojang 1.16.5 HumanoidModel.ArmPose: bow aimed with left (offhand) arm,
+	// and CROSSBOW_CHARGE (1) / CROSSBOW_HOLD (2) with optional left-arm flag.
+	// heldItemLeft/Right == 4 is 1.16.5 shield ArmPose.BLOCK (with +/-30 deg Y).
+	bool aimedBowLeft = false;
 	int crossbowPose = 0;
+	bool crossbowLeft = false;
 	float crossbowCharge = 0.0f;
 };
