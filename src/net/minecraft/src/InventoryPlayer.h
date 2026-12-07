@@ -12,6 +12,11 @@ class InventoryPlayer : public IInventory {
 public:
     ItemStack** mainInventory;
     ItemStack** armorInventory;
+    // 1.16.5 Inventory.offhand: index 40 like Mojang (after the 36 main and
+    // 4 armor slots). getSizeInventory() stays 40 so the armor slot numbers
+    // and the 1.5.2 server window (45 slots) do not move.
+    static const int kOffhandSlot = 40;
+    ItemStack* offhandInventory;
     int currentItem;
     bool inventoryChanged;
     EntityPlayer* player;
@@ -51,6 +56,9 @@ public:
     void closeChest();
     bool doesXZShowFog(ItemStack* stack);
     void copyInventory(const InventoryPlayer* other);
+    ItemStack* getOffhandItem() const { return offhandInventory; }
+    // 1.16.5 SWAP_ITEM_WITH_OFFHAND (F): main-hand stack <-> offhand stack.
+    void swapOffhand();
     
     // IInventory implementation
     int_t getSizeInventory() override;

@@ -1037,6 +1037,15 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 	drawTexturedModalRect(sw / 2 - 91, hudHeight - 22, 0,  0, 182, 22);
 	drawTexturedModalRect((sw / 2 - 91 - 1) + inv->currentItem * 20, hudHeight - 22 - 1, 0, 22, 24, 22);
 #endif
+	// 1.16.5 IngameGui.renderHotbar: offhand frame left of the hotbar, only
+	// while it holds something. 1.5.2 gui.png has no offhand frame, so build
+	// one from the hotbar's first cell and its right border column.
+	if (inv->offhandInventory != nullptr)
+	{
+		zLevel = -90.0f;
+		drawTexturedModalRect(sw / 2 - 91 - 29, hudHeight - 22, 0, 0, 21, 22);
+		drawTexturedModalRect(sw / 2 - 91 - 29 + 21, hudHeight - 22, 181, 0, 1, 22);
+	}
 
 	if (!showDebug)
 	{
@@ -1085,6 +1094,15 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 		int_t ix = (sw / 2 - 90) + l1 * 20 + 2;
 		int_t iy = hudHeight - 16 - 3;
 		renderInventorySlot(l1, ix, iy, partialTick);
+	}
+	if (inv->offhandInventory != nullptr)
+	{
+		const int_t ox = sw / 2 - 91 - 26;
+		const int_t oy = hudHeight - 16 - 3;
+		itemRenderer->renderItemIntoGUI(mc->fontRenderer, mc->renderEngine, inv->offhandInventory, ox, oy);
+		itemRenderer->renderItemOverlayIntoGUI(mc->fontRenderer, mc->renderEngine, inv->offhandInventory, ox, oy);
+		renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+		renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
 	}
 	RenderHelper::disableStandardItemLighting();
 #if PLATFORM_PROFILE_RENDER_PHASES

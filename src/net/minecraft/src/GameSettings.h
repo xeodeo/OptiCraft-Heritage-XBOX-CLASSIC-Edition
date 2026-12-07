@@ -128,6 +128,7 @@ public:
 	KeyBinding *keyBindTogglePerspective;
 	KeyBinding *keyBindFlyUp;
 	KeyBinding *keyBindFlyDown;
+	KeyBinding *keyBindSwapHands;
 	std::vector<KeyBinding *> keyBindings;
 	Minecraft *mc;
 	std::string optionsFile;

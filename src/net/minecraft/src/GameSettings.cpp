@@ -96,6 +96,7 @@ GameSettings::~GameSettings()
     keyBindPlayerList = keyBindPickBlock = nullptr;
     keyBindToggleFog = keyBindSneak = ofKeyBindZoom = nullptr;
     keyBindPrevItem = keyBindNextItem = keyBindTogglePerspective = keyBindFlyUp = keyBindFlyDown = nullptr;
+    keyBindSwapHands = nullptr;
 }
 
 void GameSettings::setDefaults()
@@ -148,6 +149,8 @@ void GameSettings::setDefaults()
     keyBindTogglePerspective = new KeyBinding("Change Perspective", lwjgl::Keyboard::KEY_F5);
     keyBindFlyUp = new KeyBinding("Fly Up", lwjgl::Keyboard::KEY_NONE);
     keyBindFlyDown = new KeyBinding("Fly Down", lwjgl::Keyboard::KEY_NONE);
+    // 1.16.5 key.swapOffhand (F there; F is the fog key here, so none on PC).
+    keyBindSwapHands = new KeyBinding("Swap Hands", lwjgl::Keyboard::KEY_NONE);
     // The PS2 defaults depend on which crafting menu is on, so set the
     // crafting options before the platform picks the default buttons.
     legacyCrafting = PLATFORM_XBOX != 0;
@@ -156,7 +159,7 @@ void GameSettings::setDefaults()
     keyBindings = {
         keyBindAttack, keyBindUseItem, keyBindForward, keyBindLeft, keyBindBack, keyBindRight,
         keyBindJump, keyBindSneak, keyBindDrop, keyBindInventory, keyBindCrafting,
-        keyBindPrevItem, keyBindNextItem, keyBindTogglePerspective, keyBindFlyUp, keyBindFlyDown,
+        keyBindPrevItem, keyBindNextItem, keyBindTogglePerspective, keyBindFlyUp, keyBindFlyDown, keyBindSwapHands,
         keyBindChat, keyBindPlayerList, keyBindPickBlock, keyBindToggleFog
     };
     mc = nullptr;
@@ -455,6 +458,7 @@ std::string GameSettings::getKeyBindingDescription(int_t i)
         if (desc == "Change Perspective") return "Cambiar perspectiva";
         if (desc == "Fly Up") return "Subir (volar)";
         if (desc == "Fly Down") return "Bajar (volar)";
+        if (desc == "Swap Hands") return "Cambiar de mano";
     }
     return uiText(desc);
 }
@@ -507,6 +511,8 @@ void GameSettings::resetControlBindingsToDefaults()
         keyBindFlyUp->keyCode = lwjgl::Keyboard::KEY_NONE;
     if (keyBindFlyDown != nullptr)
         keyBindFlyDown->keyCode = lwjgl::Keyboard::KEY_NONE;
+    if (keyBindSwapHands != nullptr)
+        keyBindSwapHands->keyCode = lwjgl::Keyboard::KEY_NONE;
 
     platformGameSettingsResetControlBindings(*this);
     KeyBinding::resetKeyBindingArrayAndHash();

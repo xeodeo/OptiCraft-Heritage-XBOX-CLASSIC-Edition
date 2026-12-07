@@ -1,4 +1,5 @@
 #include "GuiInventory.h"
+#include "Container.h"
 #include "EntityPlayer.h"
 #include "EntityPlayerSP.h"
 #include "AchievementList.h"
@@ -87,6 +88,10 @@ void GuiInventory::drawGuiContainerBackgroundLayer(float_t partialTick)
 	int_t guiX = guiLeft;
 	int_t guiY = guiTop;
 	drawTexturedModalRect(guiX, guiY, 0, 0, xSize, ySize);
+	// The 1.5.2 inventory.png has no offhand slot (1.16.5 drew it at 77,62):
+	// copy the frame of an empty main-inventory slot there.
+	if (inventorySlots != nullptr && inventorySlots->slots.size() > 45)
+		drawTexturedModalRect(guiX + 76, guiY + 61, 7, 83, 18, 18);
 	displayDebuffEffects();
 
 	renderEnable(RenderCapability::RescaleNormal);

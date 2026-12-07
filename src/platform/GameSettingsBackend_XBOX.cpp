@@ -40,6 +40,9 @@ void applyDefaultBindings(GameSettings& settings)
 		settings.keyBindFlyUp->keyCode = XBOX_KEY_DPAD_UP;
 	if (settings.keyBindFlyDown != nullptr)
 		settings.keyBindFlyDown->keyCode = XBOX_KEY_DPAD_DOWN;
+	// Offhand swap (1.16.5): D-pad left was free.
+	if (settings.keyBindSwapHands != nullptr)
+		settings.keyBindSwapHands->keyCode = XBOX_KEY_DPAD_LEFT;
 	if (settings.keyBindChat != nullptr)
 		settings.keyBindChat->keyCode = lwjgl::Keyboard::KEY_NONE;
 }
@@ -113,6 +116,8 @@ void platformGameSettingsFinalizeLoad(GameSettings& settings)
 	migrateKey(settings.keyBindNextItem, XBOX_KEY_BLACK);
 	migrateKey(settings.keyBindTogglePerspective, XBOX_KEY_RIGHT_THUMB);
 	migrateKey(settings.keyBindFlyUp, XBOX_KEY_DPAD_UP);
+	if (settings.keyBindSwapHands != nullptr)
+		migrateKey(settings.keyBindSwapHands, XBOX_KEY_DPAD_LEFT);
 	migrateKey(settings.keyBindFlyDown, XBOX_KEY_DPAD_DOWN);
 	// Chat has no default button on the pad: a keyboard code (T) means unbound.
 	if (settings.keyBindChat != nullptr && settings.keyBindChat->keyCode < lwjgl::Keyboard::KEY_MAX)

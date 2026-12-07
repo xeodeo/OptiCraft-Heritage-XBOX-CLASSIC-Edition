@@ -56,6 +56,8 @@ public:
 	ItemStack *getItemInUse();
 	int_t getItemInUseCount() const;
 	bool isUsingItem() const;
+	// Minecraft::clickMouse: the use that just started came from the offhand.
+	void markItemInUseOffhand(const ItemStack *stack) { if (itemInUse != nullptr && itemInUse == stack) itemInUseOffhand = true; }
 	int_t getItemInUseDuration();
 	void stopUsingItem();
 	void clearItemInUse();
@@ -295,6 +297,8 @@ public:
 private:
 	ItemStack *itemInUse;
 	int_t itemInUseCount;
+	// The item in use came from the offhand (1.16.5 LivingEntity.usingItemHand).
+	bool itemInUseOffhand = false;
 
 protected:
 	void updateItemUse(ItemStack *itemstack, int_t count);
