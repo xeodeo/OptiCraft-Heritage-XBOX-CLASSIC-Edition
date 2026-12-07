@@ -32,6 +32,11 @@ const intptr_t kInvalidSocket = -1;
 // another waits in tcpRecv. tcpConnect returns kInvalidSocket on failure.
 intptr_t tcpConnect(const char* host, int port);
 intptr_t tcpConnectTimeout(const char* host, int port, int timeoutMs);
+// A connect made on the calling thread gives up as soon as cancel(context)
+// returns true (checked every 250 ms). Pass nullptr to clear. One slot: only
+// the "Connecting" screen's worker uses it.
+typedef bool (*ConnectCancelFn)(void* context);
+void setThreadConnectCancel(ConnectCancelFn cancel, void* context);
 int tcpRecv(intptr_t socket, char* buffer, int length);          // > 0 bytes, <= 0 closed/error
 int tcpRecvTimeout(intptr_t socket, char* buffer, int length, int timeoutMs);
 int tcpSend(intptr_t socket, const char* buffer, int length);    // bytes sent, <= 0 error

@@ -6,6 +6,9 @@
 #include "MicrosoftAccount.h"
 #include "ps2/system/Ps2ThreadPriority.h"
 #endif
+#if PLATFORM_XBOX
+#include "xbox/system/XboxNetwork.h"
+#endif
 #include <exception>
 #include <iostream>
 #include <stdexcept>
@@ -87,8 +90,28 @@ void *ThreadConnectToServer::wiiThreadEntry(void *argument)
 	return nullptr;
 }
 
+#if PLATFORM_XBOX
+namespace
+{
+bool connectCancelledFlag(void *context)
+{
+	return static_cast<std::atomic<bool> *>(context)->load();
+}
+
+// The worker's connects stop as soon as the screen cancels (see XboxNetwork).
+struct XboxConnectCancelScope
+{
+	explicit XboxConnectCancelScope(std::atomic<bool> &flag) { XboxNetwork::setThreadConnectCancel(&connectCancelledFlag, &flag); }
+	~XboxConnectCancelScope() { XboxNetwork::setThreadConnectCancel(nullptr, nullptr); }
+};
+}
+#endif
+
 void ThreadConnectToServer::run()
 {
+#if PLATFORM_XBOX
+	XboxConnectCancelScope cancelScope(cancelled);
+#endif
 	try
 	{
 		MC_LOG_INFO("network", "[PS2] connect worker running for %s:%d\n", hostName.c_str(), static_cast<int>(port));

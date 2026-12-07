@@ -379,6 +379,30 @@ namespace
 const long kConnectTimeoutSeconds = 4;
 }
 
+namespace
+{
+// Cancelling the "Connecting" screen left its worker in select() for up to
+// 14 s; the screen's destructor joins the worker, so the next world load froze
+// the game that long (console log 07-12-2026: 10.4 s right after a failed join).
+volatile DWORD s_cancelThread = 0;
+ConnectCancelFn volatile s_cancelFn = nullptr;
+void *volatile s_cancelContext = nullptr;
+
+bool connectCancelled()
+{
+    const ConnectCancelFn fn = s_cancelFn;
+    return fn != nullptr && s_cancelThread == GetCurrentThreadId() && fn(s_cancelContext);
+}
+}
+
+void setThreadConnectCancel(ConnectCancelFn cancel, void* context)
+{
+    s_cancelFn = nullptr;
+    s_cancelContext = context;
+    s_cancelThread = GetCurrentThreadId();
+    s_cancelFn = cancel;
+}
+
 intptr_t tcpConnectTimeout(const char* host, int port, int timeoutMs)
 {
     if (timeoutMs <= 0)
@@ -424,20 +448,38 @@ intptr_t tcpConnectTimeout(const char* host, int port, int timeoutMs)
         int remMs = timeoutMs - static_cast<int>(elapsed);
         if (remMs < 500)
             remMs = 500;
-        fd_set writable;
-        fd_set failed;
-        FD_ZERO(&writable);
-        FD_ZERO(&failed);
-        FD_SET(s, &writable);
-        FD_SET(s, &failed);
-        timeval timeout;
-        timeout.tv_sec = remMs / 1000;
-        timeout.tv_usec = (remMs % 1000) * 1000;
-        if (select(0, nullptr, &writable, &failed, &timeout) <= 0 || FD_ISSET(s, &failed) ||
-            !FD_ISSET(s, &writable))
+        // Wait in 250 ms slices so a cancelled connect returns at once.
+        for (;;)
         {
-            closesocket(s);
-            return kInvalidSocket;
+            if (connectCancelled())
+            {
+                closesocket(s);
+                return kInvalidSocket;
+            }
+            const int sliceMs = remMs < 250 ? remMs : 250;
+            fd_set writable;
+            fd_set failed;
+            FD_ZERO(&writable);
+            FD_ZERO(&failed);
+            FD_SET(s, &writable);
+            FD_SET(s, &failed);
+            timeval timeout;
+            timeout.tv_sec = sliceMs / 1000;
+            timeout.tv_usec = (sliceMs % 1000) * 1000;
+            const int ready = select(0, nullptr, &writable, &failed, &timeout);
+            if (ready < 0 || (ready > 0 && (FD_ISSET(s, &failed) || !FD_ISSET(s, &writable))))
+            {
+                closesocket(s);
+                return kInvalidSocket;
+            }
+            if (ready > 0)
+                break;
+            remMs -= sliceMs;
+            if (remMs <= 0)
+            {
+                closesocket(s);
+                return kInvalidSocket;
+            }
         }
     }
     return static_cast<intptr_t>(s);

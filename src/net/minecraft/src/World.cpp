@@ -78,6 +78,20 @@ namespace
 long long s_floodNs = 0;
 int s_floodCount = 0;
 long long s_floodCells = 0;
+// One flowing-lava or falling-gravel tick cost 40-100 ms on the console with no
+// light flood (07-12-2026): split the block write itself (chunk set), the
+// render notification (mark) and the neighbour notifications (neigh). Nested
+// calls count in both, so read them as "where", not as a sum.
+long long s_chunkSetNs = 0;
+long long s_markNs = 0;
+long long s_neighNs = 0;
+struct BlameTimer
+{
+    long long &sink;
+    long long start;
+    explicit BlameTimer(long long &target) : sink(target), start(System::nanoTime()) {}
+    ~BlameTimer() { sink += System::nanoTime() - start; }
+};
 struct TickBlame
 {
     long long ns[4096];
@@ -119,8 +133,9 @@ struct TickBlame
                     }
                 }
             }
-            MC_LOG_INFO("world", "%s %.1fms flood=%.1fms/%d cells=%ld light=%.1fms probe=%.1fms ids=%d | %d:%.1fms/%d(max %.1f) %d:%.1fms/%d %d:%.1fms/%d\n",
+            MC_LOG_INFO("world", "%s %.1fms flood=%.1fms/%d cells=%ld set=%.1f mark=%.1f neigh=%.1f light=%.1fms probe=%.1fms ids=%d | %d:%.1fms/%d(max %.1f) %d:%.1fms/%d %d:%.1fms/%d\n",
                         phase, (double)totalNs / 1e6, (double)s_floodNs / 1e6, s_floodCount, (long)s_floodCells,
+                        (double)s_chunkSetNs / 1e6, (double)s_markNs / 1e6, (double)s_neighNs / 1e6,
                         (double)extraNs / 1e6, (double)probeNs / 1e6, touchedCount,
                         best[0], best[0] ? (double)ns[best[0]] / 1e6 : 0.0, best[0] ? count[best[0]] : 0,
                         best[0] ? (double)maxNs[best[0]] / 1e6 : 0.0,
@@ -139,6 +154,9 @@ struct TickBlame
         s_floodNs = 0;
         s_floodCount = 0;
         s_floodCells = 0;
+        s_chunkSetNs = 0;
+        s_markNs = 0;
+        s_neighNs = 0;
     }
 };
 TickBlame s_randomBlame = {};
@@ -1386,6 +1404,9 @@ bool World::setBlockAndMetadata(int x, int y, int z, int blockId, int metadata)
     if (populationFastPathActive)
         platformProfilePopulationAccess(PlatformPopulationAccessKind::BlockWrite, false);
 
+#if WORLD_TICK_BLAME
+    BlameTimer setTimer(s_chunkSetNs);
+#endif
     Chunk* chunk = getChunkFromChunkCoords(JavaArithmetic::intShr(x, 4), JavaArithmetic::intShr(z, 4));
     return chunk->setBlockIDWithMetadata(x & 0xf, y, z & 0xf, blockId, metadata);
 }
@@ -1421,6 +1442,9 @@ bool World::setBlock(int x, int y, int z, int blockId)
     if (populationFastPathActive)
         platformProfilePopulationAccess(PlatformPopulationAccessKind::BlockWrite, false);
 
+#if WORLD_TICK_BLAME
+    BlameTimer setTimer(s_chunkSetNs);
+#endif
     Chunk* chunk = getChunkFromChunkCoords(JavaArithmetic::intShr(x, 4), JavaArithmetic::intShr(z, 4));
     return chunk->setBlockID(x & 0xf, y, z & 0xf, blockId);
 }
@@ -1976,6 +2000,9 @@ void xboxTakeWorldDirtyStats()
 
 void World::markBlockNeedsUpdate(int x, int y, int z)
 {
+#if WORLD_TICK_BLAME
+    BlameTimer markTimer(s_markNs);
+#endif
 #if PLATFORM_XBOX && XBOX_MESH_DIAGNOSTICS
     ++s_xboxDirtyBlocks;
     ++s_xboxDirtyIds[getBlockId(x, y, z) & 255];
@@ -2047,6 +2074,9 @@ void World::notifyBlocksOfNeighborChange(int x, int y, int z, int blockId)
 {
     if (chunkLocalDecoration.isActive())
         return;
+#if WORLD_TICK_BLAME
+    BlameTimer neighTimer(s_neighNs);
+#endif
     notifyBlockOfNeighborChange(x - 1, y, z, blockId);
     notifyBlockOfNeighborChange(x + 1, y, z, blockId);
     notifyBlockOfNeighborChange(x, y - 1, z, blockId);
