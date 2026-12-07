@@ -1224,7 +1224,12 @@ def main():
     # Mojang 1.16.5 hoglin/zoglin (128x64, HoglinModel) and piglin/piglin_brute
     # (64x64, PiglinModel) skins, kept at their own size (whole PSM-T8 pages).
     for folder, key in (("hoglin", "hoglin"), ("hoglin", "zoglin"), ("piglin", "piglin"), ("piglin", "piglin_brute")):
-        Image.open(os.path.join(os.path.dirname(MC1165_ITEM_TEXTURES), "entity", folder, key + ".png"))             .convert("RGBA").save(os.path.join(entity_root, key + ".png"))
+        Image.open(os.path.join(os.path.dirname(MC1165_ITEM_TEXTURES), "entity", folder, key + ".png")) \
+            .convert("RGBA").save(os.path.join(entity_root, key + ".png"))
+
+    # Mojang 1.16.5 entity/shield_base_nopattern.png (64x64, ShieldModel), kept at 64x64 (whole PSM-T8 page).
+    Image.open(os.path.join(os.path.dirname(MC1165_ITEM_TEXTURES), "entity", "shield_base_nopattern.png")) \
+        .convert("RGBA").save(os.path.join(entity_root, "shield_base_nopattern.png"))
 
     # Nether plant/vine/fire item icons use the same 16x16 texture as the
     # crossed block sprite, pasted into the free item-atlas space.

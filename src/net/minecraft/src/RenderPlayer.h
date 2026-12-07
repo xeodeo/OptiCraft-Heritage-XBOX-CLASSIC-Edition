@@ -4,6 +4,7 @@
 #include "RenderLiving.h"
 
 class EntityPlayer;
+class ItemStack;
 class ModelBiped;
 class ModelPlayer;
 
@@ -44,6 +45,7 @@ private:
     // Model for the skin this player is drawn with: the classic 64x32
     // ModelBiped, or the 1.8 ModelPlayer (wide or slim arms) for 64x64 skins.
     ModelBiped* selectSkinModel(EntityPlayer* entityPlayer);
+    void renderHeldItem(EntityPlayer* entityPlayer, ItemStack* held, bool leftHand);
 
     ModelBiped* modelBipedMain;
     ModelBiped* modelClassic;

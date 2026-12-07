@@ -24,6 +24,7 @@
 #include "platform/Resources.h"
 #include "java/System.h"
 #include "ItemCrossbow.h"
+#include "ItemShield.h"
 
 namespace {
 // Mod block items that ship their own flat icon (ChocoCraft straw) draw it
@@ -58,6 +59,8 @@ namespace {
         for (int i = 0; i < 4; ++i)
             if (inventory->armorInventory[i] == stack)
                 return true;
+        if (inventory->offhandInventory == stack)
+            return true;
         return inventory->itemStack == stack;
     }
 }
@@ -66,6 +69,9 @@ ItemRenderer::ItemRenderer(Minecraft* minecraft)
     : itemToRender(nullptr)
     , equippedProgress(0.0f)
     , prevEquippedProgress(0.0f)
+    , offhandItemToRender(nullptr)
+    , offhandEquippedProgress(0.0f)
+    , prevOffhandEquippedProgress(0.0f)
     , field_20099_f(-1)
 #ifdef PS2_PLATFORM
     , ps2BowMeshHandle(0)
@@ -98,10 +104,10 @@ const ItemTransform1165 ItemRenderer::kCrossbowThirdPersonRight = {
     -90.0f, 0.0f, -60.0f, 2.0f / 16.0f, 0.1f / 16.0f, -3.0f / 16.0f, 0.9f};
 
 void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass) {
-    renderItem(entityliving, itemstack, renderPass, nullptr);
+    renderItem(entityliving, itemstack, renderPass, nullptr, false);
 }
 
-void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass, const ItemTransform1165* display) {
+void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass, const ItemTransform1165* display, bool leftHand) {
     if (!isRenderableStack(itemstack)) {
         return;
     }
@@ -142,18 +148,29 @@ void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, 
 
         renderEnable(RenderCapability::RescaleNormal);
         if (display != nullptr) {
-            // from Mojang 1.16.5 ItemTransform.apply (translate, Quaternion(x, y, z)
-            // = rotate X then Y then Z, scale) and ItemRenderer.render's
+            // from Mojang 1.16.5 ItemTransform.apply(leftHand, pose) (translate,
+            // Quaternion(x, y, z) = rotate X then Y then Z, scale; left hand
+            // negates tx, rotY and rotZ) and ItemRenderer.render's
             // translate(-0.5, -0.5, -0.5). The item/generated layer spans x, y
             // 0..1 at z 7.5/16..8.5/16 with u growing with x; the 1.5.2 slab below
             // has u mirrored and z -1/16..0, so it is turned 180 degrees about Y
             // and moved there: translate(-0.5 + 1, -0.5, -0.5 + 7.5/16).
-            renderTranslate(display->tx, display->ty, display->tz);
+            const float sign = leftHand ? -1.0f : 1.0f;
+            renderTranslate(sign * display->tx, display->ty, display->tz);
             renderRotate(display->rotX, 1.0f, 0.0f, 0.0f);
-            renderRotate(display->rotY, 0.0f, 1.0f, 0.0f);
-            renderRotate(display->rotZ, 0.0f, 0.0f, 1.0f);
+            renderRotate(sign * display->rotY, 0.0f, 1.0f, 0.0f);
+            renderRotate(sign * display->rotZ, 0.0f, 0.0f, 1.0f);
             renderScale(display->scale, display->scale, display->scale);
             renderTranslate(0.5f, -0.5f, -0.03125f);
+            renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
+        } else if (leftHand) {
+            // Exact YZ-plane mirror of the 1.5.2 right-hand 2D slab transform
+            // with determinant +1 (rotateY 180 preserves backface culling).
+            renderTranslate(0.0f, -0.3f, 0.0f);
+            renderScale(1.5f, 1.5f, 1.5f);
+            renderRotate(-50.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(25.0f, 0.0f, 0.0f, 1.0f);
+            renderTranslate(0.9375f, -0.0625f, -0.0625f);
             renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
         } else {
             renderTranslate(0.0f, -0.3f, 0.0f);
@@ -340,6 +357,11 @@ void ItemRenderer::renderItemInFirstPerson(float partialTick) {
         itemstack = nullptr;
         itemToRender = nullptr;
     }
+    ItemStack* offstack = offhandItemToRender;
+    if (offstack != nullptr && (!isHeldByInventory(player, offstack) || !isRenderableStack(offstack))) {
+        offstack = nullptr;
+        offhandItemToRender = nullptr;
+    }
 
     const int blockX = MathHelper::floor_double(player->posX);
     const int blockY = MathHelper::floor_double(player->posY);
@@ -351,45 +373,122 @@ void ItemRenderer::renderItemInFirstPerson(float partialTick) {
                                             static_cast<float>((packedLight >> 16) & 0xffff));
     renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
-    Item* heldItem = itemstack != nullptr ? itemstack->getItem() : nullptr;
-    if (heldItem != nullptr) {
-        int color = heldItem->getColorFromItemStack(itemstack, 0);
-        float red = static_cast<float>(color >> 16 & 0xff) / 255.0f;
-        float green = static_cast<float>(color >> 8 & 0xff) / 255.0f;
-        float blue = static_cast<float>(color & 0xff) / 255.0f;
-        renderColor4f(brightness * red, brightness * green, brightness * blue, 1.0f);
-    } else {
-        renderColor4f(brightness, brightness, brightness, 1.0f);
+    // from Mojang 1.16.5 ItemInHandRenderer.renderHandsWithItems: hide the
+    // non-active hand while aiming a bow/crossbow or holding a loaded crossbow.
+    // When offhand is empty, renderOff is false so nothing extra is drawn.
+    bool renderMain = true;
+    bool renderOff = offstack != nullptr;
+    if (renderOff) {
+        if (player->isUsingItem()) {
+            ItemStack* used = player->getItemInUse();
+            if (used != nullptr &&
+                (ItemCrossbow::isCrossbow(used) || (Item::bow != nullptr && used->itemID == Item::bow->shiftedIndex))) {
+                renderMain = !player->isUsingOffhand();
+                renderOff = player->isUsingOffhand();
+            }
+            if (!player->isUsingOffhand() && ItemCrossbow::isCrossbow(offstack) && ItemCrossbow::isCharged(offstack)) {
+                renderOff = false;
+            }
+        } else {
+            if (ItemCrossbow::isCrossbow(itemstack) && ItemCrossbow::isCharged(itemstack)) {
+                renderOff = false;
+            }
+            if (ItemCrossbow::isCrossbow(offstack) && ItemCrossbow::isCharged(offstack)) {
+                renderMain = itemstack != nullptr;
+                renderOff = !renderMain;
+            }
+        }
     }
 
-    if (itemstack != nullptr && Item::mapItem != nullptr && itemstack->itemID == Item::mapItem->shiftedIndex) {
-        renderPushMatrix();
-        float mapScale = 0.8f;
-        float swing = player->getSwingProgress(partialTick);
-        float swingSin = MathHelper::sin(swing * 3.1415927f);
-        float swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
-        renderTranslate(-swingSqrtSin * 0.4f,
-                        MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f * 2.0f) * 0.2f,
-                        -swingSin * 0.2f);
-
-        float mapPitch = 1.0f - pitch / 45.0f + 0.1f;
-        if (mapPitch < 0.0f) mapPitch = 0.0f;
-        if (mapPitch > 1.0f) mapPitch = 1.0f;
-        mapPitch = -MathHelper::cos(mapPitch * 3.1415927f) * 0.5f + 0.5f;
-        renderTranslate(0.0f, -(1.0f - equipped) * 1.2f - mapPitch * 0.5f + 0.04f, -0.9f * mapScale);
-        renderRotate(90.0f, 0.0f, 1.0f, 0.0f);
-        renderRotate(mapPitch * -85.0f, 0.0f, 0.0f, 1.0f);
-        renderEnable(RenderCapability::RescaleNormal);
-        renderBindTexture(mc->renderEngine->getTextureForDownloadableImage(player->skinUrl, player->getEntityTexture()));
-
-        for (int arm = 0; arm < 2; ++arm) {
-            int side = arm * 2 - 1;
+    if (renderMain) {
+        if (itemstack != nullptr && Item::mapItem != nullptr && itemstack->itemID == Item::mapItem->shiftedIndex) {
+            renderColor4f(brightness, brightness, brightness, 1.0f);
             renderPushMatrix();
-            renderTranslate(0.0f, -0.6f, 1.1f * static_cast<float>(side));
-            renderRotate(static_cast<float>(-45 * side), 1.0f, 0.0f, 0.0f);
-            renderRotate(-90.0f, 0.0f, 0.0f, 1.0f);
-            renderRotate(59.0f, 0.0f, 0.0f, 1.0f);
-            renderRotate(static_cast<float>(-65 * side), 0.0f, 1.0f, 0.0f);
+            float mapScale = 0.8f;
+            float swing = player->getSwingProgress(partialTick);
+            float swingSin = MathHelper::sin(swing * 3.1415927f);
+            float swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
+            renderTranslate(-swingSqrtSin * 0.4f,
+                            MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f * 2.0f) * 0.2f,
+                            -swingSin * 0.2f);
+
+            float mapPitch = 1.0f - pitch / 45.0f + 0.1f;
+            if (mapPitch < 0.0f) mapPitch = 0.0f;
+            if (mapPitch > 1.0f) mapPitch = 1.0f;
+            mapPitch = -MathHelper::cos(mapPitch * 3.1415927f) * 0.5f + 0.5f;
+            renderTranslate(0.0f, -(1.0f - equipped) * 1.2f - mapPitch * 0.5f + 0.04f, -0.9f * mapScale);
+            renderRotate(90.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(mapPitch * -85.0f, 0.0f, 0.0f, 1.0f);
+            renderEnable(RenderCapability::RescaleNormal);
+            renderBindTexture(mc->renderEngine->getTextureForDownloadableImage(player->skinUrl, player->getEntityTexture()));
+
+            for (int arm = 0; arm < 2; ++arm) {
+                int side = arm * 2 - 1;
+                renderPushMatrix();
+                renderTranslate(0.0f, -0.6f, 1.1f * static_cast<float>(side));
+                renderRotate(static_cast<float>(-45 * side), 1.0f, 0.0f, 0.0f);
+                renderRotate(-90.0f, 0.0f, 0.0f, 1.0f);
+                renderRotate(59.0f, 0.0f, 0.0f, 1.0f);
+                renderRotate(static_cast<float>(-65 * side), 0.0f, 1.0f, 0.0f);
+                Render* render = RenderManager::instance->getEntityRenderObject(player);
+                RenderPlayer* playerRenderer = dynamic_cast<RenderPlayer*>(render);
+                if (playerRenderer != nullptr) {
+                    playerRenderer->drawFirstPersonHand(player);
+                }
+                renderPopMatrix();
+            }
+
+            swing = player->getSwingProgress(partialTick);
+            float swingSquaredSin = MathHelper::sin(swing * swing * 3.1415927f);
+            swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
+            renderRotate(-swingSquaredSin * 20.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(-swingSqrtSin * 20.0f, 0.0f, 0.0f, 1.0f);
+            renderRotate(-swingSqrtSin * 80.0f, 1.0f, 0.0f, 0.0f);
+            renderScale(0.38f, 0.38f, 0.38f);
+            renderRotate(90.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(180.0f, 0.0f, 0.0f, 1.0f);
+            renderTranslate(-1.0f, -1.0f, 0.0f);
+            renderScale(0.015625f, 0.015625f, 0.015625f);
+            mc->renderEngine->bindTexture(mc->renderEngine->getTexture("/misc/mapbg.png"));
+            Tessellator* tessellator = &Tessellator::instance;
+            renderNormal3f(0.0f, 0.0f, -1.0f);
+            tessellator->startDrawingQuads();
+            const int border = 7;
+            tessellator->addVertexWithUV(-border, 128 + border, 0.0, 0.0, 1.0);
+            tessellator->addVertexWithUV(128 + border, 128 + border, 0.0, 1.0, 1.0);
+            tessellator->addVertexWithUV(128 + border, -border, 0.0, 1.0, 0.0);
+            tessellator->addVertexWithUV(-border, -border, 0.0, 0.0, 0.0);
+            tessellator->draw();
+            MapData* mapdata = static_cast<ItemMap*>(Item::mapItem)->getMapData(itemstack, mc->theWorld);
+            if (mapdata != nullptr)
+                field_28131_f->renderMap(player, mc->renderEngine, mapdata);
+            renderPopMatrix();
+        } else if (itemstack != nullptr && itemstack->getItem() != nullptr) {
+            renderHandItemInFirstPerson(player, itemstack, equipped, partialTick, brightness, false);
+        } else {
+            renderColor4f(brightness, brightness, brightness, 1.0f);
+            renderPushMatrix();
+            const float handScale = 0.8f;
+            float swing = player->getSwingProgress(partialTick);
+            float swingSin = MathHelper::sin(swing * 3.1415927f);
+            float swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
+            renderTranslate(-swingSqrtSin * 0.3f,
+                            MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f * 2.0f) * 0.4f,
+                            -swingSin * 0.4f);
+            renderTranslate(0.8f * handScale, -0.75f * handScale - (1.0f - equipped) * 0.6f, -0.9f * handScale);
+            renderRotate(45.0f, 0.0f, 1.0f, 0.0f);
+            renderEnable(RenderCapability::RescaleNormal);
+            swing = player->getSwingProgress(partialTick);
+            float swingSquaredSin = MathHelper::sin(swing * swing * 3.1415927f);
+            swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
+            renderRotate(swingSqrtSin * 70.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(-swingSquaredSin * 20.0f, 0.0f, 0.0f, 1.0f);
+            renderBindTexture(mc->renderEngine->getTextureForDownloadableImage(player->skinUrl, player->getEntityTexture()));
+            renderTranslate(-1.0f, 3.6f, 3.5f);
+            renderRotate(120.0f, 0.0f, 0.0f, 1.0f);
+            renderRotate(200.0f, 1.0f, 0.0f, 0.0f);
+            renderRotate(-135.0f, 0.0f, 1.0f, 0.0f);
+            renderTranslate(5.6f, 0.0f, 0.0f);
             Render* render = RenderManager::instance->getEntityRenderObject(player);
             RenderPlayer* playerRenderer = dynamic_cast<RenderPlayer*>(render);
             if (playerRenderer != nullptr) {
@@ -397,45 +496,83 @@ void ItemRenderer::renderItemInFirstPerson(float partialTick) {
             }
             renderPopMatrix();
         }
+    }
 
-        swing = player->getSwingProgress(partialTick);
-        float swingSquaredSin = MathHelper::sin(swing * swing * 3.1415927f);
-        swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
-        renderRotate(-swingSquaredSin * 20.0f, 0.0f, 1.0f, 0.0f);
-        renderRotate(-swingSqrtSin * 20.0f, 0.0f, 0.0f, 1.0f);
-        renderRotate(-swingSqrtSin * 80.0f, 1.0f, 0.0f, 0.0f);
-        renderScale(0.38f, 0.38f, 0.38f);
-        renderRotate(90.0f, 0.0f, 1.0f, 0.0f);
-        renderRotate(180.0f, 0.0f, 0.0f, 1.0f);
-        renderTranslate(-1.0f, -1.0f, 0.0f);
-        renderScale(0.015625f, 0.015625f, 0.015625f);
-        mc->renderEngine->bindTexture(mc->renderEngine->getTexture("/misc/mapbg.png"));
-        Tessellator* tessellator = &Tessellator::instance;
-        renderNormal3f(0.0f, 0.0f, -1.0f);
-        tessellator->startDrawingQuads();
-        const int border = 7;
-        tessellator->addVertexWithUV(-border, 128 + border, 0.0, 0.0, 1.0);
-        tessellator->addVertexWithUV(128 + border, 128 + border, 0.0, 1.0, 1.0);
-        tessellator->addVertexWithUV(128 + border, -border, 0.0, 1.0, 0.0);
-        tessellator->addVertexWithUV(-border, -border, 0.0, 0.0, 0.0);
-        tessellator->draw();
-        MapData* mapdata = static_cast<ItemMap*>(Item::mapItem)->getMapData(itemstack, mc->theWorld);
-        if (mapdata != nullptr)
-            field_28131_f->renderMap(player, mc->renderEngine, mapdata);
-        renderPopMatrix();
-    } else if (heldItem != nullptr && ItemCrossbow::isCrossbow(itemstack)) {
-        // from Mojang 1.16.5 ItemInHandRenderer.renderArmWithItem, crossbow in
-        // the main (right) hand; equip is 1.16.5 equipProgress (1 - height).
+    if (renderOff && offstack != nullptr && offstack->getItem() != nullptr) {
+        const float offEquipped = prevOffhandEquippedProgress + (offhandEquippedProgress - prevOffhandEquippedProgress) * partialTick;
+        renderHandItemInFirstPerson(player, offstack, offEquipped, partialTick, brightness, true);
+    }
+
+    renderDisable(RenderCapability::RescaleNormal);
+    RenderHelper::disableStandardItemLighting();
+}
+
+void ItemRenderer::renderHandItemInFirstPerson(EntityPlayerSP* player, ItemStack* itemstack, float equipped, float partialTick, float brightness, bool leftHand) {
+    Item* heldItem = itemstack->getItem();
+    if (heldItem == nullptr) {
+        return;
+    }
+
+    const float side = leftHand ? -1.0f : 1.0f;
+    const float swing = leftHand ? 0.0f : player->getSwingProgress(partialTick);
+    const bool usingItem = player->getItemInUse() == itemstack && player->getItemInUseCount() > 0 &&
+                           (player->isUsingOffhand() == leftHand);
+
+    int color = heldItem->getColorFromItemStack(itemstack, 0);
+    float red = static_cast<float>(color >> 16 & 0xff) / 255.0f;
+    float green = static_cast<float>(color >> 8 & 0xff) / 255.0f;
+    float blue = static_cast<float>(color & 0xff) / 255.0f;
+    renderColor4f(brightness * red, brightness * green, brightness * blue, 1.0f);
+
+    if (ItemShield::isShield(itemstack)) {
+        // from Mojang 1.16.5 ItemInHandRenderer.renderArmWithItem + shield.json / shield_blocking.json.
         renderPushMatrix();
         const float equip = 1.0f - equipped;
-        const float swing = player->getSwingProgress(partialTick);
+        renderColor4f(brightness, brightness, brightness, 1.0f);
+        if (usingItem) {
+            renderTranslate(side * 0.56f, -0.52f + equip * -0.6f, -0.72f);
+            renderEnable(RenderCapability::RescaleNormal);
+            ItemShield::renderModel(mc->renderEngine,
+                                    leftHand ? ItemShield::kFirstPersonLeftBlocking : ItemShield::kFirstPersonRightBlocking,
+                                    leftHand);
+        } else {
+            if (swing > 0.0f) {
+                const float sqrtSwing = MathHelper::sqrt_float(swing);
+                renderTranslate(side * -0.4f * MathHelper::sin(sqrtSwing * 3.1415927f),
+                                0.2f * MathHelper::sin(sqrtSwing * 3.1415927f * 2.0f),
+                                -0.2f * MathHelper::sin(swing * 3.1415927f));
+            }
+            renderTranslate(side * 0.56f, -0.52f + equip * -0.6f, -0.72f);
+            if (swing > 0.0f) {
+                const float sqrtSwing = MathHelper::sqrt_float(swing);
+                const float swingSq = MathHelper::sin(swing * swing * 3.1415927f);
+                const float swingRoot = MathHelper::sin(sqrtSwing * 3.1415927f);
+                renderRotate(side * (45.0f + swingSq * -20.0f), 0.0f, 1.0f, 0.0f);
+                renderRotate(side * swingRoot * -20.0f, 0.0f, 0.0f, 1.0f);
+                renderRotate(swingRoot * -80.0f, 1.0f, 0.0f, 0.0f);
+                renderRotate(side * -45.0f, 0.0f, 1.0f, 0.0f);
+            }
+            renderEnable(RenderCapability::RescaleNormal);
+            ItemShield::renderModel(mc->renderEngine,
+                                    leftHand ? ItemShield::kFirstPersonLeft : ItemShield::kFirstPersonRight,
+                                    leftHand);
+        }
+        renderPopMatrix();
+        return;
+    }
+
+    if (ItemCrossbow::isCrossbow(itemstack)) {
+        // from Mojang 1.16.5 ItemInHandRenderer.renderArmWithItem, crossbow in
+        // either hand; equip is 1.16.5 equipProgress (1 - height).
+        renderPushMatrix();
+        const float equip = 1.0f - equipped;
         const bool charged = ItemCrossbow::isCharged(itemstack);
-        if (player->getItemInUse() == itemstack && player->getItemInUseCount() > 0) {
-            renderTranslate(0.56f, -0.52f + equip * -0.6f, -0.72f);
-            renderTranslate(-0.4785682f, -0.094387f, 0.05731531f);
+        if (usingItem) {
+            renderTranslate(side * 0.56f, -0.52f + equip * -0.6f, -0.72f);
+            renderTranslate(side * -0.4785682f, -0.094387f, 0.05731531f);
             renderRotate(-11.935f, 1.0f, 0.0f, 0.0f);
-            renderRotate(65.3f, 0.0f, 1.0f, 0.0f);
-            renderRotate(-9.785f, 0.0f, 0.0f, 1.0f);
+            renderRotate(side * 65.3f, 0.0f, 1.0f, 0.0f);
+            renderRotate(side * -9.785f, 0.0f, 0.0f, 1.0f);
             const float used = static_cast<float>(itemstack->getMaxItemUseDuration()) -
                                (static_cast<float>(player->getItemInUseCount()) - partialTick + 1.0f);
             float pull = used / static_cast<float>(ItemCrossbow::getChargeDuration(itemstack));
@@ -448,158 +585,126 @@ void ItemRenderer::renderItemInFirstPerson(float partialTick) {
             }
             renderTranslate(0.0f, 0.0f, pull * 0.04f);
             renderScale(1.0f, 1.0f, 1.0f + pull * 0.2f);
-            renderRotate(-45.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(side * -45.0f, 0.0f, 1.0f, 0.0f);
         } else {
             const float sqrtSwing = MathHelper::sqrt_float(swing);
-            renderTranslate(-0.4f * MathHelper::sin(sqrtSwing * 3.1415927f),
+            renderTranslate(side * -0.4f * MathHelper::sin(sqrtSwing * 3.1415927f),
                             0.2f * MathHelper::sin(sqrtSwing * 3.1415927f * 2.0f),
                             -0.2f * MathHelper::sin(swing * 3.1415927f));
-            renderTranslate(0.56f, -0.52f + equip * -0.6f, -0.72f);
+            renderTranslate(side * 0.56f, -0.52f + equip * -0.6f, -0.72f);
             // applyItemArmAttackTransform.
             const float swingSq = MathHelper::sin(swing * swing * 3.1415927f);
-            renderRotate(45.0f + swingSq * -20.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(side * (45.0f + swingSq * -20.0f), 0.0f, 1.0f, 0.0f);
             const float swingRoot = MathHelper::sin(sqrtSwing * 3.1415927f);
-            renderRotate(swingRoot * -20.0f, 0.0f, 0.0f, 1.0f);
+            renderRotate(side * swingRoot * -20.0f, 0.0f, 0.0f, 1.0f);
             renderRotate(swingRoot * -80.0f, 1.0f, 0.0f, 0.0f);
-            renderRotate(-45.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(side * -45.0f, 0.0f, 1.0f, 0.0f);
             if (charged && swing < 0.001f) {
-                renderTranslate(-0.641864f, 0.0f, 0.0f);
-                renderRotate(10.0f, 0.0f, 1.0f, 0.0f);
+                renderTranslate(side * -0.641864f, 0.0f, 0.0f);
+                renderRotate(side * 10.0f, 0.0f, 1.0f, 0.0f);
             }
         }
-        renderItem(player, itemstack, 0, &kCrossbowFirstPersonRight);
+        renderItem(player, itemstack, 0, &kCrossbowFirstPersonRight, leftHand);
         renderPopMatrix();
-    } else if (itemstack != nullptr && heldItem != nullptr) {
-        renderPushMatrix();
-        const float handScale = 0.8f;
-        EnumAction action = EnumAction::none;
-        const bool usingItem = player->getItemInUseCount() > 0;
-
-        if (usingItem) {
-            action = itemstack->getItemUseAction();
-            if (action == EnumAction::eat || action == EnumAction::drink) {
-                float useRemaining = static_cast<float>(player->getItemInUseCount()) - partialTick + 1.0f;
-                float useProgress = 1.0f - useRemaining / static_cast<float>(itemstack->getMaxItemUseDuration());
-                float ease = 1.0f - useProgress;
-                ease *= ease * ease;
-                ease *= ease * ease;
-                ease *= ease * ease;
-                float applied = 1.0f - ease;
-                float bob = MathHelper::abs(MathHelper::cos(useRemaining / 4.0f * 3.1415927f) * 0.1f);
-                if (useProgress <= 0.2f) {
-                    bob = 0.0f;
-                }
-                renderTranslate(0.0f, bob, 0.0f);
-                renderTranslate(applied * 0.6f, -applied * 0.5f, 0.0f);
-                renderRotate(applied * 90.0f, 0.0f, 1.0f, 0.0f);
-                renderRotate(applied * 10.0f, 1.0f, 0.0f, 0.0f);
-                renderRotate(applied * 30.0f, 0.0f, 0.0f, 1.0f);
-            }
-        } else {
-            float swing = player->getSwingProgress(partialTick);
-            float swingSin = MathHelper::sin(swing * 3.1415927f);
-            float swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
-            renderTranslate(-swingSqrtSin * 0.4f,
-                            MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f * 2.0f) * 0.2f,
-                            -swingSin * 0.2f);
-        }
-
-        renderTranslate(0.7f * handScale, -0.65f * handScale - (1.0f - equipped) * 0.6f, -0.9f * handScale);
-        renderRotate(45.0f, 0.0f, 1.0f, 0.0f);
-        renderEnable(RenderCapability::RescaleNormal);
-
-        float swing = player->getSwingProgress(partialTick);
-        float swingSquaredSin = MathHelper::sin(swing * swing * 3.1415927f);
-        float swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
-        renderRotate(-swingSquaredSin * 20.0f, 0.0f, 1.0f, 0.0f);
-        renderRotate(-swingSqrtSin * 20.0f, 0.0f, 0.0f, 1.0f);
-        renderRotate(-swingSqrtSin * 80.0f, 1.0f, 0.0f, 0.0f);
-        renderScale(0.4f, 0.4f, 0.4f);
-
-        if (usingItem) {
-            if (action == EnumAction::block) {
-                renderTranslate(-0.5f, 0.2f, 0.0f);
-                renderRotate(30.0f, 0.0f, 1.0f, 0.0f);
-                renderRotate(-80.0f, 1.0f, 0.0f, 0.0f);
-                renderRotate(60.0f, 0.0f, 1.0f, 0.0f);
-            } else if (action == EnumAction::bow) {
-                renderRotate(-18.0f, 0.0f, 0.0f, 1.0f);
-                renderRotate(-12.0f, 0.0f, 1.0f, 0.0f);
-                renderRotate(-8.0f, 1.0f, 0.0f, 0.0f);
-                renderTranslate(-0.9f, 0.2f, 0.0f);
-                float bowTicks = static_cast<float>(itemstack->getMaxItemUseDuration()) -
-                                 (static_cast<float>(player->getItemInUseCount()) - partialTick + 1.0f);
-                float bowPull = bowTicks / 20.0f;
-                bowPull = (bowPull * bowPull + bowPull * 2.0f) / 3.0f;
-                if (bowPull > 1.0f) {
-                    bowPull = 1.0f;
-                }
-                if (bowPull > 0.1f) {
-                    renderTranslate(0.0f, MathHelper::sin((bowTicks - 0.1f) * 1.3f) * 0.01f * (bowPull - 0.1f), 0.0f);
-                }
-                renderTranslate(0.0f, 0.0f, bowPull * 0.1f);
-                renderRotate(-335.0f, 0.0f, 0.0f, 1.0f);
-                renderRotate(-50.0f, 0.0f, 1.0f, 0.0f);
-                renderTranslate(0.0f, 0.5f, 0.0f);
-                renderScale(1.0f, 1.0f, 1.0f + bowPull * 0.2f);
-                renderTranslate(0.0f, -0.5f, 0.0f);
-                renderRotate(50.0f, 0.0f, 1.0f, 0.0f);
-                renderRotate(335.0f, 0.0f, 0.0f, 1.0f);
-            }
-        }
-
-        if (heldItem->shouldRotateAroundWhenRendering()) {
-            renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
-        }
-
-        if (heldItem->func_46058_c()) {
-            for (int renderPass = 0; renderPass <= 1; ++renderPass) {
-                int color = heldItem->getColorFromItemStack(itemstack, renderPass);
-                float red = static_cast<float>(color >> 16 & 0xff) / 255.0f;
-                float green = static_cast<float>(color >> 8 & 0xff) / 255.0f;
-                float blue = static_cast<float>(color & 0xff) / 255.0f;
-                renderColor4f(brightness * red, brightness * green, brightness * blue, 1.0f);
-                renderItem(player, itemstack, renderPass);
-            }
-            renderColor4f(brightness, brightness, brightness, 1.0f);
-        } else {
-            renderItem(player, itemstack, 0);
-        }
-
-        renderPopMatrix();
-    } else {
-        renderPushMatrix();
-        const float handScale = 0.8f;
-        float swing = player->getSwingProgress(partialTick);
-        float swingSin = MathHelper::sin(swing * 3.1415927f);
-        float swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
-        renderTranslate(-swingSqrtSin * 0.3f,
-                        MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f * 2.0f) * 0.4f,
-                        -swingSin * 0.4f);
-        renderTranslate(0.8f * handScale, -0.75f * handScale - (1.0f - equipped) * 0.6f, -0.9f * handScale);
-        renderRotate(45.0f, 0.0f, 1.0f, 0.0f);
-        renderEnable(RenderCapability::RescaleNormal);
-        swing = player->getSwingProgress(partialTick);
-        float swingSquaredSin = MathHelper::sin(swing * swing * 3.1415927f);
-        swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
-        renderRotate(swingSqrtSin * 70.0f, 0.0f, 1.0f, 0.0f);
-        renderRotate(-swingSquaredSin * 20.0f, 0.0f, 0.0f, 1.0f);
-        renderBindTexture(mc->renderEngine->getTextureForDownloadableImage(player->skinUrl, player->getEntityTexture()));
-        renderTranslate(-1.0f, 3.6f, 3.5f);
-        renderRotate(120.0f, 0.0f, 0.0f, 1.0f);
-        renderRotate(200.0f, 1.0f, 0.0f, 0.0f);
-        renderRotate(-135.0f, 0.0f, 1.0f, 0.0f);
-        renderTranslate(5.6f, 0.0f, 0.0f);
-        Render* render = RenderManager::instance->getEntityRenderObject(player);
-        RenderPlayer* playerRenderer = dynamic_cast<RenderPlayer*>(render);
-        if (playerRenderer != nullptr) {
-            playerRenderer->drawFirstPersonHand(player);
-        }
-        renderPopMatrix();
+        return;
     }
 
-    renderDisable(RenderCapability::RescaleNormal);
-    RenderHelper::disableStandardItemLighting();
+    renderPushMatrix();
+    const float handScale = 0.8f;
+    EnumAction action = EnumAction::none;
+
+    if (usingItem) {
+        action = itemstack->getItemUseAction();
+        if (action == EnumAction::eat || action == EnumAction::drink) {
+            float useRemaining = static_cast<float>(player->getItemInUseCount()) - partialTick + 1.0f;
+            float useProgress = 1.0f - useRemaining / static_cast<float>(itemstack->getMaxItemUseDuration());
+            float ease = 1.0f - useProgress;
+            ease *= ease * ease;
+            ease *= ease * ease;
+            ease *= ease * ease;
+            float applied = 1.0f - ease;
+            float bob = MathHelper::abs(MathHelper::cos(useRemaining / 4.0f * 3.1415927f) * 0.1f);
+            if (useProgress <= 0.2f) {
+                bob = 0.0f;
+            }
+            renderTranslate(0.0f, bob, 0.0f);
+            renderTranslate(side * applied * 0.6f, -applied * 0.5f, 0.0f);
+            renderRotate(side * applied * 90.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(applied * 10.0f, 1.0f, 0.0f, 0.0f);
+            renderRotate(side * applied * 30.0f, 0.0f, 0.0f, 1.0f);
+        }
+    } else if (swing > 0.0f) {
+        float swingSin = MathHelper::sin(swing * 3.1415927f);
+        float swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
+        renderTranslate(side * -swingSqrtSin * 0.4f,
+                        MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f * 2.0f) * 0.2f,
+                        -swingSin * 0.2f);
+    }
+
+    renderTranslate(side * 0.7f * handScale, -0.65f * handScale - (1.0f - equipped) * 0.6f, -0.9f * handScale);
+    renderRotate(side * 45.0f, 0.0f, 1.0f, 0.0f);
+    renderEnable(RenderCapability::RescaleNormal);
+
+    if (swing > 0.0f) {
+        float swingSquaredSin = MathHelper::sin(swing * swing * 3.1415927f);
+        float swingSqrtSin = MathHelper::sin(MathHelper::sqrt_float(swing) * 3.1415927f);
+        renderRotate(side * -swingSquaredSin * 20.0f, 0.0f, 1.0f, 0.0f);
+        renderRotate(side * -swingSqrtSin * 20.0f, 0.0f, 0.0f, 1.0f);
+        renderRotate(-swingSqrtSin * 80.0f, 1.0f, 0.0f, 0.0f);
+    }
+    renderScale(0.4f, 0.4f, 0.4f);
+
+    if (usingItem) {
+        if (action == EnumAction::block) {
+            renderTranslate(side * -0.5f, 0.2f, 0.0f);
+            renderRotate(side * 30.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(-80.0f, 1.0f, 0.0f, 0.0f);
+            renderRotate(side * 60.0f, 0.0f, 1.0f, 0.0f);
+        } else if (action == EnumAction::bow) {
+            renderRotate(side * -18.0f, 0.0f, 0.0f, 1.0f);
+            renderRotate(side * -12.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(-8.0f, 1.0f, 0.0f, 0.0f);
+            renderTranslate(side * -0.9f, 0.2f, 0.0f);
+            float bowTicks = static_cast<float>(itemstack->getMaxItemUseDuration()) -
+                             (static_cast<float>(player->getItemInUseCount()) - partialTick + 1.0f);
+            float bowPull = bowTicks / 20.0f;
+            bowPull = (bowPull * bowPull + bowPull * 2.0f) / 3.0f;
+            if (bowPull > 1.0f) {
+                bowPull = 1.0f;
+            }
+            if (bowPull > 0.1f) {
+                renderTranslate(0.0f, MathHelper::sin((bowTicks - 0.1f) * 1.3f) * 0.01f * (bowPull - 0.1f), 0.0f);
+            }
+            renderTranslate(0.0f, 0.0f, bowPull * 0.1f);
+            renderRotate(side * -335.0f, 0.0f, 0.0f, 1.0f);
+            renderRotate(side * -50.0f, 0.0f, 1.0f, 0.0f);
+            renderTranslate(0.0f, 0.5f, 0.0f);
+            renderScale(1.0f, 1.0f, 1.0f + bowPull * 0.2f);
+            renderTranslate(0.0f, -0.5f, 0.0f);
+            renderRotate(side * 50.0f, 0.0f, 1.0f, 0.0f);
+            renderRotate(side * 335.0f, 0.0f, 0.0f, 1.0f);
+        }
+    }
+
+    if (heldItem->shouldRotateAroundWhenRendering()) {
+        renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
+    }
+
+    if (heldItem->func_46058_c()) {
+        for (int renderPass = 0; renderPass <= 1; ++renderPass) {
+            int passColor = heldItem->getColorFromItemStack(itemstack, renderPass);
+            float passR = static_cast<float>(passColor >> 16 & 0xff) / 255.0f;
+            float passG = static_cast<float>(passColor >> 8 & 0xff) / 255.0f;
+            float passB = static_cast<float>(passColor & 0xff) / 255.0f;
+            renderColor4f(brightness * passR, brightness * passG, brightness * passB, 1.0f);
+            renderItem(player, itemstack, renderPass, nullptr, leftHand);
+        }
+        renderColor4f(brightness, brightness, brightness, 1.0f);
+    } else {
+        renderItem(player, itemstack, 0, nullptr, leftHand);
+    }
+
+    renderPopMatrix();
 }
 
 void ItemRenderer::renderOverlays(float f) {
@@ -759,6 +864,34 @@ void ItemRenderer::updateEquippedItem() {
         itemToRender = itemstack1;
         field_20099_f = entityplayer->inventory->currentItem;
     }
+
+    // 1.16.5 ItemInHandRenderer.tick for offhand (fast-path zero cost when empty).
+    ItemStack* offhand = entityplayer->inventory->offhandInventory;
+    if (offhand == nullptr && offhandItemToRender == nullptr) {
+        prevOffhandEquippedProgress = 0.0f;
+        offhandEquippedProgress = 0.0f;
+        return;
+    }
+    prevOffhandEquippedProgress = offhandEquippedProgress;
+    if (!isHeldByInventory(entityplayer, offhandItemToRender) || !isRenderableStack(offhandItemToRender)) {
+        offhandItemToRender = nullptr;
+    }
+    if (!isRenderableStack(offhand)) {
+        offhand = nullptr;
+    }
+    bool offSame = (offhand == offhandItemToRender);
+    if (offhand != nullptr && offhandItemToRender != nullptr && offhand != offhandItemToRender &&
+        offhand->itemID == offhandItemToRender->itemID && offhand->getItemDamage() == offhandItemToRender->getItemDamage()) {
+        offhandItemToRender = offhand;
+        offSame = true;
+    }
+    float offDelta = (offSame ? 1.0f : 0.0f) - offhandEquippedProgress;
+    if (offDelta < -f) offDelta = -f;
+    if (offDelta >  f) offDelta =  f;
+    offhandEquippedProgress += offDelta;
+    if (offhandEquippedProgress < 0.1f) {
+        offhandItemToRender = offhand;
+    }
 }
 
 void ItemRenderer::resetEquippedProgress() {
@@ -773,9 +906,15 @@ void ItemRenderer::resetEquippedProgressAfterItemUse() {
     equippedProgress = 0.0f;
 }
 
+void ItemRenderer::resetOffhandEquippedProgress() {
+    offhandEquippedProgress = 0.0f;
+}
+
 void ItemRenderer::refreshItem() {
     if (mc != nullptr && mc->thePlayer != nullptr && mc->thePlayer->inventory != nullptr) {
         itemToRender = mc->thePlayer->inventory->getCurrentItem();
         field_20099_f = mc->thePlayer->inventory->currentItem;
+        offhandItemToRender = mc->thePlayer->inventory->offhandInventory;
+        offhandEquippedProgress = prevOffhandEquippedProgress = (offhandItemToRender != nullptr ? 1.0f : 0.0f);
     }
 }

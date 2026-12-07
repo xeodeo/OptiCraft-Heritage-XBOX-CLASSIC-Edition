@@ -132,33 +132,51 @@ void ModelBiped::setRotationAngles(float f, float f1, float f2, float f3, float 
 		bipedRightLeg->rotateAngleY = 0.3141593f;
 		bipedLeftLeg->rotateAngleY = -0.3141593f;
 	}
-	if (heldItemLeft != 0)
+	bipedRightArm->rotateAngleY = 0.0f;
+	bipedLeftArm->rotateAngleY = 0.0f;
+	if (heldItemLeft == 4)
+	{
+		// from Mojang 1.16.5 HumanoidModel.poseLeftArm ArmPose.BLOCK (shield raised).
+		bipedLeftArm->rotateAngleX = bipedLeftArm->rotateAngleX * 0.5f - 0.9424779f;
+		bipedLeftArm->rotateAngleY = 0.5235988f;
+	}
+	else if (heldItemLeft != 0)
 	{
 		bipedLeftArm->rotateAngleX = bipedLeftArm->rotateAngleX * 0.5f - 0.3141593f * static_cast<float>(heldItemLeft);
 	}
-	if (heldItemRight != 0)
+	if (heldItemRight == 4)
+	{
+		// from Mojang 1.16.5 HumanoidModel.poseRightArm ArmPose.BLOCK (shield raised).
+		bipedRightArm->rotateAngleX = bipedRightArm->rotateAngleX * 0.5f - 0.9424779f;
+		bipedRightArm->rotateAngleY = -0.5235988f;
+	}
+	else if (heldItemRight != 0)
 	{
 		bipedRightArm->rotateAngleX = bipedRightArm->rotateAngleX * 0.5f - 0.3141593f * static_cast<float>(heldItemRight);
 	}
-	bipedRightArm->rotateAngleY = 0.0f;
-	bipedLeftArm->rotateAngleY = 0.0f;
 	if (crossbowPose == 1)
 	{
-		// from Mojang 1.16.5 AnimationUtils.animateCrossbowCharge (right handed).
-		bipedRightArm->rotateAngleY = -0.8f;
-		bipedRightArm->rotateAngleX = -0.97079635f;
-		bipedLeftArm->rotateAngleX = bipedRightArm->rotateAngleX;
+		// from Mojang 1.16.5 AnimationUtils.animateCrossbowCharge.
+		ModelRenderer *mainArm = crossbowLeft ? bipedLeftArm : bipedRightArm;
+		ModelRenderer *offArm = crossbowLeft ? bipedRightArm : bipedLeftArm;
+		const float side = crossbowLeft ? -1.0f : 1.0f;
+		mainArm->rotateAngleY = -0.8f * side;
+		mainArm->rotateAngleX = -0.97079635f;
+		offArm->rotateAngleX = mainArm->rotateAngleX;
 		const float t = crossbowCharge;
-		bipedLeftArm->rotateAngleY = 0.4f + t * (0.85f - 0.4f);
-		bipedLeftArm->rotateAngleX = bipedLeftArm->rotateAngleX + t * (-1.5707964f - bipedLeftArm->rotateAngleX);
+		offArm->rotateAngleY = (0.4f + t * (0.85f - 0.4f)) * side;
+		offArm->rotateAngleX = offArm->rotateAngleX + t * (-1.5707964f - offArm->rotateAngleX);
 	}
 	else if (crossbowPose == 2)
 	{
-		// from Mojang 1.16.5 AnimationUtils.animateCrossbowHold (right handed).
-		bipedRightArm->rotateAngleY = -0.3f + bipedHead->rotateAngleY;
-		bipedLeftArm->rotateAngleY = 0.6f + bipedHead->rotateAngleY;
-		bipedRightArm->rotateAngleX = -1.5707964f + bipedHead->rotateAngleX + 0.1f;
-		bipedLeftArm->rotateAngleX = -1.5f + bipedHead->rotateAngleX;
+		// from Mojang 1.16.5 AnimationUtils.animateCrossbowHold.
+		ModelRenderer *mainArm = crossbowLeft ? bipedLeftArm : bipedRightArm;
+		ModelRenderer *offArm = crossbowLeft ? bipedRightArm : bipedLeftArm;
+		const float side = crossbowLeft ? -1.0f : 1.0f;
+		mainArm->rotateAngleY = -0.3f * side + bipedHead->rotateAngleY;
+		offArm->rotateAngleY = 0.6f * side + bipedHead->rotateAngleY;
+		mainArm->rotateAngleX = -1.5707964f + bipedHead->rotateAngleX + 0.1f;
+		offArm->rotateAngleX = -1.5f + bipedHead->rotateAngleX;
 	}
 	if (onGround > -9990.0f)
 	{
@@ -207,14 +225,23 @@ void ModelBiped::setRotationAngles(float f, float f1, float f2, float f3, float 
 	bipedLeftArm->rotateAngleZ -= MathHelper::cos(f2 * 0.09f) * 0.05f + 0.05f;
 	bipedRightArm->rotateAngleX += MathHelper::sin(f2 * 0.067f) * 0.05f;
 	bipedLeftArm->rotateAngleX -= MathHelper::sin(f2 * 0.067f) * 0.05f;
-	if (aimedBow)
+	if (aimedBow || aimedBowLeft)
 	{
 		const float bowYawOffset = 0.0f;
 		const float bowPitchOffset = 0.0f;
 		bipedRightArm->rotateAngleZ = 0.0f;
 		bipedLeftArm->rotateAngleZ = 0.0f;
-		bipedRightArm->rotateAngleY = -(0.1f - bowYawOffset * 0.6f) + bipedHead->rotateAngleY;
-		bipedLeftArm->rotateAngleY = 0.1f - bowYawOffset * 0.6f + bipedHead->rotateAngleY + 0.4f;
+		if (aimedBowLeft)
+		{
+			// from Mojang 1.16.5 HumanoidModel.poseLeftArm BOW_AND_ARROW.
+			bipedRightArm->rotateAngleY = -0.1f + bipedHead->rotateAngleY - 0.4f;
+			bipedLeftArm->rotateAngleY = 0.1f + bipedHead->rotateAngleY;
+		}
+		else
+		{
+			bipedRightArm->rotateAngleY = -(0.1f - bowYawOffset * 0.6f) + bipedHead->rotateAngleY;
+			bipedLeftArm->rotateAngleY = 0.1f - bowYawOffset * 0.6f + bipedHead->rotateAngleY + 0.4f;
+		}
 		bipedRightArm->rotateAngleX = -1.5707964f + bipedHead->rotateAngleX;
 		bipedLeftArm->rotateAngleX = -1.5707964f + bipedHead->rotateAngleX;
 		bipedRightArm->rotateAngleX -= bowYawOffset * 1.2f - bowPitchOffset * 0.4f;

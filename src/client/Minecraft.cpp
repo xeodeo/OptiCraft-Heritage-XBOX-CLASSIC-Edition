@@ -60,6 +60,8 @@
 #include "net/minecraft/src/EnumOptionsMappingHelper.h"
 #include "net/minecraft/src/Item.h"
 #include "net/minecraft/src/ItemBlock.h"
+#include "net/minecraft/src/ItemShield.h"
+#include "net/minecraft/src/ItemSword.h"
 #include "net/minecraft/src/Material.h"
 #include "net/minecraft/src/BlockGrass.h"
 #include "net/minecraft/src/ChunkCoordinates.h"
@@ -1787,10 +1789,21 @@ void Minecraft::clickMouse(int_t i)
         }
     }
 
+    InventoryPlayer *inv = thePlayer->inventory;
+    const bool localOffhand = inv != nullptr && inv->offhandInventory != nullptr &&
+        theWorld != nullptr && !theWorld->multiplayerWorld && NewFeatures::enabledForWorld(theWorld) &&
+        inv->currentItem >= 0 && inv->currentItem < 9;
     if (flag && i == 1)
     {
-        ItemStack *itemstack = thePlayer->inventory->getCurrentItem();
-        if (itemstack != nullptr && playerController->sendUseItem(thePlayer, theWorld, itemstack))
+        ItemStack *itemstack = inv != nullptr ? inv->getCurrentItem() : nullptr;
+        // 1.16.5 removed sword blocking in favour of the shield: when holding
+        // a sword in the main hand and a shield in the offhand, skip 1.5.2
+        // sword blocking so LT raises the shield instead (sword alone still blocks).
+        const bool deferSwordToOffhandShield = localOffhand && itemstack != nullptr &&
+            dynamic_cast<ItemSword *>(itemstack->getItem()) != nullptr &&
+            ItemShield::isShield(inv->offhandInventory);
+        if (itemstack != nullptr && !deferSwordToOffhandShield &&
+            playerController->sendUseItem(thePlayer, theWorld, itemstack))
         {
             rightActed = true;
             entityRenderer->getItemRenderer()->resetEquippedProgressAfterItemUse();
@@ -1802,10 +1815,7 @@ void Minecraft::clickMouse(int_t i)
     // selected hotbar slot, so the offhand stack is put there for the second
     // try and swapped back after; an item it starts using (food, bow, shield)
     // is then followed in the offhand by EntityPlayer::itemInUseOffhand.
-    InventoryPlayer *inv = thePlayer->inventory;
-    if (i == 1 && !rightActed && !thePlayer->isUsingItem() && inv != nullptr && inv->offhandInventory != nullptr &&
-        theWorld != nullptr && !theWorld->multiplayerWorld && NewFeatures::enabledForWorld(theWorld) &&
-        inv->currentItem >= 0 && inv->currentItem < 9)
+    if (i == 1 && !rightActed && !thePlayer->isUsingItem() && localOffhand)
     {
         inv->swapOffhand();
         ItemStack *off = inv->getCurrentItem();
@@ -1825,11 +1835,12 @@ void Minecraft::clickMouse(int_t i)
                     inv->mainInventory[inv->currentItem] = nullptr;
                 }
                 else if (now != nullptr && (now->stackSize != size || playerController->isInCreativeMode()))
-                    entityRenderer->getItemRenderer()->resetEquippedProgressAfterBlockPlace();
+                    entityRenderer->getItemRenderer()->resetOffhandEquippedProgress();
             }
         }
-        if (!offActed && inv->getCurrentItem() != nullptr)
-            playerController->sendUseItem(thePlayer, theWorld, inv->getCurrentItem());
+        if (!offActed && inv->getCurrentItem() != nullptr &&
+            playerController->sendUseItem(thePlayer, theWorld, inv->getCurrentItem()))
+            entityRenderer->getItemRenderer()->resetOffhandEquippedProgress();
         const bool startedUsing = thePlayer->isUsingItem();
         inv->swapOffhand();
         if (startedUsing)

@@ -3,6 +3,7 @@
 #include "EntityPlayerSP.h"
 #include "ItemCrossbow.h"
 #include "ItemRenderer.h"
+#include "ItemShield.h"
 #include "ModelBiped.h"
 #include "ModelPlayer.h"
 #include "RenderEngine.h"
@@ -162,9 +163,13 @@ void RenderPlayer::renderPlayer(EntityPlayer* entityPlayer, double d, double d1,
     ItemStack* itemStack = entityPlayer->inventory->getCurrentItem();
     int heldItemRight = itemStack != nullptr ? 1 : 0;
     bool aimedBow = false;
-    if (itemStack != nullptr && entityPlayer->getItemInUseCount() > 0) {
+    const bool usingMain = itemStack != nullptr && entityPlayer->getItemInUse() == itemStack &&
+                           !entityPlayer->isUsingOffhand() && entityPlayer->getItemInUseCount() > 0;
+    if (usingMain) {
         EnumAction action = itemStack->getItemUseAction();
-        if (action == EnumAction::block) {
+        if (ItemShield::isShield(itemStack)) {
+            heldItemRight = 4;
+        } else if (action == EnumAction::block) {
             heldItemRight = 3;
         } else if (action == EnumAction::bow) {
             aimedBow = true;
@@ -173,9 +178,10 @@ void RenderPlayer::renderPlayer(EntityPlayer* entityPlayer, double d, double d1,
     // from Mojang 1.16.5 PlayerRenderer.getArmPose: CROSSBOW_CHARGE while
     // loading, CROSSBOW_HOLD for a charged crossbow when not swinging.
     int crossbowPose = 0;
+    bool crossbowLeft = false;
     float crossbowCharge = 0.0f;
     if (ItemCrossbow::isCrossbow(itemStack)) {
-        if (entityPlayer->getItemInUse() == itemStack && entityPlayer->getItemInUseCount() > 0) {
+        if (usingMain) {
             crossbowPose = 1;
             const float charge = static_cast<float>(ItemCrossbow::getChargeDuration(itemStack));
             float used = static_cast<float>(entityPlayer->getItemInUseDuration());
@@ -188,11 +194,55 @@ void RenderPlayer::renderPlayer(EntityPlayer* entityPlayer, double d, double d1,
         if (crossbowPose != 0)
             heldItemRight = 0;
     }
+
+    // from Mojang 1.16.5 PlayerRenderer.setModelProperties: left-arm pose for
+    // the offhand item (zero work when offhandInventory is empty).
+    ItemStack* offStack = entityPlayer->inventory->getOffhandItem();
+    int heldItemLeft = 0;
+    bool aimedBowLeft = false;
+    if (offStack != nullptr) {
+        heldItemLeft = 1;
+        const bool mainTwoHanded = aimedBow || crossbowPose != 0;
+        if (!mainTwoHanded) {
+            const bool usingOff = entityPlayer->getItemInUse() == offStack &&
+                                  entityPlayer->isUsingOffhand() && entityPlayer->getItemInUseCount() > 0;
+            if (usingOff) {
+                EnumAction offAction = offStack->getItemUseAction();
+                if (ItemShield::isShield(offStack)) {
+                    heldItemLeft = 4;
+                } else if (offAction == EnumAction::block) {
+                    heldItemLeft = 3;
+                } else if (offAction == EnumAction::bow) {
+                    aimedBowLeft = true;
+                }
+            }
+            if (ItemCrossbow::isCrossbow(offStack)) {
+                if (usingOff) {
+                    crossbowPose = 1;
+                    crossbowLeft = true;
+                    const float charge = static_cast<float>(ItemCrossbow::getChargeDuration(offStack));
+                    float used = static_cast<float>(entityPlayer->getItemInUseDuration());
+                    if (used < 0.0f) used = 0.0f;
+                    if (used > charge) used = charge;
+                    crossbowCharge = used / charge;
+                } else if (ItemCrossbow::isCharged(offStack)) {
+                    crossbowPose = 2;
+                    crossbowLeft = true;
+                }
+                if (crossbowPose != 0)
+                    heldItemLeft = 0;
+            }
+        }
+    }
+
     modelArmorChestplate->crossbowPose = modelArmor->crossbowPose = modelBipedMain->crossbowPose = crossbowPose;
+    modelArmorChestplate->crossbowLeft = modelArmor->crossbowLeft = modelBipedMain->crossbowLeft = crossbowLeft;
     modelArmorChestplate->crossbowCharge = modelArmor->crossbowCharge = modelBipedMain->crossbowCharge = crossbowCharge;
 
     modelArmorChestplate->heldItemRight = modelArmor->heldItemRight = modelBipedMain->heldItemRight = heldItemRight;
+    modelArmorChestplate->heldItemLeft = modelArmor->heldItemLeft = modelBipedMain->heldItemLeft = heldItemLeft;
     modelArmorChestplate->aimedBow = modelArmor->aimedBow = modelBipedMain->aimedBow = aimedBow;
+    modelArmorChestplate->aimedBowLeft = modelArmor->aimedBowLeft = modelBipedMain->aimedBowLeft = aimedBowLeft;
     // No crouched torso on a mount (1.7.10 sneaking dismounts; here L3 is "go down" in flight).
     modelArmorChestplate->isSneak = modelArmor->isSneak = modelBipedMain->isSneak =
         entityPlayer->isSneaking() && entityPlayer->ridingEntity == nullptr;
@@ -204,9 +254,12 @@ void RenderPlayer::renderPlayer(EntityPlayer* entityPlayer, double d, double d1,
     RenderLiving::doRenderLiving(entityPlayer, d, renderY, d2, f, f1);
 
     modelArmorChestplate->aimedBow = modelArmor->aimedBow = modelBipedMain->aimedBow = false;
+    modelArmorChestplate->aimedBowLeft = modelArmor->aimedBowLeft = modelBipedMain->aimedBowLeft = false;
     modelArmorChestplate->isSneak = modelArmor->isSneak = modelBipedMain->isSneak = false;
     modelArmorChestplate->heldItemRight = modelArmor->heldItemRight = modelBipedMain->heldItemRight = 0;
+    modelArmorChestplate->heldItemLeft = modelArmor->heldItemLeft = modelBipedMain->heldItemLeft = 0;
     modelArmorChestplate->crossbowPose = modelArmor->crossbowPose = modelBipedMain->crossbowPose = 0;
+    modelArmorChestplate->crossbowLeft = modelArmor->crossbowLeft = modelBipedMain->crossbowLeft = false;
     modelBipedMain = modelClassic;
     mainModel = modelClassic;
 }
@@ -221,8 +274,11 @@ void RenderPlayer::drawFirstPersonHand(EntityPlayer* player)
 	model->isRiding = false;
 	model->isSneak = false;
 	model->heldItemRight = 0;
+	model->heldItemLeft = 0;
 	model->aimedBow = false;
+	model->aimedBowLeft = false;
 	model->crossbowPose = 0;
+	model->crossbowLeft = false;
 	model->setRotationAngles(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0625f);
 	model->isRiding = wasRiding;
 	if (model != modelClassic)
@@ -403,92 +459,119 @@ void RenderPlayer::renderSpecials(EntityPlayer* entityPlayer, float f) {
     if (held != nullptr && entityPlayer->fishEntity != nullptr) {
         held = &fishingStick;
     }
+    renderHeldItem(entityPlayer, held, false);
 
-    if (held != nullptr && held->isValid()) {
-        renderPushMatrix();
-        modelBipedMain->bipedRightArm->postRender(0.0625f);
-        renderTranslate(-0.0625f, 0.4375f, 0.0625f);
+    // from Mojang 1.16.5 ItemInHandLayer: draw the offhand item on the left arm
+    // (also covers the inventory mannequin). No-op when offhand is empty.
+    ItemStack* offhand = entityPlayer->inventory->getOffhandItem();
+    if (offhand != nullptr) {
+        renderHeldItem(entityPlayer, offhand, true);
+    }
+}
 
-        Item* item = held->getItem();
-        if (item == nullptr) {
-            renderPopMatrix();
-            return;
-        }
-
-        EnumAction action = EnumAction::none;
-        if (entityPlayer->getItemInUseCount() > 0) {
-            action = held->getItemUseAction();
-        }
-
-        if (ItemCrossbow::isCrossbow(held)) {
-            // from Mojang 1.16.5 ItemInHandLayer.renderArmWithItem: undo the 1.5.2
-            // hand offset above, then rotate X -90, Y 180, translate(1/16, 0.125,
-            // -0.625) and draw with crossbow.json thirdperson_righthand.
-            renderTranslate(0.0625f, -0.4375f, -0.0625f);
-            renderRotate(-90.0f, 1.0f, 0.0f, 0.0f);
-            renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
-            renderTranslate(0.0625f, 0.125f, -0.625f);
-            renderManager->itemRenderer->renderItem(entityPlayer, held, 0, &ItemRenderer::kCrossbowThirdPersonRight);
-            renderPopMatrix();
-            return;
-        }
-
-        if (held->itemID >= 0 && held->itemID < 256 && Block::blocksList[held->itemID] != nullptr &&
-            RenderBlocks::renderItemIn3d(Block::blocksList[held->itemID]->getRenderType())) {
-            float scale = 0.5f;
-            renderTranslate(0.0f, 0.1875f, -0.3125f);
-            scale *= 0.75f;
-            renderRotate(20.0f, 1.0f, 0.0f, 0.0f);
-            renderRotate(45.0f, 0.0f, 1.0f, 0.0f);
-            renderScale(scale, -scale, scale);
-        } else if (Item::bow != nullptr && held->itemID == Item::bow->shiftedIndex) {
-            float scale = 0.625f;
-            renderTranslate(0.0f, 0.125f, 0.3125f);
-            renderRotate(-20.0f, 0.0f, 1.0f, 0.0f);
-            renderScale(scale, -scale, scale);
-            renderRotate(-100.0f, 1.0f, 0.0f, 0.0f);
-            renderRotate(45.0f, 0.0f, 1.0f, 0.0f);
-        } else if (item->isFull3D()) {
-            float scale = 0.625f;
-            if (item->shouldRotateAroundWhenRendering()) {
-                renderRotate(180.0f, 0.0f, 0.0f, 1.0f);
-                renderTranslate(0.0f, -0.125f, 0.0f);
-            }
-            if (entityPlayer->getItemInUseCount() > 0 && action == EnumAction::block) {
-                renderTranslate(0.05f, 0.0f, -0.1f);
-                renderRotate(-50.0f, 0.0f, 1.0f, 0.0f);
-                renderRotate(-10.0f, 1.0f, 0.0f, 0.0f);
-                renderRotate(-60.0f, 0.0f, 0.0f, 1.0f);
-            }
-            renderTranslate(0.0f, 0.1875f, 0.0f);
-            renderScale(scale, -scale, scale);
-            renderRotate(-100.0f, 1.0f, 0.0f, 0.0f);
-            renderRotate(45.0f, 0.0f, 1.0f, 0.0f);
-        } else {
-            float scale = 0.375f;
-            renderTranslate(0.25f, 0.1875f, -0.1875f);
-            renderScale(scale, scale, scale);
-            renderRotate(60.0f, 0.0f, 0.0f, 1.0f);
-            renderRotate(-90.0f, 1.0f, 0.0f, 0.0f);
-            renderRotate(20.0f, 0.0f, 0.0f, 1.0f);
-        }
-
-        if (item->func_46058_c()) {
-            for (int renderPass = 0; renderPass <= 1; ++renderPass) {
-                int color = item->getColorFromItemStack(held, renderPass);
-                float red = static_cast<float>(color >> 16 & 0xff) / 255.0f;
-                float green = static_cast<float>(color >> 8 & 0xff) / 255.0f;
-                float blue = static_cast<float>(color & 0xff) / 255.0f;
-                renderColor4f(red, green, blue, 1.0f);
-                renderManager->itemRenderer->renderItem(entityPlayer, held, renderPass);
-            }
-        } else {
-            renderManager->itemRenderer->renderItem(entityPlayer, held, 0);
-        }
-
-        renderPopMatrix();
+void RenderPlayer::renderHeldItem(EntityPlayer* entityPlayer, ItemStack* held, bool leftHand) {
+    if (held == nullptr || !held->isValid()) {
+        return;
     }
 
+    Item* item = held->getItem();
+    if (item == nullptr) {
+        return;
+    }
+
+    const float side = leftHand ? -1.0f : 1.0f;
+    const bool usingThisHand = entityPlayer->getItemInUse() == held && entityPlayer->getItemInUseCount() > 0 &&
+                               (entityPlayer->isUsingOffhand() == leftHand);
+
+    renderPushMatrix();
+    (leftHand ? modelBipedMain->bipedLeftArm : modelBipedMain->bipedRightArm)->postRender(0.0625f);
+
+    if (ItemShield::isShield(held)) {
+        // from Mojang 1.16.5 ItemInHandLayer.renderArmWithItem + shield.json / shield_blocking.json.
+        renderRotate(-90.0f, 1.0f, 0.0f, 0.0f);
+        renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
+        renderTranslate(leftHand ? -0.0625f : 0.0625f, 0.125f, -0.625f);
+        const ItemTransform1165& transform = usingThisHand
+            ? (leftHand ? ItemShield::kThirdPersonLeftBlocking : ItemShield::kThirdPersonRightBlocking)
+            : (leftHand ? ItemShield::kThirdPersonLeft : ItemShield::kThirdPersonRight);
+        renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+        ItemShield::renderModel(renderManager->renderEngine, transform, leftHand);
+        renderPopMatrix();
+        return;
+    }
+
+    if (ItemCrossbow::isCrossbow(held)) {
+        // from Mojang 1.16.5 ItemInHandLayer.renderArmWithItem: rotate X -90,
+        // Y 180, translate((left?-1:1)/16, 0.125, -0.625) and draw with crossbow.json.
+        renderRotate(-90.0f, 1.0f, 0.0f, 0.0f);
+        renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
+        renderTranslate(leftHand ? -0.0625f : 0.0625f, 0.125f, -0.625f);
+        renderManager->itemRenderer->renderItem(entityPlayer, held, 0, &ItemRenderer::kCrossbowThirdPersonRight, leftHand);
+        renderPopMatrix();
+        return;
+    }
+
+    renderTranslate(-0.0625f * side, 0.4375f, 0.0625f);
+
+    EnumAction action = EnumAction::none;
+    if (usingThisHand) {
+        action = held->getItemUseAction();
+    }
+
+    if (held->itemID >= 0 && held->itemID < 256 && Block::blocksList[held->itemID] != nullptr &&
+        RenderBlocks::renderItemIn3d(Block::blocksList[held->itemID]->getRenderType())) {
+        float scale = 0.5f;
+        renderTranslate(0.0f, 0.1875f, -0.3125f);
+        scale *= 0.75f;
+        renderRotate(20.0f, 1.0f, 0.0f, 0.0f);
+        renderRotate(45.0f * side, 0.0f, 1.0f, 0.0f);
+        renderScale(scale, -scale, scale);
+    } else if (Item::bow != nullptr && held->itemID == Item::bow->shiftedIndex) {
+        float scale = 0.625f;
+        renderTranslate(0.0f, 0.125f, 0.3125f);
+        renderRotate(-20.0f * side, 0.0f, 1.0f, 0.0f);
+        renderScale(scale, -scale, scale);
+        renderRotate(-100.0f, 1.0f, 0.0f, 0.0f);
+        renderRotate(45.0f * side, 0.0f, 1.0f, 0.0f);
+    } else if (item->isFull3D()) {
+        float scale = 0.625f;
+        if (item->shouldRotateAroundWhenRendering()) {
+            renderRotate(180.0f, 0.0f, 0.0f, 1.0f);
+            renderTranslate(0.0f, -0.125f, 0.0f);
+        }
+        if (usingThisHand && action == EnumAction::block) {
+            renderTranslate(0.05f * side, 0.0f, -0.1f);
+            renderRotate(-50.0f * side, 0.0f, 1.0f, 0.0f);
+            renderRotate(-10.0f, 1.0f, 0.0f, 0.0f);
+            renderRotate(-60.0f * side, 0.0f, 0.0f, 1.0f);
+        }
+        renderTranslate(0.0f, 0.1875f, 0.0f);
+        renderScale(scale, -scale, scale);
+        renderRotate(-100.0f, 1.0f, 0.0f, 0.0f);
+        renderRotate(45.0f * side, 0.0f, 1.0f, 0.0f);
+    } else {
+        float scale = 0.375f;
+        renderTranslate(0.25f * side, 0.1875f, -0.1875f);
+        renderScale(scale, scale, scale);
+        renderRotate(60.0f * side, 0.0f, 0.0f, 1.0f);
+        renderRotate(-90.0f, 1.0f, 0.0f, 0.0f);
+        renderRotate(20.0f * side, 0.0f, 0.0f, 1.0f);
+    }
+
+    if (item->func_46058_c()) {
+        for (int renderPass = 0; renderPass <= 1; ++renderPass) {
+            int color = item->getColorFromItemStack(held, renderPass);
+            float red = static_cast<float>(color >> 16 & 0xff) / 255.0f;
+            float green = static_cast<float>(color >> 8 & 0xff) / 255.0f;
+            float blue = static_cast<float>(color & 0xff) / 255.0f;
+            renderColor4f(red, green, blue, 1.0f);
+            renderManager->itemRenderer->renderItem(entityPlayer, held, renderPass, nullptr, leftHand);
+        }
+    } else {
+        renderManager->itemRenderer->renderItem(entityPlayer, held, 0, nullptr, leftHand);
+    }
+
+    renderPopMatrix();
 }
 
 void RenderPlayer::renderModel(EntityLiving* entityliving, float f, float f1, float f2, float f3, float f4, float f5) {

@@ -17,6 +17,7 @@
 #include "InventoryPlayer.h"
 #include "ItemCrossbow.h"
 #include "ItemRecord.h"
+#include "ItemShield.h"
 #include "ItemStack.h"
 #include "MathHelper.h"
 #include "NewFeature1165Blocks.h"
@@ -41,6 +42,7 @@ const Name kNames[] = {
     {"spectral_arrow", "Spectral Arrow", "Flecha espectral"},
     {"potion.glowing", "Glowing", "Luminiscencia"},
     {"crossbow", "Crossbow", "Ballesta"},
+    {"shield", "Shield", "Escudo"},
     {"item.minecraft.crossbow.projectile", "Projectile:", "Proyectil:"},
     {"quick_charge", "Quick Charge", "Carga rápida"},
     {"multishot", "Multishot", "Multidisparo"},
@@ -137,6 +139,7 @@ namespace Mojang1165Items
 Item *musicDiscPigstep = nullptr;
 Item *spectralArrow = nullptr;
 Item *crossbow = nullptr;
+Item *shield = nullptr;
 
 void registerItems()
 {
@@ -161,6 +164,10 @@ void registerItems()
         ->setTextureFile("/newfeatures_items.png")
         ->setIconIndex(ICON_CROSSBOW_STANDBY)
         ->setItemName("crossbow");
+
+    // from Mojang 1.16.5 Items.SHIELD (ShieldItem, see ItemShield).
+    shield = (new ItemShield(SHIELD_ID - 256))
+        ->setItemName("shield");
 }
 
 void addRecipes(CraftingManager *manager)
@@ -174,6 +181,23 @@ void addRecipes(CraftingManager *manager)
         Item::silk != nullptr && Block::tripWireSource != nullptr)
         manager->addRecipe(new ItemStack(crossbow, 1), { "#&#", "~$~", " # ", '#', Item::stick, '&', Item::ingotIron,
                                                          '~', Item::silk, '$', Block::tripWireSource });
+    // from Mojang 1.16.5 recipe shield: "WoW", "WWW", " W " (any planks + iron ingot).
+    if (manager != nullptr && shield != nullptr && Item::ingotIron != nullptr)
+    {
+        if (Block::planks != nullptr)
+            manager->addRecipe(new ItemStack(shield, 1), { "W#W", "WWW", " W ", 'W', Block::planks, '#', Item::ingotIron });
+        static const char *const kPlankKeys[] = {
+            "crimson_planks", "warped_planks", "mangrove_planks", "cherry_planks",
+            "bamboo_planks",  "acacia_planks", "dark_oak_planks", "pale_oak_planks",
+            "poplar_planks",
+        };
+        for (const char *key : kPlankKeys)
+        {
+            Block *plank = NewFeatures::findBlockByKey(key);
+            if (plank != nullptr)
+                manager->addRecipe(new ItemStack(shield, 1), { "W#W", "WWW", " W ", 'W', plank, '#', Item::ingotIron });
+        }
+    }
 }
 
 int findBowAmmoSlot(EntityPlayer *player)
@@ -203,6 +227,9 @@ void initCreativeTabs()
     // TAB_COMBAT.
     if (crossbow != nullptr)
         crossbow->setCreativeTab(CreativeTabs::tabCombat);
+    // TAB_COMBAT, as Mojang 1.16.5 Items.SHIELD.
+    if (shield != nullptr)
+        shield->setCreativeTab(CreativeTabs::tabCombat);
 }
 }
 

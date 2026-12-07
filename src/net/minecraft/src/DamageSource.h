@@ -39,6 +39,9 @@ public:
 	bool canHarmInCreative() const;
 	virtual Entity *getSourceOfDamage() const;
 	virtual Entity *getEntity() const;
+	// from Mojang 1.16.5 DamageSource.getSourcePosition: position the damage
+	// came from (direct entity or explosion center) for shield angle checks.
+	bool getSourcePosition(double &x, double &y, double &z) const;
 	DamageSource &setDamageBypassesArmor();
 	DamageSource &setDamageAllowedInCreativeMode();
 	DamageSource &setFireDamage();
@@ -86,5 +89,9 @@ private:
 	bool difficultyScaled;
 	bool explosionFlag;
 	bool magicDamage = false;
+	bool hasSourcePos = false;
+	double sourcePosX = 0.0;
+	double sourcePosY = 0.0;
+	double sourcePosZ = 0.0;
 	jstring damageType;
 };
