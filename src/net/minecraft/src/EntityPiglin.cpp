@@ -1784,6 +1784,10 @@ void EntityAbstractPiglin::resolvePendingAnger()
 EntityPiglin::EntityPiglin(World *world)
     : EntityAbstractPiglin(world)
 {
+    // Entity.h: every concrete entity must run entityInit() first (C++ cannot
+    // dispatch it from the base constructor). Without it the DataWatcher had no
+    // ids and saving the chunk threw "invalid map<K, T> key" (red screen, 07-12).
+    ensureEntityInit();
     texture = "/mob/piglin.png";
     // Piglin.createAttributes: MAX_HEALTH 16, MOVEMENT_SPEED 0.35, ATTACK_DAMAGE 5; xpReward 5.
     health = 16;

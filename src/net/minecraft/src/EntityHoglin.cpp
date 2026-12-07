@@ -180,6 +180,10 @@ Pred hoglinIsBaby() { return [](EntityLiving *e) { return e->isChild(); }; }
 EntityHoglin::EntityHoglin(World *world)
     : EntityAnimal(world)
 {
+    // Entity.h: every concrete entity must run entityInit() first (C++ cannot
+    // dispatch it from the base constructor). Without it the DataWatcher had no
+    // ids and saving the chunk threw "invalid map<K, T> key" (red screen, 07-12).
+    ensureEntityInit();
     texture = "/mob/hoglin.png";
     // from Mojang 1.16.5 EntityType.HOGLIN: sized(1.3964844F, 1.4F); MAX_HEALTH 40.
     setSize(1.3964844f, 1.4f);
