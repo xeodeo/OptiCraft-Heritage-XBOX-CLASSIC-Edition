@@ -2510,7 +2510,16 @@ void World::setLightValue(EnumSkyBlock* enumSkyBlock, int x, int y, int z, int l
     
     Chunk* chunk = getChunkFromChunkCoords(JavaArithmetic::intShr(x, 4), JavaArithmetic::intShr(z, 4));
     chunk->setLightValue(enumSkyBlock, x & 0xf, y, z & 0xf, lightValue);
-    
+
+#if PLATFORM_XBOX
+    // Inside a batched light flood (updateLightByType below) the cell joins its
+    // section's dirty box instead of marking up to 8 renderers on its own.
+    if (lightingDirtyRegions.isActive())
+    {
+        lightingDirtyRegions.add(this, x, y, z);
+        return;
+    }
+#endif
     for (size_t i = 0; i < worldAccesses.size(); i++)
     {
         worldAccesses[i]->markBlockAndNeighborsNeedsUpdate(x, y, z);
@@ -5457,6 +5466,31 @@ void World::updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z)
         result = std::max(result, savedLight(type, cx, cy, cz + 1) - op);
         return result;
     };
+    // Each setLightValue marked its 3x3x3 block neighbourhood dirty on its
+    // own: a 15-light flood is thousands of cells, so thousands of renderer
+    // enqueue/markDirty calls for the same few sections (a single flowing-lava
+    // tick took 133 ms on the Xbox, 07-12). Batch them into one box per
+    // section, flushed when the flood ends -- the queued-lighting drain
+    // (updatingLighting) already does this. The flushed box gets the same
+    // one-block margin (markBlockRangeNeedsUpdate), so the same renderers end
+    // up dirty.
+    struct LightFloodDirtyBatch
+    {
+        World *world;
+        bool owns;
+        explicit LightFloodDirtyBatch(World *w) : world(w), owns(!w->lightingDirtyRegions.isActive())
+        {
+            if (owns)
+                world->lightingDirtyRegions.begin();
+        }
+        ~LightFloodDirtyBatch()
+        {
+            if (owns)
+                world->lightingDirtyRegions.end(world);
+        }
+        LightFloodDirtyBatch(const LightFloodDirtyBatch &) = delete;
+        LightFloodDirtyBatch &operator=(const LightFloodDirtyBatch &) = delete;
+    } lightFloodDirtyBatch(this);
 #define LIGHT_SAVED(k, a, b, c) savedLight((k), (a), (b), (c))
 #define LIGHT_ID(a, b, c) blockIdAt((a), (b), (c))
 #define LIGHT_OPACITY(a, b, c) opacityAt((a), (b), (c))
