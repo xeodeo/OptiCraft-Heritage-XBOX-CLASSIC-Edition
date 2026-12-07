@@ -25,6 +25,10 @@ public:
 	bool generateStructuresInChunk(World *world, Random &random, int_t chunkX, int_t chunkZ);
 	bool isInsideStructure(int_t x, int_t y, int_t z) const;
 	bool hasStructureAt(int_t x, int_t y, int_t z) const { return isInsideStructure(x, y, z); }
+	// Mojang 1.16.5 StructureFeatureManager.getStructureAt(pos, false, feature):
+	// inside a start's whole bounding box, pieces not checked (NaturalSpawner
+	// uses it for the fortress spawns on nether bricks).
+	bool isInsideStructureStart(int_t x, int_t y, int_t z) const;
 	void appendIntersectingComponentBounds(const StructureBoundingBox &area,
 	                                      std::vector<StructureBoundingBox> &out,
 	                                      int_t horizontalPadding = 0) const;

@@ -57,3 +57,11 @@ private:
 	ItemStack *heldItemInstance;
 	static ItemStack *defaultHeldItem;
 };
+
+// SpawnListEntry key for the 1.16.5 WITHER_SKELETON entry of the fortress
+// spawn list (NewFeatures Nether). The port keeps the wither skeleton as
+// EntitySkeleton type 1, so this tag only selects a SpawnerAnimals factory
+// that builds such a skeleton (registered in EntityList.cpp).
+struct WitherSkeletonSpawn1165
+{
+};
