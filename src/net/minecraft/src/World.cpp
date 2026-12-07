@@ -61,6 +61,73 @@
 #endif
 
 #include "java/System.h"
+
+// Xbox log builds only: the Nether shows 100-220 ms "randomBlocks" and
+// 100-130 ms "blockUpdates" ticks, and the phase timer cannot say which block
+// costs it. This blames every updateTick on its block id (plus the per-chunk
+// light work for random ticks) and, when one call goes over the threshold,
+// logs the three worst ids. Compiled out of the normal builds.
+#if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
+#define WORLD_TICK_BLAME 1
+#include "platform/Log.h"
+namespace
+{
+struct TickBlame
+{
+    long long ns[4096];
+    int count[4096];
+    int touched[512];
+    int touchedCount = 0;
+    long long extraNs = 0;
+
+    void add(int id, long long dt)
+    {
+        if (id <= 0 || id >= 4096)
+            return;
+        if (count[id] == 0 && touchedCount < 512)
+            touched[touchedCount++] = id;
+        ns[id] += dt;
+        ++count[id];
+    }
+
+    void finish(const char *phase, long long totalNs)
+    {
+        if (totalNs >= 40LL * 1000000LL)
+        {
+            int best[3] = {0, 0, 0};
+            for (int i = 0; i < touchedCount; ++i)
+            {
+                const int id = touched[i];
+                for (int r = 0; r < 3; ++r)
+                {
+                    if (best[r] == 0 || ns[id] > ns[best[r]])
+                    {
+                        for (int k = 2; k > r; --k)
+                            best[k] = best[k - 1];
+                        best[r] = id;
+                        break;
+                    }
+                }
+            }
+            MC_LOG_INFO("world", "%s %.1fms light=%.1fms ids=%d | %d:%.1fms/%d %d:%.1fms/%d %d:%.1fms/%d\n",
+                        phase, (double)totalNs / 1e6, (double)extraNs / 1e6, touchedCount,
+                        best[0], best[0] ? (double)ns[best[0]] / 1e6 : 0.0, best[0] ? count[best[0]] : 0,
+                        best[1], best[1] ? (double)ns[best[1]] / 1e6 : 0.0, best[1] ? count[best[1]] : 0,
+                        best[2], best[2] ? (double)ns[best[2]] / 1e6 : 0.0, best[2] ? count[best[2]] : 0);
+        }
+        for (int i = 0; i < touchedCount; ++i)
+        {
+            ns[touched[i]] = 0;
+            count[touched[i]] = 0;
+        }
+        touchedCount = 0;
+        extraNs = 0;
+    }
+};
+TickBlame s_randomBlame = {};
+TickBlame s_scheduledBlame = {};
+}
+#endif
 #include "java/Arithmetic.h"
 #include "IBlockAccess.h"
 #include "WorldProvider.h"
@@ -5944,6 +6011,14 @@ void World::func_48458_a(int_t chunkOriginX, int_t chunkOriginZ, Chunk *chunk)
 
 void World::updateBlocksAndPlayCaveSounds()
 {
+#if WORLD_TICK_BLAME
+    const long long blameStartNs = System::nanoTime();
+    struct BlameFinish
+    {
+        long long start;
+        ~BlameFinish() { s_randomBlame.finish("randomBlocks", System::nanoTime() - start); }
+    } blameFinish{blameStartNs};
+#endif
     func_48461_r();
 
 #if PLATFORM_CACHE_RANDOM_TICK_CHUNKS
@@ -6030,7 +6105,13 @@ void World::updateBlocksAndPlayCaveSounds()
             continue;
 #endif
         Chunk* chunk = getChunkFromChunkCoords(pairChunkX, pairChunkZ);
+#if WORLD_TICK_BLAME
+        const long long lightStartNs = System::nanoTime();
+#endif
         func_48458_a(chunkX, chunkZ, chunk);
+#if WORLD_TICK_BLAME
+        s_randomBlame.extraNs += System::nanoTime() - lightStartNs;
+#endif
 
 
         if (rand.nextInt(0x186a0) == 0 && isRaining() && isThundering())
@@ -6098,11 +6179,17 @@ void World::updateBlocksAndPlayCaveSounds()
                 Block *block = Block::blocksList[tickBlockId];
                 if (block != nullptr && Block::tickOnLoad[tickBlockId])
                 {
+#if WORLD_TICK_BLAME
+                    const long long tickStartNs = System::nanoTime();
+#endif
                     block->updateTick(this,
                         JavaArithmetic::intAdd(tickX, chunkX),
                         JavaArithmetic::intAdd(tickY, section->getYLocation()),
                         JavaArithmetic::intAdd(tickZ, chunkZ),
                         rand);
+#if WORLD_TICK_BLAME
+                    s_randomBlame.add((int)tickBlockId, System::nanoTime() - tickStartNs);
+#endif
                 }
             }
         };
@@ -6175,6 +6262,13 @@ void World::updateBlocksAndPlayCaveSounds()
 
 bool World::TickUpdates(bool flag)
 {
+#if WORLD_TICK_BLAME
+    struct BlameFinish
+    {
+        long long start;
+        ~BlameFinish() { s_scheduledBlame.finish("blockUpdates", System::nanoTime() - start); }
+    } blameFinish{System::nanoTime()};
+#endif
 #if WORLD_CHUNK_TICK_SCHEDULER
     int size = pcLegacyTickScheduler != nullptr ? static_cast<int>(pcLegacyTickScheduler->size()) : 0;
 #else
@@ -6234,7 +6328,13 @@ bool World::TickUpdates(bool flag)
             int blockId = getBlockId(entry->xCoord, entry->yCoord, entry->zCoord);
             if (blockId > 0 && Block::isAssociatedBlockID(blockId, entry->blockID))
             {
+#if WORLD_TICK_BLAME
+                const long long tickStartNs = System::nanoTime();
+#endif
                 Block::blocksList[blockId]->updateTick(this, entry->xCoord, entry->yCoord, entry->zCoord, rand);
+#if WORLD_TICK_BLAME
+                s_scheduledBlame.add(blockId, System::nanoTime() - tickStartNs);
+#endif
             }
         }
         else
