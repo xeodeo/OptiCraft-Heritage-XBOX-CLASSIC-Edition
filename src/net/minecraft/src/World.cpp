@@ -61,6 +61,7 @@
 #endif
 
 #include "java/System.h"
+#include "IMob.h"
 
 // Xbox log builds only: the Nether shows 100-220 ms "randomBlocks" and
 // 100-130 ms "blockUpdates" ticks, and the phase timer cannot say which block
@@ -6727,7 +6728,11 @@ int_t World::countEntities(EnumCreatureTypeTag tag)
 		countedWaterCreatures = 0;
 		for (Entity *entity : loadedEntityList)
 		{
-			if (entity->isMob()) countedMonsters++;
+			// Vanilla counts EnumCreatureType.monster by IMob, not EntityMob:
+			// slimes, magma cubes and ghasts are IMob without being EntityMob.
+			// Counting only EntityMob left them uncapped -- 490 magma cubes in
+			// a basalt delta (weight 100) on the Xbox, 07-12, 47-66 ms a tick.
+			if (entity->isMob() || dynamic_cast<const IMob *>(entity) != nullptr) countedMonsters++;
 			if (entity->isAnimal()) countedCreatures++;
 			if (entity->isAmbientCreature()) countedAmbientCreatures++;
 			if (entity->isWaterMob()) countedWaterCreatures++;
