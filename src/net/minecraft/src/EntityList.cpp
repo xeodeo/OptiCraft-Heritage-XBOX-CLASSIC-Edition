@@ -64,6 +64,7 @@
 #include "mods/herobrine/EntityHerobrine.h"
 #include "mods/chococraft/EntityChocobo.h"
 #include "EntityHoglin.h"
+#include "EntityPiglin.h"
 #include "EntityZoglin.h"
 #include "NBTTagCompound.h"
 #include "World.h"
@@ -262,6 +263,10 @@ static struct EntityListInit
         // ItemMonsterPlacer hides and refuses these eggs outside such worlds.
         EntityList::addMapping<EntityHoglin>("Hoglin", 107, 13004373, 6251620);
         EntityList::addMapping<EntityZoglin>("Zoglin", 108, 13004373, 15132390);
+        // EntityType PIGLIN / PIGLIN_BRUTE, Items.PIGLIN_SPAWN_EGG (10051392, 16380836)
+        // and PIGLIN_BRUTE_SPAWN_EGG (5843472, 16380836).
+        EntityList::addMapping<EntityPiglin>("Piglin", 109, 10051392, 16380836);
+        EntityList::addMapping<EntityPiglinBrute>("PiglinBrute", 110, 5843472, 16380836);
 
         // Register EntityLiving subclasses with SpawnerAnimals so performSpawning can instantiate them.
         // Java used reflection (Class.getConstructor().newInstance()); here we register lambdas.
@@ -296,6 +301,8 @@ static struct EntityListInit
         SPAWN_REG(EntityWitch);
         SPAWN_REG(EntityHoglin);
         SPAWN_REG(EntityZoglin);
+        SPAWN_REG(EntityPiglin);
+        SPAWN_REG(EntityPiglinBrute);
 #undef SPAWN_REG
     }
 } entityListInit;

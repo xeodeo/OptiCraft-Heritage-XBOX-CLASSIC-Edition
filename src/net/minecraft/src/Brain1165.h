@@ -231,6 +231,9 @@ public:
     bool hasMemoryValue(Mem m) const { return slots[(int)m].present; }
     bool checkMemory(Mem m, MemStatus status) const;
     bool isRegistered(Mem m) const { return slots[(int)m].registered; }
+    // Remaining ticks of a present memory (NO_EXPIRY when it does not expire);
+    // the piglins save ANGRY_AT / HUNTED_RECENTLY with it.
+    std::int64_t ttlOf(Mem m) const { return slots[(int)m].ttl; }
     void eraseMemory(Mem m);
 
     // Values. A setter on an unregistered memory does nothing (Brain.setMemoryInternal).

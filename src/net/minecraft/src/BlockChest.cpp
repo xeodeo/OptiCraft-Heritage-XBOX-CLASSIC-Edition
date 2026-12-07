@@ -1,4 +1,5 @@
 #include "CreativeTabs.h"
+#include "EntityPiglin.h"
 #include "BlockChest.h"
 
 #include "AxisAlignedBB.h"
@@ -312,6 +313,8 @@ bool BlockChest::blockActivated(World *world, int_t i, int_t j, int_t k, EntityP
 		inventory = new InventoryLargeChest("Large chest", inventory, dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i, j, k + 1)));
 
 	player->displayGUIChest(inventory);
+	// from Mojang 1.16.5 ChestBlock.use: piglins that see it get angry (NewFeatures worlds only).
+	PiglinAi::angerNearbyPiglins(player, true);
 	return true;
 }
 
