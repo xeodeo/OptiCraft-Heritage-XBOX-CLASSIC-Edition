@@ -1,4 +1,6 @@
 #include "EntityHoglin.h"
+#include "Block.h"
+#include "BlockPortal.h"
 
 #include "AxisAlignedBB.h"
 #include "Behaviors1165.h"
@@ -48,8 +50,11 @@ public:
         Brain &b = *brainOf(mob);
         World *w = mob->worldObj;
         BlockPos rep;
-        if (findClosestMatch(blockPosition(mob), 8, 4,
-                             [w](const BlockPos &p) { return Mob1165::isHoglinRepellent(w, p.x, p.y, p.z); }, rep))
+        // tags/blocks/hoglin_repellents: warped_fungus, nether_portal,
+        // respawn_anchor (Mob1165::isHoglinRepellent), ids looked up once.
+        static const int repellentIds[3] = {Block::portal != nullptr ? Block::portal->blockID : -1,
+                                            Mob1165::blockId("warped_fungus"), Mob1165::blockId("respawn_anchor")};
+        if (findClosestBlockId(w, blockPosition(mob), 8, 4, repellentIds, 3, rep))
             b.setPos(Mem::NEAREST_REPELLENT, rep);
         else
             b.eraseMemory(Mem::NEAREST_REPELLENT);
