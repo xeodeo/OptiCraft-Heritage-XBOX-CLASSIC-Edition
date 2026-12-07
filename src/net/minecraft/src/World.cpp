@@ -76,6 +76,7 @@ struct TickBlame
 {
     long long ns[4096];
     int count[4096];
+    long long maxNs[4096];
     int touched[512];
     int touchedCount = 0;
     long long extraNs = 0;
@@ -88,6 +89,8 @@ struct TickBlame
         if (count[id] == 0 && touchedCount < 512)
             touched[touchedCount++] = id;
         ns[id] += dt;
+        if (dt > maxNs[id])
+            maxNs[id] = dt;
         ++count[id];
     }
 
@@ -110,15 +113,17 @@ struct TickBlame
                     }
                 }
             }
-            MC_LOG_INFO("world", "%s %.1fms light=%.1fms probe=%.1fms ids=%d | %d:%.1fms/%d %d:%.1fms/%d %d:%.1fms/%d\n",
+            MC_LOG_INFO("world", "%s %.1fms light=%.1fms probe=%.1fms ids=%d | %d:%.1fms/%d(max %.1f) %d:%.1fms/%d %d:%.1fms/%d\n",
                         phase, (double)totalNs / 1e6, (double)extraNs / 1e6, (double)probeNs / 1e6, touchedCount,
                         best[0], best[0] ? (double)ns[best[0]] / 1e6 : 0.0, best[0] ? count[best[0]] : 0,
+                        best[0] ? (double)maxNs[best[0]] / 1e6 : 0.0,
                         best[1], best[1] ? (double)ns[best[1]] / 1e6 : 0.0, best[1] ? count[best[1]] : 0,
                         best[2], best[2] ? (double)ns[best[2]] / 1e6 : 0.0, best[2] ? count[best[2]] : 0);
         }
         for (int i = 0; i < touchedCount; ++i)
         {
             ns[touched[i]] = 0;
+            maxNs[touched[i]] = 0;
             count[touched[i]] = 0;
         }
         touchedCount = 0;
@@ -5376,17 +5381,104 @@ void World::updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z)
         return;
     }
 
+#if PLATFORM_XBOX
+    // 4J did the same in the LCE (Level::initCachePartial / getBrightnessCached):
+    // the flood below reads light, opacity and ids ~13 times per cell, and each
+    // read through World resolves the chunk again (bounds, canChunkExist, hash
+    // map). One block-light flood cost 40-110 ms on the Xbox (Nether lava,
+    // 07-12). The flood never leaves x/z +-18, so the 5x5 chunks around the
+    // origin are resolved once here and read directly. Same values, same order;
+    // anything outside the grid, or a world in population/decoration mode
+    // (whose reads go through other buffers), uses the World path as before.
+    Chunk *lightGrid[5][5];
+    const int_t gridChunkX = JavaArithmetic::intShr(x, 4) - 2;
+    const int_t gridChunkZ = JavaArithmetic::intShr(z, 4) - 2;
+    const bool gridUsable = !chunkLocalDecoration.isActive() && !populationFastPathActive;
+    for (int_t gz = 0; gz < 5; ++gz)
+        for (int_t gx = 0; gx < 5; ++gx)
+            lightGrid[gz][gx] = gridUsable && chunkExists(gridChunkX + gx, gridChunkZ + gz)
+                ? getChunkFromChunkCoords(gridChunkX + gx, gridChunkZ + gz)
+                : nullptr;
+    auto gridChunk = [&](int_t wx, int_t wz) -> Chunk *
+    {
+        const int_t gx = JavaArithmetic::intShr(wx, 4) - gridChunkX;
+        const int_t gz = JavaArithmetic::intShr(wz, 4) - gridChunkZ;
+        if (gx < 0 || gx > 4 || gz < 0 || gz > 4)
+            return nullptr;
+        return lightGrid[gz][gx];
+    };
+    auto savedLight = [&](EnumSkyBlock *kind, int_t wx, int_t wy, int_t wz) -> int_t
+    {
+        Chunk *c = gridChunk(wx, wz);
+        if (c == nullptr)
+            return getSavedLightValue(kind, wx, wy, wz);
+        if (wy < 0)
+            wy = 0;
+        if (wy >= WorldHeight::HEIGHT)
+            wy = WorldHeight::MAX_Y;
+        return c->getSavedLightValue(kind, wx & 0xf, wy, wz & 0xf);
+    };
+    auto blockIdAt = [&](int_t wx, int_t wy, int_t wz) -> int_t
+    {
+        Chunk *c = gridChunk(wx, wz);
+        if (c == nullptr || wy < 0 || wy >= WorldHeight::HEIGHT)
+            return getBlockId(wx, wy, wz);
+        return c->getBlockID(wx & 0xf, wy, wz & 0xf);
+    };
+    auto opacityAt = [&](int_t wx, int_t wy, int_t wz) -> int_t
+    {
+        Chunk *c = gridChunk(wx, wz);
+        if (c == nullptr || wy < 0 || wy >= WorldHeight::HEIGHT)
+            return getBlockLightOpacity(wx, wy, wz);
+        return c->getBlockLightOpacity(wx & 0xf, wy, wz & 0xf);
+    };
+    // computeSkyLightValue / computeBlockLightValue with the reads above.
+    auto computeLight = [&](int_t cx, int_t cy, int_t cz, int_t id, int_t op) -> int_t
+    {
+        int_t result = 0;
+        if (type == EnumSkyBlock::Sky)
+        {
+            if (canBlockSeeTheSky(cx, cy, cz))
+                return 15;
+            if (op == 0)
+                op = 1;
+        }
+        else
+        {
+            result = (id >= 0 && id < Block::BLOCK_REGISTRY_SIZE) ? Block::lightValue[id] : 0;
+            if (DynamicLights::activeFor(this))
+                result = std::max(result, DynamicLights::getLightValue(this, cx, cy, cz));
+        }
+        result = std::max(result, savedLight(type, cx - 1, cy, cz) - op);
+        result = std::max(result, savedLight(type, cx + 1, cy, cz) - op);
+        result = std::max(result, savedLight(type, cx, cy - 1, cz) - op);
+        result = std::max(result, savedLight(type, cx, cy + 1, cz) - op);
+        result = std::max(result, savedLight(type, cx, cy, cz - 1) - op);
+        result = std::max(result, savedLight(type, cx, cy, cz + 1) - op);
+        return result;
+    };
+#define LIGHT_SAVED(k, a, b, c) savedLight((k), (a), (b), (c))
+#define LIGHT_ID(a, b, c) blockIdAt((a), (b), (c))
+#define LIGHT_OPACITY(a, b, c) opacityAt((a), (b), (c))
+#define LIGHT_COMPUTE(t, cur, a, b, c, id, op) computeLight((a), (b), (c), (id), (op))
+#else
+#define LIGHT_SAVED(k, a, b, c) getSavedLightValue((k), (a), (b), (c))
+#define LIGHT_ID(a, b, c) getBlockId((a), (b), (c))
+#define LIGHT_OPACITY(a, b, c) getBlockLightOpacity((a), (b), (c))
+#define LIGHT_COMPUTE(t, cur, a, b, c, id, op) ((t) == EnumSkyBlock::Sky \
+        ? computeSkyLightValue((cur), (a), (b), (c), (id), (op)) \
+        : computeBlockLightValue((cur), (a), (b), (c), (id), (op)))
+#endif
+
     int_t readIndex = 0;
     int_t writeIndex = 0;
-    const int_t oldLight = getSavedLightValue(type, x, y, z);
-    int_t blockId = getBlockId(x, y, z);
-    int_t opacity = getBlockLightOpacity(x, y, z);
+    const int_t oldLight = LIGHT_SAVED(type, x, y, z);
+    int_t blockId = LIGHT_ID(x, y, z);
+    int_t opacity = LIGHT_OPACITY(x, y, z);
     if (opacity == 0)
         opacity = 1;
 
-    const int_t newLight = type == EnumSkyBlock::Sky
-        ? computeSkyLightValue(oldLight, x, y, z, blockId, opacity)
-        : computeBlockLightValue(oldLight, x, y, z, blockId, opacity);
+    const int_t newLight = LIGHT_COMPUTE(type, oldLight, x, y, z, blockId, opacity);
 
     if (newLight > oldLight)
     {
@@ -5402,7 +5494,7 @@ void World::updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z)
             const int_t py = ((packed >> 6) & 63) - 32 + y;
             const int_t pz = ((packed >> 12) & 63) - 32 + z;
             const int_t expected = (packed >> 18) & 15;
-            const int_t actual = getSavedLightValue(type, px, py, pz);
+            const int_t actual = LIGHT_SAVED(type, px, py, pz);
             if (actual != expected)
                 continue;
 
@@ -5425,8 +5517,8 @@ void World::updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z)
                 const int_t nx = px + offset[0];
                 const int_t ny = py + offset[1];
                 const int_t nz = pz + offset[2];
-                const int_t neighborLight = getSavedLightValue(type, nx, ny, nz);
-                int_t neighborOpacity = getBlockLightOpacity(nx, ny, nz);
+                const int_t neighborLight = LIGHT_SAVED(type, nx, ny, nz);
+                int_t neighborOpacity = LIGHT_OPACITY(nx, ny, nz);
                 if (neighborOpacity == 0)
                     neighborOpacity = 1;
                 const int_t propagated = expected - neighborOpacity;
@@ -5448,15 +5540,13 @@ void World::updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z)
         const int_t px = (packed & 63) - 32 + x;
         const int_t py = ((packed >> 6) & 63) - 32 + y;
         const int_t pz = ((packed >> 12) & 63) - 32 + z;
-        const int_t current = getSavedLightValue(type, px, py, pz);
-        blockId = getBlockId(px, py, pz);
-        opacity = getBlockLightOpacity(px, py, pz);
+        const int_t current = LIGHT_SAVED(type, px, py, pz);
+        blockId = LIGHT_ID(px, py, pz);
+        opacity = LIGHT_OPACITY(px, py, pz);
         if (opacity == 0)
             opacity = 1;
 
-        const int_t target = type == EnumSkyBlock::Sky
-            ? computeSkyLightValue(current, px, py, pz, blockId, opacity)
-            : computeBlockLightValue(current, px, py, pz, blockId, opacity);
+        const int_t target = LIGHT_COMPUTE(type, current, px, py, pz, blockId, opacity);
         if (target == current)
             continue;
 
@@ -5479,7 +5569,7 @@ void World::updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z)
             const int_t nx = px + offset[0];
             const int_t ny = py + offset[1];
             const int_t nz = pz + offset[2];
-            if (getSavedLightValue(type, nx, ny, nz) < target)
+            if (LIGHT_SAVED(type, nx, ny, nz) < target)
             {
                 lightUpdateBlockList[writeIndex++] = (nx - x + 32)
                     | ((ny - y + 32) << 6)
@@ -5488,6 +5578,10 @@ void World::updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z)
         }
     }
 #endif
+#undef LIGHT_SAVED
+#undef LIGHT_ID
+#undef LIGHT_OPACITY
+#undef LIGHT_COMPUTE
 }
 
 void World::scheduleLightingUpdate(EnumSkyBlock* enumSkyBlock, int minX, int minY, int minZ, int maxX, int maxY, int maxZ)

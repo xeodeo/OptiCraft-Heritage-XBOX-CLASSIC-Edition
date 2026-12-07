@@ -4,6 +4,16 @@
 #include "Block.h"
 #include "BlockFire.h"
 #include "NewFeatures.h"
+#include "platform/Log.h"
+#if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
+// Log builds: name the block lava set on fire. Every fire is a full light
+// flood on the Xbox, so a Nether block that should be fireproof shows here.
+#define LAVA_FIRE_LOG(world, x, y, z, what) \
+	MC_LOG_INFO("world", "lava fire at %d %d %d (%s) below=%d\n", (int)(x), (int)(y), (int)(z), what, \
+	            (int)(world)->getBlockId((x), (y) - 1, (z)))
+#else
+#define LAVA_FIRE_LOG(world, x, y, z, what) ((void)0)
+#endif
 
 BlockStationary::BlockStationary(int_t i, Material *material) : BlockFluid(i, material)
 {
@@ -52,8 +62,13 @@ void BlockStationary::updateTick(World *world, int_t i, int_t j, int_t k, Random
 				{
 					i = baseX + random.nextInt(3) - 1;
 					k = baseZ + random.nextInt(3) - 1;
+					if (!world->blockExists(i, j, k))
+						return;
 					if (world->isAirBlock(i, j + 1, k) && getIsStationary(world, i, j, k))
+					{
+						LAVA_FIRE_LOG(world, i, j + 1, k, "side");
 						world->setBlockWithNotify(i, j + 1, k, Block::fire->blockID);
+					}
 				}
 			}
 			break;
@@ -62,6 +77,11 @@ void BlockStationary::updateTick(World *world, int_t i, int_t j, int_t k, Random
 		i += random.nextInt(3) - 1;
 		++j;
 		k += random.nextInt(3) - 1;
+		// 1.16.5 LavaFluid.randomTick: "if (!level.isLoaded(pos)) return". Our
+		// getBlockId loads (or generates) a missing chunk, so lava on a chunk
+		// edge paid a chunk load inside the random tick (50-100 ms on the Xbox).
+		if (!world->blockExists(i, j, k))
+			return;
 		int_t blockId = world->getBlockId(i, j, k);
 		if (blockId == 0)
 		{
@@ -69,6 +89,7 @@ void BlockStationary::updateTick(World *world, int_t i, int_t j, int_t k, Random
 			    getIsStationary(world, i, j, k - 1) || getIsStationary(world, i, j, k + 1) ||
 			    getIsStationary(world, i, j - 1, k) || getIsStationary(world, i, j + 1, k))
 			{
+				LAVA_FIRE_LOG(world, i, j, k, "up");
 				world->setBlockWithNotify(i, j, k, Block::fire->blockID);
 				return;
 			}
@@ -84,6 +105,9 @@ void BlockStationary::updateTick(World *world, int_t i, int_t j, int_t k, Random
 
 bool BlockStationary::getIsStationary(World *world, int_t i, int_t j, int_t k)
 {
+	// 1.16.5 LavaFluid.isFlammable: "!level.hasChunkAt(pos) -> false".
+	if (!world->blockExists(i, j, k))
+		return false;
 	// 1.16.5 LavaBlock.isFlammable -> material.isFlammable(): the Nether woods
 	// and plants are fireproof there. Without this, lava next to a crimson
 	// forest lit a fire every few ticks, and each fire is a full light flood
