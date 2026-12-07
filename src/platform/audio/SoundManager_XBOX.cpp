@@ -102,8 +102,11 @@ LONG toDsVolume(float volume)
 // showed footsteps, pigmen and lava decoded again and again (30-150 ms each on
 // the game thread) because they were evicted before being played again. A
 // background decode thread was tried and starved (sounds seconds late, music
-// stuck), so the working set is kept instead.
-constexpr size_t kSfxCacheBudget = 2560 * 1024;
+// stuck), so the working set is kept instead. 2.5 MB still thrashed in the
+// Nether once the portal and lava ambience became playable (lava.ogg alone is
+// 352 KB and 279 ms to decode); with the mob-cap and light fixes of 07-12 the
+// Nether sits at 7.6-9 MB free, so 3.5 MB.
+constexpr size_t kSfxCacheBudget = 3584 * 1024;
 constexpr size_t kSfxMaxSample = 384 * 1024;      // 384 KB fits explode2..4 (280 KB) and fuse (244 KB)
 constexpr int kSfxVoices = 16;
 
@@ -114,6 +117,7 @@ struct SfxSample
     int channels = 1;
     int sampleRate = 44100;
     DWORD lastUsed = 0;
+    DWORD decodeMs = 0;
 };
 
 struct SfxVoice
@@ -212,7 +216,11 @@ bool evictOneSfx()
     {
         if (sampleInUse(&it->second))
             continue;
-        if (victim == s_sfxCache.end() || it->second.lastUsed < victim->second.lastUsed)
+        // Least recently used, but every ms the sample took to decode buys it
+        // 100 ms more: evicting lava.ogg (279 ms to decode) for a 10 ms step
+        // sound turned one cache slot into a stall each time lava popped.
+        auto keepUntil = [](const SfxSample &sample) { return sample.lastUsed + sample.decodeMs * 100; };
+        if (victim == s_sfxCache.end() || keepUntil(it->second) < keepUntil(victim->second))
             victim = it;
     }
     if (victim == s_sfxCache.end())
@@ -319,6 +327,7 @@ const SfxSample *getSfxSample(const std::string &path)
     sample.channels = channels;
     sample.sampleRate = rate;
     sample.lastUsed = GetTickCount();
+    sample.decodeMs = decodeMs;
     s_sfxCacheBytes += bytes;
     if (!identity.empty())
         s_sfxIdentity[identity] = path;
