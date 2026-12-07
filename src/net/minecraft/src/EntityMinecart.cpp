@@ -1,4 +1,5 @@
 #include "EntityMinecart.h"
+#include "EntityPiglin.h"
 #include "EntityMinecartEmpty.h"
 #include "EntityMinecartChest.h"
 #include "EntityMinecartFurnace.h"
@@ -1011,7 +1012,11 @@ bool EntityMinecart::interact(EntityPlayer *entityplayer)
 	else if (minecartType == 1 || minecartType == 5)
 	{
 		if (!worldObj->multiplayerWorld)
+		{
 			entityplayer->displayGUIChest(this);
+			// from Mojang 1.16.5 AbstractMinecartContainer.interact (NewFeatures worlds only).
+			PiglinAi::angerNearbyPiglins(entityplayer, true);
+		}
 	}
 	else if (minecartType == 2)
 	{

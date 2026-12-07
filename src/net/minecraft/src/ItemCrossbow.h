@@ -38,6 +38,16 @@ public:
     // The item model override (crossbow.json): standby, pulling_0..2, arrow.
     static int iconFor(ItemStack *itemstack, EntityLiving *holder);
 
+    // from Mojang 1.16.5 CrossbowItem for a CrossbowAttackMob (the piglin):
+    // releaseUsing loads Monster.getProjectile (a fresh arrow, Multishot makes
+    // three copies) and sets Charged; performShooting aims each projectile with
+    // CrossbowAttackMob.shootCrossbowProjectile at `target`. The mob keeps its
+    // own use-item state (1.5.2 mobs cannot use items).
+    static void mobReleaseUsing(EntityLiving *mob, ItemStack *crossbow, int ticksUsed);
+    static void mobOnUseTick(EntityLiving *mob, ItemStack *crossbow, int ticksUsed);
+    static void mobPerformShooting(EntityLiving *mob, EntityLiving *target, ItemStack *crossbow, float power,
+                                   float inaccuracy);
+
 private:
     bool startSoundPlayed = false;
     bool midLoadSoundPlayed = false;

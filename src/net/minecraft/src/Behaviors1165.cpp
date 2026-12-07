@@ -10,6 +10,7 @@
 #include "EntityLiving.h"
 #include "EntityLookHelper.h"
 #include "EntityPlayer.h"
+#include "ItemCrossbow.h"
 #include "ItemStack.h"
 #include "MathHelper.h"
 #include "PathEntity.h"
@@ -853,7 +854,9 @@ void CrossbowAttack::tick(EntityLiving *mob, std::int64_t)
     case CHARGING:
         if (!m.isUsingItemNow())
             state = UNCHARGED;
-        if (m.ticksUsingItem() >= 25) // CrossbowItem.getChargeDuration (mob crossbows have no Quick Charge here)
+        // CrossbowItem.getChargeDuration of the crossbow in use (Quick Charge
+        // counts: a spawn crossbow can be enchanted).
+        if (m.ticksUsingItem() >= ItemCrossbow::getChargeDuration(m.mainHandItem()))
         {
             m.releaseUsingItem();
             state = CHARGED;

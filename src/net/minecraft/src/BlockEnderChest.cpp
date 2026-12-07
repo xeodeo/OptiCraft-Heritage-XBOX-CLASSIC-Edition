@@ -1,4 +1,5 @@
 #include "BlockEnderChest.h"
+#include "EntityPiglin.h"
 
 #include "Block.h"
 #include "EntityLiving.h"
@@ -55,6 +56,8 @@ bool BlockEnderChest::blockActivated(World *world, int_t i, int_t j, int_t k, En
 		}
 		enderInv->setAssociatedChest(chest);
 		entityplayer->displayGUIChest(enderInv);
+		// from Mojang 1.16.5 EnderChestBlock.use (NewFeatures worlds only).
+		PiglinAi::angerNearbyPiglins(entityplayer, true);
 		return true;
 	}
 	return true;

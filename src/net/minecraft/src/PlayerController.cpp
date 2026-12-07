@@ -1,4 +1,5 @@
 #include "PlayerController.h"
+#include "EntityPiglin.h"
 
 #include "PlayerControllerCreative.h"
 
@@ -44,6 +45,9 @@ bool PlayerController::sendBlockRemoved(int_t i, int_t j, int_t k, int_t)
 	Block *block = Block::blocksList[id];
 	if (block == nullptr)
 		return false;
+	// from Mojang 1.16.5 Block.playerWillDestroy: breaking a block guarded by
+	// piglins angers them (NewFeatures worlds only; checked inside).
+	PiglinAi::onPlayerWillDestroy(world, mc->thePlayer, id);
 	World::PlayerEditMarkScope editScope(world);
 	world->playAuxSFX(2001, i, j, k, block->blockID + (world->getBlockMetadata(i, j, k) << 12));
 	int_t i1 = world->getBlockMetadata(i, j, k);

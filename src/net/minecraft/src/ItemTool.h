@@ -13,6 +13,8 @@ public:
     int getDamageVsEntity(Entity* entity) override;
     bool isFull3D() override;
     int getItemEnchantability() override;
+    // Read by the 1.16.5 piglins (Mob.canReplaceCurrentItem, attack damage).
+    EnumToolMaterial getToolMaterial() const { return toolMaterial; }
     bool getIsRepairable(ItemStack* stack1, ItemStack* stack2) override;
 
 protected:
