@@ -487,6 +487,11 @@ void XboxCraftingScreen::buildColumns()
     }
     lastSignature = 0;
     refreshAvailability();
+    // A new tab starts on its first (makeable) recipe, not on whatever the
+    // sort carried away from slot 0.
+    column = 0;
+    for (Column &col : columns)
+        col.selected = 0;
 }
 
 int_t XboxCraftingScreen::countInInventory(int_t id, int_t damage) const
@@ -709,6 +714,50 @@ void XboxCraftingScreen::refreshAvailability()
                         --missing;
                     }
                 }
+            }
+        }
+    }
+    sortMakeableFirst();
+}
+
+// User 07-12-2026: what can be crafted right now comes first, in the tab
+// (columns with something makeable) and in each column (its variants). LCE
+// kept the recipe order and only faded the rest; this is our addition. Both
+// sorts are stable, so the recipe order stays inside each half, and the
+// cursor follows the recipe it was on, not the slot.
+void XboxCraftingScreen::sortMakeableFirst()
+{
+    int_t selectedEntry = -1;
+    if (column >= 0 && column < static_cast<int_t>(columns.size()) && !columns[column].entries.empty())
+    {
+        const Column &col = columns[column];
+        selectedEntry = col.entries[std::min<int_t>(col.selected, static_cast<int_t>(col.entries.size()) - 1)];
+    }
+
+    for (Column &col : columns)
+        std::stable_partition(col.entries.begin(), col.entries.end(),
+                              [this](int_t index) { return entries[index].canMake; });
+    std::stable_partition(columns.begin(), columns.end(), [this](const Column &col) {
+        for (int_t index : col.entries)
+        {
+            if (entries[index].canMake)
+                return true;
+        }
+        return false;
+    });
+
+    if (selectedEntry < 0)
+        return;
+    for (int_t c = 0; c < static_cast<int_t>(columns.size()); ++c)
+    {
+        Column &col = columns[c];
+        for (int_t k = 0; k < static_cast<int_t>(col.entries.size()); ++k)
+        {
+            if (col.entries[k] == selectedEntry)
+            {
+                column = c;
+                col.selected = k;
+                return;
             }
         }
     }
