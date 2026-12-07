@@ -56,9 +56,18 @@ bool NewFeaturePlant::hasSupport(World *world, int_t x, int_t y, int_t z) const
         // update and the whole column cascaded. A vine below is support too.
         // Since the 1.16.5 Nether generation each vine is a head block plus a
         // *_vines_plant body block (two ids), so any vine block counts.
-        const int_t above = world->getBlockId(x, y + 1, z);
-        return above == blockID || below == blockID || isVineBlock(above) || isVineBlock(below) ||
-               Block::isNormalCube(above) || isNetherGround(below);
+        // Mojang 1.16.5 GrowingPlantBlock.canSurvive: the block on the side it
+        // grows from must be the same plant (head or body) or a sturdy face.
+        // Weeping vines hang from above, twisting vines grow from below. Before
+        // (user 07-12) any vine on either side counted, so a column stayed
+        // floating after breaking the block that held it.
+        const bool weeping = this == Block::weepingVines || this == Block::weepingVinesPlant;
+        const int_t from = weeping ? world->getBlockId(x, y + 1, z) : below;
+        const Block *head = weeping ? Block::weepingVines : Block::twistingVines;
+        const Block *body = weeping ? Block::weepingVinesPlant : Block::twistingVinesPlant;
+        if ((head != nullptr && from == head->blockID) || (body != nullptr && from == body->blockID))
+            return true;
+        return Block::isNormalCube(from);
     }
     if (variant == 2)
     {
