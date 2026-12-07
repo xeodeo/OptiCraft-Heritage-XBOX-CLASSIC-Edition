@@ -26,6 +26,42 @@
 #include "WorldProvider.h"
 #include "Entity.h"
 #include "NBTTagCompound.h"
+#if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
+#include "java/System.h"
+namespace
+{
+// Console log 07-12-2026: one flowing-lava rewrite spent 50-93 ms inside this
+// function (World "set=" timer) with no light flood and no neighbour work.
+// Split it: old block removal, height/skylight, light scheduling, new block
+// added (scheduleBlockUpdate lives there), tile entity tail.
+struct ChunkSetBlame
+{
+	long_t start = System::nanoTime();
+	long_t last = start;
+	double part[5] = {};
+	int x, y, z, id;
+	ChunkSetBlame(int x_, int y_, int z_, int id_) : x(x_), y(y_), z(z_), id(id_) {}
+	void mark(int i)
+	{
+		const long_t now = System::nanoTime();
+		part[i] += (double)(now - last) / 1.0e6;
+		last = now;
+	}
+	~ChunkSetBlame()
+	{
+		const double total = (double)(System::nanoTime() - start) / 1.0e6;
+		if (total >= 20.0)
+			MC_LOG_INFO("world", "chunkset %d at %d %d %d %.1fms: removal=%.1f sky=%.1f light=%.1f added=%.1f tail=%.1f\n",
+			            id, x, y, z, total, part[0], part[1], part[2], part[3], part[4]);
+	}
+};
+}
+#define CHUNKSET_BLAME(b, x, y, z, id) ChunkSetBlame b((int)(x), (int)(y), (int)(z), (int)(id))
+#define CHUNKSET_MARK(b, i) (b).mark(i)
+#else
+#define CHUNKSET_BLAME(b, x, y, z, id) ((void)0)
+#define CHUNKSET_MARK(b, i) ((void)0)
+#endif
 
 bool Chunk::isLit = false;
 
@@ -852,6 +888,7 @@ bool Chunk::setBlockIDWithMetadata(int_t i, int_t j, int_t k, int_t l, int_t i1)
 	section->setExtBlockID(i, j & 15, k, l);
 	const int_t worldX = JavaArithmetic::intAdd(JavaArithmetic::intMul(xPosition, 16), i);
 	const int_t worldZ = JavaArithmetic::intAdd(JavaArithmetic::intMul(zPosition, 16), k);
+	CHUNKSET_BLAME(setBlame, worldX, j, worldZ, l);
 
 	if (oldId != 0 && validBlockId(oldId) && Block::blocksList[oldId] != nullptr)
 	{
@@ -865,6 +902,7 @@ bool Chunk::setBlockIDWithMetadata(int_t i, int_t j, int_t k, int_t l, int_t i1)
 		return false;
 
 	section->setExtBlockMetadata(i, j & 15, k, i1);
+	CHUNKSET_MARK(setBlame, 0);
 	if (createdAboveHeight)
 	{
 		// Deferred to endPopulationFastPath() when this write is part of the
@@ -887,6 +925,7 @@ bool Chunk::setBlockIDWithMetadata(int_t i, int_t j, int_t k, int_t l, int_t i1)
 		}
 		propagateSkylightOcclusion(i, k);
 	}
+	CHUNKSET_MARK(setBlame, 1);
 
 	if (worldObj != nullptr)
 	{
@@ -898,10 +937,12 @@ bool Chunk::setBlockIDWithMetadata(int_t i, int_t j, int_t k, int_t l, int_t i1)
 		}
 	}
 
+	CHUNKSET_MARK(setBlame, 2);
 	if (l != 0 && Block::blocksList[l] != nullptr)
 	{
 		if (worldObj != nullptr && !worldObj->multiplayerWorld)
 			Block::blocksList[l]->onBlockAdded(worldObj, worldX, j, worldZ);
+		CHUNKSET_MARK(setBlame, 3);
 
 		if (Block::isBlockContainer[l] && worldObj != nullptr)
 		{
@@ -943,6 +984,7 @@ bool Chunk::setBlockIDWithMetadata(int_t i, int_t j, int_t k, int_t l, int_t i1)
 	if (worldObj == nullptr || !worldObj->isPopulationFastPathChunk(this))
 		markRuntimeSaveRequired();
 #endif
+	CHUNKSET_MARK(setBlame, 4);
 	return true;
 }
 

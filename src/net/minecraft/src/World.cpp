@@ -3792,6 +3792,9 @@ void World::func_82740_a(int_t x, int_t y, int_t z, int_t blockId, int_t delay, 
 		entry->func_82753_a(scheduledPriority);
 	}
 
+#if WORLD_TICK_BLAME
+	const long long insertStart = System::nanoTime();
+#endif
 	auto inserted = scheduledTickSet.insert(entry);
 	if (inserted.second)
 	{
@@ -3802,6 +3805,13 @@ void World::func_82740_a(int_t x, int_t y, int_t z, int_t blockId, int_t delay, 
 	{
 		delete entry;
 	}
+#if WORLD_TICK_BLAME
+	// Suspect for the 50-90 ms lava rewrites: a rehash of the pending-tick sets.
+	const double insertMs = (double)(System::nanoTime() - insertStart) / 1e6;
+	if (insertMs >= 10.0)
+		MC_LOG_INFO("world", "tick schedule %.1fms: pending=%u buckets=%u\n", insertMs,
+		            (unsigned)scheduledTickSet.size(), (unsigned)scheduledTickSet.bucket_count());
+#endif
 #endif
 }
 
