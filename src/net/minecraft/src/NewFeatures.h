@@ -64,6 +64,10 @@ void registerBlocks();
 
 // Registers flammable NewFeatures wood/leaves blocks into BlockFire.
 void registerFlammableBlocks(BlockFire *fire);
+// Mojang 1.16.5: crimson/warped wood and the Nether plants use the fireproof
+// materials (NETHER_WOOD, NETHER_PLANTS...), so lava never ignites next to them.
+// Ours reuse wood/vine, which burn; lava asks this before lighting a fire.
+bool isFireproof1165(int blockId);
 
 // Creates bed/sign items, block ItemBlocks (516..875), stair display items
 // (512..515), and copper/netherite items (2328..2352). Call from Item::initItems().

@@ -79,6 +79,7 @@ struct TickBlame
     int touched[512];
     int touchedCount = 0;
     long long extraNs = 0;
+    long long probeNs = 0;
 
     void add(int id, long long dt)
     {
@@ -109,8 +110,8 @@ struct TickBlame
                     }
                 }
             }
-            MC_LOG_INFO("world", "%s %.1fms light=%.1fms ids=%d | %d:%.1fms/%d %d:%.1fms/%d %d:%.1fms/%d\n",
-                        phase, (double)totalNs / 1e6, (double)extraNs / 1e6, touchedCount,
+            MC_LOG_INFO("world", "%s %.1fms light=%.1fms probe=%.1fms ids=%d | %d:%.1fms/%d %d:%.1fms/%d %d:%.1fms/%d\n",
+                        phase, (double)totalNs / 1e6, (double)extraNs / 1e6, (double)probeNs / 1e6, touchedCount,
                         best[0], best[0] ? (double)ns[best[0]] / 1e6 : 0.0, best[0] ? count[best[0]] : 0,
                         best[1], best[1] ? (double)ns[best[1]] / 1e6 : 0.0, best[1] ? count[best[1]] : 0,
                         best[2], best[2] ? (double)ns[best[2]] / 1e6 : 0.0, best[2] ? count[best[2]] : 0);
@@ -122,6 +123,7 @@ struct TickBlame
         }
         touchedCount = 0;
         extraNs = 0;
+        probeNs = 0;
     }
 };
 TickBlame s_randomBlame = {};
@@ -6018,8 +6020,12 @@ void World::updateBlocksAndPlayCaveSounds()
         long long start;
         ~BlameFinish() { s_randomBlame.finish("randomBlocks", System::nanoTime() - start); }
     } blameFinish{blameStartNs};
+    const long long probeStartNs = System::nanoTime();
 #endif
     func_48461_r();
+#if WORLD_TICK_BLAME
+    s_randomBlame.probeNs = System::nanoTime() - probeStartNs;
+#endif
 
 #if PLATFORM_CACHE_RANDOM_TICK_CHUNKS
     const size_t totalChunks = positionsToUpdateOrder.size();

@@ -3,6 +3,7 @@
 #include "World.h"
 #include "Block.h"
 #include "BlockFire.h"
+#include "NewFeatures.h"
 
 BlockStationary::BlockStationary(int_t i, Material *material) : BlockFluid(i, material)
 {
@@ -83,7 +84,13 @@ void BlockStationary::updateTick(World *world, int_t i, int_t j, int_t k, Random
 
 bool BlockStationary::getIsStationary(World *world, int_t i, int_t j, int_t k)
 {
-	return world->getBlockMaterial(i, j, k)->getBurning();
+	// 1.16.5 LavaBlock.isFlammable -> material.isFlammable(): the Nether woods
+	// and plants are fireproof there. Without this, lava next to a crimson
+	// forest lit a fire every few ticks, and each fire is a full light flood
+	// (40-75 ms per tick on the Xbox, measured 07-12).
+	if (!world->getBlockMaterial(i, j, k)->getBurning())
+		return false;
+	return !NewFeatures::isFireproof1165(world->getBlockId(i, j, k));
 }
 
 bool BlockStationary::getBlocksMovement(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k)
