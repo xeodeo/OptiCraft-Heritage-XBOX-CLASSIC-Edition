@@ -2,8 +2,8 @@
 // Los navegadores no dejan sonar una página al abrirla: la música arranca con el
 // primer clic/tecla del visitante. El botón ♪ la silencia y se recuerda.
 (function () {
-  var TRACKS = ['audio/calm1.ogg', 'audio/calm2.ogg', 'audio/calm3.ogg'];
-  var MUSIC_VOL = 0.12, CLICK_VOL = 0.35;
+  var TRACKS = ['audio/cancion1.ogg', 'audio/cancion2.ogg', 'audio/cancion3.ogg', 'audio/cancion4.ogg'];
+  var MUSIC_VOL = 0.35, CLICK_VOL = 0.35;
   var KEY = 'oc-musica';
   var off = false;
   try { off = localStorage.getItem(KEY) === 'off'; } catch (e) {}
@@ -13,7 +13,9 @@
   music.volume = MUSIC_VOL;
   var idx = Math.floor(Math.random() * TRACKS.length);
   music.addEventListener('ended', function () {
-    idx = (idx + 1) % TRACKS.length;
+    // Siguiente al azar, sin repetir la que acaba de sonar.
+    var next = Math.floor(Math.random() * (TRACKS.length - 1));
+    idx = next >= idx ? next + 1 : next;
     music.src = TRACKS[idx];
     music.play().catch(function () {});
   });
