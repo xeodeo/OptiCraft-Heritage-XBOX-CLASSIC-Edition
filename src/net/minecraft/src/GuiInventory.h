@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GuiContainer.h"
+#include <vector>
 
 class EntityPlayer;
 
@@ -11,7 +12,9 @@ public:
 	GuiInventory(EntityPlayer *player);
 
 	void initGui() override;
+	void onGuiClosed() override;
 	void updateScreen() override;
+	Slot *getControllerNavigationTarget(Slot *selected, int_t dirX, int_t dirY) override;
 
 protected:
 	void drawGuiContainerForegroundLayer() override;
@@ -25,9 +28,23 @@ protected:
 	void keyTyped(char_t c, int_t key) override;
 
 private:
+	struct SavedSlotPos
+	{
+		int_t x;
+		int_t y;
+	};
+
+	bool isLegacyUi() const;
+	bool hasOffhandSlot() const;
+	void applySlotLayout();
+	void restoreSlotPositions();
+	void drawLegacyBackground(int_t guiX, int_t guiY);
+	void drawLegacySunkenBox(int_t x, int_t y, int_t w, int_t h, int_t fillColor);
 	void displayDebuffEffects();
 
 	EntityPlayer *inventoryPlayer;
+	std::vector<SavedSlotPos> savedSlotPositions;
+	bool legacyLayout;
 	float_t xSize_lo;
 	float_t ySize_lo;
 };
