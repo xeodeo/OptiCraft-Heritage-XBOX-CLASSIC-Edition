@@ -49,7 +49,7 @@ HEADER = os.path.join(ROOT, "src", "net", "minecraft", "src", "SoundEvents1165Da
 FOLDER = "sound1165"
 
 # Whole folders kept for content still to come (bell, piglin/brute/hoglin).
-WANTED = re.compile(r"minecraft/sounds/(block/(lantern|chain|lodestone|bell|soul_sand|soul_soil)/|item/crossbow/|"
+WANTED = re.compile(r"minecraft/sounds/(block/(lantern|chain|lodestone|bell|soul_sand|soul_soil)/|item/crossbow/|item/shield/|"
                     r"records/pigstep|mob/piglin/|mob/piglin_brute/|mob/hoglin/|mob/zoglin/|enchant/soulspeed/)")
 
 # 1.16.5 SoundEvents the port plays. Add here, rerun, rebuild.
@@ -77,6 +77,8 @@ EVENTS = [
     "entity.piglin.retreat", "entity.piglin.step",
     "entity.piglin_brute.ambient", "entity.piglin_brute.angry", "entity.piglin_brute.converted_to_zombified",
     "entity.piglin_brute.death", "entity.piglin_brute.hurt", "entity.piglin_brute.step",
+    # ShieldItem (agy 174): Player.blockUsingShield / hurtCurrentlyUsedShield.
+    "item.shield.block", "item.shield.break",
 ]
 
 

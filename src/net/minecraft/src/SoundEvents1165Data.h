@@ -296,6 +296,12 @@ static const Entry kEntries[] = {
     {"item/crossbow/shoot1", 0.8f, 1.0f, 1, 16, false},
     {"item/crossbow/shoot2", 0.8f, 1.0f, 1, 16, false},
     {"item/crossbow/shoot3", 0.8f, 1.0f, 1, 16, false},
+    {"item/shield/block1", 1.0f, 1.0f, 1, 16, false},
+    {"item/shield/block2", 1.0f, 1.0f, 1, 16, false},
+    {"item/shield/block3", 1.0f, 1.0f, 1, 16, false},
+    {"item/shield/block4", 1.0f, 1.0f, 1, 16, false},
+    {"item/shield/block5", 1.0f, 1.0f, 1, 16, false},
+    {"random/break", 1.0f, 1.0f, 1, 16, false},
     {"enchant/soulspeed/soulspeed1", 0.25f, 1.0f, 1, 12, false},
     {"enchant/soulspeed/soulspeed2", 0.25f, 1.0f, 1, 12, false},
     {"enchant/soulspeed/soulspeed3", 0.25f, 1.0f, 1, 12, false},
@@ -370,8 +376,10 @@ static const Event kEvents[] = {
     {"item.crossbow.quick_charge_2", 263, 8},
     {"item.crossbow.quick_charge_3", 271, 8},
     {"item.crossbow.shoot", 279, 9},
-    {"particle.soul_escape", 288, 13},
+    {"item.shield.block", 288, 5},
+    {"item.shield.break", 293, 1},
+    {"particle.soul_escape", 294, 13},
 };
 
-constexpr int kEventCount = 59;
+constexpr int kEventCount = 61;
 }
