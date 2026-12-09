@@ -241,6 +241,7 @@ TickBlame s_scheduledBlame = {};
 #include "platform/Profiler.h"
 #include "platform/WorkProfiler.h"
 #include "platform/ExtendedProfiler.h"
+#include "xbox/system/XboxWatchdog.h"
 #if PLATFORM_FAST_BLOCK_COLLISIONS || PLATFORM_EARLY_COLLISION_EXIT || PLATFORM_FLOAT_COLLISION_SWEEP
 #include "platform/world/PlatformBlockCollisionSweeper.h"
 #endif
@@ -4253,6 +4254,13 @@ void World::updateEntities()
             const long_t xboxOneStart = System::nanoTime();
             const char *xboxTypeName = typeid(*entity).name();
             const std::uint32_t xboxTopologyBefore = chunkProvider->getChunkTopologyVersion();
+            // Console 09-12-2026: the main thread sat 2 s in "entities" eating
+            // 8 MB until out of memory (31 skeletons, ghasts, magma cubes by a
+            // fortress). The watchdog now names the entity it is stuck on.
+            static char s_xboxEntityWho[96];
+            std::snprintf(s_xboxEntityWho, sizeof(s_xboxEntityWho), "%s at %d %d %d", xboxTypeName,
+                          static_cast<int>(entity->posX), static_cast<int>(entity->posY), static_cast<int>(entity->posZ));
+            XBOX_WATCHDOG_SUBPHASE("entities", s_xboxEntityWho);
 #endif
 #if PLATFORM_PS2 && MC_LOG_LEVEL > 0
             const bool isPs2Villager = (entity->getEntityClassID() == EntityVillager::CLASS_ID);
