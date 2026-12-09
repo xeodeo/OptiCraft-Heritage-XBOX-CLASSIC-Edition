@@ -103,7 +103,10 @@ bool legacyOptionsHideTitle(Minecraft *mc)
         return false;
     if (mc->displayHeight <= 480)
         return true;
-#if defined(PS2_PLATFORM)
+// Xbox too: in a world the banner (title-xbox.png, 1.2 MB as a texture) was
+// loaded each time Help & Options opened from pause, which is where free memory
+// hit its lowest in the Nether (console log 09-12-2026).
+#if defined(PS2_PLATFORM) || defined(XBOX_PLATFORM)
     if (mc->theWorld != nullptr)
         return true;
 #endif
