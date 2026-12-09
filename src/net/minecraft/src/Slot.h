@@ -24,6 +24,10 @@ public:
 	ItemStack *takeStack();
 	virtual void onSlotChanged();
 	virtual int_t getSlotStackLimit();
+	// Sentinel returned by getBackgroundIconIndex() for the 1.16.5 offhand slot:
+	// 1.5.2 /gui/items.png has no shield slot silhouette, so GuiContainer draws
+	// the 16x16 Mojang 1.16.5 empty_armor_slot_shield outline procedurally.
+	static constexpr int_t kOffhandBackgroundIcon = -2;
 	virtual int_t getBackgroundIconIndex();
 	virtual ItemStack *decrStackSize(int_t i);
 	virtual bool isSlotInInventory(IInventory *inv, int_t slot) { return inv == inventory && slot == slotIndex; }

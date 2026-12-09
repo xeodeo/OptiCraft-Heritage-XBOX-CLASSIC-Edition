@@ -14,6 +14,25 @@
 #include "NewFeatures.h"
 #include "World.h"
 
+namespace
+{
+// 1.16.5 InventoryMenu offhand slot: returns the empty-shield icon sentinel so
+// both survival (Java/Legacy) and creative (via SlotCreativeInventory) draw it.
+class SlotOffhand : public Slot
+{
+public:
+	SlotOffhand(IInventory *inv, int_t index, int_t x, int_t y)
+		: Slot(inv, index, x, y)
+	{
+	}
+
+	int_t getBackgroundIconIndex() override
+	{
+		return Slot::kOffhandBackgroundIcon;
+	}
+};
+}
+
 ContainerPlayer::ContainerPlayer(InventoryPlayer *inventoryplayer) :
 	ContainerPlayer(inventoryplayer, true)
 {
@@ -54,7 +73,7 @@ ContainerPlayer::ContainerPlayer(InventoryPlayer *inventoryplayer, bool_t flag)
 	// hotbar). Only in a local NewFeatures world: a 1.5.2 server's window has
 	// 45 slots and would reject a click on slot 45.
 	if (isSinglePlayer && thePlayer != nullptr && NewFeatures::enabledForWorld(thePlayer->worldObj))
-		addSlot(new Slot(inventoryplayer, InventoryPlayer::kOffhandSlot, 77, 62));
+		addSlot(new SlotOffhand(inventoryplayer, InventoryPlayer::kOffhandSlot, 77, 62));
 	onCraftMatrixChanged(craftMatrix);
 }
 
