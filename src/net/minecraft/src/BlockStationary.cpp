@@ -52,6 +52,10 @@ void BlockStationary::updateTick(World *world, int_t i, int_t j, int_t k, Random
 				{
 					i = baseX + random.nextInt(3) - 1;
 					k = baseZ + random.nextInt(3) - 1;
+					// 1.16.5 checks that the candidate chunk is loaded. Reading an
+					// absent neighbour here can otherwise generate it during a lava tick.
+					if (!world->blockExists(i, j, k))
+						return;
 					if (world->isAirBlock(i, j + 1, k) && getIsStationary(world, i, j, k))
 						world->setBlockWithNotify(i, j + 1, k, Block::fire->blockID);
 				}
@@ -62,6 +66,9 @@ void BlockStationary::updateTick(World *world, int_t i, int_t j, int_t k, Random
 		i += random.nextInt(3) - 1;
 		++j;
 		k += random.nextInt(3) - 1;
+		// Avoid a synchronous chunk load at a lava random-tick position.
+		if (!world->blockExists(i, j, k))
+			return;
 		int_t blockId = world->getBlockId(i, j, k);
 		if (blockId == 0)
 		{
