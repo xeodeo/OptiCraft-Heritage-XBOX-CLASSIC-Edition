@@ -19,6 +19,7 @@
 #include "java/Random.h"
 #include "java/System.h"
 #include "platform/Log.h"
+#include "platform/PlatformConfig.h"
 
 namespace
 {
@@ -516,6 +517,15 @@ bool ComponentBastionPiece::addComponentParts(World *world, Random &random, cons
         transformLocalPos(ent.x, ent.y, ent.z, MIRROR_NONE, rot, 0, 0, originX, originY, originZ, wx, wy, wz);
         if (!chunkBounds.isVecInside(wx, wy, wz) || wy <= 1 || wy >= 125)
             continue;
+#if PLATFORM_XBOX || PLATFORM_PS2
+        // Consoles spawn half of the template inhabitants (26-41 per bastion in
+        // 1.16.5). Console 09-12-2026: the Nether already sits at 6-10 MB free
+        // and 31 skeletons by a fortress ran it out of memory; piglins carry a
+        // Brain each. The pick hashes the position, not the Random, so the
+        // chests and blocks placed after this stay the same as on PC.
+        if (((wx * 31 + wz * 17 + wy * 7) & 1) != 0)
+            continue;
+#endif
         spawnBastionEntity(world, random, ent.kind, wx, wy, wz);
     }
 
