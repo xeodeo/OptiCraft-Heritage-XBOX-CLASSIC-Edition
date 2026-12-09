@@ -13,6 +13,7 @@
 #include "MapGenCavesHell.h"
 #include "MapGenNetherBridge.h"
 #include "MapGenRuinedPortal.h"
+#include "MapGenBastion.h"
 #include "WorldGenHellLava.h"
 #include "WorldGenMinable.h"
 #include "WorldGenFire.h"
@@ -162,6 +163,7 @@ ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 	, caveGenerator(nullptr)
 	, netherBridgeGenerator(nullptr)
 	, ruinedPortalGenerator(nullptr)
+	, bastionGenerator(nullptr)
 	, modernGenerator(nullptr)
 	, modernDecorator(nullptr)
 	, modernCache(nullptr)
@@ -179,6 +181,7 @@ ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 		modernDecorator = new Nether1165::Decorator(*modernGenerator);
 		modernCache = new ModernTerrainCache();
 		ruinedPortalGenerator = new MapGenRuinedPortal(true);
+		bastionGenerator = new MapGenBastion(modernGenerator);
 	}
 }
 
@@ -187,6 +190,7 @@ ChunkProviderHell::~ChunkProviderHell()
 	delete caveGenerator;
 	delete netherBridgeGenerator;
 	delete ruinedPortalGenerator;
+	delete bastionGenerator;
 	delete modernCache;
 	delete modernDecorator;
 	delete modernGenerator;
@@ -378,6 +382,8 @@ Chunk *ChunkProviderHell::provideChunk(int_t i, int_t j)
 	replaceHellBlocks(i, j, abyte0.data());
 	caveGenerator->generate(this, worldObj, i, j, abyte0.data());
 	netherBridgeGenerator->generate(this, worldObj, i, j, abyte0.data());
+	if (bastionGenerator != nullptr)
+		bastionGenerator->generate(this, worldObj, i, j, abyte0.data());
 	if (ruinedPortalGenerator != nullptr)
 		ruinedPortalGenerator->generate(this, worldObj, i, j, abyte0.data());
 	Chunk *chunk = new Chunk(worldObj, abyte0, i, j);
@@ -600,6 +606,8 @@ void ChunkProviderHell::populateModern(IChunkProvider *ichunkprovider, int_t i, 
 {
 	BlockSand::fallInstantly = true;
 	netherBridgeGenerator->generateStructuresInChunk(worldObj, hellRNG, i, j);
+	if (bastionGenerator != nullptr)
+		bastionGenerator->generateStructuresInChunk(worldObj, hellRNG, i, j);
 	if (ruinedPortalGenerator != nullptr)
 		ruinedPortalGenerator->generateStructuresInChunk(worldObj, hellRNG, i, j);
 	ModernDecorationLevel level(worldObj, ichunkprovider, *modernGenerator, *modernCache);
@@ -655,6 +663,8 @@ Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 			abyte0[n] = static_cast<byte_t>(id);
 	}
 	netherBridgeGenerator->generate(this, worldObj, i, j, abyte0.data());
+	if (bastionGenerator != nullptr)
+		bastionGenerator->generate(this, worldObj, i, j, abyte0.data());
 	if (ruinedPortalGenerator != nullptr)
 		ruinedPortalGenerator->generate(this, worldObj, i, j, abyte0.data());
 	Chunk *chunk = new Chunk(worldObj, abyte0, i, j);
@@ -947,6 +957,8 @@ void ChunkProviderHell::recreateStructures(int_t x, int_t z)
 {
 	if (netherBridgeGenerator != nullptr)
 		netherBridgeGenerator->generate(this, worldObj, x, z, nullptr);
+	if (bastionGenerator != nullptr)
+		bastionGenerator->generate(this, worldObj, x, z, nullptr);
 	if (ruinedPortalGenerator != nullptr)
 		ruinedPortalGenerator->generate(this, worldObj, x, z, nullptr);
 }
