@@ -11,6 +11,7 @@
 #include "platform/Diagnostics.h"
 #include "platform/Log.h"
 #include "java/System.h"
+#include "java/IOUtil.h"
 #include "platform/chunks/ChunkMemoryPolicy.h"
 #include "Block.h"
 #include "AnvilChunkLoaderPending.h"
@@ -345,6 +346,54 @@ void AnvilChunkLoader::saveChunk(World *world, Chunk *chunk)
 }
 
 
+namespace
+{
+// Console log 09-12-2026: saving a chunk next to flowing lava took 60-200 ms,
+// almost all of it in "ticks" (192 ms for 607 pending ticks). Each tick was an
+// NBTTagCompound with six named NBTTagInts: ~20 small allocations per tick on
+// the Xbox heap, on the game thread. This tag keeps the six ints packed and
+// writes the exact bytes NBTTagList-of-compounds would (Java 1.5.2 TileTicks:
+// i, x, y, z, t, p), so the region file is unchanged. Reading back goes
+// through the normal NBT reader, which builds a plain NBTTagList; the pending
+// save path re-serializes through writeTagContents, so it sees the same bytes.
+class PackedTileTicksTag : public NBTBase
+{
+public:
+    struct Tick { int_t i, x, y, z, t, p; };
+    std::vector<Tick> ticks;
+
+    void writeTagContents(std::ostream &out) override
+    {
+        static const jstring kKeys[6] = { jstring("i"), jstring("x"), jstring("y"), jstring("z"), jstring("t"), jstring("p") };
+        IOUtil::writeByte(out, ticks.empty() ? 1 : 10);   // NBTTagList: element type (1 when empty, as NBTTagList)
+        IOUtil::writeInt(out, static_cast<int_t>(ticks.size()));
+        for (const Tick &tick : ticks)
+        {
+            const int_t values[6] = { tick.i, tick.x, tick.y, tick.z, tick.t, tick.p };
+            for (int k = 0; k < 6; ++k)
+            {
+                IOUtil::writeByte(out, 3);                // NBTTagInt
+                IOUtil::writeUTF(out, kKeys[k]);
+                IOUtil::writeInt(out, values[k]);
+            }
+            IOUtil::writeByte(out, 0);                    // end of compound
+        }
+    }
+    void readTagContents(std::istream &) override
+    {
+        throw std::runtime_error("PackedTileTicksTag is write-only");
+    }
+    byte_t getType() override { return 9; }
+    NBTBase *copy() override
+    {
+        PackedTileTicksTag *copy = new PackedTileTicksTag();
+        copy->setKey(getKey());
+        copy->ticks = ticks;
+        return copy;
+    }
+};
+}
+
 void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompound *level)
 {
 #if PLATFORM_XBOX || PLATFORM_PS2
@@ -480,24 +529,20 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
     if (!pending.empty())
     {
         const long_t now = world->getTotalWorldTime();
-        NBTTagList *ticks = new NBTTagList();
+        PackedTileTicksTag *ticks = new PackedTileTicksTag();
+        ticks->ticks.reserve(pending.size());
         for (NextTickListEntry *entry : pending)
         {
             if (entry == nullptr)
                 continue;
-            NBTTagCompound *tick = new NBTTagCompound();
-            tick->setInteger("i", entry->blockID);
-            tick->setInteger("x", entry->xCoord);
-            tick->setInteger("y", entry->yCoord);
-            tick->setInteger("z", entry->zCoord);
-            tick->setInteger("t", JavaArithmetic::longToInt(JavaArithmetic::longSub(entry->scheduledTime, now)));
-            tick->setInteger("p", entry->priority);
-            ticks->appendTag(tick);
+            ticks->ticks.push_back({ entry->blockID, entry->xCoord, entry->yCoord, entry->zCoord,
+                                     JavaArithmetic::longToInt(JavaArithmetic::longSub(entry->scheduledTime, now)),
+                                     entry->priority });
         }
         level->setTag("TileTicks", ticks);
 #if PLATFORM_XBOX || PLATFORM_PS2
         s_saveTicksMs = (System::nanoTime() - stageT) / 1e6;
-        s_saveTickCount = static_cast<int>(ticks->tagCount());
+        s_saveTickCount = static_cast<int>(ticks->ticks.size());
 #endif
     }
 }
