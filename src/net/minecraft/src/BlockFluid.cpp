@@ -449,12 +449,21 @@ void BlockFluid::checkForHarden(World *world, int_t i, int_t j, int_t k)
 	}
 	if (blockMaterial == Material::lava)
 	{
+		// Console log 09-12-2026: lava turning still on a chunk edge spent
+		// 20-96 ms here, every case on x or z & 15 == 0: reading the neighbour
+		// loaded (or generated) the next chunk on the game thread. An unloaded
+		// neighbour cannot be holding water that is flowing into this lava, so
+		// it is skipped, as the stationary-lava fire check already does.
+		auto isWater = [world](int_t x, int_t y, int_t z)
+		{
+			return world->blockExists(x, y, z) && world->getBlockMaterial(x, y, z) == Material::water;
+		};
 		bool flag = false;
-		if (flag || world->getBlockMaterial(i, j, k - 1) == Material::water) flag = true;
-		if (flag || world->getBlockMaterial(i, j, k + 1) == Material::water) flag = true;
-		if (flag || world->getBlockMaterial(i - 1, j, k) == Material::water) flag = true;
-		if (flag || world->getBlockMaterial(i + 1, j, k) == Material::water) flag = true;
-		if (flag || world->getBlockMaterial(i, j + 1, k) == Material::water) flag = true;
+		if (flag || isWater(i, j, k - 1)) flag = true;
+		if (flag || isWater(i, j, k + 1)) flag = true;
+		if (flag || isWater(i - 1, j, k)) flag = true;
+		if (flag || isWater(i + 1, j, k)) flag = true;
+		if (flag || isWater(i, j + 1, k)) flag = true;
 		if (flag)
 		{
 			int_t l = world->getBlockMetadata(i, j, k);
