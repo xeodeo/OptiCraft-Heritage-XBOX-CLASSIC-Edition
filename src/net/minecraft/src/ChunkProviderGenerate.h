@@ -25,6 +25,7 @@ class MapGenStructure;
 class MapGenVillage;
 class MapGenStronghold;
 class MapGenScatteredFeature;
+class MapGenRuinedPortal;
 class IProgressUpdate;
 class WorldChunkManager;
 
@@ -99,8 +100,9 @@ private:
 	// Mineshafts, villages and strongholds in one source sweep
 	// (MapGenBase::generateRangeShared); the three used to walk the same 17x17
 	// columns and derive the same per-column seed independently.
+	static constexpr int_t MAX_STRUCTURE_GENERATORS = 5;
 	void generateStructures(int_t chunkX, int_t chunkZ, byte_t *blocks);
-	int_t structureGenerators(MapGenStructure *out[4]) const;
+	int_t structureGenerators(MapGenStructure *out[MAX_STRUCTURE_GENERATORS]) const;
 	// Bounds the three structure caches around the chunk just generated; see
 	// PLATFORM_STRUCTURE_START_RETENTION_BLOCKS.
 	void trimStructureStarts(int_t chunkX, int_t chunkZ);
@@ -156,6 +158,8 @@ private:
 	MapGenVillage *villageGenerator;
 	MapGenStronghold *strongholdGenerator;
 	MapGenScatteredFeature *scatteredFeatureGenerator;
+	// Mojang 1.16.5 Ruined Portals (only created for NewFeatures worlds).
+	MapGenRuinedPortal *ruinedPortalGenerator;
 
 	std::vector<BiomeGenBase *> biomesForGeneration;
 #if PLATFORM_USE_HEIGHTMAP_TERRAIN

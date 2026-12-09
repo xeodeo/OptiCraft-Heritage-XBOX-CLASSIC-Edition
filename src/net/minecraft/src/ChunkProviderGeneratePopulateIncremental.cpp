@@ -11,6 +11,7 @@
 #include "MapGenMineshaft.h"
 #include "MapGenStronghold.h"
 #include "MapGenScatteredFeature.h"
+#include "MapGenRuinedPortal.h"
 #include "MapGenVillage.h"
 #include "SpawnerAnimals.h"
 #include "World.h"
@@ -105,6 +106,8 @@ bool ChunkProviderGenerate::advancePopulateTask()
                 strongholdGenerator->generateStructuresInChunk(worldObj, random, task.chunkX, task.chunkZ);
                 if (scatteredFeatureGenerator != nullptr)
                     scatteredFeatureGenerator->generateStructuresInChunk(worldObj, random, task.chunkX, task.chunkZ);
+                if (ruinedPortalGenerator != nullptr)
+                    ruinedPortalGenerator->generateStructuresInChunk(worldObj, random, task.chunkX, task.chunkZ);
             }
             else
             {
