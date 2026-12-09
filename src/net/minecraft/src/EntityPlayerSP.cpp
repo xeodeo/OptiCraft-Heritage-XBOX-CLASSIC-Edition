@@ -552,6 +552,22 @@ void EntityPlayerSP::sendChatMessage(const std::string &message)
 		mc->ingameGUI->addChatMessage("<" + static_cast<const std::string &>(username) + "> " + message);
 }
 
+// Java 1.5.2 EntityPlayer.updateRidden(): holding sneak gets you off any mount.
+// The 1.2.5 base only dismounted by using the mount again, and the strider
+// (buzon 178) mounts only when empty, so on it there was no way off. Reads the
+// sneak button itself, not isSneaking(): the admin "Sneak" toggle forces that
+// on and would throw you off the moment you mounted.
+void EntityPlayerSP::updateRidden()
+{
+	if (!worldObj->multiplayerWorld && ridingEntity != nullptr && movementInput != nullptr
+	    && movementInput->sneak && !sleeping)
+	{
+		mountEntity(nullptr);
+		return;
+	}
+	EntityPlayer::updateRidden();
+}
+
 bool EntityPlayerSP::isSneaking()
 {
 	if (AdminHooks::onFor(AdminHooks::Sneak, this) && !sleeping)

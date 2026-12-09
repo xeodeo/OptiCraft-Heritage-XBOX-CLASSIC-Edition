@@ -26,6 +26,7 @@ public:
 	void moveEntity(double d, double d1, double d2) override;
 	void updatePlayerActionState() override;
 	void onLivingUpdate() override;
+	void updateRidden() override;
 	void setSprinting(bool value) override;
 	float getFOVMultiplier();
 	void resetPlayerKeyState();

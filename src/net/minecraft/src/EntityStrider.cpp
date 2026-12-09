@@ -556,6 +556,11 @@ void EntityStrider::moveEntityWithHeading(float strafe, float forward)
         rotationYaw = rider->rotationYaw;
         prevRotationYaw = rotationYaw;
         rotationPitch = rider->rotationPitch * 0.5f;
+        // Entity::updateRidden (1.2.5) adds the mount's turn of this tick to the
+        // rider, so a pitch copied from the rider came back to the camera half a
+        // tick later: looking up/down lagged and drifted (user 09-12). Same as
+        // prevRotationYaw above: no delta, the camera stays the player's.
+        prevRotationPitch = rotationPitch;
         setRotation(rotationYaw, rotationPitch);
         renderYawOffset = rotationYaw;
         rotationYawHead = rotationYaw;
