@@ -20,6 +20,7 @@
 #include "MapGenVillage.h"
 #include "MapGenStronghold.h"
 #include "MapGenScatteredFeature.h"
+#include "MapGenRuinedPortal.h"
 #include "NewFeatures.h"
 #include "SpawnerAnimals.h"
 #include "WorldChunkManager.h"
@@ -126,6 +127,7 @@ ChunkProviderGenerate::ChunkProviderGenerate(World *world, long_t seed, bool map
 		villageGenerator = new MapGenVillage(0);
 		strongholdGenerator = new MapGenStronghold();
 		scatteredFeatureGenerator = new MapGenScatteredFeature();
+		ruinedPortalGenerator = NewFeatures::enabledForWorld(world) ? new MapGenRuinedPortal(false) : nullptr;
 	}
 	else
 	{
@@ -133,6 +135,7 @@ ChunkProviderGenerate::ChunkProviderGenerate(World *world, long_t seed, bool map
 		villageGenerator = nullptr;
 		strongholdGenerator = nullptr;
 		scatteredFeatureGenerator = nullptr;
+		ruinedPortalGenerator = nullptr;
 	}
 	std::memset(field_914_i, 0, sizeof(field_914_i));
 #if PLATFORM_FAST_BIOME_BLEND
@@ -163,6 +166,7 @@ ChunkProviderGenerate::~ChunkProviderGenerate()
 	delete villageGenerator;
 	delete strongholdGenerator;
 	delete scatteredFeatureGenerator;
+	delete ruinedPortalGenerator;
 }
 
 WorldChunkManager *ChunkProviderGenerate::generationWorldChunkManager() const
@@ -492,11 +496,11 @@ bool ChunkProviderGenerate::generateRavinesStep(int_t chunkX, int_t chunkZ, byte
 
 bool ChunkProviderGenerate::generateStructuresStep(int_t chunkX, int_t chunkZ, byte_t *blocks, int_t &cursor)
 {
-	MapGenStructure *structureMapGenerators[4];
+	MapGenStructure *structureMapGenerators[MAX_STRUCTURE_GENERATORS];
 	const int_t count = structureGenerators(structureMapGenerators);
 	if (count == 0)
 		return true;
-	MapGenBase *generators[4];
+	MapGenBase *generators[MAX_STRUCTURE_GENERATORS];
 	for (int_t index = 0; index < count; ++index)
 		generators[index] = structureMapGenerators[index];
 	WorldLoadTrace::step("structures");
@@ -505,24 +509,27 @@ bool ChunkProviderGenerate::generateStructuresStep(int_t chunkX, int_t chunkZ, b
 }
 #endif
 
-int_t ChunkProviderGenerate::structureGenerators(MapGenStructure *out[4]) const
+int_t ChunkProviderGenerate::structureGenerators(MapGenStructure *out[MAX_STRUCTURE_GENERATORS]) const
 {
 	if (!mapFeaturesEnabled)
 		return 0;
-	out[0] = mineshaftGenerator;
-	out[1] = villageGenerator;
-	out[2] = strongholdGenerator;
-	out[3] = scatteredFeatureGenerator;
-	return 4;
+	int_t count = 0;
+	out[count++] = mineshaftGenerator;
+	out[count++] = villageGenerator;
+	out[count++] = strongholdGenerator;
+	out[count++] = scatteredFeatureGenerator;
+	if (ruinedPortalGenerator != nullptr)
+		out[count++] = ruinedPortalGenerator;
+	return count;
 }
 
 void ChunkProviderGenerate::generateStructures(int_t chunkX, int_t chunkZ, byte_t *blocks)
 {
-	MapGenStructure *structureMapGenerators[4];
+	MapGenStructure *structureMapGenerators[MAX_STRUCTURE_GENERATORS];
 	const int_t count = structureGenerators(structureMapGenerators);
 	if (count == 0)
 		return;
-	MapGenBase *generators[4];
+	MapGenBase *generators[MAX_STRUCTURE_GENERATORS];
 	for (int_t index = 0; index < count; ++index)
 		generators[index] = structureMapGenerators[index];
 	WorldLoadTrace::step("structures");
@@ -545,6 +552,8 @@ void ChunkProviderGenerate::trimStructureStarts(int_t chunkX, int_t chunkZ)
 	villageGenerator->trimStructureStarts(minX, minZ, maxX, maxZ);
 	strongholdGenerator->trimStructureStarts(minX, minZ, maxX, maxZ);
 	scatteredFeatureGenerator->trimStructureStarts(minX, minZ, maxX, maxZ);
+	if (ruinedPortalGenerator != nullptr)
+		ruinedPortalGenerator->trimStructureStarts(minX, minZ, maxX, maxZ);
 #else
 	(void)chunkX;
 	(void)chunkZ;
@@ -1071,6 +1080,8 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 		villageGenerated = villageGenerator->generateStructuresInChunk(worldObj, rand, i, j);
 		strongholdGenerator->generateStructuresInChunk(worldObj, rand, i, j);
 		scatteredFeatureGenerator->generateStructuresInChunk(worldObj, rand, i, j);
+		if (ruinedPortalGenerator != nullptr)
+			ruinedPortalGenerator->generateStructuresInChunk(worldObj, rand, i, j);
 	}
 
 #if PLATFORM_POPULATE_LAKES
@@ -1210,6 +1221,8 @@ void ChunkProviderGenerate::recreateStructures(int_t x, int_t z)
 			strongholdGenerator->generate(this, worldObj, x, z, nullptr);
 		if (scatteredFeatureGenerator != nullptr)
 			scatteredFeatureGenerator->generate(this, worldObj, x, z, nullptr);
+		if (ruinedPortalGenerator != nullptr)
+			ruinedPortalGenerator->generate(this, worldObj, x, z, nullptr);
 		// Loaded chunks add starts too: keep the same bound as new chunks.
 		trimStructureStarts(x, z);
 	}

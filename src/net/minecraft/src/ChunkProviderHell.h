@@ -14,6 +14,7 @@ class World;
 class Chunk;
 class MapGenBase;
 class MapGenNetherBridge;
+class MapGenRuinedPortal;
 class IProgressUpdate;
 namespace Nether1165
 {
@@ -74,6 +75,8 @@ private:
 
 	MapGenBase *caveGenerator;  // field_4159_s
 	MapGenNetherBridge *netherBridgeGenerator;
+	// Mojang 1.16.5 Ruined Portals (Nether): only created for NewFeatures worlds.
+	MapGenRuinedPortal *ruinedPortalGenerator;
 	// From Mojang 1.16.5 (NoiseBasedChunkGenerator, nether settings): only
 	// created for NewFeatures worlds; nullptr keeps the 1.5.2 Nether untouched.
 	Nether1165::Generator *modernGenerator;
