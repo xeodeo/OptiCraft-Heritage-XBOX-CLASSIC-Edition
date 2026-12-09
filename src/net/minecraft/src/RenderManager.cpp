@@ -145,6 +145,8 @@
 #include "RenderHoglin.h"
 #include "EntityPiglin.h"
 #include "RenderPiglin.h"
+#include "EntityStrider.h"
+#include "RenderStrider.h"
 #include "mods/ModManager.h"
 #include "OpenGlHelper.h"
 #include <unordered_set>
@@ -255,6 +257,7 @@ void RenderManager::registerRenderers() {
     entityRenderMap[std::type_index(typeid(EntityZoglin))] = new RenderHoglin(true);
     entityRenderMap[std::type_index(typeid(EntityPiglin))] = new RenderPiglin(false);
     entityRenderMap[std::type_index(typeid(EntityPiglinBrute))] = new RenderPiglin(true);
+    entityRenderMap[std::type_index(typeid(EntityStrider))] = new RenderStrider();
 
     for (auto& pair : entityRenderMap) {
         pair.second->setRenderManager(this);

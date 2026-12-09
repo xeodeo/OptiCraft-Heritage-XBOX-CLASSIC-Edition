@@ -90,9 +90,10 @@ int s_bedTextureId = -1;
 int s_itemTextureId = -1;
 // from Mojang 1.16.5 SpectralArrowRenderer: entity/projectiles/spectral_arrow.png.
 int s_spectralArrowTextureId = -1;
-int s_entityTextureIds[NewFeatures::ENTITY_TEXTURE_COUNT] = {-1, -1, -1, -1, -1};
+int s_entityTextureIds[NewFeatures::ENTITY_TEXTURE_COUNT] = {-1, -1, -1, -1, -1, -1, -1, -1};
 const char *const kEntityTextureKeys[NewFeatures::ENTITY_TEXTURE_COUNT] = {
-    "hoglin", "zoglin", "piglin", "piglin_brute", "shield_base_nopattern"
+    "hoglin", "zoglin", "piglin", "piglin_brute", "shield_base_nopattern",
+    "strider", "strider_cold", "strider_saddle"
 };
 int s_signTextureIds[12] = {-1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
 int s_armorTextureIds[4] = {-1, -1, -1, -1};
@@ -1324,6 +1325,8 @@ int legacyCraftingGroupForItem(int itemId)
             return 1; // LEGACY_CRAFT_TOOL (swords too, like the vanilla ones)
         return 3; // sword, spear, armor -> LEGACY_CRAFT_ARMOUR
     }
+    if (itemId == Mojang1165Items::WARPED_FUNGUS_ON_A_STICK_ID)
+        return 5; // LEGACY_CRAFT_TRANSPORT (matches 1.16.5 TAB_TRANSPORTATION)
     return 6;
 }
 

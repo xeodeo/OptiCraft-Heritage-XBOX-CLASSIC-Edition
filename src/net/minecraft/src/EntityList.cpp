@@ -65,6 +65,7 @@
 #include "mods/chococraft/EntityChocobo.h"
 #include "EntityHoglin.h"
 #include "EntityPiglin.h"
+#include "EntityStrider.h"
 #include "EntityZoglin.h"
 #include "NBTTagCompound.h"
 #include "World.h"
@@ -267,6 +268,8 @@ static struct EntityListInit
         // and PIGLIN_BRUTE_SPAWN_EGG (5843472, 16380836).
         EntityList::addMapping<EntityPiglin>("Piglin", 109, 10051392, 16380836);
         EntityList::addMapping<EntityPiglinBrute>("PiglinBrute", 110, 5843472, 16380836);
+        // EntityType STRIDER, Items.STRIDER_SPAWN_EGG (10236982 = 0x9C3436, 5065037 = 0x4D494D).
+        EntityList::addMapping<EntityStrider>("Strider", 111, 10236982, 5065037);
 
         // Register EntityLiving subclasses with SpawnerAnimals so performSpawning can instantiate them.
         // Java used reflection (Class.getConstructor().newInstance()); here we register lambdas.
@@ -303,6 +306,7 @@ static struct EntityListInit
         SPAWN_REG(EntityZoglin);
         SPAWN_REG(EntityPiglin);
         SPAWN_REG(EntityPiglinBrute);
+        SPAWN_REG(EntityStrider);
         SpawnerAnimals_registerFactory(std::type_index(typeid(WitherSkeletonSpawn1165)), [](World *w) -> EntityLiving * {
             EntitySkeleton *s = new EntitySkeleton(w);
             s->setSkeletonType(1);

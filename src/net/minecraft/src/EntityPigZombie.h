@@ -43,6 +43,8 @@ protected:
 
 public:
 	ItemStack *getHeldItem() override;
+	// Allows 1.16.5 Strider jockeys to hold warped_fungus_on_a_stick instead of default gold sword.
+	void setHeldItemOverride(ItemStack *stack);
 
 private:
 	void becomeAngryAt(Entity *entity);

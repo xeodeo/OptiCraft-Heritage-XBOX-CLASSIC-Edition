@@ -18,6 +18,7 @@
 #include "ItemCrossbow.h"
 #include "ItemRecord.h"
 #include "ItemShield.h"
+#include "ItemWarpedFungusOnAStick.h"
 #include "ItemStack.h"
 #include "MathHelper.h"
 #include "NewFeature1165Blocks.h"
@@ -43,6 +44,7 @@ const Name kNames[] = {
     {"potion.glowing", "Glowing", "Luminiscencia"},
     {"crossbow", "Crossbow", "Ballesta"},
     {"shield", "Shield", "Escudo"},
+    {"warped_fungus_on_a_stick", "Warped Fungus on a Stick", "Caña con hongo distorsionado"},
     {"item.minecraft.crossbow.projectile", "Projectile:", "Proyectil:"},
     {"quick_charge", "Quick Charge", "Carga rápida"},
     {"multishot", "Multishot", "Multidisparo"},
@@ -52,6 +54,7 @@ const Name kNames[] = {
     {"entity.Zoglin", "Zoglin", "Zoglin"},
     {"entity.Piglin", "Piglin", "Piglin"},
     {"entity.PiglinBrute", "Piglin Brute", "Piglin bruto"},
+    {"entity.Strider", "Strider", "Lavagante"},
 };
 }
 
@@ -140,6 +143,7 @@ Item *musicDiscPigstep = nullptr;
 Item *spectralArrow = nullptr;
 Item *crossbow = nullptr;
 Item *shield = nullptr;
+Item *warpedFungusOnAStick = nullptr;
 
 void registerItems()
 {
@@ -168,6 +172,12 @@ void registerItems()
     // from Mojang 1.16.5 Items.SHIELD (ShieldItem, see ItemShield).
     shield = (new ItemShield(SHIELD_ID - 256))
         ->setItemName("shield");
+
+    // from Mojang 1.16.5 Items.WARPED_FUNGUS_ON_A_STICK (FoodOnAStickItem, durability 100).
+    warpedFungusOnAStick = (new ItemWarpedFungusOnAStick(WARPED_FUNGUS_ON_A_STICK_ID - 256))
+        ->setTextureFile("/newfeatures_items.png")
+        ->setIconIndex(ICON_WARPED_FUNGUS_ON_A_STICK)
+        ->setItemName("warped_fungus_on_a_stick");
 }
 
 void addRecipes(CraftingManager *manager)
@@ -198,6 +208,9 @@ void addRecipes(CraftingManager *manager)
                 manager->addRecipe(new ItemStack(shield, 1), { "W#W", "WWW", " W ", 'W', plank, '#', Item::ingotIron });
         }
     }
+    // from Mojang 1.16.5 recipe warped_fungus_on_a_stick: "# ", " X" (fishing rod + warped fungus).
+    if (manager != nullptr && warpedFungusOnAStick != nullptr && Item::fishingRod != nullptr && Block::warpedFungus != nullptr)
+        manager->addRecipe(new ItemStack(warpedFungusOnAStick, 1), { "# ", " X", '#', Item::fishingRod, 'X', Block::warpedFungus });
 }
 
 int findBowAmmoSlot(EntityPlayer *player)
@@ -230,6 +243,9 @@ void initCreativeTabs()
     // TAB_COMBAT, as Mojang 1.16.5 Items.SHIELD.
     if (shield != nullptr)
         shield->setCreativeTab(CreativeTabs::tabCombat);
+    // TAB_TRANSPORTATION, as Mojang 1.16.5 Items.WARPED_FUNGUS_ON_A_STICK.
+    if (warpedFungusOnAStick != nullptr)
+        warpedFungusOnAStick->setCreativeTab(CreativeTabs::tabTransport);
 }
 }
 
