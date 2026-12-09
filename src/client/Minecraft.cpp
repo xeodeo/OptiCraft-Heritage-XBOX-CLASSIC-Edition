@@ -205,19 +205,6 @@ namespace
         }
         return allValid;
     }
-#elif PLATFORM_XBOX && MC_LOG_LEVEL >= 1
-    // Xbox log builds (09-12-2026): a heap corruption crashed HeapFree while the
-    // closed crafting screen was deleted (write to 0 in RtlpCoalesceFreeBlocks),
-    // long after whatever damaged the heap. XAPI has one process heap and
-    // HeapValidate (XDK WinBase.h); checking it at every screen change names
-    // the screen that broke it.
-    bool validateProcessHeap(const char *stage)
-    {
-        if (HeapValidate(GetProcessHeap(), 0, nullptr) != FALSE)
-            return true;
-        MC_LOG_ERROR("heap", "Heap invalid at %s\n", stage != nullptr ? stage : "<unknown>");
-        return false;
-    }
 #else
     bool validateProcessHeap(const char *) { return true; }
 #endif
@@ -1454,13 +1441,6 @@ void Minecraft::displayGuiScreen(GuiScreen *guiscreen)
     // Back to the game: write the options changed in the menus now, once.
     if (guiscreen == nullptr && gameSettings != nullptr)
         gameSettings->flushPendingSave(true);
-#if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
-    {
-        static char s_heapStage[96];
-        std::snprintf(s_heapStage, sizeof(s_heapStage), "screen change from %s", currentScreen != nullptr ? typeid(*currentScreen).name() : "(none)");
-        validateProcessHeap(s_heapStage);
-    }
-#endif
     if (currentScreen != nullptr)
         currentScreen->onGuiClosed();
 #if PLATFORM_HAS_VIRTUAL_KEYBOARD
