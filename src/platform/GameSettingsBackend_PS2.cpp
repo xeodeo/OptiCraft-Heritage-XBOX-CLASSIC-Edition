@@ -55,6 +55,10 @@ void platformGameSettingsInitialize(GameSettings& settings)
 		settings.keyBindFlyUp->keyCode = PS2_KEY_DPAD_UP;
 	if (settings.keyBindFlyDown != nullptr)
 		settings.keyBindFlyDown->keyCode = PS2_KEY_DPAD_DOWN;
+	// D-pad left is unused by the PS2 layout; keep 1.16.5's offhand swap on a
+	// reachable pad button without displacing hotbar, movement, or crafting.
+	if (settings.keyBindSwapHands != nullptr)
+		settings.keyBindSwapHands->keyCode = PS2_KEY_DPAD_LEFT;
 	if (settings.keyBindChat != nullptr)
 		settings.keyBindChat->keyCode = lwjgl::Keyboard::KEY_NONE;
 	platformGameSettingsApplyLegacyCrafting(settings);
@@ -80,6 +84,8 @@ void platformGameSettingsResetControlBindings(GameSettings& settings)
 		settings.keyBindFlyUp->keyCode = PS2_KEY_DPAD_UP;
 	if (settings.keyBindFlyDown != nullptr)
 		settings.keyBindFlyDown->keyCode = PS2_KEY_DPAD_DOWN;
+	if (settings.keyBindSwapHands != nullptr)
+		settings.keyBindSwapHands->keyCode = PS2_KEY_DPAD_LEFT;
 	if (settings.keyBindChat != nullptr)
 		settings.keyBindChat->keyCode = lwjgl::Keyboard::KEY_NONE;
 	platformGameSettingsApplyLegacyCrafting(settings);
@@ -156,6 +162,8 @@ void platformGameSettingsFinalizeLoad(GameSettings& settings)
 	migrateKey(settings.keyBindTogglePerspective, PS2_KEY_R3);
 	migrateKey(settings.keyBindFlyUp, PS2_KEY_DPAD_UP);
 	migrateKey(settings.keyBindFlyDown, PS2_KEY_DPAD_DOWN);
+	if (settings.keyBindSwapHands != nullptr)
+		migrateKey(settings.keyBindSwapHands, PS2_KEY_DPAD_LEFT);
 	if (settings.keyBindChat != nullptr && settings.keyBindChat->keyCode < lwjgl::Keyboard::KEY_MAX)
 		settings.keyBindChat->keyCode = lwjgl::Keyboard::KEY_NONE;
 }
