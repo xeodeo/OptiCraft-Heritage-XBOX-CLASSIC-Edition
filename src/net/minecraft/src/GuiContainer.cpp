@@ -271,6 +271,10 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	for (int_t i = 0; i < (int_t)inventorySlots->slots.size(); i++)
 	{
 		Slot *slot = inventorySlots->slots[i];
+		// Hidden slots (crafting 0..4 in Legacy survival or Creative survival tab)
+		// live at negative coordinates and must not be drawn or highlighted.
+		if (slot == nullptr || slot->xDisplayPosition < 0 || slot->yDisplayPosition < 0)
+			continue;
 		drawSlotInventory(slot);
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
 		const bool selectedByController = slot == controllerSlot;
@@ -445,6 +449,35 @@ void GuiContainer::drawSlotInventory(Slot *slot)
 	if (stack == nullptr)
 	{
 		int_t icon = slot->getBackgroundIconIndex();
+		if (icon == Slot::kOffhandBackgroundIcon)
+		{
+			// Mojang 1.16.5 item/empty_armor_slot_shield.png (16x16): same single
+			// outline colour 0xff192022 as the 1.5.2 empty armour icons in /gui/items.png,
+			// drawn with rects so no newfeatures.pak texture is required.
+			constexpr int_t kColor = static_cast<int_t>(0xff192022u);
+			renderDisable(RenderCapability::Lighting);
+			renderDisable(RenderCapability::DepthTest);
+			drawRect(x + 7,  y + 1,  x + 9,  y + 2,  kColor);
+			drawRect(x + 4,  y + 2,  x + 7,  y + 3,  kColor);
+			drawRect(x + 9,  y + 2,  x + 12, y + 3,  kColor);
+			drawRect(x + 2,  y + 3,  x + 4,  y + 4,  kColor);
+			drawRect(x + 12, y + 3,  x + 14, y + 4,  kColor);
+			drawRect(x + 1,  y + 4,  x + 2,  y + 6,  kColor);
+			drawRect(x + 14, y + 4,  x + 15, y + 6,  kColor);
+			drawRect(x + 2,  y + 6,  x + 3,  y + 9,  kColor);
+			drawRect(x + 13, y + 6,  x + 14, y + 9,  kColor);
+			drawRect(x + 3,  y + 9,  x + 4,  y + 12, kColor);
+			drawRect(x + 12, y + 9,  x + 13, y + 12, kColor);
+			drawRect(x + 4,  y + 12, x + 5,  y + 13, kColor);
+			drawRect(x + 11, y + 12, x + 12, y + 13, kColor);
+			drawRect(x + 5,  y + 13, x + 7,  y + 14, kColor);
+			drawRect(x + 9,  y + 13, x + 11, y + 14, kColor);
+			drawRect(x + 7,  y + 14, x + 9,  y + 15, kColor);
+			renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+			renderEnable(RenderCapability::DepthTest);
+			renderEnable(RenderCapability::Lighting);
+			return;
+		}
 		if (icon >= 0)
 		{
 			renderDisable(RenderCapability::Lighting);
@@ -553,6 +586,8 @@ Slot *GuiContainer::getControllerNavigationTarget(Slot *, int_t, int_t)
 
 bool GuiContainer::getIsMouseOverSlot(Slot *slot, int_t mouseX, int_t mouseY)
 {
+	if (slot == nullptr || slot->xDisplayPosition < 0 || slot->yDisplayPosition < 0)
+		return false;
 	int_t guiX = guiLeft;
 	int_t guiY = guiTop;
 	int_t rx = mouseX - guiX;

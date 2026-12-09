@@ -612,6 +612,7 @@ void GuiContainerCreative::setCurrentCreativeTab(CreativeTabs *tab)
             }
             container->slots.clear();
 
+            const bool hasOffhand = playerContainer->slots.size() > 45;
             for (size_t i = 0; i < playerContainer->slots.size(); ++i)
             {
                 SlotCreativeInventory *creativeSlot = new SlotCreativeInventory(this, playerContainer->slots[i], (int)i);
@@ -621,7 +622,9 @@ void GuiContainerCreative::setCurrentCreativeTab(CreativeTabs *tab)
                     int armorIdx = (int)i - 5;
                     int col = armorIdx / 2;
                     int row = armorIdx % 2;
-                    creativeSlot->xDisplayPosition = 9 + col * 54;
+                    // Mojang 1.16.5 CreativeModeInventoryScreen shifts the armor+player
+                    // block +45 px right to make room for the offhand slot at (35,20).
+                    creativeSlot->xDisplayPosition = (hasOffhand ? 54 : 9) + col * 54;
                     creativeSlot->yDisplayPosition = 6 + row * 27;
                 }
                 else if (i < 5)
@@ -629,7 +632,14 @@ void GuiContainerCreative::setCurrentCreativeTab(CreativeTabs *tab)
                     creativeSlot->xDisplayPosition = -2000;
                     creativeSlot->yDisplayPosition = -2000;
                 }
-                else if (i < playerContainer->slots.size())
+                else if (i == 45)
+                {
+                    // Mojang 1.16.5 offhand slot on the creative survival-inventory tab.
+                    // Previously fell into the i>=36 branch and overlapped hotbar slot 0.
+                    creativeSlot->xDisplayPosition = 35;
+                    creativeSlot->yDisplayPosition = 20;
+                }
+                else if (i < 45)
                 {
                     int invIdx = (int)i - 9;
                     int col = invIdx % 9;
@@ -1003,9 +1013,29 @@ void GuiContainerCreative::drawGuiContainerBackgroundLayer(float_t)
         }
     }
 
+    EntityPlayer *bgPlayer = getContainerPlayer();
+    if (bgPlayer == nullptr && mc != nullptr) bgPlayer = mc->thePlayer;
+    const bool hasOffhand = (currentTab == CreativeTabs::tabInventory &&
+                             bgPlayer != nullptr && bgPlayer->inventorySlots != nullptr &&
+                             bgPlayer->inventorySlots->slots.size() > 45);
+
     std::string bgPath = "/gui/creative_inv/" + currentTab->getBackgroundImageName();
-    mc->renderEngine->bindTexture(mc->renderEngine->getTexture(bgPath.c_str()));
+    int_t bgTex = mc->renderEngine->getTexture(bgPath.c_str());
+    mc->renderEngine->bindTexture(bgTex);
     drawTexturedModalRect(guiLeft, guiTop, 0, 0, xSize, ySize);
+
+    if (hasOffhand)
+    {
+        // Patch 1.5.2 survival_inv.png in-place to match Mojang 1.16.5 tab_inventory.png
+        // pixel-for-pixel: erase the 1.5.2 (8,5)-(80,50) armor+player area, re-blit it at
+        // (53,5), and copy a slot frame to (34,19) for the offhand slot at (35,20).
+        renderDisable(RenderCapability::Lighting);
+        drawRect(guiLeft + 8, guiTop + 5, guiLeft + 80, guiTop + 50, static_cast<int_t>(0xffc6c6c6u));
+        renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+        mc->renderEngine->bindTexture(bgTex);
+        drawTexturedModalRect(guiLeft + 53, guiTop + 5, 8, 5, 72, 45);
+        drawTexturedModalRect(guiLeft + 34, guiTop + 19, 8, 53, 18, 18);
+    }
 
     if (searchField != nullptr && currentTab == CreativeTabs::tabAllSearch)
     {
@@ -1028,9 +1058,8 @@ void GuiContainerCreative::drawGuiContainerBackgroundLayer(float_t)
 
     if (currentTab == CreativeTabs::tabInventory)
     {
-        EntityPlayer *player = getContainerPlayer();
-        if (player == nullptr && mc != nullptr) player = mc->thePlayer;
-        drawPlayerOnGui(mc, guiLeft + 43, guiTop + 45, 20, (float_t)(guiLeft + 43) - xSize_lo, (float_t)(guiTop + 45 - 30) - ySize_lo, player);
+        const int_t playerX = guiLeft + (hasOffhand ? 88 : 43);
+        drawPlayerOnGui(mc, playerX, guiTop + 45, 20, (float_t)playerX - xSize_lo, (float_t)(guiTop + 45 - 30) - ySize_lo, bgPlayer);
     }
 
 #if PLATFORM_PS2
