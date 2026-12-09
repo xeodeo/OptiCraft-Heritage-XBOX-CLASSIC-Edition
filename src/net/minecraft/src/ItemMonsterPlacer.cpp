@@ -12,11 +12,11 @@
 #include "World.h"
 #include "NewFeatures.h"
 
-// The Mojang 1.16.5 Nether mobs (EntityList ids 107..110, buzon 166 step 3)
-// exist only in NewFeatures worlds.
+// The Mojang 1.16.5 Nether mobs (EntityList ids 107..111: Hoglin, Zoglin,
+// Piglin, PiglinBrute, Strider) exist only in NewFeatures worlds.
 static bool isNewFeaturesMob(int entityId)
 {
-    return entityId >= 107 && entityId <= 110;
+    return entityId >= 107 && entityId <= 111;
 }
 
 ItemMonsterPlacer::ItemMonsterPlacer(int id)

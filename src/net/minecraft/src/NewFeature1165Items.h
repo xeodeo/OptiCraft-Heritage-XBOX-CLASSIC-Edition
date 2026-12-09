@@ -30,7 +30,8 @@ constexpr int MUSIC_DISC_PIGSTEP_ID = 2354;
 constexpr int SPECTRAL_ARROW_ID = 2355;
 constexpr int CROSSBOW_ID = 2356;
 constexpr int SHIELD_ID = 2357;
-constexpr int LAST_ID = 2357;
+constexpr int WARPED_FUNGUS_ON_A_STICK_ID = 2358;
+constexpr int LAST_ID = 2358;
 
 // item/generated sprites in the NewFeatures item atlas (make_newfeatures_pak.py
 // MOJANG1165_ITEM_ICONS).
@@ -43,11 +44,13 @@ constexpr int ICON_CROSSBOW_PULLING_1 = 58;
 constexpr int ICON_CROSSBOW_PULLING_2 = 59;
 constexpr int ICON_CROSSBOW_ARROW = 85;
 constexpr int ICON_CROSSBOW_FIREWORK = 86;
+constexpr int ICON_WARPED_FUNGUS_ON_A_STICK = 87;
 
 extern Item *musicDiscPigstep;
 extern Item *spectralArrow;
 extern Item *crossbow;
 extern Item *shield;
+extern Item *warpedFungusOnAStick;
 
 // Recipes (CraftingManager), gated by output like the other NewFeatures items.
 void addRecipes(CraftingManager *manager);

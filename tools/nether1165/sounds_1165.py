@@ -50,7 +50,7 @@ FOLDER = "sound1165"
 
 # Whole folders kept for content still to come (bell, piglin/brute/hoglin).
 WANTED = re.compile(r"minecraft/sounds/(block/(lantern|chain|lodestone|bell|soul_sand|soul_soil)/|item/crossbow/|item/shield/|"
-                    r"records/pigstep|mob/piglin/|mob/piglin_brute/|mob/hoglin/|mob/zoglin/|enchant/soulspeed/)")
+                    r"records/pigstep|mob/piglin/|mob/piglin_brute/|mob/hoglin/|mob/zoglin/|mob/strider/|enchant/soulspeed/)")
 
 # 1.16.5 SoundEvents the port plays. Add here, rerun, rebuild.
 EVENTS = [
@@ -79,6 +79,10 @@ EVENTS = [
     "entity.piglin_brute.death", "entity.piglin_brute.hurt", "entity.piglin_brute.step",
     # ShieldItem (agy 174): Player.blockUsingShield / hurtCurrentlyUsedShield.
     "item.shield.block", "item.shield.break",
+    # Strider (agy 178): StriderEntity sounds from Mojang 1.16.5 sounds.json.
+    "entity.strider.ambient", "entity.strider.death", "entity.strider.eat",
+    "entity.strider.happy", "entity.strider.hurt", "entity.strider.retreat",
+    "entity.strider.saddle", "entity.strider.step", "entity.strider.step_lava",
 ]
 
 

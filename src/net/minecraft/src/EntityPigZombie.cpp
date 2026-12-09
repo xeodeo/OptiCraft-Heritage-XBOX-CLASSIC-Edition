@@ -178,5 +178,12 @@ void EntityPigZombie::dropRareDrop(int_t lootingRoll)
 
 ItemStack *EntityPigZombie::getHeldItem()
 {
-	return defaultHeldItem;
+	return heldItemInstance != nullptr ? heldItemInstance : defaultHeldItem;
+}
+
+void EntityPigZombie::setHeldItemOverride(ItemStack *stack)
+{
+	if (heldItemInstance != stack)
+		delete heldItemInstance;
+	heldItemInstance = stack;
 }

@@ -2,6 +2,7 @@
 #include "ItemStack.h"
 #include "EntityLiving.h"
 #include "EntityPig.h"
+#include "EntityStrider.h"
 
 ItemSaddle::ItemSaddle(int i)
     : Item(i) {
@@ -15,6 +16,12 @@ void ItemSaddle::useItemOnEntity(ItemStack* itemstack, EntityLiving* entitylivin
             entitypig->setSaddled(true);
             itemstack->stackSize--;
         }
+        return;
+    }
+    EntityStrider* strider = dynamic_cast<EntityStrider*>(entityliving);
+    if (strider != nullptr && strider->isSaddleable() && !strider->getSaddled()) {
+        strider->equipSaddle(true);
+        itemstack->stackSize--;
     }
 }
 

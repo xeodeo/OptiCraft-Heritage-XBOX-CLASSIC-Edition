@@ -7,6 +7,7 @@
 #include "EntityPigZombie.h"
 #include "EntityPiglin.h"
 #include "EntitySkeleton.h"
+#include "EntityStrider.h"
 #include "Nether1165Generator.h"
 
 #include <typeindex>
@@ -20,10 +21,9 @@ SpawnListEntry spawn(const std::type_info &type, int_t weight, int_t minCount, i
 }
 
 // From Mojang 1.16.5 VanillaBiomes.*Biome(): names, fog colours and the MONSTER
-// spawns with their 1.16.5 weights and group sizes. The hoglin and the piglin
-// are the 1.16.5 ports (buzon 166 step 3); the strider (a CREATURE in soul sand
-// valley and the others) is left out rather than replaced; everything else
-// keeps Mojang's numbers. Map colours are ours (1.16 has none).
+// / CREATURE spawns with their 1.16.5 weights and group sizes. The hoglin,
+// piglin (buzon 166 step 3) and strider (buzon 178) are the 1.16.5 ports;
+// everything else keeps Mojang's numbers. Map colours are ours (1.16 has none).
 BiomeGenNether1165::BiomeGenNether1165(int_t index)
 	: BiomeGenBase(Nether1165::BIOME_ID_BASE + index)
 	, netherIndex(index)
@@ -78,4 +78,7 @@ BiomeGenNether1165::BiomeGenNether1165(int_t index)
 		spawnableMonsterList.push_back(spawn(typeid(EntityPiglin), 15, 4, 4));
 		break;
 	}
+
+	// Mojang 1.16.5 VanillaBiomes: all 5 Nether biomes spawn Striders as CREATURE (weight 60, 1..2).
+	spawnableCreatureList.push_back(spawn(typeid(EntityStrider), 60, 1, 2));
 }

@@ -34,8 +34,10 @@
 #include "EntitySheep.h"
 #include "EntityZombie.h"
 #include "EntityOcelot.h"
+#include "NewFeatures.h"
 #include "WorldChunkManager.h"
 #include "WorldHeight.h"
+#include "WorldProvider.h"
 
 // Construct-on-first-use: avoids static init order fiasco when EntityList registers
 // factories before this TU's statics are initialized.
@@ -478,6 +480,17 @@ bool SpawnerAnimals::canCreatureTypeSpawnAtLocation(const EnumCreatureType &type
 #endif
     if (type.getCreatureMaterial() == Material::water)
         return world->getBlockMaterial(i, j, k)->getIsLiquid() && !world->isBlockNormalCube(i, j + 1, k);
+
+    // Mojang 1.16.5 Nether CREATURE spawning (buzon 178): Striders are the sole
+    // creature in the 1.16.5 Nether biomes and spawn on lava seas (air above lava).
+    if (type.getCreatureTag() == EnumCreatureTypeTag::creature_tag
+        && world->worldProvider != nullptr && world->worldProvider->isHellWorld
+        && NewFeatures::enabledForWorld(world))
+    {
+        return world->getBlockMaterial(i, j - 1, k) == Material::lava
+            && world->getBlockId(i, j, k) == 0
+            && world->getBlockId(i, j + 1, k) == 0;
+    }
 
     const int_t blockBelow = world->getBlockId(i, j - 1, k);
     return Block::isNormalCube(blockBelow)
