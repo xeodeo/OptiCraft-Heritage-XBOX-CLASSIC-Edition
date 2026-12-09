@@ -46,8 +46,10 @@ int_t resolveLegacyTitleTextureCached(LegacyTitleTextureCache &cache, RenderEngi
     if (!cache.resourceAvailable)
         return -1;
 
-    if (cache.texture >= 0 && renderTextureIsValid(cache.texture))
-        return cache.texture;
+    // No early return on the cached id: getTexture() is a map lookup, and it is
+    // also where a failed load gets retried. Returning the cached id kept the
+    // checkerboard forever once the logo failed to load while memory was low
+    // (user 09-12-2026: logo missing after leaving a world on the Xbox).
 
 #if PLATFORM_PS2
     // The banner is drawn scaled down to ~430 px; with the default nearest

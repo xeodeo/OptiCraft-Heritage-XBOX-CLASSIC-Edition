@@ -52,11 +52,24 @@ void drawLegacyFallbackBackground(Minecraft *mc, int_t width, int_t height)
     tessellator->draw();
 }
 
+#if defined(XBOX_PLATFORM)
+// Xbox: the loading screen inside a world (portal, respawn, saving on quit)
+// loaded the menu panorama (2 MB) and the title banner (1.2 MB) while the
+// world still held its memory: the lowest free memory of a Nether session and
+// the checkerboard logo after quitting (user/console log 09-12-2026).
+static bool legacyLoadingInWorld(Minecraft *mc)
+{
+    return mc != nullptr && mc->theWorld != nullptr;
+}
+#else
+static bool legacyLoadingInWorld(Minecraft *) { return false; }
+#endif
+
 void drawLegacyLoadingBackground(Minecraft *mc, int_t width, int_t height)
 {
     bool drewPanorama = false;
 #if !defined(PS2_PLATFORM)
-    if (mc != nullptr && mc->renderEngine != nullptr &&
+    if (mc != nullptr && mc->renderEngine != nullptr && !legacyLoadingInWorld(mc) &&
         mc->renderEngine->hasResource(legacyPanoramaResourcePath()))
     {
         drewPanorama = legacyDrawPanorama(mc, width, height, legacyScenePanoramaTimer(), 0.0f, 0.0f);
@@ -70,6 +83,8 @@ void drawLegacyLoadingBackground(Minecraft *mc, int_t width, int_t height)
 
 void drawLegacyLoadingTitle(Minecraft *mc, int_t width, int_t height)
 {
+    if (legacyLoadingInWorld(mc))
+        return;
     LegacyMainMenuLayout titleLayout{};
     titleLayout.titleY = std::max<int_t>(12, height / 12);
     titleLayout.titleMaxWidth = std::min<int_t>(360, width - 40);
