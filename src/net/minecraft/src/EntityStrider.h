@@ -29,6 +29,7 @@ public:
     void moveEntityWithHeading(float strafe, float forward) override;
     void fall(float distance) override;
     double getMountedYOffset() override;
+    bool turnsRiderView() const override { return false; }
 
     bool isWheat(ItemStack *stack) const override;
     bool interact(EntityPlayer *player) override;

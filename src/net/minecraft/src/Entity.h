@@ -178,6 +178,9 @@ public:
 	virtual AxisAlignedBB *getCollisionBox(Entity *entity);
 	virtual void updateRidden();
 	virtual void updateRiderPosition();
+	// Java 1.5.2 mounts (pig, minecart, boat) turn their rider's view with them.
+	// 1.16.5 mobs such as the strider never do: the passenger's camera is its own.
+	virtual bool turnsRiderView() const { return true; }
 	virtual double getYOffset();
 	virtual double getMountedYOffset();
 	virtual void mountEntity(Entity *entity);

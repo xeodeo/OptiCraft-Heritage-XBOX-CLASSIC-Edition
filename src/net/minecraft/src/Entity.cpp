@@ -1600,6 +1600,16 @@ void Entity::updateRidden()
 		return;
 	}
 	ridingEntity->updateRiderPosition();
+	if (!ridingEntity->turnsRiderView())
+	{
+		// Strider (user 10-12): putting the warped fungus stick away handed the
+		// AI back the strider's pitch (0), and the drop from rider pitch * 0.5
+		// came through here as a camera jump. Java 1.16.5 never passes a
+		// mount's turn to its passenger, so drop it, and any residue with it.
+		entityRiderYawDelta = 0.0;
+		entityRiderPitchDelta = 0.0;
+		return;
+	}
 	entityRiderYawDelta   += (double)(ridingEntity->rotationYaw - ridingEntity->prevRotationYaw);
 	entityRiderPitchDelta += (double)(ridingEntity->rotationPitch - ridingEntity->prevRotationPitch);
 	for (; entityRiderYawDelta   >= 180.0; entityRiderYawDelta   -= 360.0) {}
