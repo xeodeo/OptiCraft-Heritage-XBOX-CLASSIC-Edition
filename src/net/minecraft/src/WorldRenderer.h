@@ -9,6 +9,19 @@
 #include "platform/PlatformConfig.h"
 #include "Tessellator.h"
 
+#if PLATFORM_XBOX
+// Phases of the last incremental mesh step, for the Xbox "slow mesh step" log
+// (filled only when logging is compiled in; see WorldRendererPcLegacy.cpp).
+struct PcLegacyStepTimes
+{
+	std::uint32_t depUs = 0, deps = 0, depsCreated = 0;
+	std::uint32_t beginUs = 0, captureUs = 0, blocks = 0;
+	std::uint32_t specialUs = 0, specialBlocks = 0, slowBlockUs = 0;
+	int slowBlockId = 0;
+};
+extern PcLegacyStepTimes g_pcLegacyStepTimes;
+#endif
+
 class World;
 class TileEntity;
 class ICamera;

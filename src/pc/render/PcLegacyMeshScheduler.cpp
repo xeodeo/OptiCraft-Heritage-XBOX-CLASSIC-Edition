@@ -118,6 +118,11 @@ namespace
                 MC_LOG_WARN("xbox.mesh", "slow mesh step %.1fms at %d %d %d: published=%d fluid=%d other=%d\n",
                             (stepEndUs - stepStartUs) / 1000.0, (int)renderer->posX, (int)renderer->posY,
                             (int)renderer->posZ, (int)(WorldRenderer::chunksUpdated != publishedBefore), fluid, solid);
+                const PcLegacyStepTimes &t = g_pcLegacyStepTimes;
+                MC_LOG_WARN("xbox.mesh", "  phases: dep=%.1fms(n=%u new=%u) begin=%.1fms blocks=%u special=%.1fms(n=%u slowest id=%d %.1fms) capture=%.1fms\n",
+                            t.depUs / 1000.0, (unsigned)t.deps, (unsigned)t.depsCreated, t.beginUs / 1000.0, (unsigned)t.blocks,
+                            t.specialUs / 1000.0, (unsigned)t.specialBlocks, t.slowBlockId, t.slowBlockUs / 1000.0,
+                            t.captureUs / 1000.0);
             }
 #endif
             ++steps;

@@ -25,10 +25,18 @@
 #include "pc/render/PcLegacyStaticTileEntityMesh.h"
 #include "pc/render/PcLegacyStaticTileEntityPolicy.h"
 #include "platform/PlatformCompat.h"
+#include "platform/Log.h"
 #include "platform/PlatformTuning.h"
 #include "pc/tuning/PcLegacyTuning.h"
 #include "platform/RenderAPI.h"
 #include "xbox/system/XboxWatchdog.h"
+
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+// Basalt deltas (user 10-12-2026): mesh steps of 125-216 ms that publish
+// nothing, even for a section holding 23 blocks, while gen/load/pop stay low.
+// Split one step into its phases so the slow-step log names the one at fault.
+PcLegacyStepTimes g_pcLegacyStepTimes;
+#endif
 
 namespace
 {
@@ -297,6 +305,9 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
 {
     pcLegacyStepDidWork = false;
     const std::uint64_t stepStartUs = PlatformCompat::getMonotonicMicros();
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+    g_pcLegacyStepTimes = PcLegacyStepTimes();
+#endif
 
     if (worldObj == nullptr)
     {
@@ -337,7 +348,17 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
                 continue;
 
             XBOX_WATCHDOG_SUBPHASE("pcLegacyBuildStep", "getChunkFromChunkCoords");
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+            const bool existedBefore = worldObj->chunkExists(ccx, ccz);
+            const std::uint64_t depStartUs = PlatformCompat::getMonotonicMicros();
+#endif
             Chunk *neighbor = worldObj->getChunkFromChunkCoords(ccx, ccz);
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+            g_pcLegacyStepTimes.depUs += static_cast<std::uint32_t>(PlatformCompat::getMonotonicMicros() - depStartUs);
+            ++g_pcLegacyStepTimes.deps;
+            if (!existedBefore && worldObj->chunkExists(ccx, ccz))
+                ++g_pcLegacyStepTimes.depsCreated;
+#endif
             ++requestedDependencies;
             // Building against a missing column bakes air and wrong light into
             // this section's border, and nothing rebuilds it once the column
@@ -355,8 +376,16 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
 
     if (!pcLegacyBuildActive)
     {
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        const std::uint64_t beginStartUs = PlatformCompat::getMonotonicMicros();
+        const bool begun = pcLegacyBeginBuildState();
+        g_pcLegacyStepTimes.beginUs = static_cast<std::uint32_t>(PlatformCompat::getMonotonicMicros() - beginStartUs);
+        if (!begun)
+            return false;
+#else
         if (!pcLegacyBeginBuildState())
             return false;
+#endif
         pcLegacyBuildSourceAvailability = sourceAvailability;
         pcLegacyBuildSourceAvailabilityValid = true;
         pcLegacyStepDidWork = true;
@@ -483,15 +512,35 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
             }
             else
             {
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+                const std::uint64_t blockStartUs = PlatformCompat::getMonotonicMicros();
                 stepDrew |= renderblocks.renderBlockByRenderType(block, x, y, z);
+                const std::uint32_t blockUs = static_cast<std::uint32_t>(PlatformCompat::getMonotonicMicros() - blockStartUs);
+                g_pcLegacyStepTimes.specialUs += blockUs;
+                ++g_pcLegacyStepTimes.specialBlocks;
+                if (blockUs > g_pcLegacyStepTimes.slowBlockUs)
+                {
+                    g_pcLegacyStepTimes.slowBlockUs = blockUs;
+                    g_pcLegacyStepTimes.slowBlockId = static_cast<int>(id);
+                }
+#else
+                stepDrew |= renderblocks.renderBlockByRenderType(block, x, y, z);
+#endif
             }
         }
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        const std::uint64_t captureStartUs = PlatformCompat::getMonotonicMicros();
+#endif
         const bool textureGroupsCaptureOk = tessellator->captureTextureGroups(
             staging->extraTextureMeshes[pcLegacyBuildPass], true);
         const bool hadBaseVertices = tessellator->hasPendingVertices();
         const bool baseCaptureOk = tessellator->capture(staging->passMeshes[pcLegacyBuildPass], true);
         tessellator->setTranslationD(0.0, 0.0, 0.0);
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        g_pcLegacyStepTimes.captureUs += static_cast<std::uint32_t>(PlatformCompat::getMonotonicMicros() - captureStartUs);
+        g_pcLegacyStepTimes.blocks += static_cast<std::uint32_t>(processed);
+#endif
         if (!textureGroupsCaptureOk || (hadBaseVertices && !baseCaptureOk))
         {
             pcLegacyResetBuildState();
