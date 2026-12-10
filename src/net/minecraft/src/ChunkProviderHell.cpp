@@ -1215,6 +1215,20 @@ bool ChunkProviderHell::advanceGenerationTask()
 
 	case IncrementalGenerationTask::Stage::ModernStructures:
 	{
+		// While this task ran over several frames, a neighbour's decoration may
+		// have built this chunk into modernCache and written into it (a basalt
+		// column or fungus crossing the border). The cached copy is the same
+		// terrain plus those writes: take it, or they are lost and the decoration
+		// is cut at the chunk edge. The synchronous path checks the cache too.
+		{
+			ModernTerrainCache::Entry cached;
+			if (modernCache != nullptr && modernCache->take(genTask->cx, genTask->cz, cached))
+			{
+				genTask->palette.swap(cached.blocks);
+				std::memcpy(genTask->biomes, cached.biomes, sizeof genTask->biomes);
+				genTask->high.swap(cached.high);
+			}
+		}
 		const ulong_t chunkSeedBits = static_cast<ulong_t>(static_cast<long_t>(genTask->cx)) * 0x4f9939f508ULL
 		                            + static_cast<ulong_t>(static_cast<long_t>(genTask->cz)) * 0x1ef1565bd5ULL;
 		hellRNG.setSeed(JavaArithmetic::longFromBits(chunkSeedBits));
