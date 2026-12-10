@@ -22,6 +22,7 @@ class McRegionChunkLoader;
 class AnvilChunkLoader;
 class ChunkGenerationScheduler;
 class ChunkProviderHell;
+class ChunkProviderEnd;
 
 // net.minecraft.src.ChunkProvider
 class ChunkProvider : public IChunkProvider
@@ -98,6 +99,7 @@ private:
 	bool   drainPendingGeneration(int_t stepBudget, bool &publishedChunk);
 	bool   drainPendingGeneration(int_t stepBudget, long_t budgetNs, bool &publishedChunk);
 	bool   drainPendingNetherGeneration(ChunkProviderHell *hell, int_t stepBudget, long_t budgetNs, bool &publishedChunk);
+	bool   drainPendingEndGeneration(ChunkProviderEnd *end, int_t stepBudget, long_t budgetNs, bool &publishedChunk);
 	bool   canPopulateNetherChunk(int_t i, int_t j);
 	void   enqueueNetherPopulateIfReady(int_t i, int_t j);
 	void   cancelQueuedNetherPopulate(int_t i, int_t j);
