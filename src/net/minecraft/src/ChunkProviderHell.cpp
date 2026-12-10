@@ -1,6 +1,8 @@
+#include "platform/Log.h"
 #include "java/Math.h"
 #include "ChunkProviderHell.h"
 #include "java/Arithmetic.h"
+#include "java/System.h"
 
 #include <cmath>
 #include <cstring>
@@ -64,6 +66,7 @@ struct ChunkProviderHell::ModernTerrainCache
 	// 1.5.2 block id <-> palette, built on first use (the blocks exist by then).
 	std::vector<std::uint8_t> paletteOfId;
 	int_t idOfPalette[Nether1165::PALETTE_COUNT];
+	int_t missCount = 0;
 
 	Entry *find(int_t cx, int_t cz)
 	{
@@ -83,6 +86,7 @@ struct ChunkProviderHell::ModernTerrainCache
 	{
 		if (Entry *e = find(cx, cz))
 			return *e;
+		++missCount;
 		if (entries.size() >= MAX_ENTRIES)
 			entries.pop_back();
 		entries.emplace_front();
@@ -92,6 +96,20 @@ struct ChunkProviderHell::ModernTerrainCache
 		e.blocks.resize(16 * 16 * Nether1165::HEIGHT);
 		gen.generateChunk(cx, cz, e.blocks.data(), e.biomes);
 		return e;
+	}
+
+	void insertPrewarmed(int_t cx, int_t cz, std::vector<std::uint8_t> &blocks, const std::uint8_t biomes[256])
+	{
+		if (find(cx, cz) != nullptr)
+			return;
+		if (entries.size() >= MAX_ENTRIES)
+			entries.pop_back();
+		entries.emplace_front();
+		Entry &e = entries.front();
+		e.cx = cx;
+		e.cz = cz;
+		e.blocks.swap(blocks);
+		std::memcpy(e.biomes, biomes, sizeof e.biomes);
 	}
 
 	bool take(int_t cx, int_t cz, Entry &out)
@@ -167,6 +185,10 @@ ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 	, modernGenerator(nullptr)
 	, modernDecorator(nullptr)
 	, modernCache(nullptr)
+#if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+	, genTask(nullptr)
+	, popTask(nullptr)
+#endif
 {
 	field_4162_p.resize(256);
 	field_4161_q.resize(256);
@@ -187,6 +209,14 @@ ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 
 ChunkProviderHell::~ChunkProviderHell()
 {
+#if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+	cancelGenerationTask();
+	cancelPopulateTask();
+	delete genTask;
+	delete popTask;
+	genTask = nullptr;
+	popTask = nullptr;
+#endif
 	delete caveGenerator;
 	delete netherBridgeGenerator;
 	delete ruinedPortalGenerator;
@@ -604,15 +634,37 @@ private:
 // The fortress pieces still come first, from the 1.5.2 MapGenNetherBridge.
 void ChunkProviderHell::populateModern(IChunkProvider *ichunkprovider, int_t i, int_t j)
 {
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t t0 = System::nanoTime();
+	const int_t missesBefore = modernCache->missCount;
+#endif
 	BlockSand::fallInstantly = true;
 	netherBridgeGenerator->generateStructuresInChunk(worldObj, hellRNG, i, j);
 	if (bastionGenerator != nullptr)
 		bastionGenerator->generateStructuresInChunk(worldObj, hellRNG, i, j);
 	if (ruinedPortalGenerator != nullptr)
 		ruinedPortalGenerator->generateStructuresInChunk(worldObj, hellRNG, i, j);
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t tStruct = System::nanoTime();
+#endif
 	ModernDecorationLevel level(worldObj, ichunkprovider, *modernGenerator, *modernCache);
 	modernDecorator->decorate(level, i, j);
 	BlockSand::fallInstantly = false;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t tEnd = System::nanoTime();
+	const long_t totalUs = (tEnd - t0) / 1000LL;
+	if (totalUs >= 15000LL)
+	{
+		const int_t misses = modernCache->missCount - missesBefore;
+		MC_LOG_WARN("nether.pop",
+		            "sync (%d,%d) total=%.1fms struct=%.1f dec=%.1f cacheMiss=%d\n",
+		            i, j,
+		            static_cast<double>(totalUs) / 1000.0,
+		            static_cast<double>((tStruct - t0) / 1000LL) / 1000.0,
+		            static_cast<double>((tEnd - tStruct) / 1000LL) / 1000.0,
+		            misses);
+	}
+#endif
 }
 
 // From Mojang 1.16.5 NoiseBasedChunkGenerator + NetherWorldCarver (NewFeatures
@@ -622,6 +674,10 @@ void ChunkProviderHell::populateModern(IChunkProvider *ichunkprovider, int_t i, 
 // run: 1.16.5 has neither. Fortresses still use the 1.5.2 MapGenNetherBridge.
 Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 {
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t t0 = System::nanoTime();
+	long_t biomesNs = 0, noiseNs = 0, surfNs = 0, carvNs = 0;
+#endif
 	// populate() still reads hellRNG; seed it like the 1.5.2 path does.
 	const ulong_t chunkSeedBits = static_cast<ulong_t>(static_cast<long_t>(i)) * 0x4f9939f508ULL
 	                            + static_cast<ulong_t>(static_cast<long_t>(j)) * 0x1ef1565bd5ULL;
@@ -641,9 +697,34 @@ Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 	else
 	{
 		palette.resize(32768);
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+		// Run bit-identical ChunkTask locally to record per-phase timings on Xbox.
+		Nether1165::Generator::ChunkTask timedTask;
+		modernGenerator->beginChunk(timedTask, i, j, palette.data(), biomes, true);
+		while (!timedTask.isDone())
+		{
+			const Nether1165::Generator::ChunkTask::Stage st = timedTask.stage;
+			const long_t st0 = System::nanoTime();
+			modernGenerator->advanceChunk(timedTask);
+			const long_t dt = System::nanoTime() - st0;
+			switch (st)
+			{
+			case Nether1165::Generator::ChunkTask::Stage::Biomes: biomesNs += dt; break;
+			case Nether1165::Generator::ChunkTask::Stage::NoiseCols:
+			case Nether1165::Generator::ChunkTask::Stage::NoiseFill: noiseNs += dt; break;
+			case Nether1165::Generator::ChunkTask::Stage::Surface: surfNs += dt; break;
+			case Nether1165::Generator::ChunkTask::Stage::Carvers: carvNs += dt; break;
+			default: break;
+			}
+		}
+#else
 		modernGenerator->generateChunk(i, j, palette.data(), biomes);
+#endif
 	}
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t tAfterTerrain = System::nanoTime();
+#endif
 	int_t ids[Nether1165::PALETTE_COUNT];
 	for (int_t p = 0; p < Nether1165::PALETTE_COUNT; ++p)
 		ids[p] = modernBlockId(p);
@@ -667,6 +748,9 @@ Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 		bastionGenerator->generate(this, worldObj, i, j, abyte0.data());
 	if (ruinedPortalGenerator != nullptr)
 		ruinedPortalGenerator->generate(this, worldObj, i, j, abyte0.data());
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t tAfterStruct = System::nanoTime();
+#endif
 	Chunk *chunk = new Chunk(worldObj, abyte0, i, j);
 	if (hasWideIds)
 	{
@@ -688,6 +772,24 @@ Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 	for (std::size_t index = 0; index < biomeArray.size() && index < 256; ++index)
 		biomeArray[index] = static_cast<byte_t>(biomes[index]);
 	chunk->resetRelightChecks();
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t tEnd = System::nanoTime();
+	const long_t totalUs = (tEnd - t0) / 1000LL;
+	if (totalUs >= 15000LL)
+	{
+		MC_LOG_WARN("nether.gen",
+		            "sync (%d,%d) total=%.1fms cache=%d biomes=%.1f noise=%.1f surf=%.1f carv=%.1f struct=%.1f chunk=%.1f\n",
+		            i, j,
+		            static_cast<double>(totalUs) / 1000.0,
+		            fromCache ? 1 : 0,
+		            static_cast<double>(biomesNs / 1000LL) / 1000.0,
+		            static_cast<double>(noiseNs / 1000LL) / 1000.0,
+		            static_cast<double>(surfNs / 1000LL) / 1000.0,
+		            static_cast<double>(carvNs / 1000LL) / 1000.0,
+		            static_cast<double>((tAfterStruct - tAfterTerrain) / 1000LL) / 1000.0,
+		            static_cast<double>((tEnd - tAfterStruct) / 1000LL) / 1000.0);
+	}
+#endif
 	return chunk;
 }
 
@@ -987,3 +1089,462 @@ jstring ChunkProviderHell::makeString()
 {
 	return "HellRandomLevelSource";
 }
+
+#if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+
+struct ChunkProviderHell::IncrementalGenerationTask
+{
+	enum class Stage : std::uint8_t
+	{
+		Idle = 0,
+		ModernTerrain,
+		ModernStructures,
+		ModernBuildChunk,
+		ClassicTerrain,
+		ClassicReplaceAndStructures,
+		ClassicBuildChunk,
+		Done
+	};
+
+	bool active = false;
+	Stage stage = Stage::Idle;
+	int_t cx = 0;
+	int_t cz = 0;
+	bool hasWideIds = false;
+	std::uint8_t biomes[256] = {};
+	std::vector<std::uint8_t> palette;
+	std::vector<byte_t> abyte0;
+	std::vector<ModernTerrainCache::HighBlock> high;
+	Nether1165::Generator::ChunkTask chunkTask;
+	Chunk *resultChunk = nullptr;
+
+	void releaseScratch()
+	{
+		std::vector<std::uint8_t>().swap(palette);
+		std::vector<byte_t>().swap(abyte0);
+		high.clear();
+		chunkTask.reset();
+	}
+};
+
+struct ChunkProviderHell::IncrementalPopulateTask
+{
+	enum class Stage : std::uint8_t
+	{
+		Idle = 0,
+		PrewarmNeighbors,
+		Structures,
+		Decorate,
+		Done
+	};
+
+	bool active = false;
+	Stage stage = Stage::Idle;
+	int_t cx = 0;
+	int_t cz = 0;
+	int_t neighborIdx = 0;
+	bool prewarmActive = false;
+	int_t prewarmX = 0;
+	int_t prewarmZ = 0;
+	std::uint8_t prewarmBiomes[256] = {};
+	std::vector<std::uint8_t> prewarmBlocks;
+	Nether1165::Generator::ChunkTask prewarmTask;
+	Nether1165::Decorator::Task decTask;
+
+	void releaseScratch()
+	{
+		prewarmActive = false;
+		std::vector<std::uint8_t>().swap(prewarmBlocks);
+		prewarmTask.reset();
+		decTask.reset();
+	}
+};
+
+void ChunkProviderHell::beginGenerationTask(int_t i, int_t j)
+{
+	cancelGenerationTask();
+	if (genTask == nullptr)
+		genTask = new IncrementalGenerationTask();
+
+	genTask->active = true;
+	genTask->cx = i;
+	genTask->cz = j;
+	genTask->hasWideIds = false;
+	genTask->resultChunk = nullptr;
+	genTask->high.clear();
+
+	if (modernGenerator != nullptr)
+	{
+		ModernTerrainCache::Entry cached;
+		if (modernCache->take(i, j, cached))
+		{
+			genTask->palette.swap(cached.blocks);
+			std::memcpy(genTask->biomes, cached.biomes, sizeof genTask->biomes);
+			genTask->high.swap(cached.high);
+			genTask->stage = IncrementalGenerationTask::Stage::ModernStructures;
+		}
+		else
+		{
+			genTask->palette.resize(32768);
+			modernGenerator->beginChunk(genTask->chunkTask, i, j, genTask->palette.data(), genTask->biomes, true);
+			genTask->stage = IncrementalGenerationTask::Stage::ModernTerrain;
+		}
+	}
+	else
+	{
+		genTask->stage = IncrementalGenerationTask::Stage::ClassicTerrain;
+	}
+}
+
+bool ChunkProviderHell::advanceGenerationTask()
+{
+	if (genTask == nullptr || !genTask->active)
+		return true;
+
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t sliceT0 = System::nanoTime();
+	const int_t stageTag = static_cast<int_t>(genTask->stage);
+#endif
+	bool finished = false;
+	switch (genTask->stage)
+	{
+	case IncrementalGenerationTask::Stage::ModernTerrain:
+		if (modernGenerator->advanceChunk(genTask->chunkTask))
+			genTask->stage = IncrementalGenerationTask::Stage::ModernStructures;
+		break;
+
+	case IncrementalGenerationTask::Stage::ModernStructures:
+	{
+		const ulong_t chunkSeedBits = static_cast<ulong_t>(static_cast<long_t>(genTask->cx)) * 0x4f9939f508ULL
+		                            + static_cast<ulong_t>(static_cast<long_t>(genTask->cz)) * 0x1ef1565bd5ULL;
+		hellRNG.setSeed(JavaArithmetic::longFromBits(chunkSeedBits));
+
+		int_t ids[Nether1165::PALETTE_COUNT];
+		for (int_t p = 0; p < Nether1165::PALETTE_COUNT; ++p)
+			ids[p] = modernBlockId(p);
+		const int_t placeholder = Block::netherrack->blockID;
+
+		genTask->abyte0.assign(32768, 0);
+		genTask->hasWideIds = false;
+		for (std::size_t n = 0; n < genTask->palette.size(); ++n)
+		{
+			const int_t id = ids[genTask->palette[n]];
+			if (id > 255)
+			{
+				genTask->abyte0[n] = static_cast<byte_t>(placeholder);
+				genTask->hasWideIds = true;
+			}
+			else
+			{
+				genTask->abyte0[n] = static_cast<byte_t>(id);
+			}
+		}
+		netherBridgeGenerator->generate(this, worldObj, genTask->cx, genTask->cz, genTask->abyte0.data());
+		if (bastionGenerator != nullptr)
+			bastionGenerator->generate(this, worldObj, genTask->cx, genTask->cz, genTask->abyte0.data());
+		if (ruinedPortalGenerator != nullptr)
+			ruinedPortalGenerator->generate(this, worldObj, genTask->cx, genTask->cz, genTask->abyte0.data());
+		genTask->stage = IncrementalGenerationTask::Stage::ModernBuildChunk;
+		break;
+	}
+
+	case IncrementalGenerationTask::Stage::ModernBuildChunk:
+	{
+		Chunk *chunk = new Chunk(worldObj, genTask->abyte0, genTask->cx, genTask->cz);
+		if (genTask->hasWideIds)
+		{
+			int_t ids[Nether1165::PALETTE_COUNT];
+			for (int_t p = 0; p < Nether1165::PALETTE_COUNT; ++p)
+				ids[p] = modernBlockId(p);
+			const int_t placeholder = Block::netherrack->blockID;
+			for (std::size_t n = 0; n < genTask->palette.size(); ++n)
+			{
+				const int_t id = ids[genTask->palette[n]];
+				if (id > 255)
+					chunk->replaceBlockIDForPopulation(static_cast<int_t>(n >> 11), static_cast<int_t>(n & 127),
+					                                   static_cast<int_t>((n >> 7) & 15), placeholder, id);
+			}
+		}
+		for (const ModernTerrainCache::HighBlock &h : genTask->high)
+		{
+			const int_t id = modernBlockId(h.block);
+			if (id > 0)
+				chunk->setBlockIDWithMetadata(h.x, h.y + Nether1165::HEIGHT, h.z, id, 0);
+		}
+		std::vector<byte_t> &biomeArray = chunk->getBiomeArray();
+		for (std::size_t index = 0; index < biomeArray.size() && index < 256; ++index)
+			biomeArray[index] = static_cast<byte_t>(genTask->biomes[index]);
+		chunk->resetRelightChecks();
+		genTask->resultChunk = chunk;
+		genTask->releaseScratch();
+		genTask->stage = IncrementalGenerationTask::Stage::Done;
+		finished = true;
+		break;
+	}
+
+	case IncrementalGenerationTask::Stage::ClassicTerrain:
+	{
+		const ulong_t chunkSeedBits = static_cast<ulong_t>(static_cast<long_t>(genTask->cx)) * 0x4f9939f508ULL
+		                            + static_cast<ulong_t>(static_cast<long_t>(genTask->cz)) * 0x1ef1565bd5ULL;
+		hellRNG.setSeed(JavaArithmetic::longFromBits(chunkSeedBits));
+		genTask->abyte0.assign(32768, 0);
+		generateHellTerrain(genTask->cx, genTask->cz, genTask->abyte0.data());
+		genTask->stage = IncrementalGenerationTask::Stage::ClassicReplaceAndStructures;
+		break;
+	}
+
+	case IncrementalGenerationTask::Stage::ClassicReplaceAndStructures:
+	{
+		replaceHellBlocks(genTask->cx, genTask->cz, genTask->abyte0.data());
+		caveGenerator->generate(this, worldObj, genTask->cx, genTask->cz, genTask->abyte0.data());
+		netherBridgeGenerator->generate(this, worldObj, genTask->cx, genTask->cz, genTask->abyte0.data());
+		if (bastionGenerator != nullptr)
+			bastionGenerator->generate(this, worldObj, genTask->cx, genTask->cz, genTask->abyte0.data());
+		if (ruinedPortalGenerator != nullptr)
+			ruinedPortalGenerator->generate(this, worldObj, genTask->cx, genTask->cz, genTask->abyte0.data());
+		genTask->stage = IncrementalGenerationTask::Stage::ClassicBuildChunk;
+		break;
+	}
+
+	case IncrementalGenerationTask::Stage::ClassicBuildChunk:
+	{
+		Chunk *chunk = new Chunk(worldObj, genTask->abyte0, genTask->cx, genTask->cz);
+		generateAncientDebris(chunk, genTask->cx, genTask->cz);
+		worldObj->getWorldChunkManager()->loadBlockGeneratorData(
+			biomesForGeneration, JavaArithmetic::intMul(genTask->cx, 16), JavaArithmetic::intMul(genTask->cz, 16), 16, 16);
+		std::vector<byte_t> &biomeArray = chunk->getBiomeArray();
+		for (std::size_t index = 0; index < biomeArray.size() && index < biomesForGeneration.size(); ++index)
+		{
+			if (biomesForGeneration[index] != nullptr)
+				biomeArray[index] = static_cast<byte_t>(biomesForGeneration[index]->biomeID);
+		}
+		chunk->resetRelightChecks();
+		genTask->resultChunk = chunk;
+		genTask->releaseScratch();
+		genTask->stage = IncrementalGenerationTask::Stage::Done;
+		finished = true;
+		break;
+	}
+
+	case IncrementalGenerationTask::Stage::Done:
+	default:
+		finished = true;
+		break;
+	}
+
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t sliceUs = (System::nanoTime() - sliceT0) / 1000LL;
+	if (sliceUs >= 15000LL)
+	{
+		MC_LOG_WARN("nether.slice", "gen (%d,%d) stage=%d took=%.1fms\n",
+		            genTask->cx, genTask->cz, stageTag, static_cast<double>(sliceUs) / 1000.0);
+	}
+#endif
+	return finished;
+}
+
+void ChunkProviderHell::cancelGenerationTask()
+{
+	if (genTask == nullptr)
+		return;
+	if (genTask->resultChunk != nullptr)
+	{
+		delete genTask->resultChunk;
+		genTask->resultChunk = nullptr;
+	}
+	genTask->releaseScratch();
+	genTask->active = false;
+	genTask->stage = IncrementalGenerationTask::Stage::Idle;
+}
+
+bool ChunkProviderHell::hasGenerationTask() const
+{
+	return genTask != nullptr && genTask->active;
+}
+
+int_t ChunkProviderHell::generationTaskX() const
+{
+	return genTask != nullptr ? genTask->cx : 0;
+}
+
+int_t ChunkProviderHell::generationTaskZ() const
+{
+	return genTask != nullptr ? genTask->cz : 0;
+}
+
+Chunk *ChunkProviderHell::takeGeneratedChunk()
+{
+	if (genTask == nullptr || !genTask->active || genTask->stage != IncrementalGenerationTask::Stage::Done)
+		return nullptr;
+	Chunk *chunk = genTask->resultChunk;
+	genTask->resultChunk = nullptr;
+	genTask->active = false;
+	genTask->stage = IncrementalGenerationTask::Stage::Idle;
+	return chunk;
+}
+
+void ChunkProviderHell::beginPopulateTask(IChunkProvider *ichunkprovider, int_t i, int_t j)
+{
+	(void)ichunkprovider;
+	cancelPopulateTask();
+	if (modernGenerator == nullptr || modernDecorator == nullptr || modernCache == nullptr)
+		return;
+	if (popTask == nullptr)
+		popTask = new IncrementalPopulateTask();
+
+	popTask->active = true;
+	popTask->cx = i;
+	popTask->cz = j;
+	popTask->neighborIdx = 0;
+	popTask->prewarmActive = false;
+	popTask->stage = IncrementalPopulateTask::Stage::PrewarmNeighbors;
+}
+
+bool ChunkProviderHell::advancePopulateTask(IChunkProvider *ichunkprovider)
+{
+	if (popTask == nullptr || !popTask->active)
+		return true;
+
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t sliceT0 = System::nanoTime();
+	const int_t stageTag = static_cast<int_t>(popTask->stage);
+#endif
+	bool finished = false;
+	switch (popTask->stage)
+	{
+	case IncrementalPopulateTask::Stage::PrewarmNeighbors:
+	{
+		// Prewarm any missing chunks in the 3x3 decoration footprint into modernCache
+		// incrementally so ModernDecorationLevel::select() never triggers synchronous
+		// generateChunk() misses during decoration (which caused 500-1000 ms spikes).
+		if (!popTask->prewarmActive)
+		{
+			while (popTask->neighborIdx < 9)
+			{
+				const int_t dx = (popTask->neighborIdx % 3) - 1;
+				const int_t dz = (popTask->neighborIdx / 3) - 1;
+				const int_t nx = JavaArithmetic::intAdd(popTask->cx, dx);
+				const int_t nz = JavaArithmetic::intAdd(popTask->cz, dz);
+				Chunk *existing = (ichunkprovider != nullptr && ichunkprovider->chunkExists(nx, nz))
+					? ichunkprovider->getChunkIfExists(nx, nz) : nullptr;
+				const bool loaded = existing != nullptr && !existing->isEmptyChunk();
+				if (!loaded && modernCache->find(nx, nz) == nullptr)
+				{
+					popTask->prewarmX = nx;
+					popTask->prewarmZ = nz;
+					popTask->prewarmBlocks.resize(32768);
+					modernGenerator->beginChunk(popTask->prewarmTask, nx, nz,
+					                            popTask->prewarmBlocks.data(), popTask->prewarmBiomes, true);
+					popTask->prewarmActive = true;
+					break;
+				}
+				++popTask->neighborIdx;
+			}
+			if (!popTask->prewarmActive)
+			{
+				std::vector<std::uint8_t>().swap(popTask->prewarmBlocks);
+				popTask->prewarmTask.reset();
+				popTask->stage = IncrementalPopulateTask::Stage::Structures;
+				break;
+			}
+		}
+		if (modernGenerator->advanceChunk(popTask->prewarmTask))
+		{
+			Chunk *existing = (ichunkprovider != nullptr && ichunkprovider->chunkExists(popTask->prewarmX, popTask->prewarmZ))
+				? ichunkprovider->getChunkIfExists(popTask->prewarmX, popTask->prewarmZ) : nullptr;
+			if (existing == nullptr || existing->isEmptyChunk())
+				modernCache->insertPrewarmed(popTask->prewarmX, popTask->prewarmZ,
+				                             popTask->prewarmBlocks, popTask->prewarmBiomes);
+			popTask->prewarmActive = false;
+			++popTask->neighborIdx;
+		}
+		break;
+	}
+
+	case IncrementalPopulateTask::Stage::Structures:
+	{
+		const bool prevFall = BlockSand::fallInstantly;
+		BlockSand::fallInstantly = true;
+		netherBridgeGenerator->generateStructuresInChunk(worldObj, hellRNG, popTask->cx, popTask->cz);
+		if (bastionGenerator != nullptr)
+			bastionGenerator->generateStructuresInChunk(worldObj, hellRNG, popTask->cx, popTask->cz);
+		if (ruinedPortalGenerator != nullptr)
+			ruinedPortalGenerator->generateStructuresInChunk(worldObj, hellRNG, popTask->cx, popTask->cz);
+		BlockSand::fallInstantly = prevFall;
+
+		modernDecorator->beginDecorate(popTask->decTask, popTask->cx, popTask->cz);
+		if (popTask->decTask.isDone())
+		{
+			popTask->releaseScratch();
+			popTask->active = false;
+			popTask->stage = IncrementalPopulateTask::Stage::Done;
+			finished = true;
+		}
+		else
+		{
+			popTask->stage = IncrementalPopulateTask::Stage::Decorate;
+		}
+		break;
+	}
+
+	case IncrementalPopulateTask::Stage::Decorate:
+	{
+		const bool prevFall = BlockSand::fallInstantly;
+		BlockSand::fallInstantly = true;
+		// Fresh ModernDecorationLevel per slice so no Chunk* or cache Entry* can go stale across frames.
+		ModernDecorationLevel level(worldObj, ichunkprovider, *modernGenerator, *modernCache);
+		const bool done = modernDecorator->advanceDecorate(popTask->decTask, level);
+		BlockSand::fallInstantly = prevFall;
+		if (done)
+		{
+			popTask->releaseScratch();
+			popTask->active = false;
+			popTask->stage = IncrementalPopulateTask::Stage::Done;
+			finished = true;
+		}
+		break;
+	}
+
+	case IncrementalPopulateTask::Stage::Done:
+	default:
+		popTask->active = false;
+		finished = true;
+		break;
+	}
+
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t sliceUs = (System::nanoTime() - sliceT0) / 1000LL;
+	if (sliceUs >= 15000LL)
+	{
+		MC_LOG_WARN("nether.slice", "pop (%d,%d) stage=%d took=%.1fms\n",
+		            popTask->cx, popTask->cz, stageTag, static_cast<double>(sliceUs) / 1000.0);
+	}
+#endif
+	return finished;
+}
+
+void ChunkProviderHell::cancelPopulateTask()
+{
+	if (popTask == nullptr)
+		return;
+	popTask->releaseScratch();
+	popTask->active = false;
+	popTask->stage = IncrementalPopulateTask::Stage::Idle;
+}
+
+bool ChunkProviderHell::hasPopulateTask() const
+{
+	return popTask != nullptr && popTask->active;
+}
+
+int_t ChunkProviderHell::populateTaskX() const
+{
+	return popTask != nullptr ? popTask->cx : 0;
+}
+
+int_t ChunkProviderHell::populateTaskZ() const
+{
+	return popTask != nullptr ? popTask->cz : 0;
+}
+
+#endif // PLATFORM_INCREMENTAL_CHUNK_GENERATION

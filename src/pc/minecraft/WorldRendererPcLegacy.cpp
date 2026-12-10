@@ -12,6 +12,7 @@
 #include "net/minecraft/src/Block.h"
 #include "net/minecraft/src/XRayMode.h"
 #include "net/minecraft/src/Chunk.h"
+#include "net/minecraft/src/ChunkProvider.h"
 #include "net/minecraft/src/ConnectedTextures.h"
 #include "net/minecraft/src/ExtendedBlockStorage.h"
 #include "net/minecraft/src/RenderBlocks.h"
@@ -352,7 +353,18 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
             const bool existedBefore = worldObj->chunkExists(ccx, ccz);
             const std::uint64_t depStartUs = PlatformCompat::getMonotonicMicros();
 #endif
+#if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+            // Mesh dependency checks must never force synchronous chunk generation
+            // inside a render frame: missing or queued columns return blankChunk
+            // and wait for the incremental generator (serviceFrameGeneration / tick).
+            Chunk *neighbor = nullptr;
+            if (ChunkProvider *streamingProvider = dynamic_cast<ChunkProvider *>(worldObj->getIChunkProvider()))
+                neighbor = streamingProvider->provideChunkForMesh(ccx, ccz);
+            else
+                neighbor = worldObj->getChunkFromChunkCoords(ccx, ccz);
+#else
             Chunk *neighbor = worldObj->getChunkFromChunkCoords(ccx, ccz);
+#endif
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
             g_pcLegacyStepTimes.depUs += static_cast<std::uint32_t>(PlatformCompat::getMonotonicMicros() - depStartUs);
             ++g_pcLegacyStepTimes.deps;
