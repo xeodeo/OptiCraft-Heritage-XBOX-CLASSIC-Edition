@@ -669,7 +669,9 @@ bool SoundManager::playMusicFileNow(const std::string &file)
         return false;
     if (!startStream(file, options->musicVolume, StreamKind::Music))
         return false;
-    ticksBeforeMusic = rand.nextInt(12000) + 12000;
+    // The startup theme must not touch the in-world music timer. Java has no
+    // startup theme and starts at nextInt(12000) (0-10 min of play); pushing
+    // it to 10-20 min here made the random music seem never to play.
     return true;
 }
 
