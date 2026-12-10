@@ -5873,7 +5873,15 @@ void World::tick()
 #endif
     chunkProvider->unload100OldestChunks();
 #if PLATFORM_XBOX
-    retryDeferredLightUpdates();
+    {
+        // Counted inside the "chunkUnload" phase too; name it when it is the slow part.
+        const long_t retryLightNs = System::nanoTime();
+        retryDeferredLightUpdates();
+        const long_t retryLightMs = (System::nanoTime() - retryLightNs) / 1000000LL;
+        if (retryLightMs > 10)
+            MC_LOG_WARN("chunk", "slow retryDeferredLightUpdates %dms
+", (int)retryLightMs);
+    }
 #endif
 #if PLATFORM_PROFILE_RENDER_PHASES
     platformProfileTickPhase("chunkUnload", System::nanoTime() - platformPhaseStartNs);

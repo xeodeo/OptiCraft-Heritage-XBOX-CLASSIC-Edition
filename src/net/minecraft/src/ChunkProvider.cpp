@@ -1124,6 +1124,15 @@ void ChunkProvider::saveChunkToFile(Chunk *chunk)
 	}
 }
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+// Where the Xbox "chunkUnload" tick phase goes (user 09-12-2026: 40-63 ms per
+// tick with no slow chunk save left after 5cd88cab). The phase holds generation,
+// decoration, eviction, the loader tick and the child provider, so split it.
+static int_t s_unloadSaves = 0;
+static long_t s_unloadSaveNs = 0;
+static long_t s_unloadFreeNs = 0;
+#endif
+
 void ChunkProvider::unloadChunk(std::uint64_t key, Chunk *chunk)
 {
 	(void)key; // no longer needed: last-access tracking moved onto Chunk itself
@@ -1159,16 +1168,26 @@ void ChunkProvider::unloadChunk(std::uint64_t key, Chunk *chunk)
 #if PLATFORM_PROFILE_STREAMING
 		const long_t unloadSaveStartNs = System::nanoTime();
 #endif
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+		const long_t splitSaveNs = System::nanoTime();
+#endif
 		saveChunkToFile(chunk);
 		chunk->isModified = false;
 		chunk->clearRuntimeSaveRequired();
 		saveExtraChunkData(chunk);
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+		s_unloadSaves++;
+		s_unloadSaveNs += System::nanoTime() - splitSaveNs;
+#endif
 #if PLATFORM_PROFILE_STREAMING
 		platformProfileUnloadSave(System::nanoTime() - unloadSaveStartNs);
 #endif
 	}
 #endif
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t splitFreeNs = System::nanoTime();
+#endif
 	chunk->onChunkUnload();
 	// Invalidating tile entities can query neighbouring blocks and repopulate
 	// the one-entry cache with this chunk after the pre-unload clear above.
@@ -1177,6 +1196,9 @@ void ChunkProvider::unloadChunk(std::uint64_t key, Chunk *chunk)
 	if (lastChunk == chunk)
 		lastChunk = nullptr;
 	delete chunk;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	s_unloadFreeNs += System::nanoTime() - splitFreeNs;
+#endif
 }
 
 bool ChunkProvider::isChunkPopulationPending(int_t i, int_t j) const
@@ -1485,6 +1507,12 @@ bool ChunkProvider::unload100OldestChunks()
 		stat_lastLog = currentTimeMs;
 	}
 #endif
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t splitStartNs = System::nanoTime();
+	s_unloadSaves = 0;
+	s_unloadSaveNs = 0;
+	s_unloadFreeNs = 0;
+#endif
 #if PLATFORM_DEFERRED_POPULATE
 	bool publishedThisTick = false;
 #endif
@@ -1571,6 +1599,9 @@ bool ChunkProvider::unload100OldestChunks()
 
 #if PLATFORM_PROFILE_STREAMING
 	const long_t chunkEvictStartNs = System::nanoTime();
+#endif
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t splitEvictNs = System::nanoTime();
 #endif
 	int_t unloaded = 0;
 	ISaveHandler *saveHandler = worldObj != nullptr ? worldObj->getSaveHandler() : nullptr;
@@ -1725,10 +1756,25 @@ bool ChunkProvider::unload100OldestChunks()
 #if PLATFORM_PROFILE_STREAMING
 	platformProfileChunkEvict(System::nanoTime() - chunkEvictStartNs);
 #endif
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t splitLoaderNs = System::nanoTime();
+#endif
 	if (chunkLoader != nullptr)
 		chunkLoader->chunkTick();
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t splitChildNs = System::nanoTime();
+#endif
 
 	const bool childUnloaded = chunkProvider != nullptr && chunkProvider->unload100OldestChunks();
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t splitEndNs = System::nanoTime();
+	if (splitEndNs - splitStartNs > 25000000LL)
+		MC_LOG_WARN("chunk", "slow chunkUnload %.1fms: genPop=%.1f evict=%.1f(n=%d saves=%d %.1fms free=%.1fms map=%d) loaderTick=%.1f child=%.1f freeKB=%ld
+",
+			(splitEndNs - splitStartNs) / 1e6, (splitEvictNs - splitStartNs) / 1e6, (splitLoaderNs - splitEvictNs) / 1e6,
+			(int)unloaded, (int)s_unloadSaves, s_unloadSaveNs / 1e6, s_unloadFreeNs / 1e6, (int)chunkMap.size(),
+			(splitChildNs - splitLoaderNs) / 1e6, (splitEndNs - splitChildNs) / 1e6, platformHeapFreeKb());
+#endif
 	return unloaded > 0 || childUnloaded;
 }
 
