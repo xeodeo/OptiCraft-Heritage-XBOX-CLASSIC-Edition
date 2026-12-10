@@ -82,6 +82,61 @@ TerrainNoiseBuffer &NoiseGeneratorOctaves::generateNoiseOctaves(
     return noise;
 }
 
+TerrainNoiseBuffer &NoiseGeneratorOctaves::generateNoiseOctavesRange(
+    TerrainNoiseBuffer &noise, double x, double y, double z,
+    int_t sizeX, int_t sizeY, int_t sizeZ,
+    double scaleX, double scaleY, double scaleZ,
+    int_t octaveBegin, int_t octaveEnd, bool resetBuffer)
+{
+#if PLATFORM_FLOAT_TERRAIN_NOISE
+    return generateNoiseOctavesFloatRange(noise,
+                                          static_cast<terrain_coord_real_t>(x),
+                                          static_cast<terrain_coord_real_t>(y),
+                                          static_cast<terrain_coord_real_t>(z),
+                                          sizeX, sizeY, sizeZ,
+                                          static_cast<terrain_coord_real_t>(scaleX),
+                                          static_cast<terrain_coord_real_t>(scaleY),
+                                          static_cast<terrain_coord_real_t>(scaleZ),
+                                          octaveBegin, octaveEnd, resetBuffer);
+#else
+    const std::size_t requiredSize = checkedNoiseVolumeSize(sizeX, sizeY, sizeZ);
+    if (resetBuffer || noise.size() != requiredSize)
+    {
+        noise.resize(requiredSize);
+        std::fill(noise.begin(), noise.end(), static_cast<terrain_noise_real_t>(0));
+    }
+    const int_t start = std::max(firstOctave, octaveBegin);
+    const int_t stop = std::min(octaves, octaveEnd);
+    double amplitude = skippedOctaveAmplitude(start);
+    for (int_t i = start; i < stop; ++i)
+    {
+        double octaveX = x * amplitude * scaleX;
+        const double octaveY = y * amplitude * scaleY;
+        double octaveZ = z * amplitude * scaleZ;
+        long_t wrappedX = MathHelper::floor_double_long(octaveX);
+        long_t wrappedZ = MathHelper::floor_double_long(octaveZ);
+        octaveX -= static_cast<double>(wrappedX);
+        octaveZ -= static_cast<double>(wrappedZ);
+        wrappedX %= 16777216LL;
+        wrappedZ %= 16777216LL;
+        octaveX += static_cast<double>(wrappedX);
+        octaveZ += static_cast<double>(wrappedZ);
+        generatorCollection[i]->getCanSpawnHere(
+            noise,
+            static_cast<perlin_real_t>(octaveX),
+            static_cast<perlin_real_t>(octaveY),
+            static_cast<perlin_real_t>(octaveZ),
+            sizeX, sizeY, sizeZ,
+            static_cast<perlin_real_t>(scaleX * amplitude),
+            static_cast<perlin_real_t>(scaleY * amplitude),
+            static_cast<perlin_real_t>(scaleZ * amplitude),
+            static_cast<perlin_real_t>(amplitude));
+        amplitude /= 2.0;
+    }
+#endif
+    return noise;
+}
+
 
 #if PLATFORM_FLOAT_TERRAIN_NOISE
 TerrainNoiseBuffer &NoiseGeneratorOctaves::generateNoiseOctavesFloat(
@@ -95,6 +150,49 @@ TerrainNoiseBuffer &NoiseGeneratorOctaves::generateNoiseOctavesFloat(
 
     perlin_real_t amplitude = static_cast<perlin_real_t>(skippedOctaveAmplitude(firstOctave));
     for (int_t i = firstOctave; i < octaves; ++i)
+    {
+        perlin_real_t octaveX = static_cast<perlin_real_t>(x) * amplitude * static_cast<perlin_real_t>(scaleX);
+        const perlin_real_t octaveY = static_cast<perlin_real_t>(y) * amplitude * static_cast<perlin_real_t>(scaleY);
+        perlin_real_t octaveZ = static_cast<perlin_real_t>(z) * amplitude * static_cast<perlin_real_t>(scaleZ);
+
+        long_t wrappedX = MathHelper::floor_double_long(static_cast<double>(octaveX));
+        long_t wrappedZ = MathHelper::floor_double_long(static_cast<double>(octaveZ));
+        octaveX -= static_cast<perlin_real_t>(wrappedX);
+        octaveZ -= static_cast<perlin_real_t>(wrappedZ);
+        wrappedX %= 16777216LL;
+        wrappedZ %= 16777216LL;
+        octaveX += static_cast<perlin_real_t>(wrappedX);
+        octaveZ += static_cast<perlin_real_t>(wrappedZ);
+
+        generatorCollection[i]->getCanSpawnHere(
+            noise, octaveX, octaveY, octaveZ,
+            sizeX, sizeY, sizeZ,
+            static_cast<perlin_real_t>(scaleX) * amplitude,
+            static_cast<perlin_real_t>(scaleY) * amplitude,
+            static_cast<perlin_real_t>(scaleZ) * amplitude,
+            amplitude);
+        amplitude *= 0.5f;
+    }
+    return noise;
+}
+
+TerrainNoiseBuffer &NoiseGeneratorOctaves::generateNoiseOctavesFloatRange(
+    TerrainNoiseBuffer &noise, terrain_coord_real_t x, terrain_coord_real_t y, terrain_coord_real_t z,
+    int_t sizeX, int_t sizeY, int_t sizeZ,
+    terrain_coord_real_t scaleX, terrain_coord_real_t scaleY, terrain_coord_real_t scaleZ,
+    int_t octaveBegin, int_t octaveEnd, bool resetBuffer)
+{
+    const std::size_t requiredSize = checkedNoiseVolumeSize(sizeX, sizeY, sizeZ);
+    if (resetBuffer || noise.size() != requiredSize)
+    {
+        noise.resize(requiredSize);
+        std::fill(noise.begin(), noise.end(), static_cast<terrain_noise_real_t>(0));
+    }
+
+    const int_t start = std::max(firstOctave, octaveBegin);
+    const int_t stop = std::min(octaves, octaveEnd);
+    perlin_real_t amplitude = static_cast<perlin_real_t>(skippedOctaveAmplitude(start));
+    for (int_t i = start; i < stop; ++i)
     {
         perlin_real_t octaveX = static_cast<perlin_real_t>(x) * amplitude * static_cast<perlin_real_t>(scaleX);
         const perlin_real_t octaveY = static_cast<perlin_real_t>(y) * amplitude * static_cast<perlin_real_t>(scaleY);
