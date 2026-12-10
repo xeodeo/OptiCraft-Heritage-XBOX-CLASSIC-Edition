@@ -5879,8 +5879,7 @@ void World::tick()
         retryDeferredLightUpdates();
         const long_t retryLightMs = (System::nanoTime() - retryLightNs) / 1000000LL;
         if (retryLightMs > 10)
-            MC_LOG_WARN("chunk", "slow retryDeferredLightUpdates %dms
-", (int)retryLightMs);
+            MC_LOG_WARN("chunk", "slow retryDeferredLightUpdates %dms\n", (int)retryLightMs);
     }
 #endif
 #if PLATFORM_PROFILE_RENDER_PHASES

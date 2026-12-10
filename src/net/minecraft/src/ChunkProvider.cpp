@@ -1769,8 +1769,7 @@ bool ChunkProvider::unload100OldestChunks()
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
 	const long_t splitEndNs = System::nanoTime();
 	if (splitEndNs - splitStartNs > 25000000LL)
-		MC_LOG_WARN("chunk", "slow chunkUnload %.1fms: genPop=%.1f evict=%.1f(n=%d saves=%d %.1fms free=%.1fms map=%d) loaderTick=%.1f child=%.1f freeKB=%ld
-",
+		MC_LOG_WARN("chunk", "slow chunkUnload %.1fms: genPop=%.1f evict=%.1f(n=%d saves=%d %.1fms free=%.1fms map=%d) loaderTick=%.1f child=%.1f freeKB=%ld\n",
 			(splitEndNs - splitStartNs) / 1e6, (splitEvictNs - splitStartNs) / 1e6, (splitLoaderNs - splitEvictNs) / 1e6,
 			(int)unloaded, (int)s_unloadSaves, s_unloadSaveNs / 1e6, s_unloadFreeNs / 1e6, (int)chunkMap.size(),
 			(splitChildNs - splitLoaderNs) / 1e6, (splitEndNs - splitChildNs) / 1e6, platformHeapFreeKb());
