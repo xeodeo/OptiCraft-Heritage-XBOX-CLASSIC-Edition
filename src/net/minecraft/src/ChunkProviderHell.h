@@ -8,6 +8,7 @@
 #include "java/Random.h"
 #include "java/String.h"
 #include "NoiseGeneratorOctaves.h"
+#include "platform/PlatformTuning.h"
 
 class BiomeGenBase;
 class World;
@@ -45,6 +46,29 @@ public:
 	std::vector<SpawnListEntry> *getPossibleCreatures(const EnumCreatureType &type, int_t x, int_t y, int_t z) override;
 	ChunkPosition *findClosestStructure(World *world, const jstring &name, int_t x, int_t y, int_t z) override;
 	void recreateStructures(int_t x, int_t z) override;
+
+	bool isModernNether() const { return modernGenerator != nullptr; }
+
+#if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+	// Sliced chunk generation (Nether 1.16.5 and classic 1.5.2) for Xbox/console
+	// bounded-frame streaming. Mirrors ChunkProviderGenerate's incremental API.
+	void beginGenerationTask(int_t i, int_t j);
+	bool advanceGenerationTask();
+	void cancelGenerationTask();
+	bool hasGenerationTask() const;
+	int_t generationTaskX() const;
+	int_t generationTaskZ() const;
+	Chunk *takeGeneratedChunk();
+
+	// Sliced Nether 1.16.5 population (neighbour terrain prewarm + structures +
+	// Nether1165::Decorator slices) so publishPreparedChunk never stalls a frame.
+	void beginPopulateTask(IChunkProvider *ichunkprovider, int_t i, int_t j);
+	bool advancePopulateTask(IChunkProvider *ichunkprovider);
+	void cancelPopulateTask();
+	bool hasPopulateTask() const;
+	int_t populateTaskX() const;
+	int_t populateTaskZ() const;
+#endif
 
 private:
 	void generateAncientDebris(Chunk *chunk, int_t chunkX, int_t chunkZ);
@@ -91,6 +115,12 @@ public:
 
 private:
 	ModernTerrainCache *modernCache;
+#if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+	struct IncrementalGenerationTask;
+	struct IncrementalPopulateTask;
+	IncrementalGenerationTask *genTask;
+	IncrementalPopulateTask *popTask;
+#endif
 
 	std::vector<BiomeGenBase *> biomesForGeneration;
 	TerrainNoiseBuffer field_4175_c;
