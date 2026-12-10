@@ -141,6 +141,15 @@ std::unordered_set<std::string> s_sfxRejected;
 // Xbox log of 07-12-2026.
 std::unordered_map<std::string, DWORD> s_sfxRetryAt;
 constexpr DWORD kSfxRetryDelayMs = 10000;
+// Console log 10-12-2026, basalt deltas: with memory low the cache is 1 MB and
+// lava.ogg (352 KB) was evicted and decoded again every few seconds, 87-97 ms of
+// game thread each time. While the cache is in its low-memory size, a sound that
+// took 50 ms or more to decode is decoded again at most once every 30 s; in
+// between it is skipped (ambient lava/fire, a piglin grunt). Plenty of memory:
+// unchanged, the 3.5 MB cache keeps them.
+std::unordered_map<std::string, DWORD> s_sfxSlowNextDecode;
+constexpr DWORD kSfxSlowDecodeMs = 50;
+constexpr DWORD kSfxSlowRedecodeGapMs = 30000;
 size_t s_sfxCacheBytes = 0;
 // resources/sound3, newsound and sound hold the same file under the same name
 // 167 times (lava, pigmen, steps...); the pool lists each copy as a variant,
@@ -279,11 +288,21 @@ const SfxSample *getSfxSample(const std::string &path)
         }
     }
 
+    const bool lowMemoryCache = s_sfxBudget < kSfxCacheBudget;
+    if (lowMemoryCache)
+    {
+        auto slow = s_sfxSlowNextDecode.find(path);
+        if (slow != s_sfxSlowNextDecode.end() && static_cast<long>(GetTickCount() - slow->second) < 0)
+            return nullptr;
+    }
+
     int channels = 0, rate = 0;
     short *pcm = nullptr;
     const DWORD decodeStart = GetTickCount();
     int frames = platformDecodeVorbis(path, &channels, &rate, &pcm);
     const DWORD decodeMs = GetTickCount() - decodeStart;
+    if (decodeMs >= kSfxSlowDecodeMs)
+        s_sfxSlowNextDecode[path] = GetTickCount() + kSfxSlowRedecodeGapMs;
     if (decodeMs >= 30)
         MC_LOG_WARN("sound", "sfx decode %lums: %s (cache %luKB)\n", static_cast<unsigned long>(decodeMs),
                     path.c_str(), static_cast<unsigned long>(s_sfxCacheBytes / 1024));
