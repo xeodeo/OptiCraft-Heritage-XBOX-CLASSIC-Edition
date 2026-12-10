@@ -140,9 +140,11 @@ void EntityArrow::setShootingEntity(EntityLiving *shooter)
 
 EntityLiving *EntityArrow::getShootingEntity()
 {
-	if (owner != nullptr && owner->entityId == shootingEntityId && !owner->isDead)
-		return owner;
-
+	// Never read the cached pointer: when the shooter dies or its chunk unloads
+	// it is freed, and owner->entityId read freed memory. Xbox 10-12-2026:
+	// access violation at +0xC inside EntityArrow's tick, then the watchdog
+	// stuck on "class EntityArrow" next to a fortress with 55 skeletons.
+	// Resolve by id every time, like Java's arrow does through its owner UUID.
 	if (worldObj == nullptr || shootingEntityId < 0)
 	{
 		owner = nullptr;
