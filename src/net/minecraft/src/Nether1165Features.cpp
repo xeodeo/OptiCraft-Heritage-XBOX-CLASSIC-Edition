@@ -970,10 +970,7 @@ void hugeFungus(const Level &L, Random &r, int_t x, int_t y, int_t z, const Fung
 // ---- Decorators ----------------------------------------------------------------
 
 // CountMultiLayerDecorator: every position of every layer first, then the features.
-struct Pos
-{
-	int_t x, y, z;
-};
+using Pos = Decorator::Pos;
 
 inline bool multiLayerEmpty(std::uint8_t b) { return b == AIR || b == WATER || b == LAVA; }
 
@@ -1088,6 +1085,46 @@ const StepFeatures BASALT_DELTAS_FEATURES[] = {
 const SpringConfig SPRING_OPEN_CONFIG = {false, 4, 1, false};
 const SpringConfig SPRING_CLOSED_CONFIG = {false, 5, 0, false};
 const SpringConfig SPRING_DELTA_CONFIG = {true, 4, 1, true};
+
+const StepFeatures *stepsForBiome(int_t biome)
+{
+	switch (biome)
+	{
+	case SOUL_SAND_VALLEY: return SOUL_SAND_VALLEY_FEATURES;
+	case CRIMSON_FOREST: return CRIMSON_FOREST_FEATURES;
+	case WARPED_FOREST: return WARPED_FOREST_FEATURES;
+	case BASALT_DELTAS: return BASALT_DELTAS_FEATURES;
+	default: return NETHER_WASTES_FEATURES;
+	}
+}
+
+void advanceTaskCursor(Decorator::Task &task, const StepFeatures *allSteps)
+{
+	while (!task.done)
+	{
+		const StepFeatures &sf = allSteps[task.stepIdx];
+		if (sf.step < 0)
+		{
+			task.done = true;
+			return;
+		}
+		const Feature feat = sf.list[task.featureIdx];
+		if (feat == FEATURE_END)
+		{
+			++task.stepIdx;
+			task.featureIdx = 0;
+			continue;
+		}
+		// SPRING_LAVA / SPRING_LAVA_DOUBLE only accept stone/granite/diorite/andesite
+		// (never present in the Nether) and each uses its own setFeatureSeed, so skip.
+		if (feat == SPRING_LAVA || feat == SPRING_LAVA_DOUBLE)
+		{
+			++task.featureIdx;
+			continue;
+		}
+		return;
+	}
+}
 
 } // namespace
 
@@ -1359,6 +1396,393 @@ void Decorator::decorate(DecorationLevel &level, int_t cx, int_t cz)
 			}
 		}
 	}
+}
+
+void Decorator::beginDecorate(Task &task, int_t cx, int_t cz) const
+{
+	task.cx = cx;
+	task.cz = cz;
+	task.biome = generator.noiseBiome((cx << 2) + 2, (cz << 2) + 2);
+	task.decorationSeed = task.r.setDecorationSeed(generator.seed(), cx * 16, cz * 16);
+	task.stepIdx = 0;
+	task.featureIdx = 0;
+	task.subActive = false;
+	task.gatheringPositions = false;
+	task.mlFound = false;
+	task.mlLayer = 0;
+	task.subCursor = 0;
+	task.subTotal = 0;
+	task.positions.clear();
+	task.done = false;
+	advanceTaskCursor(task, stepsForBiome(task.biome));
+}
+
+bool Decorator::advanceDecorate(Task &task, DecorationLevel &level)
+{
+	if (task.done)
+		return true;
+
+	const StepFeatures *allSteps = stepsForBiome(task.biome);
+	if (!task.subActive)
+	{
+		advanceTaskCursor(task, allSteps);
+		if (task.done)
+			return true;
+	}
+
+	const Level L{level};
+	const int_t x0 = task.cx * 16;
+	const int_t z0 = task.cz * 16;
+	const StepFeatures &sf = allSteps[task.stepIdx];
+	const Feature feat = sf.list[task.featureIdx];
+	WorldgenRandom &r = task.r;
+
+	if (!task.subActive)
+	{
+		const int_t index = STRUCTURES_IN_STEP[sf.step] + task.featureIdx;
+		r.setFeatureSeed(task.decorationSeed, index, sf.step);
+	}
+
+	bool featureFinished = true;
+	switch (feat)
+	{
+	case SPRING_OPEN:
+	case SPRING_DELTA:
+		for (int_t i = 0, n = feat == SPRING_OPEN ? 8 : 16; i < n; ++i)
+		{
+			const int_t x = r.nextInt(16) + x0;
+			const int_t z = r.nextInt(16) + z0;
+			const int_t y = r.nextInt(128 - 8) + 4;
+			spring(L, x, y, z, feat == SPRING_OPEN ? SPRING_OPEN_CONFIG : SPRING_DELTA_CONFIG);
+		}
+		break;
+	case SPRING_CLOSED:
+	case SPRING_CLOSED_DOUBLE:
+		for (int_t i = 0, n = feat == SPRING_CLOSED ? 16 : 32; i < n; ++i)
+		{
+			const int_t x = r.nextInt(16) + x0;
+			const int_t z = r.nextInt(16) + z0;
+			const int_t y = r.nextInt(128 - 20) + 10;
+			spring(L, x, y, z, SPRING_CLOSED_CONFIG);
+		}
+		break;
+	case PATCH_FIRE:
+	case PATCH_SOUL_FIRE:
+	{
+		if (!task.subActive)
+		{
+			task.positions.clear();
+			for (int_t i = 0;; ++i)
+			{
+				const int_t a = r.nextInt(10);
+				if (!(i < r.nextInt(a + 1) + 1))
+					break;
+				const int_t x = r.nextInt(16) + x0;
+				const int_t z = r.nextInt(16) + z0;
+				const int_t y = r.nextInt(120) + 4;
+				task.positions.push_back(Pos{x, y, z});
+			}
+			task.subCursor = 0;
+			task.subActive = true;
+		}
+		const int_t total = static_cast<int_t>(task.positions.size());
+		const int_t end = task.subCursor + 4 < total ? task.subCursor + 4 : total;
+		for (int_t i = task.subCursor; i < end; ++i)
+		{
+			const Pos &p = task.positions[static_cast<std::size_t>(i)];
+			if (feat == PATCH_FIRE)
+				randomPatch(L, r, p.x, p.y, p.z, FIRE, 64, NETHERRACK);
+			else
+				randomPatch(L, r, p.x, p.y, p.z, SOUL_FIRE, 64, SOUL_SOIL);
+		}
+		task.subCursor = end;
+		if (task.subCursor < total)
+			featureFinished = false;
+		else
+			task.subActive = false;
+		break;
+	}
+	case PATCH_CRIMSON_ROOTS:
+	{
+		const int_t y = r.nextInt(128);
+		randomPatch(L, r, x0, y, z0, CRIMSON_ROOTS, 64, -1);
+		break;
+	}
+	case GLOWSTONE_EXTRA:
+	case GLOWSTONE_F:
+	{
+		if (!task.subActive)
+		{
+			if (feat == GLOWSTONE_EXTRA)
+			{
+				const int_t a = r.nextInt(10);
+				task.subTotal = r.nextInt(a + 1);
+			}
+			else
+			{
+				task.subTotal = 10;
+			}
+			task.subCursor = 0;
+			task.subActive = true;
+		}
+		const int_t end = task.subCursor + 3 < task.subTotal ? task.subCursor + 3 : task.subTotal;
+		for (int_t i = task.subCursor; i < end; ++i)
+		{
+			const int_t x = r.nextInt(16) + x0;
+			const int_t z = r.nextInt(16) + z0;
+			const int_t y = feat == GLOWSTONE_EXTRA ? (r.nextInt(120) + 4) : r.nextInt(128);
+			glowstoneBlob(L, r, x, y, z);
+		}
+		task.subCursor = end;
+		if (task.subCursor < task.subTotal)
+			featureFinished = false;
+		else
+			task.subActive = false;
+		break;
+	}
+	case BROWN_MUSHROOM_NETHER:
+	case RED_MUSHROOM_NETHER:
+		if (r.nextFloat() < jfDiv(1.0f, 2.0f))
+		{
+			const int_t y = r.nextInt(128);
+			randomPatch(L, r, x0, y, z0, feat == BROWN_MUSHROOM_NETHER ? BROWN_MUSHROOM : RED_MUSHROOM, 64, -1);
+		}
+		break;
+	case BROWN_MUSHROOM_NORMAL:
+	case RED_MUSHROOM_NORMAL:
+		if (r.nextFloat() < jfDiv(1.0f, feat == BROWN_MUSHROOM_NORMAL ? 4.0f : 8.0f))
+		{
+			const int_t x = r.nextInt(16) + x0;
+			const int_t z = r.nextInt(16) + z0;
+			const int_t h = L.motionBlockingHeight(x, z);
+			if (h != 0)
+			{
+				const int_t y = r.nextInt(h * 2);
+				randomPatch(L, r, x, y, z, feat == BROWN_MUSHROOM_NORMAL ? BROWN_MUSHROOM : RED_MUSHROOM, 64, -1);
+			}
+		}
+		break;
+	case ORE_MAGMA:
+		for (int_t i = 0; i < 4; ++i)
+		{
+			const int_t x = r.nextInt(16) + x0;
+			const int_t z = r.nextInt(16) + z0;
+			const int_t y = SEA_LEVEL - 5 + r.nextInt(10);
+			ore(L, r, oreBits, x, y, z, 33, MAGMA_BLOCK);
+		}
+		break;
+	case ORE_SOUL_SAND:
+	case ORE_GRAVEL_NETHER:
+	case ORE_BLACKSTONE:
+	case ORE_GOLD_NETHER:
+	case ORE_QUARTZ_NETHER:
+	case ORE_GOLD_DELTAS:
+	case ORE_QUARTZ_DELTAS:
+	{
+		int_t count, bottom, top, max, size;
+		std::uint8_t state;
+		switch (feat)
+		{
+		case ORE_SOUL_SAND: count = 12; bottom = 0; top = 0; max = 32; size = 12; state = SOUL_SAND; break;
+		case ORE_GRAVEL_NETHER: count = 2; bottom = 5; top = 0; max = 37; size = 33; state = GRAVEL; break;
+		case ORE_BLACKSTONE: count = 2; bottom = 5; top = 10; max = 37; size = 33; state = BLACKSTONE; break;
+		case ORE_GOLD_NETHER: count = 10; bottom = 10; top = 20; max = 128; size = 10; state = NETHER_GOLD_ORE; break;
+		case ORE_QUARTZ_NETHER: count = 16; bottom = 10; top = 20; max = 128; size = 14; state = NETHER_QUARTZ_ORE; break;
+		case ORE_GOLD_DELTAS: count = 20; bottom = 10; top = 20; max = 128; size = 10; state = NETHER_GOLD_ORE; break;
+		default: count = 32; bottom = 10; top = 20; max = 128; size = 14; state = NETHER_QUARTZ_ORE; break;
+		}
+		if (!task.subActive)
+		{
+			task.subTotal = count;
+			task.subCursor = 0;
+			task.subActive = true;
+		}
+		const int_t end = task.subCursor + 8 < task.subTotal ? task.subCursor + 8 : task.subTotal;
+		for (int_t i = task.subCursor; i < end; ++i)
+		{
+			const int_t x = r.nextInt(16) + x0;
+			const int_t z = r.nextInt(16) + z0;
+			const int_t y = r.nextInt(max - top) + bottom;
+			ore(L, r, oreBits, x, y, z, size, state);
+		}
+		task.subCursor = end;
+		if (task.subCursor < task.subTotal)
+			featureFinished = false;
+		else
+			task.subActive = false;
+		break;
+	}
+	case ORE_DEBRIS_LARGE:
+	{
+		const int_t x = r.nextInt(16) + x0;
+		const int_t z = r.nextInt(16) + z0;
+		const int_t a = r.nextInt(8);
+		const int_t y = a + r.nextInt(8) - 8 + 16;
+		noSurfaceOre(L, r, x, y, z, 3, ANCIENT_DEBRIS);
+		break;
+	}
+	case ORE_DEBRIS_SMALL:
+	{
+		const int_t x = r.nextInt(16) + x0;
+		const int_t z = r.nextInt(16) + z0;
+		const int_t y = r.nextInt(128 - 16) + 8;
+		noSurfaceOre(L, r, x, y, z, 2, ANCIENT_DEBRIS);
+		break;
+	}
+	case BASALT_PILLAR:
+	case BASALT_BLOBS:
+	case BLACKSTONE_BLOBS:
+	case WEEPING_VINES_F:
+	case TWISTING_VINES_F:
+	{
+		if (!task.subActive)
+		{
+			task.subTotal = feat == BASALT_BLOBS ? 75 : (feat == BLACKSTONE_BLOBS ? 25 : 10);
+			task.subCursor = 0;
+			task.subActive = true;
+		}
+		const int_t batch = (feat == BASALT_BLOBS || feat == BLACKSTONE_BLOBS) ? 8 : 5;
+		const int_t end = task.subCursor + batch < task.subTotal ? task.subCursor + batch : task.subTotal;
+		for (int_t i = task.subCursor; i < end; ++i)
+		{
+			const int_t x = r.nextInt(16) + x0;
+			const int_t z = r.nextInt(16) + z0;
+			const int_t y = r.nextInt(128);
+			switch (feat)
+			{
+			case BASALT_PILLAR: basaltPillar(L, r, x, y, z); break;
+			case BASALT_BLOBS: replaceBlobs(L, r, x, y, z, BASALT); break;
+			case BLACKSTONE_BLOBS: replaceBlobs(L, r, x, y, z, BLACKSTONE); break;
+			case WEEPING_VINES_F: weepingVines(L, r, x, y, z); break;
+			default: twistingVines(L, r, x, y, z); break;
+			}
+		}
+		task.subCursor = end;
+		if (task.subCursor < task.subTotal)
+			featureFinished = false;
+		else
+			task.subActive = false;
+		break;
+	}
+	case DELTA:
+	case SMALL_BASALT_COLUMNS:
+	case LARGE_BASALT_COLUMNS:
+	case CRIMSON_FUNGI:
+	case WARPED_FUNGI:
+	case CRIMSON_FOREST_VEGETATION:
+	case WARPED_FOREST_VEGETATION:
+	case NETHER_SPROUTS_F:
+	{
+		if (!task.subActive)
+		{
+			int_t count;
+			switch (feat)
+			{
+			case DELTA: count = 40; break;
+			case SMALL_BASALT_COLUMNS: count = 4; break;
+			case LARGE_BASALT_COLUMNS: count = 2; break;
+			case CRIMSON_FUNGI:
+			case WARPED_FUNGI: count = 8; break;
+			case CRIMSON_FOREST_VEGETATION: count = 6; break;
+			case WARPED_FOREST_VEGETATION: count = 5; break;
+			default: count = 4; break;
+			}
+			task.positions.clear();
+			task.subTotal = count;
+			task.subCursor = 0;
+			task.mlLayer = 0;
+			task.mlFound = false;
+			task.gatheringPositions = true;
+			task.subActive = true;
+		}
+		if (task.gatheringPositions)
+		{
+			// Sliced countMultiLayer: up to 24 column scans per slice (DELTA count=40
+			// across 4-6 layers otherwise does ~200 full-column scans in one call).
+			int_t budget = 24;
+			while (budget > 0)
+			{
+				const int_t end = task.subCursor + budget < task.subTotal ? task.subCursor + budget : task.subTotal;
+				budget -= (end - task.subCursor);
+				for (int_t i = task.subCursor; i < end; ++i)
+				{
+					const int_t x = r.nextInt(16) + x0;
+					const int_t z = r.nextInt(16) + z0;
+					const int_t top = L.motionBlockingHeight(x, z);
+					const int_t y = findOnGroundY(L, x, top, z, task.mlLayer);
+					if (y != INT_MAX)
+					{
+						task.positions.push_back(Pos{x, y, z});
+						task.mlFound = true;
+					}
+				}
+				task.subCursor = end;
+				if (task.subCursor >= task.subTotal)
+				{
+					++task.mlLayer;
+					if (!task.mlFound)
+					{
+						task.gatheringPositions = false;
+						task.subCursor = 0;
+						break;
+					}
+					task.mlFound = false;
+					task.subCursor = 0;
+				}
+			}
+			if (task.gatheringPositions)
+			{
+				featureFinished = false;
+				break;
+			}
+			if (task.positions.empty())
+			{
+				task.subActive = false;
+				break;
+			}
+			// Positions finished gathering; start placement on next slice.
+			featureFinished = false;
+			break;
+		}
+		int_t batch = 4;
+		if (feat == LARGE_BASALT_COLUMNS)
+			batch = 2;
+		else if (feat == CRIMSON_FOREST_VEGETATION || feat == WARPED_FOREST_VEGETATION || feat == NETHER_SPROUTS_F)
+			batch = 8;
+		const int_t total = static_cast<int_t>(task.positions.size());
+		const int_t end = task.subCursor + batch < total ? task.subCursor + batch : total;
+		for (int_t i = task.subCursor; i < end; ++i)
+		{
+			const Pos &p = task.positions[static_cast<std::size_t>(i)];
+			switch (feat)
+			{
+			case DELTA: delta(L, r, p.x, p.y, p.z); break;
+			case SMALL_BASALT_COLUMNS: basaltColumns(L, r, p.x, p.y, p.z, 1, 0, 1, 3); break;
+			case LARGE_BASALT_COLUMNS: basaltColumns(L, r, p.x, p.y, p.z, 2, 1, 5, 5); break;
+			case CRIMSON_FUNGI: hugeFungus(L, r, p.x, p.y, p.z, CRIMSON_FUNGUS_CONFIG); break;
+			case WARPED_FUNGI: hugeFungus(L, r, p.x, p.y, p.z, WARPED_FUNGUS_CONFIG); break;
+			case CRIMSON_FOREST_VEGETATION: netherForestVegetation(L, r, p.x, p.y, p.z, &crimsonForest, 0); break;
+			case WARPED_FOREST_VEGETATION: netherForestVegetation(L, r, p.x, p.y, p.z, &warpedForest, 0); break;
+			default: netherForestVegetation(L, r, p.x, p.y, p.z, nullptr, NETHER_SPROUTS); break;
+			}
+		}
+		task.subCursor = end;
+		if (task.subCursor < total)
+			featureFinished = false;
+		else
+			task.subActive = false;
+		break;
+	}
+	default:
+		break;
+	}
+
+	if (featureFinished)
+	{
+		++task.featureIdx;
+		advanceTaskCursor(task, allSteps);
+	}
+	return task.done;
 }
 
 }

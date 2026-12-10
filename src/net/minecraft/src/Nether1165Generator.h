@@ -113,6 +113,51 @@ public:
 	// carve = false is only for the comparison tool (stops before CARVERS).
 	void generateChunk(int_t cx, int_t cz, std::uint8_t *blocks, std::uint8_t *biomes, bool carve = true);
 
+	// Incremental / sliced state for generateChunk() (Xbox bounded-frame streaming).
+	// Holds its own noiseBiomeCache, surfaceRng and carvingMask so an interleaved
+	// synchronous generateChunk() call cannot clobber an in-flight task.
+	// Bit-identical to generateChunk(): same RNG draws, same float/double order.
+	struct ChunkTask
+	{
+		enum class Stage : std::uint8_t
+		{
+			Idle = 0,
+			Biomes,
+			NoiseCols,
+			NoiseFill,
+			Surface,
+			Carvers,
+			BiomeArray,
+			Done
+		};
+
+		int_t cx = 0;
+		int_t cz = 0;
+		bool carve = true;
+		std::uint8_t *blocks = nullptr;
+		std::uint8_t *biomes = nullptr;
+		Stage stage = Stage::Idle;
+		int_t sub = 0;
+		int_t cacheQx0 = 0;
+		int_t cacheQz0 = 0;
+		std::uint8_t noiseBiomeCache[6][6] = {};
+		WorldgenRandom surfaceRng;
+		std::vector<std::uint8_t> carvingMask;
+
+		bool isDone() const { return stage == Stage::Done; }
+		void reset()
+		{
+			stage = Stage::Idle;
+			sub = 0;
+			blocks = nullptr;
+			biomes = nullptr;
+		}
+	};
+
+	void beginChunk(ChunkTask &task, int_t cx, int_t cz, std::uint8_t *blocks, std::uint8_t *biomes, bool carve = true);
+	// Advances one bounded slice (~1-3 ms on Xbox) and returns true when Done.
+	bool advanceChunk(ChunkTask &task);
+
 private:
 	struct Impl;
 	Impl *impl;
