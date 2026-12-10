@@ -25,10 +25,21 @@ public:
     TerrainNoiseBuffer &generateNoiseOctaves(TerrainNoiseBuffer &noise, double x, double y, double z,
                                              int_t sizeX, int_t sizeY, int_t sizeZ,
                                              double scaleX, double scaleY, double scaleZ);
+    // Bit-identical octave-range form of generateNoiseOctaves() for sliced
+    // console generation: evaluates octaves [max(firstOctave, octaveBegin),
+    // min(octaves, octaveEnd)), zeroing noise only when resetBuffer is true.
+    TerrainNoiseBuffer &generateNoiseOctavesRange(TerrainNoiseBuffer &noise, double x, double y, double z,
+                                                  int_t sizeX, int_t sizeY, int_t sizeZ,
+                                                  double scaleX, double scaleY, double scaleZ,
+                                                  int_t octaveBegin, int_t octaveEnd, bool resetBuffer);
 #if PLATFORM_FLOAT_TERRAIN_NOISE
     TerrainNoiseBuffer &generateNoiseOctavesFloat(TerrainNoiseBuffer &noise, terrain_coord_real_t x, terrain_coord_real_t y, terrain_coord_real_t z,
                                                   int_t sizeX, int_t sizeY, int_t sizeZ,
                                                   terrain_coord_real_t scaleX, terrain_coord_real_t scaleY, terrain_coord_real_t scaleZ);
+    TerrainNoiseBuffer &generateNoiseOctavesFloatRange(TerrainNoiseBuffer &noise, terrain_coord_real_t x, terrain_coord_real_t y, terrain_coord_real_t z,
+                                                       int_t sizeX, int_t sizeY, int_t sizeZ,
+                                                       terrain_coord_real_t scaleX, terrain_coord_real_t scaleY, terrain_coord_real_t scaleZ,
+                                                       int_t octaveBegin, int_t octaveEnd, bool resetBuffer);
 #endif
     TerrainNoiseBuffer &getBiomeGenForCoords(TerrainNoiseBuffer &noise, int_t x, int_t z,
                                              int_t sizeX, int_t sizeZ,
