@@ -18,6 +18,7 @@
 #include "ChunkCoordIntPair.h"
 #include "ChunkProviderLoadOrGenerate.h"
 #include "ChunkProviderGenerate.h"
+#include "ChunkProviderHell.h"
 #include "McRegionChunkLoader.h"
 #include "AnvilChunkLoader.h"
 #include "java/Arithmetic.h"
@@ -157,8 +158,15 @@ ChunkProvider::~ChunkProvider()
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
 	if (ChunkProviderGenerate *generator = dynamic_cast<ChunkProviderGenerate *>(chunkProvider))
 		generator->cancelGenerationTask();
+	if (ChunkProviderHell *hell = dynamic_cast<ChunkProviderHell *>(chunkProvider))
+	{
+		hell->cancelGenerationTask();
+		hell->cancelPopulateTask();
+	}
 	generationQueue.clear();
 	generationQueued.clear();
+	netherPopulateQueue.clear();
+	netherPopulateQueued.clear();
 #endif
 	std::unordered_set<Chunk *> uniqueChunks;
 	uniqueChunks.reserve(chunkMap.size());
@@ -580,6 +588,20 @@ void ChunkProvider::publishPreparedChunk(int_t i, int_t j, Chunk *chunk)
 		enqueuePopulate(westX, northZ);
 		return;
 	}
+#elif PLATFORM_INCREMENTAL_CHUNK_GENERATION
+	// Classic Nether population (fortress + lava/fire/glowstone) can run up to
+	// 4 times inline on chunk publish and spike frames on Xbox. Queue ready
+	// Nether chunks for sliced population inside drainPendingGeneration();
+	// Overworld keeps its exact synchronous path.
+	if (dynamic_cast<ChunkProviderHell *>(chunkProvider) != nullptr
+		&& (worldObj == nullptr || !worldObj->findingSpawnPoint))
+	{
+		enqueueNetherPopulateIfReady(i, j);
+		enqueueNetherPopulateIfReady(westX, j);
+		enqueueNetherPopulateIfReady(i, northZ);
+		enqueueNetherPopulateIfReady(westX, northZ);
+		return;
+	}
 #endif
 
 	if (!chunk->isTerrainPopulated
@@ -731,6 +753,12 @@ void ChunkProvider::cancelQueuedGeneration(int_t i, int_t j)
 	{
 		generator->cancelGenerationTask();
 	}
+	ChunkProviderHell *hell = dynamic_cast<ChunkProviderHell *>(chunkProvider);
+	if (hell != nullptr && hell->hasGenerationTask()
+		&& hell->generationTaskX() == i && hell->generationTaskZ() == j)
+	{
+		hell->cancelGenerationTask();
+	}
 }
 
 int_t ChunkProvider::countLoadedGenerationNeighbours(int_t i, int_t j) const
@@ -834,6 +862,9 @@ bool ChunkProvider::drainPendingGeneration(int_t stepBudget, long_t budgetNs, bo
 	if (stepBudget <= 0)
 		return false;
 
+	if (ChunkProviderHell *hell = dynamic_cast<ChunkProviderHell *>(chunkProvider))
+		return drainPendingNetherGeneration(hell, stepBudget, budgetNs, publishedChunk);
+
 	ChunkProviderGenerate *generator = dynamic_cast<ChunkProviderGenerate *>(chunkProvider);
 	if (generator == nullptr)
 		return false;
@@ -924,6 +955,293 @@ bool ChunkProvider::drainPendingGeneration(int_t stepBudget, long_t budgetNs, bo
 bool ChunkProvider::isChunkGenerationPending(int_t i, int_t j) const
 {
 	return generationQueued.count(chunkKey(i, j)) != 0;
+}
+
+bool ChunkProvider::canPopulateNetherChunk(int_t i, int_t j)
+{
+	Chunk *c = getChunkIfExists(i, j);
+	if (c == nullptr || c == blankChunk || c->isTerrainPopulated)
+		return false;
+	const int_t eastX = JavaArithmetic::intAdd(i, 1);
+	const int_t southZ = JavaArithmetic::intAdd(j, 1);
+	return chunkExistsForPopulate(eastX, j)
+		&& chunkExistsForPopulate(i, southZ)
+		&& chunkExistsForPopulate(eastX, southZ);
+}
+
+void ChunkProvider::enqueueNetherPopulateIfReady(int_t i, int_t j)
+{
+	if (!canPopulateNetherChunk(i, j))
+		return;
+	ChunkProviderHell *hell = dynamic_cast<ChunkProviderHell *>(chunkProvider);
+	if (hell != nullptr && hell->hasPopulateTask()
+		&& hell->populateTaskX() == i && hell->populateTaskZ() == j)
+	{
+		return;
+	}
+	const std::uint64_t key = chunkKey(i, j);
+	if (netherPopulateQueued.insert(key).second)
+		netherPopulateQueue.emplace_back(i, j);
+}
+
+void ChunkProvider::cancelQueuedNetherPopulate(int_t i, int_t j)
+{
+	const std::uint64_t key = chunkKey(i, j);
+	if (netherPopulateQueued.erase(key) == 0)
+		return;
+	netherPopulateQueue.erase(
+		std::remove_if(netherPopulateQueue.begin(), netherPopulateQueue.end(),
+			[i, j](const std::pair<int_t, int_t> &coord)
+			{
+				return coord.first == i && coord.second == j;
+			}),
+		netherPopulateQueue.end());
+}
+
+bool ChunkProvider::drainPendingNetherGeneration(ChunkProviderHell *hell, int_t stepBudget,
+                                                 long_t budgetNs, bool &publishedChunk)
+{
+	publishedChunk = false;
+	if (hell == nullptr || stepBudget <= 0)
+		return false;
+
+	bool didWork = false;
+	int_t steps = 0;
+	PlatformStreamingFrameBudgetScope frameBudgetScope;
+	budgetNs = PlatformStreamingFrameBudget::clampUs(budgetNs / 1000LL) * 1000LL;
+	const long_t budgetStartNs = budgetNs > 0 ? System::nanoTime() : 0;
+
+	auto chebDist = [this](int_t x, int_t z) -> long_t
+	{
+		long_t dx = static_cast<long_t>(x) - static_cast<long_t>(curChunkX);
+		long_t dz = static_cast<long_t>(z) - static_cast<long_t>(curChunkZ);
+		if (dx < 0) dx = -dx;
+		if (dz < 0) dz = -dz;
+		return dx > dz ? dx : dz;
+	};
+
+	while (steps < stepBudget)
+	{
+		bool preferTerrain = hell->hasGenerationTask();
+		if (!preferTerrain && !generationQueue.empty())
+		{
+			if (!hell->hasPopulateTask() && netherPopulateQueue.empty())
+			{
+				preferTerrain = true;
+			}
+			else
+			{
+				auto nearestIt = selectNextGenerationCoordinate();
+				if (nearestIt != generationQueue.end() && chebDist(nearestIt->first, nearestIt->second) <= 2)
+					preferTerrain = true;
+			}
+		}
+
+		if (preferTerrain)
+		{
+			if (!hell->hasGenerationTask())
+			{
+				bool started = false;
+				while (!generationQueue.empty())
+				{
+					auto coordIt = selectNextGenerationCoordinate();
+					if (coordIt == generationQueue.end())
+						break;
+					const std::pair<int_t, int_t> coord = *coordIt;
+					generationQueue.erase(coordIt);
+					const std::uint64_t key = chunkKey(coord.first, coord.second);
+					if (generationQueued.count(key) == 0)
+						continue;
+
+					const bool wanted = chunkMap.count(key) == 0
+						&& (worldObj == nullptr || worldObj->findingSpawnPoint
+							|| canChunkExist(coord.first, coord.second));
+					if (!wanted)
+					{
+						generationQueued.erase(key);
+						continue;
+					}
+
+					hell->beginGenerationTask(coord.first, coord.second);
+					started = true;
+					break;
+				}
+				if (!started)
+					continue;
+			}
+
+			const int_t taskX = hell->generationTaskX();
+			const int_t taskZ = hell->generationTaskZ();
+			const std::uint64_t key = chunkKey(taskX, taskZ);
+			const bool wanted = chunkMap.count(key) == 0
+				&& (worldObj == nullptr || worldObj->findingSpawnPoint || canChunkExist(taskX, taskZ));
+			if (!wanted)
+			{
+				hell->cancelGenerationTask();
+				generationQueued.erase(key);
+				continue;
+			}
+
+			hell->advanceGenerationTask();
+			didWork = true;
+			++steps;
+
+			Chunk *completed = hell->takeGeneratedChunk();
+			if (completed != nullptr)
+			{
+				generationQueued.erase(key);
+				const bool stillWanted = chunkMap.count(key) == 0
+					&& (worldObj == nullptr || worldObj->findingSpawnPoint || canChunkExist(taskX, taskZ));
+				if (stillWanted)
+				{
+					publishPreparedChunk(taskX, taskZ, completed);
+					publishedChunk = true;
+				}
+				else
+				{
+					delete completed;
+				}
+			}
+		}
+		else if (hell->hasPopulateTask() || !netherPopulateQueue.empty())
+		{
+			if (!hell->hasPopulateTask())
+			{
+				bool started = false;
+				while (!netherPopulateQueue.empty())
+				{
+					auto bestIt = netherPopulateQueue.begin();
+					long_t bestDist = chebDist(bestIt->first, bestIt->second);
+					for (auto it = netherPopulateQueue.begin() + 1; it != netherPopulateQueue.end(); ++it)
+					{
+						const long_t d = chebDist(it->first, it->second);
+						if (d < bestDist)
+						{
+							bestDist = d;
+							bestIt = it;
+						}
+					}
+					const int_t px = bestIt->first;
+					const int_t pz = bestIt->second;
+					netherPopulateQueue.erase(bestIt);
+					netherPopulateQueued.erase(chunkKey(px, pz));
+
+					if (!canPopulateNetherChunk(px, pz))
+						continue;
+					hell->beginPopulateTask(this, px, pz);
+					started = true;
+					break;
+				}
+				if (!started)
+				{
+					if (generationQueue.empty())
+						break;
+					continue;
+				}
+			}
+
+			const int_t popX = hell->populateTaskX();
+			const int_t popZ = hell->populateTaskZ();
+			Chunk *popChunk = getChunkIfExists(popX, popZ);
+			if (popChunk == nullptr || popChunk == blankChunk || popChunk->isTerrainPopulated)
+			{
+				hell->cancelPopulateTask();
+				continue;
+			}
+
+			const bool popDone = hell->advancePopulateTask(this);
+			didWork = true;
+			++steps;
+			if (popDone)
+			{
+				popChunk = getChunkIfExists(popX, popZ);
+				if (popChunk != nullptr && popChunk != blankChunk)
+				{
+					popChunk->isTerrainPopulated = true;
+					popChunk->setChunkModified();
+				}
+			}
+		}
+		else
+		{
+			break;
+		}
+
+		if (budgetNs > 0 && System::nanoTime() - budgetStartNs >= budgetNs)
+			break;
+	}
+	return didWork;
+}
+
+Chunk *ChunkProvider::provideChunkForMesh(int_t i, int_t j)
+{
+	if (worldObj != nullptr && worldObj->isLimitedWorld() &&
+	    (worldObj->worldProvider == nullptr || worldObj->worldProvider->worldType == 0))
+	{
+		const int_t minChunk = worldObj->getWorldInfo() != nullptr ? worldObj->getWorldInfo()->getLimitedWorldMinChunk() : -8;
+		const int_t maxChunk = worldObj->getWorldInfo() != nullptr ? worldObj->getWorldInfo()->getLimitedWorldMaxChunk() : 7;
+		if (i < minChunk || i > maxChunk || j < minChunk || j > maxChunk)
+			return blankChunk;
+	}
+#if PLATFORM_BOUNDED_WORLD
+	if (worldObj != nullptr && !worldObj->findingSpawnPoint && !canChunkExist(i, j))
+		return blankChunk;
+#endif
+	if (lastChunk != nullptr && i == lastChunkX && j == lastChunkZ)
+		return lastChunk;
+
+	const std::uint64_t key = chunkKey(i, j);
+	auto it = chunkMap.find(key);
+	if (it != chunkMap.end())
+	{
+		if (it->second != nullptr)
+			it->second->lastAccessTick = currentWorldTime();
+		if (it->second != nullptr && it->second != blankChunk)
+		{
+			lastChunk = it->second;
+			lastChunkX = i;
+			lastChunkZ = j;
+		}
+		return it->second;
+	}
+
+	if (worldObj == nullptr || !worldObj->findingSpawnPoint)
+	{
+#if PLATFORM_ASYNC_CHUNK_GENERATION
+		if (asyncGenerationScheduler != nullptr && asyncGenerationScheduler->active())
+		{
+			const ChunkRequestStatus requestStatus = requestChunkDetailed(i, j);
+			if (requestStatus == ChunkRequestStatus::Accepted)
+			{
+				asyncRequestedChunks.insert(key);
+				requestChunkDetailed(i + 1, j);
+				requestChunkDetailed(i, j + 1);
+				requestChunkDetailed(i + 1, j + 1);
+				return blankChunk;
+			}
+			else if (requestStatus == ChunkRequestStatus::AlreadyQueued)
+			{
+				asyncRequestedChunks.insert(key);
+				return blankChunk;
+			}
+			else if (requestStatus == ChunkRequestStatus::QueueFull)
+			{
+				return blankChunk;
+			}
+		}
+#endif
+		// Never synchronously generate a missing column inside a render/mesh step
+		// (even at cheb <= PLATFORM_GENERATE_SYNC_RADIUS): enqueue it into the
+		// incremental generator and return blankChunk so the section waits cleanly.
+		if (dynamic_cast<ChunkProviderGenerate *>(chunkProvider) != nullptr
+			|| dynamic_cast<ChunkProviderHell *>(chunkProvider) != nullptr)
+		{
+			if (generationQueued.count(key) != 0)
+				return blankChunk;
+			return prepareChunkInternal(i, j, true);
+		}
+	}
+	return provideChunk(i, j);
 }
 #endif
 
@@ -1033,7 +1351,8 @@ Chunk *ChunkProvider::provideChunk(int_t i, int_t j)
 #endif
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
 			ChunkProviderGenerate *incrementalGenerator = dynamic_cast<ChunkProviderGenerate *>(chunkProvider);
-			if (incrementalGenerator != nullptr)
+			ChunkProviderHell *incrementalHell = dynamic_cast<ChunkProviderHell *>(chunkProvider);
+			if (incrementalGenerator != nullptr || incrementalHell != nullptr)
 			{
 				if (critical)
 				{
@@ -1179,6 +1498,16 @@ bool ChunkProvider::isChunkPopulationPending(int_t i, int_t j) const
 {
 #if PLATFORM_DEFERRED_POPULATE
 	return populateQueued.find(chunkKey(i, j)) != populateQueued.end();
+#elif PLATFORM_INCREMENTAL_CHUNK_GENERATION
+	if (netherPopulateQueued.find(chunkKey(i, j)) != netherPopulateQueued.end())
+		return true;
+	const ChunkProviderHell *hell = dynamic_cast<const ChunkProviderHell *>(chunkProvider);
+	if (hell != nullptr && hell->hasPopulateTask()
+		&& hell->populateTaskX() == i && hell->populateTaskZ() == j)
+	{
+		return true;
+	}
+	return false;
 #else
 	(void)i;
 	(void)j;
@@ -1196,6 +1525,21 @@ void ChunkProvider::populate(IChunkProvider *ichunkprovider, int_t i, int_t j)
 	Chunk *chunk = provideChunk(i, j);
 	if (chunk != nullptr && chunk != blankChunk && !chunk->isTerrainPopulated)
 	{
+#if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+		cancelQueuedNetherPopulate(i, j);
+		if (ChunkProviderHell *hell = dynamic_cast<ChunkProviderHell *>(chunkProvider))
+		{
+			if (hell->hasPopulateTask() && hell->populateTaskX() == i && hell->populateTaskZ() == j)
+			{
+				while (!hell->advancePopulateTask(ichunkprovider))
+				{
+				}
+				chunk->isTerrainPopulated = true;
+				chunk->setChunkModified();
+				return;
+			}
+		}
+#endif
 		chunk->isTerrainPopulated = true;
 		if (chunkProvider != nullptr)
 		{
@@ -1676,6 +2020,17 @@ bool ChunkProvider::unload100OldestChunks()
 					}
 					if (hasPendingNeighbor)
 						break;
+				}
+			}
+			if (!hasPendingNeighbor)
+			{
+				const ChunkProviderHell *hell = dynamic_cast<const ChunkProviderHell *>(chunkProvider);
+				if (hell != nullptr && hell->hasPopulateTask())
+				{
+					const long_t pdx = static_cast<long_t>(chunk->xPosition) - static_cast<long_t>(hell->populateTaskX());
+					const long_t pdz = static_cast<long_t>(chunk->zPosition) - static_cast<long_t>(hell->populateTaskZ());
+					if (pdx >= -1 && pdx <= 1 && pdz >= -1 && pdz <= 1)
+						hasPendingNeighbor = true;
 				}
 			}
 #endif
