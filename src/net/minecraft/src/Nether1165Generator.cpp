@@ -205,10 +205,19 @@ struct Generator::Impl
 	void fillNoiseColumn(nreal *column, int_t x, int_t z) const;
 	const nreal *noiseColumn(int_t x, int_t z);
 	void fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks);
+	void fillFromNoiseSliceX(int_t cx, int_t cz, int_t xcBegin, int_t xcEnd, std::uint8_t *blocks);
 	int_t cachedNoiseBiome(const Generator &gen, int_t qx, int_t qz) const;
 	int_t cachedBiomeAt(const Generator &gen, int_t x, int_t y, int_t z) const;
+	int_t cachedBiomeAtFrom(const Generator &gen, int_t x, int_t y, int_t z,
+	                        int_t qx0, int_t qz0, const std::uint8_t cache[6][6]) const;
 	void buildSurface(const Generator &gen, int_t cx, int_t cz, std::uint8_t *blocks);
+	void buildSurfaceRows(const Generator &gen, int_t cx, int_t cz, std::uint8_t *blocks,
+	                      WorldgenRandom &random, int_t lxBegin, int_t lxEnd,
+	                      int_t qx0, int_t qz0, const std::uint8_t cache[6][6]) const;
+	void buildBedrock(std::uint8_t *blocks, WorldgenRandom &random) const;
 	void applyCarvers(long_t seed, int_t cx, int_t cz, std::uint8_t *blocks);
+	void applyCarverRows(long_t seed, int_t cx, int_t cz, std::uint8_t *blocks,
+	                     std::vector<std::uint8_t> &mask, int_t sxBegin, int_t sxEnd) const;
 };
 
 Generator::Impl::Impl(long_t seed)
@@ -603,6 +612,87 @@ void Generator::Impl::fillFromNoise(int_t cx, int_t cz, std::uint8_t *blocks)
 	}
 }
 
+void Generator::Impl::fillFromNoiseSliceX(int_t cx, int_t cz, int_t xcBegin, int_t xcEnd, std::uint8_t *blocks)
+{
+	// Bit-identical to fillFromNoise() for xc in [xcBegin, xcEnd). Reads through
+	// noiseColumn() which hits columnCache prewarmed in Stage::NoiseCols (and
+	// recomputes transparently if a concurrent sync generateChunk evicted a slot).
+	const nreal *columns[2][CELLS_Z + 1];
+	for (int_t z = 0; z < CELLS_Z + 1; ++z)
+		columns[0][z] = noiseColumn(cx * CELLS_X + xcBegin, cz * CELLS_Z + z);
+
+	int_t cur = 0;
+	for (int_t xc = xcBegin; xc < xcEnd; ++xc)
+	{
+		const int_t nxt = cur ^ 1;
+		for (int_t z = 0; z < CELLS_Z + 1; ++z)
+			columns[nxt][z] = noiseColumn(cx * CELLS_X + xc + 1, cz * CELLS_Z + z);
+
+		for (int_t zc = 0; zc < CELLS_Z; ++zc)
+		{
+			for (int_t yc = CELLS_Y - 1; yc >= 0; --yc)
+			{
+				const nreal n000 = columns[cur][zc][yc];
+				const nreal n001 = columns[cur][zc + 1][yc];
+				const nreal n100 = columns[nxt][zc][yc];
+				const nreal n101 = columns[nxt][zc + 1][yc];
+				const nreal n010 = columns[cur][zc][yc + 1];
+				const nreal n011 = columns[cur][zc + 1][yc + 1];
+				const nreal n110 = columns[nxt][zc][yc + 1];
+				const nreal n111 = columns[nxt][zc + 1][yc + 1];
+
+				const nreal corners[8] = {n000, n001, n100, n101, n010, n011, n110, n111};
+				nreal lo = corners[0], hi = corners[0];
+				for (int_t i = 1; i < 8; ++i)
+				{
+					lo = corners[i] < lo ? corners[i] : lo;
+					hi = corners[i] > hi ? corners[i] : hi;
+				}
+				const int_t uniform = lo > 0 && lo > hi * UNIFORM_MARGIN ? 1
+				                    : (hi < 0 && hi < lo * UNIFORM_MARGIN ? -1 : 0);
+				if (uniform != 0)
+				{
+					for (int_t yy = 0; yy < CHUNK_HEIGHT; ++yy)
+					{
+						const int_t y = yc * CHUNK_HEIGHT + yy;
+						const std::uint8_t b = uniform > 0 ? NETHERRACK : (y < SEA_LEVEL ? LAVA : AIR);
+						for (int_t xx = 0; xx < CHUNK_WIDTH; ++xx)
+							for (int_t zz = 0; zz < CHUNK_WIDTH; ++zz)
+								blocks[blockIndex(xc * CHUNK_WIDTH + xx, y, zc * CHUNK_WIDTH + zz)] = b;
+					}
+					continue;
+				}
+
+				for (int_t yy = CHUNK_HEIGHT - 1; yy >= 0; --yy)
+				{
+					const int_t y = yc * CHUNK_HEIGHT + yy;
+					const nreal ty = FRACTION_Y[yy];
+					const nreal x0z0 = lerpN(ty, n000, n010);
+					const nreal x1z0 = lerpN(ty, n100, n110);
+					const nreal x0z1 = lerpN(ty, n001, n011);
+					const nreal x1z1 = lerpN(ty, n101, n111);
+					const std::uint8_t empty = y < SEA_LEVEL ? LAVA : AIR;
+
+					for (int_t xx = 0; xx < CHUNK_WIDTH; ++xx)
+					{
+						const int_t lx = xc * CHUNK_WIDTH + xx;
+						const nreal tx = FRACTION_XZ[xx];
+						const nreal z0 = lerpN(tx, x0z0, x1z0);
+						const nreal z1 = lerpN(tx, x0z1, x1z1);
+
+						for (int_t zz = 0; zz < CHUNK_WIDTH; ++zz)
+						{
+							const int_t lz = zc * CHUNK_WIDTH + zz;
+							blocks[blockIndex(lx, y, lz)] = isSolid(lerpN(FRACTION_XZ[zz], z0, z1)) ? NETHERRACK : empty;
+						}
+					}
+				}
+			}
+		}
+		cur = nxt;
+	}
+}
+
 int_t Generator::Impl::cachedNoiseBiome(const Generator &gen, int_t qx, int_t qz) const
 {
 	const int_t ix = qx - cacheQx0;
@@ -617,6 +707,18 @@ int_t Generator::Impl::cachedBiomeAt(const Generator &gen, int_t x, int_t y, int
 	int_t qx, qz;
 	zoom(zoomSeed, x, y, z, qx, qz);
 	return cachedNoiseBiome(gen, qx, qz);
+}
+
+int_t Generator::Impl::cachedBiomeAtFrom(const Generator &gen, int_t x, int_t y, int_t z,
+                                         int_t qx0, int_t qz0, const std::uint8_t cache[6][6]) const
+{
+	int_t qx, qz;
+	zoom(zoomSeed, x, y, z, qx, qz);
+	const int_t ix = qx - qx0;
+	const int_t iz = qz - qz0;
+	if (ix >= 0 && ix < 6 && iz >= 0 && iz < 6)
+		return cache[ix][iz];
+	return gen.noiseBiome(qx, qz);
 }
 
 namespace
@@ -876,6 +978,63 @@ void Generator::Impl::buildSurface(const Generator &gen, int_t cx, int_t cz, std
 		}
 	}
 
+	buildBedrock(blocks, random);
+}
+
+void Generator::Impl::buildSurfaceRows(const Generator &gen, int_t cx, int_t cz, std::uint8_t *blocks,
+                                       WorldgenRandom &random, int_t lxBegin, int_t lxEnd,
+                                       int_t qx0, int_t qz0, const std::uint8_t cache[6][6]) const
+{
+	static const std::uint8_t SOUL_STATES[2] = {SOUL_SAND, SOUL_SOIL};
+	static const std::uint8_t BASALT_FLOOR_STATES[2] = {BASALT, BLACKSTONE};
+	static const std::uint8_t BASALT_CEILING_STATES[1] = {BASALT};
+
+	const int_t minX = cx * 16;
+	const int_t minZ = cz * 16;
+	for (int_t lx = lxBegin; lx < lxEnd; ++lx)
+	{
+		for (int_t lz = 0; lz < 16; ++lz)
+		{
+			const int_t x = minX + lx;
+			const int_t z = minZ + lz;
+			int_t topY = -1;
+			for (int_t y = HEIGHT - 1; y >= 0; --y)
+			{
+				if (blocks[blockIndex(lx, y, lz)] != AIR)
+				{
+					topY = y;
+					break;
+				}
+			}
+			const int_t surfaceY = topY + 1;
+			const double noise = surfaceNoise->getSurfaceNoiseValue(static_cast<double>(x) * 0.0625, static_cast<double>(z) * 0.0625,
+			                                                        0.0625, static_cast<double>(lx) * 0.0625) * 15.0;
+			switch (cachedBiomeAtFrom(gen, x, surfaceY, z, qx0, qz0, cache))
+			{
+			case SOUL_SAND_VALLEY:
+				netherCappedSurface(random, blocks, x, z, noise, soulFloor, SOUL_STATES, 2,
+				                    soulCeiling, SOUL_STATES, 2, *soulPatch, GRAVEL);
+				break;
+			case CRIMSON_FOREST:
+				netherForestSurface(random, blocks, *forestDecoration, x, z, noise, CONFIG_CRIMSON_FOREST);
+				break;
+			case WARPED_FOREST:
+				netherForestSurface(random, blocks, *forestDecoration, x, z, noise, CONFIG_WARPED_FOREST);
+				break;
+			case BASALT_DELTAS:
+				netherCappedSurface(random, blocks, x, z, noise, basaltFloor, BASALT_FLOOR_STATES, 2,
+				                    basaltCeiling, BASALT_CEILING_STATES, 1, *basaltPatch, GRAVEL);
+				break;
+			default:
+				netherSurface(random, blocks, *netherDecoration, x, z, noise, CONFIG_HELL);
+				break;
+			}
+		}
+	}
+}
+
+void Generator::Impl::buildBedrock(std::uint8_t *blocks, WorldgenRandom &random) const
+{
 	// setBedrock: roof at 127 - 0, floor at 0; BlockPos.betweenClosed walks x
 	// fastest, so z is the outer loop here (the surface loop above is x outer).
 	for (int_t lz = 0; lz < 16; ++lz)
@@ -1138,9 +1297,15 @@ bool NetherCarver::carveSphere(nreal x, nreal y, nreal z, nreal hr, nreal vr)
 void Generator::Impl::applyCarvers(long_t seed, int_t cx, int_t cz, std::uint8_t *blocks)
 {
 	std::fill(carvingMask.begin(), carvingMask.end(), static_cast<std::uint8_t>(0));
-	NetherCarver carver(blocks, carvingMask, cx, cz);
+	applyCarverRows(seed, cx, cz, blocks, carvingMask, cx - 8, cx + 8);
+}
+
+void Generator::Impl::applyCarverRows(long_t seed, int_t cx, int_t cz, std::uint8_t *blocks,
+                                      std::vector<std::uint8_t> &mask, int_t sxBegin, int_t sxEnd) const
+{
+	NetherCarver carver(blocks, mask, cx, cz);
 	WorldgenRandom random;
-	for (int_t sx = cx - 8; sx <= cx + 8; ++sx)
+	for (int_t sx = sxBegin; sx <= sxEnd; ++sx)
 	{
 		for (int_t sz = cz - 8; sz <= cz + 8; ++sz)
 		{
@@ -1220,6 +1385,134 @@ void Generator::generateChunk(int_t cx, int_t cz, std::uint8_t *blocks, std::uin
 			for (int_t x = 0; x < 16; ++x)
 				biomes[z * 16 + x] = static_cast<std::uint8_t>(
 					BIOME_ID_BASE + impl->cachedBiomeAt(*this, cx * 16 + x, BIOME_ARRAY_Y, cz * 16 + z));
+	}
+}
+
+void Generator::beginChunk(ChunkTask &task, int_t cx, int_t cz, std::uint8_t *blocks, std::uint8_t *biomes, bool carve)
+{
+	task.cx = cx;
+	task.cz = cz;
+	task.carve = carve;
+	task.blocks = blocks;
+	task.biomes = biomes;
+	task.cacheQx0 = cx * 4 - 1;
+	task.cacheQz0 = cz * 4 - 1;
+	task.sub = 0;
+	task.stage = ChunkTask::Stage::Biomes;
+	if (carve)
+	{
+		if (task.carvingMask.size() != 16 * 16 * 128 / 8)
+			task.carvingMask.assign(16 * 16 * 128 / 8, 0);
+		else
+			std::fill(task.carvingMask.begin(), task.carvingMask.end(), static_cast<std::uint8_t>(0));
+	}
+}
+
+bool Generator::advanceChunk(ChunkTask &task)
+{
+	switch (task.stage)
+	{
+	case ChunkTask::Stage::Biomes:
+	{
+		// 6x6 noise-biome grid split into 2 steps of 3 rows (18 samples/step).
+		const int_t iBegin = task.sub;
+		const int_t iEnd = std::min(iBegin + 3, static_cast<int_t>(6));
+		for (int_t i = iBegin; i < iEnd; ++i)
+			for (int_t j = 0; j < 6; ++j)
+				task.noiseBiomeCache[i][j] = static_cast<std::uint8_t>(noiseBiome(task.cacheQx0 + i, task.cacheQz0 + j));
+		task.sub = iEnd;
+		if (task.sub >= 6)
+		{
+			task.stage = ChunkTask::Stage::NoiseCols;
+			task.sub = 0;
+		}
+		return false;
+	}
+	case ChunkTask::Stage::NoiseCols:
+	{
+		// Precompute the 5x5 = 25 noise columns in slices of 3 columns/step (~1.5 ms on Xbox)
+		// into Impl::columnCache (16x16 direct-mapped, zero self-collision for a 5x5 chunk grid).
+		static constexpr int_t COLS_PER_STEP = 3;
+		const int_t totalCols = (CELLS_X + 1) * (CELLS_Z + 1);
+		const int_t end = std::min(task.sub + COLS_PER_STEP, totalCols);
+		for (int_t k = task.sub; k < end; ++k)
+		{
+			const int_t colX = k / (CELLS_Z + 1);
+			const int_t colZ = k % (CELLS_Z + 1);
+			impl->noiseColumn(task.cx * CELLS_X + colX, task.cz * CELLS_Z + colZ);
+		}
+		task.sub = end;
+		if (task.sub >= totalCols)
+		{
+			task.stage = ChunkTask::Stage::NoiseFill;
+			task.sub = 0;
+		}
+		return false;
+	}
+	case ChunkTask::Stage::NoiseFill:
+	{
+		// Trilinear cell interpolation split in 4 slices (1 xc cell column per step).
+		const int_t xcBegin = task.sub;
+		const int_t xcEnd = std::min(xcBegin + 1, CELLS_X);
+		impl->fillFromNoiseSliceX(task.cx, task.cz, xcBegin, xcEnd, task.blocks);
+		task.sub = xcEnd;
+		if (task.sub >= CELLS_X)
+		{
+			task.surfaceRng.setBaseChunkSeed(task.cx, task.cz);
+			task.stage = ChunkTask::Stage::Surface;
+			task.sub = 0;
+		}
+		return false;
+	}
+	case ChunkTask::Stage::Surface:
+	{
+		// 16 surface rows split into 4 steps of 4 rows each; bedrock runs on the final row batch
+		// using the exact continuation of surfaceRng.
+		const int_t lxBegin = task.sub;
+		const int_t lxEnd = std::min(lxBegin + 4, static_cast<int_t>(16));
+		impl->buildSurfaceRows(*this, task.cx, task.cz, task.blocks, task.surfaceRng,
+		                       lxBegin, lxEnd, task.cacheQx0, task.cacheQz0, task.noiseBiomeCache);
+		task.sub = lxEnd;
+		if (task.sub >= 16)
+		{
+			impl->buildBedrock(task.blocks, task.surfaceRng);
+			task.stage = task.carve ? ChunkTask::Stage::Carvers : ChunkTask::Stage::BiomeArray;
+			task.sub = 0;
+		}
+		return false;
+	}
+	case ChunkTask::Stage::Carvers:
+	{
+		// 17 start-chunk X rows (cx-8 .. cx+8), 3 rows/step (6 steps total).
+		// Each (sx, sz) seeds its own WorldgenRandom independently, so output is bit-identical.
+		const int_t sxBegin = task.cx - 8 + task.sub;
+		const int_t sxEnd = std::min(sxBegin + 2, task.cx + 8);
+		impl->applyCarverRows(worldSeed, task.cx, task.cz, task.blocks, task.carvingMask, sxBegin, sxEnd);
+		task.sub += 3;
+		if (task.sub >= 17)
+		{
+			task.stage = ChunkTask::Stage::BiomeArray;
+			task.sub = 0;
+		}
+		return false;
+	}
+	case ChunkTask::Stage::BiomeArray:
+	{
+		if (task.biomes != nullptr)
+		{
+			for (int_t z = 0; z < 16; ++z)
+				for (int_t x = 0; x < 16; ++x)
+					task.biomes[z * 16 + x] = static_cast<std::uint8_t>(
+						BIOME_ID_BASE + impl->cachedBiomeAtFrom(*this, task.cx * 16 + x, BIOME_ARRAY_Y, task.cz * 16 + z,
+						                                        task.cacheQx0, task.cacheQz0, task.noiseBiomeCache));
+		}
+		task.stage = ChunkTask::Stage::Done;
+		return true;
+	}
+	case ChunkTask::Stage::Done:
+		return true;
+	default:
+		return true;
 	}
 }
 

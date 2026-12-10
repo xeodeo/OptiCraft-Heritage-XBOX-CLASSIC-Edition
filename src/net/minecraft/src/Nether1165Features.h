@@ -47,6 +47,51 @@ public:
 	// have their terrain, as in the 1.16.5 FEATURES step.
 	void decorate(DecorationLevel &level, int_t cx, int_t cz);
 
+	struct Pos
+	{
+		int_t x, y, z;
+	};
+
+	// Incremental / sliced state for decorate() (Xbox bounded-frame streaming).
+	// Runs one feature (or a bounded sub-batch of heavy features such as DELTA,
+	// BASALT_BLOBS, ORE_QUARTZ_DELTAS, HUGE_FUNGUS) per advanceDecorate() call
+	// with the exact same WorldgenRandom draws and block write order as decorate().
+	struct Task
+	{
+		int_t cx = 0;
+		int_t cz = 0;
+		int_t biome = 0;
+		long_t decorationSeed = 0;
+		int_t stepIdx = 0;
+		int_t featureIdx = 0;
+		bool subActive = false;
+		bool gatheringPositions = false;
+		bool mlFound = false;
+		int_t mlLayer = 0;
+		int_t subCursor = 0;
+		int_t subTotal = 0;
+		bool done = true;
+		WorldgenRandom r;
+		std::vector<Pos> positions;
+
+		bool isDone() const { return done; }
+		void reset()
+		{
+			done = true;
+			subActive = false;
+			gatheringPositions = false;
+			mlFound = false;
+			mlLayer = 0;
+			subCursor = 0;
+			subTotal = 0;
+			positions.clear();
+		}
+	};
+
+	void beginDecorate(Task &task, int_t cx, int_t cz) const;
+	// Advances one bounded feature slice and returns true when decoration is done.
+	bool advanceDecorate(Task &task, DecorationLevel &level);
+
 	// WeightedStateProvider keeps its entries in the order of its last
 	// shuffle (WeightedList sorts the shared list in place). Java keeps that
 	// order for the life of the process; we keep it per Decorator.
