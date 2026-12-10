@@ -471,6 +471,8 @@ DWORD WINAPI streamThreadMain(LPVOID)
     stb_vorbis *vorbis = platformOpenVorbis(s_streamPath, &error);
     if (vorbis == nullptr)
     {
+        // A silent failure here looked exactly like "no music": say so.
+        MC_LOG_WARN("audio", "stream open failed (%d): %s\n", error, s_streamPath.c_str());
         s_streamKind = StreamKind::None;
         return 0;
     }
@@ -703,7 +705,13 @@ bool SoundManager::playMusicFileNow(const std::string &file)
         return false;
     if (!startStream(file, options->musicVolume, StreamKind::Music))
         return false;
-    ticksBeforeMusic = rand.nextInt(12000) + 12000;
+    // The startup theme must not touch the in-world music timer. Java has no
+    // startup theme: it starts at nextInt(12000) (0-10 min of play) and only
+    // counts while a world ticks. Resetting it here to 10-20 min meant the
+    // first song in a world came 10-20 min in, and with pauses, menus and
+    // slow ticks the player felt the random music never played.
+    MC_LOG_INFO("audio", "startup music %s (in-world music in %d ticks)\n", file.c_str(),
+                static_cast<int>(ticksBeforeMusic));
     return true;
 }
 
@@ -721,7 +729,11 @@ void SoundManager::playRandomMusicIfReady()
     SoundPoolEntry *entry = soundPoolMusic.getRandomSound();
     ticksBeforeMusic = rand.nextInt(12000) + 12000;
     if (entry)
-        startStream(entry->soundUrl, options->musicVolume, StreamKind::Music);
+    {
+        const bool started = startStream(entry->soundUrl, options->musicVolume, StreamKind::Music);
+        MC_LOG_INFO("audio", "random music %s %s (next in %d ticks)\n", entry->soundUrl.c_str(),
+                    started ? "started" : "FAILED", static_cast<int>(ticksBeforeMusic));
+    }
 }
 
 void SoundManager::setListenerPosition(EntityLiving *entityliving, float partialTick)
