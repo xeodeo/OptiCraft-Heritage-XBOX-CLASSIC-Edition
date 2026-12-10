@@ -12,6 +12,7 @@
 #include "net/minecraft/src/Block.h"
 #include "net/minecraft/src/XRayMode.h"
 #include "net/minecraft/src/Chunk.h"
+#include "net/minecraft/src/ChunkProvider.h"
 #include "net/minecraft/src/ConnectedTextures.h"
 #include "net/minecraft/src/ExtendedBlockStorage.h"
 #include "net/minecraft/src/RenderBlocks.h"
@@ -337,7 +338,18 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
                 continue;
 
             XBOX_WATCHDOG_SUBPHASE("pcLegacyBuildStep", "getChunkFromChunkCoords");
+#if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+            // Mesh dependency checks must never force synchronous chunk generation
+            // inside a render frame: missing or queued columns return blankChunk
+            // and wait for the incremental generator (serviceFrameGeneration / tick).
+            Chunk *neighbor = nullptr;
+            if (ChunkProvider *streamingProvider = dynamic_cast<ChunkProvider *>(worldObj->getIChunkProvider()))
+                neighbor = streamingProvider->provideChunkForMesh(ccx, ccz);
+            else
+                neighbor = worldObj->getChunkFromChunkCoords(ccx, ccz);
+#else
             Chunk *neighbor = worldObj->getChunkFromChunkCoords(ccx, ccz);
+#endif
             ++requestedDependencies;
             // Building against a missing column bakes air and wrong light into
             // this section's border, and nothing rebuilds it once the column

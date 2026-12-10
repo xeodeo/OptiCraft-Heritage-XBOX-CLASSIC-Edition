@@ -21,6 +21,7 @@ class IProgressUpdate;
 class McRegionChunkLoader;
 class AnvilChunkLoader;
 class ChunkGenerationScheduler;
+class ChunkProviderHell;
 
 // net.minecraft.src.ChunkProvider
 class ChunkProvider : public IChunkProvider
@@ -64,6 +65,13 @@ public:
 	Chunk  *getChunkIfExists(int_t i, int_t j) override;
 	Chunk  *prepareChunk(int_t i, int_t j) override;
 	Chunk  *provideChunk(int_t i, int_t j) override;
+#if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+	// Non-blocking chunk lookup for the mesh builder (WorldRendererPcLegacy):
+	// returns a loaded/saved chunk or enqueues missing chunks into the incremental
+	// generator and returns blankChunk without ever synchronously generating
+	// inside a render frame (even at cheb <= PLATFORM_GENERATE_SYNC_RADIUS).
+	Chunk  *provideChunkForMesh(int_t i, int_t j);
+#endif
 	void    populate(IChunkProvider *ichunkprovider, int_t i, int_t j) override;
 	bool    saveChunks(bool flag, IProgressUpdate *iprogressupdate) override;
 	bool    unload100OldestChunks() override;
@@ -89,6 +97,10 @@ private:
 	void   cancelQueuedGeneration(int_t i, int_t j);
 	bool   drainPendingGeneration(int_t stepBudget, bool &publishedChunk);
 	bool   drainPendingGeneration(int_t stepBudget, long_t budgetNs, bool &publishedChunk);
+	bool   drainPendingNetherGeneration(ChunkProviderHell *hell, int_t stepBudget, long_t budgetNs, bool &publishedChunk);
+	bool   canPopulateNetherChunk(int_t i, int_t j);
+	void   enqueueNetherPopulateIfReady(int_t i, int_t j);
+	void   cancelQueuedNetherPopulate(int_t i, int_t j);
 	int_t  countLoadedGenerationNeighbours(int_t i, int_t j) const;
 	std::deque<std::pair<int_t, int_t>>::iterator selectNextGenerationCoordinate();
 #endif
@@ -140,6 +152,8 @@ private:
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
 	std::deque<std::pair<int_t, int_t>> generationQueue;
 	std::unordered_set<std::uint64_t>   generationQueued;
+	std::deque<std::pair<int_t, int_t>> netherPopulateQueue;
+	std::unordered_set<std::uint64_t>   netherPopulateQueued;
 	int_t generationMoveX;
 	int_t generationMoveZ;
 	bool  generationCenterInitialized;
