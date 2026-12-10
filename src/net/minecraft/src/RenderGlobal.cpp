@@ -2486,26 +2486,6 @@ namespace
 			if (!wr->lastTerrainBuildStepDidWork())
 				return false;
 
-#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
-			// Basalt deltas (user 10-12-2026): render build 40-75 ms in one frame
-			// with one mesh step. Name the section and what is in it.
-			if (t1 > t0 && t1 - t0 > 30000 && wr->worldObj != nullptr)
-			{
-				int fluid = 0, solid = 0;
-				for (int_t y = wr->posY; y < wr->posY + 16; ++y)
-					for (int_t z = wr->posZ; z < wr->posZ + 16; ++z)
-						for (int_t x = wr->posX; x < wr->posX + 16; ++x)
-						{
-							const int_t id = wr->worldObj->getBlockId(x, y, z);
-							if (id == 8 || id == 9 || id == 10 || id == 11)
-								++fluid;
-							else if (id != 0)
-								++solid;
-						}
-				MC_LOG_WARN("xbox.mesh", "slow mesh step %.1fms at %d %d %d: fluid=%d other=%d\n",
-				            (t1 - t0) / 1000.0, (int)wr->posX, (int)wr->posY, (int)wr->posZ, fluid, solid);
-			}
-#endif
 			worked++;
 			if (t1 > t0)
 			{

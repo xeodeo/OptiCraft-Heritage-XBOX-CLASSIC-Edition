@@ -97,6 +97,29 @@ namespace
             if (stepEndUs > stepStartUs)
                 s_statStepUs += static_cast<long>(stepEndUs - stepStartUs);
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+            // Basalt deltas (user 10-12-2026): "build" 200-340 ms in one frame.
+            // Name the section, whether it published, and how much fluid it holds.
+            if (stepEndUs > stepStartUs && stepEndUs - stepStartUs > 30000u && renderer->worldObj != nullptr)
+            {
+                int fluid = 0, solid = 0;
+                for (int_t y = renderer->posY; y < renderer->posY + 16; ++y)
+                    for (int_t z = renderer->posZ; z < renderer->posZ + 16; ++z)
+                        for (int_t x = renderer->posX; x < renderer->posX + 16; ++x)
+                        {
+                            if (!renderer->worldObj->blockExists(x, y, z))
+                                continue;
+                            const int_t id = renderer->worldObj->getBlockId(x, y, z);
+                            if (id >= 8 && id <= 11)
+                                ++fluid;
+                            else if (id != 0)
+                                ++solid;
+                        }
+                MC_LOG_WARN("xbox.mesh", "slow mesh step %.1fms at %d %d %d: published=%d fluid=%d other=%d\n",
+                            (stepEndUs - stepStartUs) / 1000.0, (int)renderer->posX, (int)renderer->posY,
+                            (int)renderer->posZ, (int)(WorldRenderer::chunksUpdated != publishedBefore), fluid, solid);
+            }
+#endif
             ++steps;
             if (stepEndUs > stepStartUs)
                 spentStepUs += stepEndUs - stepStartUs;

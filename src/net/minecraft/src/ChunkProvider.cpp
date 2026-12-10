@@ -1661,6 +1661,9 @@ bool ChunkProvider::unload100OldestChunks()
 	const int_t unloadLimit = ChunkMemoryPolicy::unloadLimit(retentionPolicy, emergency);
 
 	const long_t now = currentWorldTime();
+#if PLATFORM_XBOX
+	int_t savingUnloadsThisTick = 0;
+#endif
 	for (auto it = chunkMap.begin(); it != chunkMap.end() && unloaded < unloadLimit; )
 	{
 		Chunk *chunk = it->second;
@@ -1723,6 +1726,19 @@ bool ChunkProvider::unload100OldestChunks()
 				continue;
 			}
 
+#if PLATFORM_XBOX
+			// One saving unload per tick unless memory is short. Console log
+			// 10-12-2026: two saves a tick at 13-22 ms each made every
+			// chunkUnload phase 25-45 ms while walking; clean chunks still go
+			// freely, a dirty one waits a tick (it stays resident, nothing lost).
+			if (!emergency && savingUnloadsThisTick >= 1 && !chunk->neverSave && chunk->needsSaving(false))
+			{
+				++it;
+				continue;
+			}
+			if (!chunk->neverSave && chunk->needsSaving(false))
+				++savingUnloadsThisTick;
+#endif
 #if PLATFORM_XBOX
 			// Under critical memory AnvilChunkLoader::saveChunk skips the save, so
 			// unloading a chunk that still needs saving would throw away the player's

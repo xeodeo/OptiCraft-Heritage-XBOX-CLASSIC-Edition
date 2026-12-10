@@ -222,6 +222,15 @@ bool BlockFlowing::blockIdBlocksFlow(int_t l) const
 
 bool BlockFlowing::neighborRejectsFlow(World *world, int_t i, int_t j, int_t k)
 {
+#if PLATFORM_XBOX || PLATFORM_PS2
+    // The flow search looks up to PLATFORM_FLUID_FLOW_SEARCH_DEPTH blocks out,
+    // and a lookup in a chunk that is not loaded loads or generates it on the
+    // game thread. Console log 10-12-2026, basalt deltas: flowing lava at
+    // 560 56 -183 spent 353 ms in getOptimalFlowDirections. An unloaded block
+    // counts as a wall, like the lava harden check (b33a31f4).
+    if (!world->blockExists(i, j, k))
+        return true;
+#endif
     const int_t l = world->getBlockId(i, j, k);
     if (blockIdBlocksFlow(l))
         return true;
