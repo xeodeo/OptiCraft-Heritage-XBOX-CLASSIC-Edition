@@ -2174,6 +2174,11 @@ void xboxRenderTakeDrawStats(double* drawMs, long* vbDraws, long* upDraws, long*
 }
 
 // Memory held by the emulated GL objects, for the periodic memory log.
+// For the HUD's lightmap check (GuiIngame resetOverlayGLState).
+bool xboxLightmapStageOn() { return s_lightmapOn; }
+float xboxLightmapU() { return s_lightU; }
+float xboxLightmapV() { return s_lightV; }
+
 void xboxRenderMemoryStats(long* listKB, long* lists, long* textureKB, long* textures)
 {
     *listKB = s_recordedBytes / 1024;

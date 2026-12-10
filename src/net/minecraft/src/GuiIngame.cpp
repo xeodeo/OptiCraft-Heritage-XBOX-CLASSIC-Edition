@@ -49,6 +49,14 @@
 #include "RenderManager.h"
 #include "Render.h"
 #include "OpenGlHelper.h"
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+#include "platform/Log.h"
+#include "platform/PlatformCompat.h"
+// RenderAPI_D3D8_XBOX.cpp: whether the lightmap stage is on, and its light.
+bool xboxLightmapStageOn();
+float xboxLightmapU();
+float xboxLightmapV();
+#endif
 #include "PlayerCapabilities.h"
 #include <cmath>
 #include "World.h"
@@ -122,6 +130,27 @@ namespace
 
 	void resetOverlayGLState()
 	{
+		// The HUD is never lit by the world lightmap. An entity renderer that
+		// leaves the unit on (RenderLiving re-enables it when it finishes) made
+		// the hotbar take the light of wherever the camera last sampled: dark
+		// when looking at the ground in third person (user 10-12-2026).
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+		{
+			static long s_lastLogMs = 0;
+			const long nowMs = static_cast<long>(PlatformCompat::getMonotonicMicros() / 1000u);
+			if (xboxLightmapStageOn() && nowMs - s_lastLogMs > 5000)
+			{
+				s_lastLogMs = nowMs;
+				MC_LOG_WARN("xbox.hud", "lightmap still on at HUD start (light %.0f %.0f)\n",
+				            xboxLightmapU(), xboxLightmapV());
+			}
+		}
+#endif
+		OpenGlHelper::setActiveTexture(OpenGlHelper::lightmapTexUnit);
+		renderDisable(RenderCapability::Texture2D);
+		OpenGlHelper::setActiveTexture(OpenGlHelper::defaultTexUnit);
+		OpenGlHelper::setLightmapTextureCoords(OpenGlHelper::lightmapTexUnit, 240.0f, 240.0f);
+
 		renderMatrixMode(RenderMatrixMode::Texture);
 		renderLoadIdentity();
 		renderMatrixMode(RenderMatrixMode::ModelView);
