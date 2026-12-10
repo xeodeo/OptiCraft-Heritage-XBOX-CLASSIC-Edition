@@ -37,11 +37,88 @@ inline stb_vorbis *platformOpenVorbis(const std::string &path, int *error)
     return vorbis;
 }
 
+// Effects can ship already decoded ("MCPC" header + interleaved 16-bit PCM)
+// under their .ogg name: scripts/pcm_sfx.py writes them into assets.pak.
+// Decoding an .ogg on the Xbox took 40-80 ms on the main thread, one hitch per
+// new sound (10-12 Nether log: piglin/hoglin steps, fire, ghast). Raw PCM is
+// the very samples stb_vorbis would produce, so nothing changes in what is
+// heard; a real Ogg (texture packs, an older pak) still goes through the
+// decoder below.
+struct PcmSfxHeader
+{
+    char magic[4];               // "MCPC"
+    std::uint32_t channels;      // little-endian, like the PCM
+    std::uint32_t sampleRate;
+    std::uint32_t frames;
+};
+
+// Returns frames read (>0), 0 when the file is not an MCPC file, -1 on error.
+inline int platformReadPcmSfx(const std::string &path, int *channels, int *sampleRate, short **output)
+{
+    std::FILE *file = nullptr;
+    std::uint32_t size = 0;
+    if (AssetPak::isPakPath(path))
+    {
+        std::uint32_t dataOffset = 0;
+        if (!AssetPak::locate(AssetPak::keyOf(path), &dataOffset, &size))
+            return -1;
+        file = std::fopen(AssetPak::archivePath().c_str(), "rb");
+        if (file == nullptr)
+            return -1;
+        if (std::fseek(file, static_cast<long>(dataOffset), SEEK_SET) != 0)
+        {
+            std::fclose(file);
+            return -1;
+        }
+    }
+    else
+    {
+        file = std::fopen(path.c_str(), "rb");
+        if (file == nullptr)
+            return -1;
+        std::fseek(file, 0, SEEK_END);
+        size = static_cast<std::uint32_t>(std::ftell(file));
+        std::fseek(file, 0, SEEK_SET);
+    }
+    PcmSfxHeader header;
+    if (size < sizeof header || std::fread(&header, sizeof header, 1, file) != 1 ||
+        header.magic[0] != 'M' || header.magic[1] != 'C' || header.magic[2] != 'P' || header.magic[3] != 'C')
+    {
+        std::fclose(file);
+        return 0;
+    }
+    const std::size_t bytes = static_cast<std::size_t>(header.frames) * header.channels * sizeof(short);
+    if (header.channels == 0 || header.channels > 2 || header.frames == 0 ||
+        bytes > size - sizeof header)
+    {
+        std::fclose(file);
+        return -1;
+    }
+    short *data = static_cast<short *>(std::malloc(bytes));
+    if (data == nullptr || std::fread(data, 1, bytes, file) != bytes)
+    {
+        std::free(data);
+        std::fclose(file);
+        return -1;
+    }
+    std::fclose(file);
+    if (channels != nullptr)
+        *channels = static_cast<int>(header.channels);
+    if (sampleRate != nullptr)
+        *sampleRate = static_cast<int>(header.sampleRate);
+    *output = data;
+    return static_cast<int>(header.frames);
+}
+
 // stb_vorbis_decode_filename() for either kind of path: whole stream to
 // interleaved 16-bit PCM in a malloc'd buffer the caller frees. Returns the
 // sample count per channel, or -1.
 inline int platformDecodeVorbis(const std::string &path, int *channels, int *sampleRate, short **output)
 {
+    const int pcmFrames = platformReadPcmSfx(path, channels, sampleRate, output);
+    if (pcmFrames != 0)
+        return pcmFrames;
+
     int error = 0;
     stb_vorbis *vorbis = platformOpenVorbis(path, &error);
     if (vorbis == nullptr)
