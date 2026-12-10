@@ -29,6 +29,21 @@ BiomeEndDecorator::BiomeEndDecorator(BiomeGenBase *biome)
 {
 }
 
+void BiomeEndDecorator::runEndOres(World *world, Random &random, int_t blockX, int_t blockZ)
+{
+    beginDecoration(world, random, blockX, blockZ);
+    try
+    {
+        generateOres();
+    }
+    catch (...)
+    {
+        finishDecoration();
+        throw;
+    }
+    finishDecoration();
+}
+
 void BiomeEndDecorator::decorate()
 {
     generateOres();
