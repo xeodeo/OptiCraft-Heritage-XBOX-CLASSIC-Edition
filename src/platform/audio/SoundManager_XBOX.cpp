@@ -717,6 +717,16 @@ bool SoundManager::playMusicFileNow(const std::string &file)
 
 void SoundManager::playRandomMusicIfReady()
 {
+#if MC_LOG_LEVEL > 0
+    // 10-12 log: 24 min in a world and no random song, with the timer at
+    // 10536 ticks. Once a minute of calls, say where the countdown is and
+    // what blocks it, so the next log shows why.
+    static int s_musicCalls = 0;
+    if (++s_musicCalls % 1200 == 0)
+        MC_LOG_INFO("audio", "music timer %d ticks, loaded=%d vol=%.2f stream=%d\n",
+                    static_cast<int>(ticksBeforeMusic), loaded ? 1 : 0,
+                    options != nullptr ? options->musicVolume : -1.0f, static_cast<int>(s_streamKind));
+#endif
     if (!loaded || !options || options->musicVolume == 0.0f)
         return;
     if (streamActive())
