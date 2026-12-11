@@ -60,9 +60,21 @@ bool EntityAITempt::continueExecuting()
 
 	if (scaredByPlayerMovement)
 	{
+#if PLATFORM_XBOX || PLATFORM_PS2
+		// Java/LCE give up the moment the player drifts 0.1 block or turns
+		// 5 degrees. With an analog pad that is hard to hold: the console log
+		// (11-12) showed tempts dropped at 0.13 blocks and 7.7 degrees while
+		// the player was trying to stand still, so the ocelot never stayed
+		// tempted long enough to take the fish. Allow a pad-sized wobble.
+		const double maxMoveSq = 0.35 * 0.35;
+		const tempt_math_t maxTurn = static_cast<tempt_math_t>(15.0);
+#else
+		const double maxMoveSq = 0.01;
+		const tempt_math_t maxTurn = static_cast<tempt_math_t>(5.0);
+#endif
 		if (temptedEntity->getDistanceSqToEntity(player) < 36.0)
 		{
-			if (player->getDistanceSq(targetX, targetY, targetZ) > 0.01)
+			if (player->getDistanceSq(targetX, targetY, targetZ) > maxMoveSq)
 			{
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
 				MC_LOG_INFO("ai", "tempt stopped: player moved %.3f\n", player->getDistanceSq(targetX, targetY, targetZ));
@@ -75,8 +87,8 @@ bool EntityAITempt::continueExecuting()
 			// way; compare the wrapped difference.
 			const tempt_math_t yawDelta = static_cast<tempt_math_t>(MathHelper::wrapAngleTo180_double(
 				static_cast<double>(player->rotationYaw) - static_cast<double>(targetYaw)));
-			if (std::fabs(pitchDelta) > static_cast<tempt_math_t>(5.0) ||
-				std::fabs(yawDelta) > static_cast<tempt_math_t>(5.0))
+			if (std::fabs(pitchDelta) > maxTurn ||
+				std::fabs(yawDelta) > maxTurn)
 			{
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
 				MC_LOG_INFO("ai", "tempt stopped: player turned (pitch %.1f yaw %.1f)\n", (double)pitchDelta, (double)yawDelta);
