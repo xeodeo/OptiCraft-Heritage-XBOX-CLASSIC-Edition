@@ -1,6 +1,8 @@
 #include "EntityOcelot.h"
+#include <cmath>
 
 #include "Block.h"
+#include "platform/Log.h"
 #include "BlockGrass.h"
 #include "BlockLeaves.h"
 #include "DataWatcher.h"
@@ -192,6 +194,12 @@ bool EntityOcelot::interact(EntityPlayer *player)
 	ItemStack *stack = player->inventory->getCurrentItem();
 	if (!isTamed())
 	{
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+		if (stack != nullptr && Item::fishRaw != nullptr && stack->itemID == Item::fishRaw->shiftedIndex)
+			MC_LOG_INFO("ai", "ocelot fish: tempted=%d dist=%.1f mp=%d\n",
+			            aiTempt != nullptr && aiTempt->isRunning() ? 1 : 0,
+			            std::sqrt(player->getDistanceSqToEntity(this)), worldObj->multiplayerWorld ? 1 : 0);
+#endif
 		if (aiTempt != nullptr && aiTempt->isRunning() && stack != nullptr && Item::fishRaw != nullptr &&
 			stack->itemID == Item::fishRaw->shiftedIndex && player->getDistanceSqToEntity(this) < 9.0)
 		{

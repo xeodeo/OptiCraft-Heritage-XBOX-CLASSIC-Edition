@@ -8,6 +8,8 @@
 #include "ItemStack.h"
 #include "PathNavigate.h"
 #include "World.h"
+#include "MathHelper.h"
+#include "platform/Log.h"
 
 EntityAITempt::EntityAITempt(EntityCreature *entity, float speed, int_t itemId, bool scared)
 	: temptedEntity(entity), moveSpeed(speed), targetX(0.0), targetY(0.0), targetZ(0.0), targetPitch(0.0), targetYaw(0.0),
@@ -61,12 +63,26 @@ bool EntityAITempt::continueExecuting()
 		if (temptedEntity->getDistanceSqToEntity(player) < 36.0)
 		{
 			if (player->getDistanceSq(targetX, targetY, targetZ) > 0.01)
+			{
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+				MC_LOG_INFO("ai", "tempt stopped: player moved %.3f\n", player->getDistanceSq(targetX, targetY, targetZ));
+#endif
 				return false;
+			}
 			const tempt_math_t pitchDelta = static_cast<tempt_math_t>(player->rotationPitch) - targetPitch;
-			const tempt_math_t yawDelta = static_cast<tempt_math_t>(player->rotationYaw) - targetYaw;
+			// The pad turns the camera without wrapping, so yaw can be any
+			// multiple of 360 away from the stored one while facing the same
+			// way; compare the wrapped difference.
+			const tempt_math_t yawDelta = static_cast<tempt_math_t>(MathHelper::wrapAngleTo180_double(
+				static_cast<double>(player->rotationYaw) - static_cast<double>(targetYaw)));
 			if (std::fabs(pitchDelta) > static_cast<tempt_math_t>(5.0) ||
 				std::fabs(yawDelta) > static_cast<tempt_math_t>(5.0))
+			{
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+				MC_LOG_INFO("ai", "tempt stopped: player turned (pitch %.1f yaw %.1f)\n", (double)pitchDelta, (double)yawDelta);
+#endif
 				return false;
+			}
 		}
 		else
 		{
@@ -96,6 +112,13 @@ void EntityAITempt::startExecuting()
 	targetX = player->posX;
 	targetY = player->posY;
 	targetZ = player->posZ;
+	// Java leaves the stored look angles from the last run (or 0), so a
+	// tempt that starts with the player already within 6 blocks fails its
+	// first look check and backs off 5 s, again and again: the cat never
+	// stays tempted long enough to take the fish (11-12). Start from the
+	// player's current look instead.
+	targetPitch = static_cast<tempt_math_t>(player->rotationPitch);
+	targetYaw = static_cast<tempt_math_t>(player->rotationYaw);
 	running = true;
 	if (temptedEntity->getNavigator() != nullptr)
 	{
