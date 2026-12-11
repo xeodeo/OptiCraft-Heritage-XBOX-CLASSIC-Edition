@@ -254,6 +254,12 @@ void WorldRenderer::pcLegacyPublishBuild(PcLegacyTerrainStaging &staging)
 
         renderEndDisplayList();
         _skipRenderPass[pass] = !(compactDrawn || baseDrawn || extraDrawn || staticTileDrawn);
+#if PLATFORM_XBOX
+        // Empty passes still recorded matrix setup lambdas into s_lists; drop
+        // them so air sections (e.g. Nether y >= 128) do not retain list entries.
+        if (_skipRenderPass[pass] && glRenderList > 0)
+            renderDeleteDisplayLists(glRenderList + pass, 1);
+#endif
     }
 
     const std::vector<TileEntity *> &rebuiltTileEntityRenderers = staging.tileEntityRenderers;
