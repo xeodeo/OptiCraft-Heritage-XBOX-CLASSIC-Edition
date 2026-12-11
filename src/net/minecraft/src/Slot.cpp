@@ -58,6 +58,12 @@ void Slot::putStack(ItemStack *itemstack)
 ItemStack *Slot::takeStack()
 {
 	ItemStack *stack = inventory->getStackInSlotOnClosing(slotIndex);
+	// Java empties a slot with putStack(null), which goes through
+	// setInventorySlotContents. getStackInSlotOnClosing skips that, so the
+	// craft grid never heard it went empty: shift-clicking (pad Y) the last
+	// item out of the 2x2/3x3 left the old result in place to be taken
+	// again (dupe, 11-12). The slot is already null here, so nothing is freed.
+	inventory->setInventorySlotContents(slotIndex, nullptr);
 	onSlotChanged();
 	return stack;
 }
