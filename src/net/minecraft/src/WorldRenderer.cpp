@@ -32,6 +32,9 @@
 #if PLATFORM_PS2
 #include "ps2/diagnostics/Ps2OptimizationValidation.h"
 #endif
+#if PLATFORM_XBOX
+#include "xbox/tuning/XboxMeshMemoryPolicy.h"
+#endif
 #include "platform/PlatformCompat.h"
 #include "platform/ExtendedProfiler.h"
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
@@ -671,6 +674,17 @@ void WorldRenderer::setDontDraw()
 	releaseDisplayListsForCache();
 	wiiResetBuildState();
 	renderTerrainChunkHandlesClearStaging(terrainChunkHandles);
+#elif PLATFORM_XBOX
+	// On Xbox, display lists hold ranges inside 512 KB D3D8 vertex pools.
+	// Leaving stale geometry alive when a renderer is repositioned pins vertex
+	// pool memory indefinitely (especially when recycled onto an empty section
+	// such as Nether y >= 128 or deferred under memory pressure). Erasing the
+	// recorded list preserves the reserved list IDs and releases its VB ranges
+	// behind GPU fences.
+	if (glRenderList > 0)
+		renderDeleteDisplayLists(glRenderList, 2);
+	_skipRenderPass[0] = true;
+	_skipRenderPass[1] = true;
 #else
 	_skipRenderPass[0] = true;
 	_skipRenderPass[1] = true;
@@ -764,6 +778,35 @@ int_t WorldRenderer::getGLCallListForPass(int_t pass)
 	if (!_skipRenderPass[pass])
 		return glRenderList + pass;
 	return -1;
+}
+#endif
+
+#if PLATFORM_XBOX
+bool WorldRenderer::holdsXboxPublishedTerrain() const
+{
+	return isInitialized && (!_skipRenderPass[0] || !_skipRenderPass[1]);
+}
+
+size_t WorldRenderer::releaseXboxPublishedMeshForBudget()
+{
+	if (!holdsXboxPublishedTerrain() || isTerrainBuildInProgress())
+		return 0;
+
+	const size_t before = xboxRecordedMeshBytes();
+	removeTileEntityRenderersFromGlobalList();
+	if (glRenderList > 0)
+		renderDeleteDisplayLists(glRenderList, 2);
+	_skipRenderPass[0] = true;
+	_skipRenderPass[1] = true;
+	for (int_t face = 0; face < 6; ++face)
+		pcLegacyPublishedVisibility[face] = 0x3f;
+	pcLegacyCpuVisible = true;
+	isVisibleFromPosition = false;
+	isInitialized = false;
+	needsUpdate = true;
+
+	const size_t after = xboxRecordedMeshBytes();
+	return before > after ? before - after : 0;
 }
 #endif
 

@@ -15,6 +15,8 @@ void pcLegacyRunMeshScheduler(
     const std::vector<WorldRenderer *> &pending,
     EntityLiving *viewer,
     bool frustumOnly,
-    int_t requestedUpdateLimit);
+    int_t requestedUpdateLimit,
+    float maxBuildDistanceSq = 0.0f,
+    float offFrustumMaxDistanceSq = 0.0f);
 
 #endif

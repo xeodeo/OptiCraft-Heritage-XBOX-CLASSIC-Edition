@@ -22,6 +22,9 @@
 #include "ps2/render/Ps2GsQueue.h"
 #include "ps2/diagnostics/Ps2OptimizationValidation.h"
 #endif
+#if PLATFORM_XBOX
+#include "platform/Diagnostics.h"
+#endif
 
 #include "platform/RenderAPI.h"
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
@@ -462,6 +465,13 @@ void RenderGlobal::changeWorld(World *world)
 	globalRenderBlocks = nullptr;
 	worldObj = world;
 #if PLATFORM_XBOX
+	xboxMeshPressureState.reset();
+#if MC_LOG_LEVEL > 0
+	xboxMeshTrimLogEvicted = 0;
+	xboxMeshTrimLogReclaimedBytes = 0;
+	xboxMeshTrimLogEvacuatedPools = 0;
+	xboxMeshTrimLogFrames = 0;
+#endif
 	if (world == nullptr)
 		releaseRendererListGeometry(glRenderListBase);
 #endif
@@ -490,6 +500,13 @@ void RenderGlobal::loadRenderers()
 	if (worldRenderers != nullptr)
 	{
 #if PLATFORM_XBOX
+		xboxMeshPressureState.reset();
+#if MC_LOG_LEVEL > 0
+		xboxMeshTrimLogEvicted = 0;
+		xboxMeshTrimLogReclaimedBytes = 0;
+		xboxMeshTrimLogEvacuatedPools = 0;
+		xboxMeshTrimLogFrames = 0;
+#endif
 		releaseRendererListGeometry(glRenderListBase);
 #endif
 		for (int_t i = 0; i < renderChunksWide * renderChunksTall * renderChunksDeep; i++)
@@ -2507,8 +2524,169 @@ long ps2UpdateNoSlotBreaks = 0;
 }
 #endif
 
+#if PLATFORM_XBOX
+XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving *viewer)
+{
+	if (worldRenderers == nullptr)
+	{
+		xboxMeshPressureState.reset();
+		return XboxMeshMemoryPolicy::PressureLevel::None;
+	}
+
+	const XboxMeshMemoryPolicy::PressureLevel previousLevel = xboxMeshPressureState.level;
+	const long freeBeforeKb = platformHeapFreeKb();
+	const size_t recordedBefore = xboxRecordedMeshBytes();
+	const size_t poolBefore = xboxVertexPoolBytes();
+	const long poolsBefore = xboxVertexPoolCount();
+	// Use the larger of recorded display-list bytes and physical 512 KB VB pool
+	// bytes so fragmented pools continue evacuating until real RAM returns.
+	const size_t meshBytes = std::max(recordedBefore, poolBefore);
+
+	const XboxMeshMemoryPolicy::PressureLevel level =
+		XboxMeshMemoryPolicy::updatePressure(xboxMeshPressureState, meshBytes, freeBeforeKb);
+
+	int_t evictedCount = 0;
+	size_t reclaimedBytes = 0;
+	int evacuatedPools = 0;
+
+	if (level != XboxMeshMemoryPolicy::PressureLevel::None && viewer != nullptr)
+	{
+		const int_t totalRenderers = renderChunksWide * renderChunksTall * renderChunksDeep;
+		const int maxEvictions = XboxMeshMemoryPolicy::maxEvictionsPerFrame(level);
+
+		for (int evict = 0; evict < maxEvictions; ++evict)
+		{
+			WorldRenderer *victim = nullptr;
+			bool victimInFrustum = true;
+			float victimDistSq = -1.0f;
+
+			for (int_t i = 0; i < totalRenderers; ++i)
+			{
+				WorldRenderer *renderer = worldRenderers[i];
+				if (renderer == nullptr)
+					continue;
+				if (!renderer->holdsXboxPublishedTerrain() || renderer->isTerrainBuildInProgress())
+					continue;
+
+				const float distSq = renderer->distanceToEntitySquared(viewer);
+				if (!XboxMeshMemoryPolicy::canEvictRenderer(
+						level, true, false, renderer->isInFrustum, distSq))
+					continue;
+
+				if (victim == nullptr ||
+					XboxMeshMemoryPolicy::isBetterEvictionVictim(
+						renderer->isInFrustum, distSq, victimInFrustum, victimDistSq))
+				{
+					victim = renderer;
+					victimInFrustum = renderer->isInFrustum;
+					victimDistSq = distSq;
+				}
+			}
+
+			if (victim == nullptr)
+				break;
+
+			const size_t freed = victim->releaseXboxPublishedMeshForBudget();
+			enqueueRendererUpdate(victim);
+			++evictedCount;
+			reclaimedBytes += freed;
+		}
+
+		evacuatedPools = xboxEvacuateSparseVertexPools(
+			XboxMeshMemoryPolicy::maxPoolEvacuationsPerFrame(level));
+	}
+
+#if MC_LOG_LEVEL > 0
+	const bool stateChanged = (level != previousLevel);
+	if (evictedCount > 0 || evacuatedPools > 0)
+	{
+		xboxMeshTrimLogEvicted += evictedCount;
+		xboxMeshTrimLogReclaimedBytes += reclaimedBytes;
+		xboxMeshTrimLogEvacuatedPools += evacuatedPools;
+	}
+	if (level != XboxMeshMemoryPolicy::PressureLevel::None)
+		++xboxMeshTrimLogFrames;
+
+	if (stateChanged)
+	{
+		const long freeAfterKb = platformHeapFreeKb();
+		const long listAfterKb = static_cast<long>(xboxRecordedMeshBytes() / 1024u);
+		const long poolAfterKb = static_cast<long>(xboxVertexPoolBytes() / 1024u);
+		const long poolsAfter = xboxVertexPoolCount();
+		const int effectiveRadius = level == XboxMeshMemoryPolicy::PressureLevel::None
+			? static_cast<int>(Config::getRenderDistanceFine())
+			: static_cast<int>(XboxMeshMemoryPolicy::keepRadiusBlocks(level));
+
+		MC_LOG_INFO("xbox.mem",
+			"mesh pressure %s->%s: radius=%d listsEvicted=%d (%ldKB) evacPools=%d free=%ldKB->%ldKB lists=%ldKB pools=%ld->%ld (%ldKB)\n",
+			XboxMeshMemoryPolicy::pressureName(previousLevel),
+			XboxMeshMemoryPolicy::pressureName(level),
+			effectiveRadius,
+			static_cast<int>(xboxMeshTrimLogEvicted),
+			static_cast<long>(xboxMeshTrimLogReclaimedBytes / 1024u),
+			xboxMeshTrimLogEvacuatedPools,
+			freeBeforeKb,
+			freeAfterKb,
+			listAfterKb,
+			poolsBefore,
+			poolsAfter,
+			poolAfterKb);
+
+		xboxMeshTrimLogEvicted = 0;
+		xboxMeshTrimLogReclaimedBytes = 0;
+		xboxMeshTrimLogEvacuatedPools = 0;
+		xboxMeshTrimLogFrames = 0;
+	}
+	else if (level != XboxMeshMemoryPolicy::PressureLevel::None &&
+		xboxMeshTrimLogFrames >= 30 &&
+		(xboxMeshTrimLogEvicted > 0 || xboxMeshTrimLogEvacuatedPools > 0))
+	{
+		const long freeAfterKb = platformHeapFreeKb();
+		const long listAfterKb = static_cast<long>(xboxRecordedMeshBytes() / 1024u);
+		const long poolAfterKb = static_cast<long>(xboxVertexPoolBytes() / 1024u);
+		const long poolsAfter = xboxVertexPoolCount();
+
+		MC_LOG_INFO("xbox.mem",
+			"mesh trim (%s): radius=%d listsEvicted=%d (%ldKB) evacPools=%d free=%ldKB->%ldKB lists=%ldKB pools=%ld->%ld (%ldKB)\n",
+			XboxMeshMemoryPolicy::pressureName(level),
+			static_cast<int>(XboxMeshMemoryPolicy::keepRadiusBlocks(level)),
+			static_cast<int>(xboxMeshTrimLogEvicted),
+			static_cast<long>(xboxMeshTrimLogReclaimedBytes / 1024u),
+			xboxMeshTrimLogEvacuatedPools,
+			freeBeforeKb,
+			freeAfterKb,
+			listAfterKb,
+			poolsBefore,
+			poolsAfter,
+			poolAfterKb);
+
+		xboxMeshTrimLogEvicted = 0;
+		xboxMeshTrimLogReclaimedBytes = 0;
+		xboxMeshTrimLogEvacuatedPools = 0;
+		xboxMeshTrimLogFrames = 0;
+	}
+#else
+	(void)previousLevel;
+	(void)poolsBefore;
+	(void)evictedCount;
+	(void)reclaimedBytes;
+	(void)evacuatedPools;
+#endif
+
+	return level;
+}
+#endif
+
 bool RenderGlobal::updateRenderers(EntityLiving *entityliving, bool flag)
 {
+#if PLATFORM_XBOX
+	// Runs at the start of the frame (before sortAndRender / renderSortedRenderers)
+	// so evicted sections are never freed mid-draw, and runs even when the update
+	// queue is empty so a stationary player in a dense Nether biome still recovers RAM.
+	const XboxMeshMemoryPolicy::PressureLevel xboxMeshPressure = trimXboxMeshCache(entityliving);
+	const float xboxMaxBuildDistSq = XboxMeshMemoryPolicy::keepRadiusSq(xboxMeshPressure);
+	const float xboxOffFrustumMaxDistSq = XboxMeshMemoryPolicy::offFrustumKeepRadiusSq(xboxMeshPressure);
+#endif
 #if PLATFORM_PS2
 	const bool ps2MeshPressure = trimPs2MeshCache(entityliving);
 #if PLATFORM_CULL_FAR_SUBTERRANEAN
@@ -2548,7 +2726,12 @@ bool RenderGlobal::updateRenderers(EntityLiving *entityliving, bool flag)
 		worldRenderersToUpdate,
 		entityliving,
 		flag,
-		requestedUpdateLimit);
+		requestedUpdateLimit
+#if PLATFORM_XBOX
+		, xboxMaxBuildDistSq
+		, xboxOffFrustumMaxDistSq
+#endif
+	);
 	compactRendererUpdateQueue();
 	return worldRenderersToUpdate.empty();
 #elif PLATFORM_MESH_BUDGET

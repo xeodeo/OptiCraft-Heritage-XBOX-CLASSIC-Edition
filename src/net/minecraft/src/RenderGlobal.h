@@ -9,6 +9,9 @@
 
 #include "platform/PlatformConfig.h" // PLATFORM_PS2, for the RAM reporter below
 #include "platform/PlatformTuning.h"
+#if PLATFORM_XBOX
+#include "xbox/tuning/XboxMeshMemoryPolicy.h"
+#endif
 #include "platform/RenderTerrainAPI.h" // RenderTerrainMeshRam, likewise
 #include "platform/world/EntityOcclusionCache.h"
 #include "java/Type.h"
@@ -138,6 +141,9 @@ private:
 	bool trimPs2MeshCache(EntityLiving *viewer);
 	bool evictStreamingBuildForUrgent(EntityLiving *viewer);
 #endif
+#if PLATFORM_XBOX
+	XboxMeshMemoryPolicy::PressureLevel trimXboxMeshCache(EntityLiving *viewer);
+#endif
 #if PLATFORM_PC || defined(XBOX_PLATFORM)
 	void checkOcclusionQueryResult(int_t i, int_t j, double playerX, double playerY, double playerZ);
 #endif
@@ -168,6 +174,15 @@ private:
 #endif
 #if PLATFORM_PC || defined(XBOX_PLATFORM)
 	int_t glRenderListBase = 0;
+#endif
+#if PLATFORM_XBOX
+	XboxMeshMemoryPolicy::State xboxMeshPressureState;
+#if MC_LOG_LEVEL > 0
+	int_t xboxMeshTrimLogEvicted = 0;
+	size_t xboxMeshTrimLogReclaimedBytes = 0;
+	int xboxMeshTrimLogEvacuatedPools = 0;
+	int xboxMeshTrimLogFrames = 0;
+#endif
 #endif
 	Minecraft *mc = nullptr;
 	RenderBlocks *globalRenderBlocks = nullptr;

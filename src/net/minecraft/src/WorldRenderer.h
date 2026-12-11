@@ -65,6 +65,17 @@ public:
 	void callOcclusionQueryList();
 	int_t getGLCallListForPass(int_t pass);
 #endif
+#if PLATFORM_XBOX
+	// True when this renderer currently owns published non-empty terrain
+	// display lists (passes 0 or 1). Used by RenderGlobal::trimXboxMeshCache
+	// so eviction slots are never wasted on unbuilt or air-only sections.
+	bool holdsXboxPublishedTerrain() const;
+
+	// Releases this renderer's published terrain display lists (passes 0 and 1)
+	// under Xbox memory pressure while keeping its reserved list IDs valid.
+	// Returns recorded mesh bytes freed. Never touches an active build.
+	size_t releaseXboxPublishedMeshForBudget();
+#endif
 #if defined(WII_PLATFORM) || defined(PS2_PLATFORM)
 	void renderExtraTerrainMeshes(int_t pass);
 #endif
