@@ -7,6 +7,9 @@
 #if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
 #include "platform/Log.h"
 #include "java/System.h"
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+extern int g_rtLavaTicks, g_rtLavaSkips, g_rtLavaDecays;
+#endif
 namespace
 {
 // Log builds: one flowing-lava tick cost 45-92 ms on the console in the Nether
@@ -85,11 +88,20 @@ void BlockFlowing::updateTick(World *world, int_t i, int_t j, int_t k, Random &r
             else if (world->getBlockMaterial(i, j - 1, k) == blockMaterial && world->getBlockMetadata(i, j, k) == 0)
                 j1 = 0;
         }
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        if (blockMaterial == Material::lava) ++g_rtLavaTicks;
+#endif
         if (blockMaterial == Material::lava && l < 8 && j1 < 8 && j1 > l && random.nextInt(4) != 0)
         {
             j1 = l;
             flag = false;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+            ++g_rtLavaSkips;
+#endif
         }
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        if (blockMaterial == Material::lava && j1 != l) ++g_rtLavaDecays;
+#endif
         FLOW_MARK(blame, 0);
         if (j1 != l)
         {

@@ -6097,6 +6097,14 @@ void World::stopPrecipitation()
     clearWeather();
 }
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+// 11-12: lava residue never went down and cocoa never grew on the console,
+// yet the code matches Java 1.5.2. These count what the random ticks really
+// do (probes, ticking blocks hit, lava ticks/skips/decays, cocoa ticks/grows)
+// and print it once a minute, so the log says which link is broken.
+int g_rtProbes = 0, g_rtHits = 0, g_rtLavaTicks = 0, g_rtLavaSkips = 0, g_rtLavaDecays = 0, g_rtCocoaTicks = 0, g_rtCocoaGrows = 0;
+#endif
+
 void World::func_48461_r()
 {
     const int_t range = PLATFORM_RANDOM_TICK_CHUNK_RADIUS;
@@ -6388,6 +6396,10 @@ void World::updateBlocksAndPlayCaveSounds()
             int_t tickZ = JavaArithmetic::intShr(randValue, 8) & 0xf;
             int_t tickY = JavaArithmetic::intShr(randValue, 16) & 0xf;
             int_t tickBlockId = section->getExtBlockID(tickX, tickY, tickZ);
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+            ++g_rtProbes;
+            if (tickBlockId > 0 && tickBlockId < Block::BLOCK_REGISTRY_SIZE && Block::tickOnLoad[tickBlockId]) ++g_rtHits;
+#endif
 
             if (tickBlockId > 0 && tickBlockId < Block::BLOCK_REGISTRY_SIZE)
             {
@@ -6454,6 +6466,18 @@ void World::updateBlocksAndPlayCaveSounds()
     }
 
     s_tickCursor = (s_tickCursor + visitCount) % totalChunks;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+    {
+        static int s_rtTicks = 0;
+        if (++s_rtTicks >= 1200)
+        {
+            MC_LOG_INFO("world", "random ticks/min: chunks=%d probes=%d hits=%d | lava ticks=%d skip=%d decay=%d | cocoa ticks=%d grow=%d\n",
+                        (int)totalChunks, g_rtProbes, g_rtHits, g_rtLavaTicks, g_rtLavaSkips, g_rtLavaDecays, g_rtCocoaTicks, g_rtCocoaGrows);
+            s_rtTicks = 0;
+            g_rtProbes = g_rtHits = g_rtLavaTicks = g_rtLavaSkips = g_rtLavaDecays = g_rtCocoaTicks = g_rtCocoaGrows = 0;
+        }
+    }
+#endif
 
 #if PLATFORM_RANDOM_TICK_PROFILE_INTERVAL > 0
     if (profSoundNs > s_profSoundMaxNs) s_profSoundMaxNs = profSoundNs;

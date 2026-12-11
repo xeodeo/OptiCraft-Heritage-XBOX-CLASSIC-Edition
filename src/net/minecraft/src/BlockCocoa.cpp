@@ -1,5 +1,9 @@
 #include "BlockCocoa.h"
 #include "Texture152Atlas.h"
+#include "platform/Log.h"
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+extern int g_rtCocoaTicks, g_rtCocoaGrows;
+#endif
 
 #include "AxisAlignedBB.h"
 #include "Block.h"
@@ -38,6 +42,9 @@ int_t BlockCocoa::getBlockTextureFromSide(int_t side)
 
 void BlockCocoa::updateTick(World *world, int_t i, int_t j, int_t k, Random &random)
 {
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	++g_rtCocoaTicks;
+#endif
 	if (!canBlockStay(world, i, j, k))
 	{
 		dropBlockAsItem(world, i, j, k, world->getBlockMetadata(i, j, k), 0);
@@ -50,6 +57,9 @@ void BlockCocoa::updateTick(World *world, int_t i, int_t j, int_t k, Random &ran
 		if (stage < 2)
 		{
 			++stage;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+			++g_rtCocoaGrows;
+#endif
 			world->setBlockMetadataWithNotify(i, j, k, (stage << 2) | getDirection(meta));
 		}
 	}
