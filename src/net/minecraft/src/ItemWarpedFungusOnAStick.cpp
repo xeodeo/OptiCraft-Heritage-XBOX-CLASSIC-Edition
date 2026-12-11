@@ -6,6 +6,7 @@
 #include "ItemStack.h"
 #include "NBTTagCompound.h"
 #include "World.h"
+#include "platform/Log.h"
 
 ItemWarpedFungusOnAStick::ItemWarpedFungusOnAStick(int id)
     : Item(id)
@@ -29,13 +30,24 @@ ItemStack *ItemWarpedFungusOnAStick::onItemRightClick(ItemStack *itemstack, Worl
 {
     if (itemstack == nullptr || entityplayer == nullptr || world == nullptr)
         return itemstack;
+#if MC_LOG_LEVEL > 0
+    // 10-12: the user could not "use" the stick on the strider. Say which
+    // check stops it (client world, not riding, not a strider, already boosting).
+    MC_LOG_INFO("strider", "stick use: mp=%d riding=%d strider=%d\n", world->multiplayerWorld ? 1 : 0,
+                entityplayer->isRiding() ? 1 : 0,
+                dynamic_cast<EntityStrider *>(entityplayer->ridingEntity) != nullptr ? 1 : 0);
+#endif
     if (world->multiplayerWorld)
         return itemstack;
 
     if (entityplayer->isRiding())
     {
         EntityStrider *strider = dynamic_cast<EntityStrider *>(entityplayer->ridingEntity);
-        if (strider != nullptr && strider->boost())
+        const bool boosted = strider != nullptr && strider->boost();
+#if MC_LOG_LEVEL > 0
+        MC_LOG_INFO("strider", "boost %s\n", boosted ? "started" : "refused (already boosting)");
+#endif
+        if (boosted)
         {
             itemstack->damageItem(1, entityplayer);
             if (itemstack->stackSize <= 0 && Item::fishingRod != nullptr)
