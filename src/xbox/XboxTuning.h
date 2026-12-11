@@ -190,4 +190,27 @@
 #undef  PLATFORM_FANCY_LEAVES_FACE_CULLING
 #define PLATFORM_FANCY_LEAVES_FACE_CULLING       1
 
+// Terrain display-list / vertex-pool memory budget (64 MB unified RAM).
+// Console log 4a5f13d4 (25 min Nether): lists grew to 9.3 MB (23 x 512 KB VB
+// pools = 11.5 MB) and pinned free RAM at 2.3 MB, below ChunkProvider's 3072 KB
+// generation gate. Soft pressure enters at < 5 MB free (or >= 8 MB mesh bytes)
+// and Hard pressure at < 3.75 MB free (or >= 10 MB) BEFORE hitting the 3 MB
+// chunk-generation cutoff; hysteresis keeps the reduced radius until free RAM
+// recovers to >= 8 MB (and mesh bytes <= 6 MB) so sections do not thrash.
+#define XBOX_MESH_RAM_SOFT_ENTER_FREE_KB         5120L
+#define XBOX_MESH_RAM_HARD_ENTER_FREE_KB         3840L
+#define XBOX_MESH_RAM_HARD_EXIT_FREE_KB          5632L
+#define XBOX_MESH_RAM_EXIT_FREE_KB               8192L
+#define XBOX_MESH_RAM_SOFT_ENTER_BYTES           (8u * 1024u * 1024u)
+#define XBOX_MESH_RAM_HARD_ENTER_BYTES           (10u * 1024u * 1024u)
+#define XBOX_MESH_RAM_EXIT_BYTES                 (6u * 1024u * 1024u)
+#define XBOX_MESH_TRIM_SOFT_KEEP_RADIUS_BLOCKS   48.0f
+#define XBOX_MESH_TRIM_HARD_KEEP_RADIUS_BLOCKS   32.0f
+#define XBOX_MESH_TRIM_SOFT_OFF_FRUSTUM_BLOCKS   32.0f
+#define XBOX_MESH_TRIM_HARD_OFF_FRUSTUM_BLOCKS   16.0f
+#define XBOX_MESH_TRIM_SOFT_EVICTIONS_PER_FRAME  6
+#define XBOX_MESH_TRIM_HARD_EVICTIONS_PER_FRAME  16
+#define XBOX_MESH_TRIM_SOFT_POOL_EVAC_PER_FRAME  1
+#define XBOX_MESH_TRIM_HARD_POOL_EVAC_PER_FRAME  2
+
 #endif // PLATFORM_XBOX
