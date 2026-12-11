@@ -1024,7 +1024,25 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 
 	ItemStack *helmet = mc->thePlayer->inventory->armorItemInSlot(3);
 	if (!mc->gameSettings->thirdPersonView && helmet != nullptr && helmet->itemID == Block::pumpkin->blockID)
+	{
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+		// 10-12: "super lag" with a pumpkin on the head, nothing clear in the
+		// log. Every 5 s with the overlay up, say what it costs on the CPU;
+		// next to xbox.perf present= (GPU wait) that tells CPU from fill rate.
+		static long_t s_pumpkinLogNs = 0;
+		const long_t pumpkinT0 = System::nanoTime();
 		renderPumpkinBlur(sw, sh);
+		const long_t pumpkinNow = System::nanoTime();
+		if (pumpkinNow - s_pumpkinLogNs > 5000000000LL)
+		{
+			s_pumpkinLogNs = pumpkinNow;
+			MC_LOG_INFO("xbox.hud", "pumpkin overlay %.2fms cpu (%dx%d)\n",
+			            static_cast<double>(pumpkinNow - pumpkinT0) / 1.0e6, static_cast<int>(sw), static_cast<int>(sh));
+		}
+#else
+		renderPumpkinBlur(sw, sh);
+#endif
+	}
 
 	float_t portalIntensity = mc->thePlayer->prevTimeInPortal
 	    + (mc->thePlayer->timeInPortal - mc->thePlayer->prevTimeInPortal) * partialTick;
