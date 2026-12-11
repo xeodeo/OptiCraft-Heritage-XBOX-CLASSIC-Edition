@@ -1126,12 +1126,16 @@ long s_recordedBytes = 0;
 constexpr UINT kVertexPoolBytes = 512 * 1024;
 constexpr UINT kVertexGranule = 96;   // multiple of the vertex sizes (32, 16, 12), 32-byte aligned
 
+struct RecordedMesh;
+
 struct VertexPool
 {
     IDirect3DVertexBuffer8* vb = nullptr;
     BYTE* base = nullptr;                    // CPU address of the buffer memory
     UINT size = 0;                           // bytes
+    UINT liveBytes = 0;                      // rounded bytes currently held by live meshes
     std::map<UINT, UINT> freeRanges;         // offset -> size
+    std::vector<RecordedMesh*> liveMeshes;   // live meshes in this pool (for sparse pool evacuation)
 };
 
 struct PendingRange
@@ -1186,61 +1190,94 @@ void reapVertexRanges()
     }
     s_pendingRanges.resize(kept);
 
-    // Give fully free pools back to the system (e.g. after leaving a world).
+    // Give fully free pools back to the system per pool instead of waiting for
+    // the entire s_pendingRanges queue to empty: during active streaming in the
+    // Nether a single unrelated fence every frame used to block every drained
+    // pool from ever releasing (log 4a5f13d4: vbPools 7 -> 23 and never down).
     // A released pool keeps its slot so pool indices of live meshes stay valid.
-    if (!s_pendingRanges.empty())
-        return;
-    for (VertexPool& pool : s_vertexPools)
+    for (size_t p = 0; p < s_vertexPools.size(); ++p)
     {
-        if (pool.vb != nullptr && pool.freeRanges.size() == 1 &&
-            pool.freeRanges.begin()->first == 0 && pool.freeRanges.begin()->second == pool.size &&
-            !pool.vb->IsBusy())
+        VertexPool& pool = s_vertexPools[p];
+        if (pool.vb == nullptr || !pool.liveMeshes.empty())
+            continue;
+        if (pool.freeRanges.size() != 1 ||
+            pool.freeRanges.begin()->first != 0 ||
+            pool.freeRanges.begin()->second != pool.size)
+            continue;
+        bool hasPending = false;
+        for (const PendingRange& r : s_pendingRanges)
         {
-            pool.vb->Release();
-            pool.vb = nullptr;
-            pool.base = nullptr;
-            pool.freeRanges.clear();
+            if (r.pool == static_cast<int>(p))
+            {
+                hasPending = true;
+                break;
+            }
+        }
+        if (hasPending || pool.vb->IsBusy())
+            continue;
+        pool.vb->Release();
+        pool.vb = nullptr;
+        pool.base = nullptr;
+        pool.size = 0;
+        pool.liveBytes = 0;
+        pool.freeRanges.clear();
+        std::vector<RecordedMesh*>().swap(pool.liveMeshes);
+    }
+}
+
+bool allocateFromExistingPools(UINT bytes, int maxPoolExclusive, int skipPool, int* pool, UINT* offset)
+{
+    // Lowest-pool-first with best-fit inside each pool: packs new geometry into
+    // lower pools so upper pools stop receiving allocations and can drain cleanly.
+    const int limit = std::min(maxPoolExclusive, static_cast<int>(s_vertexPools.size()));
+    for (int p = 0; p < limit; ++p)
+    {
+        if (p == skipPool)
+            continue;
+        VertexPool& vp = s_vertexPools[static_cast<size_t>(p)];
+        if (vp.vb == nullptr)
+            continue;
+        UINT bestOffset = 0;
+        UINT bestSize = 0xFFFFFFFFu;
+        for (const auto& range : vp.freeRanges)
+        {
+            if (range.second >= bytes && range.second < bestSize)
+            {
+                bestOffset = range.first;
+                bestSize = range.second;
+                if (bestSize == bytes)
+                    break;
+            }
+        }
+        if (bestSize != 0xFFFFFFFFu)
+        {
+            vp.freeRanges.erase(bestOffset);
+            if (bestSize > bytes)
+                vp.freeRanges[bestOffset + bytes] = bestSize - bytes;
+            *pool = p;
+            *offset = bestOffset;
+            return true;
         }
     }
+    return false;
 }
 
 bool allocateVertexRange(UINT bytes, int* pool, UINT* offset)
 {
     bytes = roundToGranule(bytes);
-    // Best fit over every pool (ties go to the lower pool): keeps large holes
-    // for large meshes and lets the last pools drain so they can be released.
+    if (allocateFromExistingPools(bytes, static_cast<int>(s_vertexPools.size()), -1, pool, offset))
+        return true;
+
     int emptySlot = -1;
-    int bestPool = -1;
-    UINT bestOffset = 0;
-    UINT bestSize = 0xFFFFFFFFu;
     for (size_t p = 0; p < s_vertexPools.size(); ++p)
     {
         if (s_vertexPools[p].vb == nullptr)
         {
-            if (emptySlot < 0) emptySlot = static_cast<int>(p);
-            continue;
+            emptySlot = static_cast<int>(p);
+            break;
         }
-        for (const auto& range : s_vertexPools[p].freeRanges)
-        {
-            if (range.second >= bytes && range.second < bestSize)
-            {
-                bestPool = static_cast<int>(p);
-                bestOffset = range.first;
-                bestSize = range.second;
-                if (bestSize == bytes) break;
-            }
-        }
-        if (bestSize == bytes) break;
     }
-    if (bestPool >= 0)
-    {
-        std::map<UINT, UINT>& ranges = s_vertexPools[static_cast<size_t>(bestPool)].freeRanges;
-        ranges.erase(bestOffset);
-        if (bestSize > bytes) ranges[bestOffset + bytes] = bestSize - bytes;
-        *pool = bestPool;
-        *offset = bestOffset;
-        return true;
-    }
+
     IDirect3DDevice8* d = g_pD3DDevice;
     VertexPool fresh;
     fresh.size = bytes > kVertexPoolBytes ? bytes : kVertexPoolBytes;
@@ -1285,14 +1322,10 @@ void freeVertexRange(int pool, UINT offset, UINT bytes)
 // the current color at playback keep a CPU copy and go through the UP path.
 struct RecordedMesh
 {
-    ~RecordedMesh()
-    {
-        s_recordedBytes -= bytes;
-        if (pool >= 0)
-            freeVertexRange(pool, offset, static_cast<UINT>(vertexCount) * stride);
-    }
+    ~RecordedMesh();
     std::vector<XboxVertex> vertices;
     int pool = -1;          // shared vertex buffer holding this mesh, or -1
+    int poolSlot = -1;      // index inside s_vertexPools[pool].liveMeshes
     UINT offset = 0;        // byte offset of the mesh inside it
     int vertexCount = 0;
     UINT stride = sizeof(XboxVertex);   // sizeof(XboxCompactVertex) when compact
@@ -1301,6 +1334,52 @@ struct RecordedMesh
     bool usesCurrentColor = false;
     bool hasLight = false;   // per-vertex lightmap coordinate; else the current one
 };
+
+void attachMeshToPool(RecordedMesh* mesh, int pool, UINT offset, UINT rawBytes)
+{
+    VertexPool& vp = s_vertexPools[static_cast<size_t>(pool)];
+    mesh->pool = pool;
+    mesh->offset = offset;
+    mesh->poolSlot = static_cast<int>(vp.liveMeshes.size());
+    vp.liveMeshes.push_back(mesh);
+    vp.liveBytes += roundToGranule(rawBytes);
+}
+
+void detachMeshFromPool(RecordedMesh* mesh, UINT rawBytes)
+{
+    if (mesh->pool < 0 || static_cast<size_t>(mesh->pool) >= s_vertexPools.size())
+    {
+        mesh->pool = -1;
+        mesh->poolSlot = -1;
+        return;
+    }
+    VertexPool& vp = s_vertexPools[static_cast<size_t>(mesh->pool)];
+    const int slot = mesh->poolSlot;
+    if (slot >= 0 && static_cast<size_t>(slot) < vp.liveMeshes.size() && vp.liveMeshes[static_cast<size_t>(slot)] == mesh)
+    {
+        RecordedMesh* last = vp.liveMeshes.back();
+        vp.liveMeshes[static_cast<size_t>(slot)] = last;
+        last->poolSlot = slot;
+        vp.liveMeshes.pop_back();
+    }
+    const UINT rounded = roundToGranule(rawBytes);
+    vp.liveBytes = vp.liveBytes >= rounded ? vp.liveBytes - rounded : 0;
+    mesh->pool = -1;
+    mesh->poolSlot = -1;
+}
+
+RecordedMesh::~RecordedMesh()
+{
+    s_recordedBytes -= bytes;
+    if (pool >= 0)
+    {
+        const int oldPool = pool;
+        const UINT oldOffset = offset;
+        const UINT rawBytes = static_cast<UINT>(vertexCount) * stride;
+        detachMeshFromPool(this, rawBytes);
+        freeVertexRange(oldPool, oldOffset, rawBytes);
+    }
+}
 
 void drawRecorded(const RecordedMesh& mesh)
 {
@@ -1953,10 +2032,9 @@ bool renderDrawInterleaved(const RenderInterleavedMesh& mesh)
                     writeCompact(s_scratch.data(), count, reinterpret_cast<XboxCompactVertex*>(out));
                 else
                     std::memcpy(out, s_scratch.data(), static_cast<size_t>(count) * sizeof(XboxVertex));
-                recorded->pool = pool;
-                recorded->offset = offset;
                 recorded->vertexCount = count;
                 recorded->stride = stride;
+                attachMeshToPool(recorded.get(), pool, offset, static_cast<UINT>(count) * stride);
             }
         }
         if (pool < 0)
@@ -2136,13 +2214,101 @@ void xboxRenderEndFrame()
     reapVertexRanges();
 }
 
-// Number of 1 MB vertex pools currently allocated, for the memory log.
+// Number of 512 KB vertex pools currently allocated, for the memory log.
 long xboxVertexPoolCount()
 {
     long pools = 0;
     for (const VertexPool& pool : s_vertexPools)
         if (pool.vb != nullptr) ++pools;
     return pools;
+}
+
+// Total bytes currently held by recorded display-list meshes.
+size_t xboxRecordedMeshBytes()
+{
+    return s_recordedBytes > 0 ? static_cast<size_t>(s_recordedBytes) : 0u;
+}
+
+// Total physical vertex-buffer bytes reserved by live 512 KB pools.
+size_t xboxVertexPoolBytes()
+{
+    size_t total = 0;
+    for (const VertexPool& pool : s_vertexPools)
+        if (pool.vb != nullptr)
+            total += static_cast<size_t>(pool.size);
+    return total;
+}
+
+// Relocates live meshes out of sparse upper vertex pools into free holes of
+// lower pools so upper pools reach 0 live meshes and release their 512 KB D3D8
+// buffers once their GPU fences clear in reapVertexRanges(). Only called under
+// Xbox memory pressure so normal plentiful-RAM frames pay zero copy cost.
+int xboxEvacuateSparseVertexPools(int maxPools)
+{
+    if (maxPools <= 0 || !g_pD3DDevice)
+        return 0;
+
+    reapVertexRanges();
+
+    int evacuatedPools = 0;
+    int scanFrom = static_cast<int>(s_vertexPools.size()) - 1;
+    for (int step = 0; step < maxPools && scanFrom >= 1; ++step)
+    {
+        int srcPool = -1;
+        for (int p = scanFrom; p >= 1; --p)
+        {
+            const VertexPool& vp = s_vertexPools[static_cast<size_t>(p)];
+            if (vp.vb == nullptr || vp.base == nullptr || vp.liveMeshes.empty() || vp.size > kVertexPoolBytes)
+                continue;
+
+            UINT lowerFreeBytes = 0;
+            for (int q = 0; q < p; ++q)
+            {
+                const VertexPool& lower = s_vertexPools[static_cast<size_t>(q)];
+                if (lower.vb == nullptr || lower.base == nullptr)
+                    continue;
+                for (const auto& range : lower.freeRanges)
+                    lowerFreeBytes += range.second;
+            }
+            if (lowerFreeBytes >= vp.liveBytes)
+            {
+                srcPool = p;
+                break;
+            }
+        }
+        if (srcPool < 0)
+            break;
+
+        scanFrom = srcPool - 1;
+        size_t i = 0;
+        while (i < s_vertexPools[static_cast<size_t>(srcPool)].liveMeshes.size())
+        {
+            RecordedMesh* mesh = s_vertexPools[static_cast<size_t>(srcPool)].liveMeshes[i];
+            const UINT rawBytes = static_cast<UINT>(mesh->vertexCount) * mesh->stride;
+            const UINT rounded = roundToGranule(rawBytes);
+            int dstPool = -1;
+            UINT dstOffset = 0;
+            if (!allocateFromExistingPools(rounded, srcPool, srcPool, &dstPool, &dstOffset))
+            {
+                ++i;
+                continue;
+            }
+            const UINT oldOffset = mesh->offset;
+            std::memcpy(
+                s_vertexPools[static_cast<size_t>(dstPool)].base + dstOffset,
+                s_vertexPools[static_cast<size_t>(srcPool)].base + oldOffset,
+                rawBytes);
+            detachMeshFromPool(mesh, rawBytes);
+            attachMeshToPool(mesh, dstPool, dstOffset, rawBytes);
+            // Old range stays protected by a GPU fence so any in-flight draw
+            // from the previous frame reads untouched memory until Present.
+            freeVertexRange(srcPool, oldOffset, rawBytes);
+        }
+
+        if (s_vertexPools[static_cast<size_t>(srcPool)].liveMeshes.empty())
+            ++evacuatedPools;
+    }
+    return evacuatedPools;
 }
 
 // Draw statistics since the last call, for the profile report.

@@ -133,7 +133,9 @@ void pcLegacyRunMeshScheduler(
     const std::vector<WorldRenderer *> &pending,
     EntityLiving *viewer,
     bool frustumOnly,
-    int_t requestedUpdateLimit)
+    int_t requestedUpdateLimit,
+    float maxBuildDistanceSq,
+    float offFrustumMaxDistanceSq)
 {
     const std::size_t fixedRendererCapacity = static_cast<std::size_t>(
         PC_LEGACY_VISIBLE_CHUNK_DIAMETER *
@@ -158,6 +160,18 @@ void pcLegacyRunMeshScheduler(
         const float distance = viewer != nullptr
             ? candidate->distanceToEntitySquared(viewer)
             : 0.0f;
+
+        // Under Xbox memory pressure, keep evicted distant sections from
+        // rebuilding until free RAM recovers past the hysteresis exit
+        // threshold. Active builds are allowed to finish (never evicted
+        // mid-build), and close urgent edits stay well inside the keep radius.
+        if (viewer != nullptr && !active)
+        {
+            if (maxBuildDistanceSq > 0.0f && distance > maxBuildDistanceSq)
+                continue;
+            if (!inFrustum && offFrustumMaxDistanceSq > 0.0f && distance > offFrustumMaxDistanceSq)
+                continue;
+        }
 
 #if PC_LEGACY_DEFER_MESH_DURING_POPULATE
         // Keep an already-published distant mesh visible while incremental
