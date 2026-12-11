@@ -5912,7 +5912,27 @@ void World::tick()
     if (totalTime % (long)autosavePeriod == 0LL)
     {
         lastAutosaveMillis = System::currentTimeMillis();
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        // 11-12: autosave showed up as 66-136 ms spikes every minute or two in
+        // the Nether log. Say which half costs it: level.dat/player/maps or
+        // the batch of chunk NBT trees.
+        const long_t autosaveT0 = System::nanoTime();
 #if PLATFORM_RUNTIME_AUTOSAVE_LEVEL_DATA
+        const bool autosaveCanSave = chunkProvider->canSave(); // saveWorld() bails on both halves
+        if (autosaveCanSave)
+            saveLevel();
+#else
+        const bool autosaveCanSave = true;
+#endif
+        const long_t autosaveT1 = System::nanoTime();
+        if (autosaveCanSave)
+            chunkProvider->saveChunks(false, nullptr);
+        const long_t autosaveT2 = System::nanoTime();
+        if (autosaveT2 - autosaveT0 > 40000000LL)
+            MC_LOG_WARN("save", "slow autosave %.1fms: level=%.1f chunks=%.1f\n",
+                        (double)(autosaveT2 - autosaveT0) / 1.0e6, (double)(autosaveT1 - autosaveT0) / 1.0e6,
+                        (double)(autosaveT2 - autosaveT1) / 1.0e6);
+#elif PLATFORM_RUNTIME_AUTOSAVE_LEVEL_DATA
         saveWorld(false, nullptr);
 #else
         chunkProvider->saveChunks(false, nullptr);
