@@ -1,4 +1,5 @@
 #include "EntityMob.h"
+#include "EnchantmentHelper.h"
 #include "EnchantmentThorns.h"
 #include "java/Arithmetic.h"
 
@@ -66,7 +67,7 @@ bool EntityMob::attackEntityAsMob(Entity *target)
 		return false;
 
 	Potion::initPotions();
-	int_t damage = attackStrength;
+	int_t damage = getAttackStrength(target);
 	if (isPotionActive(Potion::damageBoost))
 	{
 		PotionEffect *effect = getActivePotionEffect(Potion::damageBoost);
@@ -80,19 +81,44 @@ bool EntityMob::attackEntityAsMob(Entity *target)
 			damage -= JavaArithmetic::intShl(2, effect->getAmplifier());
 	}
 
-	const bool hit = target->attackEntityFrom(DamageSource::causeMobDamage(this), damage);
-	// Java 1.5.2: the target's Thorns armour hits back.
-	if (hit && target->isLiving())
+	// Java 1.5.2 EntityMob.java:65-91 - apply mob weapon Sharpness/Smite/BoA, Knockback, and Fire Aspect.
+	int_t knockback = 0;
+	if (target->isLiving())
 	{
-		EnchantmentThorns::func_92096_a(this, static_cast<EntityLiving *>(target), rand);
-		// from Mojang 1.16.5 Mob.maybeDisableShield: axe-wielding mob hitting a
-		// player who is raising a shield has a 25% chance to disable it.
-		if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(target))
+		EntityLiving *livingTarget = static_cast<EntityLiving *>(target);
+		damage += EnchantmentHelper::getEnchantmentModifierLiving(this, livingTarget);
+		knockback += EnchantmentHelper::getKnockbackModifier(this, livingTarget);
+	}
+
+	const bool hit = target->attackEntityFrom(DamageSource::causeMobDamage(this), damage);
+	if (hit)
+	{
+		if (knockback > 0)
 		{
-			ItemStack *weapon = getHeldItem();
-			if (weapon != nullptr && dynamic_cast<ItemAxe *>(weapon->getItem()) != nullptr &&
-				player->isUsingItem() && ItemShield::isShield(player->getItemInUse()))
-				player->disableShield(false);
+			target->addVelocity(
+				static_cast<double>(-MathHelper::sin(rotationYaw * 3.1415927f / 180.0f) * static_cast<float>(knockback) * 0.5f),
+				0.1,
+				static_cast<double>(MathHelper::cos(rotationYaw * 3.1415927f / 180.0f) * static_cast<float>(knockback) * 0.5f));
+			motionX *= 0.6;
+			motionZ *= 0.6;
+		}
+		const int_t fireAspect = EnchantmentHelper::getFireAspectModifier(this);
+		if (fireAspect > 0)
+		{
+			target->setFire(fireAspect * 4);
+		}
+		if (target->isLiving())
+		{
+			EnchantmentThorns::func_92096_a(this, static_cast<EntityLiving *>(target), rand);
+			// from Mojang 1.16.5 Mob.maybeDisableShield: axe-wielding mob hitting a
+			// player who is raising a shield has a 25% chance to disable it.
+			if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(target))
+			{
+				ItemStack *weapon = getHeldItem();
+				if (weapon != nullptr && dynamic_cast<ItemAxe *>(weapon->getItem()) != nullptr &&
+					player->isUsingItem() && ItemShield::isShield(player->getItemInUse()))
+					player->disableShield(false);
+			}
 		}
 	}
 	return hit;

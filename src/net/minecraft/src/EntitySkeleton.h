@@ -36,14 +36,17 @@ public:
 	void setCombatTask();
 	void attackEntityWithRangedAttack(EntityLiving *target, float distanceFactor) override;
 	bool attackEntityAsMob(Entity *entity) override;
+	int_t getAttackStrength(Entity *entity) override;
 
 	int_t getSkeletonType() const;
 	void setSkeletonType(int_t type);
 
 	ItemStack *getHeldItem() override;
+	void setCurrentItemOrArmor(int_t slot, ItemStack *stack) override;
 
 protected:
 	void entityInit() override;
+	void addRandomArmor() override;
 	jstring getLivingSound() override;
 	jstring getHurtSound() override;
 	jstring getDeathSound() override;
@@ -54,7 +57,6 @@ protected:
 private:
 	EntityAIArrowAttack *aiArrowAttack;
 	EntityAIAttackOnCollide *aiAttackOnCollide;
-	ItemStack *heldItemInstance;
 	static ItemStack *defaultHeldItem;
 };
 

@@ -20,6 +20,8 @@ public:
 	bool attackEntityFrom(Entity *entity, int_t damage) override;
 	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
 	bool attackEntityAsMob(Entity *target) override;
+	// Java 1.5.2 EntityMob.java:133 - subclasses add held weapon damage (zombie, pigzombie, wither skeleton).
+	virtual int_t getAttackStrength(Entity *entity) { (void)entity; return attackStrength; }
 	void writeEntityToNBT(NBTTagCompound *tag) override { EntityCreature::writeEntityToNBT(tag); }
 	void readEntityFromNBT(NBTTagCompound *tag) override { EntityCreature::readEntityFromNBT(tag); }
 	bool getCanSpawnHere() override;

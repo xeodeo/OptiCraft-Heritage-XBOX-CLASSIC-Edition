@@ -47,17 +47,27 @@ bool EntityPigZombie::getCanSpawnHere()
 	return worldObj->difficultySetting > 0 && worldObj->checkIfAABBIsClear(boundingBox) && worldObj->getCollidingBoundingBoxes(this, boundingBox).size() == 0 && !worldObj->getIsAnyLiquid(boundingBox);
 }
 
+void EntityPigZombie::addRandomArmor()
+{
+	// Java 1.5.2 EntityPigZombie.java:137-139 - always spawns with a golden sword in slot 0.
+	setCurrentItemOrArmor(0, new ItemStack(Item::swordGold));
+}
+
 void EntityPigZombie::initCreature()
 {
 	EntityZombie::initCreature();
-	// Java 1.5.2 EntityPigZombie.initCreature(): pigmen are never zombie
-	// villagers and do not inherit zombie iron swords/shovels.
+	// Java 1.5.2 EntityPigZombie.java:142-145 - pigmen are never zombie villagers.
 	setVillager(false);
-	if (heldItemInstance != nullptr)
-	{
-		delete heldItemInstance;
-		heldItemInstance = nullptr;
-	}
+}
+
+int_t EntityPigZombie::getAttackStrength(Entity *)
+{
+	// Java 1.5.2 EntityPigZombie.java:148-156 - base 5 + held weapon damage.
+	ItemStack *held = getHeldItem();
+	int_t dmg = 5;
+	if (held != nullptr)
+		dmg += held->getDamageVsEntity(this);
+	return dmg;
 }
 
 bool EntityPigZombie::interact(EntityPlayer *entityPlayer)
@@ -178,12 +188,11 @@ void EntityPigZombie::dropRareDrop(int_t lootingRoll)
 
 ItemStack *EntityPigZombie::getHeldItem()
 {
-	return heldItemInstance != nullptr ? heldItemInstance : defaultHeldItem;
+	ItemStack *held = EntityZombie::getHeldItem();
+	return held != nullptr ? held : defaultHeldItem;
 }
 
 void EntityPigZombie::setHeldItemOverride(ItemStack *stack)
 {
-	if (heldItemInstance != stack)
-		delete heldItemInstance;
-	heldItemInstance = stack;
+	setCurrentItemOrArmor(0, stack);
 }

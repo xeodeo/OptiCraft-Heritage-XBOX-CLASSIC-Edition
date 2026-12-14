@@ -32,8 +32,10 @@ public:
 	void onLivingUpdate() override;
 	bool attackEntityFrom(Entity *entity, int_t i) override;
 	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	int_t getAttackStrength(Entity *entity) override;
 
 protected:
+	void addRandomArmor() override;
 	jstring getLivingSound() override;
 	jstring getHurtSound() override;
 	jstring getDeathSound() override;

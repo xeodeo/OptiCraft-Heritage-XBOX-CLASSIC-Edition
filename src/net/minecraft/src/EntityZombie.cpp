@@ -35,8 +35,6 @@ EntityZombie::EntityZombie(World *world)
 	moveSpeed = 0.23f;
 	attackStrength = 4;
 	conversionTime = 0;
-	heldItemInstance = nullptr;
-	canPickUpLoot = false;
 
 	getNavigator()->setBreakDoors(true);
 	tasks.addTask(0, new EntityAISwimming(this));
@@ -55,8 +53,6 @@ EntityZombie::EntityZombie(World *world)
 
 EntityZombie::~EntityZombie()
 {
-	delete heldItemInstance;
-	heldItemInstance = nullptr;
 }
 
 void EntityZombie::entityInit()
@@ -97,24 +93,28 @@ void EntityZombie::onLivingUpdate()
 	if (worldObj->isDaytime() && !worldObj->multiplayerWorld && !isChild())
 	{
 		float f = getEntityBrightness(1.0f);
-		if (f > 0.5f && worldObj->canBlockSeeTheSky(MathHelper::floor_double(posX), MathHelper::floor_double(posY), MathHelper::floor_double(posZ)) && rand.nextFloat() * 30.0f < (f - 0.4f) * 2.0f)
+		if (f > 0.5f && rand.nextFloat() * 30.0f < (f - 0.4f) * 2.0f &&
+		    worldObj->canBlockSeeTheSky(MathHelper::floor_double(posX), MathHelper::floor_double(posY), MathHelper::floor_double(posZ)))
 		{
-			setFire(8);
-		}
-	}
-
-	if (!worldObj->multiplayerWorld && canPickUpLoot && !isDead && heldItemInstance == nullptr && (ticksExisted % 20 == 0))
-	{
-		AxisAlignedBB *aabb = boundingBox->expand(1.0, 0.0, 1.0);
-		std::vector<Entity *> entities = worldObj->getEntitiesWithinAABB(typeid(EntityItem), aabb);
-		for (Entity *ent : entities)
-		{
-			EntityItem *itemEnt = dynamic_cast<EntityItem *>(ent);
-			if (itemEnt != nullptr && !itemEnt->isDead && itemEnt->getEntityItem() != nullptr)
+			// Java 1.5.2 EntityZombie.java:94-110 - helmet/headgear blocks sun burn and takes durability damage.
+			bool shouldBurn = true;
+			ItemStack *helmet = getCurrentItemOrArmor(4);
+			if (helmet != nullptr)
 			{
-				heldItemInstance = itemEnt->getEntityItem()->copy();
-				itemEnt->setDead();
-				break;
+				if (helmet->isItemStackDamageable())
+				{
+					helmet->setItemDamage(helmet->getItemDamage() + rand.nextInt(2));
+					if (helmet->getItemDamage() >= helmet->getMaxDamage())
+					{
+						renderBrokenItemStack(helmet);
+						setCurrentItemOrArmor(4, nullptr);
+					}
+				}
+				shouldBurn = false;
+			}
+			if (shouldBurn)
+			{
+				setFire(8);
 			}
 		}
 	}
@@ -134,7 +134,11 @@ int_t EntityZombie::getMaxHealth() const
 
 int_t EntityZombie::getTotalArmorValue() const
 {
-	return 2;
+	// Java 1.5.2 EntityZombie.java:56-62 - zombies have 2 natural armor plus worn armor, capped at 20.
+	int_t total = EntityMob::getTotalArmorValue() + 2;
+	if (total > 20)
+		total = 20;
+	return total;
 }
 
 float EntityZombie::getSpeedModifier()
@@ -226,8 +230,26 @@ int_t EntityZombie::getConversionTimeBoost()
 	return boost;
 }
 
+void EntityZombie::addRandomArmor()
+{
+	// Java 1.5.2 EntityZombie.java:197-207 - random armor set plus 1% (5% Hard) iron sword/shovel.
+	EntityMob::addRandomArmor();
+	if (rand.nextFloat() < (worldObj->difficultySetting == 3 ? 0.05f : 0.01f))
+	{
+		const int_t r = rand.nextInt(3);
+		if (r == 0)
+			setCurrentItemOrArmor(0, new ItemStack(Item::swordSteel));
+		else
+			setCurrentItemOrArmor(0, new ItemStack(Item::shovelSteel));
+	}
+}
+
 void EntityZombie::initCreature()
 {
+	// Java 1.5.2 EntityZombie.java:262-277 - loot pickup chance, villager/baby roll, random armor + enchant.
+	const int_t diff = (worldObj != nullptr && worldObj->difficultySetting >= 0 && worldObj->difficultySetting < 4)
+		? worldObj->difficultySetting : 0;
+	setCanPickUpLoot(rand.nextFloat() < pickUpLootProbability[diff]);
 	if (worldObj->rand.nextFloat() < 0.05f)
 	{
 		setVillager(true);
@@ -236,22 +258,8 @@ void EntityZombie::initCreature()
 	{
 		setChild(true);
 	}
-	if (rand.nextFloat() < (worldObj->difficultySetting == 3 ? 0.05f : 0.01f))
-	{
-		int_t r = rand.nextInt(3);
-		if (r == 0)
-		{
-			heldItemInstance = new ItemStack(Item::swordSteel);
-		}
-		else
-		{
-			heldItemInstance = new ItemStack(Item::shovelSteel);
-		}
-	}
-	if (rand.nextFloat() < (worldObj->difficultySetting == 3 ? 0.15f : (worldObj->difficultySetting == 2 ? 0.05f : 0.0f)))
-	{
-		canPickUpLoot = true;
-	}
+	addRandomArmor();
+	enchantEquipment();
 }
 
 bool EntityZombie::interact(EntityPlayer *entityPlayer)
@@ -322,19 +330,15 @@ bool EntityZombie::attackEntityAsMob(Entity *entity)
 	return result;
 }
 
-void EntityZombie::onDeath(const DamageSource &source)
+int_t EntityZombie::getAttackStrength(Entity *)
 {
-	EntityMob::onDeath(source);
-	if (heldItemInstance != nullptr)
-	{
-		entityDropItem(heldItemInstance, 0.0f);
-		heldItemInstance = nullptr;
-	}
-}
-
-ItemStack *EntityZombie::getHeldItem()
-{
-	return heldItemInstance;
+	// Java 1.5.2 EntityZombie.java:141-150 - base 3 + wounded bonus + held weapon damage.
+	ItemStack *held = getHeldItem();
+	const float missingRatio = static_cast<float>(getMaxHealth() - getHealth()) / static_cast<float>(getMaxHealth());
+	int_t dmg = 3 + MathHelper::floor_float(missingRatio * 4.0f);
+	if (held != nullptr)
+		dmg += held->getDamageVsEntity(this);
+	return dmg;
 }
 
 jstring EntityZombie::getLivingSound() { return "mob.zombie"; }
