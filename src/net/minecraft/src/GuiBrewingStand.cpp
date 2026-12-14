@@ -17,7 +17,11 @@ GuiBrewingStand::GuiBrewingStand(InventoryPlayer *inventory, TileEntityBrewingSt
 
 void GuiBrewingStand::drawGuiContainerForegroundLayer()
 {
-    fontRenderer->drawString(StatCollector::translateToLocal("container.brewing"), 56, 6, 0x404040);
+    // Java 1.5.2 GuiBrewingStand.java:17 - respect custom Anvil name and center title.
+    std::string title = (brewingStand != nullptr && brewingStand->isInvNameLocalized())
+        ? brewingStand->getInvName()
+        : StatCollector::translateToLocal(brewingStand != nullptr ? brewingStand->getInvName() : "container.brewing");
+    fontRenderer->drawString(title, xSize / 2 - fontRenderer->getStringWidth(title) / 2, 6, 0x404040);
     fontRenderer->drawString(StatCollector::translateToLocal("container.inventory"), 8, ySize - 94, 0x404040);
 }
 

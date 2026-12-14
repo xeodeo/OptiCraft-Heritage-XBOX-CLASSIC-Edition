@@ -14,4 +14,7 @@ public:
 protected:
 	void drawGuiContainerForegroundLayer() override;
 	void drawGuiContainerBackgroundLayer(float_t partialTick) override;
+
+private:
+	TileEntityDispenser *dispenserInventory;
 };

@@ -79,18 +79,32 @@ void BlockChest::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, Entity
 	if (north != blockID && south != blockID && west != blockID && east != blockID)
 	{
 		world->setBlockMetadataWithNotify(i, j, k, metadata);
-		return;
+	}
+	else
+	{
+		if ((north == blockID || south == blockID) && (metadata == 4 || metadata == 5))
+		{
+			world->setBlockMetadataWithNotify(i, j, north == blockID ? k - 1 : k + 1, metadata);
+			world->setBlockMetadataWithNotify(i, j, k, metadata);
+		}
+		if ((west == blockID || east == blockID) && (metadata == 2 || metadata == 3))
+		{
+			world->setBlockMetadataWithNotify(west == blockID ? i - 1 : i + 1, j, k, metadata);
+			world->setBlockMetadataWithNotify(i, j, k, metadata);
+		}
 	}
 
-	if ((north == blockID || south == blockID) && (metadata == 4 || metadata == 5))
+	// Java 1.5.2 BlockChest.java:81 - preserve custom Anvil name on placed chest.
+	if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(entityliving))
 	{
-		world->setBlockMetadataWithNotify(i, j, north == blockID ? k - 1 : k + 1, metadata);
-		world->setBlockMetadataWithNotify(i, j, k, metadata);
-	}
-	if ((west == blockID || east == blockID) && (metadata == 2 || metadata == 3))
-	{
-		world->setBlockMetadataWithNotify(west == blockID ? i - 1 : i + 1, j, k, metadata);
-		world->setBlockMetadataWithNotify(i, j, k, metadata);
+		ItemStack *held = player->getHeldItem();
+		if (held != nullptr && held->hasDisplayName())
+		{
+			if (TileEntityChest *tile = dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i, j, k)))
+			{
+				tile->setCustomName(held->getDisplayName());
+			}
+		}
 	}
 }
 

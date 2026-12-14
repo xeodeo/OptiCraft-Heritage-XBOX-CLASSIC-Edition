@@ -18,13 +18,20 @@ GuiHopper::GuiHopper(InventoryPlayer *player, IInventory *hopperInv, EntityPlaye
 
 void GuiHopper::drawGuiContainerForegroundLayer()
 {
+	// Java 1.5.2 GuiHopper.java:21 - do not localize Anvil custom names.
 	if (hopperInventory != nullptr)
 	{
-		fontRenderer->drawString(StatCollector::translateToLocal(hopperInventory->getInvName()), 8, 6, 0x404040);
+		std::string hopperTitle = hopperInventory->isInvNameLocalized()
+			? hopperInventory->getInvName()
+			: StatCollector::translateToLocal(hopperInventory->getInvName());
+		fontRenderer->drawString(hopperTitle, 8, 6, 0x404040);
 	}
 	if (playerInventory != nullptr)
 	{
-		fontRenderer->drawString(StatCollector::translateToLocal(playerInventory->getInvName()), 8, (ySize - 96) + 2, 0x404040);
+		std::string playerTitle = playerInventory->isInvNameLocalized()
+			? playerInventory->getInvName()
+			: StatCollector::translateToLocal(playerInventory->getInvName());
+		fontRenderer->drawString(playerTitle, 8, (ySize - 96) + 2, 0x404040);
 	}
 }
 

@@ -16,7 +16,11 @@ GuiFurnace::GuiFurnace(InventoryPlayer *player, TileEntityFurnace *furnace, Enti
 
 void GuiFurnace::drawGuiContainerForegroundLayer()
 {
-	fontRenderer->drawString(StatCollector::translateToLocal("container.furnace"),   60, 6,             0x404040);
+	// Java 1.5.2 GuiFurnace.java:17 - respect custom Anvil name and center title.
+	std::string title = (furnaceInventory != nullptr && furnaceInventory->isInvNameLocalized())
+		? furnaceInventory->getInvName()
+		: StatCollector::translateToLocal(furnaceInventory != nullptr ? furnaceInventory->getInvName() : "container.furnace");
+	fontRenderer->drawString(title, xSize / 2 - fontRenderer->getStringWidth(title) / 2, 6, 0x404040);
 	fontRenderer->drawString(StatCollector::translateToLocal("container.inventory"),  8, (ySize - 96) + 2, 0x404040);
 }
 

@@ -23,6 +23,8 @@ public:
 	ItemStack *decrStackSize(int_t i, int_t j) override;
 	void setInventorySlotContents(int_t i, ItemStack *itemstack) override;
 	std::string getInvName() override;
+	bool isInvNameLocalized() const override;
+	void setCustomName(const std::string &name);
 	void readFromNBT(NBTTagCompound *nbttagcompound) override;
 	void writeToNBT(NBTTagCompound *nbttagcompound) override;
 	int_t getInventoryStackLimit() override;
@@ -53,4 +55,5 @@ private:
 	int_t ticksSinceSync;
 	int_t field_94046_i;
 	ItemStack *chestContents[36];
+	std::string customName;
 };

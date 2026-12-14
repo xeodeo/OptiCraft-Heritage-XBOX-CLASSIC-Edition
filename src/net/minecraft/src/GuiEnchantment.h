@@ -1,5 +1,6 @@
 #pragma once
 
+#include <string>
 #include "GuiContainer.h"
 #include "java/Random.h"
 
@@ -42,4 +43,5 @@ private:
     const ItemStack *lastStackIdentity;
     int_t lastMouseX;
     int_t lastMouseY;
+    std::string tableCustomName;
 };

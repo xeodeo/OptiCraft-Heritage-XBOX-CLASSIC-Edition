@@ -76,7 +76,15 @@ void TileEntityFurnace::setInventorySlotContents(int i, ItemStack* itemstack) {
 }
 
 std::string TileEntityFurnace::getInvName() {
-    return "container.furnace";
+    return isInvNameLocalized() ? customName : "container.furnace";
+}
+
+bool TileEntityFurnace::isInvNameLocalized() const {
+    return !customName.empty();
+}
+
+void TileEntityFurnace::setCustomName(const std::string &name) {
+    customName = name;
 }
 
 int TileEntityFurnace::getInventoryStackLimit() {
@@ -102,6 +110,11 @@ void TileEntityFurnace::readFromNBT(NBTTagCompound* nbttagcompound) {
     furnaceBurnTime = nbttagcompound->getShort("BurnTime");
     furnaceCookTime = nbttagcompound->getShort("CookTime");
     currentItemBurnTime = getItemBurnTime(furnaceItemStacks[1]);
+    if (nbttagcompound->hasKey("CustomName")) {
+        customName = nbttagcompound->getString("CustomName");
+    } else {
+        customName.clear();
+    }
 }
 
 void TileEntityFurnace::writeToNBT(NBTTagCompound* nbttagcompound) {
@@ -118,6 +131,9 @@ void TileEntityFurnace::writeToNBT(NBTTagCompound* nbttagcompound) {
         }
     }
     nbttagcompound->setTag("Items", nbttaglist);
+    if (isInvNameLocalized()) {
+        nbttagcompound->setString("CustomName", customName);
+    }
 }
 
 int TileEntityFurnace::getCookProgressScaled(int i) {

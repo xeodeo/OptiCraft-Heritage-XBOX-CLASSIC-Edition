@@ -3,6 +3,7 @@
 #include "BlockPistonBase.h"
 #include "EntityItem.h"
 #include "EntityLiving.h"
+#include "EntityPlayer.h"
 #include "Facing.h"
 #include "IBlockAccess.h"
 #include "ItemStack.h"
@@ -62,6 +63,19 @@ void BlockDropper::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, Enti
 {
 	int_t orientation = BlockPistonBase::getOrientationFromEntity(world, i, j, k, entityliving);
 	world->setBlockMetadataWithNotify152(i, j, k, orientation, 2);
+
+	// Java 1.5.2 BlockDispenser.java:137 (inherited by BlockDropper) - preserve custom Anvil name.
+	if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(entityliving))
+	{
+		ItemStack *held = player->getHeldItem();
+		if (held != nullptr && held->hasDisplayName())
+		{
+			if (TileEntityDispenser *tile = dynamic_cast<TileEntityDispenser *>(world->getBlockTileEntity(i, j, k)))
+			{
+				tile->setCustomName(held->getDisplayName());
+			}
+		}
+	}
 }
 
 void BlockDropper::onNeighborBlockChange(World *world, int_t i, int_t j, int_t k, int_t l)

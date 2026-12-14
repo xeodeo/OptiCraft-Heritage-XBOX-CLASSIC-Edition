@@ -13,6 +13,7 @@ public:
 	void setBlockBoundsBasedOnState(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k) override;
 	void getCollidingBoundingBoxes(World *world, int_t i, int_t j, int_t k, AxisAlignedBB *axisalignedbb, std::vector<AxisAlignedBB *> &list) override;
 	void onBlockPlaced(World *world, int_t i, int_t j, int_t k, int_t l) override;
+	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) override;
 	TileEntity *getBlockEntity() override;
 	void onBlockAdded(World *world, int_t i, int_t j, int_t k) override;
 	bool blockActivated(World *world, int_t i, int_t j, int_t k, EntityPlayer *entityplayer) override;

@@ -12,6 +12,7 @@ public:
 
     int_t getSizeInventory() override;
     std::string getInvName() override;
+    bool isInvNameLocalized() const override;
     ItemStack* getStackInSlot(int_t slot) override;
     ItemStack *getStackInSlotOnClosing(int_t i) override;
     ItemStack* decrStackSize(int_t slot, int_t amount) override;

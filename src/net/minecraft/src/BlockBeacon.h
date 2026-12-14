@@ -11,6 +11,7 @@ public:
 	TileEntity *createNewTileEntity(World *world);
 	TileEntity *getBlockEntity() override;
 	bool blockActivated(World *world, int_t i, int_t j, int_t k, EntityPlayer *entityplayer) override;
+	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) override;
 	bool isOpaqueCube() override { return false; }
 	bool renderAsNormalBlock() override { return false; }
 	int_t getRenderType() override { return 34; }

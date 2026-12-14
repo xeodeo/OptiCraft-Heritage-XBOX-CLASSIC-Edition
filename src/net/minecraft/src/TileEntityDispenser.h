@@ -19,7 +19,7 @@ public:
     ItemStack* decrStackSize(int_t i, int_t j) override;
     void setInventorySlotContents(int_t i, ItemStack* itemstack) override;
     std::string getInvName() override;
-    bool isInvNameLocalized() const;
+    bool isInvNameLocalized() const override;
     void setCustomName(const std::string &name);
     int_t getInventoryStackLimit() override;
 

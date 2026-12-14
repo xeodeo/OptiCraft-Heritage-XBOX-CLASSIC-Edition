@@ -150,6 +150,19 @@ void BlockFurnace::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, Enti
     if (l == 1) world->setBlockMetadataWithNotify(i, j, k, 5);
     if (l == 2) world->setBlockMetadataWithNotify(i, j, k, 3);
     if (l == 3) world->setBlockMetadataWithNotify(i, j, k, 4);
+
+    // Java 1.5.2 BlockFurnace.java:108 - preserve custom Anvil name on placed furnace.
+    if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(entityliving))
+    {
+        ItemStack *held = player->getHeldItem();
+        if (held != nullptr && held->hasDisplayName())
+        {
+            if (TileEntityFurnace *tile = dynamic_cast<TileEntityFurnace *>(world->getBlockTileEntity(i, j, k)))
+            {
+                tile->setCustomName(held->getDisplayName());
+            }
+        }
+    }
 }
 
 void BlockFurnace::onBlockRemoval(World *world, int_t i, int_t j, int_t k)

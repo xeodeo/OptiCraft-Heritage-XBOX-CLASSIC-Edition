@@ -23,6 +23,8 @@ public:
     ItemStack *decrStackSize(int_t i, int_t j) override;
     void setInventorySlotContents(int_t i, ItemStack *itemstack) override;
     std::string getInvName() override;
+    bool isInvNameLocalized() const override;
+    void setCustomName(const std::string &name);
     int_t getInventoryStackLimit() override;
     void onInventoryChanged() override { TileEntity::onInventoryChanged(); }
     bool canInteractWith(EntityPlayer *entityplayer) override;
@@ -47,4 +49,6 @@ public:
     int_t furnaceBurnTime;
     int_t currentItemBurnTime;
     int_t furnaceCookTime;
+private:
+    std::string customName;
 };

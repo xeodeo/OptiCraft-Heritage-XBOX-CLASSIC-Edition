@@ -31,7 +31,9 @@ public:
 	ItemStack *decrStackSize(int_t i, int_t j) override;
 	ItemStack *getStackInSlotOnClosing(int_t i) override;
 	void setInventorySlotContents(int_t i, ItemStack *itemstack) override;
-	std::string getInvName() override { return "container.beacon"; }
+	std::string getInvName() override { return isInvNameLocalized() ? customName : "container.beacon"; }
+	bool isInvNameLocalized() const override { return !customName.empty(); }
+	void setCustomName(const std::string &name) { customName = name; }
 	int_t getInventoryStackLimit() override { return 1; }
 	void onInventoryChanged() override { TileEntity::onInventoryChanged(); }
 	bool canInteractWith(EntityPlayer *entityplayer) override;
@@ -51,4 +53,5 @@ private:
 	int_t primaryEffect = 0;
 	int_t secondaryEffect = 0;
 	ItemStack *payment = nullptr;
+	std::string customName;
 };

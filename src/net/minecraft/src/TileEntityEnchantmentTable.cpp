@@ -1,6 +1,7 @@
 #include "TileEntityEnchantmentTable.h"
 
 #include "EntityPlayer.h"
+#include "NBTTagCompound.h"
 #include "java/Math.h"
 #include "World.h"
 #include "platform/PlatformTuning.h"
@@ -13,6 +14,28 @@ TileEntityEnchantmentTable::TileEntityEnchantmentTable()
 	: tickCount(0), pageFlip(0.0f), pageFlipPrev(0.0f), field_40061_d(0.0f), field_40062_e(0.0f),
 	  bookSpread(0.0f), bookSpreadPrev(0.0f), bookRotation2(0.0f), bookRotationPrev(0.0f), bookRotation(0.0f)
 {
+}
+
+void TileEntityEnchantmentTable::writeToNBT(NBTTagCompound *nbttagcompound)
+{
+	TileEntity::writeToNBT(nbttagcompound);
+	if (isCustomNameSet())
+	{
+		nbttagcompound->setString("CustomName", customName);
+	}
+}
+
+void TileEntityEnchantmentTable::readFromNBT(NBTTagCompound *nbttagcompound)
+{
+	TileEntity::readFromNBT(nbttagcompound);
+	if (nbttagcompound->hasKey("CustomName"))
+	{
+		customName = nbttagcompound->getString("CustomName");
+	}
+	else
+	{
+		customName.clear();
+	}
 }
 
 void TileEntityEnchantmentTable::updateEntity()

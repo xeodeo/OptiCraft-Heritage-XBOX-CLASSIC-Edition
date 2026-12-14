@@ -16,6 +16,7 @@
 #include "ScaledResolution.h"
 #include "Slot.h"
 #include "StatCollector.h"
+#include "TileEntityEnchantmentTable.h"
 #include "World.h"
 #include "platform/RenderAPI.h"
 
@@ -46,6 +47,15 @@ GuiEnchantment::GuiEnchantment(InventoryPlayer *inventory, World *world, int_t x
     , lastMouseX(0)
     , lastMouseY(0)
 {
+    // Java 1.5.2 GuiEnchantment.java:35 - capture custom name from the table tile entity.
+    if (world != nullptr)
+    {
+        if (TileEntityEnchantmentTable *table = dynamic_cast<TileEntityEnchantmentTable *>(world->getBlockTileEntity(x, y, z)))
+        {
+            if (table->isCustomNameSet())
+                tableCustomName = table->getCustomName();
+        }
+    }
 }
 
 GuiEnchantment::~GuiEnchantment()
@@ -64,7 +74,8 @@ void GuiEnchantment::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 
 void GuiEnchantment::drawGuiContainerForegroundLayer()
 {
-    fontRenderer->drawString(StatCollector::translateToLocal("container.enchant"), 12, 6, 0x404040);
+    // Java 1.5.2 GuiEnchantment.java:74 - show custom Anvil name if present.
+    fontRenderer->drawString(tableCustomName.empty() ? StatCollector::translateToLocal("container.enchant") : tableCustomName, 12, 6, 0x404040);
     fontRenderer->drawString(StatCollector::translateToLocal("container.inventory"), 8, ySize - 96 + 2, 0x404040);
 }
 
