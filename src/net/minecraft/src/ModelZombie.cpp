@@ -7,6 +7,11 @@ ModelZombie::ModelZombie()
 {
 }
 
+ModelZombie::ModelZombie(float scale, bool isArmor)
+	: ModelBiped(scale, 0.0f, 64, isArmor ? 32 : 64)
+{
+}
+
 void ModelZombie::setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5)
 {
 	ModelBiped::setRotationAngles(f, f1, f2, f3, f4, f5);

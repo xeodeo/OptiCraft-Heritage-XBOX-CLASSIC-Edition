@@ -2475,6 +2475,7 @@ void EntityLiving::setCustomNameTag(const std::string &name)
 {
 	if (dataWatcher == nullptr)
 		return;
+	customNameCached = !name.empty();
 	if (name.size() > 64)
 		dataWatcher->updateObject(5, name.substr(0, 64));
 	else
@@ -2483,11 +2484,17 @@ void EntityLiving::setCustomNameTag(const std::string &name)
 
 std::string EntityLiving::getCustomNameTag() const
 {
+	if (!customNameCached && (worldObj == nullptr || !worldObj->multiplayerWorld))
+		return std::string();
 	return dataWatcher != nullptr ? dataWatcher->getWatchableObjectString(5) : std::string();
 }
 
 bool EntityLiving::hasCustomNameTag() const
 {
+	if (customNameCached)
+		return true;
+	if (worldObj == nullptr || !worldObj->multiplayerWorld)
+		return false;
 	return !getCustomNameTag().empty();
 }
 

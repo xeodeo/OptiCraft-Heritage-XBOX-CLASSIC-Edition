@@ -355,6 +355,8 @@ protected:
 	float equipmentDropChances[5];
 	bool canPickUpLoot;
 	bool persistenceRequired;
+	// Cached flag so RenderLiving::passSpecialRender skips DataWatcher map lookup on unnamed mobs every frame.
+	bool customNameCached = false;
 
 private:
 	struct PotionIdHash
