@@ -3,6 +3,7 @@
 #include <vector>
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <set>
 #include <unordered_set>
 #include <typeinfo>
@@ -64,6 +65,8 @@ class VillageCollection;
 class VillageSiege;
 class Scoreboard;
 class SpawnListEntry;
+class PortalTransferQueue;
+class Teleporter;
 #if PLATFORM_PC_LEGACY || PLATFORM_XBOX
 class PcLegacyTickScheduler;
 #endif
@@ -708,6 +711,12 @@ public:
 	void suspendModEntities(const std::string &modId);
 	void reviveModEntities(const std::string &modId);
 	int_t countDormantModEntities(const std::string &modId) const;
+	// Deferred non-player cross-dimension portal queue (single-loaded-dimension port).
+	PortalTransferQueue *getPortalTransferQueue(bool createIfMissing = false);
+	bool enqueueEntityForPortalTransfer(Entity *entity, int_t targetDimension);
+	void flushInPortalEntities(int_t targetDimension);
+	void transferPortalQueueTo(World *destinationWorld);
+	int_t drainPendingPortalEntities(Teleporter *teleporter, int_t maxToSpawn = 8, bool allowCreatePortal = true);
 
 private:
 	Chunk *getPopulationFastChunk(int_t x, int_t y, int_t z) const;
@@ -757,5 +766,9 @@ private:
 	bool ownsMapStorage = true;
 	bool updatingTileEntities = false;
 	Pathfinder *pathfinderCache = nullptr;
+	std::unique_ptr<Teleporter> entityPortalTeleporter;
+	int_t portalDrainTickCounter = 0;
+	bool portalDrainInitialized = false;
+	bool portalQueueMissingOnDisk = false;
 	void initScoreboard();
 };

@@ -4,6 +4,8 @@
 #include "DynamicLights.h"
 #include "EntityList.h"
 #include "NBTTagCompound.h"
+#include "PortalTransferQueue.h"
+#include "Teleporter.h"
 #include "mods/ModManager.h"
 #include "EntitySheep.h"
 #if PLATFORM_PS2 && MC_LOG_LEVEL > 0
@@ -531,6 +533,7 @@ World::World(World* world, WorldProvider* worldProvider)
     this->worldInfo = new WorldInfo(world->worldInfo);
     this->mapStorage = new MapStorage(saveHandler);
     initScoreboard();
+    world->transferPortalQueueTo(this);
     this->worldProvider = worldProvider;
     this->villageCollectionObj = new VillageCollection(this);
     this->villageSiegeObj = new VillageSiege(this);
@@ -5982,6 +5985,21 @@ void World::tick()
         villageCollectionObj->tick();
     if (villageSiegeObj != nullptr && !multiplayerWorld)
         villageSiegeObj->tick();
+    if (!multiplayerWorld && (++portalDrainTickCounter >= 10 || !portalDrainInitialized))
+    {
+        portalDrainTickCounter = 0;
+        portalDrainInitialized = true;
+        PortalTransferQueue *queue = getPortalTransferQueue(false);
+        if (queue != nullptr && worldProvider != nullptr &&
+            queue->hasPendingForDimension(worldProvider->worldType))
+        {
+            if (entityPortalTeleporter == nullptr)
+                entityPortalTeleporter = std::make_unique<Teleporter>();
+            if (worldInfo != nullptr)
+                entityPortalTeleporter->tick(worldInfo->getWorldTotalTime());
+            drainPendingPortalEntities(entityPortalTeleporter.get(), 8, true);
+        }
+    }
 #if PLATFORM_PS2 && MC_LOG_LEVEL > 0
     if (s_ps2VillagerPerf.lastVillagerCount >= 5)
     {
@@ -7791,5 +7809,255 @@ void World::createBonusChest()
 		if (bonusChestGen.generate(this, rand, chestX, chestY, chestZ))
 			break;
 	}
+}
+
+PortalTransferQueue *World::getPortalTransferQueue(bool createIfMissing)
+{
+	if (multiplayerWorld || mapStorage == nullptr)
+		return nullptr;
+	if (!createIfMissing && portalQueueMissingOnDisk)
+		return nullptr;
+
+	PortalTransferQueue *queue = dynamic_cast<PortalTransferQueue *>(
+		mapStorage->loadData(PortalTransferQueue::kStorageName, &PortalTransferQueue::create));
+	if (queue == nullptr)
+	{
+		if (!createIfMissing)
+		{
+			portalQueueMissingOnDisk = true;
+			return nullptr;
+		}
+		queue = new PortalTransferQueue(PortalTransferQueue::kStorageName);
+		mapStorage->setData(PortalTransferQueue::kStorageName, queue);
+	}
+	portalQueueMissingOnDisk = false;
+	return queue;
+}
+
+bool World::enqueueEntityForPortalTransfer(Entity *entity, int_t targetDimension)
+{
+	if (multiplayerWorld || entity == nullptr || entity->isDead || entity->isPlayer() || entity->hasParts())
+		return false;
+
+	std::unique_ptr<NBTTagCompound> nbt = std::make_unique<NBTTagCompound>();
+	if (!entity->addEntityID(nbt.get()))
+		return false;
+
+	const int_t sourceDim = worldProvider != nullptr ? worldProvider->worldType : 0;
+	double destX = entity->posX;
+	double destZ = entity->posZ;
+	if (sourceDim > -1 && targetDimension == -1)
+	{
+		destX *= 0.125;
+		destZ *= 0.125;
+	}
+	else if (sourceDim == -1 && targetDimension > -1)
+	{
+		destX *= 8.0;
+		destZ *= 8.0;
+	}
+	if (destX < -29999872.0) destX = -29999872.0;
+	if (destX > 29999872.0) destX = 29999872.0;
+	if (destZ < -29999872.0) destZ = -29999872.0;
+	if (destZ > 29999872.0) destZ = 29999872.0;
+
+	PortalTransferQueue *queue = getPortalTransferQueue(true);
+	if (queue == nullptr)
+		return false;
+
+	const std::string entityId = nbt->getString("id");
+	PendingPortalEntity entry;
+	entry.targetDimension = targetDimension;
+	entry.sourceDimension = sourceDim;
+	entry.destX = destX;
+	entry.destY = entity->posY;
+	entry.destZ = destZ;
+	entry.rotationYaw = entity->rotationYaw;
+	entry.rotationPitch = entity->rotationPitch;
+	entry.portalCooldown = entity->getPortalCooldown();
+	entry.teleportDirection = entity->getTeleportDirection();
+	entry.entityNbt = std::move(nbt);
+
+	if (!queue->enqueue(std::move(entry)))
+	{
+		MC_LOG_WARN("portal", "queue full for dim %d (%u/%u), keeping %s in dim %d\n",
+		            static_cast<int>(targetDimension),
+		            static_cast<unsigned>(queue->countForDimension(targetDimension)),
+		            static_cast<unsigned>(PortalTransferQueue::kMaxPendingPerDimension),
+		            entityId.c_str(),
+		            static_cast<int>(sourceDim));
+		return false;
+	}
+
+	MC_LOG_INFO("portal", "queued %s dim %d->%d src=(%.1f,%.1f,%.1f) dst=(%.1f,%.1f,%.1f) pending=%u\n",
+	            entityId.c_str(),
+	            static_cast<int>(sourceDim), static_cast<int>(targetDimension),
+	            entity->posX, entity->posY, entity->posZ,
+	            destX, entity->posY, destZ,
+	            static_cast<unsigned>(queue->countForDimension(targetDimension)));
+
+	// Mark dead without touching loadedEntityList directly; updateEntities()
+	// drains and frees dead entities cleanly at the end of the tick.
+	entity->setEntityDead();
+	return true;
+}
+
+void World::flushInPortalEntities(int_t targetDimension)
+{
+	if (multiplayerWorld)
+		return;
+
+	// Catch any non-player entity already inside a portal on the exact tick
+	// the player transitions (e.g. following right behind the player).
+	const std::vector<Entity *> snapshot = loadedEntityList;
+	for (Entity *entity : snapshot)
+	{
+		if (entity == nullptr || entity->isDead || entity->isPlayer() ||
+		    entity->ridingEntity != nullptr || entity->riddenByEntity != nullptr ||
+		    entity->timeUntilPortal > 0 || !entity->isInPortal())
+		{
+			continue;
+		}
+		entity->timeUntilPortal = entity->getPortalCooldown();
+		entity->travelToDimension(targetDimension);
+	}
+}
+
+void World::transferPortalQueueTo(World *destinationWorld)
+{
+	if (destinationWorld == nullptr || mapStorage == nullptr || destinationWorld->mapStorage == nullptr)
+		return;
+
+	// WHY: Minecraft::usePortal constructs destinationWorld BEFORE calling
+	// oldWorld->saveWorldIndirectly(). Moving the in-memory PortalTransferQueue
+	// directly guarantees newly queued entities arrive immediately (and even
+	// on read-only/nosave storage) without an extra disk round-trip.
+	MapDataBase *taken = mapStorage->takeData(PortalTransferQueue::kStorageName);
+	if (taken != nullptr)
+	{
+		destinationWorld->mapStorage->setData(PortalTransferQueue::kStorageName, taken);
+		destinationWorld->portalQueueMissingOnDisk = false;
+	}
+	else
+	{
+		destinationWorld->portalQueueMissingOnDisk = portalQueueMissingOnDisk;
+	}
+}
+
+int_t World::drainPendingPortalEntities(Teleporter *teleporter, int_t maxToSpawn, bool allowCreatePortal)
+{
+	if (multiplayerWorld || teleporter == nullptr || worldProvider == nullptr || maxToSpawn <= 0)
+		return 0;
+
+	PortalTransferQueue *queue = getPortalTransferQueue(false);
+	if (queue == nullptr)
+		return 0;
+
+	const int_t currentDim = worldProvider->worldType;
+	if (!queue->hasPendingForDimension(currentDim))
+		return 0;
+
+	int_t spawned = 0;
+	auto &entries = queue->entries();
+	for (auto it = entries.begin(); it != entries.end() && spawned < maxToSpawn; )
+	{
+		PendingPortalEntity &entry = *it;
+		if (entry.targetDimension != currentDim)
+		{
+			++it;
+			continue;
+		}
+		if (entry.entityNbt == nullptr)
+		{
+			it = entries.erase(it);
+			queue->markDirty();
+			continue;
+		}
+
+		const int_t destChunkX = JavaArithmetic::intShr(MathHelper::floor_double(entry.destX), 4);
+		const int_t destChunkZ = JavaArithmetic::intShr(MathHelper::floor_double(entry.destZ), 4);
+		bool areaNear = chunkExists(destChunkX, destChunkZ) &&
+		                !isChunkPopulationPendingForRendering(destChunkX, destChunkZ);
+		if (!areaNear)
+		{
+			// Also materialize when a player is within the 128-block portal
+			// search radius (a Nether portal shifted by terrain/lava can sit
+			// several chunks away from the exact scaled coordinate).
+			for (EntityPlayer *player : playerEntities)
+			{
+				if (player == nullptr)
+					continue;
+				const double dx = player->posX - entry.destX;
+				const double dz = player->posZ - entry.destZ;
+				if (dx * dx + dz * dz <= 128.0 * 128.0)
+				{
+					areaNear = true;
+					break;
+				}
+			}
+		}
+		if (!areaNear)
+		{
+			++it;
+			continue;
+		}
+
+		const std::string entityId = entry.entityNbt->getString("id");
+		Entity *entity = EntityList::createEntityFromNBT(entry.entityNbt.get(), this);
+		if (entity == nullptr)
+		{
+			MC_LOG_WARN("portal", "discarding unknown queued entity '%s' for dim %d\n",
+			            entityId.c_str(), static_cast<int>(currentDim));
+			it = entries.erase(it);
+			queue->markDirty();
+			continue;
+		}
+		if (!ModManager::isEntityAllowed(entity))
+		{
+			MC_LOG_WARN("portal", "discarding disallowed mod entity '%s' for dim %d\n",
+			            entityId.c_str(), static_cast<int>(currentDim));
+			delete entity;
+			it = entries.erase(it);
+			queue->markDirty();
+			continue;
+		}
+
+		entity->setLocationAndAngles(entry.destX, entry.destY, entry.destZ,
+		                             entry.rotationYaw, entry.rotationPitch);
+		entity->timeUntilPortal = entry.portalCooldown;
+		entity->setTeleportDirection(entry.teleportDirection);
+
+		if (!teleporter->placeQueuedEntityInPortal(this, entity, allowCreatePortal))
+		{
+			delete entity;
+			++it;
+			continue;
+		}
+
+		const int_t placedChunkX = JavaArithmetic::intShr(MathHelper::floor_double(entity->posX), 4);
+		const int_t placedChunkZ = JavaArithmetic::intShr(MathHelper::floor_double(entity->posZ), 4);
+		if (!chunkExists(placedChunkX, placedChunkZ) || !entityJoinedWorld(entity))
+		{
+			delete entity;
+			++it;
+			continue;
+		}
+
+		const int_t srcDim = entry.sourceDimension;
+		const double spawnedX = entity->posX;
+		const double spawnedY = entity->posY;
+		const double spawnedZ = entity->posZ;
+		it = entries.erase(it);
+		queue->markDirty();
+		++spawned;
+
+		MC_LOG_INFO("portal", "spawned %s dim %d->%d at (%.1f,%.1f,%.1f) remaining=%u\n",
+		            entityId.c_str(),
+		            static_cast<int>(srcDim), static_cast<int>(currentDim),
+		            spawnedX, spawnedY, spawnedZ,
+		            static_cast<unsigned>(queue->countForDimension(currentDim)));
+	}
+
+	return spawned;
 }
 

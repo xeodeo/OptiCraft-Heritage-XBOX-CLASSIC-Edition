@@ -147,6 +147,7 @@ void xboxSoundMemoryPressure(bool low);  // platform/audio/SoundManager_XBOX.cpp
 #include "net/minecraft/src/StatFileWriter.h"
 #include "net/minecraft/src/StatList.h"
 #include "net/minecraft/src/StatStringFormatKeyInv.h"
+#include "net/minecraft/src/PortalTransferQueue.h"
 #include "net/minecraft/src/Teleporter.h"
 #include "net/minecraft/src/Tessellator.h"
 #include "net/minecraft/src/legacy/startup/StartupPresentation.h"
@@ -2886,6 +2887,12 @@ void Minecraft::usePortal(int_t targetDimension)
     std::string transitionMessage;
     PortalSteps steps;
 
+    // Enqueue any non-player entities already touching a Nether portal on the
+    // same tick as the player before constructing destinationWorld (which takes
+    // ownership of the in-memory PortalTransferQueue).
+    if (targetDimension == -1 || (previousDimension == -1 && targetDimension == 0))
+        oldWorld->flushInPortalEntities(targetDimension);
+
     if (targetDimension == -1)
     {
         thePlayer->setLocationAndAngles(targetX, thePlayer->posY, targetZ,
@@ -2998,6 +3005,10 @@ void Minecraft::usePortal(int_t targetDimension)
                 portalTeleporter = std::make_unique<Teleporter>();
             portalTeleporter->placeInPortal(theWorld, thePlayer);
             PORTAL_STEP(steps, "placeInPortal");
+            theWorld->drainPendingPortalEntities(
+                portalTeleporter.get(),
+                static_cast<int_t>(PortalTransferQueue::kMaxPendingPerDimension),
+                true);
         }
         else if (targetDimension == 0)
         {

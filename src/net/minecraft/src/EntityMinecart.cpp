@@ -280,39 +280,52 @@ bool EntityMinecart::canBeCollidedWith()
 
 void EntityMinecart::setEntityDead()
 {
-	for (int_t i = 0; i < getSizeInventory(); i++)
+	if (dropContentsWhenDead)
 	{
-		ItemStack *itemstack = getStackInSlot(i);
-		if (itemstack == nullptr)
-			continue;
-		float f  = rand.nextFloat() * 0.8f + 0.1f;
-		float f1 = rand.nextFloat() * 0.8f + 0.1f;
-		float f2 = rand.nextFloat() * 0.8f + 0.1f;
-		while (itemstack->stackSize > 0)
+		for (int_t i = 0; i < getSizeInventory(); i++)
 		{
-			int_t j = rand.nextInt(21) + 10;
-			if (j > itemstack->stackSize)
-				j = itemstack->stackSize;
-			itemstack->stackSize -= j;
-			ItemStack *droppedStack = new ItemStack(itemstack->itemID, j, itemstack->getItemDamage());
-			if (itemstack->hasTagCompound())
+			ItemStack *itemstack = getStackInSlot(i);
+			if (itemstack == nullptr)
+				continue;
+			float f  = rand.nextFloat() * 0.8f + 0.1f;
+			float f1 = rand.nextFloat() * 0.8f + 0.1f;
+			float f2 = rand.nextFloat() * 0.8f + 0.1f;
+			while (itemstack->stackSize > 0)
 			{
-				NBTTagCompound *copy = dynamic_cast<NBTTagCompound *>(itemstack->getTagCompound()->copy());
-				droppedStack->setTagCompound(copy);
+				int_t j = rand.nextInt(21) + 10;
+				if (j > itemstack->stackSize)
+					j = itemstack->stackSize;
+				itemstack->stackSize -= j;
+				ItemStack *droppedStack = new ItemStack(itemstack->itemID, j, itemstack->getItemDamage());
+				if (itemstack->hasTagCompound())
+				{
+					NBTTagCompound *copy = dynamic_cast<NBTTagCompound *>(itemstack->getTagCompound()->copy());
+					droppedStack->setTagCompound(copy);
+				}
+				EntityItem *entityitem = new EntityItem(
+					worldObj,
+					posX + (double)f, posY + (double)f1, posZ + (double)f2,
+					droppedStack);
+				float f3 = 0.05f;
+				entityitem->motionX = (float)rand.nextGaussian() * f3;
+				entityitem->motionY = (float)rand.nextGaussian() * f3 + 0.2f;
+				entityitem->motionZ = (float)rand.nextGaussian() * f3;
+				if (!worldObj->entityJoinedWorld(entityitem))
+					delete entityitem;
 			}
-			EntityItem *entityitem = new EntityItem(
-				worldObj,
-				posX + (double)f, posY + (double)f1, posZ + (double)f2,
-				droppedStack);
-			float f3 = 0.05f;
-			entityitem->motionX = (float)rand.nextGaussian() * f3;
-			entityitem->motionY = (float)rand.nextGaussian() * f3 + 0.2f;
-			entityitem->motionZ = (float)rand.nextGaussian() * f3;
-			if (!worldObj->entityJoinedWorld(entityitem))
-				delete entityitem;
 		}
 	}
 	Entity::setEntityDead();
+}
+
+void EntityMinecart::travelToDimension(int_t targetDimension)
+{
+	// Match Java 1.5.2 EntityMinecartContainer.travelToDimension: keep cargo
+	// inside the serialized minecart rather than spilling it on removal.
+	dropContentsWhenDead = false;
+	Entity::travelToDimension(targetDimension);
+	if (!isDead)
+		dropContentsWhenDead = true;
 }
 
 void EntityMinecart::onUpdate()
@@ -324,6 +337,12 @@ void EntityMinecart::onUpdate()
 
 	if (posY < -64.0)
 		kill();
+
+	// Java 1.5.2 EntityMinecart.onUpdate (line 179): EntityMinecart skips
+	// Entity::onUpdate(), so run the portal timer/transfer here explicitly.
+	tickPortal();
+	if (isDead)
+		return;
 
 	if (isMinecartPowered() && rand.nextInt(4) == 0)
 		worldObj->spawnParticle("largesmoke", posX, posY + 0.8, posZ, 0.0, 0.0, 0.0);

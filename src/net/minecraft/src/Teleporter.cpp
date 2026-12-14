@@ -2,12 +2,19 @@
 
 #include "Block.h"
 #include "BlockPortal.h"
+#include "Chunk.h"
 #include "ChunkCoordIntPair.h"
+#include "Direction.h"
 #include "Entity.h"
+#include "ExtendedBlockStorage.h"
 #include "Material.h"
 #include "MathHelper.h"
+#include "NibbleArray.h"
 #include "World.h"
 #include "WorldProvider.h"
+#include "java/Arithmetic.h"
+
+#include <cstring>
 
 Teleporter::Teleporter()
 	: field_4232_a()
@@ -124,6 +131,303 @@ bool Teleporter::placeInExistingPortal(World *world, Entity *entity)
 	entity->setLocationAndAngles(d2, d4, d6, entity->rotationYaw, 0.0f);
 	entity->motionX = entity->motionY = entity->motionZ = 0.0;
 	return true;
+}
+
+bool Teleporter::findNearestPortalInLoadedChunks(World *world, double targetX, double targetY, double targetZ,
+                                                 int_t radius, int_t &outX, int_t &outY, int_t &outZ)
+{
+	if (world == nullptr || world->worldProvider == nullptr || Block::portal == nullptr)
+		return false;
+
+	if (cacheSaveHandler != world->getSaveHandler())
+	{
+		clearDestinationCoordinateCache();
+		cacheSaveHandler = world->getSaveHandler();
+	}
+
+	const long_t worldTime = currentWorldTime;
+	const int_t centerX = MathHelper::floor_double(targetX);
+	const int_t centerZ = MathHelper::floor_double(targetZ);
+	const std::pair<int_t, long_t> cacheKey(world->worldProvider->worldType,
+	                                        ChunkCoordIntPair::chunkXZ2Int(centerX, centerZ));
+	auto cachedPortal = destinationCoordinateCache.find(cacheKey);
+	if (cachedPortal != destinationCoordinateCache.end())
+	{
+		const PortalPosition &portal = cachedPortal->second;
+		Chunk *cachedChunk = world->getChunkIfExists(JavaArithmetic::intShr(portal.posX, 4),
+		                                             JavaArithmetic::intShr(portal.posZ, 4));
+		if (cachedChunk != nullptr && !cachedChunk->isEmptyChunk() &&
+		    cachedChunk->getBlockID(portal.posX & 15, portal.posY, portal.posZ & 15) == Block::portal->blockID)
+		{
+			cachedPortal->second.lastUpdateTime = worldTime;
+			outX = portal.posX;
+			outY = portal.posY;
+			outZ = portal.posZ;
+			return true;
+		}
+		destinationCoordinateCache.erase(cachedPortal);
+	}
+
+	// WHY: Scanning +/-128 blocks via World::getBlockId forces up to 17x17=289
+	// chunks to load/generate synchronously, which stalls or OOMs consoles.
+	// Iterating already-loaded chunks and using memchr over each non-empty
+	// ExtendedBlockStorage's blockLSBArray finds the nearest portal in ~0.1 ms
+	// with zero chunk loads, and covers full 0..255 Anvil height.
+	const int_t portalId = Block::portal->blockID;
+	const unsigned char portalByte = static_cast<unsigned char>(portalId & 0xff);
+	const int_t minX = centerX - radius;
+	const int_t maxX = centerX + radius;
+	const int_t minZ = centerZ - radius;
+	const int_t maxZ = centerZ + radius;
+	const int_t minChunkX = JavaArithmetic::intShr(minX, 4);
+	const int_t maxChunkX = JavaArithmetic::intShr(maxX, 4);
+	const int_t minChunkZ = JavaArithmetic::intShr(minZ, 4);
+	const int_t maxChunkZ = JavaArithmetic::intShr(maxZ, 4);
+
+	double bestDistSq = -1.0;
+	int_t bestX = 0;
+	int_t bestY = 0;
+	int_t bestZ = 0;
+
+	for (int_t cx = minChunkX; cx <= maxChunkX; ++cx)
+	{
+		for (int_t cz = minChunkZ; cz <= maxChunkZ; ++cz)
+		{
+			Chunk *chunk = world->getChunkIfExists(cx, cz);
+			if (chunk == nullptr || chunk->isEmptyChunk())
+				continue;
+
+			ExtendedBlockStorage *const *sections = chunk->getBlockStorageArray();
+			if (sections == nullptr)
+				continue;
+
+			for (int_t sy = Chunk::SECTION_COUNT - 1; sy >= 0; --sy)
+			{
+				const ExtendedBlockStorage *section = sections[sy];
+				if (section == nullptr || section->getIsEmpty())
+					continue;
+
+				const std::vector<byte_t> &lsb = section->func_48692_g();
+				if (lsb.empty())
+					continue;
+				const NibbleArray *msb = section->getBlockMSBArray();
+				const unsigned char *base = reinterpret_cast<const unsigned char *>(lsb.data());
+				const unsigned char *end = base + lsb.size();
+				const unsigned char *cursor = base;
+
+				while (cursor < end)
+				{
+					const void *found = std::memchr(cursor, portalByte, static_cast<size_t>(end - cursor));
+					if (found == nullptr)
+						break;
+
+					const unsigned char *hit = static_cast<const unsigned char *>(found);
+					const size_t idx = static_cast<size_t>(hit - base);
+					cursor = hit + 1;
+
+					// ExtendedBlockStorage::getStorageIndex(x, y, z) == (y << 8) | (z << 4) | x.
+					const int_t lx = static_cast<int_t>(idx & 15);
+					const int_t lz = static_cast<int_t>((idx >> 4) & 15);
+					const int_t ly = static_cast<int_t>((idx >> 8) & 15);
+					if (msb != nullptr && msb->get(lx, ly, lz) != 0)
+						continue;
+
+					const int_t wx = (cx << 4) + lx;
+					const int_t wz = (cz << 4) + lz;
+					if (wx < minX || wx > maxX || wz < minZ || wz > maxZ)
+						continue;
+
+					int_t wy = (sy << 4) + ly;
+					while (wy > 0 && chunk->getBlockID(lx, wy - 1, lz) == portalId)
+						--wy;
+
+					const double dx = (static_cast<double>(wx) + 0.5) - targetX;
+					const double dy = (static_cast<double>(wy) + 0.5) - targetY;
+					const double dz = (static_cast<double>(wz) + 0.5) - targetZ;
+					const double distSq = dx * dx + dy * dy + dz * dz;
+					if (bestDistSq < 0.0 || distSq < bestDistSq)
+					{
+						bestDistSq = distSq;
+						bestX = wx;
+						bestY = wy;
+						bestZ = wz;
+					}
+				}
+			}
+		}
+	}
+
+	if (bestDistSq < 0.0)
+		return false;
+
+	destinationCoordinateCache[cacheKey] = {bestX, bestY, bestZ, worldTime};
+	outX = bestX;
+	outY = bestY;
+	outZ = bestZ;
+	return true;
+}
+
+void Teleporter::placeEntityAtPortalCoords(World *world, Entity *entity, int_t portalX, int_t portalY, int_t portalZ)
+{
+	auto loadedBlockId = [world](int_t x, int_t y, int_t z) -> int_t {
+		if (y < 0 || y >= Chunk::WORLD_HEIGHT)
+			return 0;
+		Chunk *chunk = world->getChunkIfExists(JavaArithmetic::intShr(x, 4), JavaArithmetic::intShr(z, 4));
+		if (chunk == nullptr || chunk->isEmptyChunk())
+			return 0;
+		return chunk->getBlockID(x & 15, y, z & 15);
+	};
+
+	// Java 1.5.2 Teleporter.placeInExistingPortal (Teleporter.java:100-188):
+	// center the entity in the 2-wide portal opening, bias toward whichever
+	// face has open air, and rotate yaw + horizontal velocity from entry
+	// direction to exit portal facing.
+	double exitX = static_cast<double>(portalX) + 0.5;
+	// Place slightly above the bottom obsidian sill using entity->yOffset so
+	// tall mobs (Enderman/Chocobo) fit under the top frame and low-yOffset
+	// entities (items/minecarts/boats) do not clip into the bottom frame.
+	const double exitY = static_cast<double>(portalY) + static_cast<double>(entity->yOffset) + 0.1;
+	double exitZ = static_cast<double>(portalZ) + 0.5;
+
+	int_t portalDir = -1;
+	if (loadedBlockId(portalX - 1, portalY, portalZ) == Block::portal->blockID)
+		portalDir = 2;
+	if (loadedBlockId(portalX + 1, portalY, portalZ) == Block::portal->blockID)
+		portalDir = 0;
+	if (loadedBlockId(portalX, portalY, portalZ - 1) == Block::portal->blockID)
+		portalDir = 3;
+	if (loadedBlockId(portalX, portalY, portalZ + 1) == Block::portal->blockID)
+		portalDir = 1;
+
+	const int_t entryDir = entity->getTeleportDirection() & 3;
+	if (portalDir > -1)
+	{
+		int_t alongDir = Direction::rotateLeft[portalDir];
+		int_t normalX = Direction::offsetX[portalDir];
+		int_t normalZ = Direction::offsetZ[portalDir];
+		int_t alongX = Direction::offsetX[alongDir];
+		int_t alongZ = Direction::offsetZ[alongDir];
+
+		bool side1Blocked = loadedBlockId(portalX + normalX + alongX, portalY, portalZ + normalZ + alongZ) != 0 ||
+		                    loadedBlockId(portalX + normalX + alongX, portalY + 1, portalZ + normalZ + alongZ) != 0;
+		bool side0Blocked = loadedBlockId(portalX + normalX, portalY, portalZ + normalZ) != 0 ||
+		                    loadedBlockId(portalX + normalX, portalY + 1, portalZ + normalZ) != 0;
+		if (side1Blocked && side0Blocked)
+		{
+			portalDir = Direction::rotateOpposite[portalDir];
+			alongDir = Direction::rotateOpposite[alongDir];
+			normalX = Direction::offsetX[portalDir];
+			normalZ = Direction::offsetZ[portalDir];
+			alongX = Direction::offsetX[alongDir];
+			alongZ = Direction::offsetZ[alongDir];
+			const int_t altX = portalX - alongX;
+			const int_t altZ = portalZ - alongZ;
+			exitX -= static_cast<double>(alongX);
+			exitZ -= static_cast<double>(alongZ);
+			side1Blocked = loadedBlockId(altX + normalX + alongX, portalY, altZ + normalZ + alongZ) != 0 ||
+			               loadedBlockId(altX + normalX + alongX, portalY + 1, altZ + normalZ + alongZ) != 0;
+			side0Blocked = loadedBlockId(altX + normalX, portalY, altZ + normalZ) != 0 ||
+			               loadedBlockId(altX + normalX, portalY + 1, altZ + normalZ) != 0;
+		}
+
+		float alongOffset = 0.5f;
+		float normalOffset = 0.5f;
+		if (!side1Blocked && side0Blocked)
+			alongOffset = 1.0f;
+		else if (side1Blocked && !side0Blocked)
+			alongOffset = 0.0f;
+		else if (side1Blocked && side0Blocked)
+			normalOffset = 0.0f;
+
+		exitX += static_cast<double>(static_cast<float>(alongX) * alongOffset + normalOffset * static_cast<float>(normalX));
+		exitZ += static_cast<double>(static_cast<float>(alongZ) * alongOffset + normalOffset * static_cast<float>(normalZ));
+
+		float m00 = 0.0f;
+		float m11 = 0.0f;
+		float m10 = 0.0f;
+		float m01 = 0.0f;
+		if (portalDir == entryDir)
+		{
+			m00 = 1.0f;
+			m11 = 1.0f;
+		}
+		else if (portalDir == Direction::rotateOpposite[entryDir])
+		{
+			m00 = -1.0f;
+			m11 = -1.0f;
+		}
+		else if (portalDir == Direction::rotateRight[entryDir])
+		{
+			m10 = 1.0f;
+			m01 = -1.0f;
+		}
+		else
+		{
+			m10 = -1.0f;
+			m01 = 1.0f;
+		}
+
+		const double vx = entity->motionX;
+		const double vz = entity->motionZ;
+		entity->motionX = vx * static_cast<double>(m00) + vz * static_cast<double>(m01);
+		entity->motionZ = vx * static_cast<double>(m10) + vz * static_cast<double>(m11);
+		entity->rotationYaw = entity->rotationYaw - static_cast<float>(entryDir * 90) + static_cast<float>(portalDir * 90);
+	}
+	else
+	{
+		entity->motionX = entity->motionY = entity->motionZ = 0.0;
+	}
+
+	entity->setLocationAndAngles(exitX, exitY, exitZ, entity->rotationYaw, entity->rotationPitch);
+	entity->prevPosX = entity->lastTickPosX = entity->posX;
+	entity->prevPosY = entity->lastTickPosY = entity->posY;
+	entity->prevPosZ = entity->lastTickPosZ = entity->posZ;
+	entity->prevRotationYaw = entity->rotationYaw;
+	entity->prevRotationPitch = entity->rotationPitch;
+	entity->fallDistance = 0.0f;
+}
+
+bool Teleporter::placeQueuedEntityInPortal(World *world, Entity *entity, bool allowCreatePortal)
+{
+	if (world == nullptr || entity == nullptr || world->worldProvider == nullptr)
+		return false;
+
+	if (world->worldProvider->worldType == 1)
+	{
+		if (!world->chunkExists(6, 0))
+			return false;
+		placeInPortal(world, entity);
+		return true;
+	}
+
+	int_t portalX = 0;
+	int_t portalY = 0;
+	int_t portalZ = 0;
+	if (findNearestPortalInLoadedChunks(world, entity->posX, entity->posY, entity->posZ, 128,
+	                                    portalX, portalY, portalZ))
+	{
+		placeEntityAtPortalCoords(world, entity, portalX, portalY, portalZ);
+		return true;
+	}
+
+	if (!allowCreatePortal)
+		return false;
+
+	// Only create a brand-new portal when its +/-20 block footprint is already
+	// loaded so a queued mob never triggers synchronous chunk generation.
+	const int_t bx = MathHelper::floor_double(entity->posX);
+	const int_t bz = MathHelper::floor_double(entity->posZ);
+	if (!world->checkChunksExist(bx - 20, 0, bz - 20, bx + 20, 127, bz + 20))
+		return false;
+
+	createPortal(world, entity);
+	if (findNearestPortalInLoadedChunks(world, entity->posX, entity->posY, entity->posZ, 32,
+	                                    portalX, portalY, portalZ))
+	{
+		placeEntityAtPortalCoords(world, entity, portalX, portalY, portalZ);
+		return true;
+	}
+	return false;
 }
 
 void Teleporter::removeStalePortalLocations(long_t worldTime)

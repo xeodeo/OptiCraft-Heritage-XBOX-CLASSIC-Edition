@@ -5,8 +5,11 @@
 #include <cmath>
 
 #include "AxisAlignedBB.h"
+#include "Block.h"
+#include "BlockPortal.h"
 #include "EntityLiving.h"
 #include "EntityPlayer.h"
+#include "EnumMovingObjectType.h"
 #include "MathHelper.h"
 #include "MovingObjectPosition.h"
 #include "NBTTagCompound.h"
@@ -212,7 +215,20 @@ void EntityThrowable::onUpdate()
 	}
 
 	if (blockHit != nullptr)
-		onImpact(blockHit);
+	{
+		// Java 1.5.2 EntityThrowable.onUpdate (line 172): hitting a Nether
+		// portal enters the portal instead of shattering on impact.
+		if (blockHit->typeOfHit == EnumMovingObjectType::TILE &&
+		    Block::portal != nullptr &&
+		    worldObj->getBlockId(blockHit->blockX, blockHit->blockY, blockHit->blockZ) == Block::portal->blockID)
+		{
+			setInPortal();
+		}
+		else
+		{
+			onImpact(blockHit);
+		}
+	}
 	delete blockHit;
 
 	posX += motionX;
