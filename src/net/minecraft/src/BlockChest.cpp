@@ -284,13 +284,18 @@ bool BlockChest::isOcelotBlockingChest(World *world, int_t i, int_t j, int_t k)
 	return false;
 }
 
-bool BlockChest::blockActivated(World *world, int_t i, int_t j, int_t k, EntityPlayer *player)
+IInventory *BlockChest::getInventory(World *world, int_t i, int_t j, int_t k, bool *outOwned)
 {
+	if (outOwned != nullptr)
+		*outOwned = false;
+	if (world == nullptr)
+		return nullptr;
+
 	IInventory *inventory = dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i, j, k));
 	if (inventory == nullptr)
-		return true;
+		return nullptr;
 	if (world->isBlockNormalCube(i, j + 1, k) || isOcelotBlockingChest(world, i, j, k))
-		return true;
+		return nullptr;
 
 	auto blockedAdjacent = [this, world, j](int_t x, int_t z) -> bool
 	{
@@ -298,19 +303,53 @@ bool BlockChest::blockActivated(World *world, int_t i, int_t j, int_t k, EntityP
 		       (world->isBlockNormalCube(x, j + 1, z) || isOcelotBlockingChest(world, x, j, z));
 	};
 	if (blockedAdjacent(i - 1, k) || blockedAdjacent(i + 1, k) || blockedAdjacent(i, k - 1) || blockedAdjacent(i, k + 1))
-		return true;
+		return nullptr;
 
+	// Java 1.5.2 BlockChest.java:363-378: combine adjacent same-type chest into InventoryLargeChest.
+	IInventory *combined = inventory;
+	if (world->getBlockId(i - 1, j, k) == blockID)
+	{
+		if (TileEntityChest *other = dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i - 1, j, k)))
+		{
+			combined = new InventoryLargeChest("container.chestDouble", other, combined);
+			if (outOwned != nullptr) *outOwned = true;
+		}
+	}
+	else if (world->getBlockId(i + 1, j, k) == blockID)
+	{
+		if (TileEntityChest *other = dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i + 1, j, k)))
+		{
+			combined = new InventoryLargeChest("container.chestDouble", combined, other);
+			if (outOwned != nullptr) *outOwned = true;
+		}
+	}
+	else if (world->getBlockId(i, j, k - 1) == blockID)
+	{
+		if (TileEntityChest *other = dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i, j, k - 1)))
+		{
+			combined = new InventoryLargeChest("container.chestDouble", other, combined);
+			if (outOwned != nullptr) *outOwned = true;
+		}
+	}
+	else if (world->getBlockId(i, j, k + 1) == blockID)
+	{
+		if (TileEntityChest *other = dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i, j, k + 1)))
+		{
+			combined = new InventoryLargeChest("container.chestDouble", combined, other);
+			if (outOwned != nullptr) *outOwned = true;
+		}
+	}
+	return combined;
+}
+
+bool BlockChest::blockActivated(World *world, int_t i, int_t j, int_t k, EntityPlayer *player)
+{
 	if (world->multiplayerWorld)
 		return true;
 
-	if (world->getBlockId(i - 1, j, k) == blockID)
-		inventory = new InventoryLargeChest("Large chest", dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i - 1, j, k)), inventory);
-	if (world->getBlockId(i + 1, j, k) == blockID)
-		inventory = new InventoryLargeChest("Large chest", inventory, dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i + 1, j, k)));
-	if (world->getBlockId(i, j, k - 1) == blockID)
-		inventory = new InventoryLargeChest("Large chest", dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i, j, k - 1)), inventory);
-	if (world->getBlockId(i, j, k + 1) == blockID)
-		inventory = new InventoryLargeChest("Large chest", inventory, dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(i, j, k + 1)));
+	IInventory *inventory = getInventory(world, i, j, k);
+	if (inventory == nullptr)
+		return true;
 
 	player->displayGUIChest(inventory);
 	// from Mojang 1.16.5 ChestBlock.use: piglins that see it get angry (NewFeatures worlds only).

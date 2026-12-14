@@ -85,7 +85,9 @@ void BlockFlowing::updateTick(World *world, int_t i, int_t j, int_t k, Random &r
         {
             if (world->getBlockMaterial(i, j - 1, k)->isSolid())
                 j1 = 0;
-            else if (world->getBlockMaterial(i, j - 1, k) == blockMaterial && world->getBlockMetadata(i, j, k) == 0)
+            // Java 1.5.2 BlockFlowing.java:57: check the block BELOW (j - 1),
+            // not the flowing block itself, so water sources reform over lakes/oceans.
+            else if (world->getBlockMaterial(i, j - 1, k) == blockMaterial && world->getBlockMetadata(i, j - 1, k) == 0)
                 j1 = 0;
         }
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
