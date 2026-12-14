@@ -324,6 +324,7 @@ private:
 }
 
 std::unique_ptr<Socket> createSocket() { return std::make_unique<WiiSocket>(); }
+std::unique_ptr<UdpSocket> createUdpSocket() { return nullptr; }
 std::unique_ptr<std::istream> createInputStream(Socket &socket) { return std::make_unique<SocketInputStream>(socket); }
 std::unique_ptr<std::ostream> createOutputStream(Socket &socket) { return std::make_unique<SocketOutputStream>(socket); }
 

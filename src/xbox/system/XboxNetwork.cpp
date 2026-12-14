@@ -519,6 +519,70 @@ void tcpClose(intptr_t s)
     closesocket(static_cast<SOCKET>(s));
 }
 
+// Connected UDP socket over XNet for erluza's RakNet/Bedrock client.
+// Non-blocking like tcpConnect so recv can enforce per-call timeouts cleanly via select().
+intptr_t udpConnect(const char* host, int port)
+{
+    unsigned long address = 0;
+    if (port < 1 || port > 65535 || !resolveIPv4Timeout(host, &address, 4000))
+        return kInvalidSocket;
+
+    const SOCKET s = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+    if (s == INVALID_SOCKET)
+        return kInvalidSocket;
+
+    sockaddr_in target;
+    memset(&target, 0, sizeof(target));
+    target.sin_family = AF_INET;
+    target.sin_port = htons(static_cast<u_short>(port));
+    target.sin_addr.s_addr = address;
+    if (connect(s, reinterpret_cast<const sockaddr*>(&target), sizeof(target)) != 0)
+    {
+        closesocket(s);
+        return kInvalidSocket;
+    }
+
+    u_long nonBlocking = 1;
+    ioctlsocket(s, FIONBIO, &nonBlocking);
+    return static_cast<intptr_t>(s);
+}
+
+int udpSend(intptr_t s, const void* buffer, int length)
+{
+    if (s == kInvalidSocket || buffer == nullptr || length <= 0)
+        return -1;
+    return send(static_cast<SOCKET>(s), reinterpret_cast<const char*>(buffer), length, 0);
+}
+
+int udpRecvTimeout(intptr_t s, void* buffer, int length, int timeoutMs)
+{
+    if (s == kInvalidSocket || buffer == nullptr || length <= 0)
+        return -1;
+    const SOCKET sock = static_cast<SOCKET>(s);
+    const int waitMs = timeoutMs > 0 ? timeoutMs : 500;
+    fd_set rd;
+    FD_ZERO(&rd);
+    FD_SET(sock, &rd);
+    timeval tv;
+    tv.tv_sec = waitMs / 1000;
+    tv.tv_usec = (waitMs % 1000) * 1000;
+    const int ready = select(0, &rd, nullptr, nullptr, &tv);
+    if (ready == 0)
+        return 0;
+    if (ready < 0)
+        return -1;
+    const int got = recv(sock, reinterpret_cast<char*>(buffer), length, 0);
+    if (got < 0 && shouldRetry())
+        return 0;
+    return got;
+}
+
+void udpClose(intptr_t s)
+{
+    if (s != kInvalidSocket)
+        closesocket(static_cast<SOCKET>(s));
+}
+
 int lastError()
 {
     return WSAGetLastError();
@@ -542,6 +606,10 @@ int tcpSend(intptr_t, const char*, int) { return -1; }
 int tcpSendTimeout(intptr_t, const char*, int, int) { return -1; }
 void tcpShutdown(intptr_t, bool) {}
 void tcpClose(intptr_t) {}
+intptr_t udpConnect(const char*, int) { return kInvalidSocket; }
+int udpSend(intptr_t, const void*, int) { return -1; }
+int udpRecvTimeout(intptr_t, void*, int, int) { return -1; }
+void udpClose(intptr_t) {}
 int lastError() { return 0; }
 unsigned int tickMs() { return 0; }
 bool hasLink() { return false; }

@@ -22,6 +22,9 @@
 #define MBEDTLS_CHACHAPOLY_C
 #define MBEDTLS_CIPHER_C
 #define MBEDTLS_CIPHER_MODE_CBC
+// CFB8 y CTR para cifrado de protocolos multi-version de erluza (1.3-26.3 AES-128-CFB8 y Bedrock AES-256-CFB8/CTR).
+#define MBEDTLS_CIPHER_MODE_CFB
+#define MBEDTLS_CIPHER_MODE_CTR
 #define MBEDTLS_MD_C
 #define MBEDTLS_SHA1_C
 #define MBEDTLS_SHA224_C

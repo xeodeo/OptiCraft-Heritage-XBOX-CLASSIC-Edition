@@ -592,6 +592,8 @@ bool postUrl(const std::string &url, const std::string &contentType,
     return status >= 200 && status < 300;
 }
 
+std::unique_ptr<UdpSocket> createUdpSocket() { return nullptr; }
+
 }
 
 #endif // !PS2_PLATFORM;s

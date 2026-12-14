@@ -54,6 +54,15 @@ public:
 	std::string getRemoteSocketAddress() const override { return std::string(); }
 };
 
+class OfflineUdpSocket final : public UdpSocket
+{
+public:
+	bool connect(const std::string &, int) override { return false; }
+	int recvPacket(void *, int) override { return -1; }
+	bool sendPacket(const void *, int) override { return false; }
+	void close() override {}
+};
+
 #else
 
 class XboxSocket final : public Socket
@@ -84,8 +93,11 @@ public:
 		if (s == XboxNetwork::kInvalidSocket || buffer == nullptr || length <= 0 ||
 		    closing.load(std::memory_order_acquire))
 			return -1;
-		const int count = XboxNetwork::tcpRecv(s, buffer, length);
-		if (count <= 0 && !closing.load(std::memory_order_acquire))
+		const int timeoutMs = readTimeoutMs.load(std::memory_order_acquire);
+		const int count = timeoutMs > 0
+		    ? XboxNetwork::tcpRecvTimeout(s, buffer, length, timeoutMs)
+		    : XboxNetwork::tcpRecv(s, buffer, length);
+		if (count <= 0 && !closing.load(std::memory_order_acquire) && timeoutMs <= 0)
 			MC_LOG_ERROR("network", "xbox recv returned %d, wsa=%d, got %u bytes so far\n", count,
 			             XboxNetwork::lastError(), static_cast<unsigned>(receivedBytes.load()));
 		if (count > 0)
@@ -125,6 +137,11 @@ public:
 		       !closing.load(std::memory_order_acquire);
 	}
 
+	void setReadTimeout(int timeoutMs) override
+	{
+		readTimeoutMs.store(timeoutMs > 0 ? timeoutMs : 0, std::memory_order_release);
+	}
+
 	void interruptRead() override
 	{
 		const intptr_t s = fd.load(std::memory_order_acquire);
@@ -158,9 +175,59 @@ private:
 
 	std::atomic<intptr_t> fd{XboxNetwork::kInvalidSocket};
 	std::atomic_bool closing{true};
+	std::atomic<int> readTimeoutMs{0};
 	std::atomic<std::size_t> receivedBytes{0};
 	std::atomic<std::size_t> sentBytes{0};
 	std::string remoteAddress;
+};
+
+// XNet UDP datagram socket wrapper for erluza's RakNet/Bedrock client.
+class XboxUdpSocket final : public UdpSocket
+{
+public:
+	~XboxUdpSocket() override { close(); }
+
+	bool connect(const std::string &host, int port) override
+	{
+		close();
+		const intptr_t s = XboxNetwork::udpConnect(host.c_str(), port);
+		if (s == XboxNetwork::kInvalidSocket)
+			return false;
+		fd.store(s, std::memory_order_release);
+		return true;
+	}
+
+	int recvPacket(void *buffer, int maxLength) override
+	{
+		const intptr_t s = fd.load(std::memory_order_acquire);
+		if (s == XboxNetwork::kInvalidSocket || buffer == nullptr || maxLength <= 0)
+			return -1;
+		return XboxNetwork::udpRecvTimeout(s, buffer, maxLength, readTimeoutMs.load(std::memory_order_acquire));
+	}
+
+	bool sendPacket(const void *data, int length) override
+	{
+		const intptr_t s = fd.load(std::memory_order_acquire);
+		if (s == XboxNetwork::kInvalidSocket || data == nullptr || length <= 0)
+			return false;
+		return XboxNetwork::udpSend(s, data, length) == length;
+	}
+
+	void setReadTimeout(int timeoutMs) override
+	{
+		readTimeoutMs.store(timeoutMs > 0 ? timeoutMs : 500, std::memory_order_release);
+	}
+
+	void close() override
+	{
+		const intptr_t s = fd.exchange(XboxNetwork::kInvalidSocket, std::memory_order_acq_rel);
+		if (s != XboxNetwork::kInvalidSocket)
+			XboxNetwork::udpClose(s);
+	}
+
+private:
+	std::atomic<intptr_t> fd{XboxNetwork::kInvalidSocket};
+	std::atomic<int> readTimeoutMs{2000};
 };
 
 class SocketInputBuffer final : public std::streambuf
@@ -261,10 +328,12 @@ private:
 
 #ifdef NO_NETWORK
 std::unique_ptr<Socket> createSocket() { return std::make_unique<OfflineSocket>(); }
+std::unique_ptr<UdpSocket> createUdpSocket() { return std::make_unique<OfflineUdpSocket>(); }
 std::unique_ptr<std::istream> createInputStream(Socket &) { return std::make_unique<std::istringstream>(); }
 std::unique_ptr<std::ostream> createOutputStream(Socket &) { return std::make_unique<std::ostringstream>(); }
 #else
 std::unique_ptr<Socket> createSocket() { return std::make_unique<XboxSocket>(); }
+std::unique_ptr<UdpSocket> createUdpSocket() { return std::make_unique<XboxUdpSocket>(); }
 std::unique_ptr<std::istream> createInputStream(Socket &socket) { return std::make_unique<SocketInputStream>(socket); }
 std::unique_ptr<std::ostream> createOutputStream(Socket &socket) { return std::make_unique<SocketOutputStream>(socket); }
 #endif
