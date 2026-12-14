@@ -12,6 +12,7 @@
 #include "BlockFluid.h"
 #include "DataWatcher.h"
 #include "DamageSource.h"
+#include "Direction.h"
 #include "EntityItem.h"
 #include "EntityLiving.h"
 #include "EntityPlayer.h"
@@ -315,6 +316,10 @@ Entity::Entity(World *world) :
 	chunkCoordX = chunkCoordY = chunkCoordZ = 0;
 	serverPosX = serverPosY = serverPosZ = 0;
 	ignoreFrustumCheck = false;
+	timeUntilPortal = 0;
+	inPortal = false;
+	timeInPortalTicks = 0;
+	teleportDirection = 0;
 #if PLATFORM_CACHE_ENTITY_CHUNK_EXISTENCE
 	chunkExistenceCacheMinChunkX = 0;
 	chunkExistenceCacheMinChunkZ = 0;
@@ -460,6 +465,12 @@ void Entity::onEntityUpdate()
 	prevPosZ = posZ;
 	prevRotationPitch = rotationPitch;
 	prevRotationYaw = rotationYaw;
+	if (!isPlayer())
+	{
+		tickPortal();
+		if (isDead)
+			return;
+	}
 	if (isSprinting() && !isInWater())
 	{
 		const int_t blockX = MathHelper::floor_double(posX);
@@ -1708,8 +1719,78 @@ Vec3D *Entity::getLookVec()
 	return nullptr;
 }
 
+int_t Entity::getMaxInPortalTime() const
+{
+	// Java 1.5.2 Entity.java:306: non-player entities teleport immediately once
+	// touching a portal block; only EntityPlayer overrides this to 80 ticks (4 s).
+	return 0;
+}
+
+int_t Entity::getPortalCooldown() const
+{
+	// Java 1.5.2 Entity.java:1286: 900 ticks (45 s) cooldown prevents bouncing
+	// back through the destination portal right after arrival.
+	return 900;
+}
+
 void Entity::setInPortal()
 {
+	if (timeUntilPortal > 0)
+	{
+		timeUntilPortal = getPortalCooldown();
+	}
+	else
+	{
+		const double dx = prevPosX - posX;
+		const double dz = prevPosZ - posZ;
+		if (worldObj != nullptr && !worldObj->multiplayerWorld && !inPortal)
+		{
+			teleportDirection = Direction::getMovementDirection(dx, dz);
+		}
+		inPortal = true;
+	}
+}
+
+void Entity::tickPortal()
+{
+	if (worldObj == nullptr || worldObj->multiplayerWorld || isPlayer())
+		return;
+
+	const int_t maxPortalTime = getMaxInPortalTime();
+	if (inPortal)
+	{
+		if (ridingEntity == nullptr && riddenByEntity == nullptr && timeInPortalTicks++ >= maxPortalTime)
+		{
+			timeInPortalTicks = maxPortalTime;
+			timeUntilPortal = getPortalCooldown();
+			const int_t currentDim = worldObj->worldProvider != nullptr ? worldObj->worldProvider->worldType : 0;
+			const int_t targetDim = (currentDim == -1) ? 0 : -1;
+			travelToDimension(targetDim);
+		}
+		inPortal = false;
+	}
+	else
+	{
+		if (timeInPortalTicks > 0)
+			timeInPortalTicks -= 4;
+		if (timeInPortalTicks < 0)
+			timeInPortalTicks = 0;
+	}
+
+	if (timeUntilPortal > 0)
+		--timeUntilPortal;
+}
+
+void Entity::travelToDimension(int_t targetDimension)
+{
+	// Single-dimension architecture: enqueue serialized NBT for the destination
+	// dimension instead of instantiating inside a simultaneously loaded WorldServer.
+	if (worldObj == nullptr || worldObj->multiplayerWorld || isDead || isPlayer() ||
+	    hasParts() || ridingEntity != nullptr || riddenByEntity != nullptr)
+	{
+		return;
+	}
+	worldObj->enqueueEntityForPortalTransfer(this, targetDimension);
 }
 
 void Entity::setVelocity(double d, double d1, double d2)

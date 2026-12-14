@@ -39,6 +39,7 @@ public:
 	void performHurtAnimation() override;
 	bool canBeCollidedWith() override;
 	void setEntityDead() override;
+	void travelToDimension(int_t targetDimension) override;
 	virtual void killMinecart(const DamageSource &source);
 	void onUpdate() override;
 	void applyEntityCollision(Entity *entity) override;
@@ -88,6 +89,9 @@ public:
 
 private:
 	bool field_856_i;
+	// Java 1.5.2 EntityMinecartContainer.dropContentsWhenDead: cleared during
+	// portal dimension transfer so cargo is serialized to NBT without dropping.
+	bool dropContentsWhenDead = true;
 
 public:
 	int_t minecartType;

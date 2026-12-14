@@ -188,6 +188,15 @@ public:
 	virtual float getCollisionBorderSize();
 	virtual Vec3D *getLookVec();
 	virtual void setInPortal();
+	// Java 1.5.2 Entity portal timing/travel API (Entity.java:216-249, 306, 1272-1288, 1528).
+	// Non-player entities cross immediately (getMaxInPortalTime() == 0) with a 900-tick
+	// (45 s) cooldown; EntityPlayer keeps its own swirl timer in EntityPlayerSP.
+	virtual int_t getMaxInPortalTime() const;
+	virtual int_t getPortalCooldown() const;
+	virtual void travelToDimension(int_t targetDimension);
+	int_t getTeleportDirection() const { return teleportDirection; }
+	void setTeleportDirection(int_t dir) { teleportDirection = dir; }
+	bool isInPortal() const { return inPortal; }
 	virtual void setVelocity(double d, double d1, double d2);
 	virtual void handleHealthUpdate(byte_t byte0);
 	virtual void func_48079_f(float yaw) {}
@@ -262,6 +271,7 @@ public:
 #endif
 
 protected:
+	void tickPortal();
 	virtual bool pushOutOfBlocks(double d, double d1, double d2);
 
 private:
@@ -352,6 +362,12 @@ public:
 	int_t serverPosY;
 	int_t serverPosZ;
 	bool ignoreFrustumCheck;
+	// Java 1.5.2 Entity portal state (moved up from EntityPlayer so all entities share it).
+	int_t timeUntilPortal;
+protected:
+	bool inPortal;
+	int_t timeInPortalTicks; // Java field_82153_h
+	int_t teleportDirection;
 #if PLATFORM_CACHE_ENTITY_CHUNK_EXISTENCE
 private:
 	int_t chunkExistenceCacheMinChunkX;

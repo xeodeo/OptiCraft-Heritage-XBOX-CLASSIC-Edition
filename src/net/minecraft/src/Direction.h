@@ -14,6 +14,13 @@ public:
 	static const int bedDirection[4][6];
 
 	static const int rotateOpposite[4];
+	// Java 1.5.2 Direction.rotateRight / rotateLeft / getMovementDirection:
+	// used by Entity::setInPortal and Teleporter to rotate entity velocity and
+	// yaw from the entry portal orientation to the destination portal.
+	static const int rotateRight[4];
+	static const int rotateLeft[4];
 	static const int facingToDirection[6];
 	static const int directionToFacing[4];
+
+	static int getMovementDirection(double dx, double dz);
 };

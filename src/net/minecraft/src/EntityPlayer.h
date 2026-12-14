@@ -273,10 +273,7 @@ private:
 	int_t playerGameType = -1;
 	ChunkCoordinates *startMinecartRidingCoordinate;
 public:
-	int_t   timeUntilPortal;
-protected:
-	bool    inPortal;
-public:
+	// timeUntilPortal and inPortal are inherited from Entity (Java 1.5.2).
 	float   timeInPortal;
 	float   prevTimeInPortal;
 private:

@@ -1,4 +1,5 @@
 #include "Direction.h"
+#include "MathHelper.h"
 
 const int Direction::offsetX[4] = {0, -1, 0, 1};
 const int Direction::offsetZ[4] = {1, 0, -1, 0};
@@ -15,5 +16,14 @@ const int Direction::bedDirection[4][6] = {
 };
 
 const int Direction::rotateOpposite[4] = {2, 3, 0, 1};
+const int Direction::rotateRight[4] = {1, 2, 3, 0};
+const int Direction::rotateLeft[4] = {3, 0, 1, 2};
 const int Direction::facingToDirection[6] = {-1, -1, 2, 0, 1, 3};
 const int Direction::directionToFacing[4] = {3, 4, 2, 5};
+
+int Direction::getMovementDirection(double dx, double dz)
+{
+	if (MathHelper::abs(static_cast<float>(dx)) > MathHelper::abs(static_cast<float>(dz)))
+		return dx > 0.0 ? 1 : 3;
+	return dz > 0.0 ? 2 : 0;
+}
