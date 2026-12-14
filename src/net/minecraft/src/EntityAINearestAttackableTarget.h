@@ -22,6 +22,7 @@ public:
 
 	bool shouldExecute() override;
 	void startExecuting() override;
+	void resetTask() override;
 
 private:
 	EntityLiving *resolveTarget() const;
@@ -30,4 +31,5 @@ private:
 	int_t targetChance;
 	int_t targetEntityId;
 	EntitySelector entitySelector = nullptr;
+	int_t emptyScanCooldown = 0;
 };

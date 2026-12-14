@@ -39,4 +39,9 @@ private:
 	int_t maxRangedAttackTime;
 	float maxAttackDistance;
 	float maxAttackDistanceSq;
+	int_t pathRecalcTicks;
+	double lastPathTargetX;
+	double lastPathTargetY;
+	double lastPathTargetZ;
+	bool hasLastPathTarget;
 };

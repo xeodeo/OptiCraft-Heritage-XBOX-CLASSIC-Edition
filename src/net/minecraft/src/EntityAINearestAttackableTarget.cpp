@@ -8,6 +8,7 @@
 #include "EntityPlayer.h"
 #include "World.h"
 #include "platform/Log.h"
+#include "platform/PlatformConfig.h"
 #if MC_LOG_LEVEL > 0
 #include "platform/PlatformCompat.h"
 #endif
@@ -46,6 +47,16 @@ bool EntityAINearestAttackableTarget::shouldExecute()
 		return false;
 	if (targetChance > 0 && taskOwner->getRNG().nextInt(targetChance) != 0)
 		return false;
+#if PLATFORM_XBOX || PLATFORM_PS2
+	// When targetChance == 0 (e.g. EntityWither's 30-block scan for any non-undead
+	// EntityLiving), vanilla scans a 60x8x60 AABB + stable_sort every tick while idle.
+	// Back off 4 ticks (~0.2 s) only after an empty scan; resetTask clears it immediately.
+	if (targetChance == 0 && emptyScanCooldown > 0)
+	{
+		--emptyScanCooldown;
+		return false;
+	}
+#endif
 	if (*targetClass == typeid(EntityPlayer))
 	{
 		EntityPlayer *player = taskOwner->worldObj->getClosestVulnerablePlayerToEntity(taskOwner, (double)targetDistance);
@@ -93,12 +104,29 @@ bool EntityAINearestAttackableTarget::shouldExecute()
 			source.size(), candidates.size(), foundTarget ? 1 : 0);
 	}
 #endif
+	if (foundTarget)
+	{
+		emptyScanCooldown = 0;
+	}
+#if PLATFORM_XBOX || PLATFORM_PS2
+	else if (targetChance == 0)
+	{
+		emptyScanCooldown = 4;
+	}
+#endif
 	return foundTarget;
 }
 
 void EntityAINearestAttackableTarget::startExecuting()
 {
+	emptyScanCooldown = 0;
 	if (taskOwner != nullptr)
 		taskOwner->setAttackTarget(resolveTarget());
 	EntityAITarget::startExecuting();
+}
+
+void EntityAINearestAttackableTarget::resetTask()
+{
+	emptyScanCooldown = 0;
+	EntityAITarget::resetTask();
 }

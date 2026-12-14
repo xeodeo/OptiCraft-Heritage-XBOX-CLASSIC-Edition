@@ -254,6 +254,12 @@ void EntityWither::updateAITasks()
 
 	EntityMob::updateAITasks();
 
+	// Both side heads query the exact same 40x16x40 AABB when searching for a target;
+	// share the filtered list within this tick so we never run the same chunk-entity
+	// scan twice on the same tick.
+	bool sideCandidatesQueried = false;
+	std::vector<EntityLiving *> sharedSideCandidates;
+
 	for (int_t head = 1; head < 3; ++head)
 	{
 		if (ticksExisted < field_82223_h[head - 1])
@@ -290,23 +296,27 @@ void EntityWither::updateAITasks()
 		}
 		else
 		{
-#if MC_LOG_LEVEL > 0
-			++sideHeadQueries;
-#endif
-			std::vector<Entity *> candidates = worldObj->getEntitiesWithinAABB(typeid(EntityLiving),
-				boundingBox->expand(20.0, 8.0, 20.0));
-			for (std::size_t i = 0; i < candidates.size();)
+			if (!sideCandidatesQueried)
 			{
-				if (attackEntitySelector(candidates[i]))
-					++i;
-				else
-					candidates.erase(candidates.begin() + static_cast<std::ptrdiff_t>(i));
+				sideCandidatesQueried = true;
+#if MC_LOG_LEVEL > 0
+				++sideHeadQueries;
+#endif
+				const std::vector<Entity *> &rawCandidates = worldObj->getEntitiesWithinAABB(typeid(EntityLiving),
+					boundingBox->expand(20.0, 8.0, 20.0));
+				sharedSideCandidates.reserve(rawCandidates.size());
+				for (Entity *candidate : rawCandidates)
+				{
+					if (attackEntitySelector(candidate))
+						sharedSideCandidates.push_back(static_cast<EntityLiving *>(candidate));
+				}
 			}
 
+			std::vector<EntityLiving *> candidates = sharedSideCandidates;
 			for (int_t tries = 0; tries < 10 && !candidates.empty(); ++tries)
 			{
 				const int_t pick = rand.nextInt(static_cast<int_t>(candidates.size()));
-				EntityLiving *living = static_cast<EntityLiving *>(candidates[static_cast<std::size_t>(pick)]);
+				EntityLiving *living = candidates[static_cast<std::size_t>(pick)];
 				if (living != this && living->isEntityAlive() && canEntityBeSeen(living))
 				{
 					EntityPlayer *player = dynamic_cast<EntityPlayer *>(living);

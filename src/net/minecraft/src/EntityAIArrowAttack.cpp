@@ -16,7 +16,8 @@ EntityAIArrowAttack::EntityAIArrowAttack(EntityLiving *host, float speed, int_t 
 	: worldObj(host != nullptr ? host->worldObj : nullptr), entityHost(host), rangedAttackEntityHost(nullptr),
 	  targetEntityId(-1), rangedAttackTime(0), moveSpeed(speed), seeTime(0), rangedAttackId(attackId),
 	  minRangedAttackTime(maxAttackTime), maxRangedAttackTime(maxAttackTime), maxAttackDistance(10.0f),
-	  maxAttackDistanceSq(100.0f)
+	  maxAttackDistanceSq(100.0f), pathRecalcTicks(0), lastPathTargetX(0.0), lastPathTargetY(0.0),
+	  lastPathTargetZ(0.0), hasLastPathTarget(false)
 {
 	setMutexBits(3);
 }
@@ -29,7 +30,9 @@ EntityAIArrowAttack::EntityAIArrowAttack(IRangedAttackMob *host, float speed, in
 EntityAIArrowAttack::EntityAIArrowAttack(IRangedAttackMob *host, float speed, int_t minAttackTime, int_t maxAttackTime, float maxDistance)
 	: rangedAttackEntityHost(host), targetEntityId(-1), rangedAttackTime(-1), moveSpeed(speed), seeTime(0),
 	  rangedAttackId(0), minRangedAttackTime(minAttackTime), maxRangedAttackTime(maxAttackTime),
-	  maxAttackDistance(maxDistance), maxAttackDistanceSq(maxDistance * maxDistance)
+	  maxAttackDistance(maxDistance), maxAttackDistanceSq(maxDistance * maxDistance),
+	  pathRecalcTicks(0), lastPathTargetX(0.0), lastPathTargetY(0.0), lastPathTargetZ(0.0),
+	  hasLastPathTarget(false)
 {
 	entityHost = dynamic_cast<EntityLiving *>(host);
 	worldObj = entityHost != nullptr ? entityHost->worldObj : nullptr;
@@ -65,6 +68,8 @@ void EntityAIArrowAttack::resetTask()
 	targetEntityId = -1;
 	seeTime = 0;
 	rangedAttackTime = -1;
+	pathRecalcTicks = 0;
+	hasLastPathTarget = false;
 }
 
 void EntityAIArrowAttack::updateTask()
@@ -81,9 +86,32 @@ void EntityAIArrowAttack::updateTask()
 		seeTime = 0;
 
 	if (distanceSq <= static_cast<double>(maxAttackDistanceSq) && seeTime >= 20)
+	{
 		entityHost->getNavigator()->clearPathEntity();
+		pathRecalcTicks = 0;
+		hasLastPathTarget = false;
+	}
 	else
-		entityHost->getNavigator()->tryMoveToEntityLiving(target, moveSpeed);
+	{
+		// Java 1.5.2 EntityAIArrowAttack calls tryMoveToEntityLiving every single tick
+		// whenever seeTime < 20 or out of range, running 3D A* 20x/sec on grounded/swimming
+		// mobs (Wither, skeletons, witches). Match EntityAIAttackOnCollide's 4-10 tick
+		// repath cadence (10-19 ticks when unreachable), repathing immediately if the target
+		// moves >= 2 blocks so movement behavior stays identical without per-tick A* stalls.
+		const bool targetMovedFar = !hasLastPathTarget ||
+			target->getDistanceSq(lastPathTargetX, lastPathTargetY, lastPathTargetZ) >= 4.0;
+		if (--pathRecalcTicks <= 0 || targetMovedFar)
+		{
+			lastPathTargetX = target->posX;
+			lastPathTargetY = target->posY;
+			lastPathTargetZ = target->posZ;
+			hasLastPathTarget = true;
+			const bool hasPath = entityHost->getNavigator()->tryMoveToEntityLiving(target, moveSpeed);
+			pathRecalcTicks = hasPath
+				? (4 + entityHost->getRNG().nextInt(7))
+				: (10 + entityHost->getRNG().nextInt(10));
+		}
+	}
 
 	if (entityHost->getLookHelper() != nullptr)
 		entityHost->getLookHelper()->setLookPositionWithEntity(target, 30.0f, 30.0f);
