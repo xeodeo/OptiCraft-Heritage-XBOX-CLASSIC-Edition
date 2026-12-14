@@ -61,6 +61,23 @@ bool BlockBrewingStand::blockActivated(World *world, int_t x, int_t y, int_t z, 
     return true;
 }
 
+void BlockBrewingStand::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *entityliving)
+{
+    BlockContainer::onBlockPlacedBy(world, x, y, z, entityliving);
+    // Java 1.5.2 BlockBrewingStand.java:58 - preserve custom Anvil name on placed brewing stand.
+    if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(entityliving))
+    {
+        ItemStack *held = player->getHeldItem();
+        if (held != nullptr && held->hasDisplayName())
+        {
+            if (TileEntityBrewingStand *stand = dynamic_cast<TileEntityBrewingStand *>(world->getBlockTileEntity(x, y, z)))
+            {
+                stand->setCustomName(held->getDisplayName());
+            }
+        }
+    }
+}
+
 void BlockBrewingStand::randomDisplayTick(World *world, int_t x, int_t y, int_t z, Random &random)
 {
     const double px = static_cast<double>(static_cast<float>(x) + 0.4f + random.nextFloat() * 0.2f);

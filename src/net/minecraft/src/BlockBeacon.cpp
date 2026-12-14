@@ -2,6 +2,7 @@
 
 #include "Block.h"
 #include "EntityPlayer.h"
+#include "ItemStack.h"
 #include "Material.h"
 #include "TileEntityBeacon.h"
 #include "World.h"
@@ -35,6 +36,23 @@ bool BlockBeacon::blockActivated(World *world, int_t i, int_t j, int_t k, Entity
 		if (TileEntityBeacon *beacon = dynamic_cast<TileEntityBeacon *>(tile)) player->displayGUIBeacon(beacon);
 	}
 	return true;
+}
+
+void BlockBeacon::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+{
+	BlockContainer::onBlockPlacedBy(world, i, j, k, entityliving);
+	// Java 1.5.2 BlockBeacon.java:67 - preserve custom Anvil name on placed beacon.
+	if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(entityliving))
+	{
+		ItemStack *held = player->getHeldItem();
+		if (held != nullptr && held->hasDisplayName())
+		{
+			if (TileEntityBeacon *beacon = dynamic_cast<TileEntityBeacon *>(world->getBlockTileEntity(i, j, k)))
+			{
+				beacon->setCustomName(held->getDisplayName());
+			}
+		}
+	}
 }
 
 int_t BlockBeacon::getBeaconIcon() const

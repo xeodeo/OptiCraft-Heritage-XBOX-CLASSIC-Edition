@@ -590,6 +590,19 @@ void BlockDispenser::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, En
 {
     const int_t orientation = BlockPistonBase::getOrientationFromEntity(world, i, j, k, entityliving);
     world->setBlockMetadataWithNotify152(i, j, k, orientation, 2);
+
+    // Java 1.5.2 BlockDispenser.java:137 - preserve custom Anvil name on placed dispenser.
+    if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(entityliving))
+    {
+        ItemStack *held = player->getHeldItem();
+        if (held != nullptr && held->hasDisplayName())
+        {
+            if (TileEntityDispenser *tile = dynamic_cast<TileEntityDispenser *>(world->getBlockTileEntity(i, j, k)))
+            {
+                tile->setCustomName(held->getDisplayName());
+            }
+        }
+    }
 }
 
 void BlockDispenser::onBlockRemoval(World *world, int_t i, int_t j, int_t k)

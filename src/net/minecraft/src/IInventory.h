@@ -19,6 +19,8 @@ public:
 	virtual ItemStack *decrStackSize(int_t i, int_t j) = 0;
 	virtual void setInventorySlotContents(int_t i, ItemStack *itemstack) = 0;
 	virtual std::string getInvName() = 0;
+	// Java 1.5.2 IInventory.java:24 - true when getInvName() is a literal Anvil custom name, not a localization key.
+	virtual bool isInvNameLocalized() const { return false; }
 	virtual int_t getInventoryStackLimit() = 0;
 	virtual void onInventoryChanged() = 0;
 	virtual bool canInteractWith(EntityPlayer *entityplayer) = 0;

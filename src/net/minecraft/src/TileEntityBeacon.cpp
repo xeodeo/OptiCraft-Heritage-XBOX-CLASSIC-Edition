@@ -207,6 +207,14 @@ void TileEntityBeacon::readFromNBT(NBTTagCompound *nbttagcompound)
 	primaryEffect = nbttagcompound->getInteger("Primary");
 	secondaryEffect = nbttagcompound->getInteger("Secondary");
 	levels = nbttagcompound->getInteger("Levels");
+	if (nbttagcompound->hasKey("CustomName"))
+	{
+		customName = nbttagcompound->getString("CustomName");
+	}
+	else
+	{
+		customName.clear();
+	}
 }
 
 void TileEntityBeacon::writeToNBT(NBTTagCompound *nbttagcompound)
@@ -215,6 +223,10 @@ void TileEntityBeacon::writeToNBT(NBTTagCompound *nbttagcompound)
 	nbttagcompound->setInteger("Primary", primaryEffect);
 	nbttagcompound->setInteger("Secondary", secondaryEffect);
 	nbttagcompound->setInteger("Levels", levels);
+	if (isInvNameLocalized())
+	{
+		nbttagcompound->setString("CustomName", customName);
+	}
 }
 
 ItemStack *TileEntityBeacon::getStackInSlot(int_t i)

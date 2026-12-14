@@ -94,7 +94,17 @@ void TileEntityChest::setInventorySlotContents(int_t i, ItemStack *itemstack)
 
 std::string TileEntityChest::getInvName()
 {
-	return "container.chest";
+	return isInvNameLocalized() ? customName : "container.chest";
+}
+
+bool TileEntityChest::isInvNameLocalized() const
+{
+	return !customName.empty();
+}
+
+void TileEntityChest::setCustomName(const std::string &name)
+{
+	customName = name;
 }
 
 void TileEntityChest::readFromNBT(NBTTagCompound *compound)
@@ -104,6 +114,15 @@ void TileEntityChest::readFromNBT(NBTTagCompound *compound)
 	{
 		delete chestContents[i];
 		chestContents[i] = nullptr;
+	}
+
+	if (compound->hasKey("CustomName"))
+	{
+		customName = compound->getString("CustomName");
+	}
+	else
+	{
+		customName.clear();
 	}
 
 	NBTTagList *items = compound->getTagList("Items");
@@ -136,6 +155,10 @@ void TileEntityChest::writeToNBT(NBTTagCompound *compound)
 		items->setTag(itemTag);
 	}
 	compound->setTag("Items", items);
+	if (isInvNameLocalized())
+	{
+		compound->setString("CustomName", customName);
+	}
 }
 
 int_t TileEntityChest::getInventoryStackLimit()

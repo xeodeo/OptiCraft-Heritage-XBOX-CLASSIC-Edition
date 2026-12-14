@@ -16,7 +16,7 @@ public:
     ~TileEntityBrewingStand() override;
 
     std::string getInvName() override;
-    bool isInvNameLocalized() const;
+    bool isInvNameLocalized() const override;
     void setCustomName(const std::string &name);
     int_t getSizeInventory() override;
     void updateEntity() override;

@@ -18,7 +18,18 @@ int_t InventoryLargeChest::getSizeInventory() {
 }
 
 std::string InventoryLargeChest::getInvName() {
+    // Java 1.5.2 InventoryLargeChest.java:19 - prefer custom name from either chest half.
+    if (upperChest->isInvNameLocalized()) {
+        return upperChest->getInvName();
+    }
+    if (lowerChest->isInvNameLocalized()) {
+        return lowerChest->getInvName();
+    }
     return name;
+}
+
+bool InventoryLargeChest::isInvNameLocalized() const {
+    return upperChest->isInvNameLocalized() || lowerChest->isInvNameLocalized();
 }
 
 ItemStack* InventoryLargeChest::getStackInSlot(int_t slot) {

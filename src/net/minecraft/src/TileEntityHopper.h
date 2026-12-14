@@ -89,7 +89,7 @@ public:
 	bool isCoolingDown() const;
 	bool func_98045_j();
 
-	bool isInvNameLocalized() const;
+	bool isInvNameLocalized() const override;
 	void setInventoryName(const std::string &name);
 
 	static bool suckItemsIntoHopper(Hopper *hopper);

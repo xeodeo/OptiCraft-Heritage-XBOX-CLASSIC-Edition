@@ -2,6 +2,7 @@
 
 #include "Block.h"
 #include "EntityPlayer.h"
+#include "ItemStack.h"
 #include "Material.h"
 #include "TileEntityEnchantmentTable.h"
 #include "World.h"
@@ -79,4 +80,21 @@ bool BlockEnchantmentTable::blockActivated(World *world, int_t x, int_t y, int_t
 		return true;
 	player->displayGUIEnchantment(x, y, z);
 	return true;
+}
+
+void BlockEnchantmentTable::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *entityliving)
+{
+	BlockContainer::onBlockPlacedBy(world, x, y, z, entityliving);
+	// Java 1.5.2 BlockEnchantmentTable.java:70 - preserve custom Anvil name on placed enchantment table.
+	if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(entityliving))
+	{
+		ItemStack *held = player->getHeldItem();
+		if (held != nullptr && held->hasDisplayName())
+		{
+			if (TileEntityEnchantmentTable *table = dynamic_cast<TileEntityEnchantmentTable *>(world->getBlockTileEntity(x, y, z)))
+			{
+				table->setCustomName(held->getDisplayName());
+			}
+		}
+	}
 }

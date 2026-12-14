@@ -37,8 +37,15 @@ GuiChest::GuiChest(IInventory *upper, IInventory *lower, EntityPlayer *player)
 
 void GuiChest::drawGuiContainerForegroundLayer()
 {
-	fontRenderer->drawString(StatCollector::translateToLocal(lowerChestInventory->getInvName()), 8, 6, 0x404040);
-	fontRenderer->drawString(StatCollector::translateToLocal(upperChestInventory->getInvName()), 8, (ySize - 96) + 2, 0x404040);
+	// Java 1.5.2 GuiChest.java:26 - do not localize Anvil custom names.
+	std::string lowerTitle = lowerChestInventory->isInvNameLocalized()
+		? lowerChestInventory->getInvName()
+		: StatCollector::translateToLocal(lowerChestInventory->getInvName());
+	std::string upperTitle = upperChestInventory->isInvNameLocalized()
+		? upperChestInventory->getInvName()
+		: StatCollector::translateToLocal(upperChestInventory->getInvName());
+	fontRenderer->drawString(lowerTitle, 8, 6, 0x404040);
+	fontRenderer->drawString(upperTitle, 8, (ySize - 96) + 2, 0x404040);
 }
 
 void GuiChest::drawGuiContainerBackgroundLayer(float_t partialTick)

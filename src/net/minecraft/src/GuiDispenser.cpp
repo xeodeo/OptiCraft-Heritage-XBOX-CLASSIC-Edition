@@ -10,12 +10,17 @@
 
 GuiDispenser::GuiDispenser(InventoryPlayer *player, TileEntityDispenser *dispenser, EntityPlayer *entityPlayer)
 	: GuiContainer(new ContainerDispenser(player, dispenser), true, (entityPlayer != nullptr) ? entityPlayer : (player != nullptr ? player->player : nullptr))
+	, dispenserInventory(dispenser)
 {
 }
 
 void GuiDispenser::drawGuiContainerForegroundLayer()
 {
-	fontRenderer->drawString(StatCollector::translateToLocal("container.dispenser"), 60, 6,             0x404040);
+	// Java 1.5.2 GuiDispenser.java:16 - use dispenser/dropper's own getInvName() and center it.
+	std::string title = (dispenserInventory != nullptr && dispenserInventory->isInvNameLocalized())
+		? dispenserInventory->getInvName()
+		: StatCollector::translateToLocal(dispenserInventory != nullptr ? dispenserInventory->getInvName() : "container.dispenser");
+	fontRenderer->drawString(title, xSize / 2 - fontRenderer->getStringWidth(title) / 2, 6, 0x404040);
 	fontRenderer->drawString(StatCollector::translateToLocal("container.inventory"),  8, (ySize - 96) + 2, 0x404040);
 }
 
