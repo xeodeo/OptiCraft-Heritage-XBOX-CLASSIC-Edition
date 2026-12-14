@@ -114,10 +114,11 @@ void TileEntityBeacon::addEffectsToPlayers()
 			EntityPlayer *player = dynamic_cast<EntityPlayer *>(ent);
 			if (player != nullptr)
 			{
-				player->addPotionEffect(new PotionEffect(primaryEffect, 180, amp));
+				// Java 1.5.2 TileEntityBeacon.java:43,46 - mark beacon effects ambient for translucent particles.
+				player->addPotionEffect(new PotionEffect(primaryEffect, 180, amp, true));
 				if (levels >= 4 && primaryEffect != secondaryEffect && secondaryEffect > 0)
 				{
-					player->addPotionEffect(new PotionEffect(secondaryEffect, 180, 0));
+					player->addPotionEffect(new PotionEffect(secondaryEffect, 180, 0, true));
 				}
 			}
 		}

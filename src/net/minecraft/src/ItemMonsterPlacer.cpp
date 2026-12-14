@@ -78,18 +78,18 @@ bool ItemMonsterPlacer::onItemUse(ItemStack *stack, EntityPlayer *player, World 
     return true;
 }
 
-bool ItemMonsterPlacer::spawnCreature(World *world, int_t entityId, double x, double y, double z)
+Entity *ItemMonsterPlacer::spawnCreatureEntity(World *world, int_t entityId, double x, double y, double z)
 {
     if (EntityList::getEggInfo(entityId) == nullptr)
-        return false;
+        return nullptr;
     if (isNewFeaturesMob(entityId) && !NewFeatures::enabledForWorld(world))
-        return false;
+        return nullptr;
 
     Entity *entity = EntityList::createEntity(entityId, world);
     if (entity == nullptr || !entity->isLiving())
     {
         delete entity;
-        return false;
+        return nullptr;
     }
 
     EntityLiving *living = static_cast<EntityLiving *>(entity);
@@ -100,9 +100,14 @@ bool ItemMonsterPlacer::spawnCreature(World *world, int_t entityId, double x, do
     if (!spawned)
     {
         delete living;
-        return false;
+        return nullptr;
     }
-    return true;
+    return living;
+}
+
+bool ItemMonsterPlacer::spawnCreature(World *world, int_t entityId, double x, double y, double z)
+{
+    return spawnCreatureEntity(world, entityId, x, y, z) != nullptr;
 }
 
 void ItemMonsterPlacer::getSubItems(int id, CreativeTabs *tab, std::vector<ItemStack *> &list)

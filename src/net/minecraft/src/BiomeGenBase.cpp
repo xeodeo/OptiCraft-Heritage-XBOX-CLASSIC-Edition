@@ -113,7 +113,7 @@ BiomeGenBase::BiomeGenBase()
     spawnableMonsterList.push_back(SpawnListEntry(std::type_index(typeid(EntityCreeper)), 10, 4, 4));
     spawnableMonsterList.push_back(SpawnListEntry(std::type_index(typeid(EntitySlime)), 10, 4, 4));
     spawnableMonsterList.push_back(SpawnListEntry(std::type_index(typeid(EntityEnderman)), 1, 1, 4));
-    spawnableMonsterList.push_back(SpawnListEntry(std::type_index(typeid(EntityWitch)), 5, 1, 1));
+    // Java 1.5.2 BiomeGenBase.java:89-95 - Witches only spawn in Swamp Witch Huts (not globally in Overworld; added in 1.7.2).
     spawnableWaterCreatureList.push_back(SpawnListEntry(std::type_index(typeid(EntitySquid)), 10, 4, 4));
     spawnableCaveCreatureList.push_back(SpawnListEntry(std::type_index(typeid(EntityBat)), 10, 8, 8));
     biomeDecorator = createBiomeDecorator();

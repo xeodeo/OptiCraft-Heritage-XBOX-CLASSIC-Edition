@@ -8,6 +8,7 @@ class BlockPortal : public BlockBreakable
 {
 public:
     BlockPortal(int_t i, int_t j);
+    void updateTick(World *world, int_t i, int_t j, int_t k, Random &random) override;
     AxisAlignedBB *getCollisionBoundingBoxFromPool(World *world, int_t i, int_t j, int_t k) override;
     void setBlockBoundsBasedOnState(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k) override;
     bool isOpaqueCube() override;

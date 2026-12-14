@@ -28,7 +28,10 @@
 #include "NBTTagCompound.h"
 #include "NBTTagList.h"
 #include "PlayerSelector.h"
+#include "Potion.h"
+#include "PotionEffect.h"
 #include "StatCollector.h"
+#include "TileEntityCommandBlock.h"
 #include "World.h"
 #include "WorldInfo.h"
 #include "scoreboard/Score.h"
@@ -1494,6 +1497,104 @@ public:
 private:
 	const CommandHandler *owner;
 };
+
+// ─── /effect ─────────────────────────────────────────────────────────────────
+// Java 1.5.2 CommandEffect.java:6-87 - apply or clear potion effects on players.
+class CommandEffect : public CommandBase
+{
+public:
+	std::string getCommandName() const override { return "effect"; }
+	int getRequiredPermissionLevel() const override { return 2; }
+	std::string getCommandUsage(ICommandSender *sender) const override { return sender->translateString("commands.effect.usage"); }
+
+	void processCommand(ICommandSender *sender, const std::vector<std::string> &args) override
+	{
+		if (args.size() < 2)
+			throw WrongUsageException("commands.effect.usage");
+
+		Potion::initPotions();
+		EntityPlayer *target = getPlayer(sender, args[0]);
+		const int effectId = parseIntWithMin(sender, args[1], 1);
+		int durationTicks = 600;
+		int durationSeconds = 30;
+		int amplifier = 0;
+
+		if (effectId < 0 || effectId >= Potion::POTION_TYPE_COUNT || Potion::potionTypes[effectId] == nullptr)
+			throw NumberInvalidException("commands.effect.notFound", {std::to_string(effectId)});
+
+		Potion *potion = Potion::potionTypes[effectId];
+		if (args.size() >= 3)
+		{
+			durationSeconds = parseIntBounded(sender, args[2], 0, 1000000);
+			durationTicks = potion->isInstant() ? durationSeconds : (durationSeconds * 20);
+		}
+		else if (potion->isInstant())
+		{
+			durationTicks = 1;
+		}
+
+		if (args.size() >= 4)
+			amplifier = parseIntBounded(sender, args[3], 0, 255);
+
+		if (durationSeconds == 0)
+		{
+			if (!target->isPotionActive(potion))
+			{
+				throw CommandException("commands.effect.failure.notActive",
+					{StatCollector::translateToLocal(potion->getName()), target->username});
+			}
+			target->removePotionEffect(effectId);
+			notifyAdmins(sender, "commands.effect.success.removed",
+				{StatCollector::translateToLocal(potion->getName()), target->username});
+		}
+		else
+		{
+			PotionEffect *effect = new PotionEffect(effectId, durationTicks, amplifier);
+			const std::string effectName = StatCollector::translateToLocal(effect->getEffectName());
+			target->addPotionEffect(effect);
+			notifyAdmins(sender, "commands.effect.success",
+				{effectName, std::to_string(effectId), std::to_string(amplifier), target->username, std::to_string(durationSeconds)});
+		}
+	}
+
+	std::vector<std::string> addTabCompletionOptions(ICommandSender *sender, const std::vector<std::string> &args) const override
+	{
+		if (args.size() == 1)
+			return getListOfStringsMatchingLastWord(args, getAllUsernames(sender->getMinecraft()));
+		return {};
+	}
+
+	bool isUsernameIndex(const std::vector<std::string> &args, int index) const override
+	{
+		(void)args;
+		return index == 0;
+	}
+};
+
+// ─── /testfor ────────────────────────────────────────────────────────────────
+// Java 1.5.2 ServerCommandTestFor.java:3-29 - command-block player matcher driving comparator output.
+class ServerCommandTestFor : public CommandBase
+{
+public:
+	std::string getCommandName() const override { return "testfor"; }
+	int getRequiredPermissionLevel() const override { return 2; }
+	std::string getCommandUsage(ICommandSender *sender) const override { return sender->translateString("commands.testfor.usage"); }
+
+	void processCommand(ICommandSender *sender, const std::vector<std::string> &args) override
+	{
+		if (args.size() != 1)
+			throw WrongUsageException("commands.testfor.usage");
+		if (!sender->isCommandBlock())
+			throw CommandException("commands.testfor.failed");
+		(void)getPlayer(sender, args[0]);
+	}
+
+	bool isUsernameIndex(const std::vector<std::string> &args, int index) const override
+	{
+		(void)args;
+		return index == 0;
+	}
+};
 } // namespace
 
 ServerCommandManager &ServerCommandManager::getInstance()
@@ -1524,6 +1625,8 @@ ServerCommandManager::ServerCommandManager()
 	registerCommand(std::make_unique<CommandGameRule>());
 	registerCommand(std::make_unique<CommandClearInventory>());
 	registerCommand(std::make_unique<CommandScoreboard>());
+	registerCommand(std::make_unique<CommandEffect>());
+	registerCommand(std::make_unique<ServerCommandTestFor>());
 	CommandBase::setAdminCommander(this);
 }
 

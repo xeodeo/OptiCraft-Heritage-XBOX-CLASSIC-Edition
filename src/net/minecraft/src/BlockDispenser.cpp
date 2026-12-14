@@ -506,14 +506,25 @@ void BlockDispenser::dispenseItem(World *world, int_t i, int_t j, int_t k, Rando
         return;
     }
 
-    // 16. Armor -> equip onto player standing in front
+    // 16. Armor, pumpkin, or skull -> equip onto player standing in front.
+    // Java 1.5.2 BehaviorDispenseArmor.java:13-35 (EntityLiving.getArmorPosition: armor + pumpkin/skull -> head slot 3).
+    // NOTE: equipping hostile/passive mobs is deferred with audit #12 (EntityLiving::equipment[5] for 1.6.4).
+    int_t equipArmorSlot = -1;
     if (ItemArmor *armor = dynamic_cast<ItemArmor *>(stack->getItem()))
+    {
+        equipArmorSlot = 3 - armor->armorType;
+    }
+    else if ((Block::pumpkin != nullptr && stack->itemID == Block::pumpkin->blockID) ||
+             (Item::skull != nullptr && stack->itemID == Item::skull->shiftedIndex))
+    {
+        equipArmorSlot = 3;
+    }
+    if (equipArmorSlot >= 0 && equipArmorSlot < 4)
     {
         AxisAlignedBB *box = AxisAlignedBB::getBoundingBoxFromPool(
             (double)tx, (double)ty, (double)tz,
             (double)(tx + 1), (double)(ty + 1), (double)(tz + 1));
-        const int_t armorSlot = 3 - armor->armorType;
-        if (armorSlot >= 0 && armorSlot < 4)
+        const int_t armorSlot = equipArmorSlot;
         {
             auto tryEquipPlayer = [&](EntityPlayer *player) -> bool
             {
