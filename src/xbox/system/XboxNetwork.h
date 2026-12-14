@@ -43,6 +43,14 @@ int tcpSend(intptr_t socket, const char* buffer, int length);    // bytes sent, 
 int tcpSendTimeout(intptr_t socket, const char* buffer, int length, int timeoutMs);
 void tcpShutdown(intptr_t socket, bool receiveOnly);
 void tcpClose(intptr_t socket);
+
+// Connected-peer UDP over XNet (used by RakNet/Bedrock from erluza's protocol layer).
+// udpRecvTimeout returns >0 bytes, 0 on timeout, or <0 on socket error.
+intptr_t udpConnect(const char* host, int port);
+int udpSend(intptr_t socket, const void* buffer, int length);
+int udpRecvTimeout(intptr_t socket, void* buffer, int length, int timeoutMs);
+void udpClose(intptr_t socket);
+
 int lastError();
 unsigned int tickMs();
 bool hasLink();

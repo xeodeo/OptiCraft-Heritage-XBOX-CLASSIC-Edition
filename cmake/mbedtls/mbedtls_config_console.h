@@ -36,6 +36,8 @@
 #define MBEDTLS_CIPHER_C
 #define MBEDTLS_CIPHER_MODE_CBC
 #define MBEDTLS_CIPHER_MODE_CFB
+// CTR mode for Bedrock AES-256-CTR in erluza's multi-version protocol layer.
+#define MBEDTLS_CIPHER_MODE_CTR
 #define MBEDTLS_MD_C
 #define MBEDTLS_SHA1_C
 #define MBEDTLS_SHA224_C
