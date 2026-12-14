@@ -7,17 +7,30 @@
 #include "ModelZombieVillager.h"
 
 RenderZombie::RenderZombie()
-	: RenderBiped(new ModelZombie(), 0.5f)
+	: RenderBiped(new ModelZombie(), 0.5f, nullptr, nullptr)
 {
 	zombieModel = static_cast<ModelZombie *>(mainModel);
 	zombieVillagerModel = new ModelZombieVillager();
+	zombieArmorChestplate = new ModelZombie(1.0f, true);
+	zombieArmorLegs = new ModelZombie(0.5f, true);
+	villagerArmorChestplate = new ModelZombieVillager(1.0f, 0.0f, true);
+	villagerArmorLegs = new ModelZombieVillager(0.5f, 0.0f, true);
+	modelArmorChestplate = zombieArmorChestplate;
+	modelArmor = zombieArmorLegs;
 }
 
 RenderZombie::~RenderZombie()
 {
 	mainModel = nullptr;
+	modelArmorChestplate = nullptr;
+	modelArmor = nullptr;
+	renderPassModel = nullptr;
 	delete zombieModel;
 	delete zombieVillagerModel;
+	delete zombieArmorChestplate;
+	delete zombieArmorLegs;
+	delete villagerArmorChestplate;
+	delete villagerArmorLegs;
 }
 
 void RenderZombie::setupZombieModel(EntityZombie *zombie)
@@ -25,12 +38,22 @@ void RenderZombie::setupZombieModel(EntityZombie *zombie)
 	if (zombie != nullptr && zombie->isVillager() && dynamic_cast<EntityPigZombie *>(zombie) == nullptr)
 	{
 		mainModel = zombieVillagerModel;
+		modelArmorChestplate = villagerArmorChestplate;
+		modelArmor = villagerArmorLegs;
 	}
 	else
 	{
 		mainModel = zombieModel;
+		modelArmorChestplate = zombieArmorChestplate;
+		modelArmor = zombieArmorLegs;
 	}
 	modelBipedMain = static_cast<ModelBiped *>(mainModel);
+}
+
+int RenderZombie::shouldRenderPass(EntityLiving *entityLiving, int pass, float partialTick)
+{
+	setupZombieModel(dynamic_cast<EntityZombie *>(entityLiving));
+	return RenderBiped::shouldRenderPass(entityLiving, pass, partialTick);
 }
 
 void RenderZombie::doRenderLiving(EntityLiving *entityLiving, double d, double d1, double d2, float f, float f1)

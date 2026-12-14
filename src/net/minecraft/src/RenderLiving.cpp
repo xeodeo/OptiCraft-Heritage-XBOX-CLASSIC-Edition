@@ -3,6 +3,7 @@
 #include "ModelBase.h"
 #include "EntityLiving.h"
 #include "MathHelper.h"
+#include "MovingObjectPosition.h"
 #include "OpenGlHelper.h"
 #include "RenderManager.h"
 #include "Tessellator.h"
@@ -318,6 +319,20 @@ void RenderLiving::preRenderCallback(EntityLiving* entityliving, float f) {
 void RenderLiving::passSpecialRender(EntityLiving* entityliving, double d, double d1, double d2) {
     if (Minecraft::isDebugInfoEnabled()) {
         renderLivingLabel(entityliving, std::to_string(entityliving->entityId), d, d1, d2, 64);
+    }
+    // Java 1.5.2 RenderLiving.java:303-348 - render CustomName nameplate when always-visible or looked at.
+    if (entityliving != nullptr && renderManager != nullptr && entityliving != renderManager->livingPlayer &&
+        !entityliving->isInvisible() && entityliving->hasCustomNameTag())
+    {
+        Minecraft* mc = Minecraft::getMinecraft();
+        const bool lookedAt = (mc != nullptr &&
+            ((mc->objectMouseOver != nullptr && mc->objectMouseOver->entityHit == entityliving) ||
+             (mc->objectMouseOver2 != nullptr && mc->objectMouseOver2->entityHit == entityliving)));
+        if (entityliving->getAlwaysRenderNameTag() || lookedAt)
+        {
+            renderLivingLabel(entityliving, entityliving->getCustomNameTag(),
+                              d, d1 + static_cast<double>(entityliving->height - 1.8f), d2, 64);
+        }
     }
 }
 
