@@ -1,25 +1,102 @@
 #include "platform/Log.h"
+#include "platform/Diagnostics.h"
+#include "platform/PlatformConfig.h"
 #include "NetworkManager.h"
 
 #include <chrono>
 #include <iostream>
+#include <sstream>
 #include <stdexcept>
 
-#ifdef WII_PLATFORM
+#if PLATFORM_WII
 #include <unistd.h>
-#elif defined(PS2_PLATFORM)
+#elif PLATFORM_PS2
 #include <delaythread.h>
 #include "ps2/system/Ps2ThreadPriority.h"
-#elif defined(XBOX_PLATFORM)
+#elif PLATFORM_XBOX
 #include "platform/PlatformCompat.h"
 #endif
 
+#include "CryptoStreamBuf.h"
+#include "EncryptionAdapter_189.h"
 #include "NetHandler.h"
 #include "Packet.h"
 #include "ProtocolTranslator340IO.h"
+#include "ProtocolVersion.h"
+#include "protocol/DnsSrv.h"
+#include "protocol/ProtocolAdapter.h"
+#include "protocol/ProtocolRegistry.h"
 #include "java/JavaNetwork.h"
 #include "java/Arithmetic.h"
 #include "java/System.h"
+
+namespace
+{
+
+// Thread-safe output proxy passed to erluza's IProtocolAdapter::readTranslated() so
+// handshake/encryption/config/keepalive replies emitted on the reader thread
+// serialize against the writer thread and flush before AES-128-CFB8 switches on.
+class LockedOStreamBuf final : public std::streambuf
+{
+public:
+	LockedOStreamBuf(PlatformMutex &lock, std::atomic_bool &encActive,
+	                 std::unique_ptr<std::ostream> &rawOs,
+	                 std::unique_ptr<std::ostream> &encOs)
+	    : lock_(lock)
+	    , encActive_(encActive)
+	    , rawOs_(rawOs)
+	    , encOs_(encOs)
+	{
+	}
+
+protected:
+	std::streamsize xsputn(const char *s, std::streamsize n) override
+	{
+		std::lock_guard<PlatformMutex> guard(lock_);
+		std::ostream *target = activeStream();
+		if (target == nullptr)
+			return 0;
+		target->write(s, n);
+		return target->good() ? n : 0;
+	}
+
+	int_type overflow(int_type ch) override
+	{
+		if (traits_type::eq_int_type(ch, traits_type::eof()))
+			return traits_type::not_eof(ch);
+		std::lock_guard<PlatformMutex> guard(lock_);
+		std::ostream *target = activeStream();
+		if (target == nullptr)
+			return traits_type::eof();
+		target->put(traits_type::to_char_type(ch));
+		return target->good() ? ch : traits_type::eof();
+	}
+
+	int sync() override
+	{
+		std::lock_guard<PlatformMutex> guard(lock_);
+		std::ostream *target = activeStream();
+		if (target == nullptr)
+			return -1;
+		target->flush();
+		return target->good() ? 0 : -1;
+	}
+
+private:
+	std::ostream *activeStream() const
+	{
+		if (encActive_.load(std::memory_order_acquire) && encOs_ != nullptr)
+			return encOs_.get();
+		return rawOs_.get();
+	}
+
+	PlatformMutex &lock_;
+	std::atomic_bool &encActive_;
+	std::unique_ptr<std::ostream> &rawOs_;
+	std::unique_ptr<std::ostream> &encOs_;
+};
+
+} // namespace
 
 int_t NetworkManager::field_28145_d[256];
 int_t NetworkManager::field_28144_e[256];
@@ -29,8 +106,7 @@ std::mutex NetworkManager::threadSyncObject;
 
 NetworkManager::NetworkManager(const std::string &host, int_t port, const std::string &s, NetHandler *nethandler,
                                int_t protocolVersion)
-	: networkSocket(JavaNetwork::createSocket())
-	, running(true)
+	: running(true)
 	, serverTerminating(false)
 	, terminating(false)
 	, terminationReason("")
@@ -41,33 +117,107 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 	, sendQueueByteLength(0)
 	, readQueueByteLength(0)
 	, field_20100_w(50)
+	, activeProtocolVersion(protocolVersion)
 {
-	if (networkSocket == nullptr || !networkSocket->connect(host, port))
-		throw std::runtime_error("Connection refused: " + host + ":" + std::to_string(port));
-	if (protocolVersion == translator340::kTargetProtocol)
-		translatorConn.reset(new Translator340Connection(host, static_cast<int>(port)));
+	const long freeBeforeKb = platformHeapFreeKb();
+	const std::string protoName = ProtocolVersions::displayName(protocolVersion);
+	MC_LOG_INFO("proto", "connect start: proto=%d (%s) port=%d freeRamKb=%ld\n",
+	            static_cast<int>(protocolVersion), protoName.c_str(), static_cast<int>(port), freeBeforeKb);
 
-	remoteSocketAddress = networkSocket->getRemoteSocketAddress();
-	socketInputStream = JavaNetwork::createInputStream(*networkSocket);
-	socketOutputStream = JavaNetwork::createOutputStream(*networkSocket);
-	if (socketInputStream == nullptr || socketOutputStream == nullptr)
-		throw std::runtime_error("Could not create network streams");
-	socketOutputStream->exceptions(std::ios::badbit | std::ios::failbit);
-#if defined(WII_PLATFORM) || defined(PS2_PLATFORM) || defined(XBOX_PLATFORM)
-#ifdef PS2_PLATFORM
+	const char *modeLabel = "native-1.2.5";
+	if (protocol::isBedrockProtocol(static_cast<int>(protocolVersion)))
+	{
+		// Bedrock uses RakNet over UDP (no TCP socket).
+		modeLabel = "erluza-bedrock-udp";
+		protocolAdapter_ = protocol::createProtocolAdapter(
+		    static_cast<int>(protocolVersion), host, static_cast<int>(port));
+		if (protocolAdapter_ == nullptr ||
+		    !protocolAdapter_->openConnection(host, static_cast<int>(port)))
+		{
+			MC_LOG_WARN("proto", "bedrock connect failed: proto=%d port=%d\n",
+			            static_cast<int>(protocolVersion), static_cast<int>(port));
+			throw std::runtime_error("Connection refused (Bedrock UDP): " + host + ":" + std::to_string(port));
+		}
+		remoteSocketAddress = host + ":" + std::to_string(port);
+	}
+	else
+	{
+		// Keep native 1.2.5 (29) completely direct; resolve DNS SRV for translated Java protocols
+		// while preserving original host:port for Netty handshake (BungeeCord/Velocity forced hosts).
+		std::string connectHost = host;
+		int connectPort = static_cast<int>(port);
+		if (protocolVersion != protocol::kNativeProtocol)
+		{
+			const protocol::SrvResolution srv =
+			    protocol::resolveMinecraftSrv(host, static_cast<int>(port));
+			connectHost = srv.host;
+			connectPort = srv.port;
+		}
+
+		networkSocket = JavaNetwork::createSocket();
+		if (networkSocket == nullptr || !networkSocket->connect(connectHost, connectPort))
+		{
+			MC_LOG_WARN("proto", "tcp connect failed: proto=%d port=%d\n",
+			            static_cast<int>(protocolVersion), connectPort);
+			throw std::runtime_error("Connection refused: " + connectHost + ":" + std::to_string(connectPort));
+		}
+
+		if (protocolVersion == translator340::kTargetProtocol)
+		{
+			// Keep Xbox's compressed chunk-windowing 1.12.2 translator (bounded RAM for 64 MB console).
+			modeLabel = "translator340";
+			translatorConn.reset(new Translator340Connection(host, static_cast<int>(port)));
+		}
+		else if (protocolVersion != protocol::kNativeProtocol &&
+		         protocolVersion != protocol::kAutoProtocol)
+		{
+			modeLabel = "erluza-adapter";
+			protocolAdapter_ = protocol::createProtocolAdapter(
+			    static_cast<int>(protocolVersion), host, static_cast<int>(port));
+			if (protocolAdapter_ == nullptr)
+			{
+				networkSocket->close();
+				throw std::runtime_error("Unsupported protocol version: " + std::to_string(protocolVersion));
+			}
+		}
+
+		remoteSocketAddress = networkSocket->getRemoteSocketAddress();
+		socketInputStream = JavaNetwork::createInputStream(*networkSocket);
+		socketOutputStream = JavaNetwork::createOutputStream(*networkSocket);
+		if (socketInputStream == nullptr || socketOutputStream == nullptr)
+			throw std::runtime_error("Could not create network streams");
+		socketOutputStream->exceptions(std::ios::badbit | std::ios::failbit);
+	}
+
+	const long freeAfterKb = platformHeapFreeKb();
+	MC_LOG_INFO("proto", "connect ready: proto=%d mode=%s freeRamKb=%ld deltaKb=%ld\n",
+	            static_cast<int>(protocolVersion), modeLabel, freeAfterKb,
+	            (freeBeforeKb >= 0 && freeAfterKb >= 0) ? (freeAfterKb - freeBeforeKb) : 0L);
+
+#if PLATFORM_WII || PLATFORM_PS2 || PLATFORM_XBOX
+#if PLATFORM_PS2
 	constexpr int kNetworkThreadPriority = Ps2ThreadPriority::kNetwork;
 #else
 	constexpr int kNetworkThreadPriority = 64;
 #endif
-	if (!platformReadThread.start(&NetworkManager::platformReadThreadEntry, this, 32 * 1024, kNetworkThreadPriority))
+#if PLATFORM_WII || PLATFORM_XBOX
+	// RSA/AES handshake + zlib + erluza protocol adapters run on the reader thread;
+	// 32 KB is too tight once mbedTLS + inflate state are live together.
+	constexpr std::size_t kNetworkThreadStack = 96 * 1024;
+#else
+	constexpr std::size_t kNetworkThreadStack = 32 * 1024;
+#endif
+	if (!platformReadThread.start(&NetworkManager::platformReadThreadEntry, this, kNetworkThreadStack, kNetworkThreadPriority))
 	{
-		networkSocket->close();
+		if (networkSocket != nullptr) networkSocket->close();
+		if (protocolAdapter_ != nullptr) protocolAdapter_->closeConnection();
 		throw std::runtime_error("Could not create network read thread");
 	}
-	if (!platformWriteThread.start(&NetworkManager::platformWriteThreadEntry, this, 32 * 1024, kNetworkThreadPriority))
+	if (!platformWriteThread.start(&NetworkManager::platformWriteThreadEntry, this, kNetworkThreadStack, kNetworkThreadPriority))
 	{
 		running = false;
-		networkSocket->close();
+		if (networkSocket != nullptr) networkSocket->close();
+		if (protocolAdapter_ != nullptr) protocolAdapter_->closeConnection();
 		platformReadThread.join();
 		throw std::runtime_error("Could not create network write thread");
 	}
@@ -122,12 +272,33 @@ void NetworkManager::addToSendQueue(Packet *packet)
 	wakeThreads();
 }
 
+void NetworkManager::enableEncryption()
+{
+	std::lock_guard<PlatformMutex> streamGuard(writeStreamLock_);
+	if (encryptionActive_.load(std::memory_order_acquire) ||
+	    protocolAdapter_ == nullptr ||
+	    protocolAdapter_->encryption() == nullptr ||
+	    socketInputStream == nullptr || socketOutputStream == nullptr)
+		return;
+
+	cryptoInputBuf_ = std::make_unique<CryptoIStreamBuf>(
+	    socketInputStream->rdbuf(), protocolAdapter_->encryption());
+	cryptoOutputBuf_ = std::make_unique<CryptoOStreamBuf>(
+	    socketOutputStream->rdbuf(), protocolAdapter_->encryption());
+	cryptoInputStream_ = std::make_unique<std::istream>(cryptoInputBuf_.get());
+	cryptoOutputStream_ = std::make_unique<std::ostream>(cryptoOutputBuf_.get());
+	encryptionActive_.store(true, std::memory_order_release);
+	MC_LOG_INFO("proto", "stream encryption enabled: proto=%d\n", static_cast<int>(activeProtocolVersion));
+}
+
 bool NetworkManager::sendPacket()
 {
 	bool flag = false;
 	try
 	{
-		if (socketOutputStream == nullptr)
+		const bool customTransport =
+		    protocolAdapter_ != nullptr && protocolAdapter_->capabilities().usesCustomTransport;
+		if (!customTransport && socketOutputStream == nullptr)
 			return false;
 
 		std::unique_ptr<Packet> packet;
@@ -144,11 +315,18 @@ bool NetworkManager::sendPacket()
 			flag = true;
 		if (packet != nullptr)
 		{
+			std::lock_guard<PlatformMutex> streamGuard(writeStreamLock_);
+			std::ostringstream dummyOut;
+			std::ostream &writeOs = customTransport
+			    ? static_cast<std::ostream &>(dummyOut)
+			    : (encryptionActive_.load(std::memory_order_acquire) ? *cryptoOutputStream_ : *socketOutputStream);
 			if (translatorConn != nullptr)
-				translatorConn->writeTranslated(packet.get(), *socketOutputStream);
+				translatorConn->writeTranslated(packet.get(), writeOs);
+			else if (protocolAdapter_ != nullptr)
+				protocolAdapter_->writeTranslated(packet.get(), writeOs);
 			else
-				Packet::writePacket(packet.get(), *socketOutputStream);
-			if (!socketOutputStream->good())
+				Packet::writePacket(packet.get(), writeOs);
+			if (!customTransport && !writeOs.good())
 				throw std::runtime_error("Failed to write network packet");
 			field_28144_e[packet->getPacketId()] += packet->getPacketSize() + 1;
 			flag = true;
@@ -166,11 +344,18 @@ bool NetworkManager::sendPacket()
 		}
 		if (packet1 != nullptr)
 		{
+			std::lock_guard<PlatformMutex> streamGuard(writeStreamLock_);
+			std::ostringstream dummyOut;
+			std::ostream &writeOs = customTransport
+			    ? static_cast<std::ostream &>(dummyOut)
+			    : (encryptionActive_.load(std::memory_order_acquire) ? *cryptoOutputStream_ : *socketOutputStream);
 			if (translatorConn != nullptr)
-				translatorConn->writeTranslated(packet1.get(), *socketOutputStream);
+				translatorConn->writeTranslated(packet1.get(), writeOs);
+			else if (protocolAdapter_ != nullptr)
+				protocolAdapter_->writeTranslated(packet1.get(), writeOs);
 			else
-				Packet::writePacket(packet1.get(), *socketOutputStream);
-			if (!socketOutputStream->good())
+				Packet::writePacket(packet1.get(), writeOs);
+			if (!customTransport && !writeOs.good())
 				throw std::runtime_error("Failed to write chunk packet");
 			field_28144_e[packet1->getPacketId()] += packet1->getPacketSize() + 1;
 			field_20100_w = 0;
@@ -215,12 +400,44 @@ bool NetworkManager::readPacket()
 	bool flag = false;
 	try
 	{
-		if (socketInputStream == nullptr)
-			return false;
+		const bool customTransport =
+		    protocolAdapter_ != nullptr && protocolAdapter_->capabilities().usesCustomTransport;
+		std::unique_ptr<Packet> packet;
+		const bool encryptedBeforeRead = encryptionActive_.load(std::memory_order_acquire);
 
-		std::unique_ptr<Packet> packet = translatorConn != nullptr
-			? translatorConn->readOneTranslated(*socketInputStream)
-			: Packet::readPacket(*socketInputStream, serverHandler);
+		if (customTransport)
+		{
+			std::istringstream dummyIn;
+			std::ostringstream dummyOut;
+			packet = protocolAdapter_->readTranslated(dummyIn, dummyOut);
+		}
+		else
+		{
+			if (socketInputStream == nullptr)
+				return false;
+
+			std::istream &readIs = encryptedBeforeRead ? *cryptoInputStream_ : *socketInputStream;
+			if (translatorConn != nullptr)
+			{
+				packet = translatorConn->readOneTranslated(readIs);
+			}
+			else if (protocolAdapter_ != nullptr)
+			{
+				LockedOStreamBuf lockedWriteBuf(
+				    writeStreamLock_, encryptionActive_, socketOutputStream, cryptoOutputStream_);
+				std::ostream lockedWriteOs(&lockedWriteBuf);
+				packet = protocolAdapter_->readTranslated(readIs, lockedWriteOs);
+				if (protocolAdapter_->pollEncryptionActivated())
+					enableEncryption();
+				if (packet == nullptr && !encryptedBeforeRead &&
+				    encryptionActive_.load(std::memory_order_acquire))
+					return true;
+			}
+			else
+			{
+				packet = Packet::readPacket(readIs, serverHandler);
+			}
+		}
 		if (packet != nullptr)
 		{
 			const int_t packetBytesSigned = packet->getPacketSize() + 1;
@@ -280,6 +497,7 @@ bool NetworkManager::readPacket()
 void NetworkManager::onNetworkError(std::exception &exception)
 {
 	MC_LOG_ERROR("game", "%s\n", exception.what());
+	MC_LOG_WARN("proto", "error: proto=%d msg=%s\n", static_cast<int>(activeProtocolVersion), exception.what());
 	networkShutdown("disconnect.genericReason", std::vector<std::string>{std::string("Internal exception: ") + exception.what()});
 }
 
@@ -288,6 +506,12 @@ void NetworkManager::networkShutdown(const std::string &s, const std::vector<std
 	std::lock_guard<PlatformMutex> shutdownGuard(shutdownLock);
 	if (!running)
 		return;
+
+	MC_LOG_INFO("proto", "disconnect: proto=%d reason=%s rxBytes=%u txBytes=%u freeRamKb=%ld\n",
+	            static_cast<int>(activeProtocolVersion), s.c_str(),
+	            static_cast<unsigned>(getSocketReceivedByteCount()),
+	            static_cast<unsigned>(getSocketSentByteCount()),
+	            platformHeapFreeKb());
 
 	terminationReason = s;
 	field_20101_t = aobj;
@@ -301,6 +525,8 @@ void NetworkManager::networkShutdown(const std::string &s, const std::vector<std
 	// They are released in the destructor, after both threads have been joined.
 	if (networkSocket != nullptr)
 		networkSocket->close();
+	if (protocolAdapter_ != nullptr && protocolAdapter_->capabilities().usesCustomTransport)
+		protocolAdapter_->closeConnection();
 }
 
 void NetworkManager::processReadPackets()
@@ -508,7 +734,10 @@ void NetworkManager::writeThreadRun()
 			}
 			try
 			{
-				if (socketOutputStream != nullptr)
+				std::lock_guard<PlatformMutex> streamGuard(writeStreamLock_);
+				if (encryptionActive_.load(std::memory_order_acquire) && cryptoOutputStream_ != nullptr)
+					cryptoOutputStream_->flush();
+				else if (socketOutputStream != nullptr)
 					socketOutputStream->flush();
 			}
 			catch (std::exception &exception)

@@ -385,7 +385,7 @@ std::unique_ptr<IProtocolAdapter> createProtocolAdapter(int id, const std::strin
 	{
 		const ProtocolDescriptor *desc = findProtocol(id);
 		MC_LOG_INFO("proto", "adapter=%s proto=%d (%s) port=%d\n",
-		            adapterName, id, desc != nullptr ? desc->label : "?", port);
+		            adapterName, id, desc != nullptr ? desc->name : "?", port);
 	}
 	else if (id != kNativeProtocol && id != kAutoProtocol)
 	{
@@ -409,7 +409,7 @@ bool pollServerUnified(const std::string &host, int port, int requestedVersion,
 			const ProtocolDescriptor *desc = findProtocol(resolvedVersionOut);
 			MC_LOG_INFO("proto", "poll %s ok: req=%d -> detected=%d (%s) ping=%lldms players=%d/%d\n",
 			            kind, requestedVersion, resolvedVersionOut,
-			            desc != nullptr ? desc->label : "?", pingMsOut, onlineOut, maxOut);
+			            desc != nullptr ? desc->name : "?", pingMsOut, onlineOut, maxOut);
 		}
 		else
 		{

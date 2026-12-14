@@ -3,15 +3,23 @@
 #include "GuiButton.h"
 #include "GuiTextField.h"
 #include "GuiTextFieldSelector.h"
+#include "ProtocolVersion.h"
 #include "ServerNBTStorage.h"
 #include "StringTranslate.h"
 #include "java/String.h"
 #include "pc/lwjgl/Keyboard.h"
 
 GuiScreenAddServer::GuiScreenAddServer(GuiScreen *parent, ServerNBTStorage *server)
-    : parentGui(parent), serverAddress(nullptr), serverName(nullptr), buttonAdd(nullptr), buttonVersion(nullptr),
-      version(server != nullptr ? server->version : 0), serverNBTStorage(server)
+    : parentGui(parent), serverAddress(nullptr), serverName(nullptr), buttonAdd(nullptr),
+      buttonEra(nullptr), buttonVersion(nullptr), selectedEra(protocol::ProtocolEra::Auto),
+      version(server != nullptr ? server->version : ProtocolVersions::kAutoVersion),
+      serverNBTStorage(server)
 {
+    if (version != ProtocolVersions::kAutoVersion)
+    {
+        if (const auto *d = protocol::findProtocol(static_cast<int>(version)))
+            selectedEra = d->era;
+    }
 }
 
 GuiScreenAddServer::~GuiScreenAddServer()
@@ -44,9 +52,11 @@ void GuiScreenAddServer::initGui()
 
     // Keep fields and buttons in their visual top-to-bottom order so D-pad
     // focus follows the screen instead of skipping directly to Add/Cancel.
+    // Side-by-side Era + Version picker (from erluza) avoids cycling 50+ versions blindly on controller.
     controlList.push_back(new GuiTextFieldSelector(10, width / 2 - 100, 76, 200, 20));
     controlList.push_back(new GuiTextFieldSelector(11, width / 2 - 100, 116, 200, 20));
-    controlList.push_back(buttonVersion = new GuiButton(12, width / 2 - 100, 142, 200, 20, ""));
+    controlList.push_back(buttonEra = new GuiButton(13, width / 2 - 100, 142, 78, 20, ""));
+    controlList.push_back(buttonVersion = new GuiButton(12, width / 2 - 18, 142, 118, 20, ""));
     updateVersionButton();
     controlList.push_back(buttonAdd = new GuiButton(0, width / 2 - 100, height / 4 + 108,
                                                     translate->translateKey("addServer.add")));
@@ -76,10 +86,14 @@ void GuiScreenAddServer::actionPerformed(GuiButton *button)
     {
         if (serverAddress != nullptr) serverAddress->setFocused(true);
     }
+    else if (button->id == 13)
+    {
+        cycleEra();
+        updateVersionButton();
+    }
     else if (button->id == 12)
     {
-        // Auto -> 1.2.5 -> 1.12.2 -> Auto
-        version = version == 0 ? 29 : (version == 29 ? 340 : 0);
+        cycleVersion();
         updateVersionButton();
     }
     else if (button->id == 1)
@@ -149,16 +163,71 @@ void GuiScreenAddServer::mouseClicked(int_t x, int_t y, int_t button)
     if (serverName != nullptr) serverName->mouseClicked(x, y, button);
 }
 
+void GuiScreenAddServer::cycleEra()
+{
+    static constexpr protocol::ProtocolEra kOrder[] = {
+        protocol::ProtocolEra::Auto,
+        protocol::ProtocolEra::Legacy,
+        protocol::ProtocolEra::PreFlattening,
+        protocol::ProtocolEra::ModernJava,
+        protocol::ProtocolEra::Bedrock,
+    };
+    int curIdx = 0;
+    for (int i = 0; i < 5; ++i)
+    {
+        if (kOrder[i] == selectedEra)
+        {
+            curIdx = i;
+            break;
+        }
+    }
+    selectedEra = kOrder[(curIdx + 1) % 5];
+    if (selectedEra == protocol::ProtocolEra::Auto)
+    {
+        version = ProtocolVersions::kAutoVersion;
+        return;
+    }
+    const auto list = protocol::protocolsInEra(selectedEra);
+    version = !list.empty() ? static_cast<int_t>(list.front()->id) : ProtocolVersions::kAutoVersion;
+}
+
+void GuiScreenAddServer::cycleVersion()
+{
+    if (selectedEra == protocol::ProtocolEra::Auto)
+    {
+        // Quick toggle from Auto straight into Legacy (1.2.5 native first).
+        selectedEra = protocol::ProtocolEra::Legacy;
+        version = ProtocolVersions::kNativeVersion;
+        return;
+    }
+    const auto list = protocol::protocolsInEra(selectedEra);
+    if (list.empty())
+    {
+        version = ProtocolVersions::kAutoVersion;
+        return;
+    }
+    for (std::size_t i = 0; i < list.size(); ++i)
+    {
+        if (list[i]->id == static_cast<int>(version))
+        {
+            version = static_cast<int_t>(list[(i + 1) % list.size()]->id);
+            return;
+        }
+    }
+    version = static_cast<int_t>(list.front()->id);
+}
+
 void GuiScreenAddServer::updateVersionButton()
 {
-    if (buttonVersion == nullptr)
-        return;
-    StringTranslate *translate = StringTranslate::getInstance();
-    std::string label = translate->translateKey("addServer.version");
-    if (label.empty() || label == "addServer.version")
-        label = "Server version";
-    const char *name = version == 29 ? "1.2.5" : (version == 340 ? "1.12.2" : "Auto");
-    buttonVersion->displayString = label + ": " + name;
+    if (buttonEra != nullptr)
+        buttonEra->displayString = std::string("Era: ") + ProtocolVersions::eraLabel(selectedEra);
+    if (buttonVersion != nullptr)
+    {
+        if (version == ProtocolVersions::kAutoVersion)
+            buttonVersion->displayString = "Auto (Detect)";
+        else
+            buttonVersion->displayString = ProtocolVersions::displayName(version);
+    }
 }
 
 void GuiScreenAddServer::updateAddButtonState()

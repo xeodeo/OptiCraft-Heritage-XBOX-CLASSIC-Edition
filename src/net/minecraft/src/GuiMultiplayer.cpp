@@ -15,7 +15,8 @@
 #ifndef NO_NETWORK
 #include "GuiConnecting.h"
 #include "platform/Log.h"
-#include "ProtocolTranslator340IO.h"
+#include "ProtocolVersion.h"
+#include "protocol/ProtocolRegistry.h"
 #if defined(XBOX_PLATFORM) && !defined(NO_NETWORK)
 #include "xbox/system/XboxNetwork.h"
 #endif
@@ -412,7 +413,19 @@ void GuiMultiplayer::joinServer(const std::shared_ptr<ServerNBTStorage> &server)
     std::string host;
     int_t port = 25565;
     splitServerAddress(server->host, host, port);
-    mc->displayGuiScreen(new GuiConnecting(mc, host, port, server->version));
+    const bool explicitPort = server->host.find(':') != std::string::npos;
+
+    int_t targetVersion = server->version;
+    if (targetVersion == ProtocolVersions::kAutoVersion)
+    {
+        std::lock_guard<std::mutex> guard(server->stateMutex);
+        if (server->detectedVersion != ProtocolVersions::kAutoVersion)
+            targetVersion = server->detectedVersion;
+    }
+    if (!explicitPort && protocol::isBedrockProtocol(static_cast<int>(targetVersion)))
+        port = 19132;
+
+    mc->displayGuiScreen(new GuiConnecting(mc, host, port, targetVersion));
 #endif
 }
 
@@ -731,101 +744,48 @@ void GuiMultiplayer::pollServer(const std::shared_ptr<ServerNBTStorage> &server)
     std::string host;
     int_t port = 25565;
     splitServerAddress(server->host, host, port);
-    resolveSrvIfDefault(host, port);
+    const bool explicitPort = server->host.find(':') != std::string::npos;
+    if (!explicitPort && protocol::isBedrockProtocol(static_cast<int>(server->version)))
+        port = 19132;
 
-    // 1.12.2 (and Auto): modern status ping first.
-    if (server->version == 0 || server->version == translator340::kTargetProtocol)
+    int resolvedProto = static_cast<int>(server->version);
+    std::string motd;
+    int online = -1, maximum = -1;
+    long long lagMs = 0;
+    std::vector<std::string> playerNames;
+
+    // Unified multi-era status ping (erluza): Netty 1.7-26.3, Pre-Netty b1.7.3-1.6.4, Bedrock UDP.
+    bool ok = protocol::pollServerUnified(
+        host, static_cast<int>(port), static_cast<int>(server->version),
+        resolvedProto, motd, online, maximum, lagMs, &playerNames);
+    if (!ok && server->version == ProtocolVersions::kAutoVersion && !explicitPort)
     {
-        std::string motd;
-        int online = 0, maximum = 0, protocol = 0;
-        long long lagMs = 0;
-        if (Translator340Connection::pollStatus(host, port, motd, online, maximum, lagMs, protocol))
-        {
-            const std::string tag = protocol == translator340::kTargetProtocol
-                ? "\xC2\xA7" "8[1.12.2] "
-                : "\xC2\xA7" "8[" + std::to_string(protocol) + "] ";
-            std::lock_guard<std::mutex> guard(server->stateMutex);
-            server->lag = static_cast<long_t>(lagMs);
-            server->motd = tag + "\xC2\xA7" "7" + motd;
-            server->playerCount = "\xC2\xA7" "7" + std::to_string(online) + "\xC2\xA7" "8/" "\xC2\xA7" "7" +
-                std::to_string(maximum);
-            return;
-        }
-        if (server->version != 0)
-        {
-            markOffline();
-            return;
-        }
+        if (protocol::pollServerUnified(host, 19132, protocol::kBedrockAutoProtocol,
+                                        resolvedProto, motd, online, maximum, lagMs, &playerNames))
+            ok = true;
     }
-
-    // Timed from here, not before the modern ping: in Auto mode that attempt fails first on an old
-    // server and its time is not this server's latency.
-    const auto pingStart = std::chrono::steady_clock::now();
-    std::unique_ptr<JavaNetwork::Socket> socket = JavaNetwork::createSocket();
-    if (socket == nullptr || !socket->connect(host, port))
+    if (!ok)
     {
         markOffline();
         return;
     }
 
-    std::unique_ptr<std::istream> input = JavaNetwork::createInputStream(*socket);
-    const char ping = (char)254;
-    if (!socket->write(&ping, 1))
-    {
-        markOffline();
-        return;
-    }
-
-    const int packetId = input->get();
-    if (packetId != 255)
-    {
-        markOffline();
-        return;
-    }
-
-    std::string response;
-    try
-    {
-        response = Packet::readString(*input, 256);
-    }
-    catch (...)
-    {
-        markOffline();
-        return;
-    }
-    const long long legacyLagMs = std::chrono::duration_cast<std::chrono::milliseconds>(
-        std::chrono::steady_clock::now() - pingStart).count();
-    socket->close();
-
-    std::vector<jstring> fields;
-    const std::string delimiter = "\xC2\xA7";
-    std::size_t fieldStart = 0;
-    for (std::size_t separator = response.find(delimiter); separator != std::string::npos;
-         separator = response.find(delimiter, fieldStart))
-    {
-        fields.emplace_back(response.substr(fieldStart, separator - fieldStart));
-        fieldStart = separator + delimiter.size();
-    }
-    fields.emplace_back(response.substr(fieldStart));
-    std::string motd = fields.empty() ? response : std::string(fields[0]);
-    int_t online = -1;
-    int_t maximum = -1;
-    if (fields.size() >= 3)
-    {
-        String::tryParseInt(fields[1], online);
-        String::tryParseInt(fields[2], maximum);
-    }
-    const std::string resolvedMotd = "\xC2\xA7" "7" + motd;
+    const std::string badge = ProtocolVersions::displayBadge(static_cast<int_t>(resolvedProto));
+    const std::string tag = badge.empty() ? std::string() : ("\xC2\xA7" "8[" + badge + "] ");
+    const std::string resolvedMotd = tag + "\xC2\xA7" "7" + motd;
     const std::string resolvedCount = online >= 0 && maximum > 0
         ? "\xC2\xA7" "7" + std::to_string(online) + "\xC2\xA7" "8/" "\xC2\xA7" "7" + std::to_string(maximum)
         : "\xC2\xA7" "8???";
     {
         std::lock_guard<std::mutex> guard(server->stateMutex);
-        // The 0xFE ping (1.2.5-1.5.2 servers) never stored the latency, so the green signal bars
-        // stayed empty for them while 1.12.2 servers showed them (user 04-12).
-        server->lag = static_cast<long_t>(legacyLagMs);
+        server->lag = static_cast<long_t>(lagMs < 0 ? 0 : lagMs);
+        server->detectedVersion = static_cast<int_t>(resolvedProto);
         server->motd = resolvedMotd;
         server->playerCount = resolvedCount;
+        server->playerNames.clear();
+        server->playerNames.reserve(playerNames.size());
+        for (const std::string &name : playerNames)
+            server->playerNames.emplace_back(name);
     }
 #endif
 }
