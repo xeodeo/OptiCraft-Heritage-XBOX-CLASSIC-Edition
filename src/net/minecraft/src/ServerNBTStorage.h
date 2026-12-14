@@ -32,9 +32,11 @@ public:
 	jstring playerCount;
 	jstring motd;
 	long_t lag;
-	// Server protocol: 0 = Auto (status ping decides), 29 = 1.2.5 native,
-	// 340 = 1.12.2 through ProtocolTranslator340.
+	// Server protocol: 0 = Auto (unified status ping decides), 29 = 1.2.5 native,
+	// 340 = 1.12.2, or any protocol ID from protocol::ProtocolRegistry (erluza).
 	int_t version;
+	// Last auto-detected protocol from server list poll (0 = unknown/not yet detected).
+	int_t detectedVersion;
 	bool polled;
 	// Online names from a modern status ping (players.sample); old 0xFE pings only send
 	// counts, so it stays empty for them. Guarded by stateMutex. The revision is bumped

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "GuiScreen.h"
+#include "protocol/ProtocolRegistry.h"
 
 class GuiTextField;
 class ServerNBTStorage;
@@ -25,12 +26,16 @@ protected:
 private:
     void updateAddButtonState();
     void updateVersionButton();
+    void cycleEra();
+    void cycleVersion();
 
     GuiScreen *parentGui;
     GuiTextField *serverAddress;
     GuiTextField *serverName;
     GuiButton *buttonAdd;
+    GuiButton *buttonEra;
     GuiButton *buttonVersion;
+    protocol::ProtocolEra selectedEra;
     int_t version;
     ServerNBTStorage *serverNBTStorage;
 };

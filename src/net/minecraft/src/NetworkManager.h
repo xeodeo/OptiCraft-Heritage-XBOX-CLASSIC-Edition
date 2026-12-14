@@ -25,18 +25,26 @@ class Socket;
 class NetHandler;
 class Packet;
 class Translator340Connection;
+class CryptoIStreamBuf189;
+class CryptoOStreamBuf189;
 #if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
 class CryptoIStreamBuf;
 class CryptoOStreamBuf;
 class EncryptionAdapter340;
 #endif
 
+namespace protocol
+{
+class IProtocolAdapter;
+}
+
 // net.minecraft.src.NetworkManager
 class NetworkManager
 {
 public:
-	// protocolVersion: 29 = native 1.2.5 framing; 340 = 1.12.2 server reached
-	// through ProtocolTranslator340 (decided before the threads start).
+	// protocolVersion: 29 = native 1.2.5 framing; 340 = 1.12.2 via
+	// ProtocolTranslator340; any other supported ID uses erluza's
+	// protocol::IProtocolAdapter (decided before the threads start).
 	NetworkManager(const std::string &host, int_t port, const std::string &s, NetHandler *nethandler,
 	               int_t protocolVersion = 29);
 	~NetworkManager();
@@ -80,6 +88,7 @@ public:
 private:
 	bool readPacket();
 	bool sendPacket();
+	void enableAdapterEncryption();
 	void onNetworkError(std::exception &exception);
 	void readThreadRun();
 	void writeThreadRun();
@@ -124,7 +133,16 @@ private:
 	std::size_t readQueueByteLength;
 	std::atomic<unsigned int> receivedEntityPackets{0};
 	int_t field_20100_w;
+	int_t activeProtocolVersion;
 	std::unique_ptr<Translator340Connection> translatorConn;
+	// Erluza multi-version adapter + AES-128-CFB8 stream wrappers (unused for native 29 and 340).
+	std::unique_ptr<protocol::IProtocolAdapter> protocolAdapter_;
+	PlatformMutex writeStreamLock_;
+	std::atomic_bool adapterEncryptionActive_{false};
+	std::unique_ptr<CryptoIStreamBuf189> adapterCryptoInBuf_;
+	std::unique_ptr<CryptoOStreamBuf189> adapterCryptoOutBuf_;
+	std::unique_ptr<std::istream> adapterCryptoInStream_;
+	std::unique_ptr<std::ostream> adapterCryptoOutStream_;
 #if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
 	std::streambuf *rawInputBuf = nullptr;
 	std::streambuf *rawOutputBuf = nullptr;

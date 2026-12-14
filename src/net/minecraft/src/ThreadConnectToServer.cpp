@@ -16,6 +16,8 @@
 #include "GuiConnecting.h"
 #include "GuiMultiplayer.h"
 #include "ProtocolTranslator340IO.h"
+#include "ProtocolVersion.h"
+#include "protocol/ProtocolRegistry.h"
 #include "Minecraft.h"
 #include "NetClientHandler.h"
 #include "Packet2Handshake.h"
@@ -114,21 +116,35 @@ void ThreadConnectToServer::run()
 #endif
 	try
 	{
-		MC_LOG_INFO("network", "[PS2] connect worker running for %s:%d\n", hostName.c_str(), static_cast<int>(port));
+		MC_LOG_INFO("proto", "connect worker start: reqProto=%d port=%d\n",
+		            static_cast<int>(protocol), static_cast<int>(port));
 		McLog::flush();
-		if (protocol != 29)
-			GuiMultiplayer::resolveSrvIfDefault(hostName, port);
-		if (protocol == 0)
+		if (protocol == ProtocolVersions::kAutoVersion)
 		{
-			// Auto: a server that answers the 1.7+ status ping is reached through
-			// the 1.12.2 translator; anything else is spoken to natively.
+			// Unified multi-era auto-detect (Netty 1.7-26.3, Pre-Netty b1.7.3-1.6.4, Bedrock UDP).
 			std::string motd;
-			int online = 0, maximum = 0, serverProtocol = 0;
+			int online = 0, maximum = 0, detected = 0;
 			long long lag = 0;
-			protocol = Translator340Connection::pollStatus(hostName, port, motd, online, maximum, lag, serverProtocol)
-				? translator340::kTargetProtocol : 29;
-			MC_LOG_INFO("network", "auto version: server protocol %d -> using %d\n", serverProtocol,
-				static_cast<int>(protocol));
+			bool ok = protocol::pollServerUnified(hostName, static_cast<int>(port),
+			                                      protocol::kAutoProtocol, detected,
+			                                      motd, online, maximum, lag, nullptr);
+			if ((!ok || detected <= 0) && port == 25565)
+			{
+				// Bare hostname with default port: also try Bedrock's default UDP port 19132.
+				if (protocol::pollServerUnified(hostName, 19132, protocol::kBedrockAutoProtocol,
+				                                detected, motd, online, maximum, lag, nullptr) &&
+				    detected > 0)
+				{
+					port = 19132;
+					ok = true;
+				}
+			}
+			protocol = (ok && detected > 0)
+			    ? ProtocolVersions::resolveSupported(static_cast<int_t>(detected))
+			    : ProtocolVersions::kNativeVersion;
+			MC_LOG_INFO("proto", "auto-detect result: detected=%d -> using=%d (%s) port=%d\n",
+			            detected, static_cast<int>(protocol),
+			            ProtocolVersions::displayName(protocol).c_str(), static_cast<int>(port));
 			if (cancelled.load())
 				return;
 		}
