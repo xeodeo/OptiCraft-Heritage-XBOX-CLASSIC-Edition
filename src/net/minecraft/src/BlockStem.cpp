@@ -4,6 +4,7 @@
 #include "IBlockAccess.h"
 #include "Item.h"
 #include "ItemStack.h"
+#include "MathHelper.h"
 #include "World.h"
 #include "BlockGrass.h"
 
@@ -69,7 +70,11 @@ void BlockStem::updateTick(World *world, int_t x, int_t y, int_t z, Random &rand
 
 void BlockStem::fertilizeStem(World *world, int_t x, int_t y, int_t z)
 {
-	world->setBlockMetadataWithNotify(x, y, z, 7);
+	// Java 1.5.2 BlockStem.java:78-85 - gradual bonemeal adds 2..5 stages, clamped to 7.
+	int_t stage = world->getBlockMetadata(x, y, z) + MathHelper::getRandomIntegerInRange(world->rand, 2, 5);
+	if (stage > 7)
+		stage = 7;
+	world->setBlockMetadataWithNotify(x, y, z, stage);
 }
 
 float BlockStem::getGrowthModifier(World *world, int_t x, int_t y, int_t z)

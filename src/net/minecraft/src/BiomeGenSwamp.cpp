@@ -3,8 +3,10 @@
 #include "BiomeDecorator.h"
 #include "ColorizerFoliage.h"
 #include "ColorizerGrass.h"
+#include "EntitySlime.h"
 #include "WorldGenSwamp.h"
 #include "platform/PlatformConfig.h"
+#include <typeindex>
 
 BiomeGenSwamp::BiomeGenSwamp()
 {
@@ -16,6 +18,8 @@ BiomeGenSwamp::BiomeGenSwamp()
     biomeDecorator->clayPerChunk = 1;
     biomeDecorator->waterlilyPerChunk = 4;
     waterColorMultiplier = 14745518;
+    // Java 1.5.2 BiomeGenSwamp.java:16 - slimes spawn naturally in Swampland.
+    spawnableMonsterList.push_back(SpawnListEntry(std::type_index(typeid(EntitySlime)), 1, 1, 1));
 }
 
 WorldGenerator *BiomeGenSwamp::getRandomWorldGenForTrees(Random &random)

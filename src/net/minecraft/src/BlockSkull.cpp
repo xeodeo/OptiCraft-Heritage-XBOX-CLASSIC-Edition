@@ -8,6 +8,7 @@
 #include "ItemStack.h"
 #include "Material.h"
 #include "MathHelper.h"
+#include "NBTTagCompound.h"
 #include "TileEntitySkull.h"
 #include "World.h"
 #include "EntityWither.h"
@@ -101,6 +102,19 @@ void BlockSkull::onBlockRemoval(World *world, int_t i, int_t j, int_t k)
 		{
 			const int_t dmg = getDamageValue(world, i, j, k);
 			ItemStack *drop = new ItemStack(Item::skull != nullptr ? Item::skull->shiftedIndex : 397, 1, dmg);
+			// Java 1.5.2 BlockSkull.java:103-108 - preserve SkullOwner NBT when breaking a player head.
+			if (dmg == 3)
+			{
+				if (TileEntitySkull *skull = dynamic_cast<TileEntitySkull *>(world->getBlockTileEntity(i, j, k)))
+				{
+					if (!skull->getExtraType().empty())
+					{
+						NBTTagCompound *tag = new NBTTagCompound();
+						tag->setString("SkullOwner", skull->getExtraType());
+						drop->setTagCompound(tag);
+					}
+				}
+			}
 			dropBlockAsItem_do(world, i, j, k, drop);
 		}
 	}

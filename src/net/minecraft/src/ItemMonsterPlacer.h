@@ -2,6 +2,8 @@
 
 #include "Item.h"
 
+class Entity;
+
 // net.minecraft.src.ItemMonsterPlacer
 class ItemMonsterPlacer : public Item
 {
@@ -13,6 +15,7 @@ public:
     int func_46057_a(int damage, int renderPass) override;
     bool onItemUse(ItemStack *stack, EntityPlayer *player, World *world, int x, int y, int z, int side) override;
 
+    static Entity *spawnCreatureEntity(World *world, int_t entityId, double x, double y, double z);
     static bool spawnCreature(World *world, int_t entityId, double x, double y, double z);
     void getSubItems(int id, CreativeTabs *tab, std::vector<ItemStack *> &list) override;
 };

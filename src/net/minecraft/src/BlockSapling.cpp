@@ -19,15 +19,21 @@ void BlockSapling::updateTick(World *world, int_t i, int_t j, int_t k, Random &r
 	BlockFlower::updateTick(world, i, j, k, random);
 	if (world->getBlockLightValue(i, j + 1, k) >= 9 && random.nextInt(7) == 0)
 	{
-		int_t l = world->getBlockMetadata(i, j, k);
-		if ((l & 8) == 0)
-		{
-			world->setBlockMetadataWithNotify(i, j, k, l | 8);
-		}
-		else
-		{
-			growTree(world, i, j, k, random);
-		}
+		markOrGrowMarked(world, i, j, k, random);
+	}
+}
+
+void BlockSapling::markOrGrowMarked(World *world, int_t i, int_t j, int_t k, Random &random)
+{
+	// Java 1.5.2 BlockSapling.java:30-39 - first growth marks bit 8, second actually grows the tree.
+	int_t l = world->getBlockMetadata(i, j, k);
+	if ((l & 8) == 0)
+	{
+		world->setBlockMetadataWithNotify(i, j, k, l | 8);
+	}
+	else
+	{
+		growTree(world, i, j, k, random);
 	}
 }
 

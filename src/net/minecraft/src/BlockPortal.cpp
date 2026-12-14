@@ -6,9 +6,37 @@
 #include "AxisAlignedBB.h"
 #include "Entity.h"
 #include "BlockFire.h"
+#include "ItemMonsterPlacer.h"
+#include "WorldProvider.h"
 
 BlockPortal::BlockPortal(int_t i, int_t j) : BlockBreakable(i, j, Material::portal, false)
 {
+    // Java 1.5.2 BlockPortal.java:8 - random ticks spawn Zombie Pigmen in Overworld portals.
+    setTickOnLoad(true);
+}
+
+void BlockPortal::updateTick(World *world, int_t i, int_t j, int_t k, Random &random)
+{
+    BlockBreakable::updateTick(world, i, j, k, random);
+    // Java 1.5.2 BlockPortal.java:14-27 - Overworld portals randomly spawn PigZombie (id 57) based on difficulty.
+    if (world != nullptr && world->worldProvider != nullptr && world->worldProvider->worldType == 0 &&
+        random.nextInt(2000) < world->difficultySetting)
+    {
+        int_t y = j;
+        while (!world->doesBlockHaveSolidTopSurface(i, y, k) && y > 0)
+        {
+            --y;
+        }
+        if (y > 0 && !world->isBlockNormalCube(i, y + 1, k))
+        {
+            Entity *pigman = ItemMonsterPlacer::spawnCreatureEntity(
+                world, 57, static_cast<double>(i) + 0.5, static_cast<double>(y) + 1.1, static_cast<double>(k) + 0.5);
+            if (pigman != nullptr)
+            {
+                pigman->timeUntilPortal = pigman->getPortalCooldown();
+            }
+        }
+    }
 }
 
 AxisAlignedBB *BlockPortal::getCollisionBoundingBoxFromPool(World *world, int_t i, int_t j, int_t k)

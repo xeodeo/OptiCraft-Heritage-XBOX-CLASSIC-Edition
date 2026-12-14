@@ -89,14 +89,20 @@ bool ItemDye::applyBonemeal(ItemStack* itemstack, World* world, int i, int j, in
     int blockId = world->getBlockId(i, j, k);
     if (blockId == Block::sapling->blockID) {
         if (!world->multiplayerWorld) {
-            static_cast<BlockSapling*>(Block::sapling)->growTree(world, i, j, k, world->rand);
+            // Java 1.5.2 ItemDye.java:112-116 - 45% chance to advance sapling one stage (markOrGrowMarked).
+            if ((double)world->rand.nextFloat() < 0.45) {
+                static_cast<BlockSapling*>(Block::sapling)->markOrGrowMarked(world, i, j, k, world->rand);
+            }
             --itemstack->stackSize;
         }
         return true;
     }
     if (blockId == Block::mushroomBrown->blockID || blockId == Block::mushroomRed->blockID) {
-        if (!world->multiplayerWorld &&
-            static_cast<BlockMushroom*>(Block::blocksList[blockId])->fertilizeMushroom(world, i, j, k, world->rand)) {
+        if (!world->multiplayerWorld) {
+            // Java 1.5.2 ItemDye.java:198-202 - 40% chance to grow giant mushroom, bonemeal always consumed.
+            if ((double)world->rand.nextFloat() < 0.4) {
+                static_cast<BlockMushroom*>(Block::blocksList[blockId])->fertilizeMushroom(world, i, j, k, world->rand);
+            }
             --itemstack->stackSize;
         }
         return true;

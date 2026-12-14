@@ -4,6 +4,7 @@
 #include "EntityItem.h"
 #include "ItemStack.h"
 #include "Item.h"
+#include "MathHelper.h"
 
 BlockCrops::BlockCrops(int_t i, int_t j) : BlockFlower(i, j)
 {
@@ -38,7 +39,11 @@ void BlockCrops::updateTick(World *world, int_t i, int_t j, int_t k, Random &ran
 
 void BlockCrops::fertilize(World *world, int_t i, int_t j, int_t k)
 {
-	world->setBlockMetadataWithNotify(i, j, k, 7);
+	// Java 1.5.2 BlockCrops.java:38-45 - gradual bonemeal adds 2..5 stages, clamped to 7.
+	int_t stage = world->getBlockMetadata(i, j, k) + MathHelper::getRandomIntegerInRange(world->rand, 2, 5);
+	if (stage > 7)
+		stage = 7;
+	world->setBlockMetadataWithNotify(i, j, k, stage);
 }
 
 float BlockCrops::getGrowthRate(World *world, int_t i, int_t j, int_t k)

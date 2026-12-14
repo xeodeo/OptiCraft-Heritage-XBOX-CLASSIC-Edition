@@ -10,6 +10,8 @@ public:
 	void updateTick(World *world, int_t i, int_t j, int_t k, Random &random) override;
 	int_t getBlockTextureFromSideAndMetadata(int_t i, int_t j) override;
 	void getSubBlocks(int_t id, CreativeTabs *tab, std::vector<ItemStack *> &list) override;
+	// Java 1.5.2 BlockSapling.java:30 - two-stage sapling growth (bit 8) shared by updateTick and bonemeal.
+	void markOrGrowMarked(World *world, int_t i, int_t j, int_t k, Random &random);
 	void growTree(World *world, int_t i, int_t j, int_t k, Random &random);
 	bool isSameSapling(World *world, int_t i, int_t j, int_t k, int_t metadata);
 
