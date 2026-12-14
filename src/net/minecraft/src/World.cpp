@@ -1772,6 +1772,194 @@ void World::flushPopulationLightingBatches()
 #endif
 }
 
+World::BulkBlockBreakScope::BulkBlockBreakScope(World *w)
+    : world(w),
+      ownsBulk(w != nullptr && !w->bulkBlockBreak.active),
+      ownsDirtyBatch(w != nullptr && !w->lightingDirtyRegions.isActive()),
+      flushed(false)
+{
+    if (ownsBulk)
+    {
+        world->bulkBlockBreak.active = true;
+        world->bulkBlockBreak.columns.clear();
+        world->bulkBlockBreak.sections.clear();
+    }
+    if (ownsDirtyBatch)
+        world->lightingDirtyRegions.begin();
+}
+
+void World::BulkBlockBreakScope::flushLighting()
+{
+    if (flushed)
+        return;
+    flushed = true;
+    if (ownsBulk && world != nullptr)
+        world->flushBulkBlockBreakLighting();
+}
+
+World::BulkBlockBreakScope::~BulkBlockBreakScope()
+{
+    if (!flushed)
+        flushLighting();
+    if (ownsDirtyBatch && world != nullptr)
+        world->lightingDirtyRegions.end(world);
+}
+
+void World::recordBulkBlockBreak(int_t x, int_t y, int_t z, bool opacityChanged)
+{
+    bulkBlockBreak.columns.push_back({x, z, y});
+
+    const int_t sx = JavaArithmetic::intShr(x, 4);
+    const int_t sy = y >> 4;
+    const int_t sz = JavaArithmetic::intShr(z, 4);
+    bool merged = false;
+    for (BulkBlockBreakSection &sec : bulkBlockBreak.sections)
+    {
+        if (sec.sectionX == sx && sec.sectionY == sy && sec.sectionZ == sz)
+        {
+            if (x < sec.minX) sec.minX = x;
+            if (x > sec.maxX) sec.maxX = x;
+            if (y < sec.minY) sec.minY = y;
+            if (y > sec.maxY) sec.maxY = y;
+            if (z < sec.minZ) sec.minZ = z;
+            if (z > sec.maxZ) sec.maxZ = z;
+            if (opacityChanged) sec.skyDirty = true;
+            merged = true;
+            break;
+        }
+    }
+    if (!merged)
+        bulkBlockBreak.sections.push_back({sx, sy, sz, x, y, z, x, y, z, opacityChanged});
+
+    if (lightingDirtyRegions.isActive())
+        lightingDirtyRegions.add(this, x, y, z);
+}
+
+void World::flushBulkBlockBreakLighting()
+{
+    bulkBlockBreak.active = false;
+
+    if (!bulkBlockBreak.columns.empty())
+    {
+        // Sort by (x, z) so each affected column runs relightBlock and
+        // propagateSkylightOcclusion at most once, after all blocks in the
+        // column are already air.
+        std::sort(bulkBlockBreak.columns.begin(), bulkBlockBreak.columns.end(),
+            [](const BulkBlockBreakColumn &a, const BulkBlockBreakColumn &b)
+            {
+                if (a.x != b.x) return a.x < b.x;
+                if (a.z != b.z) return a.z < b.z;
+                return a.maxY > b.maxY;
+            });
+
+        int_t cachedChunkX = 0x7fffffff;
+        int_t cachedChunkZ = 0x7fffffff;
+        Chunk *cachedChunk = nullptr;
+        std::size_t i = 0;
+        const std::size_t count = bulkBlockBreak.columns.size();
+        while (i < count)
+        {
+            const int_t colX = bulkBlockBreak.columns[i].x;
+            const int_t colZ = bulkBlockBreak.columns[i].z;
+            const int_t maxY = bulkBlockBreak.columns[i].maxY;
+            ++i;
+            while (i < count && bulkBlockBreak.columns[i].x == colX && bulkBlockBreak.columns[i].z == colZ)
+                ++i;
+
+            const int_t cx = JavaArithmetic::intShr(colX, 4);
+            const int_t cz = JavaArithmetic::intShr(colZ, 4);
+            if (cx != cachedChunkX || cz != cachedChunkZ)
+            {
+                cachedChunkX = cx;
+                cachedChunkZ = cz;
+                cachedChunk = chunkExists(cx, cz) ? getChunkFromChunkCoords(cx, cz) : nullptr;
+            }
+            if (cachedChunk == nullptr || cachedChunk->isEmptyChunk())
+                continue;
+
+            const int_t lx = colX & 15;
+            const int_t lz = colZ & 15;
+            cachedChunk->relightClearedColumn(lx, maxY, lz);
+        }
+        bulkBlockBreak.columns.clear();
+    }
+
+    const bool hasSky = worldProvider != nullptr && !worldProvider->hasNoSky;
+    for (const BulkBlockBreakSection &sec : bulkBlockBreak.sections)
+    {
+        scheduleLightingUpdate(EnumSkyBlock::Block, sec.minX, sec.minY, sec.minZ, sec.maxX, sec.maxY, sec.maxZ);
+        if (hasSky && sec.skyDirty)
+            scheduleLightingUpdate(EnumSkyBlock::Sky, sec.minX, sec.minY, sec.minZ, sec.maxX, sec.maxY, sec.maxZ);
+    }
+    bulkBlockBreak.sections.clear();
+}
+
+void World::notifyBulkBlockBreakNeighbors(const std::vector<BulkClearedBlock> &cleared, bool passOldId)
+{
+    if (editingBlocks || multiplayerWorld || chunkLocalDecoration.isActive() || cleared.empty())
+        return;
+
+    int_t minX = cleared[0].x, maxX = cleared[0].x;
+    int_t minY = cleared[0].y, maxY = cleared[0].y;
+    int_t minZ = cleared[0].z, maxZ = cleared[0].z;
+    for (std::size_t i = 1; i < cleared.size(); ++i)
+    {
+        if (cleared[i].x < minX) minX = cleared[i].x;
+        if (cleared[i].x > maxX) maxX = cleared[i].x;
+        if (cleared[i].y < minY) minY = cleared[i].y;
+        if (cleared[i].y > maxY) maxY = cleared[i].y;
+        if (cleared[i].z < minZ) minZ = cleared[i].z;
+        if (cleared[i].z > maxZ) maxZ = cleared[i].z;
+    }
+
+    const int64_t sizeX = static_cast<int64_t>(maxX) - minX + 1;
+    const int64_t sizeY = static_cast<int64_t>(maxY) - minY + 1;
+    const int64_t sizeZ = static_cast<int64_t>(maxZ) - minZ + 1;
+    const int64_t volume = sizeX * sizeY * sizeZ;
+    if (sizeX > 0 && sizeY > 0 && sizeZ > 0 && volume <= 16384)
+    {
+        // Skip interior-to-interior neighbor calls: cleared blocks are already air
+        // so notifyBlockOfNeighborChange on them would only waste chunk lookups.
+        std::vector<uint8_t> clearedMask(static_cast<std::size_t>((volume + 7) >> 3), 0);
+        auto bitIndex = [&](int_t x, int_t y, int_t z) -> std::size_t
+        {
+            return static_cast<std::size_t>(((y - minY) * sizeZ + (z - minZ)) * sizeX + (x - minX));
+        };
+        for (const BulkClearedBlock &b : cleared)
+        {
+            const std::size_t idx = bitIndex(b.x, b.y, b.z);
+            clearedMask[idx >> 3] |= static_cast<uint8_t>(1u << (idx & 7));
+        }
+        auto isCleared = [&](int_t x, int_t y, int_t z) -> bool
+        {
+            if (x < minX || x > maxX || y < minY || y > maxY || z < minZ || z > maxZ)
+                return false;
+            const std::size_t idx = bitIndex(x, y, z);
+            return (clearedMask[idx >> 3] & static_cast<uint8_t>(1u << (idx & 7))) != 0;
+        };
+
+        static constexpr int_t kOffsets[6][3] = {
+            {-1, 0, 0}, {1, 0, 0}, {0, -1, 0}, {0, 1, 0}, {0, 0, -1}, {0, 0, 1}
+        };
+        for (const BulkClearedBlock &b : cleared)
+        {
+            const int_t notifyId = passOldId ? b.oldId : 0;
+            for (int_t side = 0; side < 6; ++side)
+            {
+                const int_t nx = b.x + kOffsets[side][0];
+                const int_t ny = b.y + kOffsets[side][1];
+                const int_t nz = b.z + kOffsets[side][2];
+                if (!isCleared(nx, ny, nz))
+                    notifyBlockOfNeighborChange(nx, ny, nz, notifyId);
+            }
+        }
+        return;
+    }
+
+    for (const BulkClearedBlock &b : cleared)
+        notifyBlocksOfNeighborChange(b.x, b.y, b.z, passOldId ? b.oldId : 0);
+}
+
 bool World::replaceBlockForPopulation(int_t x, int_t y, int_t z,
 	                                  int_t expectedId, int_t newId)
 {
@@ -2011,6 +2199,11 @@ void World::markBlockNeedsUpdate(int x, int y, int z)
     ++s_xboxDirtyBlocks;
     ++s_xboxDirtyIds[getBlockId(x, y, z) & 255];
 #endif
+    if (lightingDirtyRegions.isActive())
+    {
+        lightingDirtyRegions.add(this, x, y, z);
+        return;
+    }
     for (size_t i = 0; i < worldAccesses.size(); i++)
     {
         worldAccesses[i]->markBlockAndNeighborsNeedsUpdate(x, y, z);
@@ -2050,6 +2243,11 @@ void World::markBlockAsNeedsUpdate(int x, int y, int z)
 #if PLATFORM_XBOX && XBOX_MESH_DIAGNOSTICS
     ++s_xboxDirtySingles;
 #endif
+    if (lightingDirtyRegions.isActive())
+    {
+        lightingDirtyRegions.add(this, x, y, z);
+        return;
+    }
     for (size_t i = 0; i < worldAccesses.size(); i++)
     {
         worldAccesses[i]->markBlockRangeNeedsUpdate(x, y, z, x, y, z);

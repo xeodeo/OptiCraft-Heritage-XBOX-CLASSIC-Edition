@@ -306,96 +306,144 @@ void Explosion::doExplosionB(bool flag)
     int_t droppedItems = 0;
 #endif
 
-    for (int_t i = (int_t)blockList.size() - 1; i >= 0; i--)
+    // Batch block clearing, column relights, lighting-queue boxes and renderer dirty
+    // ranges across the entire blast instead of running per-block relights/marks
+    // (Java 1.5.2 outcome preserved: exact same blocks, drops, light and neighbor notifies).
+    const bool useBulkBatch = blockList.size() > 1;
+    std::vector<World::BulkClearedBlock> clearedBlocks;
+    if (useBulkBatch)
+        clearedBlocks.reserve(blockList.size());
+
+#if MC_LOG_LEVEL > 0
+    uint64_t expBClearDoneUs = expBStartUs;
+    uint64_t expBLightDoneUs = expBStartUs;
+#endif
     {
-        int_t j  = blockList[i].x;
-        int_t k  = blockList[i].y;
-        int_t l  = blockList[i].z;
-        int_t i1 = worldObj->getBlockId(j, k, l);
+        World::BulkBlockBreakScope bulkScope(useBulkBatch ? worldObj : nullptr);
 
-#if PLATFORM_XBOX
-        if (flag && (i % particleStride == 0))
-#else
-        if (flag)
-#endif
-        {
-#if PLATFORM_FLOAT_EXPLOSION_MATH
-            const float d3 = static_cast<float>(JavaArithmetic::intSub(j, originBlockX)) - originFractionX + random.nextFloat();
-            const float d4 = static_cast<float>(JavaArithmetic::intSub(k, originBlockY)) - originFractionY + random.nextFloat();
-            const float d5 = static_cast<float>(JavaArithmetic::intSub(l, originBlockZ)) - originFractionZ + random.nextFloat();
-            const float d6 = MathHelper::sqrt_float(d3 * d3 + d4 * d4 + d5 * d5);
-            const float invDistance = 1.0f / d6;
-            const float d7 = (0.5f / (d6 / explosionSize + 0.1f)) * (random.nextFloatProduct() + 0.3f);
-            const float velocityX = d3 * invDistance * d7;
-            const float velocityY = d4 * invDistance * d7;
-            const float velocityZ = d5 * invDistance * d7;
-            const double particleX = explosionX + static_cast<double>(d3);
-            const double particleY = explosionY + static_cast<double>(d4);
-            const double particleZ = explosionZ + static_cast<double>(d5);
-            worldObj->spawnParticle("explode", (particleX + explosionX) / 2.0, (particleY + explosionY) / 2.0, (particleZ + explosionZ) / 2.0, velocityX, velocityY, velocityZ);
-            worldObj->spawnParticle("smoke", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
-#else
-            double d  = (float)j + random.nextFloat();
-            double d1 = (float)k + random.nextFloat();
-            double d2 = (float)l + random.nextFloat();
-            double d3 = d - explosionX;
-            double d4 = d1 - explosionY;
-            double d5 = d2 - explosionZ;
-            double d6 = MathHelper::sqrt_double(d3 * d3 + d4 * d4 + d5 * d5);
-            d3 /= d6;
-            d4 /= d6;
-            d5 /= d6;
-            double d7 = 0.5 / (d6 / (double)explosionSize + 0.1);
-            d7 *= random.nextFloatProduct() + 0.3f;
-            d3 *= d7;
-            d4 *= d7;
-            d5 *= d7;
-            worldObj->spawnParticle("explode", (d + explosionX * 1.0) / 2.0, (d1 + explosionY * 1.0) / 2.0, (d2 + explosionZ * 1.0) / 2.0, d3, d4, d5);
-            worldObj->spawnParticle("smoke", d, d1, d2, d3, d4, d5);
-#endif
-        }
-
-        if (i1 > 0)
-        {
-#if PLATFORM_XBOX
-            if (!lowMemory && droppedItems < 64 && Block::blocksList[i1]->canDropFromExplosion(this))
-            {
-                Block::blocksList[i1]->dropBlockAsItemWithChance(worldObj, j, k, l, worldObj->getBlockMetadata(j, k, l), 1.0f / explosionSize);
-                ++droppedItems;
-            }
-#else
-            if (Block::blocksList[i1]->canDropFromExplosion(this))
-                Block::blocksList[i1]->dropBlockAsItemWithChance(worldObj, j, k, l, worldObj->getBlockMetadata(j, k, l), 1.0f / explosionSize);   // 1.5.2: 1/size (1.2.5 used 0.3)
-#endif
-            worldObj->setBlockWithNotify(j, k, l, 0);
-            Block::blocksList[i1]->onBlockDestroyedByExplosion(worldObj, j, k, l);
-        }
-    }
-
-    if (isFlaming && isSmoking)
-    {
         for (int_t i = (int_t)blockList.size() - 1; i >= 0; i--)
         {
-            const int_t x = blockList[i].x;
-            const int_t y = blockList[i].y;
-            const int_t z = blockList[i].z;
-            const int_t blockId = worldObj->getBlockId(x, y, z);
-            const int_t belowBlockId = worldObj->getBlockId(x, y - 1, z);
+            int_t j  = blockList[i].x;
+            int_t k  = blockList[i].y;
+            int_t l  = blockList[i].z;
+            int_t i1 = worldObj->getBlockId(j, k, l);
 
-            if (blockId == 0 && Block::opaqueCubeLookup[belowBlockId] && explosionRNG.nextInt(3) == 0)
-                worldObj->setBlockWithNotify(x, y, z, Block::fire->blockID);
+#if PLATFORM_XBOX
+            if (flag && (i % particleStride == 0))
+#else
+            if (flag)
+#endif
+            {
+#if PLATFORM_FLOAT_EXPLOSION_MATH
+                const float d3 = static_cast<float>(JavaArithmetic::intSub(j, originBlockX)) - originFractionX + random.nextFloat();
+                const float d4 = static_cast<float>(JavaArithmetic::intSub(k, originBlockY)) - originFractionY + random.nextFloat();
+                const float d5 = static_cast<float>(JavaArithmetic::intSub(l, originBlockZ)) - originFractionZ + random.nextFloat();
+                const float d6 = MathHelper::sqrt_float(d3 * d3 + d4 * d4 + d5 * d5);
+                const float invDistance = 1.0f / d6;
+                const float d7 = (0.5f / (d6 / explosionSize + 0.1f)) * (random.nextFloatProduct() + 0.3f);
+                const float velocityX = d3 * invDistance * d7;
+                const float velocityY = d4 * invDistance * d7;
+                const float velocityZ = d5 * invDistance * d7;
+                const double particleX = explosionX + static_cast<double>(d3);
+                const double particleY = explosionY + static_cast<double>(d4);
+                const double particleZ = explosionZ + static_cast<double>(d5);
+                worldObj->spawnParticle("explode", (particleX + explosionX) / 2.0, (particleY + explosionY) / 2.0, (particleZ + explosionZ) / 2.0, velocityX, velocityY, velocityZ);
+                worldObj->spawnParticle("smoke", particleX, particleY, particleZ, velocityX, velocityY, velocityZ);
+#else
+                double d  = (float)j + random.nextFloat();
+                double d1 = (float)k + random.nextFloat();
+                double d2 = (float)l + random.nextFloat();
+                double d3 = d - explosionX;
+                double d4 = d1 - explosionY;
+                double d5 = d2 - explosionZ;
+                double d6 = MathHelper::sqrt_double(d3 * d3 + d4 * d4 + d5 * d5);
+                d3 /= d6;
+                d4 /= d6;
+                d5 /= d6;
+                double d7 = 0.5 / (d6 / (double)explosionSize + 0.1);
+                d7 *= random.nextFloatProduct() + 0.3f;
+                d3 *= d7;
+                d4 *= d7;
+                d5 *= d7;
+                worldObj->spawnParticle("explode", (d + explosionX * 1.0) / 2.0, (d1 + explosionY * 1.0) / 2.0, (d2 + explosionZ * 1.0) / 2.0, d3, d4, d5);
+                worldObj->spawnParticle("smoke", d, d1, d2, d3, d4, d5);
+#endif
+            }
+
+            if (i1 > 0)
+            {
+#if PLATFORM_XBOX
+                if (!lowMemory && droppedItems < 64 && Block::blocksList[i1]->canDropFromExplosion(this))
+                {
+                    Block::blocksList[i1]->dropBlockAsItemWithChance(worldObj, j, k, l, worldObj->getBlockMetadata(j, k, l), 1.0f / explosionSize);
+                    ++droppedItems;
+                }
+#else
+                if (Block::blocksList[i1]->canDropFromExplosion(this))
+                    Block::blocksList[i1]->dropBlockAsItemWithChance(worldObj, j, k, l, worldObj->getBlockMetadata(j, k, l), 1.0f / explosionSize);   // 1.5.2: 1/size (1.2.5 used 0.3)
+#endif
+                if (useBulkBatch)
+                {
+                    if (worldObj->setBlock(j, k, l, 0))
+                        clearedBlocks.push_back({j, k, l, i1});
+                }
+                else
+                {
+                    worldObj->setBlockWithNotify(j, k, l, 0);
+                    Block::blocksList[i1]->onBlockDestroyedByExplosion(worldObj, j, k, l);
+                }
+            }
+        }
+
+#if MC_LOG_LEVEL > 0
+        expBClearDoneUs = PlatformCompat::getMonotonicMicros();
+#endif
+        if (useBulkBatch)
+        {
+            bulkScope.flushLighting();
+#if MC_LOG_LEVEL > 0
+            expBLightDoneUs = PlatformCompat::getMonotonicMicros();
+#endif
+            worldObj->notifyBulkBlockBreakNeighbors(clearedBlocks, false);
+            for (const World::BulkClearedBlock &cb : clearedBlocks)
+                Block::blocksList[cb.oldId]->onBlockDestroyedByExplosion(worldObj, cb.x, cb.y, cb.z);
+        }
+#if MC_LOG_LEVEL > 0
+        else
+        {
+            expBLightDoneUs = expBClearDoneUs;
+        }
+#endif
+
+        if (isFlaming && isSmoking)
+        {
+            for (int_t i = (int_t)blockList.size() - 1; i >= 0; i--)
+            {
+                const int_t x = blockList[i].x;
+                const int_t y = blockList[i].y;
+                const int_t z = blockList[i].z;
+                const int_t blockId = worldObj->getBlockId(x, y, z);
+                const int_t belowBlockId = worldObj->getBlockId(x, y - 1, z);
+
+                if (blockId == 0 && Block::opaqueCubeLookup[belowBlockId] && explosionRNG.nextInt(3) == 0)
+                    worldObj->setBlockWithNotify(x, y, z, Block::fire->blockID);
+            }
         }
     }
 #if MC_LOG_LEVEL > 0
-    const uint64_t expBUs = PlatformCompat::getMonotonicMicros() - expBStartUs;
+    const uint64_t expBEndUs = PlatformCompat::getMonotonicMicros();
+    const uint64_t expBUs = expBEndUs - expBStartUs;
     const bool isWitherBlast = exploder != nullptr &&
         (dynamic_cast<EntityWither *>(exploder) != nullptr ||
          dynamic_cast<EntityWitherSkull *>(exploder) != nullptr);
     if (isWitherBlast || expBUs >= 3000)
     {
         const int_t lightQueueAfter = worldObj->getPendingLightingUpdateCount();
-        MC_LOG_WARN("wither", "explosionB size=%.1f us=%llu blocks=%zu lightQueue=%d->%d\n",
+        MC_LOG_WARN("wither", "explosionB size=%.1f us=%llu (clear=%llu light=%llu post=%llu) blocks=%zu lightQueue=%d->%d\n",
             static_cast<double>(explosionSize), static_cast<unsigned long long>(expBUs),
+            static_cast<unsigned long long>(expBClearDoneUs - expBStartUs),
+            static_cast<unsigned long long>(expBLightDoneUs - expBClearDoneUs),
+            static_cast<unsigned long long>(expBEndUs - expBLightDoneUs),
             blockList.size(), lightQueueBefore, lightQueueAfter);
     }
 #endif

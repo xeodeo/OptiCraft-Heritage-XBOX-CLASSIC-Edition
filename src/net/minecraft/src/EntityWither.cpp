@@ -331,53 +331,58 @@ void EntityWither::updateAITasks()
 
 // Java World.destroyBlock(x, y, z, true) for every block of the 3x4x3 box around the Wither
 // (mobGriefing is always on: this port has no game rules yet).
+// Uses BulkBlockBreakScope so all 36 blocks share one column relight, one section lighting
+// update and one renderer dirty mark instead of 36 separate light/dirty storms.
 void EntityWither::destroyBlocksAround()
 {
 #if MC_LOG_LEVEL > 0
 	const uint64_t destroyStartUs = PlatformCompat::getMonotonicMicros();
-	int_t brokenBlocks = 0;
+	const int_t lightQueueBefore = worldObj->getPendingLightingUpdateCount();
 #endif
 	const int_t baseY = MathHelper::floor_double(posY);
 	const int_t baseX = MathHelper::floor_double(posX);
 	const int_t baseZ = MathHelper::floor_double(posZ);
-	bool destroyed = false;
-	for (int_t dx = -1; dx <= 1; ++dx)
+	std::vector<World::BulkClearedBlock> clearedBlocks;
+	clearedBlocks.reserve(36);
 	{
-		for (int_t dz = -1; dz <= 1; ++dz)
+		World::BulkBlockBreakScope bulkScope(worldObj);
+		for (int_t dx = -1; dx <= 1; ++dx)
 		{
-			for (int_t dy = 0; dy <= 3; ++dy)
+			for (int_t dz = -1; dz <= 1; ++dz)
 			{
-				const int_t x = baseX + dx;
-				const int_t y = baseY + dy;
-				const int_t z = baseZ + dz;
-				const int_t id = worldObj->getBlockId(x, y, z);
-				if (id <= 0 || id == Block::bedrock->blockID || id == Block::endPortal->blockID ||
-					id == Block::endPortalFrame->blockID)
-					continue;
-				Block *block = Block::blocksList[id];
-				if (block == nullptr)
-					continue;
-				const int_t meta = worldObj->getBlockMetadata(x, y, z);
-				worldObj->playAuxSFX(2001, x, y, z, id + (meta << 12));
-				block->dropBlockAsItem(worldObj, x, y, z, meta, 0);
-				if (worldObj->setBlockNotify152(x, y, z, 0, 0, 3))
+				for (int_t dy = 0; dy <= 3; ++dy)
 				{
-					destroyed = true;
-#if MC_LOG_LEVEL > 0
-					++brokenBlocks;
-#endif
+					const int_t x = baseX + dx;
+					const int_t y = baseY + dy;
+					const int_t z = baseZ + dz;
+					const int_t id = worldObj->getBlockId(x, y, z);
+					if (id <= 0 || id == Block::bedrock->blockID || id == Block::endPortal->blockID ||
+						id == Block::endPortalFrame->blockID)
+						continue;
+					Block *block = Block::blocksList[id];
+					if (block == nullptr)
+						continue;
+					const int_t meta = worldObj->getBlockMetadata(x, y, z);
+					worldObj->playAuxSFX(2001, x, y, z, id + (meta << 12));
+					block->dropBlockAsItem(worldObj, x, y, z, meta, 0);
+					if (worldObj->setBlock(x, y, z, 0))
+						clearedBlocks.push_back({x, y, z, id});
 				}
 			}
 		}
+		bulkScope.flushLighting();
+		// Java 1.5.2 setBlock(..., 0, 0, 3) passes oldBlockId to neighbor notifications.
+		worldObj->notifyBulkBlockBreakNeighbors(clearedBlocks, true);
 	}
-	if (destroyed)
+	if (!clearedBlocks.empty())
 		worldObj->playAuxSFXAtEntity(nullptr, 1012, static_cast<int_t>(posX), static_cast<int_t>(posY), static_cast<int_t>(posZ), 0);
 #if MC_LOG_LEVEL > 0
-	if (brokenBlocks > 0)
+	if (!clearedBlocks.empty())
 	{
 		const uint64_t destroyUs = PlatformCompat::getMonotonicMicros() - destroyStartUs;
-		MC_LOG_WARN("wither", "destroyBlocksAround us=%llu blocks=%d lightQueue=%d\n",
-			static_cast<unsigned long long>(destroyUs), brokenBlocks, worldObj->getPendingLightingUpdateCount());
+		MC_LOG_WARN("wither", "destroyBlocksAround us=%llu blocks=%zu lightQueue=%d->%d\n",
+			static_cast<unsigned long long>(destroyUs), clearedBlocks.size(),
+			lightQueueBefore, worldObj->getPendingLightingUpdateCount());
 	}
 #endif
 }

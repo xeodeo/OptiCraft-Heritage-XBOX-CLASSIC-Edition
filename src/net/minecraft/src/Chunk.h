@@ -80,6 +80,9 @@ public:
 	bool setVegetationBlockIDWithMetadataForPopulation(int_t i, int_t j, int_t k,
 	                                                   int_t blockId, int_t metadata);
 	int_t flushPopulationSkylightColumns();
+	// Runs one column skylight relight + occlusion mark after a bulk block break
+	// cleared one or more blocks in local column (i, k) up to maxClearedY.
+	void relightClearedColumn(int_t i, int_t maxClearedY, int_t k);
 	bool replaceBlockIDForPopulation(int_t i, int_t j, int_t k,
 	                                 int_t expectedId, int_t newId);
 	virtual int_t getBlockMetadata(int_t i, int_t j, int_t k);

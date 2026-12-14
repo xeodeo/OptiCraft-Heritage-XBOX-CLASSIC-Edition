@@ -766,6 +766,16 @@ void Chunk::updateSkylightNeighborHeight(int_t i, int_t j, int_t minY, int_t max
 	isModified = true;
 }
 
+void Chunk::relightClearedColumn(int_t i, int_t maxClearedY, int_t k)
+{
+	if (!isValidLocalPosition(i, maxClearedY, k))
+		return;
+	const int_t oldHeight = heightMap[localColumnIndex(i, k)];
+	if (maxClearedY >= oldHeight - 1)
+		relightBlock(i, maxClearedY, k);
+	propagateSkylightOcclusion(i, k);
+}
+
 void Chunk::relightBlock(int_t i, int_t j, int_t k)
 {
 	const int_t columnIndex = k << 4 | i;
@@ -903,37 +913,48 @@ bool Chunk::setBlockIDWithMetadata(int_t i, int_t j, int_t k, int_t l, int_t i1)
 
 	section->setExtBlockMetadata(i, j & 15, k, i1);
 	CHUNKSET_MARK(setBlame, 0);
-	if (createdAboveHeight)
+	if (worldObj != nullptr && worldObj->isBulkBlockBreakActive() && l == 0 && !createdAboveHeight)
 	{
-		// Deferred to endPopulationFastPath() when this write is part of the
-		// active population step: see Chunk.h's skylightRegenPending for why.
-		if (worldObj != nullptr && worldObj->isPopulationFastPathChunk(this))
-			skylightRegenPending = true;
-		else
-			generateSkylightMap();
+		// Bulk block break (explosions / Wither): defer per-block column relights and
+		// single-cell light jobs until the whole crater is air (World::flushBulkBlockBreakLighting).
+		const bool opacityChanged = !validBlockId(oldId) || Block::lightOpacity[oldId] != 0;
+		worldObj->recordBulkBlockBreak(worldX, j, worldZ, opacityChanged);
+		CHUNKSET_MARK(setBlame, 1);
 	}
 	else
 	{
-		if (Block::lightOpacity[l] > 0)
+		if (createdAboveHeight)
 		{
-			if (j >= oldHeight)
-				relightBlock(i, j + 1, k);
+			// Deferred to endPopulationFastPath() when this write is part of the
+			// active population step: see Chunk.h's skylightRegenPending for why.
+			if (worldObj != nullptr && worldObj->isPopulationFastPathChunk(this))
+				skylightRegenPending = true;
+			else
+				generateSkylightMap();
 		}
-		else if (j == oldHeight - 1)
+		else
 		{
-			relightBlock(i, j, k);
+			if (Block::lightOpacity[l] > 0)
+			{
+				if (j >= oldHeight)
+					relightBlock(i, j + 1, k);
+			}
+			else if (j == oldHeight - 1)
+			{
+				relightBlock(i, j, k);
+			}
+			propagateSkylightOcclusion(i, k);
 		}
-		propagateSkylightOcclusion(i, k);
-	}
-	CHUNKSET_MARK(setBlame, 1);
+		CHUNKSET_MARK(setBlame, 1);
 
-	if (worldObj != nullptr)
-	{
-		worldObj->scheduleLightingUpdate(EnumSkyBlock::Block, worldX, j, worldZ, worldX, j, worldZ);
-		if (!worldObj->worldProvider->hasNoSky &&
-		    (!validBlockId(oldId) || Block::lightOpacity[oldId] != Block::lightOpacity[l]))
+		if (worldObj != nullptr)
 		{
-			worldObj->scheduleLightingUpdate(EnumSkyBlock::Sky, worldX, j, worldZ, worldX, j, worldZ);
+			worldObj->scheduleLightingUpdate(EnumSkyBlock::Block, worldX, j, worldZ, worldX, j, worldZ);
+			if (!worldObj->worldProvider->hasNoSky &&
+			    (!validBlockId(oldId) || Block::lightOpacity[oldId] != Block::lightOpacity[l]))
+			{
+				worldObj->scheduleLightingUpdate(EnumSkyBlock::Sky, worldX, j, worldZ, worldX, j, worldZ);
+			}
 		}
 	}
 

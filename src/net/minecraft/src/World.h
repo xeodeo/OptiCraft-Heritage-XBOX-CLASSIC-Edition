@@ -252,6 +252,40 @@ public:
 	bool batchPopulationLightingUpdate(EnumSkyBlock *type, int_t minX, int_t minY, int_t minZ,
 	                                   int_t maxX, int_t maxY, int_t maxZ);
 	void flushPopulationLightingBatches();
+
+	// Batches column skylight relights, lighting-queue boxes and render-dirty marks across
+	// multi-block breaks (Explosion::doExplosionB, EntityWither::destroyBlocksAround).
+	// Java 1.5.2 clears each block with per-block relightBlock / scheduleLightingUpdate /
+	// markBlockNeedsUpdate; on a Wither spawn blast (size 7, ~600-900 blocks) that queues
+	// 1,500+ single-cell light jobs and dirties overlapping chunk sections hundreds of times.
+	// Deferring relight + light scheduling until the crater is air produces the same final
+	// blocks, drops, light values and neighbor notifications in a single pass per section.
+	struct BulkClearedBlock
+	{
+		int_t x;
+		int_t y;
+		int_t z;
+		int_t oldId;
+	};
+	bool isBulkBlockBreakActive() const { return bulkBlockBreak.active; }
+	void recordBulkBlockBreak(int_t x, int_t y, int_t z, bool opacityChanged);
+	void flushBulkBlockBreakLighting();
+	void notifyBulkBlockBreakNeighbors(const std::vector<BulkClearedBlock> &cleared, bool passOldId);
+	class BulkBlockBreakScope
+	{
+	public:
+		explicit BulkBlockBreakScope(World *w);
+		~BulkBlockBreakScope();
+		void flushLighting();
+		BulkBlockBreakScope(const BulkBlockBreakScope &) = delete;
+		BulkBlockBreakScope &operator=(const BulkBlockBreakScope &) = delete;
+
+	private:
+		World *world;
+		bool ownsBulk;
+		bool ownsDirtyBatch;
+		bool flushed;
+	};
 	void markBlockNeedsUpdate(int_t i, int_t j, int_t k);
 	void markBlockForUpdate(int_t x, int_t y, int_t z);
 	void notifyBlockChange(int_t i, int_t j, int_t k, int_t l);
@@ -756,6 +790,32 @@ private:
 	std::array<PopulationLightingBatch,
 	           POPULATION_LIGHTING_TYPE_COUNT * POPULATION_LIGHTING_CHUNK_COUNT * WorldHeight::SECTION_COUNT>
 		populationLightingBatches{};
+	struct BulkBlockBreakColumn
+	{
+		int_t x;
+		int_t z;
+		int_t maxY;
+	};
+	struct BulkBlockBreakSection
+	{
+		int_t sectionX;
+		int_t sectionY;
+		int_t sectionZ;
+		int_t minX;
+		int_t minY;
+		int_t minZ;
+		int_t maxX;
+		int_t maxY;
+		int_t maxZ;
+		bool skyDirty;
+	};
+	struct BulkBlockBreakState
+	{
+		bool active = false;
+		std::vector<BulkBlockBreakColumn> columns;
+		std::vector<BulkBlockBreakSection> sections;
+	};
+	BulkBlockBreakState bulkBlockBreak;
 	long_t field_1019_F;
 	int_t thunderTime;
 	std::vector<Entity *> entitiesWithinAABBExcludingEntity;
