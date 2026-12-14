@@ -69,11 +69,19 @@ bool ItemMonsterPlacer::onItemUse(ItemStack *stack, EntityPlayer *player, World 
     if ((side == 1 && clickedBlock == Block::fence->blockID) || clickedBlock == Block::netherFence->blockID)
         yOffset = 0.5;
 
-    if (spawnCreature(world, stack->getItemDamage(), static_cast<double>(x) + 0.5,
-                      static_cast<double>(y) + yOffset, static_cast<double>(z) + 0.5) &&
-        !player->capabilities.isCreativeMode)
+    Entity *spawned = spawnCreatureEntity(world, stack->getItemDamage(), static_cast<double>(x) + 0.5,
+                                          static_cast<double>(y) + yOffset, static_cast<double>(z) + 0.5);
+    if (spawned != nullptr)
     {
-        --stack->stackSize;
+        // Java 1.5.2 ItemMonsterPlacer.java:61-63 - copy Anvil display name from spawn egg to mob.
+        if (spawned->isLiving() && stack->hasDisplayName())
+        {
+            static_cast<EntityLiving *>(spawned)->setCustomNameTag(stack->getDisplayName());
+        }
+        if (!player->capabilities.isCreativeMode)
+        {
+            --stack->stackSize;
+        }
     }
     return true;
 }

@@ -20,9 +20,13 @@ public:
     static std::map<int, int> getEnchantments(ItemStack *stack);
     static void setEnchantments(const std::map<int, int> &enchMap, ItemStack *stack);
     static int getEnchantmentModifierDamage(InventoryPlayer *inventory, const DamageSource &source);
+    static int getEnchantmentModifierDamage(ItemStack *const *stacks, int count, const DamageSource &source);
     static int getEnchantmentModifierLiving(InventoryPlayer *inventory, EntityLiving *living);
+    static int getEnchantmentModifierLiving(EntityLiving *attacker, EntityLiving *target);
     static int getKnockbackModifier(InventoryPlayer *inventory, EntityLiving *living);
+    static int getKnockbackModifier(EntityLiving *attacker, EntityLiving *target);
     static int getFireAspectModifier(InventoryPlayer *inventory, EntityLiving *living);
+    static int getFireAspectModifier(EntityLiving *attacker);
     static int getRespiration(InventoryPlayer *inventory);
     static int getEfficiencyModifier(InventoryPlayer *inventory);
     static int getUnbreakingModifier(InventoryPlayer *inventory);

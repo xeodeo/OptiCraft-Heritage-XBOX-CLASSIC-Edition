@@ -230,11 +230,40 @@ public:
 	MovingObjectPosition *rayTrace(double d, float f);
 	virtual int_t getMaxSpawnedInChunk();
 	virtual ItemStack *getHeldItem();
+	// Java 1.5.2 EntityLiving equipment, loot pickup, persistence and custom naming (#12).
+	virtual ItemStack *getCurrentItemOrArmor(int_t slot) const;
+	virtual ItemStack *getCurrentArmor(int_t armorSlot) const;
+	virtual void setCurrentItemOrArmor(int_t slot, ItemStack *stack);
+	bool hasAnyArmor() const;
+	void setEquipmentDropChance(int_t slot, float chance);
+	bool canPickUpLootEnabled() const { return canPickUpLoot; }
+	void setCanPickUpLoot(bool value) { canPickUpLoot = value; }
+	bool isNoDespawnRequired() const { return persistenceRequired; }
+	void setPersistenceRequired(bool value) { persistenceRequired = value; }
+	std::string getEntityName() override;
+	void setCustomNameTag(const std::string &name);
+	std::string getCustomNameTag() const;
+	bool hasCustomNameTag() const;
+	void setAlwaysRenderNameTag(bool visible);
+	bool getAlwaysRenderNameTag() const;
+
+	static int_t getArmorPosition(ItemStack *stack);
+	static Item *getArmorItemForSlot(int_t slot, int_t tier);
+	static const float enchantmentProbability[4];
+	static const float armorEnchantmentProbability[4];
+	static const float armorProbability[4];
+	static const float pickUpLootProbability[4];
+
 	virtual void initCreature() {}
 	void handleHealthUpdate(byte_t byte0) override;
 	virtual bool isPlayerSleeping();
 	virtual int_t getItemIcon(ItemStack *itemstack);
 	virtual int_t getItemIcon(ItemStack *itemstack, int_t renderPass);
+
+protected:
+	virtual void addRandomArmor();
+	virtual void enchantEquipment();
+	virtual void dropEquipment(bool recentlyHitByPlayer, int_t lootingLevel);
 
 public:
 	int_t  heartsHalvesLife;
@@ -321,6 +350,11 @@ private:
 protected:
 	int_t carryoverDamage;
 	CombatTracker *combatTracker;
+	// Java 1.5.2 EntityLiving.java:76-82 - 0 = held item, 1 = boots, 2 = legs, 3 = chest, 4 = helmet.
+	ItemStack *equipment[5];
+	float equipmentDropChances[5];
+	bool canPickUpLoot;
+	bool persistenceRequired;
 
 private:
 	struct PotionIdHash
