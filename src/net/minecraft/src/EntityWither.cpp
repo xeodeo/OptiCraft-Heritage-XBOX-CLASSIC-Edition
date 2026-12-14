@@ -23,6 +23,10 @@
 #include "PathNavigate.h"
 #include "PotionEffect.h"
 #include "World.h"
+#include "platform/Log.h"
+#if MC_LOG_LEVEL > 0
+#include "platform/PlatformCompat.h"
+#endif
 
 namespace
 {
@@ -107,6 +111,9 @@ const char *EntityWither::getEntityTexture()
 
 void EntityWither::onLivingUpdate()
 {
+#if MC_LOG_LEVEL > 0
+	const uint64_t witherTickStartUs = PlatformCompat::getMonotonicMicros();
+#endif
 	if (!worldObj->multiplayerWorld)
 		dataWatcher->updateObject(16, health);
 
@@ -196,10 +203,23 @@ void EntityWither::onLivingUpdate()
 				static_cast<double>(0.7f), static_cast<double>(0.7f), static_cast<double>(0.9f));
 		}
 	}
+#if MC_LOG_LEVEL > 0
+	const uint64_t witherTickUs = PlatformCompat::getMonotonicMicros() - witherTickStartUs;
+	if (witherTickUs >= 2000)
+	{
+		MC_LOG_WARN("wither", "onLivingUpdate us=%llu invul=%d armored=%d pos=(%d,%d,%d)\n",
+			static_cast<unsigned long long>(witherTickUs), func_82212_n(), armored ? 1 : 0,
+			MathHelper::floor_double(posX), MathHelper::floor_double(posY), MathHelper::floor_double(posZ));
+	}
+#endif
 }
 
 void EntityWither::updateAITasks()
 {
+#if MC_LOG_LEVEL > 0
+	const uint64_t aiStartUs = PlatformCompat::getMonotonicMicros();
+	int_t sideHeadQueries = 0;
+#endif
 	if (func_82212_n() > 0)
 	{
 		const int_t remaining = func_82212_n() - 1;
@@ -207,6 +227,12 @@ void EntityWither::updateAITasks()
 		{
 			delete worldObj->newExplosion(this, posX, posY + static_cast<double>(getEyeHeight()), posZ, 7.0f, false);
 			worldObj->playAuxSFX(1013, static_cast<int_t>(posX), static_cast<int_t>(posY), static_cast<int_t>(posZ), 0);
+#if MC_LOG_LEVEL > 0
+			const uint64_t spawnBlastUs = PlatformCompat::getMonotonicMicros() - aiStartUs;
+			MC_LOG_WARN("wither", "spawnBlast us=%llu pos=(%d,%d,%d)\n",
+				static_cast<unsigned long long>(spawnBlastUs),
+				MathHelper::floor_double(posX), MathHelper::floor_double(posY), MathHelper::floor_double(posZ));
+#endif
 		}
 		func_82215_s(remaining);
 		if (ticksExisted % 10 == 0)
@@ -252,6 +278,9 @@ void EntityWither::updateAITasks()
 		}
 		else
 		{
+#if MC_LOG_LEVEL > 0
+			++sideHeadQueries;
+#endif
 			std::vector<Entity *> candidates = worldObj->getEntitiesWithinAABB(typeid(EntityLiving),
 				boundingBox->expand(20.0, 8.0, 20.0));
 			for (std::size_t i = 0; i < candidates.size();)
@@ -290,12 +319,24 @@ void EntityWither::updateAITasks()
 
 	if (ticksExisted % 20 == 0)
 		heal(1);
+#if MC_LOG_LEVEL > 0
+	const uint64_t aiTotalUs = PlatformCompat::getMonotonicMicros() - aiStartUs;
+	if (aiTotalUs >= 2000)
+	{
+		MC_LOG_WARN("wither", "updateAITasks us=%llu sideQueries=%d breakTimer=%d\n",
+			static_cast<unsigned long long>(aiTotalUs), sideHeadQueries, field_82222_j);
+	}
+#endif
 }
 
 // Java World.destroyBlock(x, y, z, true) for every block of the 3x4x3 box around the Wither
 // (mobGriefing is always on: this port has no game rules yet).
 void EntityWither::destroyBlocksAround()
 {
+#if MC_LOG_LEVEL > 0
+	const uint64_t destroyStartUs = PlatformCompat::getMonotonicMicros();
+	int_t brokenBlocks = 0;
+#endif
 	const int_t baseY = MathHelper::floor_double(posY);
 	const int_t baseX = MathHelper::floor_double(posX);
 	const int_t baseZ = MathHelper::floor_double(posZ);
@@ -319,12 +360,26 @@ void EntityWither::destroyBlocksAround()
 				const int_t meta = worldObj->getBlockMetadata(x, y, z);
 				worldObj->playAuxSFX(2001, x, y, z, id + (meta << 12));
 				block->dropBlockAsItem(worldObj, x, y, z, meta, 0);
-				destroyed = worldObj->setBlockNotify152(x, y, z, 0, 0, 3) || destroyed;
+				if (worldObj->setBlockNotify152(x, y, z, 0, 0, 3))
+				{
+					destroyed = true;
+#if MC_LOG_LEVEL > 0
+					++brokenBlocks;
+#endif
+				}
 			}
 		}
 	}
 	if (destroyed)
 		worldObj->playAuxSFXAtEntity(nullptr, 1012, static_cast<int_t>(posX), static_cast<int_t>(posY), static_cast<int_t>(posZ), 0);
+#if MC_LOG_LEVEL > 0
+	if (brokenBlocks > 0)
+	{
+		const uint64_t destroyUs = PlatformCompat::getMonotonicMicros() - destroyStartUs;
+		MC_LOG_WARN("wither", "destroyBlocksAround us=%llu blocks=%d lightQueue=%d\n",
+			static_cast<unsigned long long>(destroyUs), brokenBlocks, worldObj->getPendingLightingUpdateCount());
+	}
+#endif
 }
 
 void EntityWither::func_82206_m()

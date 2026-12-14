@@ -14,6 +14,10 @@
 #include "PathPoint.h"
 #include "Vec3D.h"
 #include "World.h"
+#include "platform/Log.h"
+#if MC_LOG_LEVEL > 0
+#include "platform/PlatformCompat.h"
+#endif
 
 PathNavigate::PathNavigate(EntityLiving *entity, World *world, float range)
 	: theEntity(entity), worldObj(world), currentPath(), speed(0.0f), pathSearchRange(range),
@@ -121,8 +125,23 @@ PathEntity *PathNavigate::getPathToEntityLiving(EntityLiving *target)
 {
 	if (!canNavigate() || worldObj == nullptr || theEntity == nullptr || target == nullptr)
 		return nullptr;
-	return worldObj->getPathToEntity(theEntity, target, pathSearchRange,
+#if MC_LOG_LEVEL > 0
+	const uint64_t pathStartUs = PlatformCompat::getMonotonicMicros();
+#endif
+	PathEntity *path = worldObj->getPathToEntity(theEntity, target, pathSearchRange,
 		canPassOpenWoodenDoors, canPassClosedWoodenDoors, avoidsWater, canSwim);
+#if MC_LOG_LEVEL > 0
+	const uint64_t pathUs = PlatformCompat::getMonotonicMicros() - pathStartUs;
+	if (pathUs >= 2000)
+	{
+		MC_LOG_WARN("wither", "pathfind us=%llu range=%.1f found=%d pos=(%d,%d,%d)\n",
+			static_cast<unsigned long long>(pathUs), static_cast<double>(pathSearchRange),
+			path != nullptr ? 1 : 0,
+			MathHelper::floor_double(theEntity->posX), MathHelper::floor_double(theEntity->posY),
+			MathHelper::floor_double(theEntity->posZ));
+	}
+#endif
+	return path;
 }
 
 bool PathNavigate::func_48667_a(EntityLiving *target, float speedValue)

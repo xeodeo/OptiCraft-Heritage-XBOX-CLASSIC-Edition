@@ -21,7 +21,13 @@
 #include <cstdint>
 #include "BlockFire.h"
 #include "platform/Diagnostics.h"
+#include "platform/Log.h"
 #include "platform/PlatformTuning.h"
+#if MC_LOG_LEVEL > 0
+#include "EntityWither.h"
+#include "EntityWitherSkull.h"
+#include "platform/PlatformCompat.h"
+#endif
 
 
 std::size_t ChunkPosTupleHash::operator()(const ChunkPosTuple &p) const
@@ -60,6 +66,9 @@ void Explosion::doExplosionA()
         return;
     }
 
+#if MC_LOG_LEVEL > 0
+    const uint64_t expAStartUs = PlatformCompat::getMonotonicMicros();
+#endif
     float f = explosionSize;
     int_t i = 16;
 
@@ -177,6 +186,9 @@ void Explosion::doExplosionA()
     }
 
     explosionSize *= 2.0f;
+#if MC_LOG_LEVEL > 0
+    const uint64_t expARaysDoneUs = PlatformCompat::getMonotonicMicros();
+#endif
     int_t k  = MathHelper::floor_double(explosionX - (double)explosionSize - 1.0);
     int_t i1 = MathHelper::floor_double(explosionX + (double)explosionSize + 1.0);
     int_t k1 = MathHelper::floor_double(explosionY - (double)explosionSize - 1.0);
@@ -243,10 +255,29 @@ void Explosion::doExplosionA()
     }
 
     explosionSize = f;
+#if MC_LOG_LEVEL > 0
+    const uint64_t expADoneUs = PlatformCompat::getMonotonicMicros();
+    const uint64_t totalUs = expADoneUs - expAStartUs;
+    const bool isWitherBlast = exploder != nullptr &&
+        (dynamic_cast<EntityWither *>(exploder) != nullptr ||
+         dynamic_cast<EntityWitherSkull *>(exploder) != nullptr);
+    if (isWitherBlast || totalUs >= 3000)
+    {
+        MC_LOG_WARN("wither", "explosionA size=%.1f us=%llu (rays=%llu ent=%llu) blocks=%zu ents=%zu\n",
+            static_cast<double>(explosionSize), static_cast<unsigned long long>(totalUs),
+            static_cast<unsigned long long>(expARaysDoneUs - expAStartUs),
+            static_cast<unsigned long long>(expADoneUs - expARaysDoneUs),
+            destroyedBlockPositions.size(), entities.size());
+    }
+#endif
 }
 
 void Explosion::doExplosionB(bool flag)
 {
+#if MC_LOG_LEVEL > 0
+    const uint64_t expBStartUs = PlatformCompat::getMonotonicMicros();
+    const int_t lightQueueBefore = worldObj->getPendingLightingUpdateCount();
+#endif
     Random &random = worldObj->rand;
 #if PLATFORM_FLOAT_EXPLOSION_MATH
     const int_t originBlockX = MathHelper::floor_double(explosionX);
@@ -355,6 +386,19 @@ void Explosion::doExplosionB(bool flag)
                 worldObj->setBlockWithNotify(x, y, z, Block::fire->blockID);
         }
     }
+#if MC_LOG_LEVEL > 0
+    const uint64_t expBUs = PlatformCompat::getMonotonicMicros() - expBStartUs;
+    const bool isWitherBlast = exploder != nullptr &&
+        (dynamic_cast<EntityWither *>(exploder) != nullptr ||
+         dynamic_cast<EntityWitherSkull *>(exploder) != nullptr);
+    if (isWitherBlast || expBUs >= 3000)
+    {
+        const int_t lightQueueAfter = worldObj->getPendingLightingUpdateCount();
+        MC_LOG_WARN("wither", "explosionB size=%.1f us=%llu blocks=%zu lightQueue=%d->%d\n",
+            static_cast<double>(explosionSize), static_cast<unsigned long long>(expBUs),
+            blockList.size(), lightQueueBefore, lightQueueAfter);
+    }
+#endif
 }
 
 EntityLiving *Explosion::func_94613_c() const

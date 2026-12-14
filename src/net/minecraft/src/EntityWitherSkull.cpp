@@ -10,6 +10,10 @@
 #include "Potion.h"
 #include "PotionEffect.h"
 #include "World.h"
+#include "platform/Log.h"
+#if MC_LOG_LEVEL > 0
+#include "platform/PlatformCompat.h"
+#endif
 
 EntityWitherSkull::EntityWitherSkull(World *world)
 	: EntityFireball(world)
@@ -61,6 +65,9 @@ void EntityWitherSkull::onImpact(MovingObjectPosition *hit)
 {
 	if (worldObj->multiplayerWorld || hit == nullptr)
 		return;
+#if MC_LOG_LEVEL > 0
+	const uint64_t skullStartUs = PlatformCompat::getMonotonicMicros();
+#endif
 
 	if (hit->entityHit != nullptr)
 	{
@@ -90,6 +97,15 @@ void EntityWitherSkull::onImpact(MovingObjectPosition *hit)
 
 	delete worldObj->newExplosion(this, posX, posY, posZ, 1.0f, false);
 	setDead();
+#if MC_LOG_LEVEL > 0
+	const uint64_t skullUs = PlatformCompat::getMonotonicMicros() - skullStartUs;
+	if (skullUs >= 1000)
+	{
+		MC_LOG_WARN("wither", "skullImpact us=%llu blue=%d entityHit=%d lightQueue=%d\n",
+			static_cast<unsigned long long>(skullUs), isInvulnerable() ? 1 : 0,
+			hit->entityHit != nullptr ? 1 : 0, worldObj->getPendingLightingUpdateCount());
+	}
+#endif
 }
 
 bool EntityWitherSkull::canBeCollidedWith()

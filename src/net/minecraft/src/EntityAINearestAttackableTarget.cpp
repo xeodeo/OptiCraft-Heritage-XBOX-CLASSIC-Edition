@@ -7,6 +7,10 @@
 #include "EntityLiving.h"
 #include "EntityPlayer.h"
 #include "World.h"
+#include "platform/Log.h"
+#if MC_LOG_LEVEL > 0
+#include "platform/PlatformCompat.h"
+#endif
 
 EntityAINearestAttackableTarget::EntityAINearestAttackableTarget(EntityLiving *owner, const std::type_info &targetType,
 	float distance, int_t chance, bool checkSight)
@@ -53,6 +57,9 @@ bool EntityAINearestAttackableTarget::shouldExecute()
 		return false;
 	}
 
+#if MC_LOG_LEVEL > 0
+	const uint64_t scanStartUs = PlatformCompat::getMonotonicMicros();
+#endif
 	const std::vector<Entity *> &source = taskOwner->worldObj->getEntitiesWithinAABB(*targetClass,
 		taskOwner->boundingBox->expand((double)targetDistance, 4.0, (double)targetDistance));
 	std::vector<EntityLiving *> candidates;
@@ -67,15 +74,26 @@ bool EntityAINearestAttackableTarget::shouldExecute()
 	{
 		return taskOwner->getDistanceSqToEntity(left) < taskOwner->getDistanceSqToEntity(right);
 	});
+	bool foundTarget = false;
 	for (EntityLiving *candidate : candidates)
 	{
 		if (isSuitableTarget(candidate, false))
 		{
 			targetEntityId = candidate->entityId;
-			return true;
+			foundTarget = true;
+			break;
 		}
 	}
-	return false;
+#if MC_LOG_LEVEL > 0
+	const uint64_t scanUs = PlatformCompat::getMonotonicMicros() - scanStartUs;
+	if (scanUs >= 2000)
+	{
+		MC_LOG_WARN("wither", "targetScan us=%llu dist=%.1f src=%zu cand=%zu found=%d\n",
+			static_cast<unsigned long long>(scanUs), static_cast<double>(targetDistance),
+			source.size(), candidates.size(), foundTarget ? 1 : 0);
+	}
+#endif
+	return foundTarget;
 }
 
 void EntityAINearestAttackableTarget::startExecuting()
