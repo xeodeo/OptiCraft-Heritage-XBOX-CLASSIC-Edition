@@ -39,6 +39,8 @@ void GuiOtherSettingsOF::initGui()
 #if PLATFORM_XBOX
 	enumOptions.push_back(EnumOptions::SHOW_COORDINATES);
 	enumOptions.push_back(EnumOptions::FULLBRIGHT);
+	// LCE "paper doll" al agachar/correr/volar.
+	enumOptions.push_back(EnumOptions::ANIMATED_CHARACTER);
 #endif
 
 	StringTranslate *tr = StringTranslate::getInstance();

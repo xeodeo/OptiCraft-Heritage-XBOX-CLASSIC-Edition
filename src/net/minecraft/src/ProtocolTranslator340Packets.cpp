@@ -1077,6 +1077,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		w.i16(static_cast<int16_t>(food));
 		w.f32(saturation);
 		push(out, nHealth, w);
+		MC_LOG_WARN("nofall", "server health=%.1f food=%d", health, food);
 		return;
 	}
 	case cRespawn:

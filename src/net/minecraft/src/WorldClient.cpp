@@ -131,10 +131,12 @@ WorldClient::~WorldClient()
 void WorldClient::tick()
 {
 	setWorldTime(JavaArithmetic::longAdd(getWorldTime(), 1LL));
-#if PLATFORM_PS2
+#if PLATFORM_PS2 || PLATFORM_XBOX
 	// This override does not run World::tick(). Advance the client-only weather
 	// interpolation once per tick, including expiration of lightning flashes.
 	// Do not run the base world's server-side weather timers or simulation.
+	// User 27-11: on Xbox /weather rain and the "Clima" option did nothing because
+	// rainingStrength stayed at 0 (the client-side interpolation was never ticked).
 	updateWeather();
 #endif
 	int_t light = calculateSkylightSubtracted(1.0f);

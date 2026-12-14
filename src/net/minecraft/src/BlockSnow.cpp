@@ -20,7 +20,13 @@ BlockSnow::BlockSnow(int_t i, int_t j) : Block(i, j, Material::snow)
 
 AxisAlignedBB *BlockSnow::getCollisionBoundingBoxFromPool(World *world, int_t i, int_t j, int_t k)
 {
-	int_t l = world->getBlockMetadata(i, j, k) & 7;
+	const int_t meta = world->getBlockMetadata(i, j, k);
+	if ((meta & 8) != 0) // carpet from a 1.12.2 server (ProtocolTranslator340)
+	{
+		return AxisAlignedBB::getBoundingBoxFromPool((double)i, (double)j, (double)k,
+		                                             (double)i + 1.0, (double)j + 0.0625, (double)k + 1.0);
+	}
+	int_t l = meta & 7;
 	if (l >= 3)
 	{
 		return AxisAlignedBB::getBoundingBoxFromPool((double)i + minX, (double)j + minY, (double)k + minZ,
@@ -36,6 +42,8 @@ void BlockSnow::setBlockBoundsBasedOnState(IBlockAccess *iblockaccess, int_t i, 
 {
 	int_t l = iblockaccess->getBlockMetadata(i, j, k) & 7;
 	float f = (float)(2 * (1 + l)) / 16.0f;
+	if ((iblockaccess->getBlockMetadata(i, j, k) & 8) != 0)
+		f = 1.0f / 16.0f; // carpet from a 1.12.2 server
 	setBlockBounds(0.0f, 0.0f, 0.0f, 1.0f, f, 1.0f);
 }
 

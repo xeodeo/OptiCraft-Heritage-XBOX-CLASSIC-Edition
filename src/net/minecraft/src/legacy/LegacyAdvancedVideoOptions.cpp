@@ -450,6 +450,8 @@ void LegacyAdvancedVideoOptions::buildCategoryItems()
         addOption(EnumOptions::TIME);
         addOption(EnumOptions::AUTOSAVE_TICKS);
         addOption(EnumOptions::ANAGLYPH);
+        // "Muneco animado" (LCE paper doll).
+        addOption(EnumOptions::ANIMATED_CHARACTER);
         break;
 
     case Category::Hub:

@@ -82,7 +82,11 @@ static int_t getCreativeCategory(ItemStack *stack)
             (Block::torchWood != nullptr && id == Block::torchWood->blockID) ||
             (Block::enchantmentTable != nullptr && id == Block::enchantmentTable->blockID) ||
             (Block::bookShelf != nullptr && id == Block::bookShelf->blockID) ||
-            (Block::stoneOvenIdle != nullptr && id == Block::stoneOvenIdle->blockID))
+            (Block::stoneOvenIdle != nullptr && id == Block::stoneOvenIdle->blockID) ||
+            // Usuario 28-11: anadir huevo de dragon al creativo 1.2.5 "que pereza
+            // matar al dragon". En vanilla el huevo solo se consigue matandolo;
+            // en consola es util tenerlo accesible para builders/mapas.
+            (Block::dragonEgg != nullptr && id == Block::dragonEgg->blockID))
         {
             return CREATIVE_TAB_DECORATION;
         }

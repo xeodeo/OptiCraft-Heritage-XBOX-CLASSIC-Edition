@@ -204,6 +204,16 @@ void EntityEnderman::onLivingUpdate()
 		target = getTarget();
 		if (target != nullptr)
 		{
+			// Usuario 28-11 (opcion A en 1.2.5): el enderman enfurecido se tepeaba
+			// lejos y "se quedaba descargando" porque su chunk salia del render
+			// distance del jugador en SP y dejaba de tickearse. Al "tocar" aqui
+			// su propio chunk cada tick, el ChunkProvider lo mantiene cargado
+			// mientras tenga target y siga recibiendo updates. Si esta prueba
+			// sale bien, se porta a 1.5.2 igual.
+			const int_t cx = MathHelper::floor_double(posX) >> 4;
+			const int_t cz = MathHelper::floor_double(posZ) >> 4;
+			worldObj->getChunkFromChunkCoords(cx, cz);
+
 			EntityPlayer *player = dynamic_cast<EntityPlayer *>(target);
 			if (player != nullptr && shouldAttackPlayer(player))
 			{
@@ -331,6 +341,16 @@ bool EntityEnderman::teleportTo(double x, double y, double z)
 	}
 	worldObj->playSoundEffect(oldX, oldY, oldZ, "mob.endermen.portal", 1.0f, 1.0f);
 	worldObj->playSoundAtEntity(this, "mob.endermen.portal", 1.0f, 1.0f);
+
+	// Usuario 28-11 (opcion A): tras aceptar el teleport, si estamos enfurecidos
+	// forzar la carga del chunk destino para que el proximo tick nos encuentre
+	// vivos en vez de en un chunk descargado fuera del render distance.
+	if (getTarget() != nullptr)
+	{
+		const int_t cxDest = MathHelper::floor_double(posX) >> 4;
+		const int_t czDest = MathHelper::floor_double(posZ) >> 4;
+		worldObj->getChunkFromChunkCoords(cxDest, czDest);
+	}
 	return true;
 }
 

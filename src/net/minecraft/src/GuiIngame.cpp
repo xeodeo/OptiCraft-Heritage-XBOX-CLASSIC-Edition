@@ -1030,7 +1030,10 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 
 	renderBossHealth();
 	renderSaveIcon(sw, sh);
-	renderAnimatedCharacter(sw, sh);
+	// Opcion "Muneco animado" (LCE paper doll). Cortar la llamada completa
+	// cuando esta apagado evita todo el setup de slot y rotaciones.
+	if (mc->gameSettings->animatedCharacter)
+		renderAnimatedCharacter(sw, sh);
 
 	// [FIX DEFENSIVO] Verificación contra nullptr en mc->playerController antes de consultar shouldDrawHUD()
 	if (mc->playerController != nullptr && mc->playerController->shouldDrawHUD())

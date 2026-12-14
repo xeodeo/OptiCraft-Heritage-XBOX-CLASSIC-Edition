@@ -20,6 +20,28 @@ bool BlockFence::canPlaceBlockAt(World *world, int_t x, int_t y, int_t z)
 	return Block::canPlaceBlockAt(world, x, y, z);
 }
 
+// One box per axis (as 1.5.2 and 1.12): the single union box of a corner fence also
+// filled the inner corner, where the server lets the player stand (user 26-11 on the SMP).
+void BlockFence::getCollidingBoundingBoxes(World *world, int_t x, int_t y, int_t z, AxisAlignedBB *mask,
+                                           std::vector<AxisAlignedBB *> &list)
+{
+	const bool north = canConnectFenceTo(world, x, y, z - 1);
+	const bool south = canConnectFenceTo(world, x, y, z + 1);
+	const bool west = canConnectFenceTo(world, x - 1, y, z);
+	const bool east = canConnectFenceTo(world, x + 1, y, z);
+	const float lo = 6.0f / 16.0f, hi = 10.0f / 16.0f;
+	auto add = [&](float x0, float z0, float x1, float z1) {
+		AxisAlignedBB *bb = AxisAlignedBB::getBoundingBoxFromPool((double)x + x0, (double)y, (double)z + z0,
+		                                                          (double)x + x1, (double)y + 1.5, (double)z + z1);
+		if (mask->intersectsWith(bb))
+			list.push_back(bb);
+	};
+	if (north || south)
+		add(lo, north ? 0.0f : lo, hi, south ? 1.0f : hi);
+	if (west || east || (!north && !south))
+		add(west ? 0.0f : lo, lo, east ? 1.0f : hi, hi);
+}
+
 AxisAlignedBB *BlockFence::getCollisionBoundingBoxFromPool(World *world, int_t x, int_t y, int_t z)
 {
 	const bool north = canConnectFenceTo(world, x, y, z - 1);

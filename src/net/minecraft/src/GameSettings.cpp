@@ -104,6 +104,8 @@ void GameSettings::setDefaults()
     dolbyDigital = false;
     showCoordinates = false;
     fullbright = false;
+    // ON por defecto: ya se dibujaba antes de que la opcion existiera.
+    animatedCharacter = true;
 #if PLATFORM_XBOX
     hudSafeArea = 4;
 #else
@@ -922,6 +924,10 @@ void GameSettings::setOptionValue(const EnumOptions *enumoptions, int_t i)
     {
         fullbright = !fullbright;
     }
+    if (enumoptions == EnumOptions::ANIMATED_CHARACTER)
+    {
+        animatedCharacter = !animatedCharacter;
+    }
     saveOptions();
 }
 
@@ -1212,6 +1218,8 @@ std::string GameSettings::getKeyBinding(const EnumOptions *enumoptions)
         return s + (showCoordinates ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::FULLBRIGHT)
         return s + (fullbright ? uiText("ON") : uiText("OFF"));
+    if (enumoptions == EnumOptions::ANIMATED_CHARACTER)
+        return s + (animatedCharacter ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::SWAMP_COLORS)
         return s + (ofSwampColors ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::SMOOTH_BIOMES)

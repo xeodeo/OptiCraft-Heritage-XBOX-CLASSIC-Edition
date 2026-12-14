@@ -13,6 +13,8 @@ public:
 
 	bool canPlaceBlockAt(World *world, int_t x, int_t y, int_t z) override;
 	AxisAlignedBB *getCollisionBoundingBoxFromPool(World *world, int_t x, int_t y, int_t z) override;
+	void getCollidingBoundingBoxes(World *world, int_t x, int_t y, int_t z, AxisAlignedBB *mask,
+	                               std::vector<AxisAlignedBB *> &list) override;
 	void setBlockBoundsBasedOnState(IBlockAccess *iblockaccess, int_t x, int_t y, int_t z) override;
 	bool isOpaqueCube() override;
 	bool renderAsNormalBlock() override;

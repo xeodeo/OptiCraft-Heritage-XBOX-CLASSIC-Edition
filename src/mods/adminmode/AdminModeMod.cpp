@@ -3,6 +3,7 @@
 #include "mods/ModManager.h"
 
 #include "Minecraft.h"
+#include "platform/Log.h"
 #include "net/minecraft/src/AxisAlignedBB.h"
 #include "net/minecraft/src/Block.h"
 #include "net/minecraft/src/Container.h"
@@ -25,6 +26,7 @@
 #include "net/minecraft/src/MovementInput.h"
 #include "net/minecraft/src/MovingObjectPosition.h"
 #include "net/minecraft/src/NetClientHandler.h"
+#include "net/minecraft/src/Packet101CloseWindow.h"
 #include "net/minecraft/src/Packet14BlockDig.h"
 #include "net/minecraft/src/PlayerController.h"
 #include "net/minecraft/src/SoundManager.h"
@@ -148,6 +150,24 @@ const char *const kSignEn[] = {"OptiCraft", "Coordinates", "Name"};
 const char *const kOreEs[] = {"Diamante", "Oro", "Hierro", "Carbon", "Redstone", "Lapislazuli", "Esmeralda", "Generador", "Lava"};
 const char *const kOreEn[] = {"Diamond", "Gold", "Iron", "Coal", "Redstone", "Lapis", "Emerald", "Spawner", "Lava"};
 const int kOreId[] = {56, 14, 15, 16, 73, 21, 129, 52, 11};
+// BlockESP: the ore and its storage block count as the same search
+// (diamond ore + diamond block, iron ore + iron block...), plus lit redstone ore and flowing lava.
+bool espMatches(int target, int id)
+{
+    if (id == target)
+        return true;
+    switch (target)
+    {
+    case 56: return id == 57;               // diamond
+    case 14: return id == 41;               // gold
+    case 15: return id == 42;               // iron
+    case 21: return id == 22;               // lapis
+    case 129: return id == 133;             // emerald
+    case 73: return id == 74 || id == 152;  // redstone (lit ore, block)
+    case 11: return id == 10;               // lava
+    default: return false;
+    }
+}
 const char *const kBuildEs[] = {"Poste", "Pared", "Suelo"};
 const char *const kBuildEn[] = {"Pole", "Wall", "Floor"};
 const char *const kDupeEs[] = {"Mano", "Llenar pila", "Inventario"};
@@ -192,7 +212,7 @@ const ModuleDef kModules[COUNT] = {
     {"day", "Day", "Day", "Siempre de dia", "Always daytime", 0, 0, nullptr, nullptr, false},
     {"derp", "Derp", "Derp", "La cabeza gira sola (se ve en 3a persona)", "Head spins on its own (seen in 3rd person)", 2, 0, kDerpEs, kDerpEn, false},
     {"nametags", "Disable Nametags", "Disable Nametags", "Oculta los nombres sobre los jugadores", "Hides the names above players", 0, 0, nullptr, nullptr, false},
-    {"dupe", "Dupe", "Dupe", "Duplica (A = hacerlo). En servidor usa el plugin OptiDupe (/optidupe)", "Duplicates (A = do it). On a server it uses the OptiDupe plugin (/optidupe)", 3, 0, kDupeEs, kDupeEn, false},
+    {"dupe", "Dupe", "Dupe", "Duplica (A = hacerlo). En servidor: dupe sin plugin (experimental)", "Duplicates (A = do it). On a server: dupe without plugin (experimental)", 3, 0, kDupeEs, kDupeEn, false},
     {"esp", "ESP", "ESP", "Cajas alrededor de jugadores/criaturas", "Boxes around players/mobs", 3, 1, kTargetEs, kTargetEn, false},
     {"fastbreak", "FastBreak", "FastBreak", "Rompe bloques mas rapido y sin espera", "Breaks blocks faster with no delay", 2, 0, kFastEs, kFastEn, false},
     {"fastplace", "FastPlace", "FastPlace", "Pone bloques sin espera", "Places blocks with no delay", 0, 0, nullptr, nullptr, false},
@@ -374,15 +394,73 @@ void AdminModeMod::setModuleState(int m, bool on)
     refreshFlags();
 }
 
+void AdminModeMod::serverDupeNoPlugin(EntityPlayerSP *p, int mode)
+{
+    // Dupe por desync de transaccion sobre el inventario propio (windowId 0):
+    // coger la pila al cursor, tirarla fuera (-999) y CERRAR la ventana antes
+    // de que el server confirme la transaccion. Un server vulnerable reañade la
+    // pila mientras el item tirado ya existe en el suelo -> copia. Paper moderno
+    // lo parchea y resincroniza. Experimental, hay que probarlo en vivo.
+    if (p == nullptr || p->inventory == nullptr || m_mc == nullptr)
+        return;
+    PlayerController *pc = m_mc->playerController;
+    NetClientHandler *net = m_mc->getSendQueue();
+    if (pc == nullptr || net == nullptr)
+    {
+        chat("Dupe: sin conexion al servidor", "Dupe: no server connection");
+        return;
+    }
+    InventoryPlayer *inv = p->inventory;
+    const int win = (p->craftingInventory != nullptr) ? p->craftingInventory->windowId : 0;
+
+    // Slots del contenedor del inventario: main = 9..35, hotbar = 36..44.
+    std::vector<int> slots;
+    if (mode == 2) // Inventario entero
+    {
+        for (int s = 9; s <= 44; ++s)
+        {
+            int idx = (s >= 36) ? (s - 36) : s; // mainInventory[0..35]
+            ItemStack *it = inv->mainInventory[idx];
+            if (it != nullptr && it->stackSize > 0)
+                slots.push_back(s);
+        }
+    }
+    else // Mano / Llenar: la pila en la mano
+    {
+        int h = std::clamp(inv->currentItem, 0, 8);
+        ItemStack *it = inv->mainInventory[h];
+        if (it == nullptr || it->stackSize <= 0)
+        {
+            chat("Dupe: no tienes nada en la mano", "Dupe: nothing in your hand");
+            return;
+        }
+        slots.push_back(36 + h);
+    }
+
+    for (int s : slots)
+    {
+        // Experimento cofre: coger la pila al cursor y CERRAR la ventana con el
+        // item en el cursor (carrera close). En un server "acepta-todo" el item
+        // puede quedar en el inventario Y soltarse. Sin tirar con -999.
+        pc->windowClick(win, s, 0, false, p);               // coger pila al cursor
+        net->addToSendQueue(new Packet101CloseWindow(win)); // cerrar con item en cursor
+    }
+    chat("Dupe (sin plugin): hecho. Recoge lo que caiga; si el server lo rechaza, se revierte.",
+         "Dupe (no plugin): done. Pick up what drops; if the server rejects it, it reverts.");
+}
+
 void AdminModeMod::doDupe(EntityPlayerSP *p, int mode)
 {
     if (p == nullptr || p->inventory == nullptr || m_mc == nullptr || m_mc->theWorld == nullptr)
         return;
     mode = std::clamp(mode, 0, 2);
+    MC_LOG_WARN("dupe", "doDupe mode=%d mp=%d\n", mode, (int)m_mc->theWorld->multiplayerWorld);
     if (m_mc->theWorld->multiplayerWorld)
     {
-        // The server owns the inventory: ask the OptiDupe plugin (no op needed).
-        p->sendChatMessage(std::string("/optidupe ") + kDupeCmd[mode]);
+        // "Sin plugin": intento de dupe por desync de ventana. EXPERIMENTAL --
+        // Paper moderno suele parchearlo; si cuela aparece una copia en el
+        // suelo, si no el server resincroniza el inventario.
+        serverDupeNoPlugin(p, mode);
         return;
     }
     InventoryPlayer *inv = p->inventory;
@@ -1304,7 +1382,7 @@ void AdminModeMod::tickBlockEsp(EntityPlayerSP *p)
             for (int z = m_scanCZ - R; z <= m_scanCZ + R; ++z)
             {
                 const int id = w->getBlockId(x, y, z);
-                const bool match = id == target || (target == 73 && id == 74) || (target == 11 && id == 10);
+                const bool match = espMatches(target, id);
                 if (match && m_blockScan.size() < 400)
                     m_blockScan.push_back({x, y, z});
             }
