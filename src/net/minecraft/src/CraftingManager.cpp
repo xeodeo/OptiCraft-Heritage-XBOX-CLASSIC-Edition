@@ -63,7 +63,8 @@ CraftingManager::CraftingManager()
 	RecipesDyes().addRecipes(this);
 
 	addRecipe(new ItemStack(Item::paper, 3),                  { "###", '#', Item::reed });
-	addRecipe(new ItemStack(Item::book, 1),                   { "#", "#", "#", '#', Item::paper });
+	// Java 1.5.2 CraftingManager.java:29 - books require 3 paper + 1 leather (shapeless since 1.3.1).
+	addShapelessRecipe(new ItemStack(Item::book, 1),          { Item::paper, Item::paper, Item::paper, Item::leather });
 	addRecipe(new ItemStack(Block::fence, 2),                 { "###", "###", '#', Item::stick });
 	addRecipe(new ItemStack(Block::netherFence, 6),           { "###", "###", '#', Block::netherBrick });
 	addRecipe(new ItemStack(Block::fenceGate, 1),             { "#W#", "#W#", '#', Item::stick, 'W', Block::planks });
@@ -91,7 +92,8 @@ CraftingManager::CraftingManager()
 	addRecipe(new ItemStack(Item::doorWood, 1),               { "##", "##", "##", '#', Block::planks });
 	addRecipe(new ItemStack(Block::trapdoor, 2),              { "###", "###", '#', Block::planks });
 	addRecipe(new ItemStack(Item::doorSteel, 1),              { "##", "##", "##", '#', Item::ingotIron });
-	addRecipe(new ItemStack(Item::sign, 1),                   { "###", "###", " X ", '#', Block::planks, 'X', Item::stick });
+	// Java 1.5.2 CraftingManager.java:62 - crafting signs yields 3 (since 1.3.1).
+	addRecipe(new ItemStack(Item::sign, 3),                   { "###", "###", " X ", '#', Block::planks, 'X', Item::stick });
 	addRecipe(new ItemStack(Item::cake, 1),                   { "AAA", "BEB", "CCC", 'A', Item::bucketMilk, 'B', Item::sugar, 'C', Item::wheat, 'E', Item::egg });
 	addRecipe(new ItemStack(Item::sugar, 1),                  { "#", '#', Item::reed });
 	addRecipe(new ItemStack(Block::planks, 4, 0),             { "#", '#', new ItemStack(Block::wood, 1, 0) });
@@ -128,7 +130,9 @@ CraftingManager::CraftingManager()
 	addRecipe(new ItemStack(Block::stairsStoneBrickSmooth, 4), { "#  ", "## ", "###", '#', Block::stoneBrick });
 	addRecipe(new ItemStack(Block::stairsNetherBrick, 4),     { "#  ", "## ", "###", '#', Block::netherBrick });
 	addRecipe(new ItemStack(Item::painting, 1),               { "###", "#X#", "###", '#', Item::stick, 'X', Block::cloth });
-	addRecipe(new ItemStack(Item::appleGold, 1),              { "###", "#X#", "###", '#', Item::goldNugget, 'X', Item::appleRed });
+	addRecipe(new ItemStack(Item::appleGold, 1, 0),           { "###", "#X#", "###", '#', Item::goldNugget, 'X', Item::appleRed });
+	// Java 1.5.2 CraftingManager.java:106 - Enchanted Golden Apple (damage 1, 8 blocks of gold).
+	addRecipe(new ItemStack(Item::appleGold, 1, 1),           { "###", "#X#", "###", '#', Block::blockGold, 'X', Item::appleRed });
 	addRecipe(new ItemStack(Block::lever, 1),                 { "X", "#", '#', Block::cobblestone, 'X', Item::stick });
 	addRecipe(new ItemStack(Block::torchRedstoneActive, 1),   { "X", "#", '#', Item::stick, 'X', Item::redstone });
 	addRecipe(new ItemStack(Item::redstoneRepeater, 1),       { "#X#", "III", '#', Block::torchRedstoneActive, 'X', Item::redstone, 'I', Block::stone });
@@ -157,7 +161,8 @@ CraftingManager::CraftingManager()
 	addRecipe(new ItemStack(Block::anvil, 1),                 { "III", " i ", "iii", 'I', Block::blockSteel, 'i', Item::ingotIron });
 	addRecipe(new ItemStack(Item::itemFrame, 1),              { "###", "#X#", "###", '#', Item::stick, 'X', Item::leather });
 	addRecipe(new ItemStack(Item::emptyMap, 1),              { "###", "#X#", "###", '#', Item::paper, 'X', Item::compass });
-	addShapelessRecipe(new ItemStack(Item::carrotOnAStick, 1), { Item::fishingRod, Item::carrot });
+	// Java 1.5.2 CraftingManager.java:96 - shaped 2x2 carrot on a stick preserving fishing rod NBT.
+	addRecipe(new ItemStack(Item::carrotOnAStick, 1),         { "# ", " X", '#', Item::fishingRod, 'X', Item::carrot })->func_92100_c();
 	addShapelessRecipe(new ItemStack(Item::writableBook, 1),   { Item::book, Item::feather, new ItemStack(Item::dyePowder, 1, 0) });
 	recipes.push_back(new RecipesMapCloning());
 	recipes.push_back(new RecipesMapExtending());
@@ -170,7 +175,7 @@ CraftingManager::CraftingManager()
 	MC_LOG_INFO("recipe", "%u recipes\n", static_cast<unsigned>(recipes.size()));
 }
 
-void CraftingManager::addRecipe(ItemStack *itemstack, std::initializer_list<RecipeArg> args)
+ShapedRecipes *CraftingManager::addRecipe(ItemStack *itemstack, std::initializer_list<RecipeArg> args)
 {
 	std::string shape;
 	int_t width = 0;
@@ -215,7 +220,9 @@ void CraftingManager::addRecipe(ItemStack *itemstack, std::initializer_list<Reci
 			items[i] = nullptr;
 	}
 
-	recipes.push_back(new ShapedRecipes(width, height, items, itemstack));
+	ShapedRecipes *recipe = new ShapedRecipes(width, height, items, itemstack);
+	recipes.push_back(recipe);
+	return recipe;
 }
 
 void CraftingManager::addShapelessRecipe(ItemStack *itemstack, std::initializer_list<RecipeArg> args)

@@ -2,6 +2,7 @@
 
 #include "ItemStack.h"
 #include "InventoryCrafting.h"
+#include "NBTTagCompound.h"
 
 ShapedRecipes::ShapedRecipes(int_t width, int_t height, ItemStack **items, ItemStack *output) :
     recipeOutputItemID(output->itemID),
@@ -78,10 +79,33 @@ bool ShapedRecipes::checkMatch(InventoryCrafting *inventorycrafting, int_t offX,
 
 ItemStack* ShapedRecipes::getCraftingResult(InventoryCrafting *inventorycrafting)
 {
-    return new ItemStack(recipeOutput->itemID, recipeOutput->stackSize, recipeOutput->getItemDamage());
+    // Java 1.5.2 ShapedRecipes.java:76-88 - clone output and optionally copy ingredient NBT.
+    ItemStack *result = recipeOutput->copy();
+    if (copyIngredientNbt && inventorycrafting != nullptr)
+    {
+        for (int_t i = 0; i < inventorycrafting->getSizeInventory(); ++i)
+        {
+            ItemStack *ingredient = inventorycrafting->getStackInSlot(i);
+            if (ingredient != nullptr && ingredient->hasTagCompound())
+            {
+                NBTTagCompound *tagCopy = dynamic_cast<NBTTagCompound *>(ingredient->getTagCompound()->copy());
+                if (tagCopy != nullptr)
+                {
+                    result->setTagCompound(tagCopy);
+                }
+            }
+        }
+    }
+    return result;
 }
 
 int_t ShapedRecipes::getRecipeSize()
 {
     return recipeWidth * recipeHeight;
+}
+
+ShapedRecipes *ShapedRecipes::func_92100_c()
+{
+    copyIngredientNbt = true;
+    return this;
 }

@@ -16,6 +16,8 @@ public:
     bool matches(InventoryCrafting *inventorycrafting) override;
     ItemStack* getCraftingResult(InventoryCrafting *inventorycrafting) override;
     int_t getRecipeSize() override;
+    // Java 1.5.2 ShapedRecipes.java:95 - preserve ingredient NBT on output (e.g. carrot on a stick).
+    ShapedRecipes *func_92100_c();
 
     const int_t recipeOutputItemID;
 
@@ -31,4 +33,5 @@ private:
     int_t recipeHeight;
     ItemStack **recipeItems;
     ItemStack *recipeOutput;
+    bool copyIngredientNbt = false;
 };
