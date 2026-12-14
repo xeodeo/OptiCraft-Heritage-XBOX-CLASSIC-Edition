@@ -17,6 +17,7 @@
 #include "EnchantmentHelper.h"
 #include "EntityGhast.h"
 #include "EntityCreeper.h"
+#include "EntityItem.h"
 #include "EntityXPOrb.h"
 #include "EntityBodyHelper.h"
 #include "EntityJumpHelper.h"
@@ -26,9 +27,12 @@
 #include "PathNavigate.h"
 #include "EnumCreatureAttribute.h"
 #include "NBTTagList.h"
+#include "NBTTagFloat.h"
 #include "PotionEffect.h"
 #include "Potion.h"
 #include "Item.h"
+#include "ItemArmor.h"
+#include "ItemSword.h"
 #include "ItemStack.h"
 #include "MathHelper.h"
 #include "java/Math.h"
@@ -92,6 +96,12 @@ bool isRemoteLivingPhysicsTick(const EntityLiving *entity, int_t tick)
 }
 }
 #endif
+
+// Java 1.5.2 EntityLiving.java:10-13 - difficulty-scaled probabilities [Peaceful, Easy, Normal, Hard].
+const float EntityLiving::enchantmentProbability[4]      = { 0.0f, 0.0f, 0.1f,  0.2f  };
+const float EntityLiving::armorEnchantmentProbability[4] = { 0.0f, 0.0f, 0.25f, 0.5f  };
+const float EntityLiving::armorProbability[4]            = { 0.0f, 0.0f, 0.05f, 0.07f };
+const float EntityLiving::pickUpLootProbability[4]       = { 0.0f, 0.1f, 0.15f, 0.45f };
 
 EntityLiving::EntityLiving(World *world)
 	: Entity(world)
@@ -158,6 +168,13 @@ EntityLiving::EntityLiving(World *world)
 	recentlyHit = 0;
 	combatTracker = new CombatTracker(this);
 	carryoverDamage = 0;
+	for (int_t i = 0; i < 5; ++i)
+	{
+		equipment[i] = nullptr;
+		equipmentDropChances[i] = 0.085f;
+	}
+	canPickUpLoot = false;
+	persistenceRequired = false;
 	potionsNeedUpdate = true;
 	currentTarget = nullptr;
 	numTicksToChaseTarget = 0;
@@ -169,6 +186,10 @@ EntityLiving::EntityLiving(World *world)
 	health = 20;
 	prevHealth = 0;
 	preventEntitySpawning = true;
+	if (!dataWatcher->hasObject(5))
+		dataWatcher->addObject(5, std::string());
+	if (!dataWatcher->hasObject(6))
+		dataWatcher->addObject(6, static_cast<byte_t>(0));
 	if (!dataWatcher->hasObject(8))
 		dataWatcher->addObject(8, (int_t)0);
 	if (!dataWatcher->hasObject(9))
@@ -181,6 +202,11 @@ EntityLiving::EntityLiving(World *world)
 
 EntityLiving::~EntityLiving()
 {
+	for (int_t i = 0; i < 5; ++i)
+	{
+		delete equipment[i];
+		equipment[i] = nullptr;
+	}
 	for (auto &entry : activePotionsMap)
 		delete entry.second;
 	activePotionsMap.clear();
@@ -220,6 +246,10 @@ EntityLiving *EntityLiving::func_94060_bK() const
 
 void EntityLiving::entityInit()
 {
+	if (!dataWatcher->hasObject(5))
+		dataWatcher->addObject(5, std::string());
+	if (!dataWatcher->hasObject(6))
+		dataWatcher->addObject(6, static_cast<byte_t>(0));
 	if (!dataWatcher->hasObject(8))
 		dataWatcher->addObject(8, (int_t)0);
 	if (!dataWatcher->hasObject(9))
@@ -508,7 +538,18 @@ int_t EntityLiving::getMaxHealth() const
 
 int_t EntityLiving::getTotalArmorValue() const
 {
-	return 0;
+	// Java 1.5.2 EntityLiving.java:756-767 - sum damageReduceAmount across worn ItemArmor pieces.
+	int_t total = 0;
+	for (int_t i = 0; i < 5; ++i)
+	{
+		ItemStack *stack = equipment[i];
+		if (stack != nullptr)
+		{
+			if (ItemArmor *armor = dynamic_cast<ItemArmor *>(stack->getItem()))
+				total += armor->damageReduceAmount;
+		}
+	}
+	return total;
 }
 
 void EntityLiving::setHealth(int_t value)
@@ -1167,7 +1208,7 @@ int_t EntityLiving::applyArmorCalculations(const DamageSource &source, int_t dam
 	return damage;
 }
 
-int_t EntityLiving::applyPotionDamageCalculations(const DamageSource &, int_t damage)
+int_t EntityLiving::applyPotionDamageCalculations(const DamageSource &source, int_t damage)
 {
 	Potion::initPotions();
 	if (isPotionActive(Potion::resistance))
@@ -1178,6 +1219,23 @@ int_t EntityLiving::applyPotionDamageCalculations(const DamageSource &, int_t da
 			int_t reduction = JavaArithmetic::intMul(JavaArithmetic::intAdd(effect->getAmplifier(), 1), 5);
 			int_t scaledDamage = JavaArithmetic::intAdd(
 				JavaArithmetic::intMul(damage, JavaArithmetic::intSub(25, reduction)), carryoverDamage);
+			damage = scaledDamage / 25;
+			carryoverDamage = scaledDamage % 25;
+		}
+	}
+	// Java 1.5.2 EntityLiving.java:793-807 - apply armor enchantment protection for mobs
+	// (EntityPlayer applies its own InventoryPlayer armor enchantments in its override).
+	if (damage <= 0)
+		return 0;
+	if (!isPlayer())
+	{
+		int_t enchMod = EnchantmentHelper::getEnchantmentModifierDamage(equipment, 5, source);
+		if (enchMod > 20)
+			enchMod = 20;
+		if (enchMod > 0)
+		{
+			int_t factor = JavaArithmetic::intSub(25, enchMod);
+			int_t scaledDamage = JavaArithmetic::intAdd(JavaArithmetic::intMul(damage, factor), carryoverDamage);
 			damage = scaledDamage / 25;
 			carryoverDamage = scaledDamage % 25;
 		}
@@ -1286,6 +1344,7 @@ void EntityLiving::onDeath(const DamageSource &source)
 		if (!isChild())
 		{
 			dropFewItems(recentlyHit > 0, looting);
+			dropEquipment(recentlyHit > 0, looting);
 			if (recentlyHit > 0)
 			{
 				int_t rareRoll = rand.nextInt(200) - looting;
@@ -1495,6 +1554,20 @@ void EntityLiving::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 	nbttagcompound->setShort("HurtTime", JavaArithmetic::shortFromBits(static_cast<ushort_t>(hurtTime)));
 	nbttagcompound->setShort("DeathTime", JavaArithmetic::shortFromBits(static_cast<ushort_t>(deathTime)));
 	nbttagcompound->setShort("AttackTime", JavaArithmetic::shortFromBits(static_cast<ushort_t>(attackTime)));
+	// Java 1.5.2 EntityLiving.java:1074-1107 - persist mob equipment, drop chances, pickup, persistence and custom name.
+	nbttagcompound->setBoolean("CanPickUpLoot", canPickUpLoot);
+	nbttagcompound->setBoolean("PersistenceRequired", persistenceRequired);
+	{
+		NBTTagList *eqList = new NBTTagList();
+		for (int_t i = 0; i < 5; ++i)
+		{
+			NBTTagCompound *slotTag = new NBTTagCompound();
+			if (equipment[i] != nullptr)
+				equipment[i]->writeToNBT(slotTag);
+			eqList->appendTag(slotTag);
+		}
+		nbttagcompound->setTag("Equipment", eqList);
+	}
 	if (!activePotionsMap.empty())
 	{
 		NBTTagList *effects = new NBTTagList();
@@ -1514,6 +1587,16 @@ void EntityLiving::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 		}
 		nbttagcompound->setTag("ActiveEffects", effects);
 	}
+	{
+		NBTTagList *chancesList = new NBTTagList();
+		for (int_t i = 0; i < 5; ++i)
+		{
+			chancesList->appendTag(new NBTTagFloat(equipmentDropChances[i]));
+		}
+		nbttagcompound->setTag("DropChances", chancesList);
+	}
+	nbttagcompound->setString("CustomName", getCustomNameTag());
+	nbttagcompound->setBoolean("CustomNameVisible", getAlwaysRenderNameTag());
 }
 
 void EntityLiving::readEntityFromNBT(NBTTagCompound *nbttagcompound)
@@ -1524,6 +1607,42 @@ void EntityLiving::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 	hurtTime   = nbttagcompound->getShort("HurtTime");
 	deathTime  = nbttagcompound->getShort("DeathTime");
 	attackTime = nbttagcompound->getShort("AttackTime");
+	// Java 1.5.2 EntityLiving.java:1119-1150 - restore mob equipment, drop chances, pickup, persistence and custom name.
+	setCanPickUpLoot(nbttagcompound->getBoolean("CanPickUpLoot"));
+	persistenceRequired = nbttagcompound->getBoolean("PersistenceRequired");
+	if (nbttagcompound->hasKey("CustomName"))
+	{
+		const std::string savedName = nbttagcompound->getString("CustomName");
+		if (!savedName.empty())
+			setCustomNameTag(savedName);
+	}
+	setAlwaysRenderNameTag(nbttagcompound->getBoolean("CustomNameVisible"));
+	if (nbttagcompound->hasKey("Equipment"))
+	{
+		NBTTagList *eqList = nbttagcompound->getTagList("Equipment");
+		if (eqList != nullptr)
+		{
+			const int_t count = std::min<int_t>(5, eqList->tagCount());
+			for (int_t i = 0; i < count; ++i)
+			{
+				NBTTagCompound *slotTag = dynamic_cast<NBTTagCompound *>(eqList->tagAt(i));
+				setCurrentItemOrArmor(i, slotTag != nullptr ? ItemStack::loadItemStackFromNBT(slotTag) : nullptr);
+			}
+		}
+	}
+	if (nbttagcompound->hasKey("DropChances"))
+	{
+		NBTTagList *chancesList = nbttagcompound->getTagList("DropChances");
+		if (chancesList != nullptr)
+		{
+			const int_t count = std::min<int_t>(5, chancesList->tagCount());
+			for (int_t i = 0; i < count; ++i)
+			{
+				if (NBTTagFloat *fTag = dynamic_cast<NBTTagFloat *>(chancesList->tagAt(i)))
+					equipmentDropChances[i] = fTag->floatValue;
+			}
+		}
+	}
 
 	for (auto &entry : activePotionsMap)
 		delete entry.second;
@@ -1701,6 +1820,88 @@ void EntityLiving::onLivingUpdate()
 			if (entity->canBePushed())
 			{
 				collideWithEntity(entity);
+			}
+		}
+	}
+
+	// Java 1.5.2 EntityLiving.java:1252-1304 - pick up dropped weapons/armor when CanPickUpLoot is enabled.
+	if (!worldObj->multiplayerWorld && canPickUpLoot && !isDead && health > 0 &&
+	    worldObj->getGameRules().getGameRuleBooleanValue("mobGriefing"))
+	{
+		std::vector<Entity *> items = worldObj->getEntitiesWithinAABB(typeid(EntityItem), boundingBox->expand(1.0, 0.0, 1.0));
+		for (Entity *ent : items)
+		{
+			EntityItem *itemEnt = dynamic_cast<EntityItem *>(ent);
+			if (itemEnt == nullptr || itemEnt->isDead || itemEnt->getEntityItem() == nullptr)
+				continue;
+			ItemStack *groundStack = itemEnt->getEntityItem();
+			const int_t slot = getArmorPosition(groundStack);
+			if (slot < 0 || slot >= 5)
+				continue;
+
+			bool shouldEquip = true;
+			ItemStack *current = getCurrentItemOrArmor(slot);
+			if (current != nullptr)
+			{
+				if (slot == 0)
+				{
+					ItemSword *groundSword = dynamic_cast<ItemSword *>(groundStack->getItem());
+					ItemSword *curSword = dynamic_cast<ItemSword *>(current->getItem());
+					if (groundSword != nullptr && curSword == nullptr)
+					{
+						shouldEquip = true;
+					}
+					else if (groundSword != nullptr && curSword != nullptr)
+					{
+						const int_t gDmg = groundSword->getDamageVsEntity(this);
+						const int_t cDmg = curSword->getDamageVsEntity(this);
+						if (gDmg == cDmg)
+							shouldEquip = groundStack->getItemDamage() > current->getItemDamage() ||
+							              (groundStack->hasTagCompound() && !current->hasTagCompound());
+						else
+							shouldEquip = gDmg > cDmg;
+					}
+					else
+					{
+						shouldEquip = false;
+					}
+				}
+				else
+				{
+					ItemArmor *groundArmor = dynamic_cast<ItemArmor *>(groundStack->getItem());
+					ItemArmor *curArmor = dynamic_cast<ItemArmor *>(current->getItem());
+					if (groundArmor != nullptr && curArmor == nullptr)
+					{
+						shouldEquip = true;
+					}
+					else if (groundArmor != nullptr && curArmor != nullptr)
+					{
+						if (groundArmor->damageReduceAmount == curArmor->damageReduceAmount)
+							shouldEquip = groundStack->getItemDamage() > current->getItemDamage() ||
+							              (groundStack->hasTagCompound() && !current->hasTagCompound());
+						else
+							shouldEquip = groundArmor->damageReduceAmount > curArmor->damageReduceAmount;
+					}
+					else
+					{
+						shouldEquip = false;
+					}
+				}
+			}
+
+			if (shouldEquip)
+			{
+				if (current != nullptr && rand.nextFloat() - 0.1f < equipmentDropChances[slot])
+				{
+					// Detach before setCurrentItemOrArmor so entityDropItem takes ownership cleanly.
+					equipment[slot] = nullptr;
+					entityDropItem(current, 0.0f);
+				}
+				ItemStack *picked = groundStack->copy();
+				setCurrentItemOrArmor(slot, picked);
+				equipmentDropChances[slot] = 2.0f;
+				persistenceRequired = true;
+				itemEnt->setDead();
 			}
 		}
 	}
@@ -1933,6 +2134,12 @@ bool EntityLiving::shouldRunEntityDecisionAI()
 
 void EntityLiving::despawnEntity()
 {
+	// Java 1.5.2 EntityLiving.java:1379 - persistent mobs (picked up loot or explicitly flagged) never despawn.
+	if (persistenceRequired)
+	{
+		entityAge = 0;
+		return;
+	}
 #if PLATFORM_CACHE_NEAREST_PLAYER
 	EntityPlayer *entityplayer = getCachedNearestPlayer();
 #else
@@ -2223,7 +2430,209 @@ int_t EntityLiving::getMaxSpawnedInChunk()
 
 ItemStack *EntityLiving::getHeldItem()
 {
-	return nullptr;
+	return equipment[0];
+}
+
+ItemStack *EntityLiving::getCurrentItemOrArmor(int_t slot) const
+{
+	return (slot >= 0 && slot < 5) ? equipment[slot] : nullptr;
+}
+
+ItemStack *EntityLiving::getCurrentArmor(int_t armorSlot) const
+{
+	return (armorSlot >= 0 && armorSlot < 4) ? equipment[armorSlot + 1] : nullptr;
+}
+
+void EntityLiving::setCurrentItemOrArmor(int_t slot, ItemStack *stack)
+{
+	if (slot < 0 || slot >= 5)
+	{
+		delete stack;
+		return;
+	}
+	if (equipment[slot] != stack)
+		delete equipment[slot];
+	equipment[slot] = stack;
+}
+
+bool EntityLiving::hasAnyArmor() const
+{
+	return equipment[1] != nullptr || equipment[2] != nullptr || equipment[3] != nullptr || equipment[4] != nullptr;
+}
+
+void EntityLiving::setEquipmentDropChance(int_t slot, float chance)
+{
+	if (slot >= 0 && slot < 5)
+		equipmentDropChances[slot] = chance;
+}
+
+std::string EntityLiving::getEntityName()
+{
+	return hasCustomNameTag() ? getCustomNameTag() : Entity::getEntityName();
+}
+
+void EntityLiving::setCustomNameTag(const std::string &name)
+{
+	if (dataWatcher == nullptr)
+		return;
+	if (name.size() > 64)
+		dataWatcher->updateObject(5, name.substr(0, 64));
+	else
+		dataWatcher->updateObject(5, name);
+}
+
+std::string EntityLiving::getCustomNameTag() const
+{
+	return dataWatcher != nullptr ? dataWatcher->getWatchableObjectString(5) : std::string();
+}
+
+bool EntityLiving::hasCustomNameTag() const
+{
+	return !getCustomNameTag().empty();
+}
+
+void EntityLiving::setAlwaysRenderNameTag(bool visible)
+{
+	if (dataWatcher != nullptr)
+		dataWatcher->updateObject(6, static_cast<byte_t>(visible ? 1 : 0));
+}
+
+bool EntityLiving::getAlwaysRenderNameTag() const
+{
+	return dataWatcher != nullptr && dataWatcher->getWatchableObjectByte(6) == 1;
+}
+
+int_t EntityLiving::getArmorPosition(ItemStack *stack)
+{
+	// Java 1.5.2 EntityLiving.java:1910-1929 - 4=head, 3=chest, 2=legs, 1=boots, 0=hand.
+	if (stack == nullptr)
+		return 0;
+	if ((Block::pumpkin != nullptr && stack->itemID == Block::pumpkin->blockID) ||
+	    (Item::skull != nullptr && stack->itemID == Item::skull->shiftedIndex))
+	{
+		return 4;
+	}
+	if (ItemArmor *armor = dynamic_cast<ItemArmor *>(stack->getItem()))
+	{
+		switch (armor->armorType)
+		{
+		case 0: return 4;
+		case 1: return 3;
+		case 2: return 2;
+		case 3: return 1;
+		}
+	}
+	return 0;
+}
+
+Item *EntityLiving::getArmorItemForSlot(int_t slot, int_t tier)
+{
+	// Java 1.5.2 EntityLiving.java:1931-1984 - map (slot 4..1, tier 0..4) to armor Item.
+	switch (slot)
+	{
+	case 4:
+		if (tier == 0) return Item::helmetLeather;
+		if (tier == 1) return Item::helmetGold;
+		if (tier == 2) return Item::helmetChain;
+		if (tier == 3) return Item::helmetSteel;
+		if (tier == 4) return Item::helmetDiamond;
+		return nullptr;
+	case 3:
+		if (tier == 0) return Item::plateLeather;
+		if (tier == 1) return Item::plateGold;
+		if (tier == 2) return Item::plateChain;
+		if (tier == 3) return Item::plateSteel;
+		if (tier == 4) return Item::plateDiamond;
+		return nullptr;
+	case 2:
+		if (tier == 0) return Item::legsLeather;
+		if (tier == 1) return Item::legsGold;
+		if (tier == 2) return Item::legsChain;
+		if (tier == 3) return Item::legsSteel;
+		if (tier == 4) return Item::legsDiamond;
+		return nullptr;
+	case 1:
+		if (tier == 0) return Item::bootsLeather;
+		if (tier == 1) return Item::bootsGold;
+		if (tier == 2) return Item::bootsChain;
+		if (tier == 3) return Item::bootsSteel;
+		if (tier == 4) return Item::bootsDiamond;
+		return nullptr;
+	default:
+		return nullptr;
+	}
+}
+
+void EntityLiving::addRandomArmor()
+{
+	// Java 1.5.2 EntityLiving.java:1861-1891 - difficulty-scaled random armor set.
+	const int_t diff = (worldObj != nullptr && worldObj->difficultySetting >= 0 && worldObj->difficultySetting < 4)
+		? worldObj->difficultySetting : 0;
+	if (rand.nextFloat() < armorProbability[diff])
+	{
+		int_t tier = rand.nextInt(2);
+		const float stopChance = (diff == 3) ? 0.1f : 0.25f;
+		if (rand.nextFloat() < 0.095f) ++tier;
+		if (rand.nextFloat() < 0.095f) ++tier;
+		if (rand.nextFloat() < 0.095f) ++tier;
+
+		for (int_t armorIdx = 3; armorIdx >= 0; --armorIdx)
+		{
+			ItemStack *existing = getCurrentArmor(armorIdx);
+			if (armorIdx < 3 && rand.nextFloat() < stopChance)
+				break;
+			if (existing == nullptr)
+			{
+				Item *armorItem = getArmorItemForSlot(armorIdx + 1, tier);
+				if (armorItem != nullptr)
+					setCurrentItemOrArmor(armorIdx + 1, new ItemStack(armorItem));
+			}
+		}
+	}
+}
+
+void EntityLiving::enchantEquipment()
+{
+	// Java 1.5.2 EntityLiving.java:1986-1997 (func_82162_bC) - enchant held weapon and armor pieces.
+	const int_t diff = (worldObj != nullptr && worldObj->difficultySetting >= 0 && worldObj->difficultySetting < 4)
+		? worldObj->difficultySetting : 0;
+	if (getHeldItem() != nullptr && rand.nextFloat() < enchantmentProbability[diff])
+	{
+		EnchantmentHelper::addRandomEnchantment(rand, getHeldItem(), 5 + diff * rand.nextInt(6));
+	}
+	for (int_t i = 0; i < 4; ++i)
+	{
+		ItemStack *piece = getCurrentArmor(i);
+		if (piece != nullptr && rand.nextFloat() < armorEnchantmentProbability[diff])
+		{
+			EnchantmentHelper::addRandomEnchantment(rand, piece, 5 + diff * rand.nextInt(6));
+		}
+	}
+}
+
+void EntityLiving::dropEquipment(bool recentlyHitByPlayer, int_t lootingLevel)
+{
+	// Java 1.5.2 EntityLiving.java:1837-1859 - drop worn/held equipment with drop-chance & durability roll.
+	for (int_t slot = 0; slot < 5; ++slot)
+	{
+		ItemStack *stack = equipment[slot];
+		const bool guaranteed = equipmentDropChances[slot] > 1.0f;
+		if (stack != nullptr && (recentlyHitByPlayer || guaranteed) &&
+		    rand.nextFloat() - static_cast<float>(lootingLevel) * 0.01f < equipmentDropChances[slot])
+		{
+			if (!guaranteed && stack->isItemStackDamageable())
+			{
+				const int_t maxDmg = stack->getMaxDamage();
+				const int_t cap = std::max<int_t>(maxDmg - 25, 1);
+				int_t dmg = maxDmg - rand.nextInt(rand.nextInt(cap) + 1);
+				if (dmg > cap) dmg = cap;
+				if (dmg < 1) dmg = 1;
+				stack->setItemDamage(dmg);
+			}
+			equipment[slot] = nullptr;
+			entityDropItem(stack, 0.0f);
+		}
+	}
 }
 
 void EntityLiving::handleHealthUpdate(byte_t byte0)
