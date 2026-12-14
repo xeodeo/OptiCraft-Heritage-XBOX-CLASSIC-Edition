@@ -336,6 +336,12 @@ elseif(EXISTS "${XBOX_DATA_DIR}/assets")
             COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
                     "${CMAKE_SOURCE_DIR}/scripts/chococraft/resources" "${XBOX_ISO_DIR}/data/resources")
     endif()
+    # Multi-version protocol mapping tables (1.13-26.3 and Bedrock, from erluza).
+    if(EXISTS "${CMAKE_SOURCE_DIR}/resources/proto")
+        list(APPEND _xbox_stage_data
+            COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+                    "${CMAKE_SOURCE_DIR}/resources/proto" "${XBOX_ISO_DIR}/data/resources/proto")
+    endif()
 else()
     message(WARNING "Xbox build: no game data at XBOX_DATA_DIR='${XBOX_DATA_DIR}' "
                     "(expects assets/ and resources/); the ISO will not have data/.")
