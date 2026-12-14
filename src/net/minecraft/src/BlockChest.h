@@ -5,6 +5,7 @@
 
 class EntityLiving;
 class EntityPlayer;
+class IInventory;
 class TileEntityChest;
 
 // net.minecraft.src.BlockChest
@@ -27,6 +28,10 @@ public:
 	void onBlockRemoval(World *world, int_t i, int_t j, int_t k) override;
 	bool hasComparatorInputOverride() override;
 	int_t getComparatorInputOverride(World *world, int_t i, int_t j, int_t k, int_t side) override;
+	// Java 1.5.2 BlockChest.getInventory: resolves single or double chest
+	// (InventoryLargeChest) and returns nullptr if blocked by a solid block or
+	// sitting ocelot. Sets *outOwned=true when a new InventoryLargeChest was allocated.
+	IInventory *getInventory(World *world, int_t i, int_t j, int_t k, bool *outOwned = nullptr);
 	bool blockActivated(World *world, int_t i, int_t j, int_t k, EntityPlayer *entityplayer) override;
 
 	bool canProvidePower() override;

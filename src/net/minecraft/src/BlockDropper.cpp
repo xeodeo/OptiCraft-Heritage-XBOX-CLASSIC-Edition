@@ -121,7 +121,8 @@ void BlockDropper::dispenseItem(World *world, int_t i, int_t j, int_t k, Random 
 	const int_t targetY = j + dy;
 	const int_t targetZ = k + dz;
 
-	IInventory *targetInv = TileEntityHopper::getInventoryAtLocation(world, (double)targetX, (double)targetY, (double)targetZ);
+	HopperInventoryHandle targetHandle = TileEntityHopper::acquireInventoryAtLocation(world, (double)targetX, (double)targetY, (double)targetZ);
+	IInventory *targetInv = targetHandle.get();
 	if (targetInv != nullptr)
 	{
 		ItemStack *one = slotStack->copy();

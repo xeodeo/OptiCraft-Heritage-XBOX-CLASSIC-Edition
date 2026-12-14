@@ -1,5 +1,8 @@
 #include "TileEntityHopper.h"
+#include "Block.h"
+#include "BlockChest.h"
 #include "BlockHopper.h"
+#include "TileEntityChest.h"
 #include "World.h"
 #include "NBTTagCompound.h"
 #include "NBTTagList.h"
@@ -200,7 +203,8 @@ bool TileEntityHopper::func_98045_j()
 
 bool TileEntityHopper::insertItemToInventory()
 {
-	IInventory *outputInv = getOutputInventory();
+	HopperInventoryHandle outputHandle = getOutputInventory();
+	IInventory *outputInv = outputHandle.get();
 	if (outputInv == nullptr)
 	{
 		return false;
@@ -230,10 +234,10 @@ bool TileEntityHopper::insertItemToInventory()
 	return false;
 }
 
-IInventory *TileEntityHopper::getOutputInventory()
+HopperInventoryHandle TileEntityHopper::getOutputInventory()
 {
 	int_t dir = BlockHopper::getDirectionFromMetadata(getBlockMetadata());
-	return getInventoryAtLocation(
+	return acquireInventoryAtLocation(
 		getWorldObj(),
 		(double)(xCoord + FacingUtil::offsetsXForSide[dir]),
 		(double)(yCoord + FacingUtil::offsetsYForSide[dir]),
@@ -243,7 +247,8 @@ IInventory *TileEntityHopper::getOutputInventory()
 
 bool TileEntityHopper::suckItemsIntoHopper(Hopper *hopper)
 {
-	IInventory *aboveInv = getInventoryAboveHopper(hopper);
+	HopperInventoryHandle aboveHandle = acquireInventoryAboveHopper(hopper);
+	IInventory *aboveInv = aboveHandle.get();
 	if (aboveInv != nullptr)
 	{
 		const int_t side = 0; // extracted from bottom of container above
@@ -408,15 +413,15 @@ bool TileEntityHopper::canExtractItemFromInventory(IInventory *inv, ItemStack *s
 	return true;
 }
 
-IInventory *TileEntityHopper::getInventoryAboveHopper(Hopper *hopper)
+HopperInventoryHandle TileEntityHopper::acquireInventoryAboveHopper(Hopper *hopper)
 {
-	return getInventoryAtLocation(hopper->getWorldObj(), hopper->getXPos(), hopper->getYPos() + 1.0, hopper->getZPos());
+	return acquireInventoryAtLocation(hopper->getWorldObj(), hopper->getXPos(), hopper->getYPos() + 1.0, hopper->getZPos());
 }
 
-IInventory *TileEntityHopper::getInventoryAtLocation(World *world, double x, double y, double z)
+HopperInventoryHandle TileEntityHopper::acquireInventoryAtLocation(World *world, double x, double y, double z)
 {
 	if (world == nullptr)
-		return nullptr;
+		return {};
 
 	int_t bx = MathHelper::floor_double(x);
 	int_t by = MathHelper::floor_double(y);
@@ -425,26 +430,65 @@ IInventory *TileEntityHopper::getInventoryAtLocation(World *world, double x, dou
 	TileEntity *te = world->getBlockTileEntity(bx, by, bz);
 	if (te != nullptr)
 	{
+		// Java 1.5.2 TileEntityHopper.java:351-356: resolve double chests via
+		// BlockChest::getInventory() so hoppers/droppers see all 54 slots and
+		// respect lid-blocking blocks/ocelots.
+		if (dynamic_cast<TileEntityChest *>(te) != nullptr)
+		{
+			const int_t blockId = world->getBlockId(bx, by, bz);
+			Block *block = (blockId > 0 && blockId < Block::BLOCK_REGISTRY_SIZE) ? Block::blocksList[blockId] : nullptr;
+			if (BlockChest *chestBlock = dynamic_cast<BlockChest *>(block))
+			{
+				bool owned = false;
+				IInventory *chestInv = chestBlock->getInventory(world, bx, by, bz, &owned);
+				return HopperInventoryHandle(chestInv, owned);
+			}
+		}
 		IInventory *inv = dynamic_cast<IInventory *>(te);
 		if (inv != nullptr)
 		{
-			return inv;
+			return HopperInventoryHandle(inv, false);
 		}
 	}
 
-	// No tile entity container found. Check for minecart container in AABB.
+	// Java 1.5.2 TileEntityHopper.java:361 (EntitySelectorInventory): only live
+	// entities that actually carry inventory slots (> 0). In this port every
+	// EntityMinecart inherits IInventory with getSizeInventory() == 0 for empty/
+	// TNT/furnace carts, so filtering size > 0 keeps them from blocking pickups.
 	AxisAlignedBB *box = AxisAlignedBB::getBoundingBoxFromPool(x, y, z, x + 1.0, y + 1.0, z + 1.0);
 	const std::vector<Entity *> &entities = world->getEntitiesWithinAABBExcludingEntity(nullptr, box);
 	for (Entity *ent : entities)
 	{
+		if (ent == nullptr || ent->isDead)
+			continue;
 		IInventory *inv = dynamic_cast<IInventory *>(ent);
-		if (inv != nullptr)
+		if (inv != nullptr && inv->getSizeInventory() > 0)
 		{
-			return inv;
+			return HopperInventoryHandle(inv, false);
 		}
 	}
 
-	return nullptr;
+	return {};
+}
+
+IInventory *TileEntityHopper::getInventoryAboveHopper(Hopper *hopper)
+{
+	return getInventoryAtLocation(hopper->getWorldObj(), hopper->getXPos(), hopper->getYPos() + 1.0, hopper->getZPos());
+}
+
+IInventory *TileEntityHopper::getInventoryAtLocation(World *world, double x, double y, double z)
+{
+	HopperInventoryHandle handle = acquireInventoryAtLocation(world, x, y, z);
+	// Legacy raw-pointer wrapper: callers needing double chests should use
+	// acquireInventoryAtLocation() so temporary InventoryLargeChest is freed.
+	if (handle.owned)
+	{
+		int_t bx = MathHelper::floor_double(x);
+		int_t by = MathHelper::floor_double(y);
+		int_t bz = MathHelper::floor_double(z);
+		return dynamic_cast<IInventory *>(world->getBlockTileEntity(bx, by, bz));
+	}
+	return handle.get();
 }
 
 EntityItem *TileEntityHopper::func_96119_a(World *world, double x, double y, double z)
@@ -454,9 +498,11 @@ EntityItem *TileEntityHopper::func_96119_a(World *world, double x, double y, dou
 
 	AxisAlignedBB *box = AxisAlignedBB::getBoundingBoxFromPool(x, y, z, x + 1.0, y + 1.0, z + 1.0);
 	const std::vector<Entity *> &entities = world->getEntitiesWithinAABB(typeid(EntityItem), box);
-	if (!entities.empty())
+	for (Entity *ent : entities)
 	{
-		return dynamic_cast<EntityItem *>(entities[0]);
+		EntityItem *item = dynamic_cast<EntityItem *>(ent);
+		if (item != nullptr && !item->isDead)
+			return item;
 	}
 	return nullptr;
 }

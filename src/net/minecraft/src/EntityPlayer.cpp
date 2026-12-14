@@ -1755,7 +1755,14 @@ void EntityPlayer::removeExperience(int_t amount)
 
 int_t EntityPlayer::xpBarCap() const
 {
-	return JavaArithmetic::intAdd(7, JavaArithmetic::intShr(JavaArithmetic::intMul(experienceLevel, 7), 1));
+	// Java 1.5.2 EntityPlayer.java:1314-1320 (1.3.1+ curve: 17 up to lvl 15,
+	// +3/lvl up to 30, +7/lvl thereafter). Existing saves keep their stored
+	// experienceLevel / experienceTotal unchanged.
+	if (experienceLevel >= 30)
+		return JavaArithmetic::intAdd(62, JavaArithmetic::intMul(experienceLevel - 30, 7));
+	if (experienceLevel >= 15)
+		return JavaArithmetic::intAdd(17, JavaArithmetic::intMul(experienceLevel - 15, 3));
+	return 17;
 }
 
 void EntityPlayer::addExhaustion(float exhaustion)

@@ -7199,11 +7199,34 @@ EntityPlayer *World::getClosestVulnerablePlayer(double x, double y, double z, do
     EntityPlayer *closestPlayer = nullptr;
     for (EntityPlayer *player : playerEntities)
     {
-        if (player == nullptr || player->capabilities.disableDamage)
+        // Java 1.5.2 World.java:2505-2523: skip dead/invulnerable players and
+        // scale detection radius by sneaking (0.8) and invisibility (0.7 * max(0.1, armorRatio)).
+        if (player == nullptr || player->capabilities.disableDamage || !player->isEntityAlive())
             continue;
 
         const double distSq = player->getDistanceSq(x, y, z);
-        if ((maxDistance < 0.0 || distSq < maxDistance * maxDistance) &&
+        double effectiveMax = maxDistance;
+        if (player->isSneaking())
+            effectiveMax = maxDistance * 0.8;
+        if (player->isInvisible())
+        {
+            // Java 1.5.2 EntityPlayer.java:693 (func_82243_bO): fraction of 4 armor slots worn.
+            int_t wornPieces = 0;
+            if (player->inventory != nullptr)
+            {
+                for (int_t slot = 0; slot < 4; ++slot)
+                {
+                    if (player->inventory->armorInventory[slot] != nullptr)
+                        ++wornPieces;
+                }
+            }
+            float armorVis = static_cast<float>(wornPieces) / 4.0f;
+            if (armorVis < 0.1f)
+                armorVis = 0.1f;
+            effectiveMax *= static_cast<double>(0.7f * armorVis);
+        }
+
+        if ((maxDistance < 0.0 || distSq < effectiveMax * effectiveMax) &&
             (closestDist < 0.0 || distSq < closestDist))
         {
             closestDist = distSq;
