@@ -26,6 +26,13 @@ public:
 	bool addComponentParts(World *world, Random &random,
 	                       const StructureBoundingBox &chunkBounds) override;
 
+protected:
+	// Java 1.5.2 ComponentMineshaftCorridor.java:147 - mineshaft corridors spawn EntityMinecartChest on rail instead of a chest block.
+	bool generateStructureChestContents(World *world, const StructureBoundingBox &chunkBounds, Random &random,
+	                                    int_t x, int_t y, int_t z,
+	                                    const WeightedRandomChestContent *loot, std::size_t lootCount,
+	                                    int_t rolls) const override;
+
 private:
 	bool hasRails;
 	bool hasSpiders;

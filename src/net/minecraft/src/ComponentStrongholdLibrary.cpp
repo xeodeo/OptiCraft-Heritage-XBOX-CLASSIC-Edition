@@ -4,9 +4,11 @@
 
 #include "Block.h"
 #include "Item.h"
+#include "ItemEnchantedBook.h"
 #include "StructureBoundingBox.h"
 #include "StructurePieceTreasure.h"
 #include "StructureStrongholdPieces.h"
+#include "WeightedRandomChestContent.h"
 #include "java/Random.h"
 
 namespace
@@ -140,13 +142,35 @@ bool ComponentStrongholdLibrary::addComponentParts(
 		placeBlockAtCurrentPosition(world, Block::torchWood->blockID, 0, centerX, 8, centerZ + 1, chunkBounds);
 	}
 
-	createTreasureChestAtCurrentPosition(world, chunkBounds, random, 3, 3, 5,
-	                                     getLibraryLoot(), 1 + random.nextInt(4));
+	// Java 1.5.2 ComponentStrongholdLibrary.java:128,140 - include enchanted book (1..5, weight 2).
+	ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook);
+	if (book != nullptr)
+	{
+		const std::vector<WeightedRandomChestContent> loot1 =
+			WeightedRandomChestContent::appendEntry(getLibraryLoot(), book->func_92112_a(random, 1, 5, 2));
+		const int_t rolls1 = 1 + random.nextInt(4);
+		generateStructureChestContents(world, chunkBounds, random, 3, 3, 5, loot1.data(), loot1.size(), rolls1);
+	}
+	else
+	{
+		createTreasureChestAtCurrentPosition(world, chunkBounds, random, 3, 3, 5,
+		                                     getLibraryLoot(), 1 + random.nextInt(4));
+	}
 	if (isLargeRoom)
 	{
 		placeBlockAtCurrentPosition(world, 0, 0, 12, 9, 1, chunkBounds);
-		createTreasureChestAtCurrentPosition(world, chunkBounds, random, 12, 8, 1,
-		                                     getLibraryLoot(), 1 + random.nextInt(4));
+		if (book != nullptr)
+		{
+			const std::vector<WeightedRandomChestContent> loot2 =
+				WeightedRandomChestContent::appendEntry(getLibraryLoot(), book->func_92112_a(random, 1, 5, 2));
+			const int_t rolls2 = 1 + random.nextInt(4);
+			generateStructureChestContents(world, chunkBounds, random, 12, 8, 1, loot2.data(), loot2.size(), rolls2);
+		}
+		else
+		{
+			createTreasureChestAtCurrentPosition(world, chunkBounds, random, 12, 8, 1,
+			                                     getLibraryLoot(), 1 + random.nextInt(4));
+		}
 	}
 	return true;
 }

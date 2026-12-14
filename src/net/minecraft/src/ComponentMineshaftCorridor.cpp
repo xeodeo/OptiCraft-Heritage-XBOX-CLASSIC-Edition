@@ -1,9 +1,14 @@
 #include "ComponentMineshaftCorridor.h"
 
 #include "Block.h"
+#include "EntityMinecartChest.h"
+#include "Item.h"
+#include "ItemEnchantedBook.h"
 #include "StructureBoundingBox.h"
 #include "StructureMineshaftPieces.h"
+#include "StructurePieceTreasure.h"
 #include "TileEntityMobSpawner.h"
+#include "WeightedRandomChestContent.h"
 #include "World.h"
 #include "java/Random.h"
 
@@ -158,6 +163,32 @@ void ComponentMineshaftCorridor::buildComponent(
 	}
 }
 
+bool ComponentMineshaftCorridor::generateStructureChestContents(
+	World *world, const StructureBoundingBox &chunkBounds, Random &random,
+	int_t x, int_t y, int_t z,
+	const WeightedRandomChestContent *loot, std::size_t lootCount, int_t rolls) const
+{
+	// Java 1.5.2 ComponentMineshaftCorridor.java:147-162 - place rail and spawn a chest minecart filled with loot.
+	const int_t worldX = getXWithOffset(x, z);
+	const int_t worldY = getYWithOffset(y);
+	const int_t worldZ = getZWithOffset(x, z);
+	if (chunkBounds.isVecInside(worldX, worldY, worldZ) && world->getBlockId(worldX, worldY, worldZ) == 0)
+	{
+		const int_t railMeta = getMetadataWithOffset(Block::rail->blockID, random.nextBoolean() ? 1 : 0);
+		world->setBlockAndMetadata(worldX, worldY, worldZ, Block::rail->blockID, railMeta);
+		EntityMinecartChest *cart = new EntityMinecartChest(
+			world,
+			static_cast<double>(static_cast<float>(worldX) + 0.5f),
+			static_cast<double>(static_cast<float>(worldY) + 0.5f),
+			static_cast<double>(static_cast<float>(worldZ) + 0.5f));
+		WeightedRandomChestContent::generateChestContents(random, loot, lootCount, cart, rolls);
+		if (!world->spawnEntityInWorld(cart))
+			delete cart;
+		return true;
+	}
+	return false;
+}
+
 bool ComponentMineshaftCorridor::addComponentParts(
 	World *world, Random &random, const StructureBoundingBox &chunkBounds)
 {
@@ -199,11 +230,39 @@ bool ComponentMineshaftCorridor::addComponentParts(
 		randomlyPlaceBlock(world, chunkBounds, random, 0.05f, 1, 2, z + 1, Block::torchWood->blockID, 0);
 
 		if (random.nextInt(100) == 0)
-			createTreasureChestAtCurrentPosition(world, chunkBounds, random, 2, 0, z - 1,
-			                                     StructureMineshaftPieces::getTreasurePieces(), 3 + random.nextInt(4));
+		{
+			// Java 1.5.2 ComponentMineshaftCorridor.java:198-208 - mineshaft chest minecart + enchanted book.
+			ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook);
+			if (book != nullptr)
+			{
+				const std::vector<WeightedRandomChestContent> loot =
+					WeightedRandomChestContent::appendEntry(StructureMineshaftPieces::getTreasurePieces(), book->func_92114_b(random));
+				const int_t rolls = 3 + random.nextInt(4);
+				generateStructureChestContents(world, chunkBounds, random, 2, 0, z - 1, loot.data(), loot.size(), rolls);
+			}
+			else
+			{
+				createTreasureChestAtCurrentPosition(world, chunkBounds, random, 2, 0, z - 1,
+				                                     StructureMineshaftPieces::getTreasurePieces(), 3 + random.nextInt(4));
+			}
+		}
 		if (random.nextInt(100) == 0)
-			createTreasureChestAtCurrentPosition(world, chunkBounds, random, 0, 0, z + 1,
-			                                     StructureMineshaftPieces::getTreasurePieces(), 3 + random.nextInt(4));
+		{
+			// Java 1.5.2 ComponentMineshaftCorridor.java:211-221 - mineshaft chest minecart + enchanted book.
+			ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook);
+			if (book != nullptr)
+			{
+				const std::vector<WeightedRandomChestContent> loot =
+					WeightedRandomChestContent::appendEntry(StructureMineshaftPieces::getTreasurePieces(), book->func_92114_b(random));
+				const int_t rolls = 3 + random.nextInt(4);
+				generateStructureChestContents(world, chunkBounds, random, 0, 0, z + 1, loot.data(), loot.size(), rolls);
+			}
+			else
+			{
+				createTreasureChestAtCurrentPosition(world, chunkBounds, random, 0, 0, z + 1,
+				                                     StructureMineshaftPieces::getTreasurePieces(), 3 + random.nextInt(4));
+			}
+		}
 
 		if (hasSpiders && !spawnerPlaced)
 		{
