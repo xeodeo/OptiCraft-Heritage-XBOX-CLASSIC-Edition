@@ -65,6 +65,17 @@ int_t BlockRedstoneOre::quantityDropped(Random &random)
 	return 4 + random.nextInt(2);
 }
 
+void BlockRedstoneOre::dropBlockAsItemWithChance(World *world, int_t i, int_t j, int_t k, int_t l, float f, int_t fortune)
+{
+	Block::dropBlockAsItemWithChance(world, i, j, k, l, f, fortune);
+	// Java 1.5.2 BlockRedstoneOre.java:74 - redstone ore drops 1-5 XP when not silk-touched.
+	if (idDropped(l, world->rand) != blockID)
+	{
+		int_t xp = 1 + world->rand.nextInt(5);
+		dropXpOnBlockBreak(world, i, j, k, xp);
+	}
+}
+
 void BlockRedstoneOre::randomDisplayTick(World *world, int_t i, int_t j, int_t k, Random &random)
 {
 	if (shiftedIndex)

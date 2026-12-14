@@ -18,6 +18,8 @@ public:
 	int_t idDropped(int_t i, Random &random) override;
 	int_t quantityDroppedWithBonus(int_t fortune, Random &random) override;
 	int_t quantityDropped(Random &random) override;
+	using Block::dropBlockAsItemWithChance;
+	void dropBlockAsItemWithChance(World *world, int_t i, int_t j, int_t k, int_t l, float f, int_t fortune) override;
 	void randomDisplayTick(World *world, int_t i, int_t j, int_t k, Random &random) override;
 
 protected:

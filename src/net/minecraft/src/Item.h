@@ -275,6 +275,8 @@ public:
     static Item* recordStrad;
     static Item* recordWard;
     static Item* record11;
+    // Java 1.5.2 Item.java:203 - 12th music disc ("wait", shiftedIndex 2267).
+    static Item* recordWait;
 
     union
     {

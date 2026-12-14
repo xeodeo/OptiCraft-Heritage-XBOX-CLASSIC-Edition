@@ -9,6 +9,7 @@ class World;
 class Block;
 class InventoryCrafting;
 class IRecipe;
+class ShapedRecipes;
 class Item;
 class ItemStack;
 
@@ -53,7 +54,7 @@ public:
 	static CraftingManager *getInstance();
 	static void cleanup();
 
-	void addRecipe(ItemStack *itemstack, std::initializer_list<RecipeArg> args);
+	ShapedRecipes *addRecipe(ItemStack *itemstack, std::initializer_list<RecipeArg> args);
 	void addShapelessRecipe(ItemStack *itemstack, std::initializer_list<RecipeArg> args);
 
 	ItemStack *findMatchingRecipe(InventoryCrafting *inventorycrafting, World *world = nullptr);

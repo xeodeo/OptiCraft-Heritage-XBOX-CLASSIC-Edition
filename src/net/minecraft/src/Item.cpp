@@ -237,6 +237,7 @@ Item* Item::recordStal = nullptr;
 Item* Item::recordStrad = nullptr;
 Item* Item::recordWard = nullptr;
 Item* Item::record11 = nullptr;
+Item* Item::recordWait = nullptr;
 
 Item::Item(int i) {
     maxStackSize = 64;
@@ -694,6 +695,8 @@ void Item::initItems() {
     recordStrad = (new ItemRecord(2008, "strad"))->setIconCoord(8, 15)->setItemName("record");
     recordWard = (new ItemRecord(2009, "ward"))->setIconCoord(9, 15)->setItemName("record");
     record11 = (new ItemRecord(2010, "11"))->setIconCoord(10, 15)->setItemName("record");
+    // Java 1.5.2 Item.java:203 - 12th disc "wait" (id 2011 -> shiftedIndex 2267, comparator signal 12).
+    recordWait = (new ItemRecord(2011, "wait"))->setIconIndex(TEX152_ITEM_ICON("record_wait.png"))->setItemName("record");
     NewFeatures::registerItems();
     StatList::initItemStats(); // func_25151_b
 }
@@ -843,6 +846,16 @@ void Item::cleanup()
     minecartHopper = nullptr;
     record13 = nullptr;
     recordCat = nullptr;
+    recordBlocks = nullptr;
+    recordChirp = nullptr;
+    recordFar = nullptr;
+    recordMall = nullptr;
+    recordMellohi = nullptr;
+    recordStal = nullptr;
+    recordStrad = nullptr;
+    recordWard = nullptr;
+    record11 = nullptr;
+    recordWait = nullptr;
 }
 
 Item *Item::setCreativeTab(CreativeTabs *tab)

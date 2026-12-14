@@ -129,9 +129,12 @@ void EntityCreeper::onDeath(Entity *entity)
 	// and takes the EE down (TLB miss at 0x0, then a jump through vtable slot
 	// 0xd0 to address 0). EntityLiving::onDeath and EntityPlayer::onDeath
 	// already guard the same parameter — this override was the one that missed.
-	if (dynamic_cast<EntitySkeleton*>(entity) != nullptr)
+	if (dynamic_cast<EntitySkeleton*>(entity) != nullptr && Item::record13 != nullptr)
 	{
-		dropItem(Item::record13->shiftedIndex + rand.nextInt(10), 1);
+		// Java 1.5.2 EntityCreeper.java:124 - drop any of the 12 vanilla music discs (record13..recordWait).
+		const int_t discCount = (Item::recordWait != nullptr ? Item::recordWait->shiftedIndex : Item::record13->shiftedIndex + 11)
+		                      - Item::record13->shiftedIndex + 1;
+		dropItem(Item::record13->shiftedIndex + rand.nextInt(discCount), 1);
 	}
 }
 
@@ -139,7 +142,12 @@ void EntityCreeper::onDeath(const DamageSource &source)
 {
 	EntityMob::onDeath(source);
 	if (dynamic_cast<EntitySkeleton *>(source.getEntity()) != nullptr && Item::record13 != nullptr)
-		dropItem(Item::record13->shiftedIndex + rand.nextInt(10), 1);
+	{
+		// Java 1.5.2 EntityCreeper.java:124 - drop any of the 12 vanilla music discs (record13..recordWait).
+		const int_t discCount = (Item::recordWait != nullptr ? Item::recordWait->shiftedIndex : Item::record13->shiftedIndex + 11)
+		                      - Item::record13->shiftedIndex + 1;
+		dropItem(Item::record13->shiftedIndex + rand.nextInt(discCount), 1);
+	}
 }
 
 bool EntityCreeper::getPowered()
