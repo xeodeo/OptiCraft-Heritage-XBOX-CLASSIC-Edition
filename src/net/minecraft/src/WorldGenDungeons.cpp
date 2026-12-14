@@ -3,6 +3,7 @@
 #include "java/Arithmetic.h"
 #include "Block.h"
 #include "Item.h"
+#include "ItemEnchantedBook.h"
 #include "ItemStack.h"
 #include "Material.h"
 #include "TileEntityChest.h"
@@ -103,7 +104,8 @@ bool WorldGenDungeons::generate(World *world, Random &random, int_t i, int_t j, 
 
 ItemStack *WorldGenDungeons::pickCheckLootItem(Random &random)
 {
-	int_t i = random.nextInt(11);
+	// Java 1.5.2 WorldGenDungeons.java:113,137 - 12 loot slots including enchanted books.
+	int_t i = random.nextInt(12);
 	if (i == 0) return new ItemStack(Item::saddle);
 	if (i == 1) return new ItemStack(Item::ingotIron, random.nextInt(4) + 1);
 	if (i == 2) return new ItemStack(Item::bread);
@@ -115,6 +117,11 @@ ItemStack *WorldGenDungeons::pickCheckLootItem(Random &random)
 	if (i == 8 && random.nextInt(2) == 0) return new ItemStack(Item::redstone, random.nextInt(4) + 1);
 	if (i == 9 && random.nextInt(10) == 0) return new ItemStack(Item::itemsList[Item::record13->shiftedIndex + random.nextInt(2)]);
 	if (i == 10) return new ItemStack(Item::dyePowder, 1, 3);
+	if (i == 11)
+	{
+		if (ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook))
+			return book->func_92109_a(random);
+	}
 	return nullptr;
 }
 

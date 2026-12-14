@@ -3,6 +3,7 @@
 #include "Block.h"
 #include "Direction.h"
 #include "Item.h"
+#include "ItemEnchantedBook.h"
 #include "StructureBoundingBox.h"
 #include "WeightedRandomChestContent.h"
 #include "World.h"
@@ -242,12 +243,29 @@ bool ComponentScatteredFeatureDesertPyramid::addComponentParts(World *world, Ran
 		{
 			const int_t offX = Direction::offsetX[i] * 2;
 			const int_t offZ = Direction::offsetZ[i] * 2;
-			chestsPlaced[i] = generateStructureChestContents(
-				world, chunkBounds, random,
-				10 + offX, -11, 10 + offZ,
-				itemsToGenerateInTemple, templeLootCount,
-				2 + random.nextInt(5)
-			);
+			// Java 1.5.2 ComponentScatteredFeatureDesertPyramid.java:243 - append enchanted book before rolling count.
+			ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook);
+			if (book != nullptr)
+			{
+				const std::vector<WeightedRandomChestContent> loot =
+					WeightedRandomChestContent::appendEntry(itemsToGenerateInTemple, templeLootCount, book->func_92114_b(random));
+				const int_t rolls = 2 + random.nextInt(5);
+				chestsPlaced[i] = generateStructureChestContents(
+					world, chunkBounds, random,
+					10 + offX, -11, 10 + offZ,
+					loot.data(), loot.size(),
+					rolls
+				);
+			}
+			else
+			{
+				chestsPlaced[i] = generateStructureChestContents(
+					world, chunkBounds, random,
+					10 + offX, -11, 10 + offZ,
+					itemsToGenerateInTemple, templeLootCount,
+					2 + random.nextInt(5)
+				);
+			}
 		}
 	}
 

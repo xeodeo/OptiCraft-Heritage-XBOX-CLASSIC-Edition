@@ -3,6 +3,8 @@
 #include "IInventory.h"
 #include "Item.h"
 #include "ItemStack.h"
+#include "NBTTagCompound.h"
+#include "StructurePieceTreasure.h"
 #include "TileEntityDispenser.h"
 #include "java/Random.h"
 
@@ -24,6 +26,37 @@ WeightedRandomChestContent::WeightedRandomChestContent(
 	  theMinimumChanceToGenerateItem(minChance),
 	  theMaximumChanceToGenerateItem(maxChance)
 {
+	// Java 1.5.2 WeightedRandomChestContent.java:17 - preserve template ItemStack NBT (e.g. enchanted books).
+	if (itemStack.hasTagCompound() && itemStack.getTagCompound() != nullptr)
+	{
+		NBTTagCompound *copied = dynamic_cast<NBTTagCompound *>(itemStack.getTagCompound()->copy());
+		if (copied != nullptr)
+			theItemTag.reset(copied);
+	}
+}
+
+std::vector<WeightedRandomChestContent> WeightedRandomChestContent::appendEntry(
+	const WeightedRandomChestContent *base, std::size_t baseCount, const WeightedRandomChestContent &extra)
+{
+	std::vector<WeightedRandomChestContent> out;
+	out.reserve(baseCount + 1);
+	for (std::size_t i = 0; i < baseCount; ++i)
+		out.push_back(base[i]);
+	out.push_back(extra);
+	return out;
+}
+
+std::vector<WeightedRandomChestContent> WeightedRandomChestContent::appendEntry(
+	const std::vector<StructurePieceTreasure> &base, const WeightedRandomChestContent &extra)
+{
+	std::vector<WeightedRandomChestContent> out;
+	out.reserve(base.size() + 1);
+	for (const StructurePieceTreasure &entry : base)
+	{
+		out.emplace_back(entry.itemID, entry.itemMetadata, entry.minItemStack, entry.maxItemStack, entry.getItemWeight());
+	}
+	out.push_back(extra);
+	return out;
 }
 
 void WeightedRandomChestContent::generateChestContents(
@@ -72,13 +105,27 @@ void WeightedRandomChestContent::generateChestContents(
 
 		if (maxStack >= count)
 		{
-			inv->setInventorySlotContents(random.nextInt(invSize), new ItemStack(itemId, count, itemDamage));
+			ItemStack *generated = new ItemStack(itemId, count, itemDamage);
+			if (chosen->theItemTag != nullptr)
+			{
+				NBTTagCompound *tagCopy = dynamic_cast<NBTTagCompound *>(chosen->theItemTag->copy());
+				if (tagCopy != nullptr)
+					generated->setTagCompound(tagCopy);
+			}
+			inv->setInventorySlotContents(random.nextInt(invSize), generated);
 		}
 		else
 		{
 			for (int_t j = 0; j < count; ++j)
 			{
-				inv->setInventorySlotContents(random.nextInt(invSize), new ItemStack(itemId, 1, itemDamage));
+				ItemStack *generated = new ItemStack(itemId, 1, itemDamage);
+				if (chosen->theItemTag != nullptr)
+				{
+					NBTTagCompound *tagCopy = dynamic_cast<NBTTagCompound *>(chosen->theItemTag->copy());
+					if (tagCopy != nullptr)
+						generated->setTagCompound(tagCopy);
+				}
+				inv->setInventorySlotContents(random.nextInt(invSize), generated);
 			}
 		}
 	}

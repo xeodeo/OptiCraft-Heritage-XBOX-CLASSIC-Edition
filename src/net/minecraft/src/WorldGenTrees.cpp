@@ -6,6 +6,7 @@
 #include "BlockGrass.h"
 #include "BlockLeaves.h"
 #include "BlockVine.h"
+#include "Direction.h"
 #include "World.h"
 #include "java/Arithmetic.h"
 
@@ -162,6 +163,29 @@ bool WorldGenTrees::generate(World *world, Random &random, int_t x, int_t y, int
                     growVinesDown(world, leafX, leafY, JavaArithmetic::intSub(leafZ, 1), 1);
                 if (random.nextInt(4) == 0 && world->getBlockId(leafX, leafY, JavaArithmetic::intAdd(leafZ, 1)) == 0)
                     growVinesDown(world, leafX, leafY, JavaArithmetic::intAdd(leafZ, 1), 4);
+            }
+        }
+    }
+
+    // Java 1.5.2 WorldGenTrees.java:136-152 - spawn cocoa pods on jungle tree trunks (growVines == true, height > 5).
+    if (random.nextInt(5) == 0 && height > 5 && Block::cocoaPlant != nullptr)
+    {
+        for (int_t level = 0; level < 2; ++level)
+        {
+            for (int_t dir = 0; dir < 4; ++dir)
+            {
+                if (random.nextInt(4 - level) == 0)
+                {
+                    const int_t age = random.nextInt(3);
+                    setBlockAndMetadata(
+                        world,
+                        JavaArithmetic::intAdd(x, Direction::offsetX[Direction::rotateOpposite[dir]]),
+                        JavaArithmetic::intAdd(JavaArithmetic::intSub(JavaArithmetic::intAdd(y, height), 5), level),
+                        JavaArithmetic::intAdd(z, Direction::offsetZ[Direction::rotateOpposite[dir]]),
+                        Block::cocoaPlant->blockID,
+                        (age << 2) | dir
+                    );
+                }
             }
         }
     }

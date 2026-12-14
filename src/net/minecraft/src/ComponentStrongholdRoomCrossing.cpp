@@ -5,9 +5,11 @@
 #include "Block.h"
 #include "ComponentStrongholdStairs2.h"
 #include "Item.h"
+#include "ItemEnchantedBook.h"
 #include "StructureBoundingBox.h"
 #include "StructurePieceTreasure.h"
 #include "StructureStrongholdPieces.h"
+#include "WeightedRandomChestContent.h"
 #include "java/Random.h"
 
 namespace
@@ -139,8 +141,22 @@ bool ComponentStrongholdRoomCrossing::addComponentParts(
 			for (int_t y = 1; y <= 3; ++y)
 				placeBlockAtCurrentPosition(world, Block::ladder->blockID, ladderMeta, 9, y, 3, chunkBounds);
 		}
-		createTreasureChestAtCurrentPosition(world, chunkBounds, random, 3, 4, 8,
-		                                     getRoomCrossingLoot(), 1 + random.nextInt(4));
+		// Java 1.5.2 ComponentStrongholdRoomCrossing.java:134 - include enchanted book in stronghold crossing chest.
+		{
+			ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook);
+			if (book != nullptr)
+			{
+				const std::vector<WeightedRandomChestContent> loot =
+					WeightedRandomChestContent::appendEntry(getRoomCrossingLoot(), book->func_92114_b(random));
+				const int_t rolls = 1 + random.nextInt(4);
+				generateStructureChestContents(world, chunkBounds, random, 3, 4, 8, loot.data(), loot.size(), rolls);
+			}
+			else
+			{
+				createTreasureChestAtCurrentPosition(world, chunkBounds, random, 3, 4, 8,
+				                                     getRoomCrossingLoot(), 1 + random.nextInt(4));
+			}
+		}
 		break;
 	default:
 		break;

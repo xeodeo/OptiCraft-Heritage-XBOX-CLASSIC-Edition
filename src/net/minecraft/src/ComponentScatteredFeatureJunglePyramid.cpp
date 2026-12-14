@@ -4,6 +4,7 @@
 #include "BlockLever.h"
 #include "BlockVine.h"
 #include "Item.h"
+#include "ItemEnchantedBook.h"
 #include "StructureBoundingBox.h"
 #include "WeightedRandomChestContent.h"
 #include "World.h"
@@ -207,8 +208,21 @@ bool ComponentScatteredFeatureJunglePyramid::addComponentParts(World *world, Ran
 	// Chest 1
 	if (!placedMainChest)
 	{
-		placedMainChest = generateStructureChestContents(world, chunkBounds, random, 8, -3, 3,
-			junglePyramidsChestContents, chestLootCount, 2 + random.nextInt(5));
+		// Java 1.5.2 ComponentScatteredFeatureJunglePyramid.java:177 - append enchanted book before rolling count.
+		ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook);
+		if (book != nullptr)
+		{
+			const std::vector<WeightedRandomChestContent> loot =
+				WeightedRandomChestContent::appendEntry(junglePyramidsChestContents, chestLootCount, book->func_92114_b(random));
+			const int_t rolls = 2 + random.nextInt(5);
+			placedMainChest = generateStructureChestContents(world, chunkBounds, random, 8, -3, 3,
+				loot.data(), loot.size(), rolls);
+		}
+		else
+		{
+			placedMainChest = generateStructureChestContents(world, chunkBounds, random, 8, -3, 3,
+				junglePyramidsChestContents, chestLootCount, 2 + random.nextInt(5));
+		}
 	}
 
 	placeBlockAtCurrentPosition(world, mossyCobbleId, 0, 9, -3, 2, chunkBounds);
@@ -247,8 +261,21 @@ bool ComponentScatteredFeatureJunglePyramid::addComponentParts(World *world, Ran
 	// Hidden chest
 	if (!placedHiddenChest)
 	{
-		placedHiddenChest = generateStructureChestContents(world, chunkBounds, random, 9, -3, 10,
-			junglePyramidsChestContents, chestLootCount, 2 + random.nextInt(5));
+		// Java 1.5.2 ComponentScatteredFeatureJunglePyramid.java:225 - append enchanted book before rolling count.
+		ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook);
+		if (book != nullptr)
+		{
+			const std::vector<WeightedRandomChestContent> loot =
+				WeightedRandomChestContent::appendEntry(junglePyramidsChestContents, chestLootCount, book->func_92114_b(random));
+			const int_t rolls = 2 + random.nextInt(5);
+			placedHiddenChest = generateStructureChestContents(world, chunkBounds, random, 9, -3, 10,
+				loot.data(), loot.size(), rolls);
+		}
+		else
+		{
+			placedHiddenChest = generateStructureChestContents(world, chunkBounds, random, 9, -3, 10,
+				junglePyramidsChestContents, chestLootCount, 2 + random.nextInt(5));
+		}
 	}
 
 	return true;

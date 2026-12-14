@@ -5,9 +5,11 @@
 #include "Block.h"
 #include "ComponentStrongholdStairs2.h"
 #include "Item.h"
+#include "ItemEnchantedBook.h"
 #include "StructureBoundingBox.h"
 #include "StructurePieceTreasure.h"
 #include "StructureStrongholdPieces.h"
+#include "WeightedRandomChestContent.h"
 #include "java/Random.h"
 
 namespace
@@ -85,8 +87,20 @@ bool ComponentStrongholdChestCorridor::addComponentParts(
 		if (chunkBounds.isVecInside(worldX, worldY, worldZ))
 		{
 			hasMadeChest = true;
-			createTreasureChestAtCurrentPosition(world, chunkBounds, random, 3, 2, 3,
-			                                     getChestLoot(), 2 + random.nextInt(2));
+			// Java 1.5.2 ComponentStrongholdChestCorridor.java:76 - include enchanted book in stronghold corridor chest.
+			ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook);
+			if (book != nullptr)
+			{
+				const std::vector<WeightedRandomChestContent> loot =
+					WeightedRandomChestContent::appendEntry(getChestLoot(), book->func_92114_b(random));
+				const int_t rolls = 2 + random.nextInt(2);
+				generateStructureChestContents(world, chunkBounds, random, 3, 2, 3, loot.data(), loot.size(), rolls);
+			}
+			else
+			{
+				createTreasureChestAtCurrentPosition(world, chunkBounds, random, 3, 2, 3,
+				                                     getChestLoot(), 2 + random.nextInt(2));
+			}
 		}
 	}
 	return true;
