@@ -1,8 +1,7 @@
-// From erluza 7b484725: minimal JSON parser and string escaper for auth endpoints.
+// From erluza 7b484725: minimal JSON parser and string escaper for auth endpoints
+// and multi-version SLP status parsing (ProtocolTranslator189 / ProtocolAdapterFactory).
 #include "AuthJson.h"
 #include "platform/PlatformConfig.h"
-
-#if PLATFORM_PS2
 
 #include <cstdio>
 #include <cstdlib>
@@ -314,5 +313,3 @@ std::string AuthJson::escape(const std::string &text)
 	}
 	return out;
 }
-
-#endif // PLATFORM_PS2

@@ -712,4 +712,26 @@ bool joinServer(const std::string &serverId,
 }
 } // namespace MicrosoftAccounts
 
+#else // !PLATFORM_PS2
+
+// Offline stubs for platforms without Microsoft OAuth sign-in compiled in (e.g. Xbox):
+// keeps erluza's multi-version protocol adapters linking cleanly; offline servers work
+// normally and online-mode servers report an explicit sign-in error.
+namespace MicrosoftAccounts
+{
+bool loginSupported() { return false; }
+bool hasAccount() { return false; }
+MicrosoftAccount account() { return MicrosoftAccount(); }
+bool ensureFreshToken(std::string &outError, const std::atomic<bool> *, bool)
+{
+	outError = "Microsoft account login is not supported on this platform";
+	return false;
+}
+bool joinServer(const std::string &, std::string &outError, const std::atomic<bool> *)
+{
+	outError = "Microsoft account login is not supported on this platform";
+	return false;
+}
+} // namespace MicrosoftAccounts
+
 #endif // PLATFORM_PS2
