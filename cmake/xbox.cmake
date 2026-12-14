@@ -332,6 +332,13 @@ if(XBOX_ASSETS_PAK AND EXISTS "${XBOX_ASSETS_PAK}")
     set(_xbox_has_assets_pak TRUE)
     set(_xbox_stage_data
         COMMAND ${CMAKE_COMMAND} -E rm -rf "${XBOX_ISO_DIR}/data")
+    # Multi-version protocol tables (1.13-26.3 + Bedrock, 1.49 MB): stage beside assets.pak
+    # so modern/Bedrock servers work even before assets.pak is repacked with resources/proto/.
+    if(EXISTS "${CMAKE_SOURCE_DIR}/resources/proto")
+        list(APPEND _xbox_stage_data
+            COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+                    "${CMAKE_SOURCE_DIR}/resources/proto" "${XBOX_ISO_DIR}/data/resources/proto")
+    endif()
 elseif(EXISTS "${XBOX_DATA_DIR}/assets")
     set(_xbox_stage_data
         COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
@@ -344,6 +351,12 @@ elseif(EXISTS "${XBOX_DATA_DIR}/assets")
                     "${CMAKE_SOURCE_DIR}/scripts/chococraft/assets" "${XBOX_ISO_DIR}/data/assets"
             COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
                     "${CMAKE_SOURCE_DIR}/scripts/chococraft/resources" "${XBOX_ISO_DIR}/data/resources")
+    endif()
+    # Multi-version protocol mapping tables (1.13-26.3 and Bedrock, from erluza).
+    if(EXISTS "${CMAKE_SOURCE_DIR}/resources/proto")
+        list(APPEND _xbox_stage_data
+            COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
+                    "${CMAKE_SOURCE_DIR}/resources/proto" "${XBOX_ISO_DIR}/data/resources/proto")
     endif()
 else()
     message(WARNING "Xbox build: no game data at XBOX_DATA_DIR='${XBOX_DATA_DIR}' "
