@@ -220,7 +220,7 @@ void RenderBiped::renderEquippedItems(EntityLiving* entityLiving, float f) {
             if (headStack->hasTagCompound() && headStack->getTagCompound()->hasKey("SkullOwner"))
                 owner = headStack->getTagCompound()->getString("SkullOwner");
             if (TileEntitySkullRenderer::skullRenderer != nullptr)
-                TileEntitySkullRenderer::skullRenderer->func_82393_a(-0.5f, 0.0f, -0.5f, 1, 180.0f, headStack->getItemDamage(), owner);
+                TileEntitySkullRenderer::skullRenderer->renderSkull(-0.5f, 0.0f, -0.5f, 1, 180.0f, headStack->getItemDamage(), owner);
         }
         renderPopMatrix();
     }
