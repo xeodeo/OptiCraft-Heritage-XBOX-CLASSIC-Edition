@@ -725,7 +725,11 @@ void EntityChocobo::growUpToAdult()
 {
     setGrowingAge(0);
     m_wasChild = false;
-    setSize(0.95f, 1.85f);
+    // EntityAgeable::setSize only stores a base size after the first call (Java 1.5.2 does the
+    // same), so a chick that ever called setSize(0.5) stayed 0.5x0.5 as an adult (log 14-12:
+    // child=0 w=0.50 h=0.50 -> clickable only on the legs, culled when looking up). Size is now
+    // always the ctor base 0.95x1.85 scaled by age.
+    setScaleForAge(false);
     // setSize does not touch the bounding box (only setPosition rebuilds it): without this
     // the grown chocobo kept the chick's 0.5 box and could only be clicked on its legs.
     setPosition(posX, posY, posZ);
@@ -866,7 +870,7 @@ void EntityChocobo::onLivingUpdate()
         m_wasChild = childNow;
         if (childNow)
         {
-            setSize(0.5f, 0.5f);
+            setScaleForAge(true); // half of the adult base, see growUpToAdult
             setPosition(posX, posY, posZ);
         }
         else
@@ -1167,7 +1171,7 @@ EntityAnimal *EntityChocobo::spawnBabyAnimal(EntityAnimal *mate)
     baby->setColor(childColor);
     baby->setTamed(m_tamed || (other != nullptr && other->isTamed()));
     baby->setOwnerName(!m_ownerName.empty() ? m_ownerName : (other ? other->getOwnerName() : ""));
-    baby->setSize(0.5f, 0.5f);
+    baby->setScaleForAge(true); // never setSize: it would replace the adult base size
     baby->m_wasChild = true;
     m_fedGold = false;
     if (other != nullptr)
@@ -1561,6 +1565,6 @@ void EntityChocobo::readEntityFromNBT(NBTTagCompound *nbt)
         m_timeUntilHunger = nbt->getInteger("timeUntilHunger");
     m_inventory.readFromNBT(nbt);
     m_wasChild = isChild();
-    setSize(m_wasChild ? 0.5f : 0.95f, m_wasChild ? 0.5f : 1.85f);
+    setScaleForAge(m_wasChild); // base size stays the ctor's 0.95x1.85
     setPosition(posX, posY, posZ);
 }
