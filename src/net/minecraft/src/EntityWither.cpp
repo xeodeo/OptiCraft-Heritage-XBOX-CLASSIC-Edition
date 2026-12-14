@@ -24,6 +24,7 @@
 #include "PotionEffect.h"
 #include "World.h"
 #include "platform/Log.h"
+#include "platform/PlatformConfig.h"
 #if MC_LOG_LEVEL > 0
 #include "platform/PlatformCompat.h"
 #endif
@@ -178,29 +179,40 @@ void EntityWither::onLivingUpdate()
 	}
 
 	const bool armored = isArmored();
-	for (int_t head = 0; head < 3; ++head)
+#if PLATFORM_XBOX || PLATFORM_PS2
+	// Console particle budget: Java 1.5.2 spawns 3-9 ambient particles every tick
+	// (60-180/s) for a single Wither. Emitting them on even ticks halves particle
+	// allocation/render churn while keeping a continuous smoke and armor aura.
+	const bool emitAmbientParticles = (ticksExisted & 1) == 0;
+#else
+	const bool emitAmbientParticles = true;
+#endif
+	if (emitAmbientParticles)
 	{
-		const double hx = func_82214_u(head);
-		const double hy = func_82208_v(head);
-		const double hz = func_82213_w(head);
-		worldObj->spawnParticle("smoke", hx + rand.nextGaussian() * static_cast<double>(0.3f),
-			hy + rand.nextGaussian() * static_cast<double>(0.3f), hz + rand.nextGaussian() * static_cast<double>(0.3f),
-			0.0, 0.0, 0.0);
-		if (armored && worldObj->rand.nextInt(4) == 0)
+		for (int_t head = 0; head < 3; ++head)
 		{
-			worldObj->spawnParticle("mobSpell", hx + rand.nextGaussian() * static_cast<double>(0.3f),
+			const double hx = func_82214_u(head);
+			const double hy = func_82208_v(head);
+			const double hz = func_82213_w(head);
+			worldObj->spawnParticle("smoke", hx + rand.nextGaussian() * static_cast<double>(0.3f),
 				hy + rand.nextGaussian() * static_cast<double>(0.3f), hz + rand.nextGaussian() * static_cast<double>(0.3f),
-				static_cast<double>(0.7f), static_cast<double>(0.7f), 0.5);
+				0.0, 0.0, 0.0);
+			if (armored && worldObj->rand.nextInt(4) == 0)
+			{
+				worldObj->spawnParticle("mobSpell", hx + rand.nextGaussian() * static_cast<double>(0.3f),
+					hy + rand.nextGaussian() * static_cast<double>(0.3f), hz + rand.nextGaussian() * static_cast<double>(0.3f),
+					static_cast<double>(0.7f), static_cast<double>(0.7f), 0.5);
+			}
 		}
-	}
 
-	if (func_82212_n() > 0)
-	{
-		for (int_t i = 0; i < 3; ++i)
+		if (func_82212_n() > 0)
 		{
-			worldObj->spawnParticle("mobSpell", posX + rand.nextGaussian(),
-				posY + static_cast<double>(rand.nextFloat() * 3.3f), posZ + rand.nextGaussian(),
-				static_cast<double>(0.7f), static_cast<double>(0.7f), static_cast<double>(0.9f));
+			for (int_t i = 0; i < 3; ++i)
+			{
+				worldObj->spawnParticle("mobSpell", posX + rand.nextGaussian(),
+					posY + static_cast<double>(rand.nextFloat() * 3.3f), posZ + rand.nextGaussian(),
+					static_cast<double>(0.7f), static_cast<double>(0.7f), static_cast<double>(0.9f));
+			}
 		}
 	}
 #if MC_LOG_LEVEL > 0
@@ -344,6 +356,11 @@ void EntityWither::destroyBlocksAround()
 	const int_t baseZ = MathHelper::floor_double(posZ);
 	std::vector<World::BulkClearedBlock> clearedBlocks;
 	clearedBlocks.reserve(36);
+#if PLATFORM_XBOX || PLATFORM_PS2
+	struct BreakFxSample { int_t x, y, z, data; };
+	BreakFxSample fxSamples[36];
+	int_t fxSampleCount = 0;
+#endif
 	{
 		World::BulkBlockBreakScope bulkScope(worldObj);
 		for (int_t dx = -1; dx <= 1; ++dx)
@@ -363,7 +380,16 @@ void EntityWither::destroyBlocksAround()
 					if (block == nullptr)
 						continue;
 					const int_t meta = worldObj->getBlockMetadata(x, y, z);
+#if PLATFORM_XBOX || PLATFORM_PS2
+					// Java 1.5.2 plays aux 2001 per broken block; on Xbox (4x4x4 grid = 64
+					// EntityDiggingFX per call) breaking 36 blocks spawns 2,304 particles
+					// and 36 sounds in 1 tick. Sample up to 4 blocks evenly while breaking
+					// and dropping all 36 blocks identically to Java.
+					if (fxSampleCount < 36)
+						fxSamples[fxSampleCount++] = {x, y, z, id + (meta << 12)};
+#else
 					worldObj->playAuxSFX(2001, x, y, z, id + (meta << 12));
+#endif
 					block->dropBlockAsItem(worldObj, x, y, z, meta, 0);
 					if (worldObj->setBlock(x, y, z, 0))
 						clearedBlocks.push_back({x, y, z, id});
@@ -374,6 +400,16 @@ void EntityWither::destroyBlocksAround()
 		// Java 1.5.2 setBlock(..., 0, 0, 3) passes oldBlockId to neighbor notifications.
 		worldObj->notifyBulkBlockBreakNeighbors(clearedBlocks, true);
 	}
+#if PLATFORM_XBOX || PLATFORM_PS2
+	if (fxSampleCount > 0)
+	{
+		const int_t maxFx = 4;
+		const int_t stride = fxSampleCount > maxFx ? (fxSampleCount / maxFx) : 1;
+		int_t emitted = 0;
+		for (int_t i = 0; i < fxSampleCount && emitted < maxFx; i += stride, ++emitted)
+			worldObj->playAuxSFX(2001, fxSamples[i].x, fxSamples[i].y, fxSamples[i].z, fxSamples[i].data);
+	}
+#endif
 	if (!clearedBlocks.empty())
 		worldObj->playAuxSFXAtEntity(nullptr, 1012, static_cast<int_t>(posX), static_cast<int_t>(posY), static_cast<int_t>(posZ), 0);
 #if MC_LOG_LEVEL > 0

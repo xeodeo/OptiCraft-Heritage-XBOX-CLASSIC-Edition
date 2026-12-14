@@ -14,6 +14,7 @@
 #include "World.h"
 #include "GameRules.h"
 #include "Explosion.h"
+#include "platform/PlatformConfig.h"
 #include "platform/PlatformTuning.h"
 
 EntityFireball::EntityFireball(World *world)
@@ -207,6 +208,10 @@ void EntityFireball::onUpdate()
 	motionX *= (double)drag;
 	motionY *= (double)drag;
 	motionZ *= (double)drag;
+#if PLATFORM_XBOX || PLATFORM_PS2
+	// Console particle budget: halve per-tick trail smoke on flying fireballs/Wither skulls.
+	if ((ticksInAir & 1) == 0)
+#endif
 	worldObj->spawnParticle("smoke", posX, posY + 0.5, posZ, 0.0, 0.0, 0.0);
 	setPosition(posX, posY, posZ);
 }
