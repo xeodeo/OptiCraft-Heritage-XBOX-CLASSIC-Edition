@@ -35,8 +35,7 @@ ItemStack *EntitySkeleton::defaultHeldItem = nullptr;
 EntitySkeleton::EntitySkeleton(World *world)
 	: EntityMob(world),
 	  aiArrowAttack(new EntityAIArrowAttack(this, 0.25f, 20, 60, 15.0f)),
-	  aiAttackOnCollide(new EntityAIAttackOnCollide(this, typeid(EntityPlayer), 0.31f, false)),
-	  heldItemInstance(nullptr)
+	  aiAttackOnCollide(new EntityAIAttackOnCollide(this, typeid(EntityPlayer), 0.31f, false))
 {
 	ensureEntityInit();
 	texture = "/mob/skeleton.png";
@@ -69,8 +68,6 @@ EntitySkeleton::~EntitySkeleton()
 	tasks.removeTask(aiAttackOnCollide);
 	delete aiArrowAttack;
 	delete aiAttackOnCollide;
-	delete heldItemInstance;
-	heldItemInstance = nullptr;
 }
 
 void EntitySkeleton::entityInit()
@@ -118,8 +115,17 @@ void EntitySkeleton::setCombatTask()
 	}
 }
 
+void EntitySkeleton::addRandomArmor()
+{
+	// Java 1.5.2 EntitySkeleton.java:178-181 - random armor plus bow in hand.
+	EntityMob::addRandomArmor();
+	setCurrentItemOrArmor(0, new ItemStack(Item::bow));
+}
+
 void EntitySkeleton::initCreature()
 {
+	const int_t diff = (worldObj != nullptr && worldObj->difficultySetting >= 0 && worldObj->difficultySetting < 4)
+		? worldObj->difficultySetting : 0;
 	if (NewFeatures::enabledForWorld(worldObj) && dynamic_cast<WorldProviderHell *>(worldObj->worldProvider) != nullptr)
 	{
 		// 1.16.5 Nether (NewFeatures worlds): SKELETON and WITHER_SKELETON are
@@ -129,23 +135,31 @@ void EntitySkeleton::initCreature()
 		// (WitherSkeletonSpawn1165, made with type 1 before this call), with
 		// WitherSkeleton.populateDefaultEquipmentSlots' stone sword.
 		const bool wither = getSkeletonType() == 1;
-		delete heldItemInstance;
-		heldItemInstance = new ItemStack(wither ? Item::swordStone : Item::bow);
+		if (wither)
+		{
+			setCurrentItemOrArmor(0, new ItemStack(Item::swordStone));
+		}
+		else
+		{
+			addRandomArmor();
+			enchantEquipment();
+		}
+		setCanPickUpLoot(rand.nextFloat() < pickUpLootProbability[diff]);
 		setCombatTask();
 		return;
 	}
 	if (dynamic_cast<WorldProviderHell *>(worldObj->worldProvider) != nullptr && rand.nextInt(5) > 0)
 	{
 		setSkeletonType(1);
-		delete heldItemInstance;
-		heldItemInstance = new ItemStack(Item::swordStone);
+		setCurrentItemOrArmor(0, new ItemStack(Item::swordStone));
 	}
 	else
 	{
 		setSkeletonType(0);
-		delete heldItemInstance;
-		heldItemInstance = new ItemStack(Item::bow);
+		addRandomArmor();
+		enchantEquipment();
 	}
+	setCanPickUpLoot(rand.nextFloat() < pickUpLootProbability[diff]);
 	setCombatTask();
 }
 
@@ -171,22 +185,22 @@ void EntitySkeleton::attackEntityWithRangedAttack(EntityLiving *target, float di
 	worldObj->spawnEntityInWorld(arrow);
 }
 
-bool EntitySkeleton::attackEntityAsMob(Entity *entity)
+int_t EntitySkeleton::getAttackStrength(Entity *entity)
 {
+	// Java 1.5.2 EntitySkeleton.java:76-88 - wither skeletons deal 4 + weapon damage.
 	if (getSkeletonType() == 1)
 	{
-		attackStrength = 4;
 		ItemStack *held = getHeldItem();
-		if (held != nullptr && held->getItem() != nullptr)
-		{
-			attackStrength += held->getItem()->getDamageVsEntity(this);
-		}
+		int_t dmg = 4;
+		if (held != nullptr)
+			dmg += held->getDamageVsEntity(this);
+		return dmg;
 	}
-	else
-	{
-		attackStrength = 2;
-	}
+	return EntityMob::getAttackStrength(entity);
+}
 
+bool EntitySkeleton::attackEntityAsMob(Entity *entity)
+{
 	if (EntityMob::attackEntityAsMob(entity))
 	{
 		if (getSkeletonType() == 1 && dynamic_cast<EntityLiving *>(entity) != nullptr && Potion::wither != nullptr)
@@ -203,9 +217,29 @@ void EntitySkeleton::onLivingUpdate()
 	if (worldObj->isDaytime() && !worldObj->multiplayerWorld && getSkeletonType() == 0)
 	{
 		float f = getEntityBrightness(1.0f);
-		if (f > 0.5f && worldObj->canBlockSeeTheSky(MathHelper::floor_double(posX), MathHelper::floor_double(posY), MathHelper::floor_double(posZ)) && rand.nextFloat() * 30.0f < (f - 0.4f) * 2.0f)
+		if (f > 0.5f && rand.nextFloat() * 30.0f < (f - 0.4f) * 2.0f &&
+		    worldObj->canBlockSeeTheSky(MathHelper::floor_double(posX), MathHelper::floor_double(posY), MathHelper::floor_double(posZ)))
 		{
-			setFire(8);
+			// Java 1.5.2 EntitySkeleton.java:102-118 - helmet/headgear blocks sun burn and takes durability damage.
+			bool shouldBurn = true;
+			ItemStack *helmet = getCurrentItemOrArmor(4);
+			if (helmet != nullptr)
+			{
+				if (helmet->isItemStackDamageable())
+				{
+					helmet->setItemDamage(helmet->getItemDamage() + rand.nextInt(2));
+					if (helmet->getItemDamage() >= helmet->getMaxDamage())
+					{
+						renderBrokenItemStack(helmet);
+						setCurrentItemOrArmor(4, nullptr);
+					}
+				}
+				shouldBurn = false;
+			}
+			if (shouldBurn)
+			{
+				setFire(8);
+			}
 		}
 	}
 
@@ -257,6 +291,11 @@ void EntitySkeleton::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 	if (nbttagcompound->hasKey("SkeletonType"))
 	{
 		setSkeletonType(nbttagcompound->getByte("SkeletonType"));
+	}
+	// Backwards-compat with worlds saved before equipment[5]: ensure wither skeletons keep a stone sword.
+	if (getSkeletonType() == 1 && !nbttagcompound->hasKey("Equipment") && getCurrentItemOrArmor(0) == nullptr && Item::swordStone != nullptr)
+	{
+		setCurrentItemOrArmor(0, new ItemStack(Item::swordStone));
 	}
 	setCombatTask();
 }
@@ -323,7 +362,18 @@ void EntitySkeleton::dropRareDrop(int_t lootingRoll)
 
 ItemStack *EntitySkeleton::getHeldItem()
 {
-	return heldItemInstance != nullptr ? heldItemInstance : defaultHeldItem;
+	ItemStack *held = EntityMob::getHeldItem();
+	return held != nullptr ? held : defaultHeldItem;
+}
+
+void EntitySkeleton::setCurrentItemOrArmor(int_t slot, ItemStack *stack)
+{
+	// Java 1.5.2 EntitySkeleton.java:272-278 - switch between bow and melee AI when slot 0 changes.
+	EntityMob::setCurrentItemOrArmor(slot, stack);
+	if (worldObj != nullptr && !worldObj->multiplayerWorld && slot == 0)
+	{
+		setCombatTask();
+	}
 }
 
 EnumCreatureAttribute EntitySkeleton::getCreatureAttribute() const

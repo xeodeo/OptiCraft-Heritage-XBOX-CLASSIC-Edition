@@ -34,14 +34,14 @@ public:
 	void onKillEntity(EntityLiving *entityLiving) override;
 	void handleHealthUpdate(byte_t byte0) override;
 	bool attackEntityAsMob(Entity *entity) override;
-	void onDeath(const DamageSource &source) override;
-	ItemStack *getHeldItem() override;
+	int_t getAttackStrength(Entity *entity) override;
 	EnumCreatureAttribute getCreatureAttribute() const override;
 	void writeEntityToNBT(NBTTagCompound *tag) override;
 	void readEntityFromNBT(NBTTagCompound *tag) override;
 
 protected:
 	void entityInit() override;
+	void addRandomArmor() override;
 	jstring getLivingSound() override;
 	jstring getHurtSound() override;
 	jstring getDeathSound() override;
@@ -49,9 +49,7 @@ protected:
 	void dropRareDrop(int_t lootingRoll) override;
 	void convertToVillager();
 	int_t getConversionTimeBoost();
-	ItemStack *heldItemInstance;
 
 private:
 	int_t conversionTime;
-	bool canPickUpLoot;
 };

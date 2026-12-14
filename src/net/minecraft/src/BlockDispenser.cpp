@@ -506,61 +506,68 @@ void BlockDispenser::dispenseItem(World *world, int_t i, int_t j, int_t k, Rando
         return;
     }
 
-    // 16. Armor, pumpkin, or skull -> equip onto player standing in front.
-    // Java 1.5.2 BehaviorDispenseArmor.java:13-35 (EntityLiving.getArmorPosition: armor + pumpkin/skull -> head slot 3).
-    // NOTE: equipping hostile/passive mobs is deferred with audit #12 (EntityLiving::equipment[5] for 1.6.4).
-    int_t equipArmorSlot = -1;
-    if (ItemArmor *armor = dynamic_cast<ItemArmor *>(stack->getItem()))
-    {
-        equipArmorSlot = 3 - armor->armorType;
-    }
-    else if ((Block::pumpkin != nullptr && stack->itemID == Block::pumpkin->blockID) ||
-             (Item::skull != nullptr && stack->itemID == Item::skull->shiftedIndex))
-    {
-        equipArmorSlot = 3;
-    }
-    if (equipArmorSlot >= 0 && equipArmorSlot < 4)
+    // 16. Armor, pumpkin, or skull -> equip onto player or eligible mob standing in front.
+    // Java 1.5.2 BehaviorDispenseArmor.java:13-27 + EntitySelectorArmoredMob.java:11-22.
+    const int_t armorPos = EntityLiving::getArmorPosition(stack);
+    if (armorPos >= 1 && armorPos <= 4)
     {
         AxisAlignedBB *box = AxisAlignedBB::getBoundingBoxFromPool(
             (double)tx, (double)ty, (double)tz,
             (double)(tx + 1), (double)(ty + 1), (double)(tz + 1));
-        const int_t armorSlot = equipArmorSlot;
+        const int_t playerArmorSlot = armorPos - 1;
+
+        auto tryEquipPlayer = [&](EntityPlayer *player) -> bool
         {
-            auto tryEquipPlayer = [&](EntityPlayer *player) -> bool
+            if (player != nullptr && player->isEntityAlive() && player->inventory != nullptr &&
+                player->inventory->armorInventory[playerArmorSlot] == nullptr)
             {
-                if (player != nullptr && !player->isDead && player->inventory != nullptr &&
-                    player->inventory->armorInventory[armorSlot] == nullptr)
-                {
-                    ItemStack *equipped = stack->copy();
-                    equipped->stackSize = 1;
-                    player->inventory->armorInventory[armorSlot] = equipped;
-                    player->inventory->onInventoryChanged();
-                    consumeOne();
-                    world->playAuxSFX(1000, i, j, k, 0);
-                    world->playAuxSFX(2000, i, j, k, smokeParam);
-                    return true;
-                }
-                return false;
-            };
-
-            for (EntityPlayer *player : world->playerEntities)
-            {
-                if (player != nullptr && player->boundingBox != nullptr &&
-                    player->boundingBox->intersectsWith(box) && tryEquipPlayer(player))
-                {
-                    return;
-                }
+                ItemStack *equipped = stack->copy();
+                equipped->stackSize = 1;
+                player->inventory->armorInventory[playerArmorSlot] = equipped;
+                player->inventory->onInventoryChanged();
+                consumeOne();
+                world->playAuxSFX(1000, i, j, k, 0);
+                world->playAuxSFX(2000, i, j, k, smokeParam);
+                return true;
             }
+            return false;
+        };
 
-            std::vector<Entity *> entities = world->getEntitiesWithinAABBExcludingEntity(nullptr, box);
-            for (Entity *e : entities)
+        for (EntityPlayer *player : world->playerEntities)
+        {
+            if (player != nullptr && player->boundingBox != nullptr &&
+                player->boundingBox->intersectsWith(box) && tryEquipPlayer(player))
             {
-                EntityPlayer *player = dynamic_cast<EntityPlayer *>(e);
+                return;
+            }
+        }
+
+        std::vector<Entity *> entities = world->getEntitiesWithinAABBExcludingEntity(nullptr, box);
+        for (Entity *e : entities)
+        {
+            if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(e))
+            {
                 if (tryEquipPlayer(player))
                     return;
             }
+            else if (EntityLiving *living = dynamic_cast<EntityLiving *>(e))
+            {
+                if (living->isEntityAlive() && living->canPickUpLootEnabled() &&
+                    living->getCurrentItemOrArmor(armorPos) == nullptr)
+                {
+                    ItemStack *equipped = stack->copy();
+                    equipped->stackSize = 1;
+                    living->setCurrentItemOrArmor(armorPos, equipped);
+                    living->setEquipmentDropChance(armorPos, 2.0f);
+                    living->setPersistenceRequired(true);
+                    consumeOne();
+                    world->playAuxSFX(1000, i, j, k, 0);
+                    world->playAuxSFX(2000, i, j, k, smokeParam);
+                    return;
+                }
+            }
         }
-        // Fallback to default drop if no unarmored player in front.
+        // Fallback to default drop if no eligible player or mob in front.
     }
 
     // Default behavior: dispense item as EntityItem
