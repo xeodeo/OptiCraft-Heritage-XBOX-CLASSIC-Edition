@@ -48,6 +48,7 @@ void enqueueNativeChunkColumn(std::deque<std::unique_ptr<Packet>> &pending,
 
 // Native Item registry hooks used by PreFlattening / Modern / Bedrock adapters
 // (safe to leave null in unit tests).
+bool nativeBlockExistsSafe(int blockId);
 bool nativeItemExistsSafe(int16_t nativeId);
 bool nativeItemWantsNbtSafe(int16_t nativeId);
 

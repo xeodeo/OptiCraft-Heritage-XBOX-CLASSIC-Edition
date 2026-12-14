@@ -939,14 +939,11 @@ bool convertChunkSections(uint16_t bitmask, const uint8_t *data, std::size_t len
 			    blocks[i * 2] | (static_cast<uint16_t>(blocks[i * 2 + 1]) << 8));
 			const uint16_t srcId = static_cast<uint16_t>(v >> 4);
 			const uint8_t srcMeta = static_cast<uint8_t>(v & 0xF);
-			uint16_t dstId = srcId;
-			uint8_t dstMeta = srcMeta;
-			if (srcId < 256)
-			{
-				const protocol::MappedBlock mb = protocol::mapPreFlatteningBlock(srcId, srcMeta);
-				dstId = mb.id;
-				dstMeta = mb.meta;
-			}
+			// Always route through mapPreFlatteningBlock so 1.5.2 blocks (123..158) and
+			// registered NewFeatures (512..923) pass through while unregistered IDs degrade safely.
+			const protocol::MappedBlock mb = protocol::mapPreFlatteningBlock(srcId, srcMeta);
+			const uint16_t dstId = mb.id;
+			const uint8_t dstMeta = mb.meta;
 			raw.u8(static_cast<uint8_t>(dstId & 0xFF));
 			if (dstId > 255)
 				sectionHasHigh[k] = true;
@@ -983,8 +980,7 @@ bool convertChunkSections(uint16_t bitmask, const uint8_t *data, std::size_t len
 			    blocks[i * 2] | (static_cast<uint16_t>(blocks[i * 2 + 1]) << 8));
 			const uint16_t srcId = static_cast<uint16_t>(v >> 4);
 			const uint8_t srcMeta = static_cast<uint8_t>(v & 0xF);
-			const uint16_t dstId =
-			    (srcId < 256) ? protocol::mapPreFlatteningBlock(srcId, srcMeta).id : srcId;
+			const uint16_t dstId = protocol::mapPreFlatteningBlock(srcId, srcMeta).id;
 			const uint8_t hi = static_cast<uint8_t>((dstId >> 8) & 0xF);
 			if (i & 1)
 				addNibbles[i >> 1] |= static_cast<uint8_t>(hi << 4);
@@ -3173,9 +3169,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
 				return;
 			const uint16_t srcId = static_cast<uint16_t>((blockId >> 4) & 0xFFF);
 			const uint8_t srcMeta = static_cast<uint8_t>(blockId & 0xF);
-			const protocol::MappedBlock mb =
-			    (srcId < 256) ? protocol::mapPreFlatteningBlock(srcId, srcMeta)
-			                  : protocol::MappedBlock{srcId, srcMeta};
+			const protocol::MappedBlock mb = protocol::mapPreFlatteningBlock(srcId, srcMeta);
 			records.push_back(coord);
 			records.push_back(static_cast<uint16_t>(((mb.id & 0xFFF) << 4) | (mb.meta & 0xF)));
 		}
@@ -3200,9 +3194,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
 			return;
 		const uint16_t srcId = static_cast<uint16_t>((blockId >> 4) & 0xFFF);
 		const uint8_t srcMeta = static_cast<uint8_t>(blockId & 0xF);
-		const protocol::MappedBlock mb =
-		    (srcId < 256) ? protocol::mapPreFlatteningBlock(srcId, srcMeta)
-		                  : protocol::MappedBlock{srcId, srcMeta};
+		const protocol::MappedBlock mb = protocol::mapPreFlatteningBlock(srcId, srcMeta);
 		if (mb.id >= 256)
 		{
 			// Packet53BlockChange only carries 8-bit block type! Emit a 1-entry

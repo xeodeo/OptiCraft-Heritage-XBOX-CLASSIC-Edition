@@ -21,10 +21,12 @@
 
 #include <zlib.h>
 
+#include "Block.h"
 #include "EncryptionAdapter_189.h"
 #include "Item.h"
 #include "MicrosoftAccount.h"
 #include "Packet.h"
+#include "protocol/PreFlatteningMappings.h"
 #include "java/JavaNetwork.h"
 #include "platform/Log.h"
 
@@ -33,6 +35,11 @@
 // built without the game object files.
 namespace
 {
+bool nativeBlockExistsImpl(int id)
+{
+	return id > 0 && id < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[id] != nullptr;
+}
+
 bool nativeItemExistsImpl(int16_t id189)
 {
 	const int id = id189;
@@ -139,6 +146,7 @@ struct TranslatorHookInstaller
 {
 	TranslatorHookInstaller()
 	{
+		protocol::g_nativeBlockExists = &nativeBlockExistsImpl;
 		translator189::g_nativeItemExists = &nativeItemExistsImpl;
 		translator189::g_nativeItemWantsNbt = &nativeItemWantsNbtImpl;
 		translator189::g_gzipCompress = &gzipCompressImpl;

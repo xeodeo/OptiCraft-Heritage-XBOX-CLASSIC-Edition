@@ -20,8 +20,12 @@ struct MappedItem
 	int16_t damage;
 };
 
-// O(1) lookup for pre-Flattening block ids 0..255 and metadata 0..15.
-// Guarantees zero collisions with OptiCraft NewFeatures (125..254, 300+, 2000+).
+// Optional client block-registry probe (installed by the game; null in standalone unit tests).
+// When set, enables 1.5.2 native passthrough (123..158, 512..923) and prevents erluza's
+// un-remapped NewFeatures IDs (e.g. 2000+) from leaking past Block::BLOCK_REGISTRY_SIZE.
+extern bool (*g_nativeBlockExists)(int blockId);
+
+// O(1) lookup for pre-Flattening block ids 0..255 (plus native 512..923 passthrough).
 MappedBlock mapPreFlatteningBlock(uint16_t srcId, uint8_t srcMeta);
 
 // Server -> native item mapping for pre-Flattening protocols (1.7 - 1.12.2).

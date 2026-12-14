@@ -1,6 +1,7 @@
 #include "protocol/OcProtoTable.h"
 
 #include "platform/PlatformConfig.h"
+#include "protocol/PreFlatteningMappings.h"
 #include "protocol/ProtocolRegistry.h"
 
 #ifndef PROTOCOL_STANDALONE_TEST
@@ -330,7 +331,14 @@ uint16_t OcProtoTable::mapBlockState(uint32_t wireStateId) const
 	if (!loaded_ || blockStates_.empty())
 		return (wireStateId == 0) ? 0u : static_cast<uint16_t>(1u << 4);
 	if (wireStateId < blockStates_.size())
-		return blockStates_[wireStateId];
+	{
+		const uint16_t packed = blockStates_[wireStateId];
+		const int id = static_cast<int>(packed >> 4);
+		// Guard against erluza .ocproto IDs outside this build's Block::blocksList (e.g. 300+, 2000+).
+		if (id != 0 && g_nativeBlockExists != nullptr && !g_nativeBlockExists(id))
+			return static_cast<uint16_t>(1u << 4);
+		return packed;
+	}
 	return static_cast<uint16_t>(1u << 4); // Safe stone fallback
 }
 
@@ -368,7 +376,12 @@ uint16_t OcProtoTable::mapBlockName(const std::string &name) const
 	if (canon == "minecraft:air" || canon == "minecraft:cave_air" || canon == "minecraft:void_air")
 		return 0;
 	if (mapHash(fnv1a32(canon), packed))
+	{
+		const int id = static_cast<int>(packed >> 4);
+		if (id != 0 && g_nativeBlockExists != nullptr && !g_nativeBlockExists(id))
+			return static_cast<uint16_t>(1u << 4);
 		return packed;
+	}
 	return static_cast<uint16_t>(1u << 4);
 }
 

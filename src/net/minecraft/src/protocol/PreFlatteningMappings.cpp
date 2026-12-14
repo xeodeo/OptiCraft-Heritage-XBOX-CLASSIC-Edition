@@ -722,29 +722,112 @@ uint8_t mapBiomeRaw(int32_t b)
 
 } // namespace
 
+bool (*g_nativeBlockExists)(int blockId) = nullptr;
+
+namespace
+{
+
+// Safe 1.5.2 fallback when erluza's table emits a NewFeatures ID that does not exist in
+// this build's Block::blocksList (wt-agy-escudo remapped NewFeatures to 512..923 inside
+// BLOCK_REGISTRY_SIZE=1024, whereas erluza's table emits 239..254, 300..343, 2000..2150).
+MappedBlock fallbackUnregisteredBlock(uint16_t srcId, uint8_t srcMeta)
+{
+	const uint8_t m = static_cast<uint8_t>(srcMeta & 0xF);
+	switch (srcId)
+	{
+	case 1:   return {1, 0};          // granite/diorite/andesite -> stone
+	case 3:   return {3, 0};          // coarse dirt/podzol -> dirt
+	case 5:   return {5, 0};          // acacia/dark oak planks -> oak planks
+	case 12:  return {12, 0};         // red sand -> sand
+	case 95:  return {20, 0};         // stained glass -> glass
+	case 159: return {35, m};         // stained hardened clay -> matching wool
+	case 160: return {102, 0};        // stained glass pane -> glass pane
+	case 161: return {18, 0};         // acacia/dark oak leaves -> leaves
+	case 162: return {17, 0};         // acacia/dark oak log -> oak log
+	case 163:
+	case 164: return {53, static_cast<uint8_t>(m & 7)}; // acacia/dark oak stairs -> oak stairs
+	case 165: return {35, 5};         // slime block -> lime wool
+	case 166: return {0, 0};          // barrier -> air
+	case 167: return {96, m};         // iron trapdoor -> wooden trapdoor
+	case 168: return {98, 0};         // prismarine -> stone bricks
+	case 169: return {89, 0};         // sea lantern -> glowstone
+	case 170: return {35, 4};         // hay bale -> yellow wool
+	case 171: return {0, 0};          // carpet -> air
+	case 172: return {82, 0};         // hardened clay -> clay
+	case 173: return {49, 0};         // coal block -> obsidian
+	case 174: return {79, 0};         // packed ice -> ice
+	case 175: return {31, 1};         // double plant -> tall grass
+	case 179: return {24, 0};         // red sandstone -> sandstone
+	case 180: return {128, static_cast<uint8_t>(m & 7)}; // red sandstone stairs -> sandstone stairs
+	case 181: return {43, 1};         // double red sandstone slab -> sandstone double slab
+	case 182: return {44, static_cast<uint8_t>(1 | (m & 8))}; // red sandstone slab -> sandstone slab
+	case 251:
+	case 252: return {35, m};         // concrete / concrete powder -> matching wool
+	default:
+		break;
+	}
+	if (srcId < 123 && g_nativeBlockExists != nullptr && g_nativeBlockExists(srcId))
+		return {srcId, 0};
+	return {1, 0}; // safe stone fallback
+}
+
+} // namespace
+
 MappedBlock mapPreFlatteningBlock(uint16_t srcId, uint8_t srcMeta)
 {
+	const uint8_t m = static_cast<uint8_t>(srcMeta & 0xF);
+	// 1.5.2 native passthrough: preserve real 1.5.2 blocks (123..158) and registered
+	// NewFeatures blocks (512..923) when the client's Block::blocksList actually has them.
+	if (g_nativeBlockExists != nullptr)
+	{
+		if (srcId >= 123 && srcId <= 158 && g_nativeBlockExists(srcId))
+		{
+			// 1.8+ floor/ceiling wooden button orientations crash 1.5.2 BlockButton::setBlockBounds.
+			if (srcId == 143 && ((m & 7) == 0 || (m & 7) == 5))
+				return {0, 0};
+			return {srcId, m};
+		}
+		if (srcId >= 512 && srcId < 1024 && g_nativeBlockExists(srcId))
+			return {srcId, m};
+	}
 	if (srcId >= 256)
 		return {0, 0};
-	const uint16_t packed = kPreFlatteningBlocks[(srcId << 4) | (srcMeta & 0xF)];
-	return {static_cast<uint16_t>(packed >> 4), static_cast<uint8_t>(packed & 0xF)};
+	const uint16_t packed = kPreFlatteningBlocks[(srcId << 4) | m];
+	const uint16_t dstId = static_cast<uint16_t>(packed >> 4);
+	const uint8_t dstMeta = static_cast<uint8_t>(packed & 0xF);
+	if (g_nativeBlockExists != nullptr && dstId != 0 && !g_nativeBlockExists(dstId))
+		return fallbackUnregisteredBlock(srcId, m);
+	return {dstId, dstMeta};
 }
 
 MappedItem mapPreFlatteningItemToNative(int16_t srcId, int16_t srcDamage, bool (*nativeExists)(int16_t))
 {
 	if (srcId < 0)
 		return {-1, 0};
+	// 1.5.2 bed is always id 355 damage 0 (1.12+ uses damage 0..15 for color; do NOT let
+	// erluza's table remap 355:dmg to 2256..2271, which are vanilla music discs in 1.5.2).
+	if (srcId == 355)
+		return (nativeExists == nullptr || nativeExists(355)) ? MappedItem{355, 0} : MappedItem{-1, 0};
+	// 1.5.2 native passthrough: blocks 123..158, items 256..409, NewFeatures 512..923, discs 2256..2267.
+	if (nativeExists != nullptr &&
+	    ((srcId >= 123 && srcId <= 158) || (srcId >= 256 && srcId <= 409) ||
+	     (srcId >= 512 && srcId <= 923) || (srcId >= 2256 && srcId <= 2267)) &&
+	    nativeExists(srcId))
+		return {srcId, srcDamage};
 	for (const ItemRule &r : kItemToNative)
 	{
 		if (r.srcId == srcId && (r.srcDmg < 0 || r.srcDmg == srcDamage))
 		{
 			const int16_t dmg = r.dstDmg < 0 ? srcDamage : r.dstDmg;
+			// Never remap non-disc items onto vanilla music discs (2256..2267).
+			if (r.dstId >= 2256 && r.dstId <= 2267 && srcId != r.dstId)
+				break;
 			if (nativeExists == nullptr || nativeExists(r.dstId))
 				return {r.dstId, dmg};
 			break;
 		}
 	}
-	// Strict boundary: never leak unmapped 125..254 or >= 2000 into NewFeatures.
+	// Strict boundary: never leak unmapped 125..254 or >= 386 into NewFeatures.
 	if ((srcId >= 125 && srcId < 256) || srcId >= 386)
 		return {-1, 0};
 	if (nativeExists != nullptr && !nativeExists(srcId))
@@ -756,6 +839,12 @@ MappedItem mapNativeItemToPreFlattening(int16_t nativeId, int16_t nativeDamage, 
 {
 	if (nativeId < 0)
 		return {-1, 0};
+	// Preserve native 1.5.2 block-items (123..158), items (386..409) and discs (2256..2267)
+	// directly when sending back to 1.5.2..1.12.2 servers (1:1 vanilla ID match).
+	if ((nativeId >= 123 && nativeId <= 158) ||
+	    (nativeId >= 386 && nativeId <= 409) ||
+	    (nativeId >= 2256 && nativeId <= 2267))
+		return {nativeId, nativeDamage};
 	for (const ItemRule &r : kNativeToServer)
 	{
 		if (r.srcId == nativeId && (r.srcDmg < 0 || r.srcDmg == nativeDamage))

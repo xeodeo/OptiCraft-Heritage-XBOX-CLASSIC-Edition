@@ -4,6 +4,7 @@
 #include "Item.h"
 #include "Packet.h"
 #include "platform/PlatformConfig.h"
+#include "protocol/PreFlatteningMappings.h"
 #include "protocol/WireCodec.h"
 
 #include <cstring>
@@ -392,6 +393,11 @@ void enqueueNativeChunkColumn(std::deque<std::unique_ptr<Packet>> &pending,
 	pending.push_back(decodeNativePacket(51, map.buf.data(), map.buf.size()));
 }
 
+bool nativeBlockExistsSafe(int blockId)
+{
+	return blockId > 0 && blockId < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[blockId] != nullptr;
+}
+
 bool nativeItemExistsSafe(int16_t nativeId)
 {
 	if (nativeId < 0 || nativeId >= Item::ITEM_LIST_SIZE)
@@ -406,5 +412,18 @@ bool nativeItemWantsNbtSafe(int16_t nativeId)
 	Item *item = Item::itemsList[nativeId];
 	return item != nullptr && (item->isDamagable() || item->func_46056_k());
 }
+
+namespace
+{
+// Wire the live client Block::blocksList probe once at startup for PreNettyLegacyAdapter,
+// PreFlatteningAdapter and ProtocolTranslator189 (unit tests leave g_nativeBlockExists null).
+struct PreFlatteningBlockHookInstaller
+{
+	PreFlatteningBlockHookInstaller()
+	{
+		g_nativeBlockExists = &nativeBlockExistsSafe;
+	}
+} g_preFlatteningBlockHookInstaller;
+} // namespace
 
 } // namespace protocol
