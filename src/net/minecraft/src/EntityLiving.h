@@ -15,6 +15,7 @@
 class World;
 class Vec3D;
 class NBTTagCompound;
+class Item;
 class ItemStack;
 class MovingObjectPosition;
 class EntityPlayer;
