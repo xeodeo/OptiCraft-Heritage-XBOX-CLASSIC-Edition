@@ -36,6 +36,8 @@
 #include "net/minecraft/src/Tessellator.h"
 #include "net/minecraft/src/TileEntity.h"
 #include "net/minecraft/src/TileEntityChest.h"
+#include "net/minecraft/src/EntityMinecart.h"
+#include "net/minecraft/src/AxisAlignedBB.h"
 #if __has_include("net/minecraft/src/TileEntityEnderChest.h")
 #include "net/minecraft/src/TileEntityEnderChest.h"
 #define ADMIN_HAS_ENDER_CHEST 1
@@ -1709,6 +1711,26 @@ void AdminModeMod::renderWorldOverlay(float pt)
             if (x0 * x0 + z0 * z0 > 64.0 * 64.0)
                 continue;
             addBoxLines(t, x0 + 0.0625, y0, z0 + 0.0625, x0 + 0.9375, y0 + 0.875, z0 + 0.9375);
+            verts += 24;
+            if (verts > 1500)
+            {
+                t->draw();
+                t->startDrawing(renderPrimitiveValue(RenderPrimitive::Lines));
+                verts = 0;
+            }
+        }
+        // Mineshaft loot lives in chest minecarts since Java 1.5 (audit 187 #15), which are
+        // entities, not tile entities: mark any minecart that carries an inventory too.
+        for (Entity *e : w->loadedEntityList)
+        {
+            EntityMinecart *cart = dynamic_cast<EntityMinecart *>(e);
+            if (cart == nullptr || cart->isDead || cart->getSizeInventory() <= 0 || cart->boundingBox == nullptr)
+                continue;
+            const AxisAlignedBB *bb = cart->boundingBox;
+            const double cx = cart->posX - vx, cz = cart->posZ - vz;
+            if (cx * cx + cz * cz > 64.0 * 64.0)
+                continue;
+            addBoxLines(t, bb->minX - vx, bb->minY - vy, bb->minZ - vz, bb->maxX - vx, bb->maxY - vy, bb->maxZ - vz);
             verts += 24;
             if (verts > 1500)
             {
