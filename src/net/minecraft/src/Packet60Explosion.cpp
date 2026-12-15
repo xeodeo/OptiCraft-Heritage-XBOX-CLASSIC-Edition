@@ -30,6 +30,10 @@ void Packet60Explosion::readPacketData(std::istream &is)
 		int_t l1 = IOUtil::readByte(is) + l;
 		destroyedBlockPositions.add(ChunkPosition(j1, k1, l1));
 	}
+	// Java 1.5.2 (proto 61, Packet60Explosion.java:53-55): player knockback floats.
+	playerVelocityX = IOUtil::readFloat(is);
+	playerVelocityY = IOUtil::readFloat(is);
+	playerVelocityZ = IOUtil::readFloat(is);
 }
 
 void Packet60Explosion::writePacketData(std::ostream &os)
@@ -51,6 +55,9 @@ void Packet60Explosion::writePacketData(std::ostream &os)
 		IOUtil::writeByte(os, i1);
 		IOUtil::writeByte(os, j1);
 	}
+	IOUtil::writeFloat(os, playerVelocityX);
+	IOUtil::writeFloat(os, playerVelocityY);
+	IOUtil::writeFloat(os, playerVelocityZ);
 }
 
 void Packet60Explosion::processPacket(NetHandler &nethandler)
@@ -60,5 +67,5 @@ void Packet60Explosion::processPacket(NetHandler &nethandler)
 
 int_t Packet60Explosion::getPacketSize()
 {
-	return 32 + (int_t)destroyedBlockPositions.size() * 3;
+	return 32 + (int_t)destroyedBlockPositions.size() * 3 + 12;
 }

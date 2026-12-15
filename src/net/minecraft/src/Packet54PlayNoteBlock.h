@@ -20,4 +20,5 @@ public:
 	int_t zLocation = 0;
 	int_t instrumentType = 0;
 	int_t pitch = 0;
+	int_t blockId = 0; // Java 1.5.2 (proto 61): 12-bit block id for chests/pistons/noteblocks
 };

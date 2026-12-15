@@ -31,6 +31,9 @@ public:
 	byte_t yaw = 0;
 	byte_t pitch = 0;
 	byte_t headYaw = 0; // field_48169_h
+	short_t velocityX = 0; // Java 1.5.2 (proto 61)
+	short_t velocityY = 0;
+	short_t velocityZ = 0;
 
 private:
 	DataWatcher *metaData = nullptr;

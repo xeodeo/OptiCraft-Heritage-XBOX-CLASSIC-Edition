@@ -50,6 +50,10 @@ void Packet24MobSpawn::readPacketData(std::istream &is)
 	yaw       = IOUtil::readByte(is);
 	pitch     = IOUtil::readByte(is);
 	headYaw   = IOUtil::readByte(is);
+	// Java 1.5.2 (proto 61, Packet24MobSpawn.java:78-80): 3 velocity shorts before DataWatcher.
+	velocityX = IOUtil::readShort(is);
+	velocityY = IOUtil::readShort(is);
+	velocityZ = IOUtil::readShort(is);
 	clearWatchableList(receivedMetadata);
 	receivedMetadata = DataWatcher::readWatchableObjects(is);
 }
@@ -64,6 +68,9 @@ void Packet24MobSpawn::writePacketData(std::ostream &os)
 	IOUtil::writeByte(os, yaw);
 	IOUtil::writeByte(os, pitch);
 	IOUtil::writeByte(os, headYaw);
+	IOUtil::writeShort(os, velocityX);
+	IOUtil::writeShort(os, velocityY);
+	IOUtil::writeShort(os, velocityZ);
 	if (metaData != nullptr)
 		metaData->writeWatchableObjects(os);
 	else

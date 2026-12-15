@@ -9,6 +9,9 @@ void Packet23VehicleSpawn::readPacketData(std::istream &is)
 	xPosition = IOUtil::readInt(is);
 	yPosition = IOUtil::readInt(is);
 	zPosition = IOUtil::readInt(is);
+	// Java 1.5.2 (proto 61, Packet23VehicleSpawn.java:77-78): pitch/yaw precede throwerEntityId.
+	pitch = IOUtil::readByte(is);
+	yaw = IOUtil::readByte(is);
 	throwerEntityId = IOUtil::readInt(is);
 	if (throwerEntityId > 0)
 	{
@@ -25,6 +28,8 @@ void Packet23VehicleSpawn::writePacketData(std::ostream &os)
 	IOUtil::writeInt(os, xPosition);
 	IOUtil::writeInt(os, yPosition);
 	IOUtil::writeInt(os, zPosition);
+	IOUtil::writeByte(os, pitch);
+	IOUtil::writeByte(os, yaw);
 	IOUtil::writeInt(os, throwerEntityId);
 	if (throwerEntityId > 0)
 	{

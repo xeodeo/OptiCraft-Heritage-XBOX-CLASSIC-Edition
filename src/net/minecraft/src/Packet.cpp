@@ -14,7 +14,7 @@
 #include "java/IOUtil.h"
 #include "Packet0KeepAlive.h"
 #include "Packet1Login.h"
-#include "Packet2Handshake.h"
+#include "Packet2ClientProtocol.h"
 #include "Packet3Chat.h"
 #include "Packet4UpdateTime.h"
 #include "Packet5PlayerInventory.h"
@@ -33,7 +33,6 @@
 #include "Packet18Animation.h"
 #include "Packet19EntityAction.h"
 #include "Packet20NamedEntitySpawn.h"
-#include "Packet21PickupSpawn.h"
 #include "Packet22Collect.h"
 #include "Packet23VehicleSpawn.h"
 #include "Packet24MobSpawn.h"
@@ -54,13 +53,16 @@
 #include "Packet41EntityEffect.h"
 #include "Packet42RemoveEntityEffect.h"
 #include "Packet43Experience.h"
-#include "Packet50PreChunk.h"
 #include "Packet51MapChunk.h"
 #include "Packet52MultiBlockChange.h"
 #include "Packet53BlockChange.h"
 #include "Packet54PlayNoteBlock.h"
+#include "Packet55BlockDestroy.h"
+#include "Packet56MapChunks.h"
 #include "Packet60Explosion.h"
 #include "Packet61DoorChange.h"
+#include "Packet62LevelSound.h"
+#include "Packet63WorldParticles.h"
 #include "Packet70Bed.h"
 #include "Packet71Weather.h"
 #include "Packet100OpenWindow.h"
@@ -78,7 +80,16 @@
 #include "Packet200Statistic.h"
 #include "Packet201PlayerInfo.h"
 #include "Packet202PlayerAbilities.h"
+#include "Packet203AutoComplete.h"
+#include "Packet204ClientInfo.h"
+#include "Packet205ClientCommand.h"
+#include "Packet206SetObjective.h"
+#include "Packet207SetScore.h"
+#include "Packet208SetDisplayObjective.h"
+#include "Packet209SetPlayerTeam.h"
 #include "Packet250CustomPayload.h"
+#include "Packet252SharedKey.h"
+#include "Packet253ServerAuthData.h"
 #include "Packet254ServerPing.h"
 #include "Packet255KickDisconnect.h"
 
@@ -104,9 +115,12 @@ void initPacketMappings()
 {
 	std::call_once(packetMappingsOnce, []()
 	{
+		// Java 1.5.2 (protocol 61) packet registry (Packet.java:223-305).
+		// Protocol 29 packets 21 (PickupSpawn) and 50 (PreChunk) were removed in 1.3-1.4.6;
+		// older/newer servers map through protocol adapters.
 		Packet::addIdClassMapping(0, true, true, createPacket<Packet0KeepAlive>);
 		Packet::addIdClassMapping(1, true, true, createPacket<Packet1Login>);
-		Packet::addIdClassMapping(2, true, true, createPacket<Packet2Handshake>);
+		Packet::addIdClassMapping(2, false, true, createPacket<Packet2ClientProtocol>);
 		Packet::addIdClassMapping(3, true, true, createPacket<Packet3Chat>);
 		Packet::addIdClassMapping(4, true, false, createPacket<Packet4UpdateTime>);
 		Packet::addIdClassMapping(5, true, false, createPacket<Packet5PlayerInventory>);
@@ -120,12 +134,11 @@ void initPacketMappings()
 		Packet::addIdClassMapping(13, true, true, createPacket<Packet13PlayerLookMove>);
 		Packet::addIdClassMapping(14, false, true, createPacket<Packet14BlockDig>);
 		Packet::addIdClassMapping(15, false, true, createPacket<Packet15Place>);
-		Packet::addIdClassMapping(16, false, true, createPacket<Packet16BlockItemSwitch>);
+		Packet::addIdClassMapping(16, true, true, createPacket<Packet16BlockItemSwitch>);
 		Packet::addIdClassMapping(17, true, false, createPacket<Packet17Sleep>);
 		Packet::addIdClassMapping(18, true, true, createPacket<Packet18Animation>);
 		Packet::addIdClassMapping(19, false, true, createPacket<Packet19EntityAction>);
 		Packet::addIdClassMapping(20, true, false, createPacket<Packet20NamedEntitySpawn>);
-		Packet::addIdClassMapping(21, true, false, createPacket<Packet21PickupSpawn>);
 		Packet::addIdClassMapping(22, true, false, createPacket<Packet22Collect>);
 		Packet::addIdClassMapping(23, true, false, createPacket<Packet23VehicleSpawn>);
 		Packet::addIdClassMapping(24, true, false, createPacket<Packet24MobSpawn>);
@@ -145,13 +158,16 @@ void initPacketMappings()
 		Packet::addIdClassMapping(41, true, false, createPacket<Packet41EntityEffect>);
 		Packet::addIdClassMapping(42, true, false, createPacket<Packet42RemoveEntityEffect>);
 		Packet::addIdClassMapping(43, true, false, createPacket<Packet43Experience>);
-		Packet::addIdClassMapping(50, true, false, createPacket<Packet50PreChunk>);
 		Packet::addIdClassMapping(51, true, false, createPacket<Packet51MapChunk>);
 		Packet::addIdClassMapping(52, true, false, createPacket<Packet52MultiBlockChange>);
 		Packet::addIdClassMapping(53, true, false, createPacket<Packet53BlockChange>);
 		Packet::addIdClassMapping(54, true, false, createPacket<Packet54PlayNoteBlock>);
+		Packet::addIdClassMapping(55, true, false, createPacket<Packet55BlockDestroy>);
+		Packet::addIdClassMapping(56, true, false, createPacket<Packet56MapChunks>);
 		Packet::addIdClassMapping(60, true, false, createPacket<Packet60Explosion>);
 		Packet::addIdClassMapping(61, true, false, createPacket<Packet61DoorChange>);
+		Packet::addIdClassMapping(62, true, false, createPacket<Packet62LevelSound>);
+		Packet::addIdClassMapping(63, true, false, createPacket<Packet63WorldParticles>);
 		Packet::addIdClassMapping(70, true, false, createPacket<Packet70Bed>);
 		Packet::addIdClassMapping(71, true, false, createPacket<Packet71Weather>);
 		Packet::addIdClassMapping(100, true, false, createPacket<Packet100OpenWindow>);
@@ -169,7 +185,16 @@ void initPacketMappings()
 		Packet::addIdClassMapping(200, true, false, createPacket<Packet200Statistic>);
 		Packet::addIdClassMapping(201, true, false, createPacket<Packet201PlayerInfo>);
 		Packet::addIdClassMapping(202, true, true, createPacket<Packet202PlayerAbilities>);
+		Packet::addIdClassMapping(203, true, true, createPacket<Packet203AutoComplete>);
+		Packet::addIdClassMapping(204, false, true, createPacket<Packet204ClientInfo>);
+		Packet::addIdClassMapping(205, false, true, createPacket<Packet205ClientCommand>);
+		Packet::addIdClassMapping(206, true, false, createPacket<Packet206SetObjective>);
+		Packet::addIdClassMapping(207, true, false, createPacket<Packet207SetScore>);
+		Packet::addIdClassMapping(208, true, false, createPacket<Packet208SetDisplayObjective>);
+		Packet::addIdClassMapping(209, true, false, createPacket<Packet209SetPlayerTeam>);
 		Packet::addIdClassMapping(250, true, true, createPacket<Packet250CustomPayload>);
+		Packet::addIdClassMapping(252, true, true, createPacket<Packet252SharedKey>);
+		Packet::addIdClassMapping(253, true, false, createPacket<Packet253ServerAuthData>);
 		Packet::addIdClassMapping(254, false, true, createPacket<Packet254ServerPing>);
 		Packet::addIdClassMapping(255, true, true, createPacket<Packet255KickDisconnect>);
 	});
@@ -306,15 +331,22 @@ ItemStack *Packet::readItemStack(std::istream &is)
 	const short_t itemId = IOUtil::readShort(is);
 	if (itemId < 0)
 		return nullptr;
-	if (itemId >= Item::ITEM_LIST_SIZE || Item::itemsList[itemId] == nullptr)
-		throw std::runtime_error("Invalid item id in packet: " + std::to_string(itemId));
 
 	const byte_t count = IOUtil::readByte(is);
 	const short_t damage = IOUtil::readShort(is);
+	// Java 1.5.2 (proto 61, Packet.java:180): NBT length short (-1 when absent) is ALWAYS
+	// present on the wire for every itemId >= 0, regardless of isDamagable/getShareTag.
+	// Always consume it first so unknown item IDs never desync the stream.
+	NBTTagCompound *tag = readNBTTagCompound(is);
+	if (itemId >= Item::ITEM_LIST_SIZE || Item::itemsList[itemId] == nullptr)
+	{
+		delete tag;
+		return nullptr;
+	}
+
 	ItemStack *stack = new ItemStack(itemId, count, damage);
-	Item *item = Item::itemsList[itemId];
-	if (item->isDamagable() || item->func_46056_k())
-		stack->setTagCompound(readNBTTagCompound(is));
+	if (tag != nullptr)
+		stack->setTagCompound(tag);
 	return stack;
 }
 
@@ -329,9 +361,41 @@ void Packet::writeItemStack(ItemStack *itemStack, std::ostream &os)
 	IOUtil::writeShort(os, itemStack->itemID);
 	IOUtil::writeByte(os, itemStack->stackSize);
 	IOUtil::writeShort(os, itemStack->getItemDamage());
+	// Java 1.5.2 (Packet.java:193-198): always emit the NBT length short (-1 when null
+	// or when the item does not share NBT tags).
+	NBTTagCompound *tag = nullptr;
 	Item *item = itemStack->getItem();
 	if (item != nullptr && (item->isDamagable() || item->func_46056_k()))
-		writeNBTTagCompound(itemStack->getTagCompound(), os);
+		tag = itemStack->getTagCompound();
+	writeNBTTagCompound(tag, os);
+}
+
+std::vector<byte_t> Packet::readBytesFromStream(std::istream &is)
+{
+	const short_t len = IOUtil::readShort(is);
+	if (len < 0)
+		throw std::runtime_error("Key was smaller than nothing! Weird key!");
+	std::vector<byte_t> out(static_cast<std::size_t>(len));
+	if (len > 0)
+	{
+		is.read(reinterpret_cast<char *>(out.data()), len);
+		if (!is)
+			throw std::runtime_error("Unexpected EOF while reading byte array");
+	}
+	return out;
+}
+
+void Packet::writeByteArray(std::ostream &os, const std::vector<byte_t> &bytes)
+{
+	if (bytes.size() > 32767)
+		throw std::runtime_error("Byte array too big");
+	IOUtil::writeShort(os, static_cast<int_t>(bytes.size()));
+	if (!bytes.empty())
+	{
+		os.write(reinterpret_cast<const char *>(bytes.data()), static_cast<std::streamsize>(bytes.size()));
+		if (!os)
+			throw std::runtime_error("Failed to write byte array");
+	}
 }
 
 NBTTagCompound *Packet::readNBTTagCompound(std::istream &is)

@@ -22,6 +22,8 @@ public:
 	int_t speedX = 0;      // blockMaterial
 	int_t speedY = 0;      // blockHardness
 	int_t speedZ = 0;      // blockResistance
+	byte_t pitch = 0;      // Java 1.5.2 (proto 61)
+	byte_t yaw = 0;        // Java 1.5.2 (proto 61)
 	int_t type = 0;
 	int_t throwerEntityId = 0; // blockLightValue
 

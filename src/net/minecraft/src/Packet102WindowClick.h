@@ -12,6 +12,7 @@ public:
 	Packet102WindowClick() = default;
 	~Packet102WindowClick() override;
 	Packet102WindowClick(int_t windowId, int_t slot, int_t mouseClick, bool shift, ItemStack *itemstack, short_t action);
+	Packet102WindowClick(int_t windowId, int_t slot, int_t mouseClick, int_t mode, ItemStack *itemstack, short_t action);
 
 	void readPacketData(std::istream &is) override;
 	void writePacketData(std::ostream &os) override;
@@ -25,4 +26,5 @@ public:
 	ItemStack *itemStack = nullptr;
 	bool ownsItemStack = false;
 	bool shiftPressed = false;
+	int_t holdingShift = 0; // Java 1.5.2 (proto 61): click mode 0..6
 };

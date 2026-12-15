@@ -11,7 +11,8 @@ class Packet15Place : public Packet
 public:
 	Packet15Place() = default;
 	~Packet15Place() override;
-	Packet15Place(int_t x, int_t y, int_t z, int_t direction, ItemStack *itemstack);
+	Packet15Place(int_t x, int_t y, int_t z, int_t direction, ItemStack *itemstack,
+	              float hitX = 0.5f, float hitY = 0.5f, float hitZ = 0.5f);
 
 	void readPacketData(std::istream &is) override;
 	void writePacketData(std::ostream &os) override;
@@ -24,4 +25,7 @@ public:
 	int_t direction = 0;
 	ItemStack *itemStack = nullptr;
 	bool ownsItemStack = false;
+	float xOffset = 0.5f;
+	float yOffset = 0.5f;
+	float zOffset = 0.5f;
 };

@@ -222,10 +222,10 @@ void DataWatcher::writeWatchableObject(std::ostream &os, WatchableObject *wo)
     }
     case 5:
     {
+        // Java 1.5.2 (proto 61, DataWatcher.java:178-181): type 5 delegates to Packet::writeItemStack
+        // so null stacks (-1) and item NBT travel identically to inventory slots.
         ItemStack *stack = std::any_cast<ItemStack*>(wo->getObject());
-        IOUtil::writeShort(os, stack->itemID);
-        IOUtil::writeByte(os, stack->stackSize);
-        IOUtil::writeShort(os, stack->getItemDamage());
+        Packet::writeItemStack(stack, os);
         break;
     }
     case 6:
@@ -296,11 +296,9 @@ std::vector<WatchableObject*> DataWatcher::readWatchableObjects(std::istream &is
             }
             case 5:
             {
-                int_t itemId = IOUtil::readShort(is);
-                int_t count = IOUtil::readByte(is);
-                int_t damage = IOUtil::readShort(is);
-                wo = new WatchableObject(typeId, valueId,
-                    (ItemStack*)new ItemStack(itemId, count, damage));
+                // Java 1.5.2 (proto 61, DataWatcher.java:217-219): read full ItemStack with NBT.
+                ItemStack *stack = Packet::readItemStack(is);
+                wo = new WatchableObject(typeId, valueId, stack);
                 break;
             }
             case 6:

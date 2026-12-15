@@ -21,4 +21,7 @@ public:
 	bool isFlying = false;
 	bool allowFlying = false;
 	bool isCreativeMode = false;
+	// Java 1.5.2 (proto 61, Packet202PlayerAbilities.java:33-34): byte speeds / 255.0f.
+	float flySpeed = 0.05f;
+	float walkSpeed = 0.1f;
 };

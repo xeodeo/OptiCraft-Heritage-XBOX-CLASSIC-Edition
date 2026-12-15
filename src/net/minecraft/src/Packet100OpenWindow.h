@@ -19,4 +19,5 @@ public:
 	int_t inventoryType = 0;
 	jstring windowTitle;
 	int_t slotsCount = 0;
+	bool useProvidedWindowTitle = false; // Java 1.5.2 (proto 61)
 };

@@ -13,7 +13,8 @@ Packet3Chat::Packet3Chat(const jstring &s)
 
 void Packet3Chat::readPacketData(std::istream &is)
 {
-	message = Packet::readString(is, 119);
+	// Java 1.5.2 (proto 61, Packet3Chat.java:10): maxChatLength raised from 119 to 32767.
+	message = Packet::readString(is, 32767);
 }
 
 void Packet3Chat::writePacketData(std::ostream &os)

@@ -6,6 +6,15 @@
 #include "MathHelper.h"
 #include "InventoryPlayer.h"
 #include "ItemStack.h"
+#include "DataWatcher.h"
+#include "WatchableObject.h"
+
+Packet20NamedEntitySpawn::~Packet20NamedEntitySpawn()
+{
+	for (WatchableObject *wo : metadataWatchableObjects)
+		delete wo;
+	metadataWatchableObjects.clear();
+}
 
 Packet20NamedEntitySpawn::Packet20NamedEntitySpawn(EntityPlayer *entityplayer)
 {
@@ -18,10 +27,14 @@ Packet20NamedEntitySpawn::Packet20NamedEntitySpawn(EntityPlayer *entityplayer)
 	pitch = JavaArithmetic::byteFromBits(static_cast<ubyte_t>(JavaArithmetic::floatToInt((entityplayer->rotationPitch * 256.0f) / 360.0f)));
 	ItemStack *itemstack = entityplayer->inventory->getCurrentItem();
 	currentItem = itemstack != nullptr ? itemstack->itemID : 0;
+	metadata = entityplayer->getDataWatcher();
 }
 
 void Packet20NamedEntitySpawn::readPacketData(std::istream &is)
 {
+	for (WatchableObject *wo : metadataWatchableObjects)
+		delete wo;
+	metadataWatchableObjects.clear();
 	entityId = IOUtil::readInt(is);
 	name = Packet::readString(is, 16);
 	xPosition = IOUtil::readInt(is);
@@ -30,6 +43,8 @@ void Packet20NamedEntitySpawn::readPacketData(std::istream &is)
 	rotation = IOUtil::readByte(is);
 	pitch = IOUtil::readByte(is);
 	currentItem = IOUtil::readShort(is);
+	// Java 1.5.2 (proto 61, Packet20NamedEntitySpawn.java:45): trailing DataWatcher list.
+	metadataWatchableObjects = DataWatcher::readWatchableObjects(is);
 }
 
 void Packet20NamedEntitySpawn::writePacketData(std::ostream &os)
@@ -42,6 +57,10 @@ void Packet20NamedEntitySpawn::writePacketData(std::ostream &os)
 	IOUtil::writeByte(os, rotation);
 	IOUtil::writeByte(os, pitch);
 	IOUtil::writeShort(os, currentItem);
+	if (metadata != nullptr)
+		metadata->writeWatchableObjects(os);
+	else
+		IOUtil::writeByte(os, 127);
 }
 
 void Packet20NamedEntitySpawn::processPacket(NetHandler &nethandler)

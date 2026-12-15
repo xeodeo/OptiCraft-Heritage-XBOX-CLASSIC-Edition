@@ -10,7 +10,20 @@ Packet102WindowClick::Packet102WindowClick(int_t windowId, int_t slot, int_t mou
 	action(action),
 	itemStack(itemstack != nullptr ? itemstack->copy() : nullptr),
 	ownsItemStack(itemstack != nullptr),
-	shiftPressed(shift)
+	shiftPressed(shift),
+	holdingShift(shift ? 1 : 0)
+{
+}
+
+Packet102WindowClick::Packet102WindowClick(int_t windowId, int_t slot, int_t mouseClick, int_t mode, ItemStack *itemstack, short_t action) :
+	window_Id(windowId),
+	inventorySlot(slot),
+	mouseClick(mouseClick),
+	action(action),
+	itemStack(itemstack != nullptr ? itemstack->copy() : nullptr),
+	ownsItemStack(itemstack != nullptr),
+	shiftPressed(mode == 1),
+	holdingShift(mode)
 {
 }
 
@@ -28,7 +41,9 @@ void Packet102WindowClick::readPacketData(std::istream &is)
 	inventorySlot = IOUtil::readShort(is);
 	mouseClick = IOUtil::readByte(is);
 	action = IOUtil::readShort(is);
-	shiftPressed = IOUtil::readBoolean(is);
+	// Java 1.5.2 (proto 61, Packet102WindowClick.java:37): click mode byte (0..6).
+	holdingShift = IOUtil::readByte(is);
+	shiftPressed = (holdingShift == 1);
 	itemStack = readItemStack(is);
 	ownsItemStack = itemStack != nullptr;
 }
@@ -39,7 +54,7 @@ void Packet102WindowClick::writePacketData(std::ostream &os)
 	IOUtil::writeShort(os, inventorySlot);
 	IOUtil::writeByte(os, mouseClick);
 	IOUtil::writeShort(os, action);
-	IOUtil::writeBoolean(os, shiftPressed);
+	IOUtil::writeByte(os, static_cast<byte_t>(holdingShift));
 	writeItemStack(itemStack, os);
 }
 

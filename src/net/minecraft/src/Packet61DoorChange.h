@@ -20,6 +20,7 @@ public:
 	int_t xPosition = 0;    // blockTickOnLoad
 	int_t yPosition = 0;    // blockLightOpacity
 	int_t zPosition = 0;    // blockStepSound
+	bool disableRelativeVolume = false; // Java 1.5.2 (proto 61)
 
 	int_t &x        = xPosition;
 	int_t &y        = yPosition;

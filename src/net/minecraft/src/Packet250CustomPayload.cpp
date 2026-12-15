@@ -15,7 +15,8 @@ Packet250CustomPayload *Packet250CustomPayload::make(const jstring &channel, con
 
 void Packet250CustomPayload::readPacketData(std::istream &is)
 {
-	channel = readString(is, 16);
+	// Java 1.5.2 (proto 61, Packet250CustomPayload.java:27): max channel length raised from 16 to 20.
+	channel = readString(is, 20);
 	length = IOUtil::readShort(is);
 	if (length <= 0)
 	{

@@ -17,10 +17,11 @@ public:
 	void processPacket(NetHandler &nethandler) override;
 	int_t getPacketSize() override;
 
-	int_t protocolVersion = 0;
-	jstring username;
+	int_t protocolVersion = 0; // clientEntityId in Java 1.5.2 (proto 61)
+	jstring username;          // unused on wire in proto 61
 	WorldType *terrainType = nullptr;
 	int_t serverMode = 0;
+	bool hardcoreMode = false;
 	int_t dimension = 0;
 	byte_t difficultySetting = 0;
 	byte_t worldHeight = 0;

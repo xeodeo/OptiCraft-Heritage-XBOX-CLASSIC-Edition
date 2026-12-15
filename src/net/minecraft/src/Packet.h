@@ -36,12 +36,14 @@ public:
 	static void writePacket(Packet *packet, std::ostream &os);
 	static void writeString(const jstring &s, std::ostream &os);
 	static jstring readString(std::istream &is, int_t maxLen);
-
-protected:
-	ItemStack *readItemStack(std::istream &is);
-	void writeItemStack(ItemStack *itemStack, std::ostream &os);
-	NBTTagCompound *readNBTTagCompound(std::istream &is);
-	void writeNBTTagCompound(NBTTagCompound *compound, std::ostream &os);
+	// Protocol 61 (Java 1.5.2): ItemStack wire format always carries an NBT length
+	// prefix (-1 when absent), shared by slots, DataWatcher type 5 and MC|TrList.
+	static ItemStack *readItemStack(std::istream &is);
+	static void writeItemStack(ItemStack *itemStack, std::ostream &os);
+	static NBTTagCompound *readNBTTagCompound(std::istream &is);
+	static void writeNBTTagCompound(NBTTagCompound *compound, std::ostream &os);
+	static std::vector<byte_t> readBytesFromStream(std::istream &is);
+	static void writeByteArray(std::ostream &os, const std::vector<byte_t> &bytes);
 
 public:
 	bool isChunkDataPacket;

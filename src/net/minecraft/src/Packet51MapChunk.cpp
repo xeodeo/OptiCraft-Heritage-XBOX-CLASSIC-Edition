@@ -40,18 +40,21 @@ void Packet51MapChunk::readPacketData(std::istream &is)
     yChMin = (int_t)(ushort_t)IOUtil::readShort(is);
     yChMax = (int_t)(ushort_t)IOUtil::readShort(is);
     tempLength = IOUtil::readInt(is);
-    field_48178_h = IOUtil::readInt(is);
-
-    if (tempLength <= 0 || tempLength > kMaxCompressedChunkBytes)
+    // Java 1.5.2 (proto 61, Packet51MapChunk.java:47-58): removed unused int field_48178_h.
+    // Also allows tempLength == 0 for chunk unload (includeInitialize && yChMin == 0).
+    if (tempLength < 0 || tempLength > kMaxCompressedChunkBytes)
         throw std::runtime_error("Invalid compressed map chunk size: " + std::to_string(tempLength));
 
     compressedChunk.resize((std::size_t)tempLength);
-    is.read(reinterpret_cast<char *>(compressedChunk.data()), tempLength);
-    if (!is)
-        throw std::runtime_error("Truncated compressed map chunk");
+    if (tempLength > 0)
+    {
+        is.read(reinterpret_cast<char *>(compressedChunk.data()), tempLength);
+        if (!is)
+            throw std::runtime_error("Truncated compressed map chunk");
+    }
 
 #if !defined(WII_PLATFORM) && !defined(PS2_PLATFORM) && !defined(XBOX_PLATFORM)
-    if (!ensureDecompressed())
+    if (tempLength > 0 && !(includeInitialize && yChMin == 0) && !ensureDecompressed())
         throw std::runtime_error("Invalid compressed map chunk data");
 #endif
 }
@@ -131,7 +134,6 @@ void Packet51MapChunk::writePacketData(std::ostream &os)
     IOUtil::writeShort(os, (short_t)(yChMin & 0xffff));
     IOUtil::writeShort(os, (short_t)(yChMax & 0xffff));
     IOUtil::writeInt(os, tempLength);
-    IOUtil::writeInt(os, field_48178_h);
     if (!compressedChunk.empty())
         os.write(reinterpret_cast<const char *>(compressedChunk.data()), tempLength);
 }

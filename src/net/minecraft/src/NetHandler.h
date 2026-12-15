@@ -6,6 +6,7 @@
 class Packet;
 class Packet0KeepAlive;
 class Packet1Login;
+class Packet2ClientProtocol;
 class Packet2Handshake;
 class Packet3Chat;
 class Packet4UpdateTime;
@@ -45,8 +46,12 @@ class Packet51MapChunk;
 class Packet52MultiBlockChange;
 class Packet53BlockChange;
 class Packet54PlayNoteBlock;
+class Packet55BlockDestroy;
+class Packet56MapChunks;
 class Packet60Explosion;
 class Packet61DoorChange;
+class Packet62LevelSound;
+class Packet63WorldParticles;
 class Packet70Bed;
 class Packet71Weather;
 class Packet100OpenWindow;
@@ -64,7 +69,16 @@ class Packet132TileEntityData;
 class Packet200Statistic;
 class Packet201PlayerInfo;
 class Packet202PlayerAbilities;
+class Packet203AutoComplete;
+class Packet204ClientInfo;
+class Packet205ClientCommand;
+class Packet206SetObjective;
+class Packet207SetScore;
+class Packet208SetDisplayObjective;
+class Packet209SetPlayerTeam;
 class Packet250CustomPayload;
+class Packet252SharedKey;
+class Packet253ServerAuthData;
 class Packet254ServerPing;
 class Packet255KickDisconnect;
 
@@ -77,6 +91,7 @@ public:
 	virtual void registerPacket(Packet &) {}
 	virtual void handleErrorMessage(const std::string &, const std::vector<std::string> &) {}
 	virtual void handleKeepAlive(Packet0KeepAlive &) {}
+	virtual void handleClientProtocol(Packet2ClientProtocol &) {}
 	virtual void handleHandshake(Packet2Handshake &) {}
 	virtual void handleLogin(Packet1Login &) {}
 	virtual void handlePickupSpawn(Packet21PickupSpawn &) {}
@@ -144,4 +159,18 @@ public:
 	virtual void handleUseEntity(Packet7UseEntity &) {}
 	virtual void handleEntityAction(Packet19EntityAction &) {}
 	virtual void handleVehicleControl(Packet27Position &) {}
+	// Java 1.5.2 (protocol 61) packet handlers
+	virtual void handleBlockDestroy(Packet55BlockDestroy &) {}
+	virtual void handleMapChunks(Packet56MapChunks &) {}
+	virtual void handleLevelSound(Packet62LevelSound &) {}
+	virtual void handleWorldParticles(Packet63WorldParticles &) {}
+	virtual void handleAutoComplete(Packet203AutoComplete &) {}
+	virtual void handleClientInfo(Packet204ClientInfo &) {}
+	virtual void handleClientCommand(Packet205ClientCommand &) {}
+	virtual void handleSetObjective(Packet206SetObjective &) {}
+	virtual void handleSetScore(Packet207SetScore &) {}
+	virtual void handleSetDisplayObjective(Packet208SetDisplayObjective &) {}
+	virtual void handleSetPlayerTeam(Packet209SetPlayerTeam &) {}
+	virtual void handleSharedKey(Packet252SharedKey &) {}
+	virtual void handleServerAuthData(Packet253ServerAuthData &) {}
 };

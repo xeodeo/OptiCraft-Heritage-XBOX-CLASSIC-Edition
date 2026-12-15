@@ -33,4 +33,8 @@ public:
 		bool operator()(const ChunkPosition &a, const ChunkPosition &b) const { return a.equals(b); }
 	};
 	JavaHashSet<ChunkPosition, PositionHash, PositionEqual> destroyedBlockPositions;
+	// Java 1.5.2 (proto 61, Packet60Explosion.java:53-55): player knockback impulse.
+	float playerVelocityX = 0.0f;
+	float playerVelocityY = 0.0f;
+	float playerVelocityZ = 0.0f;
 };
