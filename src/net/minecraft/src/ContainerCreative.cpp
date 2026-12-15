@@ -220,6 +220,9 @@ ContainerCreative::ContainerCreative(EntityPlayer *player)
         Block::plantYellow, Block::plantRed, Block::mushroomBrown, Block::mushroomRed, Block::cactus,
         Block::melon, Block::pumpkin, Block::pumpkinLantern, Block::vine, Block::fenceIron, Block::thinGlass,
         Block::netherBrick, Block::netherFence, Block::stairsNetherBrick, Block::endPortal, Block::whiteStone,
+        // User 28-11: dragon egg in creative (Java 1.2.5 leaves it out). getCreativeCategory already
+        // files it under decoration, but it was never in this list, so it did not show (user 14-12).
+        Block::dragonEgg,
         Block::mycelium,
         Block::waterlily, Block::tallGrass, Block::tallGrass, Block::chest, Block::workbench, Block::glass,
         Block::tnt, Block::bookShelf, Block::cloth, Block::cloth, Block::cloth, Block::cloth, Block::cloth,

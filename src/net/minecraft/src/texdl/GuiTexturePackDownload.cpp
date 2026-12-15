@@ -32,6 +32,7 @@
 #include "platform/RenderAPI.h"
 #include "platform/Storage.h"
 #include "xbox/system/XboxTls.h"
+#include "java/System.h"
 
 #include "mbedtls/sha1.h"
 
@@ -614,12 +615,20 @@ void GuiTexturePackDownload::requestPage()
         std::vector<unsigned char> body;
         std::vector<TexDl::SearchHit> candidates;
         int status = -1;
+        // User 14-12: the search "takes longer" in 1.2.5 (the log showed ~30 s before the result).
+        // Time each attempt to tell a slow TLS handshake from a first attempt that timed out.
+        const int64_t searchStartMs = System::currentTimeMillis();
         JavaNetwork::HttpResult result =
             JavaNetwork::httpGetToMemory(job->url, body, kMaxJsonBytes, &status, apiOptions(&job->cancel));
+        MC_LOG_INFO("texdl", "search attempt 1 -> %d (http %d) %ld bytes in %ld ms\n", static_cast<int>(result), status,
+            static_cast<long>(body.size()), static_cast<long>(System::currentTimeMillis() - searchStartMs));
         if (result != JavaNetwork::HttpResult::Ok && !job->cancel.load())
         {
             std::vector<unsigned char>().swap(body);
+            const int64_t retryStartMs = System::currentTimeMillis();
             result = JavaNetwork::httpGetToMemory(job->url, body, kMaxJsonBytes, &status, apiOptions(&job->cancel));
+            MC_LOG_INFO("texdl", "search attempt 2 -> %d (http %d) in %ld ms\n", static_cast<int>(result), status,
+                static_cast<long>(System::currentTimeMillis() - retryStartMs));
         }
         TexDl::SearchPage page;
         bool parsed = result == JavaNetwork::HttpResult::Ok &&
