@@ -32,6 +32,10 @@ void setDisplayMode(const DisplayMode &display_mode) {
 }
 
 DisplayMode getDisplayMode() {
+    // With the 4:3 bars the game must see a 960-wide screen; Minecraft's
+    // per-frame resize check then rebuilds the GUI for it on its own.
+    if (XboxVideoMode::pillarbox())
+        return DisplayMode(XboxVideoMode::viewWidth(), g_mode.getHeight());
     return g_mode;
 }
 

@@ -245,6 +245,8 @@ void GameSettings::loadOptions()
 					key == "options.aspectRatio" || key == "options.aspectratio")
 					widescreen = value == "true";
 #endif
+				if (key == "pillarbox720")
+					pillarbox720 = value == "true";
 				if (key == "splitscreenVertical")
 					splitscreenVertical = (value == "true");
 				for (int_t i = 0; i < (int_t)keyBindings.size(); i++)
@@ -504,6 +506,7 @@ void GameSettings::saveOptionsNow()
 	};
 #if PLATFORM_HAS_ASPECT_RATIO_OPTION
 	knownKeys.insert("widescreen");
+	knownKeys.insert("pillarbox720");
 	knownKeys.insert("aspectRatio");
 	knownKeys.insert("options.aspectRatio");
 	knownKeys.insert("options.aspectratio");
@@ -587,6 +590,7 @@ void GameSettings::saveOptionsNow()
 #if PLATFORM_HAS_ASPECT_RATIO_OPTION
 	printwriter << "widescreen:" << (widescreen ? "true" : "false") << "\n";
 #endif
+	printwriter << "pillarbox720:" << (pillarbox720 ? "true" : "false") << "\n";
 	printwriter << "splitscreenVertical:" << (splitscreenVertical ? "true" : "false") << "\n";
 	for (int_t i = 0; i < (int_t)keyBindings.size(); i++)
 		printwriter << "key_" << keyBindings[i]->keyDescription << ":" << keyBindings[i]->keyCode << "\n";

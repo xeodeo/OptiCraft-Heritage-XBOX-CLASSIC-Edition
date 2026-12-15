@@ -1595,6 +1595,8 @@ void renderViewport(int x, int y, int width, int height)
     // GL's viewport origin is bottom-left, D3D's is top-left of the back buffer.
     const int screenHeight = XboxVideoMode::height();
     D3DVIEWPORT8 vp;
+    // Everything the game draws moves right past the left 4:3 bar.
+    x += XboxVideoMode::viewOffsetX();
     vp.X = static_cast<DWORD>(x < 0 ? 0 : x);
     const int top = screenHeight - (y + height);
     vp.Y = static_cast<DWORD>(top < 0 ? 0 : top);
@@ -1614,6 +1616,7 @@ void renderScissorPixels(bool enable, int x, int y, int width, int height)
         d->SetScissors(0, FALSE, NULL);
         return;
     }
+    x += XboxVideoMode::viewOffsetX();
     D3DRECT r;
     r.x1 = x < 0 ? 0 : x;
     r.y1 = y < 0 ? 0 : y;
@@ -2212,6 +2215,18 @@ void renderSetLegacyPresentationGamma(bool enabled)
 void xboxRenderEndFrame()
 {
     reapVertexRanges();
+    // Clear() only touches the current viewport, so the bars beside a 4:3
+    // picture would keep old frames (menus, the 16:9 picture before switching).
+    // Paint the whole new back buffer black once, then restore the viewport.
+    IDirect3DDevice8* d = device();
+    if (d != nullptr && XboxVideoMode::pillarbox())
+    {
+        D3DVIEWPORT8 full = {0, 0, static_cast<DWORD>(XboxVideoMode::width()),
+                             static_cast<DWORD>(XboxVideoMode::height()), 0.0f, 1.0f};
+        d->SetViewport(&full);
+        d->Clear(0, NULL, D3DCLEAR_TARGET, 0xFF000000, 1.0f, 0);
+        renderViewport(s_viewport[0], s_viewport[1], s_viewport[2], s_viewport[3]);
+    }
 }
 
 // Number of 512 KB vertex pools currently allocated, for the memory log.

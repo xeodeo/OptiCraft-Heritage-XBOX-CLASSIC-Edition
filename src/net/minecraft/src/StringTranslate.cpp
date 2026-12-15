@@ -430,6 +430,7 @@ std::string StringTranslate::translateUi(const std::string &english)
     if (currentLanguage.rfind("es_", 0) == 0)
     {
         if (english == "Split Screen") return "Pantalla dividida";
+        if (english == "4:3 (black bars)") return "4:3 (barras negras)";
         if (english == "Texture Packs") return "Packs de texturas";
         if (english == "Mods & Textures") return "Mods y texturas";
         if (english == "Horizontal") return "Horizontal";

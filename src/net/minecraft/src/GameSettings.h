@@ -184,6 +184,8 @@ public:
 	// Wii only: vertical deflicker filter on the display copy (see gx_wii.cpp).
 	bool wiiDeflicker;
 	bool widescreen;
+	// Xbox 720p only: draw a 4:3 picture with black bars (XboxVideoMode::setPillarbox).
+	bool pillarbox720 = false;
 	bool splitscreenVertical;
 	bool field_22275_C;
 	bool smoothCamera;
