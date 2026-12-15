@@ -556,6 +556,67 @@ void buildPlayerLoginUuid(const std::string &username, uint8_t out[16])
 	out[8] = static_cast<uint8_t>((out[8] & 0x3Fu) | 0x80u); // RFC 4122 variant
 }
 
+struct NonAttackableEntityIds
+{
+	int32_t item = -1;
+	int32_t experienceOrb = -1;
+	int32_t arrow = -1;
+	int32_t spectralArrow = -1;
+	int32_t trident = -1;
+};
+
+// Exact Registries.ENTITY_TYPE protocol IDs for entities that ServerGamePacketListenerImpl
+// rejects with "multiplayer.disconnect.invalid_entity_attacked" in handleAttack (26.2 jar)
+// and handleInteract (<26.2): ItemEntity, ExperienceOrb, and non-attackable AbstractArrow
+// subclasses (arrow, spectral_arrow, trident). Values verified from Mojang --reports
+// registries.json (26.2/776, 26.3/777) and PrismarineJS minecraft-data (393..774).
+NonAttackableEntityIds nonAttackableEntityIdsForProto(int proto)
+{
+	if (proto >= 777) return {72, 50, 6, 126, 139}; // 26.3
+	if (proto >= 775) return {71, 49, 6, 123, 136}; // 26.1 - 26.2
+	if (proto >= 774) return {71, 49, 6, 123, 135}; // 1.21.11
+	if (proto >= 773) return {70, 48, 6, 120, 132}; // 1.21.9 - 1.21.10
+	if (proto >= 771) return {69, 47, 6, 118, 130}; // 1.21.6 - 1.21.8
+	if (proto >= 770) return {68, 47, 6, 117, 129}; // 1.21.5
+	if (proto >= 769) return {68, 47, 6, 116, 128}; // 1.21.4
+	if (proto >= 768) return {69, 48, 6, 117, 129}; // 1.21.2 - 1.21.3
+	if (proto >= 766) return {58, 38, 4, 99, 109};  // 1.20.5 - 1.21.1
+	if (proto >= 765) return {55, 35, 3, 95, 105};  // 1.20.3 - 1.20.4
+	if (proto >= 762) return {54, 34, 3, 94, 104};  // 1.19.4 - 1.20.2
+	if (proto >= 761) return {45, 28, 3, 88, 98};   // 1.19.3
+	if (proto >= 759) return {44, 27, 3, 87, 97};   // 1.19 - 1.19.2
+	if (proto >= 755) return {41, 25, 2, 84, 93};   // 1.17 - 1.18.2
+	if (proto >= 751) return {37, 24, 2, 79, 88};   // 1.16.2 - 1.16.5
+	if (proto >= 735) return {37, 24, 2, 78, 87};   // 1.16 - 1.16.1
+	if (proto >= 573) return {35, 24, 2, 72, 83};   // 1.15 - 1.15.2
+	if (proto >= 477) return {34, 23, 2, 71, 82};   // 1.14 - 1.14.4
+	// 1.13 - 1.13.2 cbAddEntity (Spawn Object) still uses pre-1.14 object type IDs.
+	return {2, -1, 60, 91, 94};
+}
+
+bool isNonAttackableEntityType(int proto, int32_t type)
+{
+	const NonAttackableEntityIds ids = nonAttackableEntityIdsForProto(proto);
+	return (ids.item >= 0 && type == ids.item) ||
+	       (ids.experienceOrb >= 0 && type == ids.experienceOrb) ||
+	       (ids.arrow >= 0 && type == ids.arrow) ||
+	       (ids.spectralArrow >= 0 && type == ids.spectralArrow) ||
+	       (ids.trident >= 0 && type == ids.trident);
+}
+
+// 1.21.9+ (773+) Vec3.LP_STREAM_CODEC (verified in 26.2 LpVec3::read):
+// 0x00 = Vec3.ZERO; otherwise 1 extra byte + 4-byte uint32 + optional VarInt if bit 2 is set.
+void skipLpVec3(ByteCursor &c)
+{
+	const uint8_t b0 = c.u8();
+	if (!c.ok || b0 == 0)
+		return;
+	(void)c.u8();
+	(void)c.u32();
+	if ((b0 & 4u) != 0)
+		(void)c.varint();
+}
+
 uint8_t modernMobTypeToNative(int32_t kind)
 {
 	// Best-effort compact mapping for Living/Animal/Monster models in native 1.2.5
@@ -759,6 +820,27 @@ void ModernJavaAdapter::emitNativeSlot(int32_t wireItemId, int8_t count, int16_t
 	out.i16(mapped.damage != 0 ? mapped.damage : damage);
 	if (nativeItemWantsNbtSafe(mapped.id))
 		out.i16(-1);
+}
+
+bool ModernJavaAdapter::skipNativeSlot(ByteCursor &c) const
+{
+	const int16_t nid = c.i16();
+	if (!c.ok) return false;
+	if (nid < 0) return true;
+	(void)c.i8();  // count
+	(void)c.i16(); // damage
+	if (!c.ok) return false;
+	if (nativeItemWantsNbtSafe(nid))
+	{
+		const int16_t nbtLen = c.i16();
+		if (nbtLen > 0)
+		{
+			if (!c.need(static_cast<std::size_t>(nbtLen))) return false;
+			c.p += nbtLen;
+			c.left -= static_cast<std::size_t>(nbtLen);
+		}
+	}
+	return c.ok;
 }
 
 bool ModernJavaAdapter::writeNativeSlotToWire(ByteCursor &c, ByteWriter &out) const
@@ -1258,9 +1340,13 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		currentHeight_ = (bounds.height > 0 && bounds.height <= 4096) ? bounds.height : 256;
 		entityId_.store(eid, std::memory_order_release);
 		dimension_.store(dim, std::memory_order_release);
-		openWindows_.clear();
+		{
+			std::lock_guard<std::mutex> guard(stateLock_);
+			openWindows_.clear();
+			containerStateIds_.clear();
+			entityKinds_.clear();
+		}
 		pendingObjects_.clear();
-		entityKinds_.clear();
 
 		ByteWriter w;
 		w.i32(eid);
@@ -1351,7 +1437,13 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		currentMinY_ = bounds.minY;
 		currentHeight_ = (bounds.height > 0 && bounds.height <= 4096) ? bounds.height : 256;
 		dimension_.store(dim, std::memory_order_release);
-		openWindows_.clear();
+		{
+			std::lock_guard<std::mutex> guard(stateLock_);
+			openWindows_.clear();
+			containerStateIds_.clear();
+			// Clear entities from the previous dimension so old EIDs cannot linger in entityKinds_.
+			entityKinds_.clear();
+		}
 		pendingObjects_.clear();
 
 		ByteWriter w;
@@ -1779,17 +1871,61 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		if (!c.bytes(uuid, 16)) return;
 		const int32_t type = (targetProto_ >= 477) ? c.varint() : static_cast<int32_t>(c.i8());
 		const double x = c.f64(), y = c.f64(), z = c.f64();
+		if (targetProto_ >= 773) skipLpVec3(c); // 1.21.9+ movement precedes rotations
 		const int8_t pitch = c.i8(), yaw = c.i8();
 		if (targetProto_ >= 759) (void)c.i8(); // headYaw
 		const int32_t data = (targetProto_ >= 477) ? c.varint() : c.i32();
 		if (!c.ok) return;
-		entityKinds_[eid] = type;
+		{
+			std::lock_guard<std::mutex> guard(stateLock_);
+			entityKinds_[eid] = type;
+		}
 		if (y < -16.0 || y > 272.0) return;
+		const int32_t fx = static_cast<int32_t>(std::floor(x * 32.0));
+		const int32_t fy = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, y)) * 32.0));
+		const int32_t fz = static_cast<int32_t>(std::floor(z * 32.0));
+		// Never spawn ItemEntity, ExperienceOrb, or AbstractArrow as Packet24MobSpawn (Pig):
+		// a Pig has an attackable hitbox, so left-clicking near a dropped item or arrow made
+		// 1.5.2 send Packet7UseEntity(act=1) and 26.2 immediately kicked with
+		// "Attempting to attack an invalid entity" (ServerGamePacketListenerImpl::handleAttack).
+		// Use the matching non-collidable native spawn packets instead.
+		const NonAttackableEntityIds na = nonAttackableEntityIdsForProto(targetProto_);
+		if (na.item >= 0 && type == na.item)
+		{
+			ByteWriter w;
+			w.i32(eid);
+			w.i16(1); // placeholder stone item until entity metadata sync
+			w.i8(1);
+			w.i16(0);
+			w.i32(fx); w.i32(fy); w.i32(fz);
+			w.i8(0); w.i8(0); w.i8(0);
+			pushNative(21, w.buf);
+			return;
+		}
+		if ((na.arrow >= 0 && type == na.arrow) ||
+		    (na.spectralArrow >= 0 && type == na.spectralArrow) ||
+		    (na.trident >= 0 && type == na.trident))
+		{
+			ByteWriter w;
+			w.i32(eid);
+			w.i8(60); // native Packet23VehicleSpawn type 60 = EntityArrow
+			w.i32(fx); w.i32(fy); w.i32(fz);
+			w.i32(0); // throwerEntityId = 0 (no trailing velocity shorts)
+			pushNative(23, w.buf);
+			return;
+		}
+		if (na.experienceOrb >= 0 && type == na.experienceOrb)
+		{
+			ByteWriter w;
+			w.i32(eid);
+			w.i32(fx); w.i32(fy); w.i32(fz);
+			w.i16(1);
+			pushNative(26, w.buf);
+			return;
+		}
 		ByteWriter w;
 		w.i32(eid); w.u8(modernMobTypeToNative(type));
-		w.i32(static_cast<int32_t>(std::floor(x * 32.0)));
-		w.i32(static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, y)) * 32.0)));
-		w.i32(static_cast<int32_t>(std::floor(z * 32.0)));
+		w.i32(fx); w.i32(fy); w.i32(fz);
 		w.i8(yaw); w.i8(pitch); w.i8(yaw);
 		w.u8(127);
 		(void)data;
@@ -1805,7 +1941,10 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		const double x = c.f64(), y = c.f64(), z = c.f64();
 		const int8_t yaw = c.i8(), pitch = c.i8(), hyaw = c.i8();
 		if (!c.ok || y < -16.0 || y > 272.0) return;
-		entityKinds_[eid] = type;
+		{
+			std::lock_guard<std::mutex> guard(stateLock_);
+			entityKinds_[eid] = type;
+		}
 		ByteWriter w;
 		w.i32(eid); w.u8(modernMobTypeToNative(type));
 		w.i32(static_cast<int32_t>(std::floor(x * 32.0)));
@@ -1822,7 +1961,10 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		for (int32_t i = 0; i < count && c.ok; ++i)
 		{
 			const int32_t eid = c.varint();
-			entityKinds_.erase(eid);
+			{
+				std::lock_guard<std::mutex> guard(stateLock_);
+				entityKinds_.erase(eid);
+			}
 			pendingObjects_.erase(eid);
 			ByteWriter w; w.i32(eid);
 			pushNative(29, w.buf);
@@ -1838,11 +1980,14 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		if (targetProto_ >= 477)
 		{
 			const int32_t mt = c.varint();
+			// 1.21+ (767+) inserted crafter_3x3 at menu ID 7, shifting brewing/crafting/enchantment/furnace by +1
+			// (verified against 26.2 registries.json minecraft:menu).
+			const int32_t shift = (targetProto_ >= 767) ? 1 : 0;
 			if (mt >= 0 && mt <= 5) { slotCount = (mt + 1) * 9; nativeType = 0; }
-			else if (mt == 11) { slotCount = 10; nativeType = 1; wk = WindowKind::Crafting; }
-			else if (mt == 13) { slotCount = 3; nativeType = 2; wk = WindowKind::Furnace; }
-			else if (mt == 12) { slotCount = 2; nativeType = 4; wk = WindowKind::Enchantment; }
-			else if (mt == 10) { slotCount = 4; nativeType = 5; wk = WindowKind::Brewing; }
+			else if (mt == 11 + shift) { slotCount = 10; nativeType = 1; wk = WindowKind::Crafting; }
+			else if (mt == 13 + shift) { slotCount = 3; nativeType = 2; wk = WindowKind::Furnace; }
+			else if (mt == 12 + shift) { slotCount = 2; nativeType = 4; wk = WindowKind::Enchantment; }
+			else if (mt == 10 + shift) { slotCount = 4; nativeType = 5; wk = WindowKind::Brewing; }
 		}
 		else
 		{
@@ -1856,7 +2001,10 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			else if (wt.find("enchant") != std::string::npos)
 			{ nativeType = 4; wk = WindowKind::Enchantment; }
 		}
-		openWindows_[nativeWid] = wk;
+		{
+			std::lock_guard<std::mutex> guard(stateLock_);
+			openWindows_[nativeWid] = wk;
+		}
 		ByteWriter w; w.u8(nativeWid); w.u8(nativeType); w.str16BE("Container");
 		w.u8(static_cast<uint8_t>(std::max<int32_t>(1, std::min<int32_t>(54, slotCount))));
 		pushNative(100, w.buf);
@@ -1864,49 +2012,93 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 	}
 	if (wid == tbl.cbCloseScreen)
 	{
-		const uint8_t wId = c.u8();
-		openWindows_.erase(wId);
-		ByteWriter w; w.u8(wId);
+		// 1.21.2+ (768+) uses ByteBufCodecs.CONTAINER_ID (VarInt), verified in 26.2 jar.
+		const int32_t wId = (targetProto_ >= 768) ? c.varint() : static_cast<int32_t>(c.u8());
+		if (!c.ok) return;
+		{
+			std::lock_guard<std::mutex> guard(stateLock_);
+			openWindows_.erase(static_cast<uint8_t>(wId));
+			containerStateIds_.erase(wId);
+		}
+		ByteWriter w; w.u8(static_cast<uint8_t>(wId));
 		pushNative(101, w.buf);
 		return;
 	}
 	if (wid == tbl.cbWindowData)
 	{
-		const uint8_t wId = c.u8();
+		const int32_t wId = (targetProto_ >= 768) ? c.varint() : static_cast<int32_t>(c.u8());
 		int16_t prop = c.i16();
 		const int16_t val = c.i16();
 		if (!c.ok) return;
-		const auto it = openWindows_.find(wId);
-		if (it != openWindows_.end() && it->second == WindowKind::Furnace)
+		bool isFurnace = false;
+		{
+			std::lock_guard<std::mutex> guard(stateLock_);
+			const auto it = openWindows_.find(static_cast<uint8_t>(wId));
+			isFurnace = (it != openWindows_.end() && it->second == WindowKind::Furnace);
+		}
+		if (isFurnace)
 		{
 			if (prop == 0) prop = 1; else if (prop == 1) prop = 2; else if (prop == 2) prop = 0;
 		}
-		ByteWriter w; w.u8(wId); w.i16(prop); w.i16(val);
+		ByteWriter w; w.u8(static_cast<uint8_t>(wId)); w.i16(prop); w.i16(val);
 		pushNative(105, w.buf);
 		return;
 	}
 	if (wid == tbl.cbSetSlot)
 	{
-		const uint8_t wId = c.u8();
-		if (targetProto_ >= 756) (void)c.varint(); // 1.17.1+ stateId
+		// 1.21.2+ (768+) encodes containerId as VarInt (including -1 = cursor slot, 5 bytes on wire!).
+		const int32_t wId = (targetProto_ >= 768) ? c.varint() : static_cast<int32_t>(c.i8());
+		if (targetProto_ >= 756)
+		{
+			const int32_t stateId = c.varint();
+			if (c.ok && wId >= 0)
+			{
+				std::lock_guard<std::mutex> guard(stateLock_);
+				containerStateIds_[wId] = stateId;
+			}
+		}
 		int16_t slot = c.i16();
 		int32_t itemId = -1; int8_t cnt = 0; int16_t dmg = 0;
 		if (!readWireSlot(c, itemId, cnt, dmg)) return;
-		const auto it = openWindows_.find(wId);
-		if (it != openWindows_.end() && it->second == WindowKind::Enchantment)
+		bool isEnchant = false;
+		if (wId >= 0)
+		{
+			std::lock_guard<std::mutex> guard(stateLock_);
+			const auto it = openWindows_.find(static_cast<uint8_t>(wId));
+			isEnchant = (it != openWindows_.end() && it->second == WindowKind::Enchantment);
+		}
+		if (isEnchant)
 		{
 			if (slot == 1) return;
 			if (slot >= 2) slot = static_cast<int16_t>(slot - 1);
 		}
-		ByteWriter w; w.u8(wId); w.i16(slot);
+		ByteWriter w; w.u8(static_cast<uint8_t>(static_cast<int8_t>(wId))); w.i16(slot);
+		emitNativeSlot(itemId, cnt, dmg, w);
+		pushNative(103, w.buf);
+		return;
+	}
+	if (tbl.cbSetCursorItem >= 0 && wid == tbl.cbSetCursorItem)
+	{
+		// 1.21.2+ (768+) split cursor slot updates out of SetSlot(-1,-1) into ClientboundSetCursorItemPacket.
+		int32_t itemId = -1; int8_t cnt = 0; int16_t dmg = 0;
+		if (!readWireSlot(c, itemId, cnt, dmg)) return;
+		ByteWriter w; w.u8(static_cast<uint8_t>(-1)); w.i16(-1);
 		emitNativeSlot(itemId, cnt, dmg, w);
 		pushNative(103, w.buf);
 		return;
 	}
 	if (wid == tbl.cbSetContent)
 	{
-		const uint8_t wId = c.u8();
-		if (targetProto_ >= 756) (void)c.varint();
+		const int32_t wId = (targetProto_ >= 768) ? c.varint() : static_cast<int32_t>(c.u8());
+		if (targetProto_ >= 756)
+		{
+			const int32_t stateId = c.varint();
+			if (c.ok && wId >= 0)
+			{
+				std::lock_guard<std::mutex> guard(stateLock_);
+				containerStateIds_[wId] = stateId;
+			}
+		}
 		const int32_t count = (targetProto_ >= 756) ? c.varint() : static_cast<int32_t>(c.i16());
 		if (!c.ok || count < 0 || count > 256) return;
 		std::vector<int32_t> ids(static_cast<std::size_t>(count), -1);
@@ -1921,17 +2113,28 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		}
 		if (decodedCount == count)
 		{
-			ByteWriter w; w.u8(wId); w.i16(static_cast<int16_t>(count));
+			ByteWriter w; w.u8(static_cast<uint8_t>(wId)); w.i16(static_cast<int16_t>(count));
 			for (int32_t i = 0; i < count; ++i)
 				emitNativeSlot(ids[i], cnts[i], dmgs[i], w);
 			pushNative(104, w.buf);
+			// 1.17.1+ (756+) trails SetContent with the carried cursor ItemStack; sync it to native windowId=-1.
+			if (targetProto_ >= 756 && c.left > 0)
+			{
+				int32_t curId = -1; int8_t curCnt = 0; int16_t curDmg = 0;
+				if (readWireSlot(c, curId, curCnt, curDmg))
+				{
+					ByteWriter cw; cw.u8(static_cast<uint8_t>(-1)); cw.i16(-1);
+					emitNativeSlot(curId, curCnt, curDmg, cw);
+					pushNative(103, cw.buf);
+				}
+			}
 		}
 		else
 		{
 			// Emit decoded prefix individually if a complex 1.20.5 component stopped mid-array
 			for (int32_t i = 0; i < decodedCount; ++i)
 			{
-				ByteWriter w; w.u8(wId); w.i16(static_cast<int16_t>(i));
+				ByteWriter w; w.u8(static_cast<uint8_t>(wId)); w.i16(static_cast<int16_t>(i));
 				emitNativeSlot(ids[i], cnts[i], dmgs[i], w);
 				pushNative(103, w.buf);
 			}
@@ -2133,6 +2336,26 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 		(void)c.i32();
 		const int32_t targetEid = c.i32();
 		const int32_t act = c.u8();
+		if (!c.ok) break;
+		if (act == 1)
+		{
+			// ServerGamePacketListenerImpl::handleAttack (26.2 jar) and handleInteract (<26.2)
+			// immediately disconnect with "multiplayer.disconnect.invalid_entity_attacked" if
+			// the client attacks self, ItemEntity, ExperienceOrb, or non-attackable AbstractArrow
+			// (arrow/spectral_arrow/trident). Filter those here as defense-in-depth.
+			if (targetEid <= 0 || targetEid == entityId_.load(std::memory_order_acquire))
+				break;
+			bool blocked = false;
+			{
+				std::lock_guard<std::mutex> guard(stateLock_);
+				const auto it = entityKinds_.find(targetEid);
+				if (it != entityKinds_.end() &&
+				    isNonAttackableEntityType(targetProto_, it->second))
+					blocked = true;
+			}
+			if (blocked)
+				break;
+		}
 		if (targetProto_ >= 776)
 		{
 			// 26.2 (checked in the 26.2 server jar, user 14-12: hitting a pig got us kicked with
@@ -2228,8 +2451,15 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 	case 101:
 	{
 		const uint8_t wid = c.u8();
-		openWindows_.erase(wid);
-		ByteWriter w; w.u8(wid);
+		if (!c.ok) break;
+		{
+			std::lock_guard<std::mutex> guard(stateLock_);
+			openWindows_.erase(wid);
+			containerStateIds_.erase(static_cast<int32_t>(wid));
+		}
+		ByteWriter w;
+		if (targetProto_ >= 768) w.varint(static_cast<int32_t>(wid));
+		else w.u8(wid);
 		(void)writeNettyFrame(os, thresh, tbl.sbWindowClose, w.buf.data(), w.buf.size());
 		break;
 	}
@@ -2240,18 +2470,56 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 		const int8_t btn = c.i8();
 		const int16_t act = c.i16();
 		const bool sh = c.u8() != 0;
-		const auto it = openWindows_.find(wid);
-		if (it != openWindows_.end() && it->second == WindowKind::Enchantment && slot >= 1)
+		if (!c.ok) break;
+		bool isEnchant = false;
+		int32_t stateId = 0;
+		{
+			std::lock_guard<std::mutex> guard(stateLock_);
+			const auto it = openWindows_.find(wid);
+			isEnchant = (it != openWindows_.end() && it->second == WindowKind::Enchantment);
+			const auto stIt = containerStateIds_.find(static_cast<int32_t>(wid));
+			if (stIt != containerStateIds_.end())
+				stateId = stIt->second;
+		}
+		if (isEnchant && slot >= 1)
 			slot = static_cast<int16_t>(slot + 1);
 		ByteWriter w;
-		w.u8(wid);
-		if (targetProto_ >= 756) w.varint(0); // stateId
+		// 1.21.2+ (768+) uses ByteBufCodecs.CONTAINER_ID (VarInt) for containerId.
+		if (targetProto_ >= 768) w.varint(static_cast<int32_t>(wid));
+		else w.u8(wid);
+		if (targetProto_ >= 756) w.varint(stateId);
 		w.i16(slot); w.i8(btn);
 		if (targetProto_ < 755) w.i16(act);
 		w.varint(sh ? 1 : 0);
 		if (targetProto_ >= 755) w.varint(0); // changedSlots count = 0
-		if (writeNativeSlotToWire(c, w))
+		if (targetProto_ >= 770)
+		{
+			// 1.21.5+ (770..777, verified in 26.2 ServerboundContainerClickPacket & HashedStack):
+			// carriedItem switched from ItemStack (VarInt count first) to HashedStack
+			// (ByteBufCodecs.optional: 0x00 = EMPTY, 0x01 + VarInt itemId + VarInt count + patchMap).
+			// Sending writeNativeSlotToWire() wrote count>0 as the boolean + leftover bytes and
+			// triggered "Failed to decode packet 'serverbound/minecraft:container_click'".
+			// Native 1.5.2 Packet102 carries the clicked slot's old stack, not the cursor stack;
+			// send HashedStack.EMPTY (0x00) so the server executes clicked() and broadcasts the
+			// authoritative cursor via ClientboundSetCursorItemPacket.
+			if (!skipNativeSlot(c))
+				break;
+			w.u8(0); // HashedStack.EMPTY
 			(void)writeNettyFrame(os, thresh, tbl.sbWindowClick, w.buf.data(), w.buf.size());
+		}
+		else if (targetProto_ >= 766)
+		{
+			// 1.20.5 - 1.21.4: ItemStack.OPTIONAL_STREAM_CODEC (VarInt count = 0 => empty);
+			// avoids passing unmapped native item IDs to the item registry codec.
+			if (!skipNativeSlot(c))
+				break;
+			w.varint(0); // ItemStack.EMPTY
+			(void)writeNettyFrame(os, thresh, tbl.sbWindowClick, w.buf.data(), w.buf.size());
+		}
+		else if (writeNativeSlotToWire(c, w))
+		{
+			(void)writeNettyFrame(os, thresh, tbl.sbWindowClick, w.buf.data(), w.buf.size());
+		}
 		break;
 	}
 	case 107:

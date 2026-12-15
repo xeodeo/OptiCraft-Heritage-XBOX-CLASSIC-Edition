@@ -8,6 +8,7 @@
 #include <deque>
 #include <istream>
 #include <memory>
+#include <mutex>
 #include <ostream>
 #include <string>
 #include <unordered_map>
@@ -86,6 +87,7 @@ private:
 
 	bool readWireSlot(ByteCursor &c, int32_t &itemIdOut, int8_t &countOut, int16_t &damageOut);
 	void emitNativeSlot(int32_t wireItemId, int8_t count, int16_t damage, ByteWriter &out) const;
+	bool skipNativeSlot(ByteCursor &c) const;
 	bool writeNativeSlotToWire(ByteCursor &c, ByteWriter &out) const;
 	DimensionBounds resolveDimBoundsByName(const std::string &name) const;
 	DimensionBounds resolveDimBoundsById(int32_t idx, const std::string &name) const;
@@ -113,9 +115,11 @@ private:
 	std::atomic<bool> encryptionActivationConsumed_{false};
 	std::deque<std::unique_ptr<Packet>> pendingNative_;
 
+	mutable std::mutex stateLock_;
 	std::unordered_map<std::string, DimensionBounds> dimByName_;
 	std::vector<DimensionBounds> dimByIndex_;
 	std::unordered_map<uint8_t, WindowKind> openWindows_;
+	std::unordered_map<int32_t, int32_t> containerStateIds_;
 	std::unordered_map<int32_t, PendingObject> pendingObjects_;
 	std::unordered_map<int32_t, int32_t> entityKinds_;
 	std::unordered_map<std::string, std::string> playerNames_;
