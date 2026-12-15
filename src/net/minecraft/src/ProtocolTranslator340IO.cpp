@@ -15,8 +15,10 @@
 #include "Block.h"
 #include "Item.h"
 #include "Packet.h"
+#include "Packet2ClientProtocol.h"
+#include "Packet205ClientCommand.h"
 #include "Packet51MapChunk.h"
-#include "protocol/Legacy29Bridge.h"
+#include "protocol/JavaNettyPipeline.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "java/JavaNetwork.h"
 #include "platform/Log.h"
@@ -141,18 +143,18 @@ uint32_t readVarintStream(std::istream &is)
 	throw std::runtime_error("1.12.2 frame varint too long");
 }
 
-std::unique_ptr<Packet> decodeNative(uint8_t id, const std::vector<uint8_t> &payload)
+std::unique_ptr<Packet> decodeNative61(uint8_t id, const std::vector<uint8_t> &payload)
 {
 	std::deque<std::unique_ptr<Packet>> out;
-	protocol::decodeNative29ToPackets61(id, payload.data(), payload.size(), out);
+	protocol::decodeWire61Packet(id, payload.data(), payload.size(), out);
 	if (out.empty() || !out.front())
 		throw std::runtime_error("1.12.2 translator produced an undecodable packet " + std::to_string(id));
 	return std::move(out.front());
 }
 
-void appendNative29(uint8_t id, const std::vector<uint8_t> &payload, std::deque<std::unique_ptr<Packet>> &dst)
+void appendNative61(uint8_t id, const std::vector<uint8_t> &payload, std::deque<std::unique_ptr<Packet>> &dst)
 {
-	protocol::decodeNative29ToPackets61(id, payload.data(), payload.size(), dst);
+	protocol::decodeWire61Packet(id, payload.data(), payload.size(), dst);
 }
 
 } // namespace
@@ -276,7 +278,7 @@ std::unique_ptr<Packet> Translator340Connection::readOneTranslated(std::istream 
 			auto kickMessage = [&](const std::string &msg) -> std::unique_ptr<Packet> {
 				translator340::Writer w;
 				w.str125(msg, 256);
-				return decodeNative(0xFF, w.b);
+				return decodeNative61(0xFF, w.b);
 			};
 			StringTranslate *tr = StringTranslate::getInstance();
 			const bool es = tr != nullptr && tr->getCurrentLanguage().rfind("es_", 0) == 0;
@@ -484,13 +486,21 @@ void Translator340Connection::emitColumn(int32_t x, int32_t z, Column &col)
 	std::vector<int8_t> raw;
 	if (!inflateColumn(col.z, layoutSize(col.primary, col.add, true), raw))
 		return;
-	translator340::Writer pre;
-	pre.i32(x);
-	pre.i32(z);
-	pre.u8(1);
-	appendNative29(0x32, pre.b, pending_);
+	// Java 1.5.2 (proto 61): groundUp Packet51 creates/loads the column directly (no Packet50).
+	// Guard primary==0 on groundUp because proto 61 interprets groundUp+primary==0 as chunk unload.
+	uint16_t emitPrimary = col.primary;
+	uint16_t emitAdd = col.add;
+	if (emitPrimary == 0)
+	{
+		emitPrimary = 0x0001;
+		emitAdd = 0;
+		std::vector<int8_t> emptyAir(10240u + 256u, 0);
+		if (raw.size() >= 256u)
+			std::memcpy(&emptyAir[10240u], &raw[raw.size() - 256u], 256u);
+		raw = std::move(emptyAir);
+	}
 	std::unique_ptr<Packet51MapChunk> map(new Packet51MapChunk());
-	map->setDecoded(x, z, true, col.primary, std::move(raw), col.add);
+	map->setDecoded(x, z, true, emitPrimary, std::move(raw), emitAdd);
 	pending_.push_back(std::move(map));
 	for (uint32_t change : col.changes)
 	{
@@ -500,29 +510,17 @@ void Translator340Connection::emitColumn(int32_t x, int32_t z, Column &col)
 		const int32_t lx = static_cast<int32_t>((change >> 28) & 15u);
 		const int32_t lz = static_cast<int32_t>((change >> 24) & 15u);
 		const uint8_t ly = static_cast<uint8_t>((change >> 16) & 0xFFu);
+		// Java 1.5.2 (proto 61, Packet53BlockChange): 16-bit block ID handles >=256 natively.
 		translator340::Writer w;
-		if (bid >= 256)
-		{
-			w.i32(x);
-			w.i32(z);
-			w.i16(1);
-			w.i32(4);
-			w.u16(static_cast<uint16_t>((lx << 12) | (lz << 8) | ly));
-			w.u16(static_cast<uint16_t>((bid << 4) | bmeta));
-			appendNative29(0x34, w.b, pending_);
-		}
-		else
-		{
-			w.i32(x * 16 + lx);
-			w.u8(ly);
-			w.i32(z * 16 + lz);
-			w.u8(static_cast<uint8_t>(bid & 0xFFu));
-			w.u8(bmeta);
-			appendNative29(0x35, w.b, pending_);
-		}
+		w.i32(x * 16 + lx);
+		w.u8(ly);
+		w.i32(z * 16 + lz);
+		w.u16(bid);
+		w.u8(bmeta);
+		appendNative61(0x35, w.b, pending_);
 	}
 	for (const std::vector<uint8_t> &sign : col.signs)
-		appendNative29(0x82, sign, pending_);
+		appendNative61(0x82, sign, pending_);
 	col.live = true;
 }
 
@@ -612,13 +610,20 @@ void Translator340Connection::routeChunk(translator340::ConvertedChunk &chunk)
 		col.live = inWindow(chunk.x, chunk.z, radius_);
 		if (!col.live)
 			return;
-		translator340::Writer pre;
-		pre.i32(chunk.x);
-		pre.i32(chunk.z);
-		pre.u8(1);
-		appendNative29(0x32, pre.b, pending_);
+		// Java 1.5.2 (proto 61): groundUp Packet51 creates/loads the column directly (no Packet50).
+		uint16_t emitPrimary = chunk.primary;
+		uint16_t emitAdd = chunk.add;
+		if (emitPrimary == 0)
+		{
+			emitPrimary = 0x0001;
+			emitAdd = 0;
+			std::vector<int8_t> emptyAir(10240u + 256u, 0);
+			if (chunk.data.size() >= 256u)
+				std::memcpy(&emptyAir[10240u], &chunk.data[chunk.data.size() - 256u], 256u);
+			chunk.data = std::move(emptyAir);
+		}
 		std::unique_ptr<Packet51MapChunk> map(new Packet51MapChunk());
-		map->setDecoded(chunk.x, chunk.z, true, chunk.primary, std::move(chunk.data), chunk.add);
+		map->setDecoded(chunk.x, chunk.z, true, emitPrimary, std::move(chunk.data), emitAdd);
 		pending_.push_back(std::move(map));
 		return;
 	}
@@ -674,11 +679,12 @@ void Translator340Connection::routeNative(translator340::NativePacket &np)
 	const std::size_t n = np.payload.size();
 	if (np.id == 0x01 || np.id == 0x09) // login / respawn: a new world
 		columns_.clear();
-	if (np.id == 0x35 && n >= 11) // block change
+	if (np.id == 0x35 && n >= 12) // protocol-61 block change (u16 blockId + u8 meta)
 	{
 		const int32_t x = readBE32(p), z = readBE32(p + 5);
 		const uint8_t y = p[4];
-		recordChange(x, y, z, p[9], p[10]);
+		const uint16_t bid = static_cast<uint16_t>((static_cast<uint16_t>(p[9]) << 8) | p[10]);
+		recordChange(x, y, z, bid, p[11]);
 		auto it = columns_.find(columnKey(x >> 4, z >> 4));
 		if (it != columns_.end() && !it->second.live)
 			return;
@@ -721,7 +727,7 @@ void Translator340Connection::routeNative(translator340::NativePacket &np)
 				return;
 		}
 	}
-	else if (np.id == 0x32 && n >= 9 && p[8] == 0) // server unload
+	else if (np.id == 0x33 && n >= 13 && p[8] != 0 && p[9] == 0 && p[10] == 0) // proto-61 server chunk unload
 	{
 		auto it = columns_.find(columnKey(readBE32(p), readBE32(p + 4)));
 		if (it != columns_.end())
@@ -732,7 +738,7 @@ void Translator340Connection::routeNative(translator340::NativePacket &np)
 				return;
 		}
 	}
-	appendNative29(np.id, np.payload, pending_);
+	appendNative61(np.id, np.payload, pending_);
 }
 
 void Translator340Connection::updateWindow(bool force)
@@ -773,11 +779,7 @@ void Translator340Connection::updateWindow(bool force)
 		Column &col = entry.second;
 		if (col.live && !inWindow(x, z, radius_ + 1))
 		{
-			translator340::Writer w;
-			w.i32(x);
-			w.i32(z);
-			w.u8(0);
-			appendNative29(0x32, w.b, pending_);
+			protocol::enqueueChunkUnload61(pending_, x, z);
 			col.live = false;
 		}
 		else if (!col.live && inWindow(x, z, radius_))
@@ -854,19 +856,14 @@ bool Translator340Connection::writeTranslated(Packet *packet, std::ostream &os)
 {
 	if (packet == nullptr)
 		return false;
-	std::vector<uint8_t> bytes;
-	if (!protocol::encodePacket61ToWire29Bytes(packet, bytes) || bytes.empty())
-		return true; // 61-only packet ignored by legacy 1.12.2 adapter
-	const uint8_t nativeId = bytes[0];
-	const uint8_t *payload = bytes.data() + 1;
-	const std::size_t len = bytes.size() - 1;
+	const int pid = packet->getPacketId();
 
 	if (session_.stage.load(std::memory_order_acquire) ==
 	        static_cast<int>(translator340::Session::Stage::Idle) &&
-	    nativeId == 0x02)
+	    pid == 2)
 	{
-		translator340::Cursor c(payload, len);
-		std::string username = c.str125(64);
+		// Java 1.5.2 (proto 61): read username directly from Packet2ClientProtocol.
+		std::string username = static_cast<Packet2ClientProtocol *>(packet)->username;
 		const std::size_t semi = username.find(';');
 		if (semi != std::string::npos)
 			username.resize(semi);
@@ -895,6 +892,19 @@ bool Translator340Connection::writeTranslated(Packet *packet, std::ostream &os)
 		MC_LOG_INFO("net340", "login start as %s to %s:%d\n", session_.username.c_str(), host_.c_str(), port_);
 		return true;
 	}
+
+	// Proto-61 client packets unused by 1.12.2 (auto-complete, client info, shared key, login-ready 205(0)).
+	if (pid == 203 || pid == 204 || pid == 252)
+		return true;
+	if (pid == 205 && static_cast<Packet205ClientCommand *>(packet)->forceRespawn != 1)
+		return true;
+
+	std::vector<uint8_t> bytes;
+	if (!protocol::encodePacket61ToWire61Bytes(packet, bytes) || bytes.empty())
+		return true;
+	const uint8_t nativeId = bytes[0];
+	const uint8_t *payload = bytes.data() + 1;
+	const std::size_t len = bytes.size() - 1;
 
 	// Teleport confirms and friends go first: the server ignores movement
 	// until the pending teleport is acknowledged.

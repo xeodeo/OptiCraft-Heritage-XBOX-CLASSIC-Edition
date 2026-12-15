@@ -1286,18 +1286,17 @@ bool convertSlotToNative(Cursor &c, Writer &w)
 	w.i16(nid);
 	w.u8(count);
 	w.i16(damage);
-	if (g_nativeItemWantsNbt == nullptr || g_nativeItemWantsNbt(nid))
+	// Java 1.5.2 (proto 61, Packet.readItemStack): every non-empty slot unconditionally carries
+	// an i16 gzipped-NBT length (-1 when absent), not only damageable items.
+	std::vector<uint8_t> gz;
+	if (blobLen > 0 && nid == id && g_gzipCompress != nullptr && g_gzipCompress(nbt, blobLen, gz) &&
+	    gz.size() <= 32767)
 	{
-		std::vector<uint8_t> gz;
-		if (blobLen > 0 && nid == id && g_gzipCompress != nullptr && g_gzipCompress(nbt, blobLen, gz) &&
-		    gz.size() <= 32767)
-		{
-			w.i16(static_cast<int16_t>(gz.size()));
-			w.raw(gz.data(), gz.size());
-		}
-		else
-			w.i16(-1);
+		w.i16(static_cast<int16_t>(gz.size()));
+		w.raw(gz.data(), gz.size());
 	}
+	else
+		w.i16(-1);
 	return true;
 }
 
@@ -1313,17 +1312,13 @@ bool convertSlotFromNative(Cursor &c, Writer &w)
 	}
 	const uint8_t count = c.u8();
 	const int16_t damage = c.i16();
-	int16_t nbtLen = -1;
-	const uint8_t *nbt = nullptr;
-	if (g_nativeItemWantsNbt == nullptr || g_nativeItemWantsNbt(id))
-	{
-		nbtLen = c.i16();
-		nbt = c.p;
-		if (!c.ok)
-			return false;
-		if (nbtLen > 0)
-			c.skip(static_cast<std::size_t>(nbtLen));
-	}
+	// Java 1.5.2 (proto 61): i16 gzipped-NBT length is always present on non-empty slots.
+	const int16_t nbtLen = c.i16();
+	const uint8_t *nbt = c.p;
+	if (!c.ok)
+		return false;
+	if (nbtLen > 0)
+		c.skip(static_cast<std::size_t>(nbtLen));
 	if (!c.ok)
 		return false;
 	int16_t wireId = id;
