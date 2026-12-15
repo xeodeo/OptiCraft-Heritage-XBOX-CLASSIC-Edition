@@ -87,9 +87,9 @@ void decodePosition(int64_t v, int32_t &x, int32_t &y, int32_t &z);
 std::string chatToText(const std::string &json);
 std::string truncateUtf8(const std::string &text, std::size_t maxCodePoints);
 
-// 1.12 block state (id, meta) -> closest 1.2.5 block. Ids above 124 and the
-// metadata values 1.2.5 does not know are folded into native ones.
-void mapBlock(uint32_t id, uint32_t meta, uint8_t &outId, uint8_t &outMeta);
+// 1.12 block state (id, meta) -> native block (12-bit id: 1.5.2 + NewFeatures
+// when g_nativeBlockExists(158) is true, else 1.2.5 fallback).
+void mapBlock(uint32_t id, uint32_t meta, uint16_t &outId, uint8_t &outMeta);
 // 1.12 biome id -> 1.2.5 biome id (0..22).
 uint8_t mapBiome(uint8_t biome);
 // 1.12 item id (+damage) -> native id (-1 = not representable, empty slot).
@@ -118,7 +118,8 @@ struct ConvertedChunk
 	int32_t z = 0;
 	bool groundUp = false;
 	uint16_t primary = 0;
-	std::vector<int8_t> data; // ids, metas, block light, sky light, [biomes] (signed: Packet51's byte_t)
+	uint16_t add = 0;         // bitmask of sections carrying an extra 4-bit MSB nibble plane
+	std::vector<int8_t> data; // ids, metas, block light, sky light, [add], [biomes] (signed: Packet51's byte_t)
 };
 
 bool convertChunkColumn(const uint8_t *data, std::size_t len, uint32_t mask, bool groundUp,

@@ -16,6 +16,7 @@
 #include "Item.h"
 #include "Packet.h"
 #include "Packet51MapChunk.h"
+#include "protocol/PreFlatteningMappings.h"
 #include "java/JavaNetwork.h"
 #include "platform/Log.h"
 #if PLATFORM_PS2
@@ -38,7 +39,7 @@ bool nativeItemExistsImpl(int16_t id)
 
 bool nativeBlockExistsImpl(int id)
 {
-	return id > 0 && id < 256 && Block::blocksList[id] != nullptr;
+	return id > 0 && id < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[id] != nullptr;
 }
 
 bool nativeItemWantsNbtImpl(int16_t id)
@@ -110,6 +111,7 @@ struct HookInstaller
 		translator340::g_nativeItemExists = &nativeItemExistsImpl;
 		translator340::g_nativeItemWantsNbt = &nativeItemWantsNbtImpl;
 		translator340::g_nativeBlockExists = &nativeBlockExistsImpl;
+		protocol::g_nativeBlockExists = &nativeBlockExistsImpl;
 		translator340::g_gzipCompress = &gzipCompressImpl;
 		translator340::g_gzipDecompress = &gzipDecompressImpl;
 		translator340::g_log = &logImpl;
@@ -410,13 +412,31 @@ std::size_t planeOffset(uint16_t mask, int plane, int section)
 	return n * 4096 + (static_cast<std::size_t>(plane - 1) * n + before) * 2048;
 }
 
-std::size_t layoutSize(uint16_t mask, bool biomes)
+std::size_t addPlaneOffset(uint16_t primary, uint16_t add, int section)
 {
-	int count = 0;
+	int pCount = 0, aBefore = 0;
 	for (int s = 0; s < 16; s++)
-		if (mask & (1u << s))
-			count++;
-	return static_cast<std::size_t>(count) * 10240 + (biomes ? 256u : 0u);
+	{
+		if (primary & (1u << s))
+			pCount++;
+		if ((add & (1u << s)) && s < section)
+			aBefore++;
+	}
+	return static_cast<std::size_t>(pCount) * 10240u + static_cast<std::size_t>(aBefore) * 2048u;
+}
+
+std::size_t layoutSize(uint16_t primary, uint16_t add, bool biomes)
+{
+	int pCount = 0, aCount = 0;
+	for (int s = 0; s < 16; s++)
+	{
+		if (primary & (1u << s))
+			pCount++;
+		if (add & (1u << s))
+			aCount++;
+	}
+	return static_cast<std::size_t>(pCount) * 10240u + static_cast<std::size_t>(aCount) * 2048u +
+	       (biomes ? 256u : 0u);
 }
 
 bool deflateColumn(const std::vector<int8_t> &raw, std::vector<uint8_t> &out)
@@ -460,7 +480,7 @@ bool Translator340Connection::inWindow(int32_t x, int32_t z, int radius) const
 void Translator340Connection::emitColumn(int32_t x, int32_t z, Column &col)
 {
 	std::vector<int8_t> raw;
-	if (!inflateColumn(col.z, layoutSize(col.primary, true), raw))
+	if (!inflateColumn(col.z, layoutSize(col.primary, col.add, true), raw))
 		return;
 	translator340::Writer pre;
 	pre.i32(x);
@@ -468,25 +488,43 @@ void Translator340Connection::emitColumn(int32_t x, int32_t z, Column &col)
 	pre.u8(1);
 	pending_.push_back(decodeNative(0x32, pre.b));
 	std::unique_ptr<Packet51MapChunk> map(new Packet51MapChunk());
-	map->setDecoded(x, z, true, col.primary, std::move(raw));
+	map->setDecoded(x, z, true, col.primary, std::move(raw), col.add);
 	pending_.push_back(std::move(map));
 	for (uint32_t change : col.changes)
 	{
-		// packed: x(4) z(4) y(8) id(8) meta(4)
+		// packed: x(4) z(4) y(8) id(12) meta(4)
+		const uint16_t bid = static_cast<uint16_t>((change >> 4) & 0xFFFu);
+		const uint8_t bmeta = static_cast<uint8_t>(change & 15u);
+		const int32_t lx = static_cast<int32_t>((change >> 28) & 15u);
+		const int32_t lz = static_cast<int32_t>((change >> 24) & 15u);
+		const uint8_t ly = static_cast<uint8_t>((change >> 16) & 0xFFu);
 		translator340::Writer w;
-		w.i32(x * 16 + static_cast<int32_t>((change >> 28) & 15));
-		w.u8(static_cast<uint8_t>((change >> 16) & 0xFF));
-		w.i32(z * 16 + static_cast<int32_t>((change >> 24) & 15));
-		w.u8(static_cast<uint8_t>((change >> 4) & 0xFF));
-		w.u8(static_cast<uint8_t>(change & 15));
-		pending_.push_back(decodeNative(0x35, w.b));
+		if (bid >= 256)
+		{
+			w.i32(x);
+			w.i32(z);
+			w.i16(1);
+			w.i32(4);
+			w.u16(static_cast<uint16_t>((lx << 12) | (lz << 8) | ly));
+			w.u16(static_cast<uint16_t>((bid << 4) | bmeta));
+			pending_.push_back(decodeNative(0x34, w.b));
+		}
+		else
+		{
+			w.i32(x * 16 + lx);
+			w.u8(ly);
+			w.i32(z * 16 + lz);
+			w.u8(static_cast<uint8_t>(bid & 0xFFu));
+			w.u8(bmeta);
+			pending_.push_back(decodeNative(0x35, w.b));
+		}
 	}
 	for (const std::vector<uint8_t> &sign : col.signs)
 		pending_.push_back(decodeNative(0x82, sign));
 	col.live = true;
 }
 
-void Translator340Connection::recordChange(int32_t bx, int32_t by, int32_t bz, uint8_t id, uint8_t meta)
+void Translator340Connection::recordChange(int32_t bx, int32_t by, int32_t bz, uint16_t id, uint8_t meta)
 {
 	const int32_t cx = bx >> 4, cz = bz >> 4;
 	auto it = columns_.find(columnKey(cx, cz));
@@ -494,18 +532,43 @@ void Translator340Connection::recordChange(int32_t bx, int32_t by, int32_t bz, u
 		return;
 	Column &col = it->second;
 	const uint32_t packed = (static_cast<uint32_t>(bx & 15) << 28) | (static_cast<uint32_t>(bz & 15) << 24) |
-	                        (static_cast<uint32_t>(by & 0xFF) << 16) | (static_cast<uint32_t>(id) << 4) |
+	                        (static_cast<uint32_t>(by & 0xFF) << 16) | (static_cast<uint32_t>(id & 0xFFF) << 4) |
 	                        (meta & 15u);
 	if (col.changes.size() < kMaxChangesPerColumn)
 	{
 		col.changes.push_back(packed);
 		return;
 	}
-	// Too many: fold them into the compressed copy.
-	std::vector<int8_t> raw;
-	if (!inflateColumn(col.z, layoutSize(col.primary, true), raw))
+	// Too many: fold them into the compressed copy (expanding col.add if a >=256 block appeared).
+	std::vector<int8_t> oldRaw;
+	if (!inflateColumn(col.z, layoutSize(col.primary, col.add, true), oldRaw))
 		return;
 	col.changes.push_back(packed);
+	uint16_t newAdd = col.add;
+	for (uint32_t change : col.changes)
+	{
+		const int section = static_cast<int>((change >> 16) & 0xFF) >> 4;
+		if ((col.primary & (1u << section)) && (((change >> 4) & 0xFFFu) >= 256u))
+			newAdd |= static_cast<uint16_t>(1u << section);
+	}
+	std::vector<int8_t> raw;
+	if (newAdd == col.add)
+	{
+		raw = std::move(oldRaw);
+	}
+	else
+	{
+		raw.assign(layoutSize(col.primary, newAdd, true), 0);
+		const std::size_t primaryBytes = layoutSize(col.primary, 0, false);
+		std::memcpy(raw.data(), oldRaw.data(), primaryBytes);
+		for (int s = 0; s < 16; s++)
+			if (col.add & (1u << s))
+				std::memcpy(&raw[addPlaneOffset(col.primary, newAdd, s)],
+				            &oldRaw[addPlaneOffset(col.primary, col.add, s)], 2048u);
+		std::memcpy(&raw[layoutSize(col.primary, newAdd, false)],
+		            &oldRaw[layoutSize(col.primary, col.add, false)], 256u);
+		col.add = newAdd;
+	}
 	for (uint32_t change : col.changes)
 	{
 		const int y = static_cast<int>((change >> 16) & 0xFF);
@@ -514,11 +577,19 @@ void Translator340Connection::recordChange(int32_t bx, int32_t by, int32_t bz, u
 			continue;
 		const int index = ((y & 15) << 8) | (static_cast<int>((change >> 24) & 15) << 4) |
 		                  static_cast<int>((change >> 28) & 15);
-		raw[planeOffset(col.primary, 0, section) + index] = static_cast<int8_t>((change >> 4) & 0xFF);
+		const uint16_t bid = static_cast<uint16_t>((change >> 4) & 0xFFFu);
+		raw[planeOffset(col.primary, 0, section) + index] = static_cast<int8_t>(bid & 0xFFu);
 		int8_t &nib = raw[planeOffset(col.primary, 1, section) + (index >> 1)];
 		const uint8_t m = static_cast<uint8_t>(change & 15);
 		nib = static_cast<int8_t>((index & 1) ? ((static_cast<uint8_t>(nib) & 0x0F) | (m << 4))
 		                                      : ((static_cast<uint8_t>(nib) & 0xF0) | m));
+		if (col.add & (1u << section))
+		{
+			int8_t &anib = raw[addPlaneOffset(col.primary, col.add, section) + (index >> 1)];
+			const uint8_t msb = static_cast<uint8_t>((bid >> 8) & 0xFu);
+			anib = static_cast<int8_t>((index & 1) ? ((static_cast<uint8_t>(anib) & 0x0F) | (msb << 4))
+			                                       : ((static_cast<uint8_t>(anib) & 0xF0) | msb));
+		}
 	}
 	col.changes.clear();
 	deflateColumn(raw, col.z);
@@ -532,6 +603,7 @@ void Translator340Connection::routeChunk(translator340::ConvertedChunk &chunk)
 	{
 		Column &col = columns_[key];
 		col.primary = chunk.primary;
+		col.add = chunk.add;
 		col.changes.clear();
 		col.signs.clear();
 		deflateColumn(chunk.data, col.z);
@@ -544,19 +616,21 @@ void Translator340Connection::routeChunk(translator340::ConvertedChunk &chunk)
 		pre.u8(1);
 		pending_.push_back(decodeNative(0x32, pre.b));
 		std::unique_ptr<Packet51MapChunk> map(new Packet51MapChunk());
-		map->setDecoded(chunk.x, chunk.z, true, chunk.primary, std::move(chunk.data));
+		map->setDecoded(chunk.x, chunk.z, true, chunk.primary, std::move(chunk.data), chunk.add);
 		pending_.push_back(std::move(map));
 		return;
 	}
 	if (it == columns_.end())
 		return; // update for a column never received: nothing to merge into
 	Column &col = it->second;
-	// Merge the updated sections into the stored copy.
+	// Merge the updated sections (including 12-bit add planes) into the stored copy.
 	std::vector<int8_t> old;
-	if (inflateColumn(col.z, layoutSize(col.primary, true), old))
+	if (inflateColumn(col.z, layoutSize(col.primary, col.add, true), old))
 	{
 		const uint16_t merged = static_cast<uint16_t>(col.primary | chunk.primary);
-		std::vector<int8_t> raw(layoutSize(merged, true), 0);
+		// Sections replaced by chunk take chunk.add; untouched sections keep col.add.
+		const uint16_t mergedAdd = static_cast<uint16_t>((col.add & ~chunk.primary) | chunk.add);
+		std::vector<int8_t> raw(layoutSize(merged, mergedAdd, true), 0);
 		for (int plane = 0; plane < 4; plane++)
 			for (int s = 0; s < 16; s++)
 			{
@@ -569,15 +643,26 @@ void Translator340Connection::routeChunk(translator340::ConvertedChunk &chunk)
 				else
 					std::memcpy(dst, &old[planeOffset(col.primary, plane, s)], len);
 			}
-		std::memcpy(&raw[layoutSize(merged, false)], &old[layoutSize(col.primary, false)], 256);
+		for (int s = 0; s < 16; s++)
+		{
+			if (!(mergedAdd & (1u << s)))
+				continue;
+			int8_t *dst = &raw[addPlaneOffset(merged, mergedAdd, s)];
+			if (chunk.primary & (1u << s))
+				std::memcpy(dst, &chunk.data[addPlaneOffset(chunk.primary, chunk.add, s)], 2048u);
+			else
+				std::memcpy(dst, &old[addPlaneOffset(col.primary, col.add, s)], 2048u);
+		}
+		std::memcpy(&raw[layoutSize(merged, mergedAdd, false)], &old[layoutSize(col.primary, col.add, false)], 256);
 		col.primary = merged;
+		col.add = mergedAdd;
 		col.changes.clear();
 		deflateColumn(raw, col.z);
 	}
 	if (!col.live)
 		return;
 	std::unique_ptr<Packet51MapChunk> map(new Packet51MapChunk());
-	map->setDecoded(chunk.x, chunk.z, false, chunk.primary, std::move(chunk.data));
+	map->setDecoded(chunk.x, chunk.z, false, chunk.primary, std::move(chunk.data), chunk.add);
 	pending_.push_back(std::move(map));
 }
 
@@ -606,7 +691,7 @@ void Translator340Connection::routeNative(translator340::NativePacket &np)
 			const uint16_t coord = static_cast<uint16_t>((r[0] << 8) | r[1]);
 			const uint16_t data = static_cast<uint16_t>((r[2] << 8) | r[3]);
 			recordChange(cx * 16 + ((coord >> 12) & 15), coord & 0xFF, cz * 16 + ((coord >> 8) & 15),
-			             static_cast<uint8_t>(data >> 4), static_cast<uint8_t>(data & 15));
+			             static_cast<uint16_t>((data >> 4) & 0xFFFu), static_cast<uint8_t>(data & 15));
 		}
 		auto it = columns_.find(columnKey(cx, cz));
 		if (it != columns_.end() && !it->second.live)

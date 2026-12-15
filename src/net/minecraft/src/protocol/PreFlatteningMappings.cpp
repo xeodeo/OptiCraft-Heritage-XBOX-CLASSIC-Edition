@@ -727,6 +727,212 @@ bool (*g_nativeBlockExists)(int blockId) = nullptr;
 namespace
 {
 
+// Helper: return {nfId, nfMeta} when the NewFeatures block is registered in this build,
+// otherwise return the given 1.5.2/1.2.5 vanilla fallback (never plain stone when a closer
+// material exists).
+MappedBlock nfOr(uint16_t nfId, uint8_t nfMeta, uint16_t fbId, uint8_t fbMeta)
+{
+	if (g_nativeBlockExists != nullptr && g_nativeBlockExists(nfId))
+		return {nfId, nfMeta};
+	return {fbId, fbMeta};
+}
+
+// Native 1.5.2 (blocks 1..158) + NewFeatures (516..923, NewFeaturesData.h) mapping for
+// pre-Flattening Java servers (1.7.10 - 1.12.2, used by ProtocolTranslator189,
+// PreFlatteningAdapter, and ProtocolTranslator340). Guarded by g_nativeBlockExists(158)
+// so a 1.2.5 engine keeps its legacy mapping automatically.
+MappedBlock mapPreFlatteningBlock152(uint16_t srcId, uint8_t m)
+{
+	switch (srcId)
+	{
+	case 1: // stone + granite/diorite/andesite (1.8+)
+		if (m >= 1 && m <= 6)
+			return nfOr(static_cast<uint16_t>(746 + m), 0, 1, 0); // 747..752
+		return {1, 0};
+	case 3: // dirt + coarse_dirt (1) / podzol (2)
+		if (m == 1) return nfOr(771, 0, 3, 0);
+		if (m == 2) return nfOr(772, 0, 3, 0);
+		return {3, 0};
+	case 5: // planks: 0..3 native 1.5.2, 4=acacia (820), 5=dark_oak (826)
+		if (m == 4) return nfOr(820, 0, 5, 0);
+		if (m == 5) return nfOr(826, 0, 5, 1);
+		return {5, static_cast<uint8_t>(m & 3)};
+	case 6: // saplings: clamp acacia/dark_oak (4/5) to oak/spruce preserving growth bit 8
+		if ((m & 7) == 4) return {6, static_cast<uint8_t>(0 | (m & 8))};
+		if ((m & 7) == 5) return {6, static_cast<uint8_t>(1 | (m & 8))};
+		return {6, m};
+	case 12: // sand + red_sand (1 -> 776)
+		if (m == 1) return nfOr(776, 0, 12, 0);
+		return {12, 0};
+	case 17: // oak/spruce/birch/jungle log (1.5.2 supports axis bits 4/8)
+		return {17, m};
+	case 19: // sponge + wet sponge
+		return {19, 0};
+	case 38: // 1.7 flowers -> native rose (38:0)
+		return {38, 0};
+	case 43: // double stone slabs (1.5.2 has 0..7 + smooth 8/9)
+	case 44: // single stone slabs (1.5.2 supports top-half bit 8 and 0..7)
+	case 53: case 67: case 108: case 109: case 114: // vanilla stairs (1.5.2 supports upside-down bit 4)
+	case 96: // wooden trapdoor (1.5.2 supports top-half bit 8)
+	case 98: // stone bricks (0..3 native in 1.5.2)
+		return {srcId, m};
+	case 69: // lever on ceiling (1.8+)
+		if ((m & 7) == 0 || (m & 7) == 7)
+			return {69, static_cast<uint8_t>((m & 8) | 5)};
+		return {69, m};
+	case 77: // stone button on floor/ceiling crashes 1.5.2 BlockButton
+		if ((m & 7) == 0 || (m & 7) == 5)
+			return {0, 0};
+		return {77, m};
+	case 86: case 91: // pumpkin / jack o'lantern (strip 1.8 faceless meta 4)
+		return {srcId, static_cast<uint8_t>(m & 3)};
+	case 90: // portal (strip 1.7 axis meta)
+		return {90, 0};
+	case 95: // stained glass 0..15 -> NewFeatures white..black_stained_glass (585..600)
+		return nfOr(static_cast<uint16_t>(585 + m), 0, 20, 0);
+	case 97: // silverfish stone variants (1.5.2 has 0..2)
+		return {97, static_cast<uint8_t>(m > 2 ? 2 : m)};
+	case 125: // double wooden slab: 0..3 native, 4=acacia_planks (820), 5=dark_oak_planks (826)
+		if ((m & 7) == 4) return nfOr(820, 0, 125, 0);
+		if ((m & 7) == 5) return nfOr(826, 0, 125, 1);
+		return {125, static_cast<uint8_t>(m & 3)};
+	case 126: // single wooden slab: clamp 4/5 to oak/spruce preserving top-half bit 8
+		if ((m & 7) == 4) return {126, static_cast<uint8_t>(0 | (m & 8))};
+		if ((m & 7) == 5) return {126, static_cast<uint8_t>(1 | (m & 8))};
+		return {126, m};
+	case 143: // wooden button floor/ceiling guard
+		if ((m & 7) == 0 || (m & 7) == 5)
+			return {0, 0};
+		return {143, m};
+	case 159: // stained terracotta 0..15 -> NewFeatures white..black_terracotta (715..730)
+		return nfOr(static_cast<uint16_t>(715 + m), 0, 35, m);
+	case 160: // stained glass pane -> thin glass pane (102) to preserve pane collision
+		return {102, 0};
+	case 161: // acacia (0) / dark_oak (1) leaves -> 825 / 831
+		return ((m & 1) == 0) ? nfOr(825, 0, 18, 0) : nfOr(831, 0, 18, 1);
+	case 162: // acacia (0) / dark_oak (1) log -> 821 / 827
+		return ((m & 1) == 0) ? nfOr(821, 0, 17, 0) : nfOr(827, 0, 17, 1);
+	case 163: // acacia stairs -> 642
+		return nfOr(642, static_cast<uint8_t>(m & 7), 53, static_cast<uint8_t>(m & 7));
+	case 164: // dark oak stairs -> 648
+		return nfOr(648, static_cast<uint8_t>(m & 7), 134, static_cast<uint8_t>(m & 7));
+	case 165: // slime block -> lime stained glass (590) for translucent green look
+		return nfOr(590, 0, 35, 5);
+	case 166: // barrier -> air (solid invisible block)
+		return {0, 0};
+	case 167: // iron trapdoor -> wooden trapdoor (preserves top/open/facing)
+		return {96, m};
+	case 168: // prismarine (0=563), prismarine_bricks (1=564), dark_prismarine (2=565)
+		if (m == 1) return nfOr(564, 0, 98, 0);
+		if (m == 2) return nfOr(565, 0, 98, 1);
+		return nfOr(563, 0, 98, 1);
+	case 169: // sea lantern -> 566 (emits full light)
+		return nfOr(566, 0, 89, 0);
+	case 170: // hay bale -> 781
+		return nfOr(781, 0, 35, 4);
+	case 171: // carpet -> snow layer bit 8 (1/16 height & collision, prevents SMP pull-up)
+		return {78, 8};
+	case 172: // hardened clay / terracotta -> 714
+		return nfOr(714, 0, 82, 0);
+	case 173: // coal block -> 803
+		return nfOr(803, 0, 35, 15);
+	case 174: // packed ice -> ice
+	case 212: // frosted ice -> ice
+		return {79, 0};
+	case 175: // double plant
+		if (m & 8) return {0, 0};
+		if (m == 2) return {31, 1};
+		if (m == 3) return {31, 2};
+		return {static_cast<uint16_t>(m == 0 ? 37 : 38), 0};
+	case 176: case 177: case 209: case 217: // banners, end gateway, structure void
+		return {0, 0};
+	case 178: // inverted daylight detector -> native daylight detector (151)
+		return {151, m};
+	case 179: // red sandstone: 0=757, 1=chiseled (759), 2=cut/smooth (758)
+		if (m == 1) return nfOr(759, 0, 24, 1);
+		if (m == 2) return nfOr(758, 0, 24, 2);
+		return nfOr(757, 0, 24, 0);
+	case 180: // red sandstone stairs -> 683
+		return nfOr(683, static_cast<uint8_t>(m & 7), 128, static_cast<uint8_t>(m & 7));
+	case 181: // double red sandstone slab -> red sandstone (757)
+		return nfOr(757, 0, 43, 1);
+	case 182: // red sandstone slab -> sandstone slab (preserves top/bottom collision)
+		return {44, static_cast<uint8_t>(1 | (m & 8))};
+	case 183: case 184: case 185: case 186: case 187: // wood fence gates -> oak fence gate
+		return {107, static_cast<uint8_t>(m & 7)};
+	case 188: case 189: case 190: case 191: case 192: // wood fences -> oak fence
+		return {85, 0};
+	case 193: case 194: case 195: case 196: case 197: // wood doors -> oak door
+		return {64, m};
+	case 198: // end rod -> torch
+		return {50, 5};
+	case 199: case 200: // chorus plant / flower -> purple concrete / purpur
+		return nfOr(708, 0, 35, 10);
+	case 201: // purpur block -> 765
+	case 204: // purpur double slab -> 765
+		return nfOr(765, 0, 35, 10);
+	case 202: // purpur pillar -> 766
+		return nfOr(766, 0, 35, 10);
+	case 203: // purpur stairs -> 680
+		return nfOr(680, static_cast<uint8_t>(m & 7), 109, static_cast<uint8_t>(m & 7));
+	case 205: // purpur slab -> stone slab (preserves top/bottom collision)
+		return {44, static_cast<uint8_t>(0 | (m & 8))};
+	case 206: // end stone bricks -> 582
+		return nfOr(582, 0, 121, 0);
+	case 207: // beetroots -> crops
+		return {59, static_cast<uint8_t>((m & 3) * 2 + 1)};
+	case 208: // grass path -> farmland (same 15/16 collision height)
+		return {60, 0};
+	case 210: case 211: case 255: // repeating/chain command block, structure block -> command block
+		return {137, 0};
+	case 213: // magma block -> 885
+		return nfOr(885, 0, 87, 0);
+	case 214: // nether wart block -> 792
+		return nfOr(792, 0, 35, 14);
+	case 215: // red nether bricks -> 573
+		return nfOr(573, 0, 112, 0);
+	case 216: // bone block -> 779
+		return nfOr(779, 0, 155, 0);
+	case 218: // observer -> dropper (directional face, never plain stone)
+		return {158, static_cast<uint8_t>(m & 7)};
+	case 219: case 220: case 221: case 222: case 223: case 224: case 225: case 226:
+	case 227: case 228: case 229: case 230: case 231: case 232: case 233: case 234:
+		// shulker boxes 0..15 -> matching concrete color (698..713)
+		return nfOr(static_cast<uint16_t>(698 + (srcId - 219)), 0, 35, static_cast<uint8_t>(srcId - 219));
+	case 235: case 236: case 237: case 238: case 239: case 240: case 241: case 242:
+	case 243: case 244: case 245: case 246: case 247: case 248: case 249: case 250:
+		// glazed terracotta 0..15 -> NewFeatures white..black_glazed_terracotta (731..746)
+		return nfOr(static_cast<uint16_t>(731 + (srcId - 235)), 0, 35, static_cast<uint8_t>(srcId - 235));
+	case 251: // concrete 0..15 -> NewFeatures white..black_concrete (698..713)
+	case 252: // concrete powder 0..15 -> matching concrete color (698..713)
+		return nfOr(static_cast<uint16_t>(698 + m), 0, 35, m);
+	default:
+		break;
+	}
+	if (srcId <= 158 && g_nativeBlockExists != nullptr && (srcId == 0 || g_nativeBlockExists(srcId)))
+		return {srcId, m};
+	return {1, 0};
+}
+
+// Convert a mapped NewFeatures block ID into its inventory/drop Item ID + damage.
+// Kind-7 NewFeatures stairs have no direct Item::itemsList[bid]; they use display items 512..515.
+MappedItem blockToNativeItem152(uint16_t bid, uint8_t bmeta, bool (*nativeExists)(int16_t))
+{
+	if (bid == 0)
+		return {-1, 0};
+	if (bid == 642) // acacia_stairs -> STAIR_DISPLAY_0 variant 0
+		return (nativeExists == nullptr || nativeExists(512)) ? MappedItem{512, 0} : MappedItem{53, 0};
+	if (bid == 648) // dark_oak_stairs -> STAIR_DISPLAY_0 variant 6
+		return (nativeExists == nullptr || nativeExists(512)) ? MappedItem{512, 6} : MappedItem{134, 0};
+	if (bid == 680) // purpur_stairs -> STAIR_DISPLAY_2 variant 6
+		return (nativeExists == nullptr || nativeExists(514)) ? MappedItem{514, 6} : MappedItem{109, 0};
+	if (bid == 683) // red_sandstone_stairs -> STAIR_DISPLAY_2 variant 9
+		return (nativeExists == nullptr || nativeExists(514)) ? MappedItem{514, 9} : MappedItem{128, 0};
+	if (nativeExists == nullptr || nativeExists(static_cast<int16_t>(bid)))
+		return {static_cast<int16_t>(bid), static_cast<int16_t>(bmeta)};
+	return {-1, 0};
+}
+
 // Safe 1.5.2 fallback when erluza's table emits a NewFeatures ID that does not exist in
 // this build's Block::blocksList (wt-agy-escudo remapped NewFeatures to 512..923 inside
 // BLOCK_REGISTRY_SIZE=1024, whereas erluza's table emits 239..254, 300..343, 2000..2150).
@@ -776,19 +982,15 @@ MappedBlock fallbackUnregisteredBlock(uint16_t srcId, uint8_t srcMeta)
 MappedBlock mapPreFlatteningBlock(uint16_t srcId, uint8_t srcMeta)
 {
 	const uint8_t m = static_cast<uint8_t>(srcMeta & 0xF);
-	// 1.5.2 native passthrough: preserve real 1.5.2 blocks (123..158) and registered
-	// NewFeatures blocks (512..923) when the client's Block::blocksList actually has them.
-	if (g_nativeBlockExists != nullptr)
+	// 1.5.2 engine (distinguished by Block 158 dropper): map pre-Flattening 0..255 onto
+	// native 1.5.2 (1..158) + registered NewFeatures (516..923) instead of 1.2.5 substitutes.
+	if (g_nativeBlockExists != nullptr && g_nativeBlockExists(158))
 	{
-		if (srcId >= 123 && srcId <= 158 && g_nativeBlockExists(srcId))
-		{
-			// 1.8+ floor/ceiling wooden button orientations crash 1.5.2 BlockButton::setBlockBounds.
-			if (srcId == 143 && ((m & 7) == 0 || (m & 7) == 5))
-				return {0, 0};
-			return {srcId, m};
-		}
 		if (srcId >= 512 && srcId < 1024 && g_nativeBlockExists(srcId))
 			return {srcId, m};
+		if (srcId >= 256)
+			return {0, 0};
+		return mapPreFlatteningBlock152(srcId, m);
 	}
 	if (srcId >= 256)
 		return {0, 0};
@@ -808,6 +1010,16 @@ MappedItem mapPreFlatteningItemToNative(int16_t srcId, int16_t srcDamage, bool (
 	// erluza's table remap 355:dmg to 2256..2271, which are vanilla music discs in 1.5.2).
 	if (srcId == 355)
 		return (nativeExists == nullptr || nativeExists(355)) ? MappedItem{355, 0} : MappedItem{-1, 0};
+	// 1.5.2 engine: map block-items (1..255) onto native 1.5.2 + NewFeatures items (concrete,
+	// terracotta, stained glass, prismarine, sea lantern, granite/diorite/andesite, woods, etc.).
+	if (srcId > 0 && srcId < 256 && g_nativeBlockExists != nullptr && g_nativeBlockExists(158))
+	{
+		const MappedBlock mb = mapPreFlatteningBlock152(static_cast<uint16_t>(srcId),
+		                                                static_cast<uint8_t>(srcDamage & 0xF));
+		const MappedItem mi = blockToNativeItem152(mb.id, mb.meta, nativeExists);
+		if (mi.id >= 0)
+			return mi;
+	}
 	// 1.5.2 native passthrough: blocks 123..158, items 256..409, NewFeatures 512..923, discs 2256..2267.
 	if (nativeExists != nullptr &&
 	    ((srcId >= 123 && srcId <= 158) || (srcId >= 256 && srcId <= 409) ||
@@ -839,6 +1051,45 @@ MappedItem mapNativeItemToPreFlattening(int16_t nativeId, int16_t nativeDamage, 
 {
 	if (nativeId < 0)
 		return {-1, 0};
+	// Reverse-map our 1.5.2 NewFeatures block/stair items (512..923) back to pre-Flattening
+	// server IDs when placing/clicking/creative-setting on 1.7 - 1.12.2 servers.
+	if (nativeId >= 512 && nativeId <= 923)
+	{
+		if (nativeId == 512 && nativeDamage == 0) return {163, 0}; // acacia_stairs
+		if (nativeId == 512 && nativeDamage == 6) return {164, 0}; // dark_oak_stairs
+		if (nativeId == 514 && nativeDamage == 6) return (targetProtocol >= 107) ? MappedItem{203, 0} : MappedItem{109, 0}; // purpur_stairs
+		if (nativeId == 514 && nativeDamage == 9) return (targetProtocol >= 47) ? MappedItem{180, 0} : MappedItem{128, 0};  // red_sandstone_stairs
+		if (nativeId >= 563 && nativeId <= 565) return (targetProtocol >= 47) ? MappedItem{168, static_cast<int16_t>(nativeId - 563)} : MappedItem{98, 0};
+		if (nativeId == 566) return (targetProtocol >= 47) ? MappedItem{169, 0} : MappedItem{89, 0}; // sea_lantern
+		if (nativeId == 573) return (targetProtocol >= 210) ? MappedItem{215, 0} : MappedItem{112, 0}; // red_nether_bricks
+		if (nativeId == 582) return (targetProtocol >= 107) ? MappedItem{206, 0} : MappedItem{121, 0}; // end_stone_bricks
+		if (nativeId >= 585 && nativeId <= 600) return {95, static_cast<int16_t>(nativeId - 585)}; // stained_glass
+		if (nativeId >= 698 && nativeId <= 713) return (targetProtocol >= 335) ? MappedItem{251, static_cast<int16_t>(nativeId - 698)} : MappedItem{159, static_cast<int16_t>(nativeId - 698)}; // concrete
+		if (nativeId == 714) return {172, 0}; // terracotta
+		if (nativeId >= 715 && nativeId <= 730) return {159, static_cast<int16_t>(nativeId - 715)}; // stained_terracotta
+		if (nativeId >= 731 && nativeId <= 746) return (targetProtocol >= 335) ? MappedItem{static_cast<int16_t>(235 + (nativeId - 731)), 0} : MappedItem{159, static_cast<int16_t>(nativeId - 731)}; // glazed_terracotta
+		if (nativeId >= 747 && nativeId <= 752) return (targetProtocol >= 47) ? MappedItem{1, static_cast<int16_t>(nativeId - 746)} : MappedItem{1, 0}; // granite..polished_andesite
+		if (nativeId == 757) return (targetProtocol >= 47) ? MappedItem{179, 0} : MappedItem{24, 0};
+		if (nativeId == 758) return (targetProtocol >= 47) ? MappedItem{179, 2} : MappedItem{24, 2};
+		if (nativeId == 759) return (targetProtocol >= 47) ? MappedItem{179, 1} : MappedItem{24, 1};
+		if (nativeId == 765) return (targetProtocol >= 107) ? MappedItem{201, 0} : MappedItem{35, 10};
+		if (nativeId == 766) return (targetProtocol >= 107) ? MappedItem{202, 0} : MappedItem{35, 10};
+		if (nativeId == 771) return (targetProtocol >= 47) ? MappedItem{3, 1} : MappedItem{3, 0}; // coarse_dirt
+		if (nativeId == 772) return {3, 2}; // podzol
+		if (nativeId == 776) return {12, 1}; // red_sand
+		if (nativeId == 779) return (targetProtocol >= 210) ? MappedItem{216, 0} : MappedItem{155, 0}; // bone_block
+		if (nativeId == 781) return {170, 0}; // hay_block
+		if (nativeId == 792) return (targetProtocol >= 210) ? MappedItem{214, 0} : MappedItem{35, 14}; // nether_wart_block
+		if (nativeId == 803) return {173, 0}; // coal_block
+		if (nativeId == 820) return {5, 4};   // acacia_planks
+		if (nativeId == 821) return {162, 0}; // acacia_log
+		if (nativeId == 825) return {161, 0}; // acacia_leaves
+		if (nativeId == 826) return {5, 5};   // dark_oak_planks
+		if (nativeId == 827) return {162, 1}; // dark_oak_log
+		if (nativeId == 831) return {161, 1}; // dark_oak_leaves
+		if (nativeId == 885) return (targetProtocol >= 210) ? MappedItem{213, 0} : MappedItem{87, 0}; // magma_block
+		return {1, 0};
+	}
 	// Preserve native 1.5.2 block-items (123..158), items (386..409) and discs (2256..2267)
 	// directly when sending back to 1.5.2..1.12.2 servers (1:1 vanilla ID match).
 	if ((nativeId >= 123 && nativeId <= 158) ||

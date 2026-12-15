@@ -68,6 +68,7 @@ public:
 	// True when connected through erluza's multi-version protocol adapter (e.g. Java 1.13..26.3
 	// or Bedrock), whose .ocproto tables in 1.5.2 can map modern blocks onto NewFeatures (516..923).
 	bool usesProtocolAdapter() const { return protocolAdapter_ != nullptr; }
+	bool usesTranslator340() const { return translatorConn != nullptr; }
 
 	static bool isRunning(NetworkManager *networkmanager);
 	static bool isServerTerminating(NetworkManager *networkmanager);

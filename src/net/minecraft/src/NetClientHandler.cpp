@@ -219,10 +219,10 @@ void NetClientHandler::handleLogin(Packet1Login* packet)
     
     mc->changeWorld1(worldClient);
     // In multiplayer WorldInfo::isNewFeaturesEnabled() is false, so Minecraft::changeWorld1
-    // skips newfeatures.pak. When connected through the multi-version protocol adapter
-    // (1.13..26.3 / Bedrock), our 1.5.2 .ocproto tables emit native NewFeatures block IDs
-    // (516..923) and require the newfeatures atlases to be loaded before chunks render.
-    if (netManager != nullptr && netManager->usesProtocolAdapter() &&
+    // skips newfeatures.pak. When connected through any multi-version translator (1.7..26.3,
+    // including 1.12.2 Translator340Connection and Bedrock), translated blocks emit native
+    // NewFeatures IDs (516..923) and require the newfeatures atlases before chunks render.
+    if (netManager != nullptr && (netManager->usesProtocolAdapter() || netManager->usesTranslator340()) &&
         mc != nullptr && mc->renderEngine != nullptr)
     {
         NewFeatures::loadAssets(mc->renderEngine);

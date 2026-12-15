@@ -23,7 +23,8 @@ public:
     bool ensureCompressed();
     // Protocol translators hand over an already decoded column (native
     // plane-major layout); no zlib round trip, the buffer is moved in.
-    void setDecoded(int_t x, int_t z, bool initialize, int_t primaryMask, std::vector<byte_t> &&data);
+    // addMask carries optional 12-bit MSB nibble planes (bits 8..11 for block IDs >= 256).
+    void setDecoded(int_t x, int_t z, bool initialize, int_t primaryMask, std::vector<byte_t> &&data, int_t addMask = 0);
 
     int_t xCh = 0;
     int_t zCh = 0;
