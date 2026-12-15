@@ -133,16 +133,19 @@ void EntityOtherPlayerMP::onLivingUpdate()
 
 void EntityOtherPlayerMP::outfitWithItem(int_t i, int_t j, int_t k)
 {
-	ItemStack *itemstack = nullptr;
-	if (j >= 0)
-	{
-		itemstack = new ItemStack(j, 1, k);
-	}
+	ItemStack *itemstack = (j >= 0) ? new ItemStack(j, 1, k) : nullptr;
+	setCurrentItemOrArmor(i, itemstack);
+}
+
+void EntityOtherPlayerMP::setCurrentItemOrArmor(int_t slotIndex, ItemStack *itemstack)
+{
+	// Java 1.5.2 (EntityOtherPlayerMP.java:setCurrentItemOrArmor): RenderPlayer reads
+	// other players' held item and armor from inventory, not EntityLiving::equipment[].
 	ItemStack **slot = nullptr;
-	if (i == 0)
+	if (slotIndex == 0)
 		slot = &inventory->mainInventory[inventory->currentItem];
-	else if (i >= 1 && i <= 4)
-		slot = &inventory->armorInventory[i - 1];
+	else if (slotIndex >= 1 && slotIndex <= 4)
+		slot = &inventory->armorInventory[slotIndex - 1];
 
 	if (slot != nullptr)
 	{

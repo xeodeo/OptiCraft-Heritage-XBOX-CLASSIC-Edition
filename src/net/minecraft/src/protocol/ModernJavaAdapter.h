@@ -79,6 +79,24 @@ private:
 		int16_t vz = 0;
 	};
 
+	struct TrackedEntity
+	{
+		// Exact server coordinates in 1/4096-block units (Java 1.9+ EntityPositionCodec)
+		// so repeated relative deltas never drift when projected to 1.5.2's 1/32 units.
+		int64_t x4096 = 0;
+		int64_t y4096 = 0;
+		int64_t z4096 = 0;
+		// Last coordinates sent to the 1.5.2 client in 1/32-block units.
+		int32_t sentX32 = 0;
+		int32_t sentY32 = 0;
+		int32_t sentZ32 = 0;
+		int8_t yaw = 0;
+		int8_t pitch = 0;
+		bool spawned = false; // false while deferred in pendingObjects_ (Item/ExpOrb)
+		bool skip = false;    // true for ModernEntityKind::Skip
+		int64_t lastHurtMs = 0;
+	};
+
 	void pushNative(uint8_t id, const std::vector<uint8_t> &payload);
 	void pushNative61(uint8_t id, const std::vector<uint8_t> &payload);
 	void pushKick(const std::string &msg);
@@ -94,6 +112,15 @@ private:
 	bool writeNativeSlotToWire(ByteCursor &c, ByteWriter &out) const;
 	DimensionBounds resolveDimBoundsByName(const std::string &name) const;
 	DimensionBounds resolveDimBoundsById(int32_t idx, const std::string &name) const;
+
+	void trackEntitySpawn(int32_t eid, double x, double y, double z, int8_t yaw, int8_t pitch,
+	                      bool spawned, bool skip);
+	void emitEntityRelativeMove(int32_t eid, TrackedEntity &te, int16_t dx4096, int16_t dy4096,
+	                            int16_t dz4096, bool hasRot, int8_t yaw, int8_t pitch);
+	void emitEntityTeleport(int32_t eid, TrackedEntity &te);
+	void emitEntityVelocity(int32_t eid, int16_t vx, int16_t vy, int16_t vz);
+	void emitEntityStatus(int32_t eid, int8_t status);
+	void emitEntityHurtDedup(int32_t eid);
 
 	int targetProto_ = 765;
 	std::string host_;
@@ -124,8 +151,11 @@ private:
 	std::unordered_map<uint8_t, WindowKind> openWindows_;
 	std::unordered_map<int32_t, int32_t> containerStateIds_;
 	std::unordered_map<int32_t, PendingObject> pendingObjects_;
+	std::unordered_map<int32_t, TrackedEntity> trackedEntities_;
+	std::unordered_map<int32_t, std::vector<int32_t>> vehiclePassengers_;
 	std::unordered_map<int32_t, ModernEntityMapping> entityMappings_;
 	std::unordered_map<std::string, std::string> playerNames_;
+	int64_t selfLastHurtMs_ = 0;
 };
 
 } // namespace protocol

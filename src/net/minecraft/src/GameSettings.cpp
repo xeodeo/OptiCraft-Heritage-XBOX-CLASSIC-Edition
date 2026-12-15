@@ -27,6 +27,9 @@
 #include "Chunk.h"
 #include "ExtendedBlockStorage.h"
 #include "platform/ConsoleAspectRatio.h"
+#ifdef XBOX_PLATFORM
+#include "xbox/system/XboxVideoMode.h"
+#endif
 #include "platform/GameDefaults.h"
 #include "platform/PlatformConfig.h"
 #include "platform/world/ViewDistancePolicy.h"
@@ -72,6 +75,9 @@ GameSettings::GameSettings(Minecraft *minecraft, const std::string &file)
     mc = minecraft;
     optionsFile = file + "/options.txt";
     loadOptions();
+#ifdef XBOX_PLATFORM
+    XboxVideoMode::setPillarbox(pillarbox720);
+#endif
     if (!StringTranslate::isLatin1SafeLanguageOnPs2(language))
         language = "en_US";
     StringTranslate::getInstance()->setLanguage(language);
@@ -688,7 +694,18 @@ void GameSettings::setOptionValue(const EnumOptions *enumoptions, int_t i)
     }
 #if PLATFORM_HAS_ASPECT_RATIO_OPTION
     if (enumoptions == EnumOptions::ASPECT_RATIO)
-        widescreen = !widescreen;
+    {
+#ifdef XBOX_PLATFORM
+        // 720p is already 16:9; there the option picks 4:3 with black bars instead.
+        if (XboxVideoMode::isHd())
+        {
+            pillarbox720 = !pillarbox720;
+            XboxVideoMode::setPillarbox(pillarbox720);
+        }
+        else
+#endif
+            widescreen = !widescreen;
+    }
 #endif
     if (enumoptions == EnumOptions::SPLITSCREEN_LAYOUT)
         splitscreenVertical = !splitscreenVertical;
@@ -1109,8 +1126,10 @@ std::string GameSettings::getKeyBinding(const EnumOptions *enumoptions)
     {
         // User 15-12: toggled it in 720p and saw no change. A 1280x720 frame is
         // already 16:9, so the anamorphic stretch only matters in 480p; say so.
-        if (mc != nullptr && mc->displayHeight >= 720)
-            return s + "16:9 (720p)";
+#ifdef XBOX_PLATFORM
+        if (XboxVideoMode::isHd())
+            return s + (pillarbox720 ? uiText("4:3 (black bars)") : "16:9");
+#endif
         return s + (widescreen ? "16:9" : "4:3");
     }
     if (enumoptions == EnumOptions::SPLITSCREEN_LAYOUT)

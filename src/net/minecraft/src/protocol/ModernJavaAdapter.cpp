@@ -3,6 +3,16 @@
 #include "EncryptionAdapter_189.h"
 #include "MicrosoftAccount.h"
 #include "Packet.h"
+#include "Packet18Animation.h"
+#include "Packet28EntityVelocity.h"
+#include "Packet31RelEntityMove.h"
+#include "Packet32EntityLook.h"
+#include "Packet33RelEntityMoveLook.h"
+#include "Packet34EntityTeleport.h"
+#include "Packet35EntityHeadRotation.h"
+#include "Packet38EntityStatus.h"
+#include "Packet39AttachEntity.h"
+#include "platform/Log.h"
 #include "protocol/JavaNettyPipeline.h"
 #include "protocol/Legacy29Bridge.h"
 #include "protocol/PalettedSection.h"
@@ -12,6 +22,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <chrono>
 #include <cmath>
 #include <cstring>
 #include <ctime>
@@ -474,6 +485,70 @@ GameEventIds gameEventIdsForProto(int proto)
 	return {32, 46};                   // 1.13 - 1.13.2
 }
 
+// Clientbound entity movement, combat, animation, equipment, and passenger packet IDs
+// per protocol (393..777). Extracted from PrismarineJS minecraft-data protocol.json
+// (393..775) and Mojang --reports packets.json (26.2 = 776, 26.3 = 777).
+// Without these, mobs and players stay frozen where they spawned and hits show no
+// hurt flash, knockback, sound, or death animation (user 15-12, real Xbox, 1.20.1).
+struct EntityMoveIds
+{
+	int movePos;      // move_entity_pos / rel_entity_move
+	int movePosRot;   // move_entity_pos_rot / entity_move_look
+	int moveRot;      // move_entity_rot / entity_look
+	int teleport;     // teleport_entity / entity_teleport
+	int posSync;      // entity_position_sync (1.21.2+, proto >= 768)
+	int rotateHead;   // rotate_head / entity_head_rotation
+	int velocity;     // set_entity_motion / entity_velocity
+	int status;       // entity_event / entity_status
+	int hurtAnim;     // hurt_animation (1.19.4+, proto >= 762)
+	int damageEvent;  // damage_event (1.19.4+, proto >= 762)
+	int animate;      // animate / animation
+	int equipment;    // set_equipment / entity_equipment
+	int passengers;   // set_passengers
+	int attach;       // set_entity_link / attach_entity
+};
+
+EntityMoveIds entityMoveIdsForProto(int proto)
+{
+	if (proto >= 777) return {54, 55, 57, 128, 35, 85, 103, 34, 43, 25, 2, 104, 109, 102}; // 26.3
+	if (proto >= 775) return {53, 54, 56, 125, 35, 83, 101, 34, 42, 25, 2, 102, 107, 100}; // 26.1 - 26.2
+	if (proto >= 773) return {51, 52, 54, 123, 35, 81,  99, 34, 41, 25, 2, 100, 105,  98}; // 1.21.9 - 1.21.11
+	if (proto >= 770) return {46, 47, 49, 118, 31, 76,  94, 30, 36, 25, 2,  95, 100,  93}; // 1.21.5 - 1.21.8
+	if (proto >= 768) return {47, 48, 50, 119, 32, 77,  95, 31, 37, 26, 3,  96, 101,  94}; // 1.21.2 - 1.21.4
+	if (proto >= 766) return {46, 47, 48, 112, -1, 72,  90, 31, 36, 26, 3,  91,  95,  89}; // 1.20.5 - 1.21.1
+	if (proto >= 765) return {44, 45, 46, 109, -1, 70,  88, 29, 34, 25, 3,  89,  93,  87}; // 1.20.3 - 1.20.4
+	if (proto >= 764) return {44, 45, 46, 107, -1, 68,  86, 29, 34, 25, 3,  87,  91,  85}; // 1.20.2
+	if (proto >= 762) return {43, 44, 45, 104, -1, 66,  84, 28, 33, 24, 4,  85,  89,  83}; // 1.19.4 - 1.20.1
+	if (proto >= 761) return {39, 40, 41, 100, -1, 62,  80, 25, -1, -1, 3,  81,  85,  79}; // 1.19.3
+	if (proto >= 760) return {40, 41, 42, 102, -1, 63,  82, 26, -1, -1, 3,  83,  87,  81}; // 1.19.1 - 1.19.2
+	if (proto >= 759) return {38, 39, 40,  99, -1, 60,  79, 24, -1, -1, 3,  80,  84,  78}; // 1.19
+	if (proto >= 757) return {41, 42, 43,  98, -1, 62,  79, 27, -1, -1, 6,  80,  84,  78}; // 1.18 - 1.18.2
+	if (proto >= 755) return {41, 42, 43,  97, -1, 62,  79, 27, -1, -1, 6,  80,  84,  78}; // 1.17 - 1.17.1
+	if (proto >= 751) return {39, 40, 41,  86, -1, 58,  70, 26, -1, -1, 5,  71,  75,  69}; // 1.16.2 - 1.16.5
+	if (proto >= 735) return {40, 41, 42,  86, -1, 59,  70, 27, -1, -1, 5,  71,  75,  69}; // 1.16 - 1.16.1
+	if (proto >= 573) return {41, 42, 43,  87, -1, 60,  70, 28, -1, -1, 6,  71,  75,  69}; // 1.15 - 1.15.2
+	if (proto >= 477) return {40, 41, 42,  86, -1, 59,  69, 27, -1, -1, 6,  70,  74,  68}; // 1.14 - 1.14.4
+	return                   {40, 41, 42,  80, -1, 57,  65, 28, -1, -1, 6,  66,  70,  64}; // 1.13 - 1.13.2
+}
+
+int16_t clampVelToShort(double v)
+{
+	const double clamped = std::max(-3.9, std::min(3.9, v));
+	return static_cast<int16_t>(clamped * 8000.0);
+}
+
+int8_t degToByteAngle(float deg)
+{
+	return static_cast<int8_t>(static_cast<int32_t>(std::floor(deg * 256.0f / 360.0f)) & 0xFF);
+}
+
+int64_t steadyNowMs()
+{
+	return static_cast<int64_t>(
+	    std::chrono::duration_cast<std::chrono::milliseconds>(
+	        std::chrono::steady_clock::now().time_since_epoch()).count());
+}
+
 uint8_t legacyDimFromString(const std::string &s)
 {
 	std::string low = s;
@@ -736,17 +811,48 @@ MetaSer resolveMetaSerializer(int proto, int32_t ser)
 	}
 }
 
-// 1.21.9+ (773+) Vec3.LP_STREAM_CODEC (verified in 26.2 LpVec3::read):
-// 0x00 = Vec3.ZERO; otherwise 1 extra byte + 4-byte uint32 + optional VarInt if bit 2 is set.
-void skipLpVec3(ByteCursor &c)
+// 1.21.9+ (773+) Vec3.LP_STREAM_CODEC (verified via javap on 26.2 net.minecraft.network.LpVec3::read):
+// 0x00 = Vec3.ZERO; otherwise b0 + b1 + u32 (6 bytes) + optional VarInt scale continuation if (b0 & 4).
+bool readLpVec3(ByteCursor &c, double &vx, double &vy, double &vz)
 {
 	const uint8_t b0 = c.u8();
-	if (!c.ok || b0 == 0)
-		return;
-	(void)c.u8();
-	(void)c.u32();
+	if (!c.ok)
+		return false;
+	if (b0 == 0)
+	{
+		vx = vy = vz = 0.0;
+		return true;
+	}
+	const uint8_t b1 = c.u8();
+	const uint32_t hi = c.u32();
+	if (!c.ok)
+		return false;
+	const uint64_t packed = (static_cast<uint64_t>(hi) << 16) |
+	                        (static_cast<uint64_t>(b1) << 8) |
+	                        static_cast<uint64_t>(b0);
+	uint64_t scale = static_cast<uint64_t>(b0 & 3u);
 	if ((b0 & 4u) != 0)
-		(void)c.varint();
+	{
+		const uint32_t extra = static_cast<uint32_t>(c.varint());
+		if (!c.ok)
+			return false;
+		scale |= static_cast<uint64_t>(extra) << 2;
+	}
+	auto unpack = [](uint64_t bits) -> double {
+		const double q = static_cast<double>(std::min<uint64_t>(bits & 32767ull, 32766ull));
+		return (q * 2.0) / 32766.0 - 1.0;
+	};
+	const double s = static_cast<double>(scale);
+	vx = unpack(packed >> 3) * s;
+	vy = unpack(packed >> 18) * s;
+	vz = unpack(packed >> 33) * s;
+	return true;
+}
+
+void skipLpVec3(ByteCursor &c)
+{
+	double vx = 0.0, vy = 0.0, vz = 0.0;
+	(void)readLpVec3(c, vx, vy, vz);
 }
 
 void skipVarLong(ByteCursor &c)
@@ -996,6 +1102,155 @@ void ModernJavaAdapter::pushKick(const std::string &msg)
 	ByteWriter w;
 	w.str16BE(truncateUtf8Safe(msg.empty() ? "Disconnected" : msg, 180));
 	pushNative(255, w.buf);
+}
+
+void ModernJavaAdapter::trackEntitySpawn(int32_t eid, double x, double y, double z,
+                                         int8_t yaw, int8_t pitch, bool spawned, bool skip)
+{
+	// Keep trackedEntities_ bounded on long sessions even if a server leaks IDs.
+	if (trackedEntities_.size() >= 4096)
+		trackedEntities_.clear();
+	TrackedEntity te{};
+	te.x4096 = static_cast<int64_t>(std::llround(x * 4096.0));
+	te.y4096 = static_cast<int64_t>(std::llround(y * 4096.0));
+	te.z4096 = static_cast<int64_t>(std::llround(z * 4096.0));
+	te.sentX32 = static_cast<int32_t>(std::floor(x * 32.0));
+	te.sentY32 = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, y)) * 32.0));
+	te.sentZ32 = static_cast<int32_t>(std::floor(z * 32.0));
+	te.yaw = yaw;
+	te.pitch = pitch;
+	te.spawned = spawned;
+	te.skip = skip;
+	trackedEntities_[eid] = te;
+}
+
+void ModernJavaAdapter::emitEntityRelativeMove(int32_t eid, TrackedEntity &te,
+                                               int16_t dx4096, int16_t dy4096, int16_t dz4096,
+                                               bool hasRot, int8_t yaw, int8_t pitch)
+{
+	te.x4096 += static_cast<int64_t>(dx4096);
+	te.y4096 += static_cast<int64_t>(dy4096);
+	te.z4096 += static_cast<int64_t>(dz4096);
+	if (hasRot)
+	{
+		te.yaw = yaw;
+		te.pitch = pitch;
+	}
+	if (!te.spawned)
+		return;
+
+	// Exact floor division by 128 (= 4096 / 32) avoids cumulative rounding drift.
+	const int32_t nx32 = static_cast<int32_t>(te.x4096 >> 7);
+	const int32_t rawY32 = static_cast<int32_t>(te.y4096 >> 7);
+	const int32_t ny32 = std::max<int32_t>(0, std::min<int32_t>(255 * 32, rawY32));
+	const int32_t nz32 = static_cast<int32_t>(te.z4096 >> 7);
+	const int32_t ddx = nx32 - te.sentX32;
+	const int32_t ddy = ny32 - te.sentY32;
+	const int32_t ddz = nz32 - te.sentZ32;
+
+	if (ddx < -128 || ddx > 127 || ddy < -128 || ddy > 127 || ddz < -128 || ddz > 127)
+	{
+		te.sentX32 = nx32;
+		te.sentY32 = ny32;
+		te.sentZ32 = nz32;
+		auto pkt = std::make_unique<Packet34EntityTeleport>();
+		pkt->entityId = eid;
+		pkt->xPosition = nx32;
+		pkt->yPosition = ny32;
+		pkt->zPosition = nz32;
+		pkt->yaw = static_cast<byte_t>(te.yaw);
+		pkt->pitch = static_cast<byte_t>(te.pitch);
+		pendingNative_.push_back(std::move(pkt));
+		return;
+	}
+
+	te.sentX32 = nx32;
+	te.sentY32 = ny32;
+	te.sentZ32 = nz32;
+	if (hasRot)
+	{
+		auto pkt = std::make_unique<Packet33RelEntityMoveLook>();
+		pkt->entityId = eid;
+		pkt->xPosition = static_cast<byte_t>(ddx);
+		pkt->yPosition = static_cast<byte_t>(ddy);
+		pkt->zPosition = static_cast<byte_t>(ddz);
+		pkt->yaw = static_cast<byte_t>(te.yaw);
+		pkt->pitch = static_cast<byte_t>(te.pitch);
+		pkt->rotating = true;
+		pendingNative_.push_back(std::move(pkt));
+	}
+	else if (ddx != 0 || ddy != 0 || ddz != 0)
+	{
+		auto pkt = std::make_unique<Packet31RelEntityMove>();
+		pkt->entityId = eid;
+		pkt->xPosition = static_cast<byte_t>(ddx);
+		pkt->yPosition = static_cast<byte_t>(ddy);
+		pkt->zPosition = static_cast<byte_t>(ddz);
+		pkt->rotating = false;
+		pendingNative_.push_back(std::move(pkt));
+	}
+}
+
+void ModernJavaAdapter::emitEntityTeleport(int32_t eid, TrackedEntity &te)
+{
+	if (!te.spawned)
+		return;
+	const int32_t nx32 = static_cast<int32_t>(te.x4096 >> 7);
+	const int32_t rawY32 = static_cast<int32_t>(te.y4096 >> 7);
+	const int32_t ny32 = std::max<int32_t>(0, std::min<int32_t>(255 * 32, rawY32));
+	const int32_t nz32 = static_cast<int32_t>(te.z4096 >> 7);
+	te.sentX32 = nx32;
+	te.sentY32 = ny32;
+	te.sentZ32 = nz32;
+	auto pkt = std::make_unique<Packet34EntityTeleport>();
+	pkt->entityId = eid;
+	pkt->xPosition = nx32;
+	pkt->yPosition = ny32;
+	pkt->zPosition = nz32;
+	pkt->yaw = static_cast<byte_t>(te.yaw);
+	pkt->pitch = static_cast<byte_t>(te.pitch);
+	pendingNative_.push_back(std::move(pkt));
+}
+
+void ModernJavaAdapter::emitEntityVelocity(int32_t eid, int16_t vx, int16_t vy, int16_t vz)
+{
+	auto pkt = std::make_unique<Packet28EntityVelocity>();
+	pkt->entityId = eid;
+	pkt->motionX = vx;
+	pkt->motionY = vy;
+	pkt->motionZ = vz;
+	pendingNative_.push_back(std::move(pkt));
+}
+
+void ModernJavaAdapter::emitEntityStatus(int32_t eid, int8_t status)
+{
+	auto pkt = std::make_unique<Packet38EntityStatus>();
+	pkt->entityId = eid;
+	pkt->entityStatus = static_cast<byte_t>(status);
+	pendingNative_.push_back(std::move(pkt));
+}
+
+void ModernJavaAdapter::emitEntityHurtDedup(int32_t eid)
+{
+	// 1.19.4+ servers send both hurt_animation and damage_event for the same hit;
+	// deduplicate within 100ms (Minecraft hurt invulnerability is 500ms) so the client
+	// plays the red hurt flash and hit sound exactly once per hit.
+	const int64_t nowMs = steadyNowMs();
+	if (eid == entityId_.load(std::memory_order_acquire))
+	{
+		if (nowMs - selfLastHurtMs_ < 100)
+			return;
+		selfLastHurtMs_ = nowMs;
+		emitEntityStatus(eid, 2);
+		return;
+	}
+	const auto it = trackedEntities_.find(eid);
+	if (it == trackedEntities_.end() || it->second.skip || !it->second.spawned)
+		return;
+	if (nowMs - it->second.lastHurtMs < 100)
+		return;
+	it->second.lastHurtMs = nowMs;
+	emitEntityStatus(eid, 2);
 }
 
 void ModernJavaAdapter::ensureTableLoaded()
@@ -1619,6 +1874,9 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			entityMappings_.clear();
 		}
 		pendingObjects_.clear();
+		trackedEntities_.clear();
+		vehiclePassengers_.clear();
+		selfLastHurtMs_ = 0;
 
 		ByteWriter w;
 		w.i32(eid);
@@ -1717,6 +1975,9 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			entityMappings_.clear();
 		}
 		pendingObjects_.clear();
+		trackedEntities_.clear();
+		vehiclePassengers_.clear();
+		selfLastHurtMs_ = 0;
 
 		ByteWriter w;
 		w.i32(dim); w.u8(1); w.u8(gm == 1 ? 1 : 0); w.i16(256); w.str16BE("default");
@@ -2183,6 +2444,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		w.i32(static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, y)) * 32.0)));
 		w.i32(static_cast<int32_t>(std::floor(z * 32.0)));
 		w.i8(yaw); w.i8(pitch); w.i16(0);
+		trackEntitySpawn(eid, x, y, z, yaw, pitch, true, false);
 		pushNative(20, w.buf);
 		return;
 	}
@@ -2193,11 +2455,18 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		if (!c.bytes(uuid, 16)) return;
 		const int32_t type = (targetProto_ >= 477) ? c.varint() : static_cast<int32_t>(c.i8());
 		const double x = c.f64(), y = c.f64(), z = c.f64();
-		if (targetProto_ >= 773) skipLpVec3(c); // 1.21.9+ movement precedes rotations
+		int16_t vx = 0, vy = 0, vz = 0;
+		if (targetProto_ >= 773) // 1.21.9+ LpVec3 movement precedes rotations
+		{
+			double dvx = 0.0, dvy = 0.0, dvz = 0.0;
+			if (!readLpVec3(c, dvx, dvy, dvz)) return;
+			vx = clampVelToShort(dvx);
+			vy = clampVelToShort(dvy);
+			vz = clampVelToShort(dvz);
+		}
 		const int8_t pitch = c.i8(), yaw = c.i8();
 		const int8_t headYaw = (targetProto_ >= 759) ? c.i8() : yaw;
 		const int32_t data = (targetProto_ >= 477) ? c.varint() : c.i32();
-		int16_t vx = 0, vy = 0, vz = 0;
 		if (targetProto_ < 773 && c.left >= 6)
 		{
 			vx = c.i16(); vy = c.i16(); vz = c.i16();
@@ -2214,7 +2483,10 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			entityMappings_[eid] = mapped;
 		}
 		if (mapped.kind == ModernEntityKind::Skip || y < -16.0 || y > 272.0)
+		{
+			trackEntitySpawn(eid, x, y, z, yaw, pitch, false, true);
 			return;
+		}
 		const int32_t fx = static_cast<int32_t>(std::floor(x * 32.0));
 		const int32_t fy = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, y)) * 32.0));
 		const int32_t fz = static_cast<int32_t>(std::floor(z * 32.0));
@@ -2228,7 +2500,10 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			po.eid = eid;
 			po.nativeObjType = 21;
 			po.x = x; po.y = y; po.z = z;
+			po.hasVel = (vx != 0 || vy != 0 || vz != 0);
+			po.vx = vx; po.vy = vy; po.vz = vz;
 			pendingObjects_[eid] = po;
+			trackEntitySpawn(eid, x, y, z, yaw, pitch, false, false);
 			return;
 		}
 		if (mapped.kind == ModernEntityKind::ExpOrb)
@@ -2240,9 +2515,13 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			po.eid = eid;
 			po.nativeObjType = 26;
 			po.x = x; po.y = y; po.z = z;
+			po.hasVel = (vx != 0 || vy != 0 || vz != 0);
+			po.vx = vx; po.vy = vy; po.vz = vz;
 			pendingObjects_[eid] = po;
+			trackEntitySpawn(eid, x, y, z, yaw, pitch, false, false);
 			return;
 		}
+		trackEntitySpawn(eid, x, y, z, yaw, pitch, true, false);
 		if (mapped.kind == ModernEntityKind::Player)
 		{
 			// 1.20.2+ (764+) merged SpawnPlayer into AddEntity (type == minecraft:player).
@@ -2346,6 +2625,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		ByteWriter w;
 		w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
 		w.i16(xp > 0 ? xp : 1);
+		trackEntitySpawn(eid, x, y, z, 0, 0, true, false);
 		pushNative(26, w.buf);
 		return;
 	}
@@ -2357,9 +2637,31 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		if (pit != pendingObjects_.end())
 		{
 			const PendingObject po = pit->second;
-			const int32_t fx = static_cast<int32_t>(std::floor(po.x * 32.0));
-			const int32_t fy = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, po.y)) * 32.0));
-			const int32_t fz = static_cast<int32_t>(std::floor(po.z * 32.0));
+			// Use trackedEntities_ position if movement/teleport arrived before metadata.
+			int32_t fx = static_cast<int32_t>(std::floor(po.x * 32.0));
+			int32_t fy = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, po.y)) * 32.0));
+			int32_t fz = static_cast<int32_t>(std::floor(po.z * 32.0));
+			auto markDeferredSpawned = [&]() {
+				auto tit = trackedEntities_.find(eid);
+				if (tit != trackedEntities_.end())
+				{
+					tit->second.spawned = true;
+					tit->second.sentX32 = fx;
+					tit->second.sentY32 = fy;
+					tit->second.sentZ32 = fz;
+				}
+				if (po.hasVel)
+					emitEntityVelocity(eid, po.vx, po.vy, po.vz);
+			};
+			{
+				const auto tit = trackedEntities_.find(eid);
+				if (tit != trackedEntities_.end())
+				{
+					fx = static_cast<int32_t>(tit->second.x4096 >> 7);
+					fy = std::max<int32_t>(0, std::min<int32_t>(255 * 32, static_cast<int32_t>(tit->second.y4096 >> 7)));
+					fz = static_cast<int32_t>(tit->second.z4096 >> 7);
+				}
+			}
 			// ItemEntity.DATA_ITEM index: 6 in 1.13, 7 in 1.14-1.16.5, 8 in 1.17-26.3 (verified in 26.2 jar).
 			const uint8_t itemMetaIdx = (targetProto_ >= 755) ? 8u : ((targetProto_ >= 477) ? 7u : 6u);
 			bool parseAborted = false;
@@ -2392,6 +2694,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 						w.i32(fx); w.i32(fy); w.i32(fz);
 						w.i8(0); w.i8(0); w.i8(0);
 						pushNative(21, w.buf);
+						markDeferredSpawned();
 						pendingObjects_.erase(pit);
 					}
 					return;
@@ -2409,6 +2712,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 					w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
 					w.i16(clampedXp);
 					pushNative(26, w.buf);
+					markDeferredSpawned();
 					pendingObjects_.erase(pit);
 					return;
 				}
@@ -2444,6 +2748,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 					w.i16(1);
 					pushNative(26, w.buf);
 				}
+				markDeferredSpawned();
 				pendingObjects_.erase(pit);
 			}
 			return;
@@ -2710,7 +3015,11 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			entityMappings_[eid] = mapped;
 		}
 		if (mapped.kind != ModernEntityKind::Mob)
+		{
+			trackEntitySpawn(eid, x, y, z, yaw, pitch, false, true);
 			return;
+		}
+		trackEntitySpawn(eid, x, y, z, yaw, pitch, true, false);
 		ByteWriter w;
 		w.i32(eid); w.u8(mapped.nativeId);
 		w.i32(static_cast<int32_t>(std::floor(x * 32.0)));
@@ -2725,6 +3034,386 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		pushNative61(24, w.buf);
 		return;
 	}
+	// High-frequency entity movement, rotation, velocity, combat status, animation,
+	// equipment, and mounting packets (393..777). Construct Packet* objects directly
+	// to avoid std::istringstream overhead on 20 pkt/s/mob traffic.
+	{
+		const EntityMoveIds em = entityMoveIdsForProto(targetProto_);
+		auto recordMovePerf = [](const std::chrono::steady_clock::time_point &t0) {
+#if MC_LOG_LEVEL >= 2
+			const uint64_t us = static_cast<uint64_t>(
+			    std::chrono::duration_cast<std::chrono::microseconds>(
+			        std::chrono::steady_clock::now() - t0).count());
+			static uint32_t s_cnt = 0;
+			static uint64_t s_us = 0;
+			++s_cnt;
+			s_us += us;
+			if (s_cnt == 100 || (s_cnt % 500) == 0)
+			{
+				MC_LOG_DEBUG("moveperf", "entity-pkt n=%u avg=%.2fus total=%.2fms\n",
+				             s_cnt, static_cast<double>(s_us) / static_cast<double>(s_cnt),
+				             static_cast<double>(s_us) / 1000.0);
+			}
+#else
+			(void)t0;
+#endif
+		};
+
+		if (wid == em.movePos)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.varint();
+			const int16_t dx = c.i16(), dy = c.i16(), dz = c.i16();
+			(void)c.u8(); // onGround
+			if (!c.ok) return;
+			const auto it = trackedEntities_.find(eid);
+			if (it != trackedEntities_.end() && !it->second.skip)
+				emitEntityRelativeMove(eid, it->second, dx, dy, dz, false, 0, 0);
+			recordMovePerf(t0);
+			return;
+		}
+		if (wid == em.movePosRot)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.varint();
+			const int16_t dx = c.i16(), dy = c.i16(), dz = c.i16();
+			const int8_t yaw = c.i8(), pitch = c.i8();
+			(void)c.u8(); // onGround
+			if (!c.ok) return;
+			const auto it = trackedEntities_.find(eid);
+			if (it != trackedEntities_.end() && !it->second.skip)
+				emitEntityRelativeMove(eid, it->second, dx, dy, dz, true, yaw, pitch);
+			recordMovePerf(t0);
+			return;
+		}
+		if (wid == em.moveRot)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.varint();
+			const int8_t yaw = c.i8(), pitch = c.i8();
+			(void)c.u8(); // onGround
+			if (!c.ok) return;
+			const auto it = trackedEntities_.find(eid);
+			if (it != trackedEntities_.end() && !it->second.skip)
+			{
+				it->second.yaw = yaw;
+				it->second.pitch = pitch;
+				if (it->second.spawned)
+				{
+					auto pkt = std::make_unique<Packet32EntityLook>();
+					pkt->entityId = eid;
+					pkt->yaw = static_cast<byte_t>(yaw);
+					pkt->pitch = static_cast<byte_t>(pitch);
+					pkt->rotating = true;
+					pendingNative_.push_back(std::move(pkt));
+				}
+			}
+			recordMovePerf(t0);
+			return;
+		}
+		if (wid == em.teleport || (em.posSync >= 0 && wid == em.posSync))
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.varint();
+			const double x = c.f64(), y = c.f64(), z = c.f64();
+			double dvx = 0.0, dvy = 0.0, dvz = 0.0;
+			int8_t yaw = 0, pitch = 0;
+			uint32_t flags = 0;
+			bool hasVelDelta = false;
+			if (targetProto_ >= 768)
+			{
+				// 1.21.2+ (768+): teleport_entity and entity_position_sync carry f64 dx,dy,dz + f32 yaw,pitch.
+				dvx = c.f64(); dvy = c.f64(); dvz = c.f64();
+				const float yawDeg = c.f32();
+				const float pitchDeg = c.f32();
+				if (wid == em.teleport)
+					flags = static_cast<uint32_t>(c.i32());
+				(void)c.u8(); // onGround
+				yaw = degToByteAngle(yawDeg);
+				pitch = degToByteAngle(pitchDeg);
+				hasVelDelta = (std::fabs(dvx) + std::fabs(dvy) + std::fabs(dvz) > 1e-4);
+			}
+			else
+			{
+				yaw = c.i8();
+				pitch = c.i8();
+				(void)c.u8(); // onGround
+			}
+			if (!c.ok) return;
+			const auto it = trackedEntities_.find(eid);
+			if (it != trackedEntities_.end() && !it->second.skip)
+			{
+				TrackedEntity &te = it->second;
+				if (flags & 0x01u) te.x4096 += static_cast<int64_t>(std::llround(x * 4096.0));
+				else te.x4096 = static_cast<int64_t>(std::llround(x * 4096.0));
+				if (flags & 0x02u) te.y4096 += static_cast<int64_t>(std::llround(y * 4096.0));
+				else te.y4096 = static_cast<int64_t>(std::llround(y * 4096.0));
+				if (flags & 0x04u) te.z4096 += static_cast<int64_t>(std::llround(z * 4096.0));
+				else te.z4096 = static_cast<int64_t>(std::llround(z * 4096.0));
+				if (flags & 0x08u) te.yaw = static_cast<int8_t>(te.yaw + yaw);
+				else te.yaw = yaw;
+				if (flags & 0x10u) te.pitch = static_cast<int8_t>(te.pitch + pitch);
+				else te.pitch = pitch;
+				emitEntityTeleport(eid, te);
+				if (hasVelDelta && te.spawned)
+					emitEntityVelocity(eid, clampVelToShort(dvx), clampVelToShort(dvy), clampVelToShort(dvz));
+			}
+			recordMovePerf(t0);
+			return;
+		}
+		if (wid == em.rotateHead)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.varint();
+			const int8_t headYaw = c.i8();
+			if (!c.ok) return;
+			const auto it = trackedEntities_.find(eid);
+			if (it != trackedEntities_.end() && !it->second.skip && it->second.spawned)
+			{
+				auto pkt = std::make_unique<Packet35EntityHeadRotation>();
+				pkt->entityId = eid;
+				pkt->headRotationYaw = static_cast<byte_t>(headYaw);
+				pendingNative_.push_back(std::move(pkt));
+			}
+			recordMovePerf(t0);
+			return;
+		}
+		if (wid == em.velocity)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.varint();
+			int16_t vx = 0, vy = 0, vz = 0;
+			if (targetProto_ >= 773)
+			{
+				double dvx = 0.0, dvy = 0.0, dvz = 0.0;
+				if (!readLpVec3(c, dvx, dvy, dvz)) return;
+				vx = clampVelToShort(dvx);
+				vy = clampVelToShort(dvy);
+				vz = clampVelToShort(dvz);
+			}
+			else
+			{
+				vx = c.i16(); vy = c.i16(); vz = c.i16();
+				if (!c.ok) return;
+			}
+			if (eid == entityId_.load(std::memory_order_acquire))
+			{
+				emitEntityVelocity(eid, vx, vy, vz);
+			}
+			else
+			{
+				const auto it = trackedEntities_.find(eid);
+				if (it != trackedEntities_.end() && !it->second.skip)
+				{
+					if (it->second.spawned)
+					{
+						emitEntityVelocity(eid, vx, vy, vz);
+					}
+					else
+					{
+						const auto pit = pendingObjects_.find(eid);
+						if (pit != pendingObjects_.end())
+						{
+							pit->second.hasVel = true;
+							pit->second.vx = vx;
+							pit->second.vy = vy;
+							pit->second.vz = vz;
+						}
+					}
+				}
+			}
+			recordMovePerf(t0);
+			return;
+		}
+		if (wid == em.status)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.i32();
+			const int8_t st = c.i8();
+			if (!c.ok) return;
+			if (st == 2)
+			{
+				emitEntityHurtDedup(eid);
+			}
+			else if (eid == entityId_.load(std::memory_order_acquire))
+			{
+				emitEntityStatus(eid, st);
+			}
+			else
+			{
+				const auto it = trackedEntities_.find(eid);
+				if (it != trackedEntities_.end() && !it->second.skip && it->second.spawned)
+					emitEntityStatus(eid, st);
+			}
+			recordMovePerf(t0);
+			return;
+		}
+		if (em.hurtAnim >= 0 && wid == em.hurtAnim)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.varint();
+			(void)c.f32(); // yaw
+			if (!c.ok) return;
+			emitEntityHurtDedup(eid);
+			recordMovePerf(t0);
+			return;
+		}
+		if (em.damageEvent >= 0 && wid == em.damageEvent)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.varint();
+			if (!c.ok) return;
+			emitEntityHurtDedup(eid);
+			recordMovePerf(t0);
+			return;
+		}
+		if (wid == em.animate)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.varint();
+			const uint8_t anim = c.u8();
+			if (!c.ok) return;
+			const bool isSelf = (eid == entityId_.load(std::memory_order_acquire));
+			const auto it = isSelf ? trackedEntities_.end() : trackedEntities_.find(eid);
+			if (isSelf || (it != trackedEntities_.end() && !it->second.skip && it->second.spawned))
+			{
+				// Map modern ClientboundAnimatePacket -> 1.5.2 Packet18Animation:
+				// 0/3 swing -> 1, 1 hurt (<1.19.4) -> 2, 2 leave bed -> 3, 4 crit -> 6, 5 magic crit -> 7.
+				int32_t nativeAnim = -1;
+				if (anim == 0 || anim == 3) nativeAnim = 1;
+				else if (anim == 1 && targetProto_ < 762) nativeAnim = 2;
+				else if (anim == 2) nativeAnim = 3;
+				else if (anim == 4) nativeAnim = 6;
+				else if (anim == 5) nativeAnim = 7;
+				if (nativeAnim > 0)
+				{
+					auto pkt = std::make_unique<Packet18Animation>();
+					pkt->entityId = eid;
+					pkt->animate = nativeAnim;
+					pendingNative_.push_back(std::move(pkt));
+				}
+			}
+			recordMovePerf(t0);
+			return;
+		}
+		if (wid == em.equipment)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t eid = c.varint();
+			if (!c.ok) return;
+			const auto it = trackedEntities_.find(eid);
+			const bool visible = (it != trackedEntities_.end() && !it->second.skip && it->second.spawned);
+			auto emitSlot5 = [&](int32_t modernSlot, int32_t wireItemId, int8_t cnt, int16_t dmg) {
+				if (!visible) return;
+				// Modern equipment slots: 0=mainhand, 1=offhand (no 1.5.2 equiv),
+				// 2=feet, 3=legs, 4=chest, 5=head -> 1.5.2 Packet5 slots 0, 1, 2, 3, 4.
+				int16_t nativeSlot = -1;
+				if (modernSlot == 0) nativeSlot = 0;
+				else if (modernSlot >= 2 && modernSlot <= 5) nativeSlot = static_cast<int16_t>(modernSlot - 1);
+				if (nativeSlot < 0) return;
+				ByteWriter w;
+				w.i32(eid);
+				w.i16(nativeSlot);
+				if (wireItemId < 0 || cnt <= 0)
+				{
+					w.i16(-1);
+				}
+				else
+				{
+					OcProtoItem mapped = table_.mapItem(wireItemId);
+					if (!nativeItemExistsSafe(mapped.id))
+						mapped = {1, 0};
+					w.i16(mapped.id);
+					w.i8(cnt);
+					w.i16(mapped.damage != 0 ? mapped.damage : dmg);
+					w.i16(-1); // Proto 61 Packet5PlayerInventory always carries NBT length short
+				}
+				pushNative61(5, w.buf);
+			};
+			if (targetProto_ >= 735) // 1.16+: top-bit-terminated array of (i8 slot, Slot item)
+			{
+				for (int guard = 0; guard < 16 && c.ok && c.left > 0; ++guard)
+				{
+					const uint8_t rawSlot = c.u8();
+					if (!c.ok) break;
+					int32_t itemId = -1; int8_t cnt = 0; int16_t dmg = 0;
+					if (!readWireSlot(c, itemId, cnt, dmg)) break;
+					emitSlot5(static_cast<int32_t>(rawSlot & 0x7Fu), itemId, cnt, dmg);
+					if ((rawSlot & 0x80u) == 0) break;
+				}
+			}
+			else // 1.13 - 1.15.2: single (VarInt slot, Slot item)
+			{
+				const int32_t slot = c.varint();
+				int32_t itemId = -1; int8_t cnt = 0; int16_t dmg = 0;
+				if (c.ok && readWireSlot(c, itemId, cnt, dmg))
+					emitSlot5(slot, itemId, cnt, dmg);
+			}
+			recordMovePerf(t0);
+			return;
+		}
+		if (wid == em.passengers)
+		{
+			const auto t0 = std::chrono::steady_clock::now();
+			const int32_t vehicleId = c.varint();
+			const int32_t count = c.varint();
+			if (!c.ok || count < 0 || count > 64) return;
+			std::vector<int32_t> newPass;
+			newPass.reserve(static_cast<std::size_t>(count));
+			for (int32_t i = 0; i < count && c.ok; ++i)
+				newPass.push_back(c.varint());
+			if (!c.ok) return;
+			const int32_t selfId = entityId_.load(std::memory_order_acquire);
+			auto canAttach = [&](int32_t pid) {
+				if (pid == selfId) return true;
+				const auto pit = trackedEntities_.find(pid);
+				return pit != trackedEntities_.end() && !pit->second.skip && pit->second.spawned;
+			};
+			const auto vit = vehiclePassengers_.find(vehicleId);
+			if (vit != vehiclePassengers_.end())
+			{
+				for (int32_t oldPid : vit->second)
+				{
+					if (std::find(newPass.begin(), newPass.end(), oldPid) == newPass.end() && canAttach(oldPid))
+					{
+						auto pkt = std::make_unique<Packet39AttachEntity>();
+						pkt->entityId = oldPid;
+						pkt->vehicleEntityId = -1;
+						pendingNative_.push_back(std::move(pkt));
+					}
+				}
+			}
+			const auto vtit = trackedEntities_.find(vehicleId);
+			const bool vehicleOk = (vehicleId == selfId) ||
+			                       (vtit != trackedEntities_.end() && !vtit->second.skip && vtit->second.spawned);
+			if (vehicleOk)
+			{
+				for (int32_t pid : newPass)
+				{
+					if (canAttach(pid))
+					{
+						auto pkt = std::make_unique<Packet39AttachEntity>();
+						pkt->entityId = pid;
+						pkt->vehicleEntityId = vehicleId;
+						pendingNative_.push_back(std::move(pkt));
+					}
+				}
+			}
+			if (newPass.empty())
+				vehiclePassengers_.erase(vehicleId);
+			else
+				vehiclePassengers_[vehicleId] = std::move(newPass);
+			recordMovePerf(t0);
+			return;
+		}
+		if (wid == em.attach)
+		{
+			// 1.9+ set_entity_link is leash only (riding moved to set_passengers); ignore safely.
+			(void)c.i32();
+			(void)c.i32();
+			return;
+		}
+	}
 	if (wid == tbl.cbRemoveEntities)
 	{
 		const int32_t count = (targetProto_ == 755) ? 1 : c.varint();
@@ -2736,6 +3425,8 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				entityMappings_.erase(eid);
 			}
 			pendingObjects_.erase(eid);
+			trackedEntities_.erase(eid);
+			vehiclePassengers_.erase(eid);
 			ByteWriter w; w.i32(eid);
 			pushNative(29, w.buf);
 		}

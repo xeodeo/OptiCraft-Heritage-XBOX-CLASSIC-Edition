@@ -1,6 +1,9 @@
 #include "platform/ConsoleAspectRatio.h"
 
 #include "platform/PlatformConfig.h"
+#ifdef XBOX_PLATFORM
+#include "xbox/system/XboxVideoMode.h"
+#endif
 
 namespace
 {
@@ -15,6 +18,11 @@ int_t clampDimension(int_t value)
 bool useWidescreen(bool requested)
 {
 #if PLATFORM_HAS_ASPECT_RATIO_OPTION
+#ifdef XBOX_PLATFORM
+	// 720p: real pixels already have the right shape (16:9, or 4:3 between bars).
+	if (XboxVideoMode::isHd())
+		return false;
+#endif
 	return requested;
 #else
 	(void)requested;
