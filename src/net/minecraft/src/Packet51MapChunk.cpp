@@ -87,13 +87,13 @@ bool Packet51MapChunk::ensureDecompressed()
     return true;
 }
 
-void Packet51MapChunk::setDecoded(int_t x, int_t z, bool initialize, int_t primaryMask, std::vector<byte_t> &&data)
+void Packet51MapChunk::setDecoded(int_t x, int_t z, bool initialize, int_t primaryMask, std::vector<byte_t> &&data, int_t addMask)
 {
     xCh = x;
     zCh = z;
     includeInitialize = initialize;
     yChMin = primaryMask & 0xffff;
-    yChMax = 0;
+    yChMax = addMask & 0xffff;
     chunkData = std::move(data);
     tempLength = (int_t)chunkData.size();
     compressedChunk.clear();

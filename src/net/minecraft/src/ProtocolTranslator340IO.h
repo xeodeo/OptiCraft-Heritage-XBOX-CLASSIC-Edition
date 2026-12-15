@@ -63,17 +63,18 @@ public:
 private:
 	struct Column
 	{
-		std::vector<uint8_t> z; // zlib copy of the native layout (with biomes)
+		std::vector<uint8_t> z; // zlib copy of the native layout (with optional add nibbles + biomes)
 		uint16_t primary = 0;
+		uint16_t add = 0;       // 12-bit MSB nibble section mask
 		bool live = false;      // present in the native world
-		std::vector<uint32_t> changes; // block changes since the copy was made
+		std::vector<uint32_t> changes; // packed x(4) z(4) y(8) id(12) meta(4)
 		std::vector<std::vector<uint8_t>> signs; // native sign packets of the column
 	};
 
 	void emitFrame(std::ostream &os, uint32_t id, const std::vector<uint8_t> &payload);
 	void routeNative(translator340::NativePacket &np);
 	void routeChunk(translator340::ConvertedChunk &chunk);
-	void recordChange(int32_t bx, int32_t by, int32_t bz, uint8_t id, uint8_t meta);
+	void recordChange(int32_t bx, int32_t by, int32_t bz, uint16_t id, uint8_t meta);
 	void emitColumn(int32_t x, int32_t z, Column &col);
 	void updateWindow(bool force);
 	bool inWindow(int32_t x, int32_t z, int radius) const;

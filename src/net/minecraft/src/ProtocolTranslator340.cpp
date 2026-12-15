@@ -4,6 +4,8 @@
 
 #include "ProtocolTranslator340.h"
 
+#include "protocol/PreFlatteningMappings.h"
+
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -838,23 +840,35 @@ bool statusToNative(const std::string &statusJson, std::string &motdOut, int &on
 
 // -- blocks / biomes / items ---------------------------------------------------
 
-void mapBlock(uint32_t id, uint32_t meta, uint8_t &outId, uint8_t &outMeta)
+void mapBlock(uint32_t id, uint32_t meta, uint16_t &outId, uint8_t &outMeta)
 {
 	meta &= 0xF;
 	uint32_t m = meta;
 	uint32_t n = id;
 	if (g_nativeBlockExists != nullptr && g_nativeBlockExists(158))
 	{
-		// 1.5.2 engine: blocks 125..158, top slabs and upside-down stairs exist.
-		if ((id >= 125 && id <= 158) || id == 43 || id == 44 || id == 53 || id == 67 || id == 108 ||
-		    id == 109 || id == 114)
+		// 1.5.2 engine: use the shared 12-bit pre-Flattening table (vanilla 1..158 +
+		// registered NewFeatures 516..923). Preserve two 1.12 SMP collision workarounds:
+		// lily pad bit 8 (1.12 1.5/16 box) and barrier -> glass (prevents invisible rubberband).
+		if (id == 111)
 		{
-			outId = static_cast<uint8_t>(id);
-			outMeta = static_cast<uint8_t>(meta);
-			if (id == 143 && ((meta & 7) == 0 || (meta & 7) == 5))
-				outId = outMeta = 0;
+			outId = 111;
+			outMeta = 8;
 			return;
 		}
+		if (id == 166)
+		{
+			outId = 20;
+			outMeta = 0;
+			return;
+		}
+		if (protocol::g_nativeBlockExists == nullptr)
+			protocol::g_nativeBlockExists = g_nativeBlockExists;
+		const protocol::MappedBlock mb = protocol::mapPreFlatteningBlock(
+		    static_cast<uint16_t>(id & 0xFFFFu), static_cast<uint8_t>(meta));
+		outId = mb.id;
+		outMeta = mb.meta;
+		return;
 	}
 	// 1.2.5 has no top-half slabs and no upside-down stairs. Shown as a bottom slab /
 	// normal stair, the client collided half a block lower than the server, so the
@@ -1050,7 +1064,7 @@ void mapBlock(uint32_t id, uint32_t meta, uint8_t &outId, uint8_t &outMeta)
 		}
 		break;
 	}
-	outId = static_cast<uint8_t>(n);
+	outId = static_cast<uint16_t>(n);
 	outMeta = static_cast<uint8_t>(m & 0xF);
 }
 
@@ -1083,13 +1097,26 @@ int16_t mapItem(int16_t id, int16_t &damage)
 		return -1;
 	if (id < 256)
 	{
-		uint8_t nid = 0, nmeta = 0;
+		if (g_nativeBlockExists != nullptr && g_nativeBlockExists(158))
+		{
+			if (protocol::g_nativeBlockExists == nullptr)
+				protocol::g_nativeBlockExists = g_nativeBlockExists;
+			const protocol::MappedItem mi =
+			    protocol::mapPreFlatteningItemToNative(id, damage, g_nativeItemExists);
+			if (mi.id <= 0)
+				return -1;
+			if (mi.id != id || mi.damage != damage)
+				damage = mi.damage;
+			return mi.id;
+		}
+		uint16_t nid = 0;
+		uint8_t nmeta = 0;
 		mapBlock(static_cast<uint32_t>(id), static_cast<uint32_t>(damage) & 0xF, nid, nmeta);
 		if (nid == 0)
 			return -1;
-		if (nid != id || (damage & 0xF) != nmeta)
+		if (nid != static_cast<uint16_t>(id) || (damage & 0xF) != nmeta)
 			damage = nmeta;
-		return nid;
+		return static_cast<int16_t>(nid);
 	}
 	struct Remap
 	{
@@ -1299,9 +1326,18 @@ bool convertSlotFromNative(Cursor &c, Writer &w)
 	}
 	if (!c.ok)
 		return false;
-	w.i16(id);
+	int16_t wireId = id;
+	int16_t wireDamage = damage;
+	if (id >= 512 && id <= 923)
+	{
+		// Reverse-map NewFeatures items back to 1.12.2 block/item IDs before sending to server.
+		const protocol::MappedItem srv = protocol::mapNativeItemToPreFlattening(id, damage, 340);
+		wireId = srv.id;
+		wireDamage = srv.damage;
+	}
+	w.i16(wireId);
 	w.u8(count);
-	w.i16(damage);
+	w.i16(wireDamage);
 	std::vector<uint8_t> raw;
 	if (nbtLen > 0 && g_gzipDecompress != nullptr &&
 	    g_gzipDecompress(nbt, static_cast<std::size_t>(nbtLen), raw))
@@ -1331,16 +1367,19 @@ bool convertChunkColumn(const uint8_t *data, std::size_t len, uint32_t mask, boo
 	const std::size_t metaBase = n * 4096;
 	const std::size_t blockLightBase = metaBase + n * 2048;
 	const std::size_t skyBase = blockLightBase + n * 2048;
-	const std::size_t biomeBase = skyBase + n * 2048;
-	out.data.assign(biomeBase + (groundUp ? 256u : 0u), 0);
+	const std::size_t addBase = skyBase + n * 2048;
+	out.data.assign(addBase, 0);
 	out.primary = static_cast<uint16_t>(mask);
+	out.add = 0;
 	out.groundUp = groundUp;
 
 	uint8_t *const base = reinterpret_cast<uint8_t *>(out.data.data());
 	Cursor c(data, len);
-	uint8_t paletteIds[256];
+	uint16_t paletteIds[256];
 	uint8_t paletteMetas[256];
 	std::vector<uint64_t> longs;
+	std::vector<uint8_t> addPlanes[16];
+	uint16_t addMask = 0;
 	int k = 0;
 	for (int s = 0; s < 16; s++)
 	{
@@ -1369,7 +1408,8 @@ bool convertChunkColumn(const uint8_t *data, std::size_t len, uint32_t mask, boo
 		const uint32_t valueMask = (1u << bits) - 1u;
 		const bool direct = paletteLen == 0;
 		uint32_t lastState = 0xFFFFFFFFu;
-		uint8_t lastId = 0, lastMeta = 0;
+		uint16_t lastId = 0;
+		uint8_t lastMeta = 0;
 		for (uint32_t i = 0; i < 4096; i++)
 		{
 			const uint32_t bitIndex = i * bits;
@@ -1379,7 +1419,8 @@ bool convertChunkColumn(const uint8_t *data, std::size_t len, uint32_t mask, boo
 			if (off + bits > 64)
 				v |= longs[li + 1] << (64 - off);
 			const uint32_t value = static_cast<uint32_t>(v) & valueMask;
-			uint8_t bid, bmeta;
+			uint16_t bid;
+			uint8_t bmeta;
 			if (!direct)
 			{
 				if (value >= paletteLen)
@@ -1403,11 +1444,24 @@ bool convertChunkColumn(const uint8_t *data, std::size_t len, uint32_t mask, boo
 				bid = lastId;
 				bmeta = lastMeta;
 			}
-			ids[i] = bid;
+			ids[i] = static_cast<uint8_t>(bid & 0xFFu);
 			if (i & 1)
 				metas[i >> 1] |= static_cast<uint8_t>(bmeta << 4);
 			else
 				metas[i >> 1] = bmeta;
+			const uint8_t msb = static_cast<uint8_t>((bid >> 8) & 0xFu);
+			if (msb != 0)
+			{
+				if (addPlanes[s].empty())
+				{
+					addPlanes[s].assign(2048u, 0u);
+					addMask |= static_cast<uint16_t>(1u << s);
+				}
+				if (i & 1)
+					addPlanes[s][i >> 1] |= static_cast<uint8_t>(msb << 4);
+				else
+					addPlanes[s][i >> 1] |= msb;
+			}
 		}
 		if (c.left < (skylight ? 4096u : 2048u))
 			return false;
@@ -1423,12 +1477,30 @@ bool convertChunkColumn(const uint8_t *data, std::size_t len, uint32_t mask, boo
 			std::memset(sky, 0xFF, 2048);
 		k++;
 	}
+	// Append optional 12-bit MSB nibble planes (exact Chunk::func_48494_a order: right after sky light, before biomes).
+	std::size_t addCount = 0;
+	for (int s = 0; s < 16; s++)
+		if (addMask & (1u << s))
+			addCount++;
+	out.add = addMask;
+	const std::size_t biomeBase = addBase + addCount * 2048u;
+	out.data.resize(biomeBase + (groundUp ? 256u : 0u), 0);
+	std::size_t addOff = addBase;
+	for (int s = 0; s < 16; s++)
+	{
+		if (addMask & (1u << s))
+		{
+			std::memcpy(out.data.data() + addOff, addPlanes[s].data(), 2048u);
+			addOff += 2048u;
+		}
+	}
 	if (groundUp)
 	{
 		if (c.left < 256)
 			return false;
+		uint8_t *const outBytes = reinterpret_cast<uint8_t *>(out.data.data());
 		for (int i = 0; i < 256; i++)
-			base[biomeBase + static_cast<std::size_t>(i)] = mapBiome(c.p[i]);
+			outBytes[biomeBase + static_cast<std::size_t>(i)] = mapBiome(c.p[i]);
 		c.skip(256);
 	}
 	return c.ok;

@@ -375,10 +375,11 @@ bool convertMetadata(Cursor &c, EntityKind kind, Writer &w, MetaHarvest &harvest
 			case EntityKind::Enderman:
 				if (index == 12 && type == 12)
 				{
-					uint8_t bid = 0, bmeta = 0;
+					uint16_t bid = 0;
+					uint8_t bmeta = 0;
 					if (vInt > 0)
 						mapBlock(static_cast<uint32_t>(vInt) >> 4, static_cast<uint32_t>(vInt) & 15, bid, bmeta);
-					wByte(w, 16, bid);
+					wByte(w, 16, bid < 256 ? static_cast<uint8_t>(bid) : 1);
 					wByte(w, 17, bmeta);
 				}
 				break;
@@ -2212,12 +2213,26 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		const uint32_t state = c.varint();
 		if (!c.ok || y < 0 || y > 255)
 			return;
-		uint8_t bid, bmeta;
+		uint16_t bid;
+		uint8_t bmeta;
 		mapBlock(state >> 4, state & 15, bid, bmeta);
+		if (bid >= 256)
+		{
+			// Packet53BlockChange only carries an 8-bit block type; emit a 1-entry
+			// Packet52MultiBlockChange whose 16-bit record carries full 12-bit block IDs.
+			w.i32(x >> 4);
+			w.i32(z >> 4);
+			w.i16(1);
+			w.i32(4);
+			w.u16(static_cast<uint16_t>(((x & 15) << 12) | ((z & 15) << 8) | (y & 0xFF)));
+			w.u16(static_cast<uint16_t>(((bid & 0xFFF) << 4) | (bmeta & 15)));
+			push(out, nMultiBlock, w);
+			return;
+		}
 		w.i32(x);
 		w.u8(static_cast<uint8_t>(y));
 		w.i32(z);
-		w.u8(bid);
+		w.u8(static_cast<uint8_t>(bid & 0xFF));
 		w.u8(bmeta);
 		push(out, nBlockChange, w);
 		return;
@@ -2239,10 +2254,11 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			const uint32_t state = c.varint();
 			if (!c.ok)
 				return;
-			uint8_t bid, bmeta;
+			uint16_t bid;
+			uint8_t bmeta;
 			mapBlock(state >> 4, state & 15, bid, bmeta);
 			w.u16(static_cast<uint16_t>((xz << 8) | y)); // x << 12 | z << 8 | y
-			w.u16(static_cast<uint16_t>((bid << 4) | bmeta));
+			w.u16(static_cast<uint16_t>(((bid & 0xFFF) << 4) | (bmeta & 15)));
 		}
 		push(out, nMultiBlock, w);
 		return;
@@ -2294,9 +2310,10 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			return;
 		if (effect == 2001)
 		{
-			uint8_t bid, bmeta;
+			uint16_t bid;
+			uint8_t bmeta;
 			mapBlock(static_cast<uint32_t>(data) & 0xFFF, (static_cast<uint32_t>(data) >> 12) & 15, bid, bmeta);
-			data = bid | (bmeta << 12);
+			data = static_cast<int32_t>(bid & 0xFFF) | (static_cast<int32_t>(bmeta & 15) << 12);
 		}
 		w.i32(nativeEffect);
 		w.i32(x);
