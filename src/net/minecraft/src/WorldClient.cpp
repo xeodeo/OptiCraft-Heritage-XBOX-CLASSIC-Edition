@@ -66,9 +66,12 @@ bool inflateDeferredChunkPacket(const std::vector<byte_t> &compressed, int_t pri
 
     out.assign(outputSize, 0);
     uLongf actual = static_cast<uLongf>(out.size());
-    return uncompress(reinterpret_cast<Bytef *>(out.data()), &actual,
-                      reinterpret_cast<const Bytef *>(compressed.data()),
-                      static_cast<uLong>(compressed.size())) == Z_OK;
+    if (uncompress(reinterpret_cast<Bytef *>(out.data()), &actual,
+                   reinterpret_cast<const Bytef *>(compressed.data()),
+                   static_cast<uLong>(compressed.size())) != Z_OK)
+        return false;
+    out.resize(static_cast<std::size_t>(actual));
+    return true;
 }
 #endif
 }
@@ -374,7 +377,7 @@ void WorldClient::doPreChunk(int_t chunkX, int_t chunkZ, bool load)
 }
 
 void WorldClient::cacheCompressedChunk(int_t chunkX, int_t chunkZ, bool includeInitialize,
-    int_t primaryMask, int_t addMask, std::vector<byte_t> compressed)
+    int_t primaryMask, int_t addMask, std::vector<byte_t> compressed, bool hasSkylight)
 {
 #if PLATFORM_MP_DEFERRED_CHUNKS
     constexpr std::size_t MAX_SECTION_UPDATES = 16;
@@ -398,6 +401,7 @@ void WorldClient::cacheCompressedChunk(int_t chunkX, int_t chunkZ, bool includeI
 
         entry.primaryMask = primaryMask;
         entry.addMask = addMask;
+        entry.hasSkylight = hasSkylight;
         entry.compressed = std::move(compressed);
         entry.sectionUpdates.clear();
         entry.changes.clear();
@@ -410,7 +414,7 @@ void WorldClient::cacheCompressedChunk(int_t chunkX, int_t chunkZ, bool includeI
             deferredChunkBytes -= entry.sectionUpdates.front().compressed.size();
             entry.sectionUpdates.erase(entry.sectionUpdates.begin());
         }
-        entry.sectionUpdates.push_back({primaryMask, addMask, std::move(compressed)});
+        entry.sectionUpdates.push_back({primaryMask, addMask, hasSkylight, std::move(compressed)});
         deferredChunkBytes += entry.sectionUpdates.back().compressed.size();
     }
 
@@ -421,7 +425,7 @@ void WorldClient::cacheCompressedChunk(int_t chunkX, int_t chunkZ, bool includeI
 #endif
 #else
     (void)chunkX; (void)chunkZ; (void)includeInitialize;
-    (void)primaryMask; (void)addMask; (void)compressed;
+    (void)primaryMask; (void)addMask; (void)compressed; (void)hasSkylight;
 #endif
 }
 
@@ -706,7 +710,8 @@ bool WorldClient::promoteDeferredChunk(int_t chunkX, int_t chunkZ)
 
     Chunk *chunk = clientChunkProvider->prepareChunk(entry.chunkX, entry.chunkZ);
     if (chunk == nullptr || !chunk->func_48494_a(data.data(), data.size(),
-                                                 entry.primaryMask, entry.addMask, true))
+                                                 entry.primaryMask, entry.addMask, true,
+                                                 nullptr, entry.hasSkylight))
     {
         forgetDeferredChunk(entry.chunkX, entry.chunkZ);
         ++deferredChunkCorruptions;
@@ -716,7 +721,8 @@ bool WorldClient::promoteDeferredChunk(int_t chunkX, int_t chunkZ)
     for (const DeferredMapUpdate &update : entry.sectionUpdates)
     {
         if (!inflateDeferredChunkPacket(update.compressed, update.primaryMask, false, data) ||
-            !chunk->func_48494_a(data.data(), data.size(), update.primaryMask, update.addMask, false))
+            !chunk->func_48494_a(data.data(), data.size(), update.primaryMask, update.addMask, false,
+                                 nullptr, update.hasSkylight))
         {
             forgetDeferredChunk(entry.chunkX, entry.chunkZ);
             ++deferredChunkCorruptions;

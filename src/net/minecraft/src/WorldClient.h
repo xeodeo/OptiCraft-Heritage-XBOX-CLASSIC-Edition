@@ -34,7 +34,8 @@ public:
 	bool shouldKeepChunk(int_t chunkX, int_t chunkZ) const;
 	void cacheCompressedChunk(int_t chunkX, int_t chunkZ, bool includeInitialize,
 	                          int_t primaryMask, int_t addMask,
-	                          std::vector<byte_t> compressed);
+	                          std::vector<byte_t> compressed,
+	                          bool hasSkylight = true);
 #if PLATFORM_PS2 && PLATFORM_MP_DEFERRED_CHUNKS
 	void finishDeferredChunkPacketBatch();
 #endif
@@ -108,12 +109,14 @@ private:
 	struct DeferredMapUpdate
 	{
 		int_t primaryMask = 0, addMask = 0;
+		bool hasSkylight = true;
 		std::vector<byte_t> compressed;
 	};
 	struct DeferredChunk
 	{
 		int_t chunkX = 0, chunkZ = 0;
 		int_t primaryMask = 0, addMask = 0;
+		bool hasSkylight = true;
 		std::vector<byte_t> compressed;
 		std::vector<DeferredMapUpdate> sectionUpdates;
 		std::vector<DeferredBlockChange> changes;

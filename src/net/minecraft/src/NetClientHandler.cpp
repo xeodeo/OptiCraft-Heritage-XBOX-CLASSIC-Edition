@@ -787,6 +787,12 @@ void NetClientHandler::handleMapChunk(Packet51MapChunk* packet)
         return;
     }
     mapChunkCount++;
+    // Java 1.5.2 (Packet51MapChunk.java:152 / Chunk.java:790) omits the skylight nibble plane
+    // when worldProvider->hasNoSky (Nether/End). Legacy protocol-29 adapters and Translator340
+    // always synthesize 3 nibble planes (zeroed skylight), so match the sender's plane layout.
+    const bool worldHasSky = (worldClient->worldProvider == nullptr || !worldClient->worldProvider->hasNoSky);
+    const bool legacyThreePlanes = (netManager != nullptr && (netManager->usesProtocolAdapter() || netManager->usesTranslator340()));
+    const bool hasSkylight = legacyThreePlanes ? true : worldHasSky;
 #if PLATFORM_MP_DEFERRED_CHUNKS
     // Keep the initialize packet plus subsequent section deltas compressed for
     // bounded console caches. This lets an evicted 1.2.5 column be reconstructed
@@ -824,7 +830,7 @@ void NetClientHandler::handleMapChunk(Packet51MapChunk* packet)
     }
     worldClient->cacheCompressedChunk(
         packet->xCh, packet->zCh, packet->includeInitialize,
-        packet->yChMin, packet->yChMax, packet->takeCompressedData());
+        packet->yChMin, packet->yChMax, packet->takeCompressedData(), hasSkylight);
 #if PLATFORM_PS2
     if (!keepChunk || !resident)
         return;
@@ -871,7 +877,8 @@ void NetClientHandler::handleMapChunk(Packet51MapChunk* packet)
 
     if (!packet->ensureDecompressed() ||
         !chunk->func_48494_a(packet->chunkData.data(), packet->chunkData.size(),
-                             packet->yChMin, packet->yChMax, packet->includeInitialize))
+                             packet->yChMin, packet->yChMax, packet->includeInitialize,
+                             nullptr, hasSkylight))
     {
         netManager->networkShutdown("disconnect.genericReason", {"Invalid compressed chunk data"});
         return;
@@ -1901,7 +1908,7 @@ void NetClientHandler::handleMapChunks(Packet56MapChunks &packet)
                 {
                     comp.resize(bound);
                     worldClient->cacheCompressedChunk(meta.chunkX, meta.chunkZ, true,
-                                                      primaryMask, addMask, std::move(comp));
+                                                      primaryMask, addMask, std::move(comp), hasSky);
                 }
                 return;
             }

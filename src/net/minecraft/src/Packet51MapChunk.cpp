@@ -81,9 +81,8 @@ bool Packet51MapChunk::ensureDecompressed()
         return false;
     }
 
-    // Java allocates the worst-case 12288 bytes for every primary section and
-    // leaves any unused Add-array tail zero-filled. Keep that full allocation;
-    // Chunk::func_48494_a consumes only the bytes selected by yChMax.
+    // Preserve exact decompressed length (Nether/End protocol 61 omits the skylight plane).
+    chunkData.resize(static_cast<std::size_t>(actual));
 #if !defined(WII_PLATFORM) && !defined(PS2_PLATFORM) && !defined(XBOX_PLATFORM)
     std::vector<byte_t>().swap(compressedChunk);
 #endif
