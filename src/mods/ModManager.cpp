@@ -47,7 +47,7 @@ extern "C" void ps2NetLogSettle();
 #endif
 
 #if __has_include("net/minecraft/src/BlockHopper.h")
-#define OPTICRAFT_GAME_VERSION "1.5.2"
+#define OPTICRAFT_GAME_VERSION "1.6.4"
 #else
 #define OPTICRAFT_GAME_VERSION "1.2.5"
 #endif

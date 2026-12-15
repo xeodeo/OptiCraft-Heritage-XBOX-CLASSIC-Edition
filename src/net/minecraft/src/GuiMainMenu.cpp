@@ -694,7 +694,7 @@ void GuiMainMenu::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
             if (!stripDrawn)
                 renderSkybox(mouseX, mouseY, partialTick);
             newMenu->draw(width, height, mouseX, mouseY, partialTick, stripDrawn,
-                          splashText, "Minecraft 1.5.2");
+                          splashText, "Minecraft 1.6.4");
             drawLegacyMenuHints(mc, width, height, false);
 #if PLATFORM_XBOX
             drawString(fontRenderer, xboxBuildStamp(), 2, 2, 0x808080);
@@ -814,7 +814,7 @@ void GuiMainMenu::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 
     if (!legacyUi)
     {
-        drawString(fontRenderer, "Minecraft 1.5.2", 2, height - 10, 0xffffff);
+        drawString(fontRenderer, "Minecraft 1.6.4", 2, height - 10, 0xffffff);
         const std::string copyright = "Copyright Mojang AB. Do not distribute!";
         drawString(fontRenderer, copyright, width - fontRenderer->getStringWidth(copyright) - 2, height - 10, 0xffffff);
     }
