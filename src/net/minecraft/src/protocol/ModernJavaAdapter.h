@@ -97,7 +97,6 @@ private:
 		int64_t lastHurtMs = 0;
 	};
 
-	void pushNative(uint8_t id, const std::vector<uint8_t> &payload);
 	void pushNative61(uint8_t id, const std::vector<uint8_t> &payload);
 	void pushKick(const std::string &msg);
 	void ensureTableLoaded();

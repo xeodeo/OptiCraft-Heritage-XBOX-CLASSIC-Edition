@@ -4,6 +4,7 @@
 #include "MicrosoftAccount.h"
 #include "Packet.h"
 #include "Packet18Animation.h"
+#include "Packet2ClientProtocol.h"
 #include "Packet28EntityVelocity.h"
 #include "Packet31RelEntityMove.h"
 #include "Packet32EntityLook.h"
@@ -12,9 +13,9 @@
 #include "Packet35EntityHeadRotation.h"
 #include "Packet38EntityStatus.h"
 #include "Packet39AttachEntity.h"
+#include "Packet205ClientCommand.h"
 #include "platform/Log.h"
 #include "protocol/JavaNettyPipeline.h"
-#include "protocol/Legacy29Bridge.h"
 #include "protocol/PalettedSection.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "protocol/ProtocolRegistry.h"
@@ -1087,21 +1088,16 @@ bool ModernJavaAdapter::pollEncryptionActivated()
 	return true;
 }
 
-void ModernJavaAdapter::pushNative(uint8_t id, const std::vector<uint8_t> &payload)
-{
-	decodeNative29ToPackets61(id, payload.data(), payload.size(), pendingNative_);
-}
-
 void ModernJavaAdapter::pushNative61(uint8_t id, const std::vector<uint8_t> &payload)
 {
-	decodeWire61ToPackets(id, payload.data(), payload.size(), pendingNative_);
+	decodeWire61Packet(id, payload.data(), payload.size(), pendingNative_);
 }
 
 void ModernJavaAdapter::pushKick(const std::string &msg)
 {
 	ByteWriter w;
 	w.str16BE(truncateUtf8Safe(msg.empty() ? "Disconnected" : msg, 180));
-	pushNative(255, w.buf);
+	pushNative61(255, w.buf);
 }
 
 void ModernJavaAdapter::trackEntitySpawn(int32_t eid, double x, double y, double z,
@@ -1345,8 +1341,8 @@ void ModernJavaAdapter::emitNativeSlot(int32_t wireItemId, int8_t count, int16_t
 	out.i16(mapped.id);
 	out.i8(count);
 	out.i16(mapped.damage != 0 ? mapped.damage : damage);
-	if (nativeItemWantsNbtSafe(mapped.id))
-		out.i16(-1);
+	// Java 1.5.2 (proto 61): ItemStack always carries an NBT length short (-1 = no NBT).
+	out.i16(-1);
 }
 
 bool ModernJavaAdapter::skipNativeSlot(ByteCursor &c) const
@@ -1356,16 +1352,13 @@ bool ModernJavaAdapter::skipNativeSlot(ByteCursor &c) const
 	if (nid < 0) return true;
 	(void)c.i8();  // count
 	(void)c.i16(); // damage
+	const int16_t nbtLen = c.i16(); // proto 61: always present
 	if (!c.ok) return false;
-	if (nativeItemWantsNbtSafe(nid))
+	if (nbtLen > 0)
 	{
-		const int16_t nbtLen = c.i16();
-		if (nbtLen > 0)
-		{
-			if (!c.need(static_cast<std::size_t>(nbtLen))) return false;
-			c.p += nbtLen;
-			c.left -= static_cast<std::size_t>(nbtLen);
-		}
+		if (!c.need(static_cast<std::size_t>(nbtLen))) return false;
+		c.p += nbtLen;
+		c.left -= static_cast<std::size_t>(nbtLen);
 	}
 	return c.ok;
 }
@@ -1384,16 +1377,13 @@ bool ModernJavaAdapter::writeNativeSlotToWire(ByteCursor &c, ByteWriter &out) co
 	const int8_t cnt = c.i8();
 	const int16_t dmg = c.i16();
 	(void)dmg;
+	const int16_t nbtLen = c.i16(); // proto 61: always present
 	if (!c.ok) return false;
-	if (nativeItemWantsNbtSafe(nid))
+	if (nbtLen > 0)
 	{
-		const int16_t nbtLen = c.i16();
-		if (nbtLen > 0)
-		{
-			if (!c.need(static_cast<std::size_t>(nbtLen))) return false;
-			c.p += nbtLen;
-			c.left -= static_cast<std::size_t>(nbtLen);
-		}
+		if (!c.need(static_cast<std::size_t>(nbtLen))) return false;
+		c.p += nbtLen;
+		c.left -= static_cast<std::size_t>(nbtLen);
 	}
 	// Best-effort reverse lookup of native item: stick/stone safe or direct pass if id matches
 	int32_t wireId = (nid < 256) ? static_cast<int32_t>(nid) : 1;
@@ -1424,20 +1414,14 @@ void ModernJavaAdapter::writeTranslated(Packet *packet, std::ostream &os)
 {
 	if (packet == nullptr)
 		return;
-	uint8_t nativeId = 0;
-	std::vector<uint8_t> rawPayload;
-	if (!encodePacket61ToWire29(packet, nativeId, rawPayload))
-		return;
-	const uint8_t *p = rawPayload.data();
-	const std::size_t len = rawPayload.size();
-
+	const int_t pid = packet->getPacketId();
 	const int curStage = stage_.load(std::memory_order_acquire);
 	if (curStage == static_cast<int>(Stage::Idle))
 	{
-		if (nativeId == 2) // Packet2Handshake
+		if (pid == 2) // Packet2ClientProtocol (proto 61)
 		{
-			ByteCursor c(p, len);
-			const std::string rawUser = c.str16BE(256);
+			auto *cp = static_cast<Packet2ClientProtocol *>(packet);
+			const std::string rawUser = cp->username;
 			const std::size_t semi = rawUser.find(';');
 			username_ = (semi != std::string::npos) ? rawUser.substr(0, semi) : rawUser;
 			if (username_.empty()) username_ = "Player";
@@ -1477,8 +1461,25 @@ void ModernJavaAdapter::writeTranslated(Packet *packet, std::ostream &os)
 		return;
 	}
 
-	if (curStage == static_cast<int>(Stage::Play))
-		writePlay(nativeId, p, len, os);
+	if (curStage != static_cast<int>(Stage::Play))
+		return;
+
+	// Proto-61 client packets that do not map to modern Play serverbound frames.
+	if (pid == 203 || pid == 204 || pid == 252)
+		return;
+	if (pid == 205)
+	{
+		// Packet205ClientCommand: 0 = initial login ready (already handled), 1 = respawn.
+		auto *cc = static_cast<Packet205ClientCommand *>(packet);
+		if (cc->forceRespawn != 1)
+			return;
+	}
+
+	uint8_t nativeId = 0;
+	std::vector<uint8_t> rawPayload;
+	if (!encodePacket61ToWire61(packet, nativeId, rawPayload))
+		return;
+	writePlay(nativeId, rawPayload.data(), rawPayload.size(), os);
 }
 
 std::unique_ptr<Packet> ModernJavaAdapter::readTranslated(std::istream &is, std::ostream &os)
@@ -1598,8 +1599,9 @@ void ModernJavaAdapter::handleLogin(uint32_t id, const uint8_t *payload, std::si
 		}
 		else
 		{
-			ByteWriter hw; hw.str16BE("-");
-			pushNative(2, hw.buf);
+			// Proto 61: empty Packet252SharedKey completes the client login handshake.
+			ByteWriter hw; hw.i16(0); hw.i16(0);
+			pushNative61(252, hw.buf);
 			stage_.store(static_cast<int>(Stage::Play), std::memory_order_release);
 		}
 		return;
@@ -1732,8 +1734,8 @@ void ModernJavaAdapter::handleConfiguration(uint32_t id, const uint8_t *payload,
 	if (static_cast<int>(id) == tbl.cfgFinish)
 	{
 		(void)writeNettyFrame(os, thresh, tbl.sbCfgFinish, nullptr, 0, true);
-		ByteWriter hw; hw.str16BE("-");
-		pushNative(2, hw.buf);
+		ByteWriter hw; hw.i16(0); hw.i16(0);
+		pushNative61(252, hw.buf);
 		stage_.store(static_cast<int>(Stage::Play), std::memory_order_release);
 		return;
 	}
@@ -1878,16 +1880,16 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		vehiclePassengers_.clear();
 		selfLastHurtMs_ = 0;
 
+		// Java 1.5.2 (proto 61) Packet1Login: no username, u8 mode, i8 dim, u8 diff, u8 height, u8 maxPlayers.
 		ByteWriter w;
 		w.i32(eid);
-		w.str16BE(truncateUtf8Safe(username_, 16));
 		w.str16BE("default");
-		w.i32(gm == 1 ? 1 : 0);
-		w.i32(dim);
+		w.u8(gm == 1 ? 1 : 0);
+		w.i8(static_cast<int8_t>(dim));
 		w.u8(1);
 		w.u8(128);
 		w.u8(20);
-		pushNative(1, w.buf);
+		pushNative61(1, w.buf);
 
 		if (targetProto_ < 764 && tbl.cbJoinGame >= 0)
 		{
@@ -1981,7 +1983,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 
 		ByteWriter w;
 		w.i32(dim); w.u8(1); w.u8(gm == 1 ? 1 : 0); w.i16(256); w.str16BE("default");
-		pushNative(9, w.buf);
+		pushNative61(9, w.buf);
 		return;
 	}
 	if (tbl.cbChat >= 0 && wid == tbl.cbChat)
@@ -1990,7 +1992,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		if (c.ok && !txt.empty())
 		{
 			ByteWriter w; w.str16BE(truncateUtf8Safe(txt, 119));
-			pushNative(3, w.buf);
+			pushNative61(3, w.buf);
 		}
 		return;
 	}
@@ -2005,7 +2007,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		if (!txt.empty())
 		{
 			ByteWriter w; w.str16BE(truncateUtf8Safe(txt, 119));
-			pushNative(3, w.buf);
+			pushNative61(3, w.buf);
 		}
 		return;
 	}
@@ -2052,9 +2054,10 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 	}
 	if (wid == tbl.cbSetTime)
 	{
-		(void)c.i64();
-		ByteWriter w; w.i64(c.i64());
-		if (c.ok) pushNative(4, w.buf);
+		const int64_t worldAge = c.i64();
+		const int64_t timeOfDay = c.i64();
+		ByteWriter w; w.i64(worldAge); w.i64(timeOfDay);
+		if (c.ok) pushNative61(4, w.buf);
 		return;
 	}
 	if (wid == tbl.cbSpawnPos)
@@ -2065,7 +2068,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		y = std::max<int32_t>(0, std::min<int32_t>(255, y));
 		if (!c.ok) return;
 		ByteWriter w; w.i32(x); w.i32(y); w.i32(z);
-		pushNative(6, w.buf);
+		pushNative61(6, w.buf);
 		return;
 	}
 	if (wid == tbl.cbSetHealth)
@@ -2078,7 +2081,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		w.i16(static_cast<int16_t>(std::max(0.0f, std::min(20.0f, hp + 0.5f))));
 		w.i16(static_cast<int16_t>(std::max<int32_t>(0, std::min<int32_t>(20, food))));
 		w.f32(sat);
-		pushNative(8, w.buf);
+		pushNative61(8, w.buf);
 		return;
 	}
 	if (wid == tbl.cbPlayerPos)
@@ -2127,7 +2130,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		w.f32(yaw);
 		w.f32(pitch);
 		w.u8(0);
-		pushNative(13, w.buf);
+		pushNative61(13, w.buf);
 		return;
 	}
 	if (wid == tbl.cbForgetChunk)
@@ -2145,8 +2148,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			cz = c.i32();
 		}
 		if (!c.ok) return;
-		ByteWriter w; w.i32(cx); w.i32(cz); w.u8(0);
-		pushNative(50, w.buf);
+		enqueueChunkUnload61(pendingNative_, cx, cz);
 		return;
 	}
 	if (wid == tbl.cbBlockUpdate)
@@ -2159,20 +2161,10 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		const uint16_t packed = table_.mapBlockState(state);
 		const uint16_t bid = static_cast<uint16_t>(packed >> 4);
 		const uint8_t meta = static_cast<uint8_t>(packed & 0xF);
-		if (bid < 256)
-		{
-			ByteWriter w;
-			w.i32(x); w.u8(static_cast<uint8_t>(y)); w.i32(z); w.u8(static_cast<uint8_t>(bid)); w.u8(meta);
-			pushNative(53, w.buf);
-		}
-		else
-		{
-			ByteWriter w;
-			w.i32(x >> 4); w.i32(z >> 4); w.i16(1); w.i32(4);
-			w.u32((static_cast<uint32_t>(x & 0xF) << 28) | (static_cast<uint32_t>(z & 0xF) << 24) |
-			      (static_cast<uint32_t>(y & 0xFF) << 16) | ((static_cast<uint32_t>(bid) & 0xFFF) << 4) | meta);
-			pushNative(52, w.buf);
-		}
+		// Java 1.5.2 (proto 61): Packet53BlockChange carries 16-bit blockId directly (handles IDs >= 256).
+		ByteWriter w;
+		w.i32(x); w.u8(static_cast<uint8_t>(y)); w.i32(z); w.u16(bid); w.u8(meta);
+		pushNative61(53, w.buf);
 		return;
 	}
 	if (wid == tbl.cbMultiBlock)
@@ -2214,7 +2206,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				w.buf[11] = static_cast<uint8_t>((ds >> 16) & 0xFF);
 				w.buf[12] = static_cast<uint8_t>((ds >> 8) & 0xFF);
 				w.buf[13] = static_cast<uint8_t>(ds & 0xFF);
-				pushNative(52, w.buf);
+				pushNative61(52, w.buf);
 			}
 		}
 		else // 1.13 - 1.16.1
@@ -2235,7 +2227,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				w.u32((lx << 28) | (lz << 24) | (static_cast<uint32_t>(y) << 16) |
 				      ((static_cast<uint32_t>(mapped >> 4) & 0xFFF) << 4) | (mapped & 0xF));
 			}
-			if (c.ok) pushNative(52, w.buf);
+			if (c.ok) pushNative61(52, w.buf);
 		}
 		return;
 	}
@@ -2422,8 +2414,8 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			if (nativeAddMask & (1u << s))
 				raw.insert(raw.end(), nativeSecs[s].addNibbles, nativeSecs[s].addNibbles + 2048);
 
-		enqueueNativeChunkColumn(pendingNative_, cx, cz, groundUp, nativePrimaryMask, nativeAddMask,
-		                         raw, nullptr);
+		enqueueChunkColumn61(pendingNative_, cx, cz, groundUp, nativePrimaryMask, nativeAddMask,
+		                     raw, nullptr);
 		return;
 	}
 	if (wid == tbl.cbAddPlayer && tbl.cbAddPlayer >= 0)
@@ -2444,8 +2436,9 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		w.i32(static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, y)) * 32.0)));
 		w.i32(static_cast<int32_t>(std::floor(z * 32.0)));
 		w.i8(yaw); w.i8(pitch); w.i16(0);
+		w.u8(0x7F); // Proto 61 Packet20NamedEntitySpawn DataWatcher terminator
 		trackEntitySpawn(eid, x, y, z, yaw, pitch, true, false);
-		pushNative(20, w.buf);
+		pushNative61(20, w.buf);
 		return;
 	}
 	if (wid == tbl.cbAddEntity)
@@ -2533,7 +2526,8 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			w.i32(eid); w.str16BE(truncateUtf8Safe(nm, 16));
 			w.i32(fx); w.i32(fy); w.i32(fz);
 			w.i8(yaw); w.i8(pitch); w.i16(0);
-			pushNative(20, w.buf);
+			w.u8(0x7F); // Proto 61 Packet20NamedEntitySpawn DataWatcher terminator
+			pushNative61(20, w.buf);
 			return;
 		}
 		if (mapped.kind == ModernEntityKind::NonAttackableArrow)
@@ -2626,7 +2620,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
 		w.i16(xp > 0 ? xp : 1);
 		trackEntitySpawn(eid, x, y, z, 0, 0, true, false);
-		pushNative(26, w.buf);
+		pushNative61(26, w.buf);
 		return;
 	}
 	if (tbl.cbSetEntityData >= 0 && wid == tbl.cbSetEntityData)
@@ -2686,14 +2680,22 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 						OcProtoItem mapped = table_.mapItem(wireItemId);
 						if (!nativeItemExistsSafe(mapped.id))
 							mapped = {1, 0};
+						// Java 1.5.2 (proto 61): dropped items spawn as Packet23(type=2) + Packet40(slot 10 = ItemStack61).
 						ByteWriter w;
-						w.i32(eid);
-						w.i16(mapped.id);
-						w.i8(cnt > 0 ? cnt : 1);
-						w.i16(mapped.damage != 0 ? mapped.damage : dmg);
+						w.i32(eid); w.i8(2);
 						w.i32(fx); w.i32(fy); w.i32(fz);
-						w.i8(0); w.i8(0); w.i8(0);
-						pushNative(21, w.buf);
+						w.i8(0); w.i8(0); w.i32(0);
+						pushNative61(23, w.buf);
+
+						ByteWriter mw;
+						mw.i32(eid);
+						mw.u8(static_cast<uint8_t>((5u << 5) | 10u));
+						mw.i16(mapped.id);
+						mw.u8(static_cast<uint8_t>(cnt > 0 ? cnt : 1));
+						mw.i16(mapped.damage != 0 ? mapped.damage : dmg);
+						mw.i16(-1);
+						mw.u8(0x7F);
+						pushNative61(40, mw.buf);
 						markDeferredSpawned();
 						pendingObjects_.erase(pit);
 					}
@@ -2711,7 +2713,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 					ByteWriter w;
 					w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
 					w.i16(clampedXp);
-					pushNative(26, w.buf);
+					pushNative61(26, w.buf);
 					markDeferredSpawned();
 					pendingObjects_.erase(pit);
 					return;
@@ -2736,17 +2738,24 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				if (po.nativeObjType == 21)
 				{
 					ByteWriter w;
-					w.i32(eid); w.i16(1); w.i8(1); w.i16(0);
+					w.i32(eid); w.i8(2);
 					w.i32(fx); w.i32(fy); w.i32(fz);
-					w.i8(0); w.i8(0); w.i8(0);
-					pushNative(21, w.buf);
+					w.i8(0); w.i8(0); w.i32(0);
+					pushNative61(23, w.buf);
+
+					ByteWriter mw;
+					mw.i32(eid);
+					mw.u8(static_cast<uint8_t>((5u << 5) | 10u));
+					mw.i16(1); mw.u8(1); mw.i16(0); mw.i16(-1);
+					mw.u8(0x7F);
+					pushNative61(40, mw.buf);
 				}
 				else if (po.nativeObjType == 26)
 				{
 					ByteWriter w;
 					w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
 					w.i16(1);
-					pushNative(26, w.buf);
+					pushNative61(26, w.buf);
 				}
 				markDeferredSpawned();
 				pendingObjects_.erase(pit);
@@ -3417,9 +3426,20 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 	if (wid == tbl.cbRemoveEntities)
 	{
 		const int32_t count = (targetProto_ == 755) ? 1 : c.varint();
+		std::vector<int32_t> batch;
+		batch.reserve(static_cast<std::size_t>(std::max<int32_t>(0, std::min<int32_t>(count, 127))));
+		auto flushBatch = [&]() {
+			if (batch.empty()) return;
+			ByteWriter w;
+			w.u8(static_cast<uint8_t>(batch.size()));
+			for (int32_t idVal : batch) w.i32(idVal);
+			pushNative61(29, w.buf);
+			batch.clear();
+		};
 		for (int32_t i = 0; i < count && c.ok; ++i)
 		{
 			const int32_t eid = c.varint();
+			if (!c.ok) break;
 			{
 				std::lock_guard<PlatformMutex> guard(stateLock_);
 				entityMappings_.erase(eid);
@@ -3427,9 +3447,11 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			pendingObjects_.erase(eid);
 			trackedEntities_.erase(eid);
 			vehiclePassengers_.erase(eid);
-			ByteWriter w; w.i32(eid);
-			pushNative(29, w.buf);
+			batch.push_back(eid);
+			if (batch.size() == 127)
+				flushBatch();
 		}
+		flushBatch();
 		return;
 	}
 	if (wid == tbl.cbOpenScreen)
@@ -3468,7 +3490,8 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		}
 		ByteWriter w; w.u8(nativeWid); w.u8(nativeType); w.str16BE("Container");
 		w.u8(static_cast<uint8_t>(std::max<int32_t>(1, std::min<int32_t>(54, slotCount))));
-		pushNative(100, w.buf);
+		w.u8(0); // Proto 61 Packet100OpenWindow: useProvidedWindowTitle = false
+		pushNative61(100, w.buf);
 		return;
 	}
 	if (wid == tbl.cbCloseScreen)
@@ -3482,7 +3505,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			containerStateIds_.erase(wId);
 		}
 		ByteWriter w; w.u8(static_cast<uint8_t>(wId));
-		pushNative(101, w.buf);
+		pushNative61(101, w.buf);
 		return;
 	}
 	if (wid == tbl.cbWindowData)
@@ -3502,7 +3525,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			if (prop == 0) prop = 1; else if (prop == 1) prop = 2; else if (prop == 2) prop = 0;
 		}
 		ByteWriter w; w.u8(static_cast<uint8_t>(wId)); w.i16(prop); w.i16(val);
-		pushNative(105, w.buf);
+		pushNative61(105, w.buf);
 		return;
 	}
 	if (wid == tbl.cbSetSlot)
@@ -3535,7 +3558,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		}
 		ByteWriter w; w.u8(static_cast<uint8_t>(static_cast<int8_t>(wId))); w.i16(slot);
 		emitNativeSlot(itemId, cnt, dmg, w);
-		pushNative(103, w.buf);
+		pushNative61(103, w.buf);
 		return;
 	}
 	if (tbl.cbSetCursorItem >= 0 && wid == tbl.cbSetCursorItem)
@@ -3545,7 +3568,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		if (!readWireSlot(c, itemId, cnt, dmg)) return;
 		ByteWriter w; w.u8(static_cast<uint8_t>(-1)); w.i16(-1);
 		emitNativeSlot(itemId, cnt, dmg, w);
-		pushNative(103, w.buf);
+		pushNative61(103, w.buf);
 		return;
 	}
 	if (wid == tbl.cbSetContent)
@@ -3577,7 +3600,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			ByteWriter w; w.u8(static_cast<uint8_t>(wId)); w.i16(static_cast<int16_t>(count));
 			for (int32_t i = 0; i < count; ++i)
 				emitNativeSlot(ids[i], cnts[i], dmgs[i], w);
-			pushNative(104, w.buf);
+			pushNative61(104, w.buf);
 			// 1.17.1+ (756+) trails SetContent with the carried cursor ItemStack; sync it to native windowId=-1.
 			if (targetProto_ >= 756 && c.left > 0)
 			{
@@ -3586,7 +3609,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				{
 					ByteWriter cw; cw.u8(static_cast<uint8_t>(-1)); cw.i16(-1);
 					emitNativeSlot(curId, curCnt, curDmg, cw);
-					pushNative(103, cw.buf);
+					pushNative61(103, cw.buf);
 				}
 			}
 		}
@@ -3597,7 +3620,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			{
 				ByteWriter w; w.u8(static_cast<uint8_t>(wId)); w.i16(static_cast<int16_t>(i));
 				emitNativeSlot(ids[i], cnts[i], dmgs[i], w);
-				pushNative(103, w.buf);
+				pushNative61(103, w.buf);
 			}
 		}
 		return;
@@ -3659,7 +3682,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				w.str16BE(truncateUtf8Safe(it->second, 16));
 				w.u8(1);
 				w.i16(static_cast<int16_t>(std::max<int32_t>(0, std::min<int32_t>(32767, ping))));
-				pushNative(201, w.buf);
+				pushNative61(201, w.buf);
 			}
 		}
 		return;
@@ -3676,7 +3699,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			{
 				ByteWriter w;
 				w.str16BE(truncateUtf8Safe(it->second, 16)); w.u8(0); w.i16(0);
-				pushNative(201, w.buf);
+				pushNative61(201, w.buf);
 				playerNames_.erase(it);
 			}
 		}
@@ -3713,7 +3736,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				if (!name.empty()) playerNames_[key] = name;
 				ByteWriter w; w.str16BE(truncateUtf8Safe(name.empty() ? "Player" : name, 16));
 				w.u8(1); w.i16(static_cast<int16_t>(std::max<int32_t>(0, std::min<int32_t>(32767, ping))));
-				pushNative(201, w.buf);
+				pushNative61(201, w.buf);
 			}
 			else if (action == 1) (void)c.varint();
 			else if (action == 2)
@@ -3724,7 +3747,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				{
 					ByteWriter w; w.str16BE(truncateUtf8Safe(it->second, 16));
 					w.u8(1); w.i16(static_cast<int16_t>(std::max<int32_t>(0, std::min<int32_t>(32767, ping))));
-					pushNative(201, w.buf);
+					pushNative61(201, w.buf);
 				}
 			}
 			else if (action == 3) { if (c.u8()) (void)c.utf8String(); }
@@ -3735,7 +3758,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				{
 					ByteWriter w; w.str16BE(truncateUtf8Safe(it->second, 16));
 					w.u8(0); w.i16(0);
-					pushNative(201, w.buf);
+					pushNative61(201, w.buf);
 					playerNames_.erase(it);
 				}
 			}
@@ -3922,6 +3945,13 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 	{
 		const int32_t x = c.i32(), y = c.u8(), z = c.i32();
 		const int8_t dir = c.i8();
+		float cx = 0.5f, cy = 0.5f, cz = 0.5f;
+		if (skipNativeSlot(c) && c.left >= 3)
+		{
+			cx = std::max(0.0f, std::min(1.0f, static_cast<float>(c.u8()) / 16.0f));
+			cy = std::max(0.0f, std::min(1.0f, static_cast<float>(c.u8()) / 16.0f));
+			cz = std::max(0.0f, std::min(1.0f, static_cast<float>(c.u8()) / 16.0f));
+		}
 		if (x == -1 && y == 255 && z == -1 && dir == -1)
 		{
 			ByteWriter w; w.varint(0);
@@ -3937,7 +3967,7 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 				w.varint(0); // hand first in 1.14+!
 				w.position114(x, y, z);
 				w.varint(dir);
-				w.f32(0.5f); w.f32(0.5f); w.f32(0.5f);
+				w.f32(cx); w.f32(cy); w.f32(cz);
 				w.u8(0); // insideBlock
 				if (targetProto_ >= 768) w.u8(0); // worldBorderHit
 				if (targetProto_ >= 759) w.varint(0); // sequence
@@ -3945,7 +3975,7 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 			else
 			{
 				w.position18(x, y, z); w.varint(dir); w.varint(0);
-				w.f32(0.5f); w.f32(0.5f); w.f32(0.5f);
+				w.f32(cx); w.f32(cy); w.f32(cz);
 			}
 			(void)writeNettyFrame(os, thresh, tbl.sbUseItemOn, w.buf.data(), w.buf.size());
 		}
@@ -3980,7 +4010,8 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 		int16_t slot = c.i16();
 		const int8_t btn = c.i8();
 		const int16_t act = c.i16();
-		const bool sh = c.u8() != 0;
+		// Proto 61 Packet102WindowClick carries click mode byte (0..6) directly.
+		const int32_t clickMode = std::max<int32_t>(0, std::min<int32_t>(6, static_cast<int32_t>(c.u8())));
 		if (!c.ok) break;
 		bool isEnchant = false;
 		int32_t stateId = 0;
@@ -4001,7 +4032,7 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 		if (targetProto_ >= 756) w.varint(stateId);
 		w.i16(slot); w.i8(btn);
 		if (targetProto_ < 755) w.i16(act);
-		w.varint(sh ? 1 : 0);
+		w.varint(clickMode);
 		if (targetProto_ >= 755) w.varint(0); // changedSlots count = 0
 		if (targetProto_ >= 770)
 		{
