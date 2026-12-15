@@ -2767,6 +2767,10 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 		(void)writeNettyFrame(os, thresh, tbl.sbSignUpdate, w.buf.data(), w.buf.size());
 		break;
 	}
+	case 9:
+		// Our client asks to respawn with Packet9Respawn (the 1.2.5 way, EntityClientPlayerMP::respawnPlayer),
+		// not with Packet205. Without this case a 1.13+ server never got the request and the death screen
+		// came back on every "Respawn" press (user 15-12, 1.20.1 server).
 	case 205:
 	{
 		ByteWriter w; w.varint(0);
