@@ -81,8 +81,11 @@ bool Packet51MapChunk::ensureDecompressed()
         return false;
     }
 
-    // Preserve exact decompressed length (Nether/End protocol 61 omits the skylight plane).
-    chunkData.resize(static_cast<std::size_t>(actual));
+    // Java allocates the worst-case 12288 bytes for every primary section and
+    // leaves any unused tail zero-filled. Keep that full allocation (a short column
+    // must not disconnect us when Java would read zeros); Chunk::func_48494_a reads
+    // by offsets, so a Nether/End column without the skylight plane (protocol 61)
+    // still lands right with hasSkylight=false.
 #if !defined(WII_PLATFORM) && !defined(PS2_PLATFORM) && !defined(XBOX_PLATFORM)
     std::vector<byte_t>().swap(compressedChunk);
 #endif

@@ -70,7 +70,7 @@ bool inflateDeferredChunkPacket(const std::vector<byte_t> &compressed, int_t pri
                    reinterpret_cast<const Bytef *>(compressed.data()),
                    static_cast<uLong>(compressed.size())) != Z_OK)
         return false;
-    out.resize(static_cast<std::size_t>(actual));
+    // Keep the worst-case size (zero tail), like Packet51MapChunk::ensureDecompressed.
     return true;
 }
 #endif
