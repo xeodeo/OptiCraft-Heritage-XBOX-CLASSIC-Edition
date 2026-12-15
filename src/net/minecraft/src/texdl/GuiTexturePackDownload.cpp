@@ -62,7 +62,9 @@
 
 namespace
 {
-const char *const kGameVersion = TEXDL_GAME_152 ? "1.5.2" : "1.2.5";
+// 1.6.4 branch (user 15-12): look for packs made for 1.6.4 on Modrinth. Their
+// assets/minecraft/ layout is already rebuilt by TexDlConvert, like 1.6+ packs on 1.5.2.
+const char *const kGameVersion = TEXDL_GAME_152 ? "1.6.4" : "1.2.5";
 const int kPageSize = 10;
 const int kIconSize = 32;
 const std::size_t kMaxIcons = 24;
