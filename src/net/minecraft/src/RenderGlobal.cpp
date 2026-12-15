@@ -2124,6 +2124,12 @@ void RenderGlobal::renderClouds(float f)
 	if (Config::isCloudsOff()) // OptiFine: Clouds OFF
 		return;
 
+	// User 14-12: clouds black from the ground, fine when flying above them. That is fixed-function
+	// lighting left on by an entity renderer: the bottom faces carry normal (0,-1,0) and come out
+	// unlit, the top faces (0,1,0) look right. Java 1.5.2 clouds are never lit, so force it off here
+	// instead of trusting every renderer that ran before us to have restored the state.
+	renderDisable(RenderCapability::Lighting);
+
 #if PLATFORM_XBOX
 	// NV2A fillrate: Fancy 3D clouds do a two-pass depth+color extruded grid
 	// over the whole sky. During rain/thunder that stacks on top of alpha rain
