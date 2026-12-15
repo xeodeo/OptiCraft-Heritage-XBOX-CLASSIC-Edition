@@ -33,6 +33,7 @@
 #include <utility>
 #include <zlib.h>
 #include "platform/PlatformTuning.h"
+#include "xbox/system/XboxWatchdog.h"
 
 namespace
 {
@@ -229,7 +230,10 @@ void WorldClient::tick()
 
 
 #if !(PLATFORM_PS2 && PLATFORM_MP_DEFERRED_CHUNKS)
-	sendQueue->processReadPackets();
+	{
+		XBOX_WATCHDOG_SUBPHASE("worldTick", "netRead");
+		sendQueue->processReadPackets();
+	}
 #if PLATFORM_MP_DEFERRED_CHUNKS
 	promoteDeferredChunks();
 	trimClientChunkCache();
@@ -254,7 +258,10 @@ void WorldClient::tick()
 
 	if (clientChunkProvider != nullptr)
 		clientChunkProvider->unload100OldestChunks();
-	updateBlocksAndPlayCaveSounds();
+	{
+		XBOX_WATCHDOG_SUBPHASE("worldTick", "caveSounds");
+		updateBlocksAndPlayCaveSounds();
+	}
 #if PLATFORM_PS2 && PLATFORM_MP_DEFERRED_CHUNKS && MC_LOG_LEVEL >= 2
 	// Sample the actual working set without materializing missing chunks.
 	static unsigned int healthTicks = 0;

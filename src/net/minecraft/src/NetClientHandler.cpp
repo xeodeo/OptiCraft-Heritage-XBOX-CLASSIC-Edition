@@ -1,5 +1,7 @@
 #include "platform/Diagnostics.h"
 #include "platform/Log.h"
+#include "xbox/system/XboxWatchdog.h"
+#include "java/System.h"
 #include "NetClientHandler.h"
 #include "java/Arithmetic.h"
 #include <algorithm>
@@ -782,10 +784,12 @@ void NetClientHandler::handleMapChunk(Packet51MapChunk* packet)
     // signals a chunk column unload (replaces protocol 29 Packet50PreChunk(mode=false)).
     if (packet->includeInitialize && (packet->yChMin & 0xffff) == 0)
     {
+        XBOX_WATCHDOG_SUBPHASE("worldTick", "unloadChunk");
         preChunkUnloadCount++;
         worldClient->doPreChunk(packet->xCh, packet->zCh, false);
         return;
     }
+    XBOX_WATCHDOG_SUBPHASE("worldTick", "mapChunk");
     mapChunkCount++;
     // Java 1.5.2 (Packet51MapChunk.java:152 / Chunk.java:790) omits the skylight nibble plane
     // when worldProvider->hasNoSky (Nether/End). Legacy protocol-29 adapters and Translator340
@@ -1314,6 +1318,9 @@ void NetClientHandler::handleRespawn(Packet9Respawn* packet)
 {
     if (packet == nullptr || mc == nullptr || mc->thePlayer == nullptr)
         return;
+    XBOX_WATCHDOG_SUBPHASE("worldTick", "handleRespawn");
+    const long_t t0 = System::currentTimeMillis();
+    const int_t oldDim = mc->thePlayer->dimension;
 
     if (packet->respawnDimension != mc->thePlayer->dimension)
     {
@@ -1331,6 +1338,9 @@ void NetClientHandler::handleRespawn(Packet9Respawn* packet)
     PlayerControllerMP *controller = dynamic_cast<PlayerControllerMP *>(mc->playerController);
     if (controller != nullptr)
         controller->setCreative(packet->creativeMode == 1);
+    MC_LOG_INFO("net.respawn", "handleRespawn oldDim=%d newDim=%d elapsed=%lldms\n",
+                (int)oldDim, (int)packet->respawnDimension,
+                (long long)(System::currentTimeMillis() - t0));
 }
 
 void NetClientHandler::handleExplosion(Packet60Explosion* packet)
