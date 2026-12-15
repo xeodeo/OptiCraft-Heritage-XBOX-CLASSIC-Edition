@@ -14,6 +14,7 @@
 #include <cctype>
 #include <cmath>
 #include <cstring>
+#include <ctime>
 #include <sstream>
 #include <stdexcept>
 
@@ -2562,7 +2563,58 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 	}
 	case 3:
 	{
-		ByteWriter w; w.utf8String(truncateUtf8Safe(c.str16BE(119), 256));
+		std::string msg = truncateUtf8Safe(c.str16BE(119), 256);
+		if (targetProto_ < 759)
+		{
+			ByteWriter w; w.utf8String(msg);
+			(void)writeNettyFrame(os, thresh, tbl.sbChat, w.buf.data(), w.buf.size(), true);
+			break;
+		}
+		// 1.19+ (user 15-12: "/gamemode 1" on 1.20.1 kicked us, "readerIndex(13) + length(8) exceeds
+		// writerIndex(13)"): chat carries timestamp + salt + signature/last-seen fields, and "/commands"
+		// go in their own packet without the slash. Ids: ChatCommand sits right before Chat in
+		// 1.19-1.20.4 and two before it from 1.20.5 (chat_command, chat_command_signed, chat).
+		// Unsigned everywhere: our offline/unsigned client has no chat session key.
+		const int64_t ts = static_cast<int64_t>(std::time(nullptr)) * 1000;
+		auto lastSeen = [&](ByteWriter &w) {
+			if (targetProto_ >= 761)
+			{
+				w.varint(0);          // last-seen offset
+				w.u8(0); w.u8(0); w.u8(0); // fixed BitSet(20) acknowledged = none
+				if (targetProto_ >= 770)
+					w.u8(0);          // 1.21.5+ checksum (0 = not checked)
+			}
+			else if (targetProto_ >= 760)
+			{
+				w.varint(0);          // last-seen entries
+				w.u8(0);              // no last-received message
+			}
+		};
+		if (!msg.empty() && msg[0] == '/')
+		{
+			ByteWriter w; w.utf8String(msg.substr(1));
+			if (targetProto_ < 766)
+			{
+				w.i64(ts); w.i64(0);      // timestamp, salt
+				w.varint(0);              // argument signatures
+				if (targetProto_ < 761)
+					w.u8(0);              // signed preview
+				lastSeen(w);
+			}
+			const int cmdId = tbl.sbChat - (targetProto_ >= 766 ? 2 : 1);
+			(void)writeNettyFrame(os, thresh, cmdId, w.buf.data(), w.buf.size(), true);
+			break;
+		}
+		ByteWriter w; w.utf8String(msg);
+		w.i64(ts); w.i64(0);              // timestamp, salt
+		if (targetProto_ >= 761)
+			w.u8(0);                      // no signature
+		else
+		{
+			w.varint(0);                  // empty signature
+			w.u8(0);                      // signed preview
+		}
+		lastSeen(w);
 		(void)writeNettyFrame(os, thresh, tbl.sbChat, w.buf.data(), w.buf.size(), true);
 		break;
 	}
