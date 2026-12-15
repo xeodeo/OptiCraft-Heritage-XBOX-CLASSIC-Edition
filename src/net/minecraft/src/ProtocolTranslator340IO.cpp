@@ -16,6 +16,7 @@
 #include "Item.h"
 #include "Packet.h"
 #include "Packet51MapChunk.h"
+#include "protocol/Legacy29Bridge.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "java/JavaNetwork.h"
 #include "platform/Log.h"
@@ -142,15 +143,16 @@ uint32_t readVarintStream(std::istream &is)
 
 std::unique_ptr<Packet> decodeNative(uint8_t id, const std::vector<uint8_t> &payload)
 {
-	std::string bytes;
-	bytes.reserve(payload.size() + 1);
-	bytes.push_back(static_cast<char>(id));
-	bytes.append(reinterpret_cast<const char *>(payload.data()), payload.size());
-	std::istringstream iss(bytes);
-	std::unique_ptr<Packet> packet = Packet::readPacket(iss, false);
-	if (!packet)
+	std::deque<std::unique_ptr<Packet>> out;
+	protocol::decodeNative29ToPackets61(id, payload.data(), payload.size(), out);
+	if (out.empty() || !out.front())
 		throw std::runtime_error("1.12.2 translator produced an undecodable packet " + std::to_string(id));
-	return packet;
+	return std::move(out.front());
+}
+
+void appendNative29(uint8_t id, const std::vector<uint8_t> &payload, std::deque<std::unique_ptr<Packet>> &dst)
+{
+	protocol::decodeNative29ToPackets61(id, payload.data(), payload.size(), dst);
 }
 
 } // namespace
@@ -486,7 +488,7 @@ void Translator340Connection::emitColumn(int32_t x, int32_t z, Column &col)
 	pre.i32(x);
 	pre.i32(z);
 	pre.u8(1);
-	pending_.push_back(decodeNative(0x32, pre.b));
+	appendNative29(0x32, pre.b, pending_);
 	std::unique_ptr<Packet51MapChunk> map(new Packet51MapChunk());
 	map->setDecoded(x, z, true, col.primary, std::move(raw), col.add);
 	pending_.push_back(std::move(map));
@@ -507,7 +509,7 @@ void Translator340Connection::emitColumn(int32_t x, int32_t z, Column &col)
 			w.i32(4);
 			w.u16(static_cast<uint16_t>((lx << 12) | (lz << 8) | ly));
 			w.u16(static_cast<uint16_t>((bid << 4) | bmeta));
-			pending_.push_back(decodeNative(0x34, w.b));
+			appendNative29(0x34, w.b, pending_);
 		}
 		else
 		{
@@ -516,11 +518,11 @@ void Translator340Connection::emitColumn(int32_t x, int32_t z, Column &col)
 			w.i32(z * 16 + lz);
 			w.u8(static_cast<uint8_t>(bid & 0xFFu));
 			w.u8(bmeta);
-			pending_.push_back(decodeNative(0x35, w.b));
+			appendNative29(0x35, w.b, pending_);
 		}
 	}
 	for (const std::vector<uint8_t> &sign : col.signs)
-		pending_.push_back(decodeNative(0x82, sign));
+		appendNative29(0x82, sign, pending_);
 	col.live = true;
 }
 
@@ -614,7 +616,7 @@ void Translator340Connection::routeChunk(translator340::ConvertedChunk &chunk)
 		pre.i32(chunk.x);
 		pre.i32(chunk.z);
 		pre.u8(1);
-		pending_.push_back(decodeNative(0x32, pre.b));
+		appendNative29(0x32, pre.b, pending_);
 		std::unique_ptr<Packet51MapChunk> map(new Packet51MapChunk());
 		map->setDecoded(chunk.x, chunk.z, true, chunk.primary, std::move(chunk.data), chunk.add);
 		pending_.push_back(std::move(map));
@@ -730,7 +732,7 @@ void Translator340Connection::routeNative(translator340::NativePacket &np)
 				return;
 		}
 	}
-	pending_.push_back(decodeNative(np.id, np.payload));
+	appendNative29(np.id, np.payload, pending_);
 }
 
 void Translator340Connection::updateWindow(bool force)
@@ -775,7 +777,7 @@ void Translator340Connection::updateWindow(bool force)
 			w.i32(x);
 			w.i32(z);
 			w.u8(0);
-			pending_.push_back(decodeNative(0x32, w.b));
+			appendNative29(0x32, w.b, pending_);
 			col.live = false;
 		}
 		else if (!col.live && inWindow(x, z, radius_))
@@ -852,13 +854,11 @@ bool Translator340Connection::writeTranslated(Packet *packet, std::ostream &os)
 {
 	if (packet == nullptr)
 		return false;
-	std::ostringstream oss;
-	Packet::writePacket(packet, oss);
-	const std::string bytes = oss.str();
-	if (bytes.empty())
-		return false;
-	const uint8_t nativeId = static_cast<uint8_t>(bytes[0]);
-	const uint8_t *payload = reinterpret_cast<const uint8_t *>(bytes.data()) + 1;
+	std::vector<uint8_t> bytes;
+	if (!protocol::encodePacket61ToWire29Bytes(packet, bytes) || bytes.empty())
+		return true; // 61-only packet ignored by legacy 1.12.2 adapter
+	const uint8_t nativeId = bytes[0];
+	const uint8_t *payload = bytes.data() + 1;
 	const std::size_t len = bytes.size() - 1;
 
 	if (session_.stage.load(std::memory_order_acquire) ==

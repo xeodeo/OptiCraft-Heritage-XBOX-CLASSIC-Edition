@@ -4,6 +4,7 @@
 #include "MicrosoftAccount.h"
 #include "Packet.h"
 #include "protocol/JavaNettyPipeline.h"
+#include "protocol/Legacy29Bridge.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "protocol/ProtocolRegistry.h"
 #include "protocol/WireCodec.h"
@@ -104,7 +105,7 @@ bool PreNettyLegacyAdapter::pollEncryptionActivated()
 
 void PreNettyLegacyAdapter::pushNative(uint8_t id, const std::vector<uint8_t> &payload)
 {
-	pending_.push_back(decodeNativePacket(id, payload.data(), payload.size()));
+	decodeNative29ToPackets61(id, payload.data(), payload.size(), pending_);
 }
 
 void PreNettyLegacyAdapter::pushKick(const std::string &msg)
@@ -1249,14 +1250,12 @@ void PreNettyLegacyAdapter::writeTranslated(Packet *packet, std::ostream &os)
 {
 	if (packet == nullptr)
 		return;
-	std::ostringstream oss(std::ios::binary);
-	Packet::writePacket(packet, oss);
-	const std::string wire = oss.str();
-	if (wire.empty())
+	std::vector<uint8_t> wire;
+	if (!encodePacket61ToWire29Bytes(packet, wire) || wire.empty())
 		return;
 
-	const uint8_t id = static_cast<uint8_t>(wire[0]);
-	const uint8_t *payload = reinterpret_cast<const uint8_t *>(wire.data() + 1);
+	const uint8_t id = wire[0];
+	const uint8_t *payload = wire.data() + 1;
 	const std::size_t len = wire.size() - 1;
 	ByteCursor c(payload, len);
 
@@ -1368,7 +1367,7 @@ void PreNettyLegacyAdapter::writeTranslated(Packet *packet, std::ostream &os)
 	// Nearly all Play C->S packets (KeepAlive 0, Chat 3, Interact 7, Respawn 9, Flying 10..13,
 	// Dig 14, Place 15, HeldItem 16, Swing 18, EntityAction 19, CloseWindow 101,
 	// Transaction 106, CreativeSlot 107, Enchant 108, Sign 130) match native wire directly!
-	os.write(wire.data(), static_cast<std::streamsize>(wire.size()));
+	os.write(reinterpret_cast<const char *>(wire.data()), static_cast<std::streamsize>(wire.size()));
 }
 
 } // namespace protocol

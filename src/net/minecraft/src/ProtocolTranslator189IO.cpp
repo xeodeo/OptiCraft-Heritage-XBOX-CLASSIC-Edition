@@ -26,6 +26,7 @@
 #include "Item.h"
 #include "MicrosoftAccount.h"
 #include "Packet.h"
+#include "protocol/Legacy29Bridge.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "java/JavaNetwork.h"
 #include "platform/Log.h"
@@ -274,16 +275,6 @@ void emitFrame(std::ostream &os, int threshold, uint32_t id,
 		throw std::runtime_error("Failed to write 1.8.9 frame");
 }
 
-std::unique_ptr<Packet> decodeNative(const uint8_t *wire, std::size_t len)
-{
-	std::string bytes(reinterpret_cast<const char *>(wire), len);
-	std::istringstream iss(bytes);
-	auto packet = Packet::readPacket(iss, false);
-	if (!packet)
-		throw std::runtime_error("Translator produced an undecodable packet");
-	return packet;
-}
-
 } // namespace
 
 Translator189Connection::Translator189Connection(const std::string &host, int port)
@@ -426,11 +417,7 @@ bool Translator189Connection::appendDecoded(translator189::ClientboundOut &bout)
 {
 	for (const translator189::NativePacket &np : bout.packets)
 	{
-		std::vector<uint8_t> wire;
-		wire.reserve(np.payload.size() + 1);
-		wire.push_back(np.id);
-		wire.insert(wire.end(), np.payload.begin(), np.payload.end());
-		pending_.push_back(decodeNative(wire.data(), wire.size()));
+		protocol::decodeNative29ToPackets61(np.id, np.payload.data(), np.payload.size(), pending_);
 	}
 	for (const translator189::ConvertedChunk &chunk : bout.chunks)
 	{
@@ -450,10 +437,7 @@ bool Translator189Connection::appendDecoded(translator189::ClientboundOut &bout)
 			pre.i32(chunk.x);
 			pre.i32(chunk.z);
 			pre.u8(1);
-			std::vector<uint8_t> preWire;
-			preWire.push_back(translator189::kNPreChunk);
-			preWire.insert(preWire.end(), pre.b.begin(), pre.b.end());
-			pending_.push_back(decodeNative(preWire.data(), preWire.size()));
+			protocol::decodeNative29ToPackets61(translator189::kNPreChunk, pre.b.data(), pre.b.size(), pending_);
 		}
 		// ...then the map chunk with the zlib payload the native
 		// Packet51 decoder inflates itself (keeping every platform's
@@ -472,10 +456,7 @@ bool Translator189Connection::appendDecoded(translator189::ClientboundOut &bout)
 		map.i32(static_cast<int32_t>(comp.size()));
 		map.i32(0); // field_48178_h: unused by the port, still on the wire
 		map.raw(comp);
-		std::vector<uint8_t> mapWire;
-		mapWire.push_back(translator189::kNMapChunk);
-		mapWire.insert(mapWire.end(), map.b.begin(), map.b.end());
-		pending_.push_back(decodeNative(mapWire.data(), mapWire.size()));
+		protocol::decodeNative29ToPackets61(translator189::kNMapChunk, map.b.data(), map.b.size(), pending_);
 	}
 	return !pending_.empty();
 }
@@ -484,13 +465,11 @@ bool Translator189Connection::writeTranslated(Packet *packet, std::ostream &os)
 {
 	if (packet == nullptr)
 		return false;
-	std::ostringstream oss;
-	Packet::writePacket(packet, oss);
-	const std::string &bytes = oss.str();
-	if (bytes.empty())
-		return false;
-	const uint8_t nativeId = static_cast<uint8_t>(bytes[0]);
-	const uint8_t *payload = reinterpret_cast<const uint8_t *>(bytes.data()) + 1;
+	std::vector<uint8_t> bytes;
+	if (!protocol::encodePacket61ToWire29Bytes(packet, bytes) || bytes.empty())
+		return true; // 61-only packet ignored by legacy 1.8.9 adapter
+	const uint8_t nativeId = bytes[0];
+	const uint8_t *payload = bytes.data() + 1;
 	const std::size_t len = bytes.size() - 1;
 
 	const int stage = session_.stage.load(std::memory_order_acquire);

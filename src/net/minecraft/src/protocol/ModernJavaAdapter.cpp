@@ -4,6 +4,7 @@
 #include "MicrosoftAccount.h"
 #include "Packet.h"
 #include "protocol/JavaNettyPipeline.h"
+#include "protocol/Legacy29Bridge.h"
 #include "protocol/PalettedSection.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "protocol/ProtocolRegistry.h"
@@ -806,7 +807,7 @@ bool ModernJavaAdapter::pollEncryptionActivated()
 
 void ModernJavaAdapter::pushNative(uint8_t id, const std::vector<uint8_t> &payload)
 {
-	pendingNative_.push_back(decodeNativePacket(id, payload.data(), payload.size()));
+	decodeNative29ToPackets61(id, payload.data(), payload.size(), pendingNative_);
 }
 
 void ModernJavaAdapter::pushKick(const std::string &msg)
@@ -987,12 +988,12 @@ void ModernJavaAdapter::writeTranslated(Packet *packet, std::ostream &os)
 {
 	if (packet == nullptr)
 		return;
-	const uint8_t nativeId = static_cast<uint8_t>(packet->getPacketId());
-	std::ostringstream oss(std::ios::binary);
-	packet->writePacketData(oss);
-	const std::string raw = oss.str();
-	const uint8_t *p = reinterpret_cast<const uint8_t *>(raw.data());
-	const std::size_t len = raw.size();
+	uint8_t nativeId = 0;
+	std::vector<uint8_t> rawPayload;
+	if (!encodePacket61ToWire29(packet, nativeId, rawPayload))
+		return;
+	const uint8_t *p = rawPayload.data();
+	const std::size_t len = rawPayload.size();
 
 	const int curStage = stage_.load(std::memory_order_acquire);
 	if (curStage == static_cast<int>(Stage::Idle))

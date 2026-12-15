@@ -4,6 +4,7 @@
 #include "MicrosoftAccount.h"
 #include "Packet.h"
 #include "protocol/JavaNettyPipeline.h"
+#include "protocol/Legacy29Bridge.h"
 #include "protocol/PalettedSection.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "protocol/ProtocolRegistry.h"
@@ -507,7 +508,7 @@ bool PreFlatteningAdapter::pollEncryptionActivated()
 
 void PreFlatteningAdapter::pushNative(uint8_t id, const std::vector<uint8_t> &payload)
 {
-	pending_.push_back(decodeNativePacket(id, payload.data(), payload.size()));
+	decodeNative29ToPackets61(id, payload.data(), payload.size(), pending_);
 }
 
 void PreFlatteningAdapter::pushKick(const std::string &msg)
@@ -708,14 +709,12 @@ void PreFlatteningAdapter::writeTranslated(Packet *packet, std::ostream &os)
 {
 	if (packet == nullptr)
 		return;
-	std::ostringstream oss(std::ios::binary);
-	Packet::writePacket(packet, oss);
-	const std::string wire = oss.str();
-	if (wire.empty())
+	std::vector<uint8_t> wire;
+	if (!encodePacket61ToWire29Bytes(packet, wire) || wire.empty())
 		return;
 
-	const uint8_t nativeId = static_cast<uint8_t>(wire[0]);
-	const uint8_t *payload = reinterpret_cast<const uint8_t *>(wire.data() + 1);
+	const uint8_t nativeId = wire[0];
+	const uint8_t *payload = wire.data() + 1;
 	const std::size_t len = wire.size() - 1;
 
 	const int st = stage_.load(std::memory_order_acquire);

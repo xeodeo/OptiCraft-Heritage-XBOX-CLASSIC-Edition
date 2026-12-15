@@ -3,6 +3,7 @@
 #include "Packet.h"
 #include "java/System.h"
 #include "protocol/JavaNettyPipeline.h"
+#include "protocol/Legacy29Bridge.h"
 #include "protocol/ProtocolRegistry.h"
 #include "protocol/SnappyCodec.h"
 #include "protocol/WireCodec.h"
@@ -250,7 +251,7 @@ void BedrockAdapter::tick()
 
 void BedrockAdapter::pushNative(uint8_t id, const std::vector<uint8_t> &payload)
 {
-	pendingNative_.push_back(decodeNativePacket(id, payload.data(), payload.size()));
+	decodeNative29ToPackets61(id, payload.data(), payload.size(), pendingNative_);
 }
 
 void BedrockAdapter::pushKick(const std::string &msg)
@@ -393,11 +394,11 @@ void BedrockAdapter::writeTranslated(Packet *packet, std::ostream &)
 {
 	if (packet == nullptr || rak_ == nullptr)
 		return;
-	const uint8_t nativeId = static_cast<uint8_t>(packet->getPacketId());
-	std::ostringstream oss(std::ios::binary);
-	packet->writePacketData(oss);
-	const std::string raw = oss.str();
-	ByteCursor c(reinterpret_cast<const uint8_t *>(raw.data()), raw.size());
+	uint8_t nativeId = 0;
+	std::vector<uint8_t> rawPayload;
+	if (!encodePacket61ToWire29(packet, nativeId, rawPayload))
+		return;
+	ByteCursor c(rawPayload.data(), rawPayload.size());
 
 	if (nativeId == 2) // Native Packet2Handshake supplies username!
 	{

@@ -4,6 +4,7 @@
 #include "Item.h"
 #include "Packet.h"
 #include "platform/PlatformConfig.h"
+#include "protocol/Legacy29Bridge.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "protocol/WireCodec.h"
 
@@ -340,17 +341,12 @@ bool gzipDecompressRaw(const uint8_t *in, std::size_t len, std::vector<uint8_t> 
 std::unique_ptr<Packet> decodeNativePacket(uint8_t nativeId,
                                            const uint8_t *payload, std::size_t len)
 {
-	std::string wire;
-	wire.reserve(len + 1);
-	wire.push_back(static_cast<char>(nativeId));
-	if (payload != nullptr && len > 0)
-		wire.append(reinterpret_cast<const char *>(payload), len);
-	std::istringstream iss(wire, std::ios::binary);
-	auto pkt = Packet::readPacket(iss, false);
-	if (pkt == nullptr)
+	std::deque<std::unique_ptr<Packet>> decoded;
+	decodeNative29ToPackets61(nativeId, payload, len, decoded);
+	if (decoded.empty() || decoded.front() == nullptr)
 		throw std::runtime_error("Native bridge rejected synthesized packet id=" +
 		                         std::to_string(nativeId));
-	return pkt;
+	return std::move(decoded.front());
 }
 
 void enqueueNativeChunkColumn(std::deque<std::unique_ptr<Packet>> &pending,
@@ -365,7 +361,7 @@ void enqueueNativeChunkColumn(std::deque<std::unique_ptr<Packet>> &pending,
 		pre.i32(cx);
 		pre.i32(cz);
 		pre.u8(1);
-		pending.push_back(decodeNativePacket(50, pre.buf.data(), pre.buf.size()));
+		decodeNative29ToPackets61(50, pre.buf.data(), pre.buf.size(), pending);
 	}
 
 	std::vector<uint8_t> rawWithBiomes = rawBlocksLightAdd;
@@ -390,7 +386,7 @@ void enqueueNativeChunkColumn(std::deque<std::unique_ptr<Packet>> &pending,
 	map.i32(static_cast<int32_t>(comp.size()));
 	map.i32(0); // unused native int
 	map.bytes(comp);
-	pending.push_back(decodeNativePacket(51, map.buf.data(), map.buf.size()));
+	decodeNative29ToPackets61(51, map.buf.data(), map.buf.size(), pending);
 }
 
 bool nativeBlockExistsSafe(int blockId)
