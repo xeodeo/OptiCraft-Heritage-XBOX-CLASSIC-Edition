@@ -1890,6 +1890,15 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			}
 
 			const int32_t worldSec = minSec + s;
+			// Modern servers send every section, air ones included. Marking an all-air section present
+			// made the client allocate its block storage anyway (~10 KB x 16 sections x every column):
+			// on a 1.20.1 server free RAM fell from 20 MB to 0 and the game died with "bad allocation"
+			// (user 15-12). Java 1.5.2 servers never send empty sections, so leave them out like they do.
+			bool allAir = !decoded.hasHighIds;
+			for (int i = 0; allAir && i < 4096; ++i)
+				allAir = (decoded.lowIds[i] == 0);
+			if (allAir)
+				continue;
 			if (worldSec >= 0 && worldSec < 16)
 			{
 				nativeSecs[worldSec] = decoded;
