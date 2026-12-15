@@ -43,8 +43,10 @@ struct ModernWireTable
 	int cbSetTime = -1;
 	int cbSpawnPos = -1;
 	int cbAddEntity = -1;
+	int cbAddExpOrb = -1;
 	int cbAddMob = -1;
 	int cbAddPlayer = -1;
+	int cbSetEntityData = -1;
 	int cbRemoveEntities = -1;
 	int cbOpenScreen = -1;
 	int cbCloseScreen = -1;
@@ -119,7 +121,7 @@ ModernWireTable tableForModernProto(int proto)
 		t.cbChunk = 46; t.cbJoinGame = 50; t.cbOpenScreen = 60; t.cbPing = 62; t.cbPlayerChat = 66;
 		t.cbPlayerInfoRemove = 70; t.cbPlayerInfoUpdate = 71; t.cbPlayerPos = 73; t.cbRemoveEntities = 78;
 		t.cbResourcePack = 82; t.cbRespawn = 84; t.cbMultiBlock = 86; t.cbSetCursorItem = 98;
-		t.cbSpawnPos = 99; t.cbSetHealth = 106; t.cbHeldItem = 107; t.cbSetTime = 115;
+		t.cbSpawnPos = 99; t.cbSetEntityData = 101; t.cbSetHealth = 106; t.cbHeldItem = 107; t.cbSetTime = 115;
 		t.cbStartConfig = 120; t.cbSystemChat = 124; t.cbTakeItem = 127;
 		t.cfgDisconnect = 2; t.cfgFinish = 3; t.cfgKeepAlive = 4; t.cfgPing = 5;
 		t.cfgCookieRequest = 0; t.cfgRegistryData = 7; t.cfgResourcePack = 9;
@@ -144,7 +146,7 @@ ModernWireTable tableForModernProto(int proto)
 		t.cbChunk = 45; t.cbJoinGame = 49; t.cbOpenScreen = 59; t.cbPing = 61; t.cbPlayerChat = 65;
 		t.cbPlayerInfoRemove = 69; t.cbPlayerInfoUpdate = 70; t.cbPlayerPos = 72; t.cbRemoveEntities = 77;
 		t.cbResourcePack = 81; t.cbRespawn = 82; t.cbMultiBlock = 84; t.cbSetCursorItem = 96;
-		t.cbSpawnPos = 97; t.cbSetHealth = 104; t.cbHeldItem = 105; t.cbSetTime = 113;
+		t.cbSpawnPos = 97; t.cbSetEntityData = 99; t.cbSetHealth = 104; t.cbHeldItem = 105; t.cbSetTime = 113;
 		t.cbStartConfig = 118; t.cbSystemChat = 121; t.cbTakeItem = 124;
 		t.cfgDisconnect = 2; t.cfgFinish = 3; t.cfgKeepAlive = 4; t.cfgPing = 5;
 		t.cfgCookieRequest = 0; t.cfgRegistryData = 7; t.cfgResourcePack = 9;
@@ -169,7 +171,7 @@ ModernWireTable tableForModernProto(int proto)
 		t.cbChunk = 44; t.cbJoinGame = 48; t.cbOpenScreen = 57; t.cbPing = 59; t.cbPlayerChat = 63;
 		t.cbPlayerInfoRemove = 67; t.cbPlayerInfoUpdate = 68; t.cbPlayerPos = 70; t.cbRemoveEntities = 75;
 		t.cbResourcePack = 79; t.cbRespawn = 80; t.cbMultiBlock = 82; t.cbSetCursorItem = 94;
-		t.cbSpawnPos = 95; t.cbSetHealth = 102; t.cbHeldItem = 103; t.cbSetTime = 111;
+		t.cbSpawnPos = 95; t.cbSetEntityData = 97; t.cbSetHealth = 102; t.cbHeldItem = 103; t.cbSetTime = 111;
 		t.cbStartConfig = 116; t.cbSystemChat = 119; t.cbTakeItem = 122;
 		t.cfgDisconnect = 2; t.cfgFinish = 3; t.cfgKeepAlive = 4; t.cfgPing = 5;
 		t.cfgCookieRequest = 0; t.cfgRegistryData = 7; t.cfgResourcePack = 9;
@@ -194,7 +196,7 @@ ModernWireTable tableForModernProto(int proto)
 		t.cbChunk = 39; t.cbJoinGame = 43; t.cbOpenScreen = 52; t.cbPing = 54; t.cbPlayerChat = 58;
 		t.cbPlayerInfoRemove = 62; t.cbPlayerInfoUpdate = 63; t.cbPlayerPos = 65; t.cbRemoveEntities = 70;
 		t.cbResourcePack = 74; t.cbRespawn = 75; t.cbMultiBlock = 77; t.cbSetCursorItem = 89;
-		t.cbSpawnPos = 90; t.cbSetHealth = 97; t.cbHeldItem = 98; t.cbSetTime = 106;
+		t.cbSpawnPos = 90; t.cbSetEntityData = 92; t.cbSetHealth = 97; t.cbHeldItem = 98; t.cbSetTime = 106;
 		t.cbStartConfig = 111; t.cbSystemChat = 114; t.cbTakeItem = 117;
 		t.cfgDisconnect = 2; t.cfgFinish = 3; t.cfgKeepAlive = 4; t.cfgPing = 5;
 		t.cfgCookieRequest = 0; t.cfgRegistryData = 7; t.cfgResourcePack = 9; t.cfgKnownPacks = 14;
@@ -231,13 +233,13 @@ ModernWireTable tableForModernProto(int proto)
 	if (proto >= 768) // 1.21.2 - 1.21.4
 	{
 		ModernWireTable t{};
-		t.cbAddEntity = 1; t.cbBlockUpdate = 9; t.cbChunkBatchFinished = 12; t.cbChunkBatchStart = 13;
+		t.cbAddEntity = 1; t.cbAddExpOrb = 2; t.cbBlockUpdate = 9; t.cbChunkBatchFinished = 12; t.cbChunkBatchStart = 13;
 		t.cbCloseScreen = 18; t.cbSetContent = 19; t.cbWindowData = 20; t.cbSetSlot = 21;
 		t.cbDisconnect = 29; t.cbDisguisedChat = 30; t.cbForgetChunk = 34; t.cbKeepAlive = 39;
 		t.cbChunk = 40; t.cbJoinGame = 44; t.cbOpenScreen = 53; t.cbPing = 55; t.cbPlayerChat = 59;
 		t.cbPlayerInfoRemove = 63; t.cbPlayerInfoUpdate = 64; t.cbPlayerPos = 66; t.cbRemoveEntities = 71;
 		t.cbResourcePack = 75; t.cbRespawn = 76; t.cbMultiBlock = 78; t.cbSetCursorItem = 90;
-		t.cbSpawnPos = 91; t.cbSetHealth = 98; t.cbHeldItem = 99; t.cbSetTime = 107;
+		t.cbSpawnPos = 91; t.cbSetEntityData = 93; t.cbSetHealth = 98; t.cbHeldItem = 99; t.cbSetTime = 107;
 		t.cbStartConfig = 112; t.cbSystemChat = 115; t.cbTakeItem = 118;
 		t.cfgDisconnect = 2; t.cfgFinish = 3; t.cfgKeepAlive = 4; t.cfgPing = 5;
 		t.cfgCookieRequest = 0; t.cfgRegistryData = 7; t.cfgResourcePack = 9; t.cfgKnownPacks = 14;
@@ -257,13 +259,13 @@ ModernWireTable tableForModernProto(int proto)
 	if (proto >= 766) // 1.20.5 - 1.21.1
 	{
 		ModernWireTable t{};
-		t.cbAddEntity = 1; t.cbBlockUpdate = 9; t.cbChunkBatchFinished = 12; t.cbChunkBatchStart = 13;
+		t.cbAddEntity = 1; t.cbAddExpOrb = 2; t.cbBlockUpdate = 9; t.cbChunkBatchFinished = 12; t.cbChunkBatchStart = 13;
 		t.cbCloseScreen = 18; t.cbSetContent = 19; t.cbWindowData = 20; t.cbSetSlot = 21;
 		t.cbDisconnect = 29; t.cbDisguisedChat = 30; t.cbForgetChunk = 33; t.cbKeepAlive = 38;
 		t.cbChunk = 39; t.cbJoinGame = 43; t.cbOpenScreen = 51; t.cbPing = 53; t.cbPlayerChat = 57;
 		t.cbPlayerInfoRemove = 61; t.cbPlayerInfoUpdate = 62; t.cbPlayerPos = 64; t.cbRemoveEntities = 66;
 		t.cbResourcePack = 70; t.cbRespawn = 71; t.cbMultiBlock = 73; t.cbHeldItem = 83;
-		t.cbSpawnPos = 86; t.cbSetHealth = 93; t.cbSetTime = 100; t.cbStartConfig = 105;
+		t.cbSpawnPos = 86; t.cbSetEntityData = 88; t.cbSetHealth = 93; t.cbSetTime = 100; t.cbStartConfig = 105;
 		t.cbSystemChat = 108; t.cbTakeItem = 111;
 		t.cfgDisconnect = 2; t.cfgFinish = 3; t.cfgKeepAlive = 4; t.cfgPing = 5;
 		t.cfgCookieRequest = 0; t.cfgRegistryData = 7; t.cfgResourcePack = 9; t.cfgKnownPacks = 14;
@@ -282,14 +284,14 @@ ModernWireTable tableForModernProto(int proto)
 	{
 		ModernWireTable t{};
 		const bool v203 = (proto >= 765);
-		t.cbAddEntity = 1; t.cbBlockUpdate = 9; t.cbChunkBatchFinished = 12; t.cbChunkBatchStart = 13;
+		t.cbAddEntity = 1; t.cbAddExpOrb = 2; t.cbBlockUpdate = 9; t.cbChunkBatchFinished = 12; t.cbChunkBatchStart = 13;
 		t.cbCloseScreen = 18; t.cbSetContent = 19; t.cbWindowData = 20; t.cbSetSlot = 21;
 		t.cbDisconnect = 27; t.cbDisguisedChat = 28; t.cbForgetChunk = 31; t.cbKeepAlive = 36;
 		t.cbChunk = 37; t.cbJoinGame = 41; t.cbOpenScreen = 49; t.cbPing = 51; t.cbPlayerChat = 55;
 		t.cbPlayerInfoRemove = 59; t.cbPlayerInfoUpdate = 60; t.cbPlayerPos = 62; t.cbRemoveEntities = 64;
 		t.cbResourcePack = v203 ? 68 : 66; t.cbRespawn = v203 ? 69 : 67;
 		t.cbMultiBlock = v203 ? 71 : 69; t.cbHeldItem = v203 ? 81 : 79;
-		t.cbSpawnPos = v203 ? 84 : 82; t.cbSetHealth = v203 ? 91 : 89;
+		t.cbSpawnPos = v203 ? 84 : 82; t.cbSetEntityData = v203 ? 86 : 84; t.cbSetHealth = v203 ? 91 : 89;
 		t.cbSetTime = v203 ? 98 : 96; t.cbStartConfig = v203 ? 103 : 101;
 		t.cbSystemChat = v203 ? 105 : 103; t.cbTakeItem = v203 ? 108 : 106;
 		t.cfgDisconnect = 1; t.cfgFinish = 2; t.cfgKeepAlive = 3; t.cfgPing = 4;
@@ -309,13 +311,13 @@ ModernWireTable tableForModernProto(int proto)
 	if (proto >= 762) // 1.19.4 - 1.20.1
 	{
 		ModernWireTable t{};
-		t.cbAddEntity = 1; t.cbAddPlayer = 3; t.cbBlockUpdate = 10; t.cbCloseScreen = 17;
+		t.cbAddEntity = 1; t.cbAddExpOrb = 2; t.cbAddPlayer = 3; t.cbBlockUpdate = 10; t.cbCloseScreen = 17;
 		t.cbSetContent = 18; t.cbWindowData = 19; t.cbSetSlot = 20; t.cbDisconnect = 26;
 		t.cbDisguisedChat = 27; t.cbForgetChunk = 30; t.cbKeepAlive = 35; t.cbChunk = 36;
 		t.cbJoinGame = 40; t.cbOpenScreen = 48; t.cbPing = 50; t.cbPlayerChat = 53;
 		t.cbPlayerInfoRemove = 57; t.cbPlayerInfoUpdate = 58; t.cbPlayerPos = 60;
 		t.cbRemoveEntities = 62; t.cbResourcePack = 64; t.cbRespawn = 65; t.cbMultiBlock = 67;
-		t.cbHeldItem = 77; t.cbSpawnPos = 80; t.cbSetHealth = 87; t.cbSetTime = 94;
+		t.cbHeldItem = 77; t.cbSpawnPos = 80; t.cbSetEntityData = 82; t.cbSetHealth = 87; t.cbSetTime = 94;
 		t.cbSystemChat = 100; t.cbTakeItem = 103;
 		t.sbTeleportConfirm = 0; t.sbChat = 5; t.sbClientCmd = 7; t.sbClientInfo = 8; t.sbCustomPayload = 13; t.sbWindowClick = 11;
 		t.sbWindowClose = 12; t.sbInteract = 16; t.sbKeepAlive = 18; t.sbPos = 20;
@@ -327,13 +329,13 @@ ModernWireTable tableForModernProto(int proto)
 	if (proto >= 761) // 1.19.3
 	{
 		ModernWireTable t{};
-		t.cbAddEntity = 0; t.cbAddPlayer = 2; t.cbBlockUpdate = 9; t.cbCloseScreen = 15;
+		t.cbAddEntity = 0; t.cbAddExpOrb = 1; t.cbAddPlayer = 2; t.cbBlockUpdate = 9; t.cbCloseScreen = 15;
 		t.cbSetContent = 16; t.cbWindowData = 17; t.cbSetSlot = 18; t.cbDisconnect = 23;
 		t.cbDisguisedChat = 24; t.cbForgetChunk = 27; t.cbKeepAlive = 31; t.cbChunk = 32;
 		t.cbJoinGame = 36; t.cbOpenScreen = 44; t.cbPing = 46; t.cbPlayerChat = 49;
 		t.cbPlayerInfoRemove = 53; t.cbPlayerInfoUpdate = 54; t.cbPlayerPos = 56;
 		t.cbRemoveEntities = 58; t.cbResourcePack = 60; t.cbRespawn = 61; t.cbMultiBlock = 63;
-		t.cbHeldItem = 73; t.cbSpawnPos = 76; t.cbSetHealth = 83; t.cbSetTime = 90;
+		t.cbHeldItem = 73; t.cbSpawnPos = 76; t.cbSetEntityData = 78; t.cbSetHealth = 83; t.cbSetTime = 90;
 		t.cbSystemChat = 96; t.cbTakeItem = 99;
 		t.sbTeleportConfirm = 0; t.sbChat = 5; t.sbClientCmd = 6; t.sbClientInfo = 7; t.sbCustomPayload = 12; t.sbWindowClick = 10;
 		t.sbWindowClose = 11; t.sbInteract = 15; t.sbKeepAlive = 17; t.sbPos = 19;
@@ -346,14 +348,14 @@ ModernWireTable tableForModernProto(int proto)
 	{
 		ModernWireTable t{};
 		const bool v191 = (proto >= 760);
-		t.cbAddEntity = 0; t.cbAddPlayer = 2; t.cbBlockUpdate = 9; t.cbCloseScreen = 16;
+		t.cbAddEntity = 0; t.cbAddExpOrb = 1; t.cbAddPlayer = 2; t.cbBlockUpdate = 9; t.cbCloseScreen = 16;
 		t.cbSetContent = 17; t.cbWindowData = 18; t.cbSetSlot = 19;
 		t.cbDisconnect = v191 ? 25 : 23; t.cbForgetChunk = v191 ? 28 : 26;
 		t.cbKeepAlive = v191 ? 32 : 30; t.cbChunk = v191 ? 33 : 31; t.cbJoinGame = v191 ? 37 : 35;
 		t.cbOpenScreen = v191 ? 45 : 43; t.cbPing = v191 ? 47 : 45; t.cbPlayerChat = v191 ? 51 : 48;
 		t.cbPlayerInfo = v191 ? 55 : 52; t.cbPlayerPos = v191 ? 57 : 54; t.cbRemoveEntities = v191 ? 59 : 56;
 		t.cbResourcePack = v191 ? 61 : 58; t.cbRespawn = v191 ? 62 : 59; t.cbMultiBlock = v191 ? 64 : 61;
-		t.cbHeldItem = v191 ? 74 : 71; t.cbSpawnPos = v191 ? 77 : 74; t.cbSetHealth = v191 ? 85 : 82;
+		t.cbHeldItem = v191 ? 74 : 71; t.cbSpawnPos = v191 ? 77 : 74; t.cbSetEntityData = v191 ? 80 : 77; t.cbSetHealth = v191 ? 85 : 82;
 		t.cbSetTime = v191 ? 92 : 89; t.cbSystemChat = v191 ? 98 : 95; t.cbTakeItem = v191 ? 101 : 98;
 		t.sbTeleportConfirm = 0; t.sbChat = v191 ? 5 : 4; t.sbClientCmd = v191 ? 7 : 6;
 		t.sbClientInfo = v191 ? 8 : 7; t.sbCustomPayload = v191 ? 13 : 12;
@@ -369,13 +371,13 @@ ModernWireTable tableForModernProto(int proto)
 	if (proto >= 755) // 1.17 - 1.18.2
 	{
 		ModernWireTable t{};
-		t.cbAddEntity = 0; t.cbAddMob = 2; t.cbAddPlayer = 4; t.cbBlockUpdate = 12;
+		t.cbAddEntity = 0; t.cbAddExpOrb = 1; t.cbAddMob = 2; t.cbAddPlayer = 4; t.cbBlockUpdate = 12;
 		t.cbChat = 15; t.cbCloseScreen = 19; t.cbSetContent = 20; t.cbWindowData = 21;
 		t.cbSetSlot = 22; t.cbDisconnect = 26; t.cbForgetChunk = 29; t.cbKeepAlive = 33;
 		t.cbChunk = 34; t.cbJoinGame = 38; t.cbOpenScreen = 46; t.cbPing = 48;
 		t.cbPlayerInfo = 54; t.cbPlayerPos = 56; t.cbRemoveEntities = 58;
 		t.cbResourcePack = 60; t.cbRespawn = 61; t.cbMultiBlock = 63; t.cbHeldItem = 72;
-		t.cbSpawnPos = 75; t.cbSetHealth = 82; t.cbSetTime = (proto >= 757) ? 89 : 88;
+		t.cbSpawnPos = 75; t.cbSetEntityData = 77; t.cbSetHealth = 82; t.cbSetTime = (proto >= 757) ? 89 : 88;
 		t.cbTakeItem = (proto >= 757) ? 97 : 96;
 		t.sbTeleportConfirm = 0; t.sbChat = 3; t.sbClientCmd = 4; t.sbClientInfo = 5; t.sbCustomPayload = 10; t.sbWindowClick = 8;
 		t.sbWindowClose = 9; t.sbInteract = 13; t.sbKeepAlive = 15; t.sbPos = 17;
@@ -388,7 +390,7 @@ ModernWireTable tableForModernProto(int proto)
 	{
 		ModernWireTable t{};
 		const bool v162 = (proto >= 751);
-		t.cbAddEntity = 0; t.cbAddMob = 2; t.cbAddPlayer = 4; t.cbBlockUpdate = 11;
+		t.cbAddEntity = 0; t.cbAddExpOrb = 1; t.cbAddMob = 2; t.cbAddPlayer = 4; t.cbBlockUpdate = 11;
 		t.cbChat = 14; t.cbCloseScreen = v162 ? 18 : 19; t.cbSetContent = v162 ? 19 : 20;
 		t.cbWindowData = v162 ? 20 : 21; t.cbSetSlot = v162 ? 21 : 22;
 		t.cbDisconnect = v162 ? 25 : 26; t.cbForgetChunk = v162 ? 28 : 29;
@@ -396,7 +398,7 @@ ModernWireTable tableForModernProto(int proto)
 		t.cbOpenScreen = v162 ? 45 : 46; t.cbPlayerInfo = v162 ? 50 : 51;
 		t.cbPlayerPos = v162 ? 52 : 53; t.cbRemoveEntities = v162 ? 54 : 55;
 		t.cbResourcePack = v162 ? 56 : 57; t.cbRespawn = v162 ? 57 : 58;
-		t.cbMultiBlock = v162 ? 59 : 15; t.cbHeldItem = 63; t.cbSpawnPos = 66;
+		t.cbMultiBlock = v162 ? 59 : 15; t.cbHeldItem = 63; t.cbSpawnPos = 66; t.cbSetEntityData = 68;
 		t.cbSetHealth = 73; t.cbSetTime = 78; t.cbTakeItem = 85;
 		t.sbTeleportConfirm = 0; t.sbChat = 3; t.sbClientCmd = 4; t.sbClientInfo = 5; t.sbCustomPayload = 11; t.sbWindowClick = 9;
 		t.sbWindowClose = 10; t.sbInteract = 14; t.sbKeepAlive = 16; t.sbPos = 18;
@@ -410,14 +412,14 @@ ModernWireTable tableForModernProto(int proto)
 	{
 		ModernWireTable t{};
 		const int s = (proto >= 573) ? 1 : 0;
-		t.cbAddEntity = 0; t.cbAddMob = 3; t.cbAddPlayer = 5; t.cbBlockUpdate = 11 + s;
+		t.cbAddEntity = 0; t.cbAddExpOrb = 1; t.cbAddMob = 3; t.cbAddPlayer = 5; t.cbBlockUpdate = 11 + s;
 		t.cbChat = 14 + s; t.cbMultiBlock = 15 + s; t.cbCloseScreen = 19 + s;
 		t.cbSetContent = 20 + s; t.cbWindowData = 21 + s; t.cbSetSlot = 22 + s;
 		t.cbDisconnect = 26 + s; t.cbForgetChunk = 29 + s; t.cbKeepAlive = 32 + s;
 		t.cbChunk = 33 + s; t.cbJoinGame = 37 + s; t.cbOpenScreen = 46 + s;
 		t.cbPlayerInfo = 51 + s; t.cbPlayerPos = 53 + s; t.cbRemoveEntities = 55 + s;
 		t.cbResourcePack = 57 + s; t.cbRespawn = 58 + s; t.cbHeldItem = 63 + s;
-		t.cbSetHealth = 72 + s; t.cbSpawnPos = 77 + s; t.cbSetTime = 78 + s;
+		t.cbSetHealth = 72 + s; t.cbSpawnPos = 77 + s; t.cbSetEntityData = 67 + s; t.cbSetTime = 78 + s;
 		t.cbTakeItem = 85 + s;
 		t.sbTeleportConfirm = 0; t.sbChat = 3; t.sbClientCmd = 4; t.sbClientInfo = 5; t.sbCustomPayload = 11; t.sbWindowClick = 9;
 		t.sbWindowClose = 10; t.sbInteract = 14; t.sbKeepAlive = 15; t.sbPos = 17;
@@ -428,13 +430,13 @@ ModernWireTable tableForModernProto(int proto)
 	}
 	// 1.13 - 1.13.2 (393..404)
 	ModernWireTable t{};
-	t.cbAddEntity = 0; t.cbAddMob = 3; t.cbAddPlayer = 5; t.cbBlockUpdate = 11;
+	t.cbAddEntity = 0; t.cbAddExpOrb = 1; t.cbAddMob = 3; t.cbAddPlayer = 5; t.cbBlockUpdate = 11;
 	t.cbChat = 14; t.cbMultiBlock = 15; t.cbCloseScreen = 19; t.cbOpenScreen = 20;
 	t.cbSetContent = 21; t.cbWindowData = 22; t.cbSetSlot = 23; t.cbDisconnect = 27;
 	t.cbForgetChunk = 31; t.cbKeepAlive = 33; t.cbChunk = 34; t.cbJoinGame = 37;
 	t.cbPlayerInfo = 48; t.cbPlayerPos = 50; t.cbRemoveEntities = 53;
 	t.cbResourcePack = 55; t.cbRespawn = 56; t.cbHeldItem = 61;
-	t.cbSetHealth = 68; t.cbSpawnPos = 73; t.cbSetTime = 74; t.cbTakeItem = 79;
+	t.cbSetHealth = 68; t.cbSpawnPos = 73; t.cbSetEntityData = 63; t.cbSetTime = 74; t.cbTakeItem = 79;
 	t.sbTeleportConfirm = 0; t.sbChat = 2; t.sbClientCmd = 3; t.sbClientInfo = 4; t.sbCustomPayload = 10; t.sbWindowClick = 8;
 	t.sbWindowClose = 9; t.sbInteract = 13; t.sbKeepAlive = 14; t.sbStatusOnly = 15;
 	t.sbPos = 16; t.sbPosRot = 17; t.sbRot = 18; t.sbPlayerAction = 24;
@@ -615,6 +617,94 @@ void skipLpVec3(ByteCursor &c)
 	(void)c.u32();
 	if ((b0 & 4u) != 0)
 		(void)c.varint();
+}
+
+void skipVarLong(ByteCursor &c)
+{
+	for (int i = 0; i < 10 && c.ok; ++i)
+	{
+		const uint8_t b = c.u8();
+		if ((b & 0x80u) == 0)
+			return;
+	}
+	c.ok = false;
+}
+
+// Skip one SynchedEntityData$DataValue payload (verified in 26.2 EntityDataSerializers
+// and PrismarineJS protocol.json for 393..777). Used while scanning SetEntityData of
+// pending ItemEntity / ExperienceOrb spawns to reach DATA_ITEM / DATA_VALUE cleanly.
+bool skipEntityMetadataValue(ByteCursor &c, int32_t ser, int proto)
+{
+	// 1.19.3+ (761+) inserted LONG (VarLong) at serializer ID 2, shifting >=2 by +1.
+	const bool hasLong = (proto >= 761);
+	const int32_t s = (hasLong && ser >= 3) ? (ser - 1) : ser;
+	if (hasLong && ser == 2)
+	{
+		skipVarLong(c);
+		return c.ok;
+	}
+	switch (s)
+	{
+	case 0: // BYTE
+		(void)c.u8();
+		return c.ok;
+	case 1: // INT (VarInt)
+		(void)c.varint();
+		return c.ok;
+	case 2: // FLOAT
+		(void)c.f32();
+		return c.ok;
+	case 3: // STRING
+		(void)c.utf8String();
+		return c.ok;
+	case 4: // COMPONENT (NBT >= 1.20.3/765, JSON string < 765)
+		return (proto >= 765) ? skipJavaNbtRoot(c, false) : (void(c.utf8String()), c.ok);
+	case 5: // OPTIONAL_COMPONENT
+		if (c.u8() == 0) return c.ok;
+		return (proto >= 765) ? skipJavaNbtRoot(c, false) : (void(c.utf8String()), c.ok);
+	case 7: // BOOLEAN
+		(void)c.u8();
+		return c.ok;
+	case 8: // ROTATIONS (3 floats)
+		(void)c.f32(); (void)c.f32(); (void)c.f32();
+		return c.ok;
+	case 9: // BLOCK_POS (i64)
+		(void)c.i64();
+		return c.ok;
+	case 10: // OPTIONAL_BLOCK_POS
+		if (c.u8() != 0) (void)c.i64();
+		return c.ok;
+	case 11: // DIRECTION (VarInt)
+		(void)c.varint();
+		return c.ok;
+	case 12: // OPTIONAL_UUID / OPTIONAL_LIVING_ENTITY_REFERENCE (bool + 16 bytes)
+		if (c.u8() != 0)
+		{
+			uint8_t u[16];
+			if (!c.bytes(u, 16)) return false;
+		}
+		return c.ok;
+	case 13: // BLOCK_STATE (VarInt)
+	case 14: // OPTIONAL_BLOCK_STATE (1.19.4+) or COMPOUND_TAG (<1.19.4)
+		if (proto >= 762 || s == 13)
+		{
+			(void)c.varint();
+			return c.ok;
+		}
+		return skipJavaNbtRoot(c, true);
+	default:
+		break;
+	}
+	// POSE (VarInt) and OPTIONAL_UNSIGNED_INT (VarInt):
+	// 1.14-1.19.2: POSE=18; 1.19.3-1.20.4: POSE=19, OPT_UINT=18; 1.20.5-26.3: POSE=20, OPT_UINT=19.
+	const int32_t poseSer = (proto >= 766) ? 20 : ((proto >= 761) ? 19 : 18);
+	const int32_t optUIntSer = (proto >= 766) ? 19 : ((proto >= 761) ? 18 : -1);
+	if (ser == poseSer || (optUIntSer >= 0 && ser == optUIntSer))
+	{
+		(void)c.varint();
+		return c.ok;
+	}
+	return false;
 }
 
 uint8_t modernMobTypeToNative(int32_t kind)
@@ -1341,7 +1431,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		entityId_.store(eid, std::memory_order_release);
 		dimension_.store(dim, std::memory_order_release);
 		{
-			std::lock_guard<std::mutex> guard(stateLock_);
+			std::lock_guard<PlatformMutex> guard(stateLock_);
 			openWindows_.clear();
 			containerStateIds_.clear();
 			entityKinds_.clear();
@@ -1438,7 +1528,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		currentHeight_ = (bounds.height > 0 && bounds.height <= 4096) ? bounds.height : 256;
 		dimension_.store(dim, std::memory_order_release);
 		{
-			std::lock_guard<std::mutex> guard(stateLock_);
+			std::lock_guard<PlatformMutex> guard(stateLock_);
 			openWindows_.clear();
 			containerStateIds_.clear();
 			// Clear entities from the previous dimension so old EIDs cannot linger in entityKinds_.
@@ -1877,7 +1967,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		const int32_t data = (targetProto_ >= 477) ? c.varint() : c.i32();
 		if (!c.ok) return;
 		{
-			std::lock_guard<std::mutex> guard(stateLock_);
+			std::lock_guard<PlatformMutex> guard(stateLock_);
 			entityKinds_[eid] = type;
 		}
 		if (y < -16.0 || y > 272.0) return;
@@ -1892,14 +1982,16 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		const NonAttackableEntityIds na = nonAttackableEntityIdsForProto(targetProto_);
 		if (na.item >= 0 && type == na.item)
 		{
-			ByteWriter w;
-			w.i32(eid);
-			w.i16(1); // placeholder stone item until entity metadata sync
-			w.i8(1);
-			w.i16(0);
-			w.i32(fx); w.i32(fy); w.i32(fz);
-			w.i8(0); w.i8(0); w.i8(0);
-			pushNative(21, w.buf);
+			// Defer Packet21PickupSpawn until ClientboundSetEntityDataPacket delivers
+			// ItemEntity.DATA_ITEM (works identically on 1.5.2 and 1.2.5 where EntityItem
+			// does not use DataWatcher for its ItemStack).
+			if (pendingObjects_.size() >= 512)
+				pendingObjects_.clear();
+			PendingObject po{};
+			po.eid = eid;
+			po.nativeObjType = 21;
+			po.x = x; po.y = y; po.z = z;
+			pendingObjects_[eid] = po;
 			return;
 		}
 		if ((na.arrow >= 0 && type == na.arrow) ||
@@ -1916,11 +2008,15 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		}
 		if (na.experienceOrb >= 0 && type == na.experienceOrb)
 		{
-			ByteWriter w;
-			w.i32(eid);
-			w.i32(fx); w.i32(fy); w.i32(fz);
-			w.i16(1);
-			pushNative(26, w.buf);
+			// 1.21.5+ (770+) spawns ExperienceOrb via AddEntity + SetEntityData(DATA_VALUE).
+			// Defer Packet26EntityExpOrb until SetEntityData supplies the real XP count.
+			if (pendingObjects_.size() >= 512)
+				pendingObjects_.clear();
+			PendingObject po{};
+			po.eid = eid;
+			po.nativeObjType = 26;
+			po.x = x; po.y = y; po.z = z;
+			pendingObjects_[eid] = po;
 			return;
 		}
 		ByteWriter w;
@@ -1930,6 +2026,135 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		w.u8(127);
 		(void)data;
 		pushNative(24, w.buf);
+		return;
+	}
+	if (tbl.cbAddExpOrb >= 0 && wid == tbl.cbAddExpOrb)
+	{
+		// Pre-1.21.5 (<770) dedicated ClientboundAddExperienceOrbPacket carries xpValue directly.
+		const int32_t eid = c.varint();
+		const double x = c.f64(), y = c.f64(), z = c.f64();
+		const int16_t xp = c.i16();
+		if (!c.ok || y < -16.0 || y > 272.0) return;
+		const NonAttackableEntityIds na = nonAttackableEntityIdsForProto(targetProto_);
+		if (na.experienceOrb >= 0)
+		{
+			std::lock_guard<PlatformMutex> guard(stateLock_);
+			entityKinds_[eid] = na.experienceOrb;
+		}
+		const int32_t fx = static_cast<int32_t>(std::floor(x * 32.0));
+		const int32_t fy = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, y)) * 32.0));
+		const int32_t fz = static_cast<int32_t>(std::floor(z * 32.0));
+		ByteWriter w;
+		w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
+		w.i16(xp > 0 ? xp : 1);
+		pushNative(26, w.buf);
+		return;
+	}
+	if (tbl.cbSetEntityData >= 0 && wid == tbl.cbSetEntityData)
+	{
+		const int32_t eid = c.varint();
+		if (!c.ok) return;
+		const auto pit = pendingObjects_.find(eid);
+		if (pit == pendingObjects_.end())
+			return;
+		const PendingObject po = pit->second;
+		const int32_t fx = static_cast<int32_t>(std::floor(po.x * 32.0));
+		const int32_t fy = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, po.y)) * 32.0));
+		const int32_t fz = static_cast<int32_t>(std::floor(po.z * 32.0));
+		// ItemEntity.DATA_ITEM index: 6 in 1.13, 7 in 1.14-1.16.5, 8 in 1.17-26.3 (verified in 26.2 jar).
+		const uint8_t itemMetaIdx = (targetProto_ >= 755) ? 8u : ((targetProto_ >= 477) ? 7u : 6u);
+		// EntityDataSerializers.ITEM_STACK ID: 6 in <1.19.3, 7 in 1.19.3-26.3 (LONG inserted at 2 in 761).
+		const int32_t itemStackSer = (targetProto_ >= 761) ? 7 : 6;
+		bool parseAborted = false;
+		while (c.ok && c.left > 0)
+		{
+			const uint8_t idx = c.u8();
+			if (!c.ok || idx == 0xFFu)
+				break;
+			const int32_t ser = c.varint();
+			if (!c.ok)
+			{
+				parseAborted = true;
+				break;
+			}
+			if (po.nativeObjType == 21 && idx == itemMetaIdx && ser == itemStackSer)
+			{
+				int32_t wireItemId = -1; int8_t cnt = 1; int16_t dmg = 0;
+				// Note: readWireSlot fills wireItemId and cnt BEFORE skipSlotComponents1205, so
+				// even items with complex 1.20.5+ components (enchantments/names/trims) still
+				// resolve to their real native item ID instead of falling back to stone.
+				(void)readWireSlot(c, wireItemId, cnt, dmg);
+				if (wireItemId >= 0)
+				{
+					OcProtoItem mapped = table_.mapItem(wireItemId);
+					if (!nativeItemExistsSafe(mapped.id))
+						mapped = {1, 0};
+					ByteWriter w;
+					w.i32(eid);
+					w.i16(mapped.id);
+					w.i8(cnt > 0 ? cnt : 1);
+					w.i16(mapped.damage != 0 ? mapped.damage : dmg);
+					w.i32(fx); w.i32(fy); w.i32(fz);
+					w.i8(0); w.i8(0); w.i8(0);
+					pushNative(21, w.buf);
+					pendingObjects_.erase(pit);
+				}
+				return;
+			}
+			if (po.nativeObjType == 26 && idx == 8u && ser == 1)
+			{
+				// ExperienceOrb.DATA_VALUE (INT/VarInt at index 8 in 1.21.5-26.3, verified in 26.2 jar).
+				const int32_t xp = c.varint();
+				if (!c.ok)
+				{
+					parseAborted = true;
+					break;
+				}
+				const int16_t clampedXp = static_cast<int16_t>(std::max<int32_t>(1, std::min<int32_t>(32767, xp)));
+				ByteWriter w;
+				w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
+				w.i16(clampedXp);
+				pushNative(26, w.buf);
+				pendingObjects_.erase(pit);
+				return;
+			}
+			if (ser == itemStackSer)
+			{
+				int32_t dummyId = -1; int8_t dummyCnt = 0; int16_t dummyDmg = 0;
+				if (!readWireSlot(c, dummyId, dummyCnt, dummyDmg))
+				{
+					parseAborted = true;
+					break;
+				}
+			}
+			else if (!skipEntityMetadataValue(c, ser, targetProto_))
+			{
+				parseAborted = true;
+				break;
+			}
+		}
+		// Fallback: if metadata parsing hit an unknown serializer before DATA_ITEM/DATA_VALUE,
+		// or an ExperienceOrb had default value (omitted from SetEntityData), spawn fallback now
+		// so the entity never disappears silently.
+		if (parseAborted || po.nativeObjType == 26)
+		{
+			if (po.nativeObjType == 21)
+			{
+				ByteWriter w;
+				w.i32(eid); w.i16(1); w.i8(1); w.i16(0);
+				w.i32(fx); w.i32(fy); w.i32(fz);
+				w.i8(0); w.i8(0); w.i8(0);
+				pushNative(21, w.buf);
+			}
+			else if (po.nativeObjType == 26)
+			{
+				ByteWriter w;
+				w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
+				w.i16(1);
+				pushNative(26, w.buf);
+			}
+			pendingObjects_.erase(pit);
+		}
 		return;
 	}
 	if (tbl.cbAddMob >= 0 && wid == tbl.cbAddMob)
@@ -1942,7 +2167,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		const int8_t yaw = c.i8(), pitch = c.i8(), hyaw = c.i8();
 		if (!c.ok || y < -16.0 || y > 272.0) return;
 		{
-			std::lock_guard<std::mutex> guard(stateLock_);
+			std::lock_guard<PlatformMutex> guard(stateLock_);
 			entityKinds_[eid] = type;
 		}
 		ByteWriter w;
@@ -1962,7 +2187,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		{
 			const int32_t eid = c.varint();
 			{
-				std::lock_guard<std::mutex> guard(stateLock_);
+				std::lock_guard<PlatformMutex> guard(stateLock_);
 				entityKinds_.erase(eid);
 			}
 			pendingObjects_.erase(eid);
@@ -2002,7 +2227,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			{ nativeType = 4; wk = WindowKind::Enchantment; }
 		}
 		{
-			std::lock_guard<std::mutex> guard(stateLock_);
+			std::lock_guard<PlatformMutex> guard(stateLock_);
 			openWindows_[nativeWid] = wk;
 		}
 		ByteWriter w; w.u8(nativeWid); w.u8(nativeType); w.str16BE("Container");
@@ -2016,7 +2241,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		const int32_t wId = (targetProto_ >= 768) ? c.varint() : static_cast<int32_t>(c.u8());
 		if (!c.ok) return;
 		{
-			std::lock_guard<std::mutex> guard(stateLock_);
+			std::lock_guard<PlatformMutex> guard(stateLock_);
 			openWindows_.erase(static_cast<uint8_t>(wId));
 			containerStateIds_.erase(wId);
 		}
@@ -2032,7 +2257,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		if (!c.ok) return;
 		bool isFurnace = false;
 		{
-			std::lock_guard<std::mutex> guard(stateLock_);
+			std::lock_guard<PlatformMutex> guard(stateLock_);
 			const auto it = openWindows_.find(static_cast<uint8_t>(wId));
 			isFurnace = (it != openWindows_.end() && it->second == WindowKind::Furnace);
 		}
@@ -2053,7 +2278,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			const int32_t stateId = c.varint();
 			if (c.ok && wId >= 0)
 			{
-				std::lock_guard<std::mutex> guard(stateLock_);
+				std::lock_guard<PlatformMutex> guard(stateLock_);
 				containerStateIds_[wId] = stateId;
 			}
 		}
@@ -2063,7 +2288,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		bool isEnchant = false;
 		if (wId >= 0)
 		{
-			std::lock_guard<std::mutex> guard(stateLock_);
+			std::lock_guard<PlatformMutex> guard(stateLock_);
 			const auto it = openWindows_.find(static_cast<uint8_t>(wId));
 			isEnchant = (it != openWindows_.end() && it->second == WindowKind::Enchantment);
 		}
@@ -2095,7 +2320,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			const int32_t stateId = c.varint();
 			if (c.ok && wId >= 0)
 			{
-				std::lock_guard<std::mutex> guard(stateLock_);
+				std::lock_guard<PlatformMutex> guard(stateLock_);
 				containerStateIds_[wId] = stateId;
 			}
 		}
@@ -2347,7 +2572,7 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 				break;
 			bool blocked = false;
 			{
-				std::lock_guard<std::mutex> guard(stateLock_);
+				std::lock_guard<PlatformMutex> guard(stateLock_);
 				const auto it = entityKinds_.find(targetEid);
 				if (it != entityKinds_.end() &&
 				    isNonAttackableEntityType(targetProto_, it->second))
@@ -2453,7 +2678,7 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 		const uint8_t wid = c.u8();
 		if (!c.ok) break;
 		{
-			std::lock_guard<std::mutex> guard(stateLock_);
+			std::lock_guard<PlatformMutex> guard(stateLock_);
 			openWindows_.erase(wid);
 			containerStateIds_.erase(static_cast<int32_t>(wid));
 		}
@@ -2474,7 +2699,7 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 		bool isEnchant = false;
 		int32_t stateId = 0;
 		{
-			std::lock_guard<std::mutex> guard(stateLock_);
+			std::lock_guard<PlatformMutex> guard(stateLock_);
 			const auto it = openWindows_.find(wid);
 			isEnchant = (it != openWindows_.end() && it->second == WindowKind::Enchantment);
 			const auto stIt = containerStateIds_.find(static_cast<int32_t>(wid));

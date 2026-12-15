@@ -1,5 +1,6 @@
 #pragma once
 
+#include "platform/Mutex.h"
 #include "protocol/NbtWire.h"
 #include "protocol/OcProtoTable.h"
 #include "protocol/ProtocolAdapter.h"
@@ -115,7 +116,7 @@ private:
 	std::atomic<bool> encryptionActivationConsumed_{false};
 	std::deque<std::unique_ptr<Packet>> pendingNative_;
 
-	mutable std::mutex stateLock_;
+	mutable PlatformMutex stateLock_;
 	std::unordered_map<std::string, DimensionBounds> dimByName_;
 	std::vector<DimensionBounds> dimByIndex_;
 	std::unordered_map<uint8_t, WindowKind> openWindows_;
