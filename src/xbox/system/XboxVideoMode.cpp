@@ -64,6 +64,20 @@ const Mode& mode()
 
 namespace XboxVideoMode
 {
+namespace
+{
+bool s_pillarbox = false;
+}
+void setPillarbox(bool on)
+{
+    const bool next = on && mode().hd;
+    if (next != s_pillarbox)
+        MC_LOG_INFO("xbox", "video: pillarbox 4:3 %s\n", next ? "on" : "off");
+    s_pillarbox = next;
+}
+bool pillarbox() { return s_pillarbox; }
+int viewWidth() { return s_pillarbox ? mode().height * 4 / 3 : mode().width; }
+int viewOffsetX() { return s_pillarbox ? (mode().width - viewWidth()) / 2 : 0; }
 int width() { return mode().width; }
 int height() { return mode().height; }
 bool isHd() { return mode().hd; }

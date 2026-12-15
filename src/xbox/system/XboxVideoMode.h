@@ -12,4 +12,12 @@ namespace XboxVideoMode
 int width();
 int height();
 bool isHd();
+
+// 4:3 inside the 720p frame (user 15-12: a 4:3 TV fed by component cables may
+// accept 720p and squash it). The game then draws into a 960x720 column centred
+// in the 1280x720 back buffer and the sides stay black. Only in 720p.
+void setPillarbox(bool on);
+bool pillarbox();
+int viewWidth();   // width the game sees: 960 with bars, else width()
+int viewOffsetX(); // left bar width in pixels
 }

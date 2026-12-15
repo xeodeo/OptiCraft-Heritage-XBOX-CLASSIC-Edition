@@ -26,7 +26,7 @@ namespace
 {
 // Back-buffer size (640x480, or 1280x720 for the 720p XBE); read when used,
 // not during static initialisation, which runs before the log exists.
-#define kScreenWidth (XboxVideoMode::width())
+#define kScreenWidth (XboxVideoMode::viewWidth())
 #define kScreenHeight (XboxVideoMode::height())
 
 const float MENU_SCROLL_THRESHOLD = 0.18f;
