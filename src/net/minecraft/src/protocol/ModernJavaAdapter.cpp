@@ -2132,6 +2132,24 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 		(void)c.i32();
 		const int32_t targetEid = c.i32();
 		const int32_t act = c.u8();
+		if (targetProto_ >= 776)
+		{
+			// 26.2 (checked in the 26.2 server jar, user 14-12: hitting a pig got us kicked with
+			// "Failed to decode packet serverbound/minecraft:interact"): attacking moved to its own
+			// packet ServerboundAttackPacket (id 1, just VarInt entityId), and Interact became
+			// VarInt entityId, VarInt hand, LpVec3 location (one 0 byte = zero vector), bool sneaking.
+			ByteWriter w; w.varint(targetEid);
+			if (act == 1)
+			{
+				(void)writeNettyFrame(os, thresh, 1, w.buf.data(), w.buf.size());
+				break;
+			}
+			w.varint(0); // main hand
+			w.u8(0);     // LpVec3 zero
+			w.u8(0);     // not sneaking
+			(void)writeNettyFrame(os, thresh, tbl.sbInteract, w.buf.data(), w.buf.size());
+			break;
+		}
 		ByteWriter w; w.varint(targetEid); w.varint(act == 1 ? 1 : 0);
 		if (targetProto_ >= 735 && act == 0) w.varint(0);
 		if (targetProto_ >= 755) w.u8(0); // sneaking boolean

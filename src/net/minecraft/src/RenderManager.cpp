@@ -416,6 +416,11 @@ void RenderManager::renderEntityWithPosYaw(Entity* entity, double d, double d1, 
 }
 
 void RenderManager::setWorld(World* world) {
+    // The previous world's player is deleted with it; until the first world frame calls
+    // cacheActiveRenderInfo again, livingPlayer would dangle. The Legacy HUD character draws the
+    // player (RenderPlayer::renderName -> getDistanceToEntity(livingPlayer)) before that frame,
+    // which crashed the first frame after joining a 26.2 server (user 14-12).
+    livingPlayer = nullptr;
     worldObj = world;
 }
 
