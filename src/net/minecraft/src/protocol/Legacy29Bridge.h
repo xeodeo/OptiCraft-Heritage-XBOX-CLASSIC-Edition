@@ -21,6 +21,12 @@ namespace protocol
 void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size_t len29,
                                std::deque<std::unique_ptr<Packet>> &out);
 
+// Decodes one already-protocol-61 S->C wire frame directly into a native Packet
+// (used by adapters emitting 1.5.2-native packets like ItemFrame Packet23 type 71,
+// Minecart subtypes 3..5, and protocol-61 Packet40EntityMetadata).
+void decodeWire61ToPackets(uint8_t id61, const uint8_t *payload61, std::size_t len61,
+                           std::deque<std::unique_ptr<Packet>> &out);
+
 // Translates one native protocol-61 C->S Packet into a protocol-29 wire frame
 // (id29 + payload29) for legacy adapters. Returns false for 61-only packets
 // that protocol-29 adapters should ignore (e.g. Packet204ClientInfo).

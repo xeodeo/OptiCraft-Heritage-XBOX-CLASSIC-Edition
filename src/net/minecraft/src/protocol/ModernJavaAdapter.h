@@ -1,6 +1,7 @@
 #pragma once
 
 #include "platform/Mutex.h"
+#include "protocol/ModernEntityTables.h"
 #include "protocol/NbtWire.h"
 #include "protocol/OcProtoTable.h"
 #include "protocol/ProtocolAdapter.h"
@@ -79,6 +80,7 @@ private:
 	};
 
 	void pushNative(uint8_t id, const std::vector<uint8_t> &payload);
+	void pushNative61(uint8_t id, const std::vector<uint8_t> &payload);
 	void pushKick(const std::string &msg);
 	void ensureTableLoaded();
 	void handleLogin(uint32_t id, const uint8_t *payload, std::size_t len, std::ostream &os);
@@ -122,7 +124,7 @@ private:
 	std::unordered_map<uint8_t, WindowKind> openWindows_;
 	std::unordered_map<int32_t, int32_t> containerStateIds_;
 	std::unordered_map<int32_t, PendingObject> pendingObjects_;
-	std::unordered_map<int32_t, int32_t> entityKinds_;
+	std::unordered_map<int32_t, ModernEntityMapping> entityMappings_;
 	std::unordered_map<std::string, std::string> playerNames_;
 };
 

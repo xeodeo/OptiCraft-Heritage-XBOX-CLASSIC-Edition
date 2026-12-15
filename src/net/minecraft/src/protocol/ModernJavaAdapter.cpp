@@ -560,52 +560,153 @@ void buildPlayerLoginUuid(const std::string &username, uint8_t out[16])
 	out[8] = static_cast<uint8_t>((out[8] & 0x3Fu) | 0x80u); // RFC 4122 variant
 }
 
-struct NonAttackableEntityIds
+enum class MetaSer
 {
-	int32_t item = -1;
-	int32_t experienceOrb = -1;
-	int32_t arrow = -1;
-	int32_t spectralArrow = -1;
-	int32_t trident = -1;
+	Unknown,
+	Byte,
+	Int,
+	Long,
+	Float,
+	String,
+	Component,
+	OptComponent,
+	ItemStack,
+	Boolean,
+	Rotations,
+	BlockPos,
+	OptBlockPos,
+	Direction,
+	OptUuid,
+	BlockState,
+	OptBlockState,
+	CompoundTag,
+	Particle,
+	Particles,
+	VillagerData,
+	OptUInt,
+	Pose,
+	OptGlobalPos,
+	VarIntSimple,
+	Vector3,
+	Quaternion,
 };
 
-// Exact Registries.ENTITY_TYPE protocol IDs for entities that ServerGamePacketListenerImpl
-// rejects with "multiplayer.disconnect.invalid_entity_attacked" in handleAttack (26.2 jar)
-// and handleInteract (<26.2): ItemEntity, ExperienceOrb, and non-attackable AbstractArrow
-// subclasses (arrow, spectral_arrow, trident). Values verified from Mojang --reports
-// registries.json (26.2/776, 26.3/777) and PrismarineJS minecraft-data (393..774).
-NonAttackableEntityIds nonAttackableEntityIdsForProto(int proto)
+// Exact EntityDataSerializers ID map across 1.13 (393) .. 26.3 (777).
+// Verified against PrismarineJS protocol.json (393..774) and javap on 26.2 server.jar (776).
+MetaSer resolveMetaSerializer(int proto, int32_t ser)
 {
-	if (proto >= 777) return {72, 50, 6, 126, 139}; // 26.3
-	if (proto >= 775) return {71, 49, 6, 123, 136}; // 26.1 - 26.2
-	if (proto >= 774) return {71, 49, 6, 123, 135}; // 1.21.11
-	if (proto >= 773) return {70, 48, 6, 120, 132}; // 1.21.9 - 1.21.10
-	if (proto >= 771) return {69, 47, 6, 118, 130}; // 1.21.6 - 1.21.8
-	if (proto >= 770) return {68, 47, 6, 117, 129}; // 1.21.5
-	if (proto >= 769) return {68, 47, 6, 116, 128}; // 1.21.4
-	if (proto >= 768) return {69, 48, 6, 117, 129}; // 1.21.2 - 1.21.3
-	if (proto >= 766) return {58, 38, 4, 99, 109};  // 1.20.5 - 1.21.1
-	if (proto >= 765) return {55, 35, 3, 95, 105};  // 1.20.3 - 1.20.4
-	if (proto >= 762) return {54, 34, 3, 94, 104};  // 1.19.4 - 1.20.2
-	if (proto >= 761) return {45, 28, 3, 88, 98};   // 1.19.3
-	if (proto >= 759) return {44, 27, 3, 87, 97};   // 1.19 - 1.19.2
-	if (proto >= 755) return {41, 25, 2, 84, 93};   // 1.17 - 1.18.2
-	if (proto >= 751) return {37, 24, 2, 79, 88};   // 1.16.2 - 1.16.5
-	if (proto >= 735) return {37, 24, 2, 78, 87};   // 1.16 - 1.16.1
-	if (proto >= 573) return {35, 24, 2, 72, 83};   // 1.15 - 1.15.2
-	if (proto >= 477) return {34, 23, 2, 71, 82};   // 1.14 - 1.14.4
-	// 1.13 - 1.13.2 cbAddEntity (Spawn Object) still uses pre-1.14 object type IDs.
-	return {2, -1, 60, 91, 94};
-}
-
-bool isNonAttackableEntityType(int proto, int32_t type)
-{
-	const NonAttackableEntityIds ids = nonAttackableEntityIdsForProto(proto);
-	return (ids.item >= 0 && type == ids.item) ||
-	       (ids.experienceOrb >= 0 && type == ids.experienceOrb) ||
-	       (ids.arrow >= 0 && type == ids.arrow) ||
-	       (ids.spectralArrow >= 0 && type == ids.spectralArrow) ||
-	       (ids.trident >= 0 && type == ids.trident);
+	if (ser < 0)
+		return MetaSer::Unknown;
+	if (proto < 761) // 1.13 - 1.19.2 (no LONG at 2)
+	{
+		switch (ser)
+		{
+		case 0: return MetaSer::Byte;
+		case 1: return MetaSer::Int;
+		case 2: return MetaSer::Float;
+		case 3: return MetaSer::String;
+		case 4: return MetaSer::Component;
+		case 5: return MetaSer::OptComponent;
+		case 6: return MetaSer::ItemStack;
+		case 7: return MetaSer::Boolean;
+		case 8: return MetaSer::Rotations;
+		case 9: return MetaSer::BlockPos;
+		case 10: return MetaSer::OptBlockPos;
+		case 11: return MetaSer::Direction;
+		case 12: return MetaSer::OptUuid;
+		case 13: return MetaSer::BlockState;
+		case 14: return MetaSer::CompoundTag;
+		case 15: return MetaSer::Particle;
+		case 16: return (proto >= 477) ? MetaSer::VillagerData : MetaSer::Unknown;
+		case 17: return (proto >= 477) ? MetaSer::OptUInt : MetaSer::Unknown;
+		case 18: return (proto >= 477) ? MetaSer::Pose : MetaSer::Unknown;
+		case 19: return (proto >= 759) ? MetaSer::VarIntSimple : MetaSer::Unknown; // CatVariant
+		case 20: return (proto >= 759) ? MetaSer::VarIntSimple : MetaSer::Unknown; // FrogVariant
+		case 21: return (proto >= 759) ? MetaSer::OptGlobalPos : MetaSer::Unknown;
+		case 22: return (proto >= 759) ? MetaSer::VarIntSimple : MetaSer::Unknown; // PaintingVariant
+		default: return MetaSer::Unknown;
+		}
+	}
+	// 1.19.3+ (761+): LONG inserted at 2.
+	switch (ser)
+	{
+	case 0: return MetaSer::Byte;
+	case 1: return MetaSer::Int;
+	case 2: return MetaSer::Long;
+	case 3: return MetaSer::Float;
+	case 4: return MetaSer::String;
+	case 5: return MetaSer::Component;
+	case 6: return MetaSer::OptComponent;
+	case 7: return MetaSer::ItemStack;
+	case 8: return MetaSer::Boolean;
+	case 9: return MetaSer::Rotations;
+	case 10: return MetaSer::BlockPos;
+	case 11: return MetaSer::OptBlockPos;
+	case 12: return MetaSer::Direction;
+	case 13: return MetaSer::OptUuid;
+	case 14: return MetaSer::BlockState;
+	default: break;
+	}
+	if (proto == 761) // 1.19.3
+	{
+		switch (ser)
+		{
+		case 15: return MetaSer::CompoundTag;
+		case 16: return MetaSer::Particle;
+		case 17: return MetaSer::VillagerData;
+		case 18: return MetaSer::OptUInt;
+		case 19: return MetaSer::Pose;
+		case 20: case 21: case 23: return MetaSer::VarIntSimple;
+		case 22: return MetaSer::OptGlobalPos;
+		default: return MetaSer::Unknown;
+		}
+	}
+	if (proto <= 765) // 1.19.4 - 1.20.4: OPT_BLOCK_STATE at 15
+	{
+		switch (ser)
+		{
+		case 15: return MetaSer::OptBlockState;
+		case 16: return MetaSer::CompoundTag;
+		case 17: return MetaSer::Particle;
+		case 18: return MetaSer::VillagerData;
+		case 19: return MetaSer::OptUInt;
+		case 20: return MetaSer::Pose;
+		case 21: case 22: case 24: case 25: return MetaSer::VarIntSimple;
+		case 23: return MetaSer::OptGlobalPos;
+		case 26: return MetaSer::Vector3;
+		case 27: return MetaSer::Quaternion;
+		default: return MetaSer::Unknown;
+		}
+	}
+	if (proto <= 769) // 1.20.5 - 1.21.4: PARTICLES list at 18
+	{
+		switch (ser)
+		{
+		case 15: return MetaSer::OptBlockState;
+		case 16: return MetaSer::CompoundTag;
+		case 17: return MetaSer::Particle;
+		case 18: return MetaSer::Particles;
+		case 19: return MetaSer::VillagerData;
+		case 20: return MetaSer::OptUInt;
+		case 21: return MetaSer::Pose;
+		case 22: case 24: case 27: case 28: return MetaSer::VarIntSimple;
+		case 25: return MetaSer::OptGlobalPos;
+		case 29: return MetaSer::Vector3;
+		case 30: return MetaSer::Quaternion;
+		default: return MetaSer::Unknown;
+		}
+	}
+	// 1.21.5 - 26.3 (770..777): COMPOUND_TAG removed at 16 (verified via javap on 26.2).
+	switch (ser)
+	{
+	case 15: return MetaSer::OptBlockState;
+	case 16: return MetaSer::Particle;
+	case 17: return MetaSer::Particles;
+	case 18: return MetaSer::VillagerData;
+	case 19: return MetaSer::OptUInt;
+	case 20: return MetaSer::Pose;
+	default: return MetaSer::Unknown;
+	}
 }
 
 // 1.21.9+ (773+) Vec3.LP_STREAM_CODEC (verified in 26.2 LpVec3::read):
@@ -632,104 +733,151 @@ void skipVarLong(ByteCursor &c)
 	c.ok = false;
 }
 
-// Skip one SynchedEntityData$DataValue payload (verified in 26.2 EntityDataSerializers
-// and PrismarineJS protocol.json for 393..777). Used while scanning SetEntityData of
-// pending ItemEntity / ExperienceOrb spawns to reach DATA_ITEM / DATA_VALUE cleanly.
-bool skipEntityMetadataValue(ByteCursor &c, int32_t ser, int proto)
+bool skipEntityMetadataValue(ByteCursor &c, MetaSer kind, int proto)
 {
-	// 1.19.3+ (761+) inserted LONG (VarLong) at serializer ID 2, shifting >=2 by +1.
-	const bool hasLong = (proto >= 761);
-	const int32_t s = (hasLong && ser >= 3) ? (ser - 1) : ser;
-	if (hasLong && ser == 2)
+	switch (kind)
 	{
+	case MetaSer::Byte:
+	case MetaSer::Boolean:
+		(void)c.u8();
+		return c.ok;
+	case MetaSer::Int:
+	case MetaSer::Direction:
+	case MetaSer::BlockState:
+	case MetaSer::OptBlockState:
+	case MetaSer::OptUInt:
+	case MetaSer::Pose:
+	case MetaSer::VarIntSimple:
+		(void)c.varint();
+		return c.ok;
+	case MetaSer::Long:
 		skipVarLong(c);
 		return c.ok;
-	}
-	switch (s)
-	{
-	case 0: // BYTE
-		(void)c.u8();
-		return c.ok;
-	case 1: // INT (VarInt)
-		(void)c.varint();
-		return c.ok;
-	case 2: // FLOAT
+	case MetaSer::Float:
 		(void)c.f32();
 		return c.ok;
-	case 3: // STRING
+	case MetaSer::String:
 		(void)c.utf8String();
 		return c.ok;
-	case 4: // COMPONENT (NBT >= 1.20.3/765, JSON string < 765)
+	case MetaSer::Component:
 		return (proto >= 765) ? skipJavaNbtRoot(c, false) : (void(c.utf8String()), c.ok);
-	case 5: // OPTIONAL_COMPONENT
+	case MetaSer::OptComponent:
 		if (c.u8() == 0) return c.ok;
 		return (proto >= 765) ? skipJavaNbtRoot(c, false) : (void(c.utf8String()), c.ok);
-	case 7: // BOOLEAN
-		(void)c.u8();
-		return c.ok;
-	case 8: // ROTATIONS (3 floats)
+	case MetaSer::Rotations:
+	case MetaSer::Vector3:
 		(void)c.f32(); (void)c.f32(); (void)c.f32();
 		return c.ok;
-	case 9: // BLOCK_POS (i64)
+	case MetaSer::Quaternion:
+		(void)c.f32(); (void)c.f32(); (void)c.f32(); (void)c.f32();
+		return c.ok;
+	case MetaSer::BlockPos:
 		(void)c.i64();
 		return c.ok;
-	case 10: // OPTIONAL_BLOCK_POS
+	case MetaSer::OptBlockPos:
 		if (c.u8() != 0) (void)c.i64();
 		return c.ok;
-	case 11: // DIRECTION (VarInt)
-		(void)c.varint();
-		return c.ok;
-	case 12: // OPTIONAL_UUID / OPTIONAL_LIVING_ENTITY_REFERENCE (bool + 16 bytes)
+	case MetaSer::OptUuid:
 		if (c.u8() != 0)
 		{
 			uint8_t u[16];
 			if (!c.bytes(u, 16)) return false;
 		}
 		return c.ok;
-	case 13: // BLOCK_STATE (VarInt)
-	case 14: // OPTIONAL_BLOCK_STATE (1.19.4+) or COMPOUND_TAG (<1.19.4)
-		if (proto >= 762 || s == 13)
-		{
-			(void)c.varint();
-			return c.ok;
-		}
-		return skipJavaNbtRoot(c, true);
-	default:
-		break;
-	}
-	// POSE (VarInt) and OPTIONAL_UNSIGNED_INT (VarInt):
-	// 1.14-1.19.2: POSE=18; 1.19.3-1.20.4: POSE=19, OPT_UINT=18; 1.20.5-26.3: POSE=20, OPT_UINT=19.
-	const int32_t poseSer = (proto >= 766) ? 20 : ((proto >= 761) ? 19 : 18);
-	const int32_t optUIntSer = (proto >= 766) ? 19 : ((proto >= 761) ? 18 : -1);
-	if (ser == poseSer || (optUIntSer >= 0 && ser == optUIntSer))
+	case MetaSer::CompoundTag:
+		return skipJavaNbtRoot(c, proto < 764);
+	case MetaSer::Particles:
 	{
-		(void)c.varint();
-		return c.ok;
+		// Empty list (0 active potion particles on normal mobs) is a single 0x00 VarInt.
+		const int32_t cnt = c.varint();
+		return c.ok && cnt == 0;
 	}
-	return false;
+	case MetaSer::VillagerData:
+		(void)c.varint(); (void)c.varint(); (void)c.varint();
+		return c.ok;
+	case MetaSer::OptGlobalPos:
+		if (c.u8() != 0)
+		{
+			(void)c.utf8String();
+			(void)c.i64();
+		}
+		return c.ok;
+	default:
+		return false;
+	}
 }
 
-uint8_t modernMobTypeToNative(int32_t kind)
+inline void dw61Byte(ByteWriter &w, uint8_t slot, int8_t val)
 {
-	// Best-effort compact mapping for Living/Animal/Monster models in native 1.2.5
-	if (kind >= 90 && kind <= 96) return static_cast<uint8_t>(kind);
-	switch (kind)
+	w.u8(static_cast<uint8_t>((0u << 5) | (slot & 0x1Fu)));
+	w.i8(val);
+}
+
+inline void dw61Int(ByteWriter &w, uint8_t slot, int32_t val)
+{
+	w.u8(static_cast<uint8_t>((2u << 5) | (slot & 0x1Fu)));
+	w.i32(val);
+}
+
+inline void dw61String(ByteWriter &w, uint8_t slot, const std::string &s)
+{
+	w.u8(static_cast<uint8_t>((4u << 5) | (slot & 0x1Fu)));
+	w.str16BE(truncateUtf8Safe(s, 64));
+}
+
+inline void dw61ItemStack(ByteWriter &w, uint8_t slot, int16_t id, int8_t cnt, int16_t dmg)
+{
+	w.u8(static_cast<uint8_t>((5u << 5) | (slot & 0x1Fu)));
+	if (id < 0 || cnt <= 0)
 	{
-	case 0: return 90;  // Pig/Allay fallback
-	case 12: return 50; // Creeper
-	case 17: return 92; // Cow
-	case 23: return 93; // Chicken
-	case 40: return 90; // Pig
-	case 44: return 54; // Zombie
-	case 49: return 51; // Skeleton
-	case 51: return 52; // Spider
-	case 52: return 91; // Sheep
-	case 55: return 55; // Slime
-	case 58: return 58; // Enderman
-	case 60: return 95; // Wolf
-	case 64: return 57; // ZombiePigman
-	case 67: return 53; // Giant
-	default: return 90; // Passive/biped safe fallback
+		w.i16(-1);
+		return;
+	}
+	w.i16(id);
+	w.i8(cnt);
+	w.i16(dmg);
+	w.i16(-1); // Protocol 61 ItemStack always ends with NBT length short (-1 = no NBT)
+}
+
+inline int32_t modernDirToHangingDir152(int32_t modernDir)
+{
+	// Modern Direction 3D data value: 0=Down, 1=Up, 2=North, 3=South, 4=West, 5=East
+	// Native 1.5.2 EntityHanging direction: 0=South, 1=West, 2=North, 3=East
+	switch (modernDir)
+	{
+	case 2: return 2;
+	case 3: return 0;
+	case 4: return 1;
+	case 5: return 3;
+	default: return 0;
+	}
+}
+
+inline bool isAgeableNativeMob(uint8_t nativeId)
+{
+	switch (nativeId)
+	{
+	case 90: case 91: case 92: case 93: case 95: case 96: case 98:
+	case 107: case 111: case 120:
+		return true;
+	default:
+		return false;
+	}
+}
+
+inline int32_t modernVillagerProfToNative152(int32_t prof)
+{
+	// Modern minecraft:villager_profession: 0=none, 1=armorer, 2=butcher, 3=cartographer,
+	// 4=cleric, 5=farmer, 6=fisherman, 7=fletcher, 8=leatherworker, 9=librarian,
+	// 10=mason, 11=nitwit, 12=shepherd, 13=toolsmith, 14=weaponsmith.
+	// Native 1.5.2 EntityVillager professions: 0=farmer, 1=librarian, 2=priest, 3=smith, 4=butcher.
+	switch (prof)
+	{
+	case 1: case 13: case 14: return 3; // smith
+	case 2: case 8: return 4;           // butcher
+	case 3: case 9: return 1;           // librarian
+	case 4: return 2;                   // priest
+	default: return 0;                  // farmer
 	}
 }
 
@@ -809,6 +957,11 @@ bool ModernJavaAdapter::pollEncryptionActivated()
 void ModernJavaAdapter::pushNative(uint8_t id, const std::vector<uint8_t> &payload)
 {
 	decodeNative29ToPackets61(id, payload.data(), payload.size(), pendingNative_);
+}
+
+void ModernJavaAdapter::pushNative61(uint8_t id, const std::vector<uint8_t> &payload)
+{
+	decodeWire61ToPackets(id, payload.data(), payload.size(), pendingNative_);
 }
 
 void ModernJavaAdapter::pushKick(const std::string &msg)
@@ -1436,7 +1589,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			std::lock_guard<PlatformMutex> guard(stateLock_);
 			openWindows_.clear();
 			containerStateIds_.clear();
-			entityKinds_.clear();
+			entityMappings_.clear();
 		}
 		pendingObjects_.clear();
 
@@ -1533,8 +1686,8 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			std::lock_guard<PlatformMutex> guard(stateLock_);
 			openWindows_.clear();
 			containerStateIds_.clear();
-			// Clear entities from the previous dimension so old EIDs cannot linger in entityKinds_.
-			entityKinds_.clear();
+			// Clear entities from the previous dimension so old EIDs cannot linger in entityMappings_.
+			entityMappings_.clear();
 		}
 		pendingObjects_.clear();
 
@@ -1974,28 +2127,33 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		const double x = c.f64(), y = c.f64(), z = c.f64();
 		if (targetProto_ >= 773) skipLpVec3(c); // 1.21.9+ movement precedes rotations
 		const int8_t pitch = c.i8(), yaw = c.i8();
-		if (targetProto_ >= 759) (void)c.i8(); // headYaw
+		const int8_t headYaw = (targetProto_ >= 759) ? c.i8() : yaw;
 		const int32_t data = (targetProto_ >= 477) ? c.varint() : c.i32();
+		int16_t vx = 0, vy = 0, vz = 0;
+		if (targetProto_ < 773 && c.left >= 6)
+		{
+			vx = c.i16(); vy = c.i16(); vz = c.i16();
+		}
 		if (!c.ok) return;
+
+		// Per-protocol minecraft:entity_type table (393..777). In 1.13 (<477), cbAddEntity still
+		// carries pre-1.14 object IDs while mobs arrive via cbAddMob.
+		const ModernEntityMapping mapped = (targetProto_ >= 477)
+		                                       ? lookupModernEntityType(targetProto_, type)
+		                                       : lookupLegacyObject113(type);
 		{
 			std::lock_guard<PlatformMutex> guard(stateLock_);
-			entityKinds_[eid] = type;
+			entityMappings_[eid] = mapped;
 		}
-		if (y < -16.0 || y > 272.0) return;
+		if (mapped.kind == ModernEntityKind::Skip || y < -16.0 || y > 272.0)
+			return;
 		const int32_t fx = static_cast<int32_t>(std::floor(x * 32.0));
 		const int32_t fy = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, y)) * 32.0));
 		const int32_t fz = static_cast<int32_t>(std::floor(z * 32.0));
-		// Never spawn ItemEntity, ExperienceOrb, or AbstractArrow as Packet24MobSpawn (Pig):
-		// a Pig has an attackable hitbox, so left-clicking near a dropped item or arrow made
-		// 1.5.2 send Packet7UseEntity(act=1) and 26.2 immediately kicked with
-		// "Attempting to attack an invalid entity" (ServerGamePacketListenerImpl::handleAttack).
-		// Use the matching non-collidable native spawn packets instead.
-		const NonAttackableEntityIds na = nonAttackableEntityIdsForProto(targetProto_);
-		if (na.item >= 0 && type == na.item)
+
+		if (mapped.kind == ModernEntityKind::Item)
 		{
-			// Defer Packet21PickupSpawn until ClientboundSetEntityDataPacket delivers
-			// ItemEntity.DATA_ITEM (works identically on 1.5.2 and 1.2.5 where EntityItem
-			// does not use DataWatcher for its ItemStack).
+			// Defer Packet21PickupSpawn until ClientboundSetEntityDataPacket delivers ItemEntity.DATA_ITEM.
 			if (pendingObjects_.size() >= 512)
 				pendingObjects_.clear();
 			PendingObject po{};
@@ -2005,22 +2163,9 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			pendingObjects_[eid] = po;
 			return;
 		}
-		if ((na.arrow >= 0 && type == na.arrow) ||
-		    (na.spectralArrow >= 0 && type == na.spectralArrow) ||
-		    (na.trident >= 0 && type == na.trident))
-		{
-			ByteWriter w;
-			w.i32(eid);
-			w.i8(60); // native Packet23VehicleSpawn type 60 = EntityArrow
-			w.i32(fx); w.i32(fy); w.i32(fz);
-			w.i32(0); // throwerEntityId = 0 (no trailing velocity shorts)
-			pushNative(23, w.buf);
-			return;
-		}
-		if (na.experienceOrb >= 0 && type == na.experienceOrb)
+		if (mapped.kind == ModernEntityKind::ExpOrb)
 		{
 			// 1.21.5+ (770+) spawns ExperienceOrb via AddEntity + SetEntityData(DATA_VALUE).
-			// Defer Packet26EntityExpOrb until SetEntityData supplies the real XP count.
 			if (pendingObjects_.size() >= 512)
 				pendingObjects_.clear();
 			PendingObject po{};
@@ -2030,13 +2175,90 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			pendingObjects_[eid] = po;
 			return;
 		}
-		ByteWriter w;
-		w.i32(eid); w.u8(modernMobTypeToNative(type));
-		w.i32(fx); w.i32(fy); w.i32(fz);
-		w.i8(yaw); w.i8(pitch); w.i8(yaw);
-		w.u8(127);
-		(void)data;
-		pushNative(24, w.buf);
+		if (mapped.kind == ModernEntityKind::Player)
+		{
+			// 1.20.2+ (764+) merged SpawnPlayer into AddEntity (type == minecraft:player).
+			const std::string key = uuidToString(uuid);
+			std::string nm = "Player";
+			const auto it = playerNames_.find(key);
+			if (it != playerNames_.end()) nm = it->second;
+			ByteWriter w;
+			w.i32(eid); w.str16BE(truncateUtf8Safe(nm, 16));
+			w.i32(fx); w.i32(fy); w.i32(fz);
+			w.i8(yaw); w.i8(pitch); w.i16(0);
+			pushNative(20, w.buf);
+			return;
+		}
+		if (mapped.kind == ModernEntityKind::NonAttackableArrow)
+		{
+			ByteWriter w;
+			w.i32(eid); w.i8(60); // EntityArrow
+			w.i32(fx); w.i32(fy); w.i32(fz);
+			w.i8(pitch); w.i8(yaw);
+			w.i32(0); // throwerEntityId = 0 (no trailing velocity shorts)
+			pushNative61(23, w.buf);
+			return;
+		}
+		if (mapped.kind == ModernEntityKind::FallingBlock)
+		{
+			const uint16_t packed = table_.mapBlockState(static_cast<uint32_t>(data));
+			int32_t bid = static_cast<int32_t>(packed >> 4);
+			const int32_t meta = static_cast<int32_t>(packed & 0xF);
+			if (bid <= 0) bid = 12; // Sand fallback if mapped to air
+			const int32_t data61 = (meta << 16) | (bid & 0xFFFF);
+			ByteWriter w;
+			w.i32(eid); w.i8(70); // EntityFallingSand
+			w.i32(fx); w.i32(fy); w.i32(fz);
+			w.i8(pitch); w.i8(yaw);
+			w.i32(data61);
+			if (data61 > 0) { w.i16(vx); w.i16(vy); w.i16(vz); }
+			pushNative61(23, w.buf);
+			return;
+		}
+		if (mapped.kind == ModernEntityKind::ItemFrame)
+		{
+			// Emit direct wire-61 Packet23 type 71 (bypassing Legacy29Bridge which maps wire-29 71 -> gravel).
+			const int32_t dir61 = modernDirToHangingDir152(data);
+			ByteWriter w;
+			w.i32(eid); w.i8(71); // EntityItemFrame
+			w.i32(fx); w.i32(fy); w.i32(fz);
+			w.i8(pitch); w.i8(yaw);
+			w.i32(dir61);
+			if (dir61 > 0) { w.i16(0); w.i16(0); w.i16(0); }
+			pushNative61(23, w.buf);
+			return;
+		}
+		if (mapped.kind == ModernEntityKind::Object)
+		{
+			int32_t data61 = 0;
+			if (mapped.nativeId == 10) // Minecart subtype (0=rideable..5=hopper)
+				data61 = (targetProto_ < 477) ? data : static_cast<int32_t>(mapped.variant);
+			else if (mapped.nativeId == 63 || mapped.nativeId == 64 || mapped.nativeId == 66)
+				data61 = 1; // Fireball/SmallFireball/WitherSkull consume velocity shorts
+			ByteWriter w;
+			w.i32(eid); w.i8(static_cast<int8_t>(mapped.nativeId));
+			w.i32(fx); w.i32(fy); w.i32(fz);
+			w.i8(pitch); w.i8(yaw);
+			w.i32(data61);
+			if (data61 > 0) { w.i16(vx); w.i16(vy); w.i16(vz); }
+			pushNative61(23, w.buf);
+			return;
+		}
+		if (mapped.kind == ModernEntityKind::Mob)
+		{
+			ByteWriter w;
+			w.i32(eid); w.u8(mapped.nativeId);
+			w.i32(fx); w.i32(fy); w.i32(fz);
+			w.i8(yaw); w.i8(pitch); w.i8(headYaw);
+			w.i16(vx); w.i16(vy); w.i16(vz);
+			// Apply subtype DataWatcher defaults (wither_skeleton, zombie_villager, cat)
+			if (mapped.nativeId == 51 && mapped.variant == 1) dw61Byte(w, 13, 1);      // Wither Skeleton
+			else if (mapped.nativeId == 54 && mapped.variant == 1) dw61Byte(w, 13, 1); // Zombie Villager
+			else if (mapped.nativeId == 98 && mapped.variant == 1) dw61Byte(w, 18, 1); // Cat skin on Ocelot
+			w.u8(0x7Fu);
+			pushNative61(24, w.buf);
+			return;
+		}
 		return;
 	}
 	if (tbl.cbAddExpOrb >= 0 && wid == tbl.cbAddExpOrb)
@@ -2046,11 +2268,9 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		const double x = c.f64(), y = c.f64(), z = c.f64();
 		const int16_t xp = c.i16();
 		if (!c.ok || y < -16.0 || y > 272.0) return;
-		const NonAttackableEntityIds na = nonAttackableEntityIdsForProto(targetProto_);
-		if (na.experienceOrb >= 0)
 		{
 			std::lock_guard<PlatformMutex> guard(stateLock_);
-			entityKinds_[eid] = na.experienceOrb;
+			entityMappings_[eid] = {ModernEntityKind::ExpOrb, 0, 0};
 		}
 		const int32_t fx = static_cast<int32_t>(std::floor(x * 32.0));
 		const int32_t fy = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, y)) * 32.0));
@@ -2066,17 +2286,124 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		const int32_t eid = c.varint();
 		if (!c.ok) return;
 		const auto pit = pendingObjects_.find(eid);
-		if (pit == pendingObjects_.end())
+		if (pit != pendingObjects_.end())
+		{
+			const PendingObject po = pit->second;
+			const int32_t fx = static_cast<int32_t>(std::floor(po.x * 32.0));
+			const int32_t fy = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, po.y)) * 32.0));
+			const int32_t fz = static_cast<int32_t>(std::floor(po.z * 32.0));
+			// ItemEntity.DATA_ITEM index: 6 in 1.13, 7 in 1.14-1.16.5, 8 in 1.17-26.3 (verified in 26.2 jar).
+			const uint8_t itemMetaIdx = (targetProto_ >= 755) ? 8u : ((targetProto_ >= 477) ? 7u : 6u);
+			bool parseAborted = false;
+			while (c.ok && c.left > 0)
+			{
+				const uint8_t idx = c.u8();
+				if (!c.ok || idx == 0xFFu)
+					break;
+				const int32_t ser = c.varint();
+				if (!c.ok)
+				{
+					parseAborted = true;
+					break;
+				}
+				const MetaSer mk = resolveMetaSerializer(targetProto_, ser);
+				if (po.nativeObjType == 21 && idx == itemMetaIdx && mk == MetaSer::ItemStack)
+				{
+					int32_t wireItemId = -1; int8_t cnt = 1; int16_t dmg = 0;
+					(void)readWireSlot(c, wireItemId, cnt, dmg);
+					if (wireItemId >= 0)
+					{
+						OcProtoItem mapped = table_.mapItem(wireItemId);
+						if (!nativeItemExistsSafe(mapped.id))
+							mapped = {1, 0};
+						ByteWriter w;
+						w.i32(eid);
+						w.i16(mapped.id);
+						w.i8(cnt > 0 ? cnt : 1);
+						w.i16(mapped.damage != 0 ? mapped.damage : dmg);
+						w.i32(fx); w.i32(fy); w.i32(fz);
+						w.i8(0); w.i8(0); w.i8(0);
+						pushNative(21, w.buf);
+						pendingObjects_.erase(pit);
+					}
+					return;
+				}
+				if (po.nativeObjType == 26 && idx == 8u && mk == MetaSer::Int)
+				{
+					const int32_t xp = c.varint();
+					if (!c.ok)
+					{
+						parseAborted = true;
+						break;
+					}
+					const int16_t clampedXp = static_cast<int16_t>(std::max<int32_t>(1, std::min<int32_t>(32767, xp)));
+					ByteWriter w;
+					w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
+					w.i16(clampedXp);
+					pushNative(26, w.buf);
+					pendingObjects_.erase(pit);
+					return;
+				}
+				if (mk == MetaSer::ItemStack)
+				{
+					int32_t dummyId = -1; int8_t dummyCnt = 0; int16_t dummyDmg = 0;
+					if (!readWireSlot(c, dummyId, dummyCnt, dummyDmg))
+					{
+						parseAborted = true;
+						break;
+					}
+				}
+				else if (!skipEntityMetadataValue(c, mk, targetProto_))
+				{
+					parseAborted = true;
+					break;
+				}
+			}
+			if (parseAborted || po.nativeObjType == 26)
+			{
+				if (po.nativeObjType == 21)
+				{
+					ByteWriter w;
+					w.i32(eid); w.i16(1); w.i8(1); w.i16(0);
+					w.i32(fx); w.i32(fy); w.i32(fz);
+					w.i8(0); w.i8(0); w.i8(0);
+					pushNative(21, w.buf);
+				}
+				else if (po.nativeObjType == 26)
+				{
+					ByteWriter w;
+					w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
+					w.i16(1);
+					pushNative(26, w.buf);
+				}
+				pendingObjects_.erase(pit);
+			}
 			return;
-		const PendingObject po = pit->second;
-		const int32_t fx = static_cast<int32_t>(std::floor(po.x * 32.0));
-		const int32_t fy = static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, po.y)) * 32.0));
-		const int32_t fz = static_cast<int32_t>(std::floor(po.z * 32.0));
-		// ItemEntity.DATA_ITEM index: 6 in 1.13, 7 in 1.14-1.16.5, 8 in 1.17-26.3 (verified in 26.2 jar).
-		const uint8_t itemMetaIdx = (targetProto_ >= 755) ? 8u : ((targetProto_ >= 477) ? 7u : 6u);
-		// EntityDataSerializers.ITEM_STACK ID: 6 in <1.19.3, 7 in 1.19.3-26.3 (LONG inserted at 2 in 761).
-		const int32_t itemStackSer = (targetProto_ >= 761) ? 7 : 6;
-		bool parseAborted = false;
+		}
+
+		// Translate tracked Mob / ItemFrame metadata to native 1.5.2 protocol-61 Packet40EntityMetadata.
+		ModernEntityMapping mapped{};
+		{
+			std::lock_guard<PlatformMutex> guard(stateLock_);
+			const auto it = entityMappings_.find(eid);
+			if (it == entityMappings_.end())
+				return;
+			mapped = it->second;
+		}
+		if (mapped.kind != ModernEntityKind::Mob && mapped.kind != ModernEntityKind::ItemFrame)
+			return;
+
+		// Mob subclass SynchedEntityData base offset:
+		// 1.13: 12, 1.14: 14, 1.15-1.16.5: 15, 1.17-26.3: 16.
+		const uint8_t mobBase = (targetProto_ >= 755) ? 16u :
+		                        (targetProto_ >= 573) ? 15u :
+		                        (targetProto_ >= 477) ? 14u : 12u;
+		const uint8_t frameBase = (targetProto_ >= 755) ? 8u : ((targetProto_ >= 477) ? 7u : 6u);
+
+		ByteWriter out;
+		out.i32(eid);
+		int emitted = 0;
+
 		while (c.ok && c.left > 0)
 		{
 			const uint8_t idx = c.u8();
@@ -2084,87 +2411,216 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				break;
 			const int32_t ser = c.varint();
 			if (!c.ok)
-			{
-				parseAborted = true;
 				break;
-			}
-			if (po.nativeObjType == 21 && idx == itemMetaIdx && ser == itemStackSer)
+			const MetaSer mk = resolveMetaSerializer(targetProto_, ser);
+			bool consumed = false;
+
+			// Base Entity shared flags (index 0: fire|sneak|sprint|invis)
+			if (idx == 0u && mk == MetaSer::Byte)
 			{
-				int32_t wireItemId = -1; int8_t cnt = 1; int16_t dmg = 0;
-				// Note: readWireSlot fills wireItemId and cnt BEFORE skipSlotComponents1205, so
-				// even items with complex 1.20.5+ components (enchantments/names/trims) still
-				// resolve to their real native item ID instead of falling back to stone.
-				(void)readWireSlot(c, wireItemId, cnt, dmg);
-				if (wireItemId >= 0)
+				const uint8_t flags = c.u8();
+				consumed = true;
+				if (c.ok)
 				{
-					OcProtoItem mapped = table_.mapItem(wireItemId);
-					if (!nativeItemExistsSafe(mapped.id))
-						mapped = {1, 0};
-					ByteWriter w;
-					w.i32(eid);
-					w.i16(mapped.id);
-					w.i8(cnt > 0 ? cnt : 1);
-					w.i16(mapped.damage != 0 ? mapped.damage : dmg);
-					w.i32(fx); w.i32(fy); w.i32(fz);
-					w.i8(0); w.i8(0); w.i8(0);
-					pushNative(21, w.buf);
-					pendingObjects_.erase(pit);
+					dw61Byte(out, 0, static_cast<int8_t>(flags & 0x2Bu));
+					++emitted;
 				}
-				return;
 			}
-			if (po.nativeObjType == 26 && idx == 8u && ser == 1)
+			else if (mapped.kind == ModernEntityKind::Mob && idx == 2u && mk == MetaSer::OptComponent)
 			{
-				// ExperienceOrb.DATA_VALUE (INT/VarInt at index 8 in 1.21.5-26.3, verified in 26.2 jar).
-				const int32_t xp = c.varint();
-				if (!c.ok)
+				const bool present = (c.u8() != 0);
+				std::string name;
+				if (present)
+					name = (targetProto_ >= 765) ? extractJavaNbtTextComponent(c, false) : chatJsonToLegacy(c.utf8String());
+				consumed = true;
+				if (c.ok && present && !name.empty())
 				{
-					parseAborted = true;
+					dw61String(out, 5, name);
+					++emitted;
+				}
+			}
+			else if (mapped.kind == ModernEntityKind::Mob && idx == 3u && mk == MetaSer::Boolean)
+			{
+				const uint8_t vis = c.u8();
+				consumed = true;
+				if (c.ok)
+				{
+					dw61Byte(out, 6, vis ? 1 : 0);
+					++emitted;
+				}
+			}
+			else if (mapped.kind == ModernEntityKind::ItemFrame)
+			{
+				if (idx == frameBase && mk == MetaSer::ItemStack)
+				{
+					int32_t wireId = -1; int8_t cnt = 1; int16_t dmg = 0;
+					const bool okSlot = readWireSlot(c, wireId, cnt, dmg);
+					consumed = true;
+					if (wireId >= 0)
+					{
+						OcProtoItem itm = table_.mapItem(wireId);
+						if (!nativeItemExistsSafe(itm.id)) itm = {1, 0};
+						dw61ItemStack(out, 2, itm.id, cnt > 0 ? cnt : 1, itm.damage != 0 ? itm.damage : dmg);
+						++emitted;
+					}
+					if (!okSlot) break;
+				}
+				else if (idx == frameBase + 1u && mk == MetaSer::Int)
+				{
+					const int32_t rot = c.varint();
+					consumed = true;
+					if (c.ok)
+					{
+						dw61Byte(out, 3, static_cast<int8_t>((rot >> 1) & 3));
+						++emitted;
+					}
+				}
+			}
+			else if (mapped.kind == ModernEntityKind::Mob)
+			{
+				const uint8_t nid = mapped.nativeId;
+				if (nid == 50) // Creeper: swell state + charged
+				{
+					if (idx == mobBase && mk == MetaSer::Int)
+					{
+						const int32_t st = c.varint();
+						consumed = true;
+						if (c.ok) { dw61Byte(out, 16, static_cast<int8_t>(st >= 0 ? 1 : -1)); ++emitted; }
+					}
+					else if (idx == mobBase + 1u && mk == MetaSer::Boolean)
+					{
+						const uint8_t pow = c.u8();
+						consumed = true;
+						if (c.ok) { dw61Byte(out, 17, pow ? 1 : 0); ++emitted; }
+					}
+				}
+				else if (nid == 54) // Zombie (and Drowned/Husk/ZombieVillager): baby flag
+				{
+					if (idx == mobBase && mk == MetaSer::Boolean)
+					{
+						const uint8_t baby = c.u8();
+						consumed = true;
+						if (c.ok) { dw61Byte(out, 12, baby ? 1 : 0); ++emitted; }
+					}
+				}
+				else if (nid == 55 || nid == 62) // Slime / MagmaCube: size (26.2/776+ AbstractCubeMob extends AgeableMob -> +2)
+				{
+					const uint8_t slimeSizeIdx = (targetProto_ >= 776) ? static_cast<uint8_t>(mobBase + 2u) : mobBase;
+					if (idx == slimeSizeIdx && mk == MetaSer::Int)
+					{
+						const int32_t sz = std::max<int32_t>(1, std::min<int32_t>(12, c.varint()));
+						consumed = true;
+						if (c.ok) { dw61Byte(out, 16, static_cast<int8_t>(sz)); ++emitted; }
+					}
+				}
+				else if (nid == 58) // Enderman: carried block + screaming
+				{
+					if (idx == mobBase && (mk == MetaSer::OptBlockState || mk == MetaSer::BlockState))
+					{
+						const int32_t st = c.varint();
+						consumed = true;
+						if (c.ok)
+						{
+							if (st <= 0)
+							{
+								dw61Byte(out, 16, 0); dw61Byte(out, 17, 0);
+							}
+							else
+							{
+								const uint16_t p = table_.mapBlockState(static_cast<uint32_t>(st));
+								const uint16_t bid = p >> 4;
+								dw61Byte(out, 16, static_cast<int8_t>(bid < 256 ? bid : 1));
+								dw61Byte(out, 17, static_cast<int8_t>(p & 0xF));
+							}
+							++emitted;
+						}
+					}
+					else if (idx == mobBase + 1u && mk == MetaSer::Boolean)
+					{
+						const uint8_t scr = c.u8();
+						consumed = true;
+						if (c.ok) { dw61Byte(out, 18, scr ? 1 : 0); ++emitted; }
+					}
+				}
+				else if (nid == 65 || nid == 61) // Bat (hanging) / Blaze (onFire)
+				{
+					if (idx == mobBase && mk == MetaSer::Byte)
+					{
+						const uint8_t fl = c.u8();
+						consumed = true;
+						if (c.ok) { dw61Byte(out, 16, static_cast<int8_t>(fl)); ++emitted; }
+					}
+				}
+				else if (nid == 56) // Ghast: charging
+				{
+					if (idx == mobBase && mk == MetaSer::Boolean)
+					{
+						const uint8_t ch = c.u8();
+						consumed = true;
+						if (c.ok) { dw61Byte(out, 16, ch ? 1 : 0); ++emitted; }
+					}
+				}
+				else if (nid == 109) // Piglin: AbstractPiglin has immune at mobBase+0, baby at mobBase+1
+				{
+					if (idx == mobBase + 1u && mk == MetaSer::Boolean)
+					{
+						const uint8_t baby = c.u8();
+						consumed = true;
+						if (c.ok) { dw61Byte(out, 17, baby ? 1 : 0); ++emitted; }
+					}
+				}
+				else if (isAgeableNativeMob(nid))
+				{
+					// 26.1+ (775+) inserted AgeableMob.AGE_LOCKED at mobBase+1 (verified in 26.2 jar).
+					const uint8_t ageShift = (targetProto_ >= 775) ? 1u : 0u;
+					if (idx == mobBase && mk == MetaSer::Boolean)
+					{
+						const uint8_t baby = c.u8();
+						consumed = true;
+						if (c.ok) { dw61Int(out, 12, baby ? -24000 : 0); ++emitted; }
+					}
+					else if (nid == 91 && idx == mobBase + 1u + ageShift && mk == MetaSer::Byte) // Sheep wool color + sheared
+					{
+						const uint8_t wool = c.u8();
+						consumed = true;
+						if (c.ok) { dw61Byte(out, 16, static_cast<int8_t>(wool & 0x1Fu)); ++emitted; }
+					}
+					else if (nid == 90 && idx == mobBase + 1u + ageShift && mk == MetaSer::Boolean) // Pig saddle
+					{
+						const uint8_t sad = c.u8();
+						consumed = true;
+						if (c.ok) { dw61Byte(out, 16, sad ? 1 : 0); ++emitted; }
+					}
+					else if (nid == 120 && idx == mobBase + 2u + ageShift && mk == MetaSer::VillagerData) // Villager profession
+					{
+						(void)c.varint(); // villager type
+						const int32_t prof = c.varint();
+						(void)c.varint(); // level
+						consumed = true;
+						if (c.ok) { dw61Int(out, 16, modernVillagerProfToNative152(prof)); ++emitted; }
+					}
+				}
+			}
+
+			if (!consumed)
+			{
+				if (mk == MetaSer::ItemStack)
+				{
+					int32_t dId = -1; int8_t dCnt = 0; int16_t dDmg = 0;
+					if (!readWireSlot(c, dId, dCnt, dDmg))
+						break;
+				}
+				else if (!skipEntityMetadataValue(c, mk, targetProto_))
+				{
 					break;
 				}
-				const int16_t clampedXp = static_cast<int16_t>(std::max<int32_t>(1, std::min<int32_t>(32767, xp)));
-				ByteWriter w;
-				w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
-				w.i16(clampedXp);
-				pushNative(26, w.buf);
-				pendingObjects_.erase(pit);
-				return;
-			}
-			if (ser == itemStackSer)
-			{
-				int32_t dummyId = -1; int8_t dummyCnt = 0; int16_t dummyDmg = 0;
-				if (!readWireSlot(c, dummyId, dummyCnt, dummyDmg))
-				{
-					parseAborted = true;
-					break;
-				}
-			}
-			else if (!skipEntityMetadataValue(c, ser, targetProto_))
-			{
-				parseAborted = true;
-				break;
 			}
 		}
-		// Fallback: if metadata parsing hit an unknown serializer before DATA_ITEM/DATA_VALUE,
-		// or an ExperienceOrb had default value (omitted from SetEntityData), spawn fallback now
-		// so the entity never disappears silently.
-		if (parseAborted || po.nativeObjType == 26)
+
+		if (emitted > 0)
 		{
-			if (po.nativeObjType == 21)
-			{
-				ByteWriter w;
-				w.i32(eid); w.i16(1); w.i8(1); w.i16(0);
-				w.i32(fx); w.i32(fy); w.i32(fz);
-				w.i8(0); w.i8(0); w.i8(0);
-				pushNative(21, w.buf);
-			}
-			else if (po.nativeObjType == 26)
-			{
-				ByteWriter w;
-				w.i32(eid); w.i32(fx); w.i32(fy); w.i32(fz);
-				w.i16(1);
-				pushNative(26, w.buf);
-			}
-			pendingObjects_.erase(pit);
+			out.u8(0x7Fu);
+			pushNative61(40, out.buf);
 		}
 		return;
 	}
@@ -2176,19 +2632,29 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		const int32_t type = c.varint();
 		const double x = c.f64(), y = c.f64(), z = c.f64();
 		const int8_t yaw = c.i8(), pitch = c.i8(), hyaw = c.i8();
+		int16_t vx = 0, vy = 0, vz = 0;
+		if (c.left >= 6) { vx = c.i16(); vy = c.i16(); vz = c.i16(); }
 		if (!c.ok || y < -16.0 || y > 272.0) return;
+
+		const ModernEntityMapping mapped = lookupModernEntityType(targetProto_, type);
 		{
 			std::lock_guard<PlatformMutex> guard(stateLock_);
-			entityKinds_[eid] = type;
+			entityMappings_[eid] = mapped;
 		}
+		if (mapped.kind != ModernEntityKind::Mob)
+			return;
 		ByteWriter w;
-		w.i32(eid); w.u8(modernMobTypeToNative(type));
+		w.i32(eid); w.u8(mapped.nativeId);
 		w.i32(static_cast<int32_t>(std::floor(x * 32.0)));
 		w.i32(static_cast<int32_t>(std::floor(std::max(0.0, std::min(255.0, y)) * 32.0)));
 		w.i32(static_cast<int32_t>(std::floor(z * 32.0)));
 		w.i8(yaw); w.i8(pitch); w.i8(hyaw);
-		w.u8(127);
-		pushNative(24, w.buf);
+		w.i16(vx); w.i16(vy); w.i16(vz);
+		if (mapped.nativeId == 51 && mapped.variant == 1) dw61Byte(w, 13, 1);      // Wither Skeleton
+		else if (mapped.nativeId == 54 && mapped.variant == 1) dw61Byte(w, 13, 1); // Zombie Villager
+		else if (mapped.nativeId == 98 && mapped.variant == 1) dw61Byte(w, 18, 1); // Cat skin on Ocelot
+		w.u8(0x7Fu);
+		pushNative61(24, w.buf);
 		return;
 	}
 	if (wid == tbl.cbRemoveEntities)
@@ -2199,7 +2665,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			const int32_t eid = c.varint();
 			{
 				std::lock_guard<PlatformMutex> guard(stateLock_);
-				entityKinds_.erase(eid);
+				entityMappings_.erase(eid);
 			}
 			pendingObjects_.erase(eid);
 			ByteWriter w; w.i32(eid);
@@ -2635,9 +3101,8 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 			bool blocked = false;
 			{
 				std::lock_guard<PlatformMutex> guard(stateLock_);
-				const auto it = entityKinds_.find(targetEid);
-				if (it != entityKinds_.end() &&
-				    isNonAttackableEntityType(targetProto_, it->second))
+				const auto it = entityMappings_.find(targetEid);
+				if (it != entityMappings_.end() && it->second.isNonAttackable())
 					blocked = true;
 			}
 			if (blocked)
