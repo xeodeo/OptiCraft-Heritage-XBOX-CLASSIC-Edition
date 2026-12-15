@@ -1,0 +1,143 @@
+[
+  {
+    "pid": 777,
+    "table": "java_777.ocproto",
+    "bs_count": 35723,
+    "changed_blocks": 21711,
+    "invalid_before": 6953,
+    "invalid_after": 0,
+    "item_count": 1658,
+    "changed_items": 598,
+    "invalid_items_before": 404,
+    "invalid_items_after": 0,
+    "source_counts": {
+      "fallback_152": 10664,
+      "kept_erluza": 13062,
+      "newfeatures": 7728,
+      "vanilla152": 2909,
+      "erluza_remap": 1360
+    },
+    "top_fallbacks": [
+      [
+        "calibrated_sculk_sensor",
+        384
+      ],
+      [
+        "andesite_wall",
+        324
+      ],
+      [
+        "brick_wall",
+        324
+      ],
+      [
+        "cinnabar_brick_wall",
+        324
+      ],
+      [
+        "cinnabar_wall",
+        324
+      ],
+      [
+        "cobbled_deepslate_wall",
+        324
+      ],
+      [
+        "deepslate_brick_wall",
+        324
+      ],
+      [
+        "deepslate_tile_wall",
+        324
+      ],
+      [
+        "diorite_wall",
+        324
+      ],
+      [
+        "end_stone_brick_wall",
+        324
+      ],
+      [
+        "granite_wall",
+        324
+      ],
+      [
+        "mossy_stone_brick_wall",
+        324
+      ],
+      [
+        "mud_brick_wall",
+        324
+      ],
+      [
+        "nether_brick_wall",
+        324
+      ],
+      [
+        "polished_blackstone_brick_wall",
+        324
+      ],
+      [
+        "polished_blackstone_wall",
+        324
+      ],
+      [
+        "polished_cinnabar_wall",
+        324
+      ],
+      [
+        "polished_deepslate_wall",
+        324
+      ],
+      [
+        "polished_sulfur_wall",
+        324
+      ],
+      [
+        "polished_tuff_wall",
+        324
+      ],
+      [
+        "prismarine_wall",
+        324
+      ],
+      [
+        "red_nether_brick_wall",
+        324
+      ],
+      [
+        "red_sandstone_wall",
+        324
+      ],
+      [
+        "resin_brick_wall",
+        324
+      ],
+      [
+        "sandstone_wall",
+        324
+      ],
+      [
+        "sulfur_brick_wall",
+        324
+      ],
+      [
+        "sulfur_wall",
+        324
+      ],
+      [
+        "tuff_brick_wall",
+        324
+      ],
+      [
+        "tuff_wall",
+        324
+      ],
+      [
+        "chiseled_bookshelf",
+        256
+      ]
+    ]
+  }
+]

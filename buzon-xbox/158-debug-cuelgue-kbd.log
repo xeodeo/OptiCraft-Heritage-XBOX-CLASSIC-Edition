@@ -1,0 +1,25 @@
+[MC][I][platform] [PS2] early_debug_init: SIF up
+[MC][I][game] [PS2] memory baseline heap=0x00b4c000 stack=0x01ffec50
+[MC][I][platform] [PS2] main() reached
+[MC][I][platform] [PS2] load rom0:SIO2MAN -> 28
+[MC][I][render] [PS2] video region: NTSC
+[MC][I][platform] [PS2] graphics OK - 640x448, textures from 1680 KB
+[MC][I][input] [PS2] pad init thread 9
+[MC][I][platform] [PS2] load rom0:PADMAN -> 29
+[MC][I][input] [PS2] USB input init thread 10
+[MC][E][input] [PS2] analog ENABLED
+[MC][I][input] [PS2] pad port 1 open
+[MC][I][platform] [PS2][usb] mass: missing (launcher reset the IOP); loading own USB drivers
+[MC][I][platform] [PS2][usb] load iomanX (10937 bytes) -> id=30 res=0
+[MC][I][platform] [PS2][usb] load fileXio (5637 bytes) -> id=31 res=0
+[MC][I][platform] [PS2][usb] load usbd (26241 bytes) -> id=32 res=0
+[MC][I][platform] [PS2][usb] load bdm (8881 bytes) -> id=33 res=0
+[MC][I][platform] [PS2][usb] load bdmfs_fatfs (36205 bytes) -> id=34 res=0
+[MC][I][platform] [PS2][usb] load usbmass_bd (10177 bytes) -> id=35 res=0
+[MC][I][platform] [PS2][usb] mass: ready after 600 ms
+[MC][I][assets] [PS2][assets] launch directory: mass0:APPS/OptiCraft152
+[MC][I][assets] [PS2][assets] data directory: mass0:APPS/OptiCraft152/data (USB mass storage)
+[MC][I][assets] [pak] no mass0:APPS/OptiCraft152/assets.pak; reading loose files
+[MC][I][render] [PS2] video mode: 480p progressive (video480p.txt), textures from 1920 KB
+[MC][I][log] file=mass0:APPS/OptiCraft152/debug.log level=1 sync=1 commit=16 build=Dec  3 2026 15:23:58
+[MC][I][platform] [PS2][irx] load irx/ps2kbd.irx -> result=36, mod_res=0

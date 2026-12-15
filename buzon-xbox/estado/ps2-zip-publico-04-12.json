@@ -1,0 +1,1 @@
+{"version": "1.5.2", "estado": "probado", "area": "Plataformas", "nombre": "PS2: zip público sin logs 04-12 (Desktop\\OptiCraft-PS2-04-12.zip)", "nota": "04-12: build aparte build/ps2-public (MC_LOG_LEVEL=0, sin netlog), ELF+data, 285 MB. Lleva flechas daa9634e, menú 101, cc65f496, borrar packs.", "ref": "", "orden": 3}

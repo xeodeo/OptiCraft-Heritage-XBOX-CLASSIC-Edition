@@ -1,0 +1,10 @@
+{
+ "version": "1.5.2",
+ "estado": "por_probar",
+ "area": "Multijugador",
+ "nombre": "Servidor 1.20.1 echaba con 'bad allocation' y lag",
+ "nota": "ModernJavaAdapter convertía las 16 capas de cada chunk aunque fueran aire: RAM libre 20 MB -> 0 (log 15-12). Ahora se saltan las capas de aire (como hace un servidor 1.5.2 real). Portar a 1.2.5 y PS2.",
+ "ref": "cee48f6c",
+ "orden": 4,
+ "estado_152": "por_probar"
+}

@@ -1,0 +1,10 @@
+{
+ "version": "1.5.2",
+ "estado": "por_probar",
+ "area": "Multijugador",
+ "nombre": "Chat y /comandos en servidores 1.19+ echaban (p. ej. /gamemode en 1.20.1)",
+ "nota": "Mandaba solo el texto; 1.19+ exige marca de tiempo, sal y campos de firma; comandos en paquete aparte. Arreglado.",
+ "ref": "ef5e4f7f",
+ "orden": 4,
+ "estado_152": "por_probar"
+}

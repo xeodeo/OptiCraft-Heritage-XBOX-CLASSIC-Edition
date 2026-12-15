@@ -1,4 +1,4 @@
-# 139 — Flujo de assets, pak, logos y publicacion (actualizado 30-11-2026)
+# 139 — Flujo de assets, pak, logos y publicacion (actualizado 09-12-2026)
 
 Documentacion viva. Se extiende cada vez que cambia algo. Si vas a cambiar
 PNGs, lanzar una nueva build, subir a consola o poner contenido en el launcher,
@@ -345,3 +345,89 @@ xeodeo xbox classic; usar `xbox` para push, `fork` da 403).
 3. Si vas a tocar assets/pak/logos, leer este documento entero.
 4. Si vas a compilar, correr `buzon-xbox/scripts-claude/compilar-y-subir.ps1`.
 5. Si cambias un PNG, hacer el ritual de la seccion 2.
+
+
+---
+
+## 10. Inventario de paks, respaldos y cómo rehacerlos (09-12-2026)
+
+El usuario pidió que ningún pak se pierda y que cualquiera (Claude, agy, Codex u otra IA) sepa rehacerlos desde cero.
+
+### 10.1 Qué paks existen y dónde viven
+
+`<launcher>` = `C:\Users\xeodeo\Downloads\ClassicXboxLoader\downloads\OptiCraft_extracted\OptiCraft`
+
+| Pak | Versión | Fuente (lo que se empaqueta) | Launcher local | Consola (FTP) |
+|---|---|---|---|---|
+| `assets.pak` | 1.5.2 | `wt-152-codex/build/xbox-release/port152-data/` | `<launcher>\1.5.2\assets.pak` | `F:\Games\OptiCraft\1.5.2\assets.pak` |
+| `newfeatures.pak` | 1.5.2 (Xbox y PS2) | `tools/make_newfeatures_pak.py` del árbol de código (texturas 26.3 + 1.16.5) | `<launcher>\1.5.2\newfeatures.pak` | `F:\Games\OptiCraft\1.5.2\newfeatures.pak` |
+| `assets.pak` | 1.2.5 | `OptiCraftHeritageEdition/data/` (ver 1.1) | `<launcher>\1.2.5\assets.pak` | `F:\Games\OptiCraft\1.2.5\assets.pak` |
+| `assets.pak` | PS2 1.5.2 | ver sección 5 y memoria `ps2-assets-pak-siempre` | junto al ELF en la USB | — |
+
+Estado a 09-12-2026. Si algo falla, compara estos tamaños:
+
+- **1.2.5 `assets.pak`:** 57 022 208 B. Es idéntico en el launcher y en la consola, y no se ha tocado en las sesiones de la Nether Update.
+- **1.5.2 `assets.pak`:** 79 632 512 B. Antes pesaba 78 740 352 B; los 892 KB de más son los sonidos 1.16.5 de `sound1165`, entre ellos los del strider.
+- **1.5.2 `newfeatures.pak`:** 243 840 B con 33 entradas; incluye `strider`, `strider_cold` y `strider_saddle`.
+
+### 10.2 Respaldos
+
+Los respaldos van en `C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\respaldo-paks\<fecha>\`, junto con un `MD5.txt`.
+
+El primero es `respaldo-paks\2026-12-09\`:
+
+```
+0a224547718aff786545a4931932affa  1.2.5/assets.pak
+482d3cbe835b6d6559be2633c83eb981  1.5.2/assets.pak
+707cf677a5b7a655637f476af54d9e96  1.5.2/newfeatures.pak
+```
+
+**Regla:** antes de sobrescribir un pak en el launcher o en la consola, copia el anterior a `respaldo-paks\<fecha>\` y anota su md5. Así, si un pak nuevo rompe algo, se vuelve al respaldo en dos minutos (copiar y subir por FTP).
+
+### 10.3 Rehacer el `assets.pak` de la 1.5.2
+
+1. **Sonidos 1.16.5.** Los genera el árbol de código (`wt-xbox-igualada`). Hay que llevarlos a la fuente del pak:
+   ```
+   python -I tools/nether1165/sounds_1165.py
+   cp -ru wt-xbox-igualada/data/resources/sound1165/. \
+          wt-152-codex/build/xbox-release/port152-data/resources/sound1165/
+   ```
+   El primer comando baja los sonidos de Mojang, comprueba su SHA-1 y deja los OGG en `data/resources/sound1165`. Sin el segundo, un mob nuevo queda mudo: en Xbox el juego lee `pak://resources/sound1165/...` del `assets.pak`, no del árbol de código.
+2. **Empaquetar** con el CLI de la sección 2:
+   ```python
+   p.pack_folder(r"<proyecto>\wt-152-codex\build\xbox-release\port152-data", r"<salida>\assets.pak", log_cb=print)
+   ```
+3. **Respaldar, copiar y subir.** Respalda el pak viejo (10.2), copia el nuevo al launcher y súbelo por FTP. Comprueba el md5 al volver a bajarlo: cada fichero se sube y se baja hasta tres veces hasta que el md5 coincida.
+4. **Cierra el juego antes de subir.** Con el juego abierto en la consola, el XBE en uso no se puede sobrescribir.
+
+### 10.4 Rehacer el `newfeatures.pak`
+
+En el árbol de código (`wt-xbox-igualada` para Xbox, `wt-152-ps2` para PS2):
+
+```
+MC_JAR="<proyecto>/mcp-diff/v263/client.jar" python -I tools/make_newfeatures_pak.py
+```
+
+El script deja `newfeatures.pak` en la raíz del árbol y regenera `NewFeaturesData.h`, que debe quedar igual o hay que commitearlo.
+
+- **Xbox:** copia el pak a `<launcher>\1.5.2\` y súbelo.
+- **PS2:** cópialo a `bin/ps2/usb/MCBETA/` y a la USB, en `E:\APPS\OptiCraft152\`.
+
+### 10.5 Rehacer el `assets.pak` de la 1.2.5
+
+Se hace con el mismo `pack_folder`, usando como fuente `OptiCraftHeritageEdition/data/` (sección 1.1). Ahora no hace falta: el pak actual es el bueno y está respaldado. Si alguna vez se rehace, compara su tamaño con el respaldo y pruébalo en la consola antes de borrar nada.
+
+### 10.6 Sonidos en PS2
+
+La PS2 solo reproduce `.adp` y `.pcm` (memoria `ps2-audio-adp-only`). Ejecuta el mismo `sounds_1165.py` en `wt-152-ps2`: convierte los sonidos con `adpenc`, los deja en `bin/ps2/usb/MCBETA/data/resources/sound1165/` y regenera `resources.manifest`. Copia esa carpeta y el manifest a la USB.
+
+### 10.5 (10-12-2026) Efectos en PCM dentro del `assets.pak` de la 1.5.2
+Desde 837335bd la Xbox lee efectos ya decodificados ("MCPC" + PCM 16 bit, con el mismo nombre .ogg).
+Así se quitan los tirones de 40-80 ms al descomprimir cada sonido nuevo. Los .ogg reales siguen funcionando.
+- Compilar la herramienta (una vez): `vcvars32` + `cl /O2 /EHsc /arch:IA32 /fp:precise /I external\stb tools\pcm_sfx\pcm_sfx.cpp src\pc\external\stb_vorbis.cpp`
+  (o el `.bat` de la sesión). Se compila en x87 a propósito, igual que la consola.
+- Rehacer el pak: `python -I tools/pcm_sfx/make_pcm_pak.py <port152-data> <carpeta temporal> <salida assets.pak>`
+  Convierte todo `resources/` salvo `music`, `newmusic` y `streaming`. `enderdragon/end.ogg` no cabe y se queda en .ogg.
+- Tamaños: el pak PCM pesa 153 806 208 B; el anterior, solo .ogg, 79 632 512 B (md5 482d3cbe…).
+  El anterior está respaldado en `respaldo-paks/2026-12-10`. Para volver atrás basta con subir ese pak: el juego nuevo lee los dos.
+- Solo es para la 1.5.2 de Xbox, por decisión del usuario. La 1.2.5 y la PS2 no cambian.

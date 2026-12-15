@@ -78,6 +78,10 @@ h1 span{color:var(--accent)}
 @media (max-width:560px){.row{grid-template-columns:auto 1fr}.row .meta{grid-column:2;justify-content:flex-start}.stamp{text-align:left}}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .4s ease}}
 .vertit{font-size:1.4rem;margin:0 0 12px}
+.buscar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+.buscar input,.buscar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+.buscar input{flex:1;min-width:200px}
+.buscar .cuenta{align-self:center;font-family:var(--mono);font-size:12.5px;color:var(--muted)}
 </style>
 
 </head>
@@ -87,7 +91,7 @@ h1 span{color:var(--accent)}
   <header>
     <div>
       <h1>OptiCraft <span>Xbox</span> · estado</h1>
-      <p class="sub">Todo lo que está hecho, probado en la consola, en marcha o por hacer, en la 1.5.2 y la 1.2.5. Claude lo va actualizando (fichero local: buzon-xbox\ESTADO-OPTICRAFT.html).</p>
+      <p class="sub">Todo lo que está hecho, probado en la consola, en marcha o por hacer, en la 1.6.4, la 1.5.2, la 1.2.5 y la PS2. Claude lo va actualizando (fichero local: buzon-xbox\ESTADO-OPTICRAFT.html).</p>
     </div>
     <div class="stamp" id="stamp">Cargando…</div>
   </header>
@@ -116,15 +120,27 @@ const ESTADOS = [
 const NOMBRE = Object.fromEntries(ESTADOS);
 let tareas = [], meta = null, verSel = "1.5.2", filtro = "todo";
 
-function esDe(t, v){ return t.version === v || t.version === "ambas"; }
+// Las tareas ps2-* son solo de la pestaña PS2 aunque su version diga 1.5.2.
+function esPs2(t){ return t.version === "PS2" || (t.id || "").startsWith("ps2-"); }
+function esDe(t, v){
+  if (v === "PS2") return esPs2(t) || t.version === "ambas";
+  if (esPs2(t)) return false;
+  return t.version === v || t.version === "ambas";
+}
+// Buscador y area por pestaña (se recuerdan por pestaña).
+const busq = {}, areaSel = {};
+try { Object.assign(busq, JSON.parse(localStorage.getItem("busq") || "{}")); Object.assign(areaSel, JSON.parse(localStorage.getItem("estadoSel") || "{}")); } catch (e) {}
+function guardaFiltros(){ try { localStorage.setItem("busq", JSON.stringify(busq)); localStorage.setItem("estadoSel", JSON.stringify(areaSel)); } catch (e) {} }
+function sinTildes(x){ return (x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 function est(t, v){ return t["estado_" + v.replace(/\./g, "")] || t.estado; }
-try { const g = localStorage.getItem("verSel"); if (g === "1.2.5" || g === "1.5.2" || g === "PS2") verSel = g; } catch (e) {}
+try { const g = localStorage.getItem("verSel"); if (g === "1.2.5" || g === "1.5.2" || g === "1.6.4" || g === "PS2") verSel = g; } catch (e) {}
 
 function renderVersiones(){
   const box = document.getElementById("versions");
   box.textContent = "";
-  for (const v of ["1.5.2","1.2.5","PS2"]) {
-    const ts = tareas.filter(t => esDe(t, v));
+  for (const v of ["1.6.4","1.5.2","1.2.5","PS2"]) {
+    // 1.6.4: the card counts only its own work; the shared 1.2.5+1.5.2 cards are listed below as general tests.
+    const ts = tareas.filter(t => esDe(t, v) && (v !== "1.6.4" || t.version === "1.6.4"));
     const cuenta = {}; ESTADOS.forEach(([k]) => cuenta[k] = 0);
     ts.forEach(t => { const e = est(t, v); cuenta[e] = (cuenta[e]||0) + 1; });
     const total = ts.length || 1;
@@ -134,7 +150,7 @@ function renderVersiones(){
     b.onclick = () => { verSel = v; try { localStorage.setItem("verSel", v); } catch (e) {} render(); };
     const h = document.createElement("h2");
     const titulo = v === "PS2" ? "PlayStation 2" : `Java ${v}`;
-    const sub = v === "1.5.2" ? "port152-erluza" : v === "1.2.5" ? "opti30-erluza" : "port152-ps2";
+    const sub = v === "1.6.4" ? "por empezar (buzon 196)" : v === "1.5.2" ? "port152-erluza" : v === "1.2.5" ? "opti30-erluza" : "port152-ps2";
     h.innerHTML = `${titulo} <small>${sub}</small>`;
     const p = document.createElement("div"); p.className = "pct";
     p.innerHTML = `${pct}%<em>probado (${cuenta.probado} de ${ts.length})</em>`;
@@ -158,6 +174,50 @@ function renderLista(){
   if (filtro === "pendiente") ts = ts.filter(t => est(t, verSel) !== "probado");
   if (!tareas.length) { box.innerHTML = '<div class="empty">Todavía no hay tareas guardadas. Claude las añade desde el chat.</div>'; return; }
   const tit = document.createElement("h2"); tit.className = "vertit"; tit.textContent = verSel === "PS2" ? "Lista de PlayStation 2" : "Lista de Java " + verSel; box.appendChild(tit);
+  // Buscador + area de esta pestaña
+  const todas = tareas.filter(t => esDe(t, verSel));
+
+  const bar = document.createElement("div"); bar.className = "buscar";
+  const inp = document.createElement("input"); inp.type = "search"; inp.placeholder = "Buscar en esta pestaña (nombre, nota, commit…)"; inp.value = busq[verSel] || "";
+  // Filtro por estado (por probar, falla, en marcha...) de esta pestaña.
+  const sel = document.createElement("select"); sel.setAttribute("aria-label", "Estado");
+  sel.innerHTML = '<option value="">Todos los estados</option>';
+  for (const [k, nombre] of ESTADOS) {
+    const n = todas.filter(t => est(t, verSel) === k).length;
+    if (!n) continue;
+    const o = document.createElement("option"); o.value = k; o.textContent = `${nombre} (${n})`; sel.appendChild(o);
+  }
+  sel.value = ESTADOS.some(([k]) => k === areaSel[verSel]) ? areaSel[verSel] : "";
+  const cuenta = document.createElement("span"); cuenta.className = "cuenta";
+  bar.append(inp, sel, cuenta); box.appendChild(bar);
+  inp.oninput = () => { busq[verSel] = inp.value; guardaFiltros(); pinta(); inp.focus(); };
+  sel.onchange = () => { areaSel[verSel] = sel.value; guardaFiltros(); renderLista(); };
+  if (sel.value) ts = ts.filter(t => est(t, verSel) === sel.value);
+  const cont = document.createElement("div"); cont.className = "groups"; box.appendChild(cont);
+  const base = ts;
+  function pinta(){
+    const q = sinTildes(inp.value).trim();
+    const vis = q ? base.filter(t => q.split(/\s+/).every(w => sinTildes([t.nombre, t.nota, t.area, t.ref, t.id].join(" ")).includes(w))) : base;
+    cuenta.textContent = `${vis.length} de ${todas.length}`;
+    cont.textContent = "";
+    if (verSel !== "1.6.4") { pintaGrupos(cont, vis); return; }
+    const bloques = [
+      ["Lo propio de la 1.6.4", vis.filter(t => t.version === "1.6.4")],
+      ["Pruebas generales (heredadas de 1.2.5 y 1.5.2)", vis.filter(t => t.version !== "1.6.4" && est(t, verSel) !== "falta")],
+      ["Falta crear, general (lanzador, Legacy, ideas)", vis.filter(t => t.version !== "1.6.4" && est(t, verSel) === "falta")],
+    ];
+    for (const [titulo, lista] of bloques) {
+      if (!lista.length) continue;
+      const h = document.createElement("h2"); h.className = "vertit"; h.textContent = `${titulo} · ${lista.length}`;
+      cont.appendChild(h);
+      const sub = document.createElement("div"); sub.className = "groups"; cont.appendChild(sub);
+      pintaGrupos(sub, lista);
+    }
+  }
+  pinta();
+}
+
+function pintaGrupos(box, ts){
   if (!ts.length) { box.insertAdjacentHTML("beforeend", '<div class="empty">Nada en este filtro.</div>'); return; }
   for (const [k, nombre] of ESTADOS) {
     const g = ts.filter(t => est(t, verSel) === k).sort((a,b) => (a.orden||0)-(b.orden||0) || a.nombre.localeCompare(b.nombre));

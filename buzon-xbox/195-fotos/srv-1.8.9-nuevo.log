@@ -1,0 +1,32 @@
+[10:34:49] [Server thread/INFO]: Starting minecraft server version 1.8.9
+[10:34:49] [Server thread/INFO]: Loading properties
+[10:34:49] [Server thread/INFO]: Default game type: SURVIVAL
+[10:34:49] [Server thread/INFO]: Generating keypair
+[10:34:49] [Server thread/INFO]: Starting Minecraft server on *:25567
+[10:34:49] [Server thread/INFO]: Using default channel type
+[10:34:49] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[10:34:49] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[10:34:49] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[10:34:49] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[10:34:49] [Server thread/INFO]: Preparing level "world"
+[10:34:49] [Server thread/INFO]: Preparing start region for level 0
+[10:34:50] [Server thread/INFO]: Done (0,536s)! For help, type "help" or "?"
+[10:34:50] [Server thread/INFO]: Starting remote control listener
+[10:34:50] [RCON Listener #1/INFO]: RCON running on 0.0.0.0:25575
+[10:34:50] [RCON Listener #1/INFO]: Rcon connection from: /127.0.0.1
+[10:35:10] [Server thread/INFO]: Player[/127.0.0.1:63075] logged in with entity id 209 at (137.5, 101.0, 81.5)
+[10:35:10] [Server thread/INFO]: Player joined the game
+[10:35:10] [RCON Client #2/INFO]: [Rcon: Block placed]
+[10:35:10] [RCON Client #2/INFO]: [Rcon: Set the time to 6000]
+[10:35:10] [RCON Client #2/INFO]: [Rcon: Teleported Player to 144.5, 106.0, 78.5]
+[10:35:19] [RCON Client #2/INFO]: [Rcon: Teleported Player to 144.5, 106.0, 78.5]
+[10:35:24] [Server thread/INFO]: Saving...
+[10:35:24] [Server thread/INFO]: Saved the world
+[10:35:24] [Server thread/INFO]: Stopping the server
+[10:35:24] [Server thread/INFO]: Stopping server
+[10:35:24] [Server thread/INFO]: Saving players
+[10:35:24] [Server thread/INFO]: Saving worlds
+[10:35:24] [Server thread/INFO]: Saving chunks for level 'world'/Overworld
+[10:35:24] [Server thread/INFO]: Saving chunks for level 'world'/Nether
+[10:35:24] [Server thread/INFO]: Saving chunks for level 'world'/The End
+[10:35:24] [Server Shutdown Thread/INFO]: Stopping server

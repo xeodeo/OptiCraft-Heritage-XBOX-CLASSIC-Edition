@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "estado": "falta",
+ "area": "Mobs",
+ "nombre": "Zombis con refuerzos y aldeanos zombi en grupo, arañas con efectos, bruja; pociones Absorción y Mejora de salud",
+ "nota": "EntityZombieGroupData, SpiderEffectsGroupData, PotionAbsoption, PotionHealthBoost.",
+ "ref": "buzon 196",
+ "orden": 15
+}

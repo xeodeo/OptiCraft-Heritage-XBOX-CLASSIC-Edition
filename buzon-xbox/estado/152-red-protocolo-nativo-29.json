@@ -1,0 +1,10 @@
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Multijugador",
+ "nombre": "Red nativa 1.5.2 (protocolo 61) en vez del de la 1.2.5 (29) + traductores encima",
+ "nota": "15-12 usuario 1.5.2: BIEN (entró a un servidor y va de maravilla). | Descubierto 15-12: reaparecer no iba en servidores 1.13+ ni en 1.3-1.6.4 (incluido 1.5.2 real) porque el cliente manda Packet9 (1.2.5) y los traductores solo entendían Packet205. Arreglado (59d8a67e, 585a73aa). Pendiente: revisar TODOS los paquetes que el cliente manda contra el protocolo 61 de Java 1.5.2 (Packet205/204/250, abilities, etc.) y decidir si el nativo pasa a 61. Encargo a agy tras el 195. | 15-12 usuario: SÍ, la 1.5.2 debe hablar su protocolo nativo. Plan: agy 197 = análisis (paquetes 29 vs 61, qué tocar en el juego y en cada traductor 189/340/erluza/PreNetty, pantalla dividida y servidor integrado), luego cambio por fases probando contra un servidor 1.5.2 real. Base para la 1.6.4 (78). 1.2.5 se queda en 29. | 15-12 usuario: cada versión con su online REAL (1.2.5=29, 1.5.2=61, 1.6.4=78), traductores solo para otras versiones. Encargo escrito: buzon 197-ENCARGO-agy-red-nativa-61.md (fase 1 análisis, luego A/B/C). Se manda al acabar 195. | 15-12 11:00 análisis agy ACEPTADO (197-ANALISIS.md: 13 paquetes nuevos, 2 quitados, 27 cambiados; los 6 traductores hablan 29). Plan: A = paquetes 61 + puente 29<->61 + cifrado + servidor-1.5.2 (:25570); B = cada traductor a 61; C = PreNetty (1.2.5/1.6.4). agy con la Fase A. | 15-12 13:10 FASE A integrada (bc4ccc67): la 1.5.2 habla 61 nativo (servidor 1.5.2 real sin traductor, cifrado), resto de servidores por Legacy29Bridge. Revisión: 5 fallos arreglados por agy + buffer de chunk devuelto a tamaño Java por Claude. Subido. Falta: prueba completa contra servidor 1.2.5 (agy sin cuota a mitad), Fase B (traductores a 61) y C (PreNetty 1.2.5/1.6.4).",
+ "ref": "buzon 197",
+ "orden": 6,
+ "estado_152": "probado"
+}

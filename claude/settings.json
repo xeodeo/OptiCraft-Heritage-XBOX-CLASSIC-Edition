@@ -9,6 +9,16 @@
   "hooks": {
     "SessionStart": [
       {
+        "matcher": "startup|resume|compact|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/scripts-claude/contexto_arranque.py\" --hook",
+            "timeout": 20
+          }
+        ]
+      },
+      {
         "hooks": [
           {
             "type": "command",

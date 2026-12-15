@@ -1,0 +1,1 @@
+{"version": "PS2", "estado": "falta", "area": "Plataformas", "nombre": "PS2: pasar el ELF nuevo a la USB", "nota": "wt-152-ps2/bin/ps2/usb/MCBETA (ELF + assets.pak + newfeatures.pak) -> E:\\APPS\\OptiCraft152. Lo de la USB es anterior al inventario LCE. Probar antes en PCSX2.", "ref": "AHORA 09-12", "orden": 3}

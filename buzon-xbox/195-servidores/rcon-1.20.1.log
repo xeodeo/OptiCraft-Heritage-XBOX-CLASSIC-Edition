@@ -1,0 +1,1526 @@
+[1/763] > forceload add 208 -464 250 -364
+    < No chunks were marked for force loading
+[2/763] > difficulty peaceful
+    < The difficulty did not change; it is already set to peaceful
+[3/763] > gamerule doDaylightCycle false
+    < Gamerule doDaylightCycle is now set to: false
+[4/763] > time set 6000
+    < Set the time to 6000
+[5/763] > weather clear 100000
+    < Set the weather to clear
+[6/763] > setworldspawn 220 101 -462
+    < Set the world spawn point to 220, 101, -462 [0.0]
+[7/763] > fill 208 101 -464 250 106 -449 minecraft:air
+    < Successfully filled 103 block(s)
+[8/763] > fill 208 101 -448 250 106 -433 minecraft:air
+    < Successfully filled 137 block(s)
+[9/763] > fill 208 101 -432 250 106 -417 minecraft:air
+    < Successfully filled 132 block(s)
+[10/763] > fill 208 101 -416 250 106 -401 minecraft:air
+    < Successfully filled 131 block(s)
+[11/763] > fill 208 101 -400 250 106 -385 minecraft:air
+    < Successfully filled 108 block(s)
+[12/763] > fill 208 101 -384 250 106 -369 minecraft:air
+    < Successfully filled 104 block(s)
+[13/763] > fill 208 101 -368 250 106 -364 minecraft:air
+    < No blocks were filled
+[14/763] > fill 208 100 -464 250 100 -449 minecraft:stone
+    < No blocks were filled
+[15/763] > fill 208 100 -448 250 100 -433 minecraft:stone
+    < No blocks were filled
+[16/763] > fill 208 100 -432 250 100 -417 minecraft:stone
+    < No blocks were filled
+[17/763] > fill 208 100 -416 250 100 -401 minecraft:stone
+    < No blocks were filled
+[18/763] > fill 208 100 -400 250 100 -385 minecraft:stone
+    < No blocks were filled
+[19/763] > fill 208 100 -384 250 100 -369 minecraft:stone
+    < No blocks were filled
+[20/763] > fill 208 100 -368 250 100 -364 minecraft:stone
+    < No blocks were filled
+[21/763] > kill @e[type=minecraft:item]
+    < Killed 32 entities
+[22/763] > setblock 210 101 -458 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Hormigon 1"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -458
+[23/763] > setblock 212 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -458
+[24/763] > setblock 212 102 -458 minecraft:white_concrete replace
+    < Changed the block at 212, 102, -458
+[25/763] > setblock 214 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -458
+[26/763] > setblock 214 102 -458 minecraft:orange_concrete replace
+    < Changed the block at 214, 102, -458
+[27/763] > setblock 216 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -458
+[28/763] > setblock 216 102 -458 minecraft:magenta_concrete replace
+    < Changed the block at 216, 102, -458
+[29/763] > setblock 218 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -458
+[30/763] > setblock 218 102 -458 minecraft:light_blue_concrete replace
+    < Changed the block at 218, 102, -458
+[31/763] > setblock 220 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -458
+[32/763] > setblock 220 102 -458 minecraft:yellow_concrete replace
+    < Changed the block at 220, 102, -458
+[33/763] > setblock 222 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -458
+[34/763] > setblock 222 102 -458 minecraft:lime_concrete replace
+    < Changed the block at 222, 102, -458
+[35/763] > setblock 224 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -458
+[36/763] > setblock 224 102 -458 minecraft:pink_concrete replace
+    < Changed the block at 224, 102, -458
+[37/763] > setblock 226 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -458
+[38/763] > setblock 226 102 -458 minecraft:gray_concrete replace
+    < Changed the block at 226, 102, -458
+[39/763] > setblock 228 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -458
+[40/763] > setblock 228 102 -458 minecraft:light_gray_concrete replace
+    < Changed the block at 228, 102, -458
+[41/763] > setblock 230 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -458
+[42/763] > setblock 230 102 -458 minecraft:cyan_concrete replace
+    < Changed the block at 230, 102, -458
+[43/763] > setblock 232 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -458
+[44/763] > setblock 232 102 -458 minecraft:purple_concrete replace
+    < Changed the block at 232, 102, -458
+[45/763] > setblock 234 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -458
+[46/763] > setblock 234 102 -458 minecraft:blue_concrete replace
+    < Changed the block at 234, 102, -458
+[47/763] > setblock 236 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -458
+[48/763] > setblock 236 102 -458 minecraft:brown_concrete replace
+    < Changed the block at 236, 102, -458
+[49/763] > setblock 238 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -458
+[50/763] > setblock 238 102 -458 minecraft:green_concrete replace
+    < Changed the block at 238, 102, -458
+[51/763] > setblock 240 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -458
+[52/763] > setblock 240 102 -458 minecraft:red_concrete replace
+    < Changed the block at 240, 102, -458
+[53/763] > setblock 242 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -458
+[54/763] > setblock 242 102 -458 minecraft:black_concrete replace
+    < Changed the block at 242, 102, -458
+[55/763] > setblock 244 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -458
+[56/763] > setblock 244 102 -458 minecraft:white_concrete_powder replace
+    < Changed the block at 244, 102, -458
+[57/763] > setblock 246 101 -458 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -458
+[58/763] > setblock 246 102 -458 minecraft:orange_concrete_powder replace
+    < Changed the block at 246, 102, -458
+[59/763] > setblock 210 101 -454 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Hormigon 2"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -454
+[60/763] > setblock 212 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -454
+[61/763] > setblock 212 102 -454 minecraft:magenta_concrete_powder replace
+    < Changed the block at 212, 102, -454
+[62/763] > setblock 214 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -454
+[63/763] > setblock 214 102 -454 minecraft:light_blue_concrete_powder replace
+    < Changed the block at 214, 102, -454
+[64/763] > setblock 216 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -454
+[65/763] > setblock 216 102 -454 minecraft:yellow_concrete_powder replace
+    < Changed the block at 216, 102, -454
+[66/763] > setblock 218 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -454
+[67/763] > setblock 218 102 -454 minecraft:lime_concrete_powder replace
+    < Changed the block at 218, 102, -454
+[68/763] > setblock 220 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -454
+[69/763] > setblock 220 102 -454 minecraft:pink_concrete_powder replace
+    < Changed the block at 220, 102, -454
+[70/763] > setblock 222 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -454
+[71/763] > setblock 222 102 -454 minecraft:gray_concrete_powder replace
+    < Changed the block at 222, 102, -454
+[72/763] > setblock 224 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -454
+[73/763] > setblock 224 102 -454 minecraft:light_gray_concrete_powder replace
+    < Changed the block at 224, 102, -454
+[74/763] > setblock 226 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -454
+[75/763] > setblock 226 102 -454 minecraft:cyan_concrete_powder replace
+    < Changed the block at 226, 102, -454
+[76/763] > setblock 228 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -454
+[77/763] > setblock 228 102 -454 minecraft:purple_concrete_powder replace
+    < Changed the block at 228, 102, -454
+[78/763] > setblock 230 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -454
+[79/763] > setblock 230 102 -454 minecraft:blue_concrete_powder replace
+    < Changed the block at 230, 102, -454
+[80/763] > setblock 232 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -454
+[81/763] > setblock 232 102 -454 minecraft:brown_concrete_powder replace
+    < Changed the block at 232, 102, -454
+[82/763] > setblock 234 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -454
+[83/763] > setblock 234 102 -454 minecraft:green_concrete_powder replace
+    < Changed the block at 234, 102, -454
+[84/763] > setblock 236 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -454
+[85/763] > setblock 236 102 -454 minecraft:red_concrete_powder replace
+    < Changed the block at 236, 102, -454
+[86/763] > setblock 238 101 -454 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -454
+[87/763] > setblock 238 102 -454 minecraft:black_concrete_powder replace
+    < Changed the block at 238, 102, -454
+[88/763] > setblock 210 101 -450 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Terracota 1"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -450
+[89/763] > setblock 212 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -450
+[90/763] > setblock 212 102 -450 minecraft:terracotta replace
+    < Changed the block at 212, 102, -450
+[91/763] > setblock 214 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -450
+[92/763] > setblock 214 102 -450 minecraft:white_terracotta replace
+    < Changed the block at 214, 102, -450
+[93/763] > setblock 216 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -450
+[94/763] > setblock 216 102 -450 minecraft:orange_terracotta replace
+    < Changed the block at 216, 102, -450
+[95/763] > setblock 218 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -450
+[96/763] > setblock 218 102 -450 minecraft:magenta_terracotta replace
+    < Changed the block at 218, 102, -450
+[97/763] > setblock 220 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -450
+[98/763] > setblock 220 102 -450 minecraft:light_blue_terracotta replace
+    < Changed the block at 220, 102, -450
+[99/763] > setblock 222 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -450
+[100/763] > setblock 222 102 -450 minecraft:yellow_terracotta replace
+    < Changed the block at 222, 102, -450
+[101/763] > setblock 224 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -450
+[102/763] > setblock 224 102 -450 minecraft:lime_terracotta replace
+    < Changed the block at 224, 102, -450
+[103/763] > setblock 226 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -450
+[104/763] > setblock 226 102 -450 minecraft:pink_terracotta replace
+    < Changed the block at 226, 102, -450
+[105/763] > setblock 228 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -450
+[106/763] > setblock 228 102 -450 minecraft:gray_terracotta replace
+    < Changed the block at 228, 102, -450
+[107/763] > setblock 230 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -450
+[108/763] > setblock 230 102 -450 minecraft:light_gray_terracotta replace
+    < Changed the block at 230, 102, -450
+[109/763] > setblock 232 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -450
+[110/763] > setblock 232 102 -450 minecraft:cyan_terracotta replace
+    < Changed the block at 232, 102, -450
+[111/763] > setblock 234 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -450
+[112/763] > setblock 234 102 -450 minecraft:purple_terracotta replace
+    < Changed the block at 234, 102, -450
+[113/763] > setblock 236 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -450
+[114/763] > setblock 236 102 -450 minecraft:blue_terracotta replace
+    < Changed the block at 236, 102, -450
+[115/763] > setblock 238 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -450
+[116/763] > setblock 238 102 -450 minecraft:brown_terracotta replace
+    < Changed the block at 238, 102, -450
+[117/763] > setblock 240 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -450
+[118/763] > setblock 240 102 -450 minecraft:green_terracotta replace
+    < Changed the block at 240, 102, -450
+[119/763] > setblock 242 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -450
+[120/763] > setblock 242 102 -450 minecraft:red_terracotta replace
+    < Changed the block at 242, 102, -450
+[121/763] > setblock 244 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -450
+[122/763] > setblock 244 102 -450 minecraft:black_terracotta replace
+    < Changed the block at 244, 102, -450
+[123/763] > setblock 246 101 -450 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -450
+[124/763] > setblock 246 102 -450 minecraft:white_glazed_terracotta replace
+    < Changed the block at 246, 102, -450
+[125/763] > setblock 210 101 -446 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Terracota 2"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -446
+[126/763] > setblock 212 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -446
+[127/763] > setblock 212 102 -446 minecraft:orange_glazed_terracotta replace
+    < Changed the block at 212, 102, -446
+[128/763] > setblock 214 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -446
+[129/763] > setblock 214 102 -446 minecraft:magenta_glazed_terracotta replace
+    < Changed the block at 214, 102, -446
+[130/763] > setblock 216 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -446
+[131/763] > setblock 216 102 -446 minecraft:light_blue_glazed_terracotta replace
+    < Changed the block at 216, 102, -446
+[132/763] > setblock 218 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -446
+[133/763] > setblock 218 102 -446 minecraft:yellow_glazed_terracotta replace
+    < Changed the block at 218, 102, -446
+[134/763] > setblock 220 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -446
+[135/763] > setblock 220 102 -446 minecraft:lime_glazed_terracotta replace
+    < Changed the block at 220, 102, -446
+[136/763] > setblock 222 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -446
+[137/763] > setblock 222 102 -446 minecraft:pink_glazed_terracotta replace
+    < Changed the block at 222, 102, -446
+[138/763] > setblock 224 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -446
+[139/763] > setblock 224 102 -446 minecraft:gray_glazed_terracotta replace
+    < Changed the block at 224, 102, -446
+[140/763] > setblock 226 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -446
+[141/763] > setblock 226 102 -446 minecraft:light_gray_glazed_terracotta replace
+    < Changed the block at 226, 102, -446
+[142/763] > setblock 228 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -446
+[143/763] > setblock 228 102 -446 minecraft:cyan_glazed_terracotta replace
+    < Changed the block at 228, 102, -446
+[144/763] > setblock 230 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -446
+[145/763] > setblock 230 102 -446 minecraft:purple_glazed_terracotta replace
+    < Changed the block at 230, 102, -446
+[146/763] > setblock 232 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -446
+[147/763] > setblock 232 102 -446 minecraft:blue_glazed_terracotta replace
+    < Changed the block at 232, 102, -446
+[148/763] > setblock 234 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -446
+[149/763] > setblock 234 102 -446 minecraft:brown_glazed_terracotta replace
+    < Changed the block at 234, 102, -446
+[150/763] > setblock 236 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -446
+[151/763] > setblock 236 102 -446 minecraft:green_glazed_terracotta replace
+    < Changed the block at 236, 102, -446
+[152/763] > setblock 238 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -446
+[153/763] > setblock 238 102 -446 minecraft:red_glazed_terracotta replace
+    < Changed the block at 238, 102, -446
+[154/763] > setblock 240 101 -446 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -446
+[155/763] > setblock 240 102 -446 minecraft:black_glazed_terracotta replace
+    < Changed the block at 240, 102, -446
+[156/763] > setblock 210 101 -442 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Vidrio de color"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -442
+[157/763] > setblock 212 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -442
+[158/763] > setblock 212 102 -442 minecraft:white_stained_glass replace
+    < Changed the block at 212, 102, -442
+[159/763] > setblock 214 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -442
+[160/763] > setblock 214 102 -442 minecraft:orange_stained_glass replace
+    < Changed the block at 214, 102, -442
+[161/763] > setblock 216 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -442
+[162/763] > setblock 216 102 -442 minecraft:magenta_stained_glass replace
+    < Changed the block at 216, 102, -442
+[163/763] > setblock 218 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -442
+[164/763] > setblock 218 102 -442 minecraft:light_blue_stained_glass replace
+    < Changed the block at 218, 102, -442
+[165/763] > setblock 220 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -442
+[166/763] > setblock 220 102 -442 minecraft:yellow_stained_glass replace
+    < Changed the block at 220, 102, -442
+[167/763] > setblock 222 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -442
+[168/763] > setblock 222 102 -442 minecraft:lime_stained_glass replace
+    < Changed the block at 222, 102, -442
+[169/763] > setblock 224 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -442
+[170/763] > setblock 224 102 -442 minecraft:pink_stained_glass replace
+    < Changed the block at 224, 102, -442
+[171/763] > setblock 226 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -442
+[172/763] > setblock 226 102 -442 minecraft:gray_stained_glass replace
+    < Changed the block at 226, 102, -442
+[173/763] > setblock 228 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -442
+[174/763] > setblock 228 102 -442 minecraft:light_gray_stained_glass replace
+    < Changed the block at 228, 102, -442
+[175/763] > setblock 230 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -442
+[176/763] > setblock 230 102 -442 minecraft:cyan_stained_glass replace
+    < Changed the block at 230, 102, -442
+[177/763] > setblock 232 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -442
+[178/763] > setblock 232 102 -442 minecraft:purple_stained_glass replace
+    < Changed the block at 232, 102, -442
+[179/763] > setblock 234 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -442
+[180/763] > setblock 234 102 -442 minecraft:blue_stained_glass replace
+    < Changed the block at 234, 102, -442
+[181/763] > setblock 236 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -442
+[182/763] > setblock 236 102 -442 minecraft:brown_stained_glass replace
+    < Changed the block at 236, 102, -442
+[183/763] > setblock 238 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -442
+[184/763] > setblock 238 102 -442 minecraft:green_stained_glass replace
+    < Changed the block at 238, 102, -442
+[185/763] > setblock 240 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -442
+[186/763] > setblock 240 102 -442 minecraft:red_stained_glass replace
+    < Changed the block at 240, 102, -442
+[187/763] > setblock 242 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -442
+[188/763] > setblock 242 102 -442 minecraft:black_stained_glass replace
+    < Changed the block at 242, 102, -442
+[189/763] > setblock 244 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -442
+[190/763] > setblock 244 102 -442 minecraft:white_stained_glass_pane replace
+    < Changed the block at 244, 102, -442
+[191/763] > setblock 246 101 -442 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -442
+[192/763] > setblock 246 102 -442 minecraft:orange_stained_glass_pane replace
+    < Changed the block at 246, 102, -442
+[193/763] > setblock 210 101 -438 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Vidrio de color"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -438
+[194/763] > setblock 212 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -438
+[195/763] > setblock 212 102 -438 minecraft:magenta_stained_glass_pane replace
+    < Changed the block at 212, 102, -438
+[196/763] > setblock 214 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -438
+[197/763] > setblock 214 102 -438 minecraft:light_blue_stained_glass_pane replace
+    < Changed the block at 214, 102, -438
+[198/763] > setblock 216 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -438
+[199/763] > setblock 216 102 -438 minecraft:yellow_stained_glass_pane replace
+    < Changed the block at 216, 102, -438
+[200/763] > setblock 218 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -438
+[201/763] > setblock 218 102 -438 minecraft:lime_stained_glass_pane replace
+    < Changed the block at 218, 102, -438
+[202/763] > setblock 220 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -438
+[203/763] > setblock 220 102 -438 minecraft:pink_stained_glass_pane replace
+    < Changed the block at 220, 102, -438
+[204/763] > setblock 222 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -438
+[205/763] > setblock 222 102 -438 minecraft:gray_stained_glass_pane replace
+    < Changed the block at 222, 102, -438
+[206/763] > setblock 224 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -438
+[207/763] > setblock 224 102 -438 minecraft:light_gray_stained_glass_pane replace
+    < Changed the block at 224, 102, -438
+[208/763] > setblock 226 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -438
+[209/763] > setblock 226 102 -438 minecraft:cyan_stained_glass_pane replace
+    < Changed the block at 226, 102, -438
+[210/763] > setblock 228 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -438
+[211/763] > setblock 228 102 -438 minecraft:purple_stained_glass_pane replace
+    < Changed the block at 228, 102, -438
+[212/763] > setblock 230 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -438
+[213/763] > setblock 230 102 -438 minecraft:blue_stained_glass_pane replace
+    < Changed the block at 230, 102, -438
+[214/763] > setblock 232 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -438
+[215/763] > setblock 232 102 -438 minecraft:brown_stained_glass_pane replace
+    < Changed the block at 232, 102, -438
+[216/763] > setblock 234 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -438
+[217/763] > setblock 234 102 -438 minecraft:green_stained_glass_pane replace
+    < Changed the block at 234, 102, -438
+[218/763] > setblock 236 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -438
+[219/763] > setblock 236 102 -438 minecraft:red_stained_glass_pane replace
+    < Changed the block at 236, 102, -438
+[220/763] > setblock 238 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -438
+[221/763] > setblock 238 102 -438 minecraft:black_stained_glass_pane replace
+    < Changed the block at 238, 102, -438
+[222/763] > setblock 240 101 -438 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -438
+[223/763] > setblock 240 102 -438 minecraft:tinted_glass replace
+    < Changed the block at 240, 102, -438
+[224/763] > setblock 210 101 -434 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Prismarina y Ma"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -434
+[225/763] > setblock 212 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -434
+[226/763] > setblock 212 102 -434 minecraft:prismarine replace
+    < Changed the block at 212, 102, -434
+[227/763] > setblock 214 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -434
+[228/763] > setblock 214 102 -434 minecraft:prismarine_bricks replace
+    < Changed the block at 214, 102, -434
+[229/763] > setblock 216 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -434
+[230/763] > setblock 216 102 -434 minecraft:dark_prismarine replace
+    < Changed the block at 216, 102, -434
+[231/763] > setblock 218 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -434
+[232/763] > setblock 218 102 -434 minecraft:sea_lantern replace
+    < Changed the block at 218, 102, -434
+[233/763] > setblock 220 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -434
+[234/763] > setblock 220 102 -434 minecraft:prismarine_stairs[facing=north,half=bottom] replace
+    < Changed the block at 220, 102, -434
+[235/763] > setblock 222 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -434
+[236/763] > setblock 222 102 -434 minecraft:prismarine_brick_stairs[facing=north,half=bottom] replace
+    < Changed the block at 222, 102, -434
+[237/763] > setblock 224 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -434
+[238/763] > setblock 224 102 -434 minecraft:dark_prismarine_stairs[facing=north,half=bottom] replace
+    < Changed the block at 224, 102, -434
+[239/763] > setblock 226 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -434
+[240/763] > setblock 226 102 -434 minecraft:prismarine_slab[type=bottom] replace
+    < Changed the block at 226, 102, -434
+[241/763] > setblock 228 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -434
+[242/763] > setblock 228 102 -434 minecraft:sponge replace
+    < Changed the block at 228, 102, -434
+[243/763] > setblock 230 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -434
+[244/763] > setblock 230 102 -434 minecraft:wet_sponge replace
+    < Changed the block at 230, 102, -434
+[245/763] > setblock 232 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -434
+[246/763] > setblock 232 102 -434 minecraft:packed_ice replace
+    < Changed the block at 232, 102, -434
+[247/763] > setblock 234 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -434
+[248/763] > setblock 234 102 -434 minecraft:blue_ice replace
+    < Changed the block at 234, 102, -434
+[249/763] > setblock 236 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -434
+[250/763] > setblock 236 102 -434 minecraft:dried_kelp_block replace
+    < Changed the block at 236, 102, -434
+[251/763] > setblock 238 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -434
+[252/763] > setblock 238 102 -434 minecraft:sea_pickle replace
+    < Changed the block at 238, 102, -434
+[253/763] > setblock 240 101 -434 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -434
+[254/763] > setblock 240 102 -434 minecraft:conduit replace
+    < Changed the block at 240, 102, -434
+[255/763] > setblock 210 101 -430 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Maderas 1"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -430
+[256/763] > setblock 212 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -430
+[257/763] > setblock 212 102 -430 minecraft:oak_planks replace
+    < Changed the block at 212, 102, -430
+[258/763] > setblock 214 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -430
+[259/763] > setblock 214 102 -430 minecraft:oak_log replace
+    < Changed the block at 214, 102, -430
+[260/763] > setblock 216 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -430
+[261/763] > setblock 216 102 -430 minecraft:oak_leaves[persistent=true] replace
+    < Changed the block at 216, 102, -430
+[262/763] > setblock 218 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -430
+[263/763] > setblock 218 102 -430 minecraft:oak_stairs[facing=north,half=bottom] replace
+    < Changed the block at 218, 102, -430
+[264/763] > setblock 220 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -430
+[265/763] > setblock 220 102 -430 minecraft:oak_slab[type=bottom] replace
+    < Changed the block at 220, 102, -430
+[266/763] > setblock 222 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -430
+[267/763] > setblock 222 102 -430 minecraft:oak_fence replace
+    < Changed the block at 222, 102, -430
+[268/763] > setblock 224 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -430
+[269/763] > setblock 224 102 -430 minecraft:spruce_planks replace
+    < Changed the block at 224, 102, -430
+[270/763] > setblock 226 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -430
+[271/763] > setblock 226 102 -430 minecraft:spruce_log replace
+    < Changed the block at 226, 102, -430
+[272/763] > setblock 228 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -430
+[273/763] > setblock 228 102 -430 minecraft:spruce_leaves[persistent=true] replace
+    < Changed the block at 228, 102, -430
+[274/763] > setblock 230 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -430
+[275/763] > setblock 230 102 -430 minecraft:spruce_stairs[facing=north,half=bottom] replace
+    < Changed the block at 230, 102, -430
+[276/763] > setblock 232 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -430
+[277/763] > setblock 232 102 -430 minecraft:spruce_slab[type=bottom] replace
+    < Changed the block at 232, 102, -430
+[278/763] > setblock 234 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -430
+[279/763] > setblock 234 102 -430 minecraft:spruce_fence replace
+    < Changed the block at 234, 102, -430
+[280/763] > setblock 236 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -430
+[281/763] > setblock 236 102 -430 minecraft:birch_planks replace
+    < Changed the block at 236, 102, -430
+[282/763] > setblock 238 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -430
+[283/763] > setblock 238 102 -430 minecraft:birch_log replace
+    < Changed the block at 238, 102, -430
+[284/763] > setblock 240 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -430
+[285/763] > setblock 240 102 -430 minecraft:birch_leaves[persistent=true] replace
+    < Changed the block at 240, 102, -430
+[286/763] > setblock 242 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -430
+[287/763] > setblock 242 102 -430 minecraft:birch_stairs[facing=north,half=bottom] replace
+    < Changed the block at 242, 102, -430
+[288/763] > setblock 244 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -430
+[289/763] > setblock 244 102 -430 minecraft:birch_slab[type=bottom] replace
+    < Changed the block at 244, 102, -430
+[290/763] > setblock 246 101 -430 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -430
+[291/763] > setblock 246 102 -430 minecraft:birch_fence replace
+    < Changed the block at 246, 102, -430
+[292/763] > setblock 210 101 -426 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Maderas 2"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -426
+[293/763] > setblock 212 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -426
+[294/763] > setblock 212 102 -426 minecraft:jungle_planks replace
+    < Changed the block at 212, 102, -426
+[295/763] > setblock 214 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -426
+[296/763] > setblock 214 102 -426 minecraft:jungle_log replace
+    < Changed the block at 214, 102, -426
+[297/763] > setblock 216 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -426
+[298/763] > setblock 216 102 -426 minecraft:jungle_leaves[persistent=true] replace
+    < Changed the block at 216, 102, -426
+[299/763] > setblock 218 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -426
+[300/763] > setblock 218 102 -426 minecraft:jungle_stairs[facing=north,half=bottom] replace
+    < Changed the block at 218, 102, -426
+[301/763] > setblock 220 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -426
+[302/763] > setblock 220 102 -426 minecraft:jungle_slab[type=bottom] replace
+    < Changed the block at 220, 102, -426
+[303/763] > setblock 222 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -426
+[304/763] > setblock 222 102 -426 minecraft:jungle_fence replace
+    < Changed the block at 222, 102, -426
+[305/763] > setblock 224 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -426
+[306/763] > setblock 224 102 -426 minecraft:acacia_planks replace
+    < Changed the block at 224, 102, -426
+[307/763] > setblock 226 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -426
+[308/763] > setblock 226 102 -426 minecraft:acacia_log replace
+    < Changed the block at 226, 102, -426
+[309/763] > setblock 228 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -426
+[310/763] > setblock 228 102 -426 minecraft:acacia_leaves[persistent=true] replace
+    < Changed the block at 228, 102, -426
+[311/763] > setblock 230 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -426
+[312/763] > setblock 230 102 -426 minecraft:acacia_stairs[facing=north,half=bottom] replace
+    < Changed the block at 230, 102, -426
+[313/763] > setblock 232 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -426
+[314/763] > setblock 232 102 -426 minecraft:acacia_slab[type=bottom] replace
+    < Changed the block at 232, 102, -426
+[315/763] > setblock 234 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -426
+[316/763] > setblock 234 102 -426 minecraft:acacia_fence replace
+    < Changed the block at 234, 102, -426
+[317/763] > setblock 236 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -426
+[318/763] > setblock 236 102 -426 minecraft:dark_oak_planks replace
+    < Changed the block at 236, 102, -426
+[319/763] > setblock 238 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -426
+[320/763] > setblock 238 102 -426 minecraft:dark_oak_log replace
+    < Changed the block at 238, 102, -426
+[321/763] > setblock 240 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -426
+[322/763] > setblock 240 102 -426 minecraft:dark_oak_leaves[persistent=true] replace
+    < Changed the block at 240, 102, -426
+[323/763] > setblock 242 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -426
+[324/763] > setblock 242 102 -426 minecraft:dark_oak_stairs[facing=north,half=bottom] replace
+    < Changed the block at 242, 102, -426
+[325/763] > setblock 244 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -426
+[326/763] > setblock 244 102 -426 minecraft:dark_oak_slab[type=bottom] replace
+    < Changed the block at 244, 102, -426
+[327/763] > setblock 246 101 -426 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -426
+[328/763] > setblock 246 102 -426 minecraft:dark_oak_fence replace
+    < Changed the block at 246, 102, -426
+[329/763] > setblock 210 101 -422 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Maderas 3"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -422
+[330/763] > setblock 212 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -422
+[331/763] > setblock 212 102 -422 minecraft:mangrove_planks replace
+    < Changed the block at 212, 102, -422
+[332/763] > setblock 214 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -422
+[333/763] > setblock 214 102 -422 minecraft:mangrove_log replace
+    < Changed the block at 214, 102, -422
+[334/763] > setblock 216 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -422
+[335/763] > setblock 216 102 -422 minecraft:mangrove_leaves[persistent=true] replace
+    < Changed the block at 216, 102, -422
+[336/763] > setblock 218 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -422
+[337/763] > setblock 218 102 -422 minecraft:mangrove_stairs[facing=north,half=bottom] replace
+    < Changed the block at 218, 102, -422
+[338/763] > setblock 220 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -422
+[339/763] > setblock 220 102 -422 minecraft:mangrove_slab[type=bottom] replace
+    < Changed the block at 220, 102, -422
+[340/763] > setblock 222 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -422
+[341/763] > setblock 222 102 -422 minecraft:mangrove_fence replace
+    < Changed the block at 222, 102, -422
+[342/763] > setblock 224 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -422
+[343/763] > setblock 224 102 -422 minecraft:cherry_planks replace
+    < Changed the block at 224, 102, -422
+[344/763] > setblock 226 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -422
+[345/763] > setblock 226 102 -422 minecraft:cherry_log replace
+    < Changed the block at 226, 102, -422
+[346/763] > setblock 228 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -422
+[347/763] > setblock 228 102 -422 minecraft:cherry_leaves[persistent=true] replace
+    < Changed the block at 228, 102, -422
+[348/763] > setblock 230 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -422
+[349/763] > setblock 230 102 -422 minecraft:cherry_stairs[facing=north,half=bottom] replace
+    < Changed the block at 230, 102, -422
+[350/763] > setblock 232 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -422
+[351/763] > setblock 232 102 -422 minecraft:cherry_slab[type=bottom] replace
+    < Changed the block at 232, 102, -422
+[352/763] > setblock 234 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -422
+[353/763] > setblock 234 102 -422 minecraft:cherry_fence replace
+    < Changed the block at 234, 102, -422
+[354/763] > setblock 236 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -422
+[355/763] > setblock 236 102 -422 minecraft:bamboo_block replace
+    < Changed the block at 236, 102, -422
+[356/763] > setblock 238 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -422
+[357/763] > setblock 238 102 -422 minecraft:bamboo_planks replace
+    < Changed the block at 238, 102, -422
+[358/763] > setblock 240 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -422
+[359/763] > setblock 240 102 -422 minecraft:bamboo_mosaic replace
+    < Changed the block at 240, 102, -422
+[360/763] > setblock 242 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -422
+[361/763] > setblock 242 102 -422 minecraft:bamboo_stairs[facing=north,half=bottom] replace
+    < Changed the block at 242, 102, -422
+[362/763] > setblock 244 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -422
+[363/763] > setblock 244 102 -422 minecraft:bamboo_slab[type=bottom] replace
+    < Changed the block at 244, 102, -422
+[364/763] > setblock 246 101 -422 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -422
+[365/763] > setblock 246 102 -422 minecraft:bamboo_fence replace
+    < Changed the block at 246, 102, -422
+[366/763] > setblock 210 101 -418 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Maderas 4"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -418
+[367/763] > setblock 212 101 -418 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -418
+[368/763] > setblock 212 102 -418 minecraft:crimson_planks replace
+    < Changed the block at 212, 102, -418
+[369/763] > setblock 214 101 -418 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -418
+[370/763] > setblock 214 102 -418 minecraft:crimson_stem replace
+    < Changed the block at 214, 102, -418
+[371/763] > setblock 216 101 -418 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -418
+[372/763] > setblock 216 102 -418 minecraft:crimson_stairs[facing=north,half=bottom] replace
+    < Changed the block at 216, 102, -418
+[373/763] > setblock 218 101 -418 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -418
+[374/763] > setblock 218 102 -418 minecraft:crimson_slab[type=bottom] replace
+    < Changed the block at 218, 102, -418
+[375/763] > setblock 220 101 -418 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -418
+[376/763] > setblock 220 102 -418 minecraft:crimson_fence replace
+    < Changed the block at 220, 102, -418
+[377/763] > setblock 222 101 -418 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -418
+[378/763] > setblock 222 102 -418 minecraft:warped_planks replace
+    < Changed the block at 222, 102, -418
+[379/763] > setblock 224 101 -418 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -418
+[380/763] > setblock 224 102 -418 minecraft:warped_stem replace
+    < Changed the block at 224, 102, -418
+[381/763] > setblock 226 101 -418 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -418
+[382/763] > setblock 226 102 -418 minecraft:warped_stairs[facing=north,half=bottom] replace
+    < Changed the block at 226, 102, -418
+[383/763] > setblock 228 101 -418 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -418
+[384/763] > setblock 228 102 -418 minecraft:warped_slab[type=bottom] replace
+    < Changed the block at 228, 102, -418
+[385/763] > setblock 230 101 -418 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -418
+[386/763] > setblock 230 102 -418 minecraft:warped_fence replace
+    < Changed the block at 230, 102, -418
+[387/763] > setblock 210 101 -414 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Piedras 1"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -414
+[388/763] > setblock 212 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -414
+[389/763] > setblock 212 102 -414 minecraft:granite replace
+    < Changed the block at 212, 102, -414
+[390/763] > setblock 214 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -414
+[391/763] > setblock 214 102 -414 minecraft:polished_granite replace
+    < Changed the block at 214, 102, -414
+[392/763] > setblock 216 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -414
+[393/763] > setblock 216 102 -414 minecraft:diorite replace
+    < Changed the block at 216, 102, -414
+[394/763] > setblock 218 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -414
+[395/763] > setblock 218 102 -414 minecraft:polished_diorite replace
+    < Changed the block at 218, 102, -414
+[396/763] > setblock 220 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -414
+[397/763] > setblock 220 102 -414 minecraft:andesite replace
+    < Changed the block at 220, 102, -414
+[398/763] > setblock 222 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -414
+[399/763] > setblock 222 102 -414 minecraft:polished_andesite replace
+    < Changed the block at 222, 102, -414
+[400/763] > setblock 224 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -414
+[401/763] > setblock 224 102 -414 minecraft:smooth_stone replace
+    < Changed the block at 224, 102, -414
+[402/763] > setblock 226 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -414
+[403/763] > setblock 226 102 -414 minecraft:stone_bricks replace
+    < Changed the block at 226, 102, -414
+[404/763] > setblock 228 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -414
+[405/763] > setblock 228 102 -414 minecraft:mossy_stone_bricks replace
+    < Changed the block at 228, 102, -414
+[406/763] > setblock 230 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -414
+[407/763] > setblock 230 102 -414 minecraft:cracked_stone_bricks replace
+    < Changed the block at 230, 102, -414
+[408/763] > setblock 232 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -414
+[409/763] > setblock 232 102 -414 minecraft:chiseled_stone_bricks replace
+    < Changed the block at 232, 102, -414
+[410/763] > setblock 234 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -414
+[411/763] > setblock 234 102 -414 minecraft:red_sandstone replace
+    < Changed the block at 234, 102, -414
+[412/763] > setblock 236 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -414
+[413/763] > setblock 236 102 -414 minecraft:chiseled_red_sandstone replace
+    < Changed the block at 236, 102, -414
+[414/763] > setblock 238 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -414
+[415/763] > setblock 238 102 -414 minecraft:cut_red_sandstone replace
+    < Changed the block at 238, 102, -414
+[416/763] > setblock 240 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -414
+[417/763] > setblock 240 102 -414 minecraft:red_sandstone_stairs[facing=north,half=bottom] replace
+    < Changed the block at 240, 102, -414
+[418/763] > setblock 242 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -414
+[419/763] > setblock 242 102 -414 minecraft:red_sandstone_slab[type=bottom] replace
+    < Changed the block at 242, 102, -414
+[420/763] > setblock 244 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -414
+[421/763] > setblock 244 102 -414 minecraft:quartz_block replace
+    < Changed the block at 244, 102, -414
+[422/763] > setblock 246 101 -414 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -414
+[423/763] > setblock 246 102 -414 minecraft:chiseled_quartz_block replace
+    < Changed the block at 246, 102, -414
+[424/763] > setblock 210 101 -410 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Piedras 2"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -410
+[425/763] > setblock 212 101 -410 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -410
+[426/763] > setblock 212 102 -410 minecraft:quartz_pillar replace
+    < Changed the block at 212, 102, -410
+[427/763] > setblock 214 101 -410 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -410
+[428/763] > setblock 214 102 -410 minecraft:quartz_bricks replace
+    < Changed the block at 214, 102, -410
+[429/763] > setblock 216 101 -410 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -410
+[430/763] > setblock 216 102 -410 minecraft:quartz_stairs[facing=north,half=bottom] replace
+    < Changed the block at 216, 102, -410
+[431/763] > setblock 218 101 -410 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -410
+[432/763] > setblock 218 102 -410 minecraft:coal_block replace
+    < Changed the block at 218, 102, -410
+[433/763] > setblock 220 101 -410 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -410
+[434/763] > setblock 220 102 -410 minecraft:calcite replace
+    < Changed the block at 220, 102, -410
+[435/763] > setblock 222 101 -410 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -410
+[436/763] > setblock 222 102 -410 minecraft:tuff replace
+    < Changed the block at 222, 102, -410
+[437/763] > setblock 224 101 -410 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -410
+[438/763] > setblock 224 102 -410 minecraft:packed_mud replace
+    < Changed the block at 224, 102, -410
+[439/763] > setblock 226 101 -410 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -410
+[440/763] > setblock 226 102 -410 minecraft:mud_bricks replace
+    < Changed the block at 226, 102, -410
+[441/763] > setblock 228 101 -410 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -410
+[442/763] > setblock 228 102 -410 minecraft:mud_brick_stairs[facing=north,half=bottom] replace
+    < Changed the block at 228, 102, -410
+[443/763] > setblock 230 101 -410 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -410
+[444/763] > setblock 230 102 -410 minecraft:mud_brick_slab[type=bottom] replace
+    < Changed the block at 230, 102, -410
+[445/763] > setblock 210 101 -406 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Nether y End 1"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -406
+[446/763] > setblock 212 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -406
+[447/763] > setblock 212 102 -406 minecraft:netherrack replace
+    < Changed the block at 212, 102, -406
+[448/763] > setblock 214 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -406
+[449/763] > setblock 214 102 -406 minecraft:nether_bricks replace
+    < Changed the block at 214, 102, -406
+[450/763] > setblock 216 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -406
+[451/763] > setblock 216 102 -406 minecraft:cracked_nether_bricks replace
+    < Changed the block at 216, 102, -406
+[452/763] > setblock 218 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -406
+[453/763] > setblock 218 102 -406 minecraft:chiseled_nether_bricks replace
+    < Changed the block at 218, 102, -406
+[454/763] > setblock 220 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -406
+[455/763] > setblock 220 102 -406 minecraft:red_nether_bricks replace
+    < Changed the block at 220, 102, -406
+[456/763] > setblock 222 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -406
+[457/763] > setblock 222 102 -406 minecraft:nether_quartz_ore replace
+    < Changed the block at 222, 102, -406
+[458/763] > setblock 224 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -406
+[459/763] > setblock 224 102 -406 minecraft:nether_gold_ore replace
+    < Changed the block at 224, 102, -406
+[460/763] > setblock 226 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -406
+[461/763] > setblock 226 102 -406 minecraft:glowstone replace
+    < Changed the block at 226, 102, -406
+[462/763] > setblock 228 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -406
+[463/763] > setblock 228 102 -406 minecraft:soul_sand replace
+    < Changed the block at 228, 102, -406
+[464/763] > setblock 230 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -406
+[465/763] > setblock 230 102 -406 minecraft:soul_soil replace
+    < Changed the block at 230, 102, -406
+[466/763] > setblock 232 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -406
+[467/763] > setblock 232 102 -406 minecraft:magma_block replace
+    < Changed the block at 232, 102, -406
+[468/763] > setblock 234 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -406
+[469/763] > setblock 234 102 -406 minecraft:nether_wart_block replace
+    < Changed the block at 234, 102, -406
+[470/763] > setblock 236 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -406
+[471/763] > setblock 236 102 -406 minecraft:warped_wart_block replace
+    < Changed the block at 236, 102, -406
+[472/763] > setblock 238 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -406
+[473/763] > setblock 238 102 -406 minecraft:bone_block replace
+    < Changed the block at 238, 102, -406
+[474/763] > setblock 240 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -406
+[475/763] > setblock 240 102 -406 minecraft:shroomlight replace
+    < Changed the block at 240, 102, -406
+[476/763] > setblock 242 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -406
+[477/763] > setblock 242 102 -406 minecraft:crimson_nylium replace
+    < Changed the block at 242, 102, -406
+[478/763] > setblock 244 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -406
+[479/763] > setblock 244 102 -406 minecraft:warped_nylium replace
+    < Changed the block at 244, 102, -406
+[480/763] > setblock 246 101 -406 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -406
+[481/763] > setblock 246 102 -406 minecraft:blackstone replace
+    < Changed the block at 246, 102, -406
+[482/763] > setblock 210 101 -402 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Nether y End 2"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -402
+[483/763] > setblock 212 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -402
+[484/763] > setblock 212 102 -402 minecraft:polished_blackstone replace
+    < Changed the block at 212, 102, -402
+[485/763] > setblock 214 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -402
+[486/763] > setblock 214 102 -402 minecraft:polished_blackstone_bricks replace
+    < Changed the block at 214, 102, -402
+[487/763] > setblock 216 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -402
+[488/763] > setblock 216 102 -402 minecraft:gilded_blackstone replace
+    < Changed the block at 216, 102, -402
+[489/763] > setblock 218 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -402
+[490/763] > setblock 218 102 -402 minecraft:basalt replace
+    < Changed the block at 218, 102, -402
+[491/763] > setblock 220 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -402
+[492/763] > setblock 220 102 -402 minecraft:polished_basalt replace
+    < Changed the block at 220, 102, -402
+[493/763] > setblock 222 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -402
+[494/763] > setblock 222 102 -402 minecraft:smooth_basalt replace
+    < Changed the block at 222, 102, -402
+[495/763] > setblock 224 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -402
+[496/763] > setblock 224 102 -402 minecraft:ancient_debris replace
+    < Changed the block at 224, 102, -402
+[497/763] > setblock 226 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -402
+[498/763] > setblock 226 102 -402 minecraft:netherite_block replace
+    < Changed the block at 226, 102, -402
+[499/763] > setblock 228 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -402
+[500/763] > setblock 228 102 -402 minecraft:crying_obsidian replace
+    < Changed the block at 228, 102, -402
+[501/763] > setblock 230 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -402
+[502/763] > setblock 230 102 -402 minecraft:respawn_anchor replace
+    < Changed the block at 230, 102, -402
+[503/763] > setblock 232 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -402
+[504/763] > setblock 232 102 -402 minecraft:lodestone replace
+    < Changed the block at 232, 102, -402
+[505/763] > setblock 234 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -402
+[506/763] > setblock 234 102 -402 minecraft:soul_lantern replace
+    < Changed the block at 234, 102, -402
+[507/763] > setblock 236 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -402
+[508/763] > setblock 236 102 -402 minecraft:end_stone replace
+    < Changed the block at 236, 102, -402
+[509/763] > setblock 238 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -402
+[510/763] > setblock 238 102 -402 minecraft:end_stone_bricks replace
+    < Changed the block at 238, 102, -402
+[511/763] > setblock 240 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -402
+[512/763] > setblock 240 102 -402 minecraft:purpur_block replace
+    < Changed the block at 240, 102, -402
+[513/763] > setblock 242 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -402
+[514/763] > setblock 242 102 -402 minecraft:purpur_pillar replace
+    < Changed the block at 242, 102, -402
+[515/763] > setblock 244 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -402
+[516/763] > setblock 244 102 -402 minecraft:purpur_stairs[facing=north,half=bottom] replace
+    < Changed the block at 244, 102, -402
+[517/763] > setblock 246 101 -402 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -402
+[518/763] > setblock 246 102 -402 minecraft:purpur_slab[type=bottom] replace
+    < Changed the block at 246, 102, -402
+[519/763] > setblock 210 101 -398 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Nether y End 3"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -398
+[520/763] > setblock 212 101 -398 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -398
+[521/763] > setblock 212 102 -398 minecraft:end_rod replace
+    < Changed the block at 212, 102, -398
+[522/763] > setblock 210 101 -394 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Deepslate Cobre"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -394
+[523/763] > setblock 212 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -394
+[524/763] > setblock 212 102 -394 minecraft:deepslate replace
+    < Changed the block at 212, 102, -394
+[525/763] > setblock 214 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -394
+[526/763] > setblock 214 102 -394 minecraft:cobbled_deepslate replace
+    < Changed the block at 214, 102, -394
+[527/763] > setblock 216 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -394
+[528/763] > setblock 216 102 -394 minecraft:polished_deepslate replace
+    < Changed the block at 216, 102, -394
+[529/763] > setblock 218 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -394
+[530/763] > setblock 218 102 -394 minecraft:deepslate_bricks replace
+    < Changed the block at 218, 102, -394
+[531/763] > setblock 220 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -394
+[532/763] > setblock 220 102 -394 minecraft:cracked_deepslate_bricks replace
+    < Changed the block at 220, 102, -394
+[533/763] > setblock 222 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -394
+[534/763] > setblock 222 102 -394 minecraft:deepslate_tiles replace
+    < Changed the block at 222, 102, -394
+[535/763] > setblock 224 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -394
+[536/763] > setblock 224 102 -394 minecraft:chiseled_deepslate replace
+    < Changed the block at 224, 102, -394
+[537/763] > setblock 226 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -394
+[538/763] > setblock 226 102 -394 minecraft:deepslate_coal_ore replace
+    < Changed the block at 226, 102, -394
+[539/763] > setblock 228 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -394
+[540/763] > setblock 228 102 -394 minecraft:deepslate_iron_ore replace
+    < Changed the block at 228, 102, -394
+[541/763] > setblock 230 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -394
+[542/763] > setblock 230 102 -394 minecraft:deepslate_copper_ore replace
+    < Changed the block at 230, 102, -394
+[543/763] > setblock 232 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -394
+[544/763] > setblock 232 102 -394 minecraft:deepslate_gold_ore replace
+    < Changed the block at 232, 102, -394
+[545/763] > setblock 234 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -394
+[546/763] > setblock 234 102 -394 minecraft:deepslate_redstone_ore replace
+    < Changed the block at 234, 102, -394
+[547/763] > setblock 236 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -394
+[548/763] > setblock 236 102 -394 minecraft:deepslate_emerald_ore replace
+    < Changed the block at 236, 102, -394
+[549/763] > setblock 238 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -394
+[550/763] > setblock 238 102 -394 minecraft:deepslate_lapis_ore replace
+    < Changed the block at 238, 102, -394
+[551/763] > setblock 240 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -394
+[552/763] > setblock 240 102 -394 minecraft:deepslate_diamond_ore replace
+    < Changed the block at 240, 102, -394
+[553/763] > setblock 242 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -394
+[554/763] > setblock 242 102 -394 minecraft:copper_ore replace
+    < Changed the block at 242, 102, -394
+[555/763] > setblock 244 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -394
+[556/763] > setblock 244 102 -394 minecraft:raw_copper_block replace
+    < Changed the block at 244, 102, -394
+[557/763] > setblock 246 101 -394 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -394
+[558/763] > setblock 246 102 -394 minecraft:raw_iron_block replace
+    < Changed the block at 246, 102, -394
+[559/763] > setblock 210 101 -390 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Deepslate Cobre"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -390
+[560/763] > setblock 212 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -390
+[561/763] > setblock 212 102 -390 minecraft:raw_gold_block replace
+    < Changed the block at 212, 102, -390
+[562/763] > setblock 214 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -390
+[563/763] > setblock 214 102 -390 minecraft:copper_block replace
+    < Changed the block at 214, 102, -390
+[564/763] > setblock 216 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -390
+[565/763] > setblock 216 102 -390 minecraft:exposed_copper replace
+    < Changed the block at 216, 102, -390
+[566/763] > setblock 218 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -390
+[567/763] > setblock 218 102 -390 minecraft:weathered_copper replace
+    < Changed the block at 218, 102, -390
+[568/763] > setblock 220 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -390
+[569/763] > setblock 220 102 -390 minecraft:oxidized_copper replace
+    < Changed the block at 220, 102, -390
+[570/763] > setblock 222 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -390
+[571/763] > setblock 222 102 -390 minecraft:cut_copper replace
+    < Changed the block at 222, 102, -390
+[572/763] > setblock 224 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -390
+[573/763] > setblock 224 102 -390 minecraft:exposed_cut_copper replace
+    < Changed the block at 224, 102, -390
+[574/763] > setblock 226 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -390
+[575/763] > setblock 226 102 -390 minecraft:weathered_cut_copper replace
+    < Changed the block at 226, 102, -390
+[576/763] > setblock 228 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -390
+[577/763] > setblock 228 102 -390 minecraft:oxidized_cut_copper replace
+    < Changed the block at 228, 102, -390
+[578/763] > setblock 230 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -390
+[579/763] > setblock 230 102 -390 minecraft:amethyst_block replace
+    < Changed the block at 230, 102, -390
+[580/763] > setblock 232 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -390
+[581/763] > setblock 232 102 -390 minecraft:budding_amethyst replace
+    < Changed the block at 232, 102, -390
+[582/763] > setblock 234 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -390
+[583/763] > setblock 234 102 -390 minecraft:amethyst_cluster replace
+    < Changed the block at 234, 102, -390
+[584/763] > setblock 236 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -390
+[585/763] > setblock 236 102 -390 minecraft:dripstone_block replace
+    < Changed the block at 236, 102, -390
+[586/763] > setblock 238 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -390
+[587/763] > setblock 238 102 -390 minecraft:sculk replace
+    < Changed the block at 238, 102, -390
+[588/763] > setblock 240 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -390
+[589/763] > setblock 240 102 -390 minecraft:sculk_catalyst replace
+    < Changed the block at 240, 102, -390
+[590/763] > setblock 242 101 -390 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -390
+[591/763] > setblock 242 102 -390 minecraft:reinforced_deepslate replace
+    < Changed the block at 242, 102, -390
+[592/763] > setblock 210 101 -386 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Decoracion 1"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -386
+[593/763] > setblock 212 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -386
+[594/763] > setblock 212 102 -386 minecraft:hay_block replace
+    < Changed the block at 212, 102, -386
+[595/763] > setblock 214 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -386
+[596/763] > setblock 214 102 -386 minecraft:slime_block replace
+    < Changed the block at 214, 102, -386
+[597/763] > setblock 216 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -386
+[598/763] > setblock 216 102 -386 minecraft:honey_block replace
+    < Changed the block at 216, 102, -386
+[599/763] > setblock 218 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -386
+[600/763] > setblock 218 102 -386 minecraft:honeycomb_block replace
+    < Changed the block at 218, 102, -386
+[601/763] > setblock 220 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -386
+[602/763] > setblock 220 102 -386 minecraft:bee_nest replace
+    < Changed the block at 220, 102, -386
+[603/763] > setblock 222 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -386
+[604/763] > setblock 222 102 -386 minecraft:emerald_block replace
+    < Changed the block at 222, 102, -386
+[605/763] > setblock 224 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -386
+[606/763] > setblock 224 102 -386 minecraft:diamond_block replace
+    < Changed the block at 224, 102, -386
+[607/763] > setblock 226 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -386
+[608/763] > setblock 226 102 -386 minecraft:beacon replace
+    < Changed the block at 226, 102, -386
+[609/763] > setblock 228 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -386
+[610/763] > setblock 228 102 -386 minecraft:anvil replace
+    < Changed the block at 228, 102, -386
+[611/763] > setblock 230 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -386
+[612/763] > setblock 230 102 -386 minecraft:ender_chest replace
+    < Changed the block at 230, 102, -386
+[613/763] > setblock 232 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -386
+[614/763] > setblock 232 102 -386 minecraft:bookshelf replace
+    < Changed the block at 232, 102, -386
+[615/763] > setblock 234 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -386
+[616/763] > setblock 234 102 -386 minecraft:chiseled_bookshelf replace
+    < Changed the block at 234, 102, -386
+[617/763] > setblock 236 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -386
+[618/763] > setblock 236 102 -386 minecraft:decorated_pot replace
+    < Changed the block at 236, 102, -386
+[619/763] > setblock 238 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -386
+[620/763] > setblock 238 102 -386 minecraft:jukebox replace
+    < Changed the block at 238, 102, -386
+[621/763] > setblock 240 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -386
+[622/763] > setblock 240 102 -386 minecraft:lantern replace
+    < Changed the block at 240, 102, -386
+[623/763] > setblock 242 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -386
+[624/763] > setblock 242 102 -386 minecraft:barrel replace
+    < Changed the block at 242, 102, -386
+[625/763] > setblock 244 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -386
+[626/763] > setblock 244 102 -386 minecraft:blast_furnace replace
+    < Changed the block at 244, 102, -386
+[627/763] > setblock 246 101 -386 minecraft:stone_bricks replace
+    < Changed the block at 246, 101, -386
+[628/763] > setblock 246 102 -386 minecraft:smoker replace
+    < Changed the block at 246, 102, -386
+[629/763] > setblock 210 101 -382 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Decoracion 2"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -382
+[630/763] > setblock 212 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -382
+[631/763] > setblock 212 102 -382 minecraft:cartography_table replace
+    < Changed the block at 212, 102, -382
+[632/763] > setblock 214 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -382
+[633/763] > setblock 214 102 -382 minecraft:fletching_table replace
+    < Changed the block at 214, 102, -382
+[634/763] > setblock 216 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -382
+[635/763] > setblock 216 102 -382 minecraft:smithing_table replace
+    < Changed the block at 216, 102, -382
+[636/763] > setblock 218 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -382
+[637/763] > setblock 218 102 -382 minecraft:loom replace
+    < Changed the block at 218, 102, -382
+[638/763] > setblock 220 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -382
+[639/763] > setblock 220 102 -382 minecraft:composter replace
+    < Changed the block at 220, 102, -382
+[640/763] > setblock 222 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -382
+[641/763] > setblock 222 102 -382 minecraft:campfire replace
+    < Changed the block at 222, 102, -382
+[642/763] > setblock 224 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -382
+[643/763] > setblock 224 102 -382 minecraft:soul_campfire replace
+    < Changed the block at 224, 102, -382
+[644/763] > setblock 226 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -382
+[645/763] > setblock 226 102 -382 minecraft:white_shulker_box replace
+    < Changed the block at 226, 102, -382
+[646/763] > setblock 228 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -382
+[647/763] > setblock 228 102 -382 minecraft:red_shulker_box replace
+    < Changed the block at 228, 102, -382
+[648/763] > setblock 230 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -382
+[649/763] > setblock 230 102 -382 minecraft:blue_shulker_box replace
+    < Changed the block at 230, 102, -382
+[650/763] > setblock 232 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -382
+[651/763] > setblock 232 102 -382 minecraft:purple_shulker_box replace
+    < Changed the block at 232, 102, -382
+[652/763] > setblock 234 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -382
+[653/763] > setblock 234 102 -382 minecraft:lime_shulker_box replace
+    < Changed the block at 234, 102, -382
+[654/763] > setblock 236 101 -382 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -382
+[655/763] > setblock 236 102 -382 minecraft:black_shulker_box replace
+    < Changed the block at 236, 102, -382
+[656/763] > setblock 210 101 -378 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Redstone"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -378
+[657/763] > setblock 212 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -378
+[658/763] > setblock 212 102 -378 minecraft:redstone_block replace
+    < Changed the block at 212, 102, -378
+[659/763] > setblock 214 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -378
+[660/763] > setblock 214 102 -378 minecraft:hopper replace
+    < Changed the block at 214, 102, -378
+[661/763] > setblock 216 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -378
+[662/763] > setblock 216 102 -378 minecraft:dropper replace
+    < Changed the block at 216, 102, -378
+[663/763] > setblock 218 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -378
+[664/763] > setblock 218 102 -378 minecraft:dispenser replace
+    < Changed the block at 218, 102, -378
+[665/763] > setblock 220 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -378
+[666/763] > setblock 220 102 -378 minecraft:observer replace
+    < Changed the block at 220, 102, -378
+[667/763] > setblock 222 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -378
+[668/763] > setblock 222 102 -378 minecraft:daylight_detector replace
+    < Changed the block at 222, 102, -378
+[669/763] > setblock 224 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 224, 101, -378
+[670/763] > setblock 224 102 -378 minecraft:piston replace
+    < Changed the block at 224, 102, -378
+[671/763] > setblock 226 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 226, 101, -378
+[672/763] > setblock 226 102 -378 minecraft:sticky_piston replace
+    < Changed the block at 226, 102, -378
+[673/763] > setblock 228 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 228, 101, -378
+[674/763] > setblock 228 102 -378 minecraft:redstone_lamp replace
+    < Changed the block at 228, 102, -378
+[675/763] > setblock 230 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 230, 101, -378
+[676/763] > setblock 230 102 -378 minecraft:note_block replace
+    < Changed the block at 230, 102, -378
+[677/763] > setblock 232 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 232, 101, -378
+[678/763] > setblock 232 102 -378 minecraft:iron_trapdoor replace
+    < Changed the block at 232, 102, -378
+[679/763] > setblock 234 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 234, 101, -378
+[680/763] > setblock 234 102 -378 minecraft:light_weighted_pressure_plate replace
+    < Changed the block at 234, 102, -378
+[681/763] > setblock 236 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 236, 101, -378
+[682/763] > setblock 236 102 -378 minecraft:heavy_weighted_pressure_plate replace
+    < Changed the block at 236, 102, -378
+[683/763] > setblock 238 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 238, 101, -378
+[684/763] > setblock 238 102 -378 minecraft:target replace
+    < Changed the block at 238, 102, -378
+[685/763] > setblock 240 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 240, 101, -378
+[686/763] > setblock 240 102 -378 minecraft:lightning_rod replace
+    < Changed the block at 240, 102, -378
+[687/763] > setblock 242 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 242, 101, -378
+[688/763] > setblock 242 102 -378 minecraft:sculk_sensor replace
+    < Changed the block at 242, 102, -378
+[689/763] > setblock 244 101 -378 minecraft:stone_bricks replace
+    < Changed the block at 244, 101, -378
+[690/763] > setblock 244 102 -378 minecraft:calibrated_sculk_sensor replace
+    < Changed the block at 244, 102, -378
+[691/763] > setblock 210 101 -374 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Plantas 1"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -374
+[692/763] > setblock 212 101 -374 minecraft:stone_bricks replace
+    < Changed the block at 212, 101, -374
+[693/763] > setblock 212 102 -374 minecraft:coarse_dirt replace
+    < Changed the block at 212, 102, -374
+[694/763] > setblock 214 101 -374 minecraft:stone_bricks replace
+    < Changed the block at 214, 101, -374
+[695/763] > setblock 214 102 -374 minecraft:podzol replace
+    < Changed the block at 214, 102, -374
+[696/763] > setblock 216 101 -374 minecraft:stone_bricks replace
+    < Changed the block at 216, 101, -374
+[697/763] > setblock 216 102 -374 minecraft:red_sand replace
+    < Changed the block at 216, 102, -374
+[698/763] > setblock 218 101 -374 minecraft:stone_bricks replace
+    < Changed the block at 218, 101, -374
+[699/763] > setblock 218 102 -374 minecraft:rooted_dirt replace
+    < Changed the block at 218, 102, -374
+[700/763] > setblock 220 101 -374 minecraft:stone_bricks replace
+    < Changed the block at 220, 101, -374
+[701/763] > setblock 220 102 -374 minecraft:moss_block replace
+    < Changed the block at 220, 102, -374
+[702/763] > setblock 222 101 -374 minecraft:stone_bricks replace
+    < Changed the block at 222, 101, -374
+[703/763] > setblock 222 102 -374 minecraft:mycelium replace
+    < Changed the block at 222, 102, -374
+[704/763] > setblock 224 101 -374 minecraft:grass_block replace
+    < Changed the block at 224, 101, -374
+[705/763] > setblock 224 102 -374 minecraft:dandelion replace
+    < Changed the block at 224, 102, -374
+[706/763] > setblock 226 101 -374 minecraft:grass_block replace
+    < Changed the block at 226, 101, -374
+[707/763] > setblock 226 102 -374 minecraft:poppy replace
+    < Changed the block at 226, 102, -374
+[708/763] > setblock 228 101 -374 minecraft:grass_block replace
+    < Changed the block at 228, 101, -374
+[709/763] > setblock 228 102 -374 minecraft:blue_orchid replace
+    < Changed the block at 228, 102, -374
+[710/763] > setblock 230 101 -374 minecraft:grass_block replace
+    < Changed the block at 230, 101, -374
+[711/763] > setblock 230 102 -374 minecraft:allium replace
+    < Changed the block at 230, 102, -374
+[712/763] > setblock 232 101 -374 minecraft:grass_block replace
+    < Changed the block at 232, 101, -374
+[713/763] > setblock 232 102 -374 minecraft:azure_bluet replace
+    < Changed the block at 232, 102, -374
+[714/763] > setblock 234 101 -374 minecraft:grass_block replace
+    < Changed the block at 234, 101, -374
+[715/763] > setblock 234 102 -374 minecraft:red_tulip replace
+    < Changed the block at 234, 102, -374
+[716/763] > setblock 236 101 -374 minecraft:grass_block replace
+    < Changed the block at 236, 101, -374
+[717/763] > setblock 236 102 -374 minecraft:orange_tulip replace
+    < Changed the block at 236, 102, -374
+[718/763] > setblock 238 101 -374 minecraft:grass_block replace
+    < Changed the block at 238, 101, -374
+[719/763] > setblock 238 102 -374 minecraft:white_tulip replace
+    < Changed the block at 238, 102, -374
+[720/763] > setblock 240 101 -374 minecraft:grass_block replace
+    < Changed the block at 240, 101, -374
+[721/763] > setblock 240 102 -374 minecraft:pink_tulip replace
+    < Changed the block at 240, 102, -374
+[722/763] > setblock 242 101 -374 minecraft:grass_block replace
+    < Changed the block at 242, 101, -374
+[723/763] > setblock 242 102 -374 minecraft:oxeye_daisy replace
+    < Changed the block at 242, 102, -374
+[724/763] > setblock 244 101 -374 minecraft:grass_block replace
+    < Changed the block at 244, 101, -374
+[725/763] > setblock 244 102 -374 minecraft:cornflower replace
+    < Changed the block at 244, 102, -374
+[726/763] > setblock 246 101 -374 minecraft:grass_block replace
+    < Changed the block at 246, 101, -374
+[727/763] > setblock 246 102 -374 minecraft:lily_of_the_valley replace
+    < Changed the block at 246, 102, -374
+[728/763] > setblock 210 101 -370 minecraft:oak_sign[rotation=8]{front_text:{messages:['{"text":"Plantas 2"}','{"text":""}','{"text":""}','{"text":""}']}} replace
+    < Changed the block at 210, 101, -370
+[729/763] > setblock 212 101 -370 minecraft:grass_block replace
+    < Changed the block at 212, 101, -370
+[730/763] > setblock 212 102 -370 minecraft:wither_rose replace
+    < Changed the block at 212, 102, -370
+[731/763] > setblock 214 101 -370 minecraft:grass_block replace
+    < Changed the block at 214, 101, -370
+[732/763] > setblock 214 102 -370 minecraft:torchflower replace
+    < Changed the block at 214, 102, -370
+[733/763] > setblock 216 101 -370 minecraft:grass_block replace
+    < Changed the block at 216, 101, -370
+[734/763] > setblock 216 102 -370 minecraft:pink_petals replace
+    < Changed the block at 216, 102, -370
+[735/763] > setblock 218 101 -370 minecraft:grass_block replace
+    < Changed the block at 218, 101, -370
+[736/763] > setblock 218 102 -370 minecraft:oak_sapling replace
+    < Changed the block at 218, 102, -370
+[737/763] > setblock 220 101 -370 minecraft:grass_block replace
+    < Changed the block at 220, 101, -370
+[738/763] > setblock 220 102 -370 minecraft:spruce_sapling replace
+    < Changed the block at 220, 102, -370
+[739/763] > setblock 222 101 -370 minecraft:grass_block replace
+    < Changed the block at 222, 101, -370
+[740/763] > setblock 222 102 -370 minecraft:birch_sapling replace
+    < Changed the block at 222, 102, -370
+[741/763] > setblock 224 101 -370 minecraft:grass_block replace
+    < Changed the block at 224, 101, -370
+[742/763] > setblock 224 102 -370 minecraft:jungle_sapling replace
+    < Changed the block at 224, 102, -370
+[743/763] > setblock 226 101 -370 minecraft:grass_block replace
+    < Changed the block at 226, 101, -370
+[744/763] > setblock 226 102 -370 minecraft:acacia_sapling replace
+    < Changed the block at 226, 102, -370
+[745/763] > setblock 228 101 -370 minecraft:grass_block replace
+    < Changed the block at 228, 101, -370
+[746/763] > setblock 228 102 -370 minecraft:dark_oak_sapling replace
+    < Changed the block at 228, 102, -370
+[747/763] > setblock 230 101 -370 minecraft:grass_block replace
+    < Changed the block at 230, 101, -370
+[748/763] > setblock 230 102 -370 minecraft:mangrove_propagule replace
+    < Changed the block at 230, 102, -370
+[749/763] > setblock 232 101 -370 minecraft:grass_block replace
+    < Changed the block at 232, 101, -370
+[750/763] > setblock 232 102 -370 minecraft:cherry_sapling replace
+    < Changed the block at 232, 102, -370
+[751/763] > setblock 234 101 -370 minecraft:grass_block replace
+    < Changed the block at 234, 101, -370
+[752/763] > setblock 234 102 -370 minecraft:azalea replace
+    < Changed the block at 234, 102, -370
+[753/763] > setblock 236 101 -370 minecraft:grass_block replace
+    < Changed the block at 236, 101, -370
+[754/763] > setblock 236 102 -370 minecraft:flowering_azalea replace
+    < Changed the block at 236, 102, -370
+[755/763] > setblock 238 101 -370 minecraft:grass_block replace
+    < Changed the block at 238, 101, -370
+[756/763] > setblock 238 102 -370 minecraft:fern replace
+    < Changed the block at 238, 102, -370
+[757/763] > setblock 240 101 -370 minecraft:grass_block replace
+    < Changed the block at 240, 101, -370
+[758/763] > setblock 240 102 -370 minecraft:crimson_fungus replace
+    < Changed the block at 240, 102, -370
+[759/763] > setblock 242 101 -370 minecraft:grass_block replace
+    < Changed the block at 242, 101, -370
+[760/763] > setblock 242 102 -370 minecraft:warped_fungus replace
+    < Changed the block at 242, 102, -370
+[761/763] > setblock 244 101 -370 minecraft:grass_block replace
+    < Changed the block at 244, 101, -370
+[762/763] > setblock 244 102 -370 minecraft:bamboo replace
+    < Changed the block at 244, 102, -370
+[763/763] > save-all
+    < Saving the game (this may take a moment!)Saved the game

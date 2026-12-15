@@ -1,0 +1,712 @@
+[1/356] > difficulty 0
+    < Set game difficulty to Peaceful
+[2/356] > gamerule doDaylightCycle false
+    < Game rule has been updated
+[3/356] > time set 6000
+    < Set the time to 6000
+[4/356] > weather clear 1000000
+    < Changing to clear weather
+[5/356] > setworldspawn 140 101 78
+    < Set the world spawn point to (140, 101, 78)
+[6/356] > fill 128 101 76 170 106 91 minecraft:air 0 replace
+    < 101 blocks filled
+[7/356] > fill 128 101 92 170 106 107 minecraft:air 0 replace
+    < 128 blocks filled
+[8/356] > fill 128 101 108 170 106 123 minecraft:air 0 replace
+    < 70 blocks filled
+[9/356] > fill 128 101 124 170 106 136 minecraft:air 0 replace
+    < 42 blocks filled
+[10/356] > fill 128 100 76 170 100 91 minecraft:stone 0 replace
+    < No blocks filled
+[11/356] > fill 128 100 92 170 100 107 minecraft:stone 0 replace
+    < No blocks filled
+[12/356] > fill 128 100 108 170 100 123 minecraft:stone 0 replace
+    < No blocks filled
+[13/356] > fill 128 100 124 170 100 136 minecraft:stone 0 replace
+    < No blocks filled
+[14/356] > kill @e[type=Item]
+    < 
+[15/356] > setblock 130 101 82 minecraft:standing_sign 8 replace {Text1:"\"Terracota\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[16/356] > setblock 132 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[17/356] > setblock 132 102 82 minecraft:hardened_clay 0 replace
+    < Block placed
+[18/356] > setblock 134 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[19/356] > setblock 134 102 82 minecraft:stained_hardened_clay 0 replace
+    < Block placed
+[20/356] > setblock 136 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[21/356] > setblock 136 102 82 minecraft:stained_hardened_clay 1 replace
+    < Block placed
+[22/356] > setblock 138 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[23/356] > setblock 138 102 82 minecraft:stained_hardened_clay 2 replace
+    < Block placed
+[24/356] > setblock 140 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[25/356] > setblock 140 102 82 minecraft:stained_hardened_clay 3 replace
+    < Block placed
+[26/356] > setblock 142 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[27/356] > setblock 142 102 82 minecraft:stained_hardened_clay 4 replace
+    < Block placed
+[28/356] > setblock 144 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[29/356] > setblock 144 102 82 minecraft:stained_hardened_clay 5 replace
+    < Block placed
+[30/356] > setblock 146 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[31/356] > setblock 146 102 82 minecraft:stained_hardened_clay 6 replace
+    < Block placed
+[32/356] > setblock 148 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[33/356] > setblock 148 102 82 minecraft:stained_hardened_clay 7 replace
+    < Block placed
+[34/356] > setblock 150 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[35/356] > setblock 150 102 82 minecraft:stained_hardened_clay 8 replace
+    < Block placed
+[36/356] > setblock 152 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[37/356] > setblock 152 102 82 minecraft:stained_hardened_clay 9 replace
+    < Block placed
+[38/356] > setblock 154 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[39/356] > setblock 154 102 82 minecraft:stained_hardened_clay 10 replace
+    < Block placed
+[40/356] > setblock 156 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[41/356] > setblock 156 102 82 minecraft:stained_hardened_clay 11 replace
+    < Block placed
+[42/356] > setblock 158 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[43/356] > setblock 158 102 82 minecraft:stained_hardened_clay 12 replace
+    < Block placed
+[44/356] > setblock 160 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[45/356] > setblock 160 102 82 minecraft:stained_hardened_clay 13 replace
+    < Block placed
+[46/356] > setblock 162 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[47/356] > setblock 162 102 82 minecraft:stained_hardened_clay 14 replace
+    < Block placed
+[48/356] > setblock 164 101 82 minecraft:stonebrick 0 replace
+    < Block placed
+[49/356] > setblock 164 102 82 minecraft:stained_hardened_clay 15 replace
+    < Block placed
+[50/356] > setblock 130 101 86 minecraft:standing_sign 8 replace {Text1:"\"Vidrio de color\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[51/356] > setblock 132 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[52/356] > setblock 132 102 86 minecraft:stained_glass 0 replace
+    < Block placed
+[53/356] > setblock 134 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[54/356] > setblock 134 102 86 minecraft:stained_glass 1 replace
+    < Block placed
+[55/356] > setblock 136 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[56/356] > setblock 136 102 86 minecraft:stained_glass 2 replace
+    < Block placed
+[57/356] > setblock 138 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[58/356] > setblock 138 102 86 minecraft:stained_glass 3 replace
+    < Block placed
+[59/356] > setblock 140 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[60/356] > setblock 140 102 86 minecraft:stained_glass 4 replace
+    < Block placed
+[61/356] > setblock 142 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[62/356] > setblock 142 102 86 minecraft:stained_glass 5 replace
+    < Block placed
+[63/356] > setblock 144 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[64/356] > setblock 144 102 86 minecraft:stained_glass 6 replace
+    < Block placed
+[65/356] > setblock 146 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[66/356] > setblock 146 102 86 minecraft:stained_glass 7 replace
+    < Block placed
+[67/356] > setblock 148 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[68/356] > setblock 148 102 86 minecraft:stained_glass 8 replace
+    < Block placed
+[69/356] > setblock 150 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[70/356] > setblock 150 102 86 minecraft:stained_glass 9 replace
+    < Block placed
+[71/356] > setblock 152 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[72/356] > setblock 152 102 86 minecraft:stained_glass 10 replace
+    < Block placed
+[73/356] > setblock 154 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[74/356] > setblock 154 102 86 minecraft:stained_glass 11 replace
+    < Block placed
+[75/356] > setblock 156 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[76/356] > setblock 156 102 86 minecraft:stained_glass 12 replace
+    < Block placed
+[77/356] > setblock 158 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[78/356] > setblock 158 102 86 minecraft:stained_glass 13 replace
+    < Block placed
+[79/356] > setblock 160 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[80/356] > setblock 160 102 86 minecraft:stained_glass 14 replace
+    < Block placed
+[81/356] > setblock 162 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[82/356] > setblock 162 102 86 minecraft:stained_glass 15 replace
+    < Block placed
+[83/356] > setblock 164 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[84/356] > setblock 164 102 86 minecraft:stained_glass_pane 0 replace
+    < Block placed
+[85/356] > setblock 166 101 86 minecraft:stonebrick 0 replace
+    < Block placed
+[86/356] > setblock 166 102 86 minecraft:stained_glass_pane 1 replace
+    < Block placed
+[87/356] > setblock 130 101 90 minecraft:standing_sign 8 replace {Text1:"\"Vidrio de color\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[88/356] > setblock 132 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[89/356] > setblock 132 102 90 minecraft:stained_glass_pane 2 replace
+    < Block placed
+[90/356] > setblock 134 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[91/356] > setblock 134 102 90 minecraft:stained_glass_pane 3 replace
+    < Block placed
+[92/356] > setblock 136 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[93/356] > setblock 136 102 90 minecraft:stained_glass_pane 4 replace
+    < Block placed
+[94/356] > setblock 138 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[95/356] > setblock 138 102 90 minecraft:stained_glass_pane 5 replace
+    < Block placed
+[96/356] > setblock 140 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[97/356] > setblock 140 102 90 minecraft:stained_glass_pane 6 replace
+    < Block placed
+[98/356] > setblock 142 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[99/356] > setblock 142 102 90 minecraft:stained_glass_pane 7 replace
+    < Block placed
+[100/356] > setblock 144 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[101/356] > setblock 144 102 90 minecraft:stained_glass_pane 8 replace
+    < Block placed
+[102/356] > setblock 146 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[103/356] > setblock 146 102 90 minecraft:stained_glass_pane 9 replace
+    < Block placed
+[104/356] > setblock 148 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[105/356] > setblock 148 102 90 minecraft:stained_glass_pane 10 replace
+    < Block placed
+[106/356] > setblock 150 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[107/356] > setblock 150 102 90 minecraft:stained_glass_pane 11 replace
+    < Block placed
+[108/356] > setblock 152 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[109/356] > setblock 152 102 90 minecraft:stained_glass_pane 12 replace
+    < Block placed
+[110/356] > setblock 154 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[111/356] > setblock 154 102 90 minecraft:stained_glass_pane 13 replace
+    < Block placed
+[112/356] > setblock 156 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[113/356] > setblock 156 102 90 minecraft:stained_glass_pane 14 replace
+    < Block placed
+[114/356] > setblock 158 101 90 minecraft:stonebrick 0 replace
+    < Block placed
+[115/356] > setblock 158 102 90 minecraft:stained_glass_pane 15 replace
+    < Block placed
+[116/356] > setblock 130 101 94 minecraft:standing_sign 8 replace {Text1:"\"Prismarina y Ma\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[117/356] > setblock 132 101 94 minecraft:stonebrick 0 replace
+    < Block placed
+[118/356] > setblock 132 102 94 minecraft:prismarine 0 replace
+    < Block placed
+[119/356] > setblock 134 101 94 minecraft:stonebrick 0 replace
+    < Block placed
+[120/356] > setblock 134 102 94 minecraft:prismarine 1 replace
+    < Block placed
+[121/356] > setblock 136 101 94 minecraft:stonebrick 0 replace
+    < Block placed
+[122/356] > setblock 136 102 94 minecraft:prismarine 2 replace
+    < Block placed
+[123/356] > setblock 138 101 94 minecraft:stonebrick 0 replace
+    < Block placed
+[124/356] > setblock 138 102 94 minecraft:sea_lantern 0 replace
+    < Block placed
+[125/356] > setblock 140 101 94 minecraft:stonebrick 0 replace
+    < Block placed
+[126/356] > setblock 140 102 94 minecraft:sponge 0 replace
+    < Block placed
+[127/356] > setblock 142 101 94 minecraft:stonebrick 0 replace
+    < Block placed
+[128/356] > setblock 142 102 94 minecraft:sponge 1 replace
+    < Block placed
+[129/356] > setblock 144 101 94 minecraft:stonebrick 0 replace
+    < Block placed
+[130/356] > setblock 144 102 94 minecraft:packed_ice 0 replace
+    < Block placed
+[131/356] > setblock 146 101 94 minecraft:stonebrick 0 replace
+    < Block placed
+[132/356] > setblock 146 102 94 minecraft:ice 0 replace
+    < Block placed
+[133/356] > setblock 130 101 98 minecraft:standing_sign 8 replace {Text1:"\"Maderas 1\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[134/356] > setblock 132 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[135/356] > setblock 132 102 98 minecraft:planks 0 replace
+    < Block placed
+[136/356] > setblock 134 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[137/356] > setblock 134 102 98 minecraft:planks 1 replace
+    < Block placed
+[138/356] > setblock 136 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[139/356] > setblock 136 102 98 minecraft:planks 2 replace
+    < Block placed
+[140/356] > setblock 138 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[141/356] > setblock 138 102 98 minecraft:planks 3 replace
+    < Block placed
+[142/356] > setblock 140 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[143/356] > setblock 140 102 98 minecraft:planks 4 replace
+    < Block placed
+[144/356] > setblock 142 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[145/356] > setblock 142 102 98 minecraft:planks 5 replace
+    < Block placed
+[146/356] > setblock 144 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[147/356] > setblock 144 102 98 minecraft:log 0 replace
+    < Block placed
+[148/356] > setblock 146 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[149/356] > setblock 146 102 98 minecraft:log 1 replace
+    < Block placed
+[150/356] > setblock 148 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[151/356] > setblock 148 102 98 minecraft:log 2 replace
+    < Block placed
+[152/356] > setblock 150 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[153/356] > setblock 150 102 98 minecraft:log 3 replace
+    < Block placed
+[154/356] > setblock 152 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[155/356] > setblock 152 102 98 minecraft:log2 0 replace
+    < Block placed
+[156/356] > setblock 154 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[157/356] > setblock 154 102 98 minecraft:log2 1 replace
+    < Block placed
+[158/356] > setblock 156 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[159/356] > setblock 156 102 98 minecraft:leaves 4 replace
+    < Block placed
+[160/356] > setblock 158 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[161/356] > setblock 158 102 98 minecraft:leaves 5 replace
+    < Block placed
+[162/356] > setblock 160 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[163/356] > setblock 160 102 98 minecraft:leaves 6 replace
+    < Block placed
+[164/356] > setblock 162 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[165/356] > setblock 162 102 98 minecraft:leaves 7 replace
+    < Block placed
+[166/356] > setblock 164 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[167/356] > setblock 164 102 98 minecraft:leaves2 4 replace
+    < Block placed
+[168/356] > setblock 166 101 98 minecraft:stonebrick 0 replace
+    < Block placed
+[169/356] > setblock 166 102 98 minecraft:leaves2 5 replace
+    < Block placed
+[170/356] > setblock 130 101 102 minecraft:standing_sign 8 replace {Text1:"\"Maderas 2\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[171/356] > setblock 132 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[172/356] > setblock 132 102 102 minecraft:oak_stairs 2 replace
+    < Block placed
+[173/356] > setblock 134 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[174/356] > setblock 134 102 102 minecraft:spruce_stairs 2 replace
+    < Block placed
+[175/356] > setblock 136 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[176/356] > setblock 136 102 102 minecraft:birch_stairs 2 replace
+    < Block placed
+[177/356] > setblock 138 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[178/356] > setblock 138 102 102 minecraft:jungle_stairs 2 replace
+    < Block placed
+[179/356] > setblock 140 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[180/356] > setblock 140 102 102 minecraft:acacia_stairs 2 replace
+    < Block placed
+[181/356] > setblock 142 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[182/356] > setblock 142 102 102 minecraft:dark_oak_stairs 2 replace
+    < Block placed
+[183/356] > setblock 144 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[184/356] > setblock 144 102 102 minecraft:wooden_slab 0 replace
+    < Block placed
+[185/356] > setblock 146 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[186/356] > setblock 146 102 102 minecraft:wooden_slab 1 replace
+    < Block placed
+[187/356] > setblock 148 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[188/356] > setblock 148 102 102 minecraft:wooden_slab 2 replace
+    < Block placed
+[189/356] > setblock 150 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[190/356] > setblock 150 102 102 minecraft:wooden_slab 3 replace
+    < Block placed
+[191/356] > setblock 152 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[192/356] > setblock 152 102 102 minecraft:wooden_slab 4 replace
+    < Block placed
+[193/356] > setblock 154 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[194/356] > setblock 154 102 102 minecraft:wooden_slab 5 replace
+    < Block placed
+[195/356] > setblock 156 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[196/356] > setblock 156 102 102 minecraft:fence 0 replace
+    < Block placed
+[197/356] > setblock 158 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[198/356] > setblock 158 102 102 minecraft:spruce_fence 0 replace
+    < Block placed
+[199/356] > setblock 160 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[200/356] > setblock 160 102 102 minecraft:birch_fence 0 replace
+    < Block placed
+[201/356] > setblock 162 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[202/356] > setblock 162 102 102 minecraft:jungle_fence 0 replace
+    < Block placed
+[203/356] > setblock 164 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[204/356] > setblock 164 102 102 minecraft:acacia_fence 0 replace
+    < Block placed
+[205/356] > setblock 166 101 102 minecraft:stonebrick 0 replace
+    < Block placed
+[206/356] > setblock 166 102 102 minecraft:dark_oak_fence 0 replace
+    < Block placed
+[207/356] > setblock 130 101 106 minecraft:standing_sign 8 replace {Text1:"\"Piedras 1\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[208/356] > setblock 132 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[209/356] > setblock 132 102 106 minecraft:stone 1 replace
+    < Block placed
+[210/356] > setblock 134 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[211/356] > setblock 134 102 106 minecraft:stone 2 replace
+    < Block placed
+[212/356] > setblock 136 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[213/356] > setblock 136 102 106 minecraft:stone 3 replace
+    < Block placed
+[214/356] > setblock 138 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[215/356] > setblock 138 102 106 minecraft:stone 4 replace
+    < Block placed
+[216/356] > setblock 140 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[217/356] > setblock 140 102 106 minecraft:stone 5 replace
+    < Block placed
+[218/356] > setblock 142 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[219/356] > setblock 142 102 106 minecraft:stone 6 replace
+    < Block placed
+[220/356] > setblock 144 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[221/356] > setblock 144 102 106 minecraft:stonebrick 0 replace
+    < Block placed
+[222/356] > setblock 146 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[223/356] > setblock 146 102 106 minecraft:stonebrick 1 replace
+    < Block placed
+[224/356] > setblock 148 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[225/356] > setblock 148 102 106 minecraft:stonebrick 2 replace
+    < Block placed
+[226/356] > setblock 150 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[227/356] > setblock 150 102 106 minecraft:stonebrick 3 replace
+    < Block placed
+[228/356] > setblock 152 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[229/356] > setblock 152 102 106 minecraft:red_sandstone 0 replace
+    < Block placed
+[230/356] > setblock 154 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[231/356] > setblock 154 102 106 minecraft:red_sandstone 1 replace
+    < Block placed
+[232/356] > setblock 156 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[233/356] > setblock 156 102 106 minecraft:red_sandstone 2 replace
+    < Block placed
+[234/356] > setblock 158 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[235/356] > setblock 158 102 106 minecraft:red_sandstone_stairs 2 replace
+    < Block placed
+[236/356] > setblock 160 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[237/356] > setblock 160 102 106 minecraft:stone_slab2 0 replace
+    < Block placed
+[238/356] > setblock 162 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[239/356] > setblock 162 102 106 minecraft:quartz_block 0 replace
+    < Block placed
+[240/356] > setblock 164 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[241/356] > setblock 164 102 106 minecraft:quartz_block 1 replace
+    < Block placed
+[242/356] > setblock 166 101 106 minecraft:stonebrick 0 replace
+    < Block placed
+[243/356] > setblock 166 102 106 minecraft:quartz_block 2 replace
+    < Block placed
+[244/356] > setblock 130 101 110 minecraft:standing_sign 8 replace {Text1:"\"Piedras 2\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[245/356] > setblock 132 101 110 minecraft:stonebrick 0 replace
+    < Block placed
+[246/356] > setblock 132 102 110 minecraft:quartz_stairs 2 replace
+    < Block placed
+[247/356] > setblock 134 101 110 minecraft:stonebrick 0 replace
+    < Block placed
+[248/356] > setblock 134 102 110 minecraft:coal_block 0 replace
+    < Block placed
+[249/356] > setblock 130 101 114 minecraft:standing_sign 8 replace {Text1:"\"Nether y End\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[250/356] > setblock 132 101 114 minecraft:stonebrick 0 replace
+    < Block placed
+[251/356] > setblock 132 102 114 minecraft:netherrack 0 replace
+    < Block placed
+[252/356] > setblock 134 101 114 minecraft:stonebrick 0 replace
+    < Block placed
+[253/356] > setblock 134 102 114 minecraft:nether_brick 0 replace
+    < Block placed
+[254/356] > setblock 136 101 114 minecraft:stonebrick 0 replace
+    < Block placed
+[255/356] > setblock 136 102 114 minecraft:nether_brick_stairs 2 replace
+    < Block placed
+[256/356] > setblock 138 101 114 minecraft:stonebrick 0 replace
+    < Block placed
+[257/356] > setblock 138 102 114 minecraft:quartz_ore 0 replace
+    < Block placed
+[258/356] > setblock 140 101 114 minecraft:stonebrick 0 replace
+    < Block placed
+[259/356] > setblock 140 102 114 minecraft:glowstone 0 replace
+    < Block placed
+[260/356] > setblock 142 101 114 minecraft:stonebrick 0 replace
+    < Block placed
+[261/356] > setblock 142 102 114 minecraft:soul_sand 0 replace
+    < Block placed
+[262/356] > setblock 144 101 114 minecraft:stonebrick 0 replace
+    < Block placed
+[263/356] > setblock 144 102 114 minecraft:end_stone 0 replace
+    < Block placed
+[264/356] > setblock 130 101 118 minecraft:standing_sign 8 replace {Text1:"\"Decoracion\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[265/356] > setblock 132 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[266/356] > setblock 132 102 118 minecraft:hay_block 0 replace
+    < Block placed
+[267/356] > setblock 134 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[268/356] > setblock 134 102 118 minecraft:slime 0 replace
+    < Block placed
+[269/356] > setblock 136 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[270/356] > setblock 136 102 118 minecraft:emerald_block 0 replace
+    < Block placed
+[271/356] > setblock 138 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[272/356] > setblock 138 102 118 minecraft:diamond_block 0 replace
+    < Block placed
+[273/356] > setblock 140 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[274/356] > setblock 140 102 118 minecraft:gold_block 0 replace
+    < Block placed
+[275/356] > setblock 142 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[276/356] > setblock 142 102 118 minecraft:lapis_block 0 replace
+    < Block placed
+[277/356] > setblock 144 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[278/356] > setblock 144 102 118 minecraft:beacon 0 replace
+    < Block placed
+[279/356] > setblock 146 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[280/356] > setblock 146 102 118 minecraft:anvil 0 replace
+    < Block placed
+[281/356] > setblock 148 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[282/356] > setblock 148 102 118 minecraft:ender_chest 2 replace
+    < Block placed
+[283/356] > setblock 150 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[284/356] > setblock 150 102 118 minecraft:bookshelf 0 replace
+    < Block placed
+[285/356] > setblock 152 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[286/356] > setblock 152 102 118 minecraft:jukebox 0 replace
+    < Block placed
+[287/356] > setblock 154 101 118 minecraft:stonebrick 0 replace
+    < Block placed
+[288/356] > setblock 154 102 118 minecraft:enchanting_table 0 replace
+    < Block placed
+[289/356] > setblock 130 101 122 minecraft:standing_sign 8 replace {Text1:"\"Redstone\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[290/356] > setblock 132 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[291/356] > setblock 132 102 122 minecraft:redstone_block 0 replace
+    < Block placed
+[292/356] > setblock 134 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[293/356] > setblock 134 102 122 minecraft:hopper 0 replace
+    < Block placed
+[294/356] > setblock 136 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[295/356] > setblock 136 102 122 minecraft:dropper 2 replace
+    < Block placed
+[296/356] > setblock 138 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[297/356] > setblock 138 102 122 minecraft:dispenser 2 replace
+    < Block placed
+[298/356] > setblock 140 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[299/356] > setblock 140 102 122 minecraft:daylight_detector 0 replace
+    < Block placed
+[300/356] > setblock 142 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[301/356] > setblock 142 102 122 minecraft:piston 1 replace
+    < Block placed
+[302/356] > setblock 144 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[303/356] > setblock 144 102 122 minecraft:sticky_piston 1 replace
+    < Block placed
+[304/356] > setblock 146 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[305/356] > setblock 146 102 122 minecraft:redstone_lamp 0 replace
+    < Block placed
+[306/356] > setblock 148 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[307/356] > setblock 148 102 122 minecraft:noteblock 0 replace
+    < Block placed
+[308/356] > setblock 150 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[309/356] > setblock 150 102 122 minecraft:iron_trapdoor 0 replace
+    < Block placed
+[310/356] > setblock 152 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[311/356] > setblock 152 102 122 minecraft:light_weighted_pressure_plate 0 replace
+    < Block placed
+[312/356] > setblock 154 101 122 minecraft:stonebrick 0 replace
+    < Block placed
+[313/356] > setblock 154 102 122 minecraft:heavy_weighted_pressure_plate 0 replace
+    < Block placed
+[314/356] > setblock 130 101 126 minecraft:standing_sign 8 replace {Text1:"\"Plantas 1\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[315/356] > setblock 132 101 126 minecraft:stonebrick 0 replace
+    < Block placed
+[316/356] > setblock 132 102 126 minecraft:dirt 1 replace
+    < Block placed
+[317/356] > setblock 134 101 126 minecraft:stonebrick 0 replace
+    < Block placed
+[318/356] > setblock 134 102 126 minecraft:dirt 2 replace
+    < Block placed
+[319/356] > setblock 136 101 126 minecraft:stonebrick 0 replace
+    < Block placed
+[320/356] > setblock 136 102 126 minecraft:sand 1 replace
+    < Block placed
+[321/356] > setblock 138 101 126 minecraft:stonebrick 0 replace
+    < Block placed
+[322/356] > setblock 138 102 126 minecraft:mycelium 0 replace
+    < Block placed
+[323/356] > setblock 140 101 126 minecraft:grass 0 replace
+    < Block placed
+[324/356] > setblock 140 102 126 minecraft:yellow_flower 0 replace
+    < Block placed
+[325/356] > setblock 142 101 126 minecraft:grass 0 replace
+    < Block placed
+[326/356] > setblock 142 102 126 minecraft:red_flower 0 replace
+    < Block placed
+[327/356] > setblock 144 101 126 minecraft:grass 0 replace
+    < Block placed
+[328/356] > setblock 144 102 126 minecraft:red_flower 1 replace
+    < Block placed
+[329/356] > setblock 146 101 126 minecraft:grass 0 replace
+    < Block placed
+[330/356] > setblock 146 102 126 minecraft:red_flower 2 replace
+    < Block placed
+[331/356] > setblock 148 101 126 minecraft:grass 0 replace
+    < Block placed
+[332/356] > setblock 148 102 126 minecraft:red_flower 3 replace
+    < Block placed
+[333/356] > setblock 150 101 126 minecraft:grass 0 replace
+    < Block placed
+[334/356] > setblock 150 102 126 minecraft:red_flower 4 replace
+    < Block placed
+[335/356] > setblock 152 101 126 minecraft:grass 0 replace
+    < Block placed
+[336/356] > setblock 152 102 126 minecraft:red_flower 5 replace
+    < Block placed
+[337/356] > setblock 154 101 126 minecraft:grass 0 replace
+    < Block placed
+[338/356] > setblock 154 102 126 minecraft:red_flower 6 replace
+    < Block placed
+[339/356] > setblock 156 101 126 minecraft:grass 0 replace
+    < Block placed
+[340/356] > setblock 156 102 126 minecraft:red_flower 7 replace
+    < Block placed
+[341/356] > setblock 158 101 126 minecraft:grass 0 replace
+    < Block placed
+[342/356] > setblock 158 102 126 minecraft:red_flower 8 replace
+    < Block placed
+[343/356] > setblock 160 101 126 minecraft:grass 0 replace
+    < Block placed
+[344/356] > setblock 160 102 126 minecraft:sapling 0 replace
+    < Block placed
+[345/356] > setblock 162 101 126 minecraft:grass 0 replace
+    < Block placed
+[346/356] > setblock 162 102 126 minecraft:sapling 1 replace
+    < Block placed
+[347/356] > setblock 164 101 126 minecraft:grass 0 replace
+    < Block placed
+[348/356] > setblock 164 102 126 minecraft:sapling 2 replace
+    < Block placed
+[349/356] > setblock 166 101 126 minecraft:grass 0 replace
+    < Block placed
+[350/356] > setblock 166 102 126 minecraft:sapling 3 replace
+    < Block placed
+[351/356] > setblock 130 101 130 minecraft:standing_sign 8 replace {Text1:"\"Plantas 2\"",Text2:"\"\"",Text3:"\"\"",Text4:"\"\""}
+    < Block placed
+[352/356] > setblock 132 101 130 minecraft:grass 0 replace
+    < Block placed
+[353/356] > setblock 132 102 130 minecraft:sapling 4 replace
+    < Block placed
+[354/356] > setblock 134 101 130 minecraft:grass 0 replace
+    < Block placed
+[355/356] > setblock 134 102 130 minecraft:sapling 5 replace
+    < Block placed
+[356/356] > save-all
+    < Saving...Saved the world

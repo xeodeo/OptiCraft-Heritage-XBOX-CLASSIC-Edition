@@ -211,6 +211,18 @@ img.crop(img.getbbox()).save("logo-cropped.png")
 
 Código que los dibuja: `src/net/minecraft/src/legacy/LegacyUiPolicy.*` y `LegacyUiAssets.cpp` (doble cache + alternancia).
 
+**PS2 desde 03-12-2026:** NO alterna. Carga solo `/legacy/title-ps2.png` (logo HD "Minecraft PlayStation 2 Edition"
+del usuario, 995x210, en `wt-152-ps2\data\assets\legacy\` — data/ está en .gitignore, copiarlo a mano a la USB).
+Original en `Desktop\logo-ps2-edition-hd.png`. Sin logo en opciones dentro de un mundo (`legacyOptionsHideTitle`).
+La intro "port by xeodeo" (`logo3.png`) sale en Xbox y PS2.
+
+**Fondo del menú** (03-12): opción Clásico / Noche / Día-Noche (`menuBackground` en options.txt), panorama de noche
+de `lce-tu19\...\Graphics\Panorama_Background_N.png` → `/legacy/panorama_night.png` (`scripts/make_night_panorama.py`).
+En PS2 está en Opciones > Vídeo > Siguiente. El arte de la Wii U no lo tenemos (LCEReborn es solo código).
+
+**Texture packs en PS2:** solo 16x (los 32x se ven mal). Convertir con `texturas\convertir_pack.py --max 16`
+(salida en `texturas\convertidos\ps2-16x`). Van en `<carpeta del ELF>\texturepacks\`.
+
 ### 5.5 Reglas de oro al compilar
 
 1. **Nunca `/fp:fast`** (memoria `no-fp-fast.md`) — cambia el terreno de una semilla.
@@ -376,6 +388,26 @@ GitHub fork (`fork/`) **da 403** — nunca pushear ahí. Solo al remote `xbox`.
 
 Memoria `respaldo-contexto.md`.
 
+## 9bis. REGLA: lo que toca una consola se mira en TODAS (usuario 03-12-2026)
+
+Consolas vivas = **Xbox 1.5.2** (`wt-build-152`, port152-int), **Xbox 1.2.5** (`wt-opti30`, opti30-erluza) y
+**PS2 1.5.2** (`wt-152-ps2`, port152-ps2). Comparten casi todo el código de UI/Legacy/render común.
+
+Cada vez que se arregla o añade algo en una de ellas:
+1. **Mirar si las otras tienen el mismo código** (`grep` del fichero/función en los otros worktrees). Si está, el
+   arreglo va a las tres: `git format-patch -1 <commit>` → `git apply --check` → `git apply` → `git add <ficheros>`
+   (nunca `-a`: hay trabajo a medias de agy) → commit "Same fix as <rama> <hash>". Si el parche choca con cambios sin
+   commit, NO pisarlos: se apunta como pendiente de portar a mano.
+2. Lo que de verdad es de una sola consola va con guarda (`#if PLATFORM_PS2` / `PLATFORM_XBOX`) y un comentario del
+   porqué. Ej.: el logo propio de PS2, el corte de alfa del atlas CT16, quitar el relieve del texto a 640x448.
+3. Si un fallo se ve en una consola, preguntarse si en las otras pasa igual aunque no se note (ej. 03-12: letra
+   borrosa en listas y pasto gris en inventario pasaban también en Xbox, solo que en la tele se notaba menos).
+4. **Anotar SIEMPRE** en `buzon-xbox\estado\*.json` (una entrada por tarea, `version` = "ambas" si toca 1.2.5 y 1.5.2;
+   las de PS2 con id `ps2-*` van a la pestaña PS2) con el hash de commit de CADA rama, regenerar
+   `python -I estado/generar.py`, y dejar traspaso en `buzon-xbox\NNN-TRASPASO-dd-mm.md` en tareas largas.
+5. Compilar todas las afectadas: Xbox con `compilar-y-subir.ps1 -Which "152,125" -Presets "xbox-release-exp,xbox-release"`,
+   PS2 con `cmake --build build/ps2-release` + copiar ELF a la USB `E:\APPS\OptiCraft152` si está puesta.
+
 ## 10. Ritual estándar (checklist por sesión)
 
 1. **Al abrir**: leer `buzon-xbox\00-CONTEXTO.md` y `PENDIENTES-TODO.md`. Revisar `estado/` si el usuario pregunta por un bug concreto.
@@ -445,6 +477,11 @@ Build de consola: **1.5.2 `port152-int`** (cherry-picks de `agy-mineria` 135 + 1
 **Pendiente futuro (encargo 138):** Panel lateral de cohetes estilo LCE Wii U REAL — usuario rechazó el designer de agy, hay que rediseñar `LegacyFireworksScreen` separado mirando `lce-wiiu-reborn/source/game/ui/UIScene_CraftingMenu.cpp` + `FireworksMenu.cpp`. Lo hace Claude, no agy.
 
 **Falla persistente:** Log UDP 9999 bloqueado por firewall Windows (hace falta regla, pedir permiso al usuario explícito antes de crear).
+
+**03-12-2026 (PS2 pareja con Xbox):** ver `buzon-xbox\152-TRASPASO-03-12.md`. Arreglado en las 3 consolas: pestañas
+del crafteo 2x2, recuadro verde de variantes, letra nítida en listas (`legacyDrawListRowText`), pasto gris en
+inventario/enderman y al cambiar de pack. Solo PS2: agua invisible con packs 1.2.x (atlas CT16 cortaba alfa a 128,
+ahora 26 = 10 % de Java), logo propio, intro xeodeo. Falla: crash de la PS2 real al entrar al Paper 1.12.2.
 
 Para el día a día: memoria `estado-actual.md`. Notas específicas del Enderman: `buzon-xbox/137-NOTAS-ENDERMAN.md`.
 

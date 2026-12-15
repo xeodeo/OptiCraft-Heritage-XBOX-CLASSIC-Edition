@@ -1,0 +1,443 @@
+Unpacking 1.20.1/server-1.20.1.jar (versions:1.20.1) to versions\1.20.1\server-1.20.1.jar
+Unpacking com/github/oshi/oshi-core/6.2.2/oshi-core-6.2.2.jar (libraries:com.github.oshi:oshi-core:6.2.2) to libraries\com\github\oshi\oshi-core\6.2.2\oshi-core-6.2.2.jar
+Unpacking com/google/code/gson/gson/2.10/gson-2.10.jar (libraries:com.google.code.gson:gson:2.10) to libraries\com\google\code\gson\gson\2.10\gson-2.10.jar
+Unpacking com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar (libraries:com.google.guava:failureaccess:1.0.1) to libraries\com\google\guava\failureaccess\1.0.1\failureaccess-1.0.1.jar
+Unpacking com/google/guava/guava/31.1-jre/guava-31.1-jre.jar (libraries:com.google.guava:guava:31.1-jre) to libraries\com\google\guava\guava\31.1-jre\guava-31.1-jre.jar
+Unpacking com/mojang/authlib/4.0.43/authlib-4.0.43.jar (libraries:com.mojang:authlib:4.0.43) to libraries\com\mojang\authlib\4.0.43\authlib-4.0.43.jar
+Unpacking com/mojang/brigadier/1.1.8/brigadier-1.1.8.jar (libraries:com.mojang:brigadier:1.1.8) to libraries\com\mojang\brigadier\1.1.8\brigadier-1.1.8.jar
+Unpacking com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar (libraries:com.mojang:datafixerupper:6.0.8) to libraries\com\mojang\datafixerupper\6.0.8\datafixerupper-6.0.8.jar
+Unpacking com/mojang/logging/1.1.1/logging-1.1.1.jar (libraries:com.mojang:logging:1.1.1) to libraries\com\mojang\logging\1.1.1\logging-1.1.1.jar
+Unpacking commons-io/commons-io/2.11.0/commons-io-2.11.0.jar (libraries:commons-io:commons-io:2.11.0) to libraries\commons-io\commons-io\2.11.0\commons-io-2.11.0.jar
+Unpacking io/netty/netty-buffer/4.1.82.Final/netty-buffer-4.1.82.Final.jar (libraries:io.netty:netty-buffer:4.1.82.Final) to libraries\io\netty\netty-buffer\4.1.82.Final\netty-buffer-4.1.82.Final.jar
+Unpacking io/netty/netty-codec/4.1.82.Final/netty-codec-4.1.82.Final.jar (libraries:io.netty:netty-codec:4.1.82.Final) to libraries\io\netty\netty-codec\4.1.82.Final\netty-codec-4.1.82.Final.jar
+Unpacking io/netty/netty-common/4.1.82.Final/netty-common-4.1.82.Final.jar (libraries:io.netty:netty-common:4.1.82.Final) to libraries\io\netty\netty-common\4.1.82.Final\netty-common-4.1.82.Final.jar
+Unpacking io/netty/netty-handler/4.1.82.Final/netty-handler-4.1.82.Final.jar (libraries:io.netty:netty-handler:4.1.82.Final) to libraries\io\netty\netty-handler\4.1.82.Final\netty-handler-4.1.82.Final.jar
+Unpacking io/netty/netty-resolver/4.1.82.Final/netty-resolver-4.1.82.Final.jar (libraries:io.netty:netty-resolver:4.1.82.Final) to libraries\io\netty\netty-resolver\4.1.82.Final\netty-resolver-4.1.82.Final.jar
+Unpacking io/netty/netty-transport/4.1.82.Final/netty-transport-4.1.82.Final.jar (libraries:io.netty:netty-transport:4.1.82.Final) to libraries\io\netty\netty-transport\4.1.82.Final\netty-transport-4.1.82.Final.jar
+Unpacking io/netty/netty-transport-classes-epoll/4.1.82.Final/netty-transport-classes-epoll-4.1.82.Final.jar (libraries:io.netty:netty-transport-classes-epoll:4.1.82.Final) to libraries\io\netty\netty-transport-classes-epoll\4.1.82.Final\netty-transport-classes-epoll-4.1.82.Final.jar
+Unpacking io/netty/netty-transport-native-epoll/4.1.82.Final/netty-transport-native-epoll-4.1.82.Final-linux-x86_64.jar (libraries:io.netty:netty-transport-native-epoll:4.1.82.Final:linux-x86_64) to libraries\io\netty\netty-transport-native-epoll\4.1.82.Final\netty-transport-native-epoll-4.1.82.Final-linux-x86_64.jar
+Unpacking io/netty/netty-transport-native-epoll/4.1.82.Final/netty-transport-native-epoll-4.1.82.Final-linux-aarch_64.jar (libraries:io.netty:netty-transport-native-epoll:4.1.82.Final:linux-aarch_64) to libraries\io\netty\netty-transport-native-epoll\4.1.82.Final\netty-transport-native-epoll-4.1.82.Final-linux-aarch_64.jar
+Unpacking io/netty/netty-transport-native-unix-common/4.1.82.Final/netty-transport-native-unix-common-4.1.82.Final.jar (libraries:io.netty:netty-transport-native-unix-common:4.1.82.Final) to libraries\io\netty\netty-transport-native-unix-common\4.1.82.Final\netty-transport-native-unix-common-4.1.82.Final.jar
+Unpacking it/unimi/dsi/fastutil/8.5.9/fastutil-8.5.9.jar (libraries:it.unimi.dsi:fastutil:8.5.9) to libraries\it\unimi\dsi\fastutil\8.5.9\fastutil-8.5.9.jar
+Unpacking net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar (libraries:net.java.dev.jna:jna:5.12.1) to libraries\net\java\dev\jna\jna\5.12.1\jna-5.12.1.jar
+Unpacking net/java/dev/jna/jna-platform/5.12.1/jna-platform-5.12.1.jar (libraries:net.java.dev.jna:jna-platform:5.12.1) to libraries\net\java\dev\jna\jna-platform\5.12.1\jna-platform-5.12.1.jar
+Unpacking net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar (libraries:net.sf.jopt-simple:jopt-simple:5.0.4) to libraries\net\sf\jopt-simple\jopt-simple\5.0.4\jopt-simple-5.0.4.jar
+Unpacking org/apache/commons/commons-lang3/3.12.0/commons-lang3-3.12.0.jar (libraries:org.apache.commons:commons-lang3:3.12.0) to libraries\org\apache\commons\commons-lang3\3.12.0\commons-lang3-3.12.0.jar
+Unpacking org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar (libraries:org.apache.logging.log4j:log4j-api:2.19.0) to libraries\org\apache\logging\log4j\log4j-api\2.19.0\log4j-api-2.19.0.jar
+Unpacking org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar (libraries:org.apache.logging.log4j:log4j-core:2.19.0) to libraries\org\apache\logging\log4j\log4j-core\2.19.0\log4j-core-2.19.0.jar
+Unpacking org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar (libraries:org.apache.logging.log4j:log4j-slf4j2-impl:2.19.0) to libraries\org\apache\logging\log4j\log4j-slf4j2-impl\2.19.0\log4j-slf4j2-impl-2.19.0.jar
+Unpacking org/joml/joml/1.10.5/joml-1.10.5.jar (libraries:org.joml:joml:1.10.5) to libraries\org\joml\joml\1.10.5\joml-1.10.5.jar
+Unpacking org/slf4j/slf4j-api/2.0.1/slf4j-api-2.0.1.jar (libraries:org.slf4j:slf4j-api:2.0.1) to libraries\org\slf4j\slf4j-api\2.0.1\slf4j-api-2.0.1.jar
+Starting net.minecraft.server.Main
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidor-1.20.1-agy/libraries/net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidor-1.20.1-agy/libraries/com/google/guava/guava/31.1-jre/guava-31.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[16:40:30] [ServerMain/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[16:40:31] [ServerMain/ERROR]: No key layers in MapLike[{}]
+[16:40:31] [ServerMain/INFO]: Loaded 7 recipes
+[16:40:31] [ServerMain/INFO]: Loaded 1271 advancements
+[16:40:32] [Server thread/INFO]: Starting minecraft server version 1.20.1
+[16:40:32] [Server thread/INFO]: Loading properties
+[16:40:32] [Server thread/INFO]: Default game type: SURVIVAL
+[16:40:32] [Server thread/INFO]: Generating keypair
+[16:40:32] [Server thread/INFO]: Starting Minecraft server on *:25572
+[16:40:32] [Server thread/INFO]: Using default channel type
+[16:40:32] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[16:40:32] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[16:40:32] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[16:40:32] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[16:40:32] [Server thread/INFO]: Preparing level "world"
+[16:40:32] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[16:40:33] [Worker-Main-1/INFO]: Preparing spawn area: 0%
+[16:40:33] [Worker-Main-5/INFO]: Preparing spawn area: 1%
+[16:40:33] [Worker-Main-7/INFO]: Preparing spawn area: 19%
+[16:40:34] [Worker-Main-15/INFO]: Preparing spawn area: 72%
+[16:40:34] [Server thread/INFO]: Time elapsed: 1866 ms
+[16:40:34] [Server thread/INFO]: Done (2.279s)! For help, type "help"
+[16:40:34] [Server thread/INFO]: Starting remote control listener
+[16:40:34] [Server thread/INFO]: Thread RCON Listener started
+[16:40:34] [Server thread/INFO]: RCON running on 0.0.0.0:25582
+[16:40:35] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[16:40:35] [RCON Client /127.0.0.1 #2/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[16:41:00] [Server thread/INFO]: Player[/127.0.0.1:52177] logged in with entity id 14 at (-0.5, -60.0, -6.5)
+[16:41:00] [Server thread/INFO]: Player joined the game
+[16:41:00] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:01] [Server thread/WARN]: Player moved too quickly! 0.0,57.153729617588596,0.0
+[16:41:01] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:01] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:01] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:01] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:01] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:01] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:02] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:03] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:04] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/INFO]: [Rcon: Made Player a server operator]
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/INFO]: [Rcon: Set Player's game mode to Creative Mode]
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/INFO]: [Rcon: Set the time to 6000]
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/INFO]: [Rcon: Set the weather to clear]
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:05] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/INFO]: [Rcon: Successfully filled 156 block(s)]
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:06] [Server thread/INFO]: [Rcon: Changed the block at 0, 121, 2]
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/INFO]: [Rcon: Changed the block at 0, 120, 2]
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/INFO]: [Rcon: Modified block data of 0, 120, 2]
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/INFO]: [Rcon: Summoned new Pig]
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:06] [Server thread/INFO]: [Rcon: Summoned new Cow]
+[16:41:06] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:07] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:07] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:07] [Server thread/INFO]: [Rcon: Summoned new Diamond Sword]
+[16:41:07] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:07] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:07] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:07] [Server thread/INFO]: Player has made the advancement [Stone Age]
+[16:41:07] [Server thread/INFO]: [Rcon: Gave 16 [Cobblestone] to Player]
+[16:41:07] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:07] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:07] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:07] [Server thread/INFO]: [Rcon: Teleported Player to 0.500000, 120.000000, 0.500000]
+[16:41:07] [Server thread/WARN]: Player moved too quickly! -1.0,-119.5,-7.0
+[16:41:07] [Server thread/INFO]: [Not Secure] [Rcon] Encargo199-chat-ok
+[16:41:07] [RCON Client /127.0.0.1 #3/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[16:41:12] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[16:41:12] [Server thread/INFO]: [Rcon: Teleported Player to 0.500000, 120.000000, 0.500000]
+[16:41:13] [RCON Client /127.0.0.1 #4/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[16:41:25] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[16:41:25] [Server thread/INFO]: [Rcon: Set Player's game mode to Survival Mode]
+[16:41:25] [Server thread/INFO]: Player was killed
+[16:41:25] [Server thread/INFO]: [Rcon: Killed Player]
+[16:41:25] [RCON Client /127.0.0.1 #5/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[16:41:39] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,50.83293275542409,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,49.69347388999099,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:40] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:41] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:42] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:43] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:44] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:45] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:46] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:47] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:48] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:50] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[16:41:52] [Server thread/INFO]: Player lost connection: Disconnected
+[16:41:52] [Server thread/INFO]: Player left the game
+[16:41:52] [Server thread/INFO]: Stopping the server
+[16:41:52] [Server thread/INFO]: Stopping server
+[16:41:52] [Server thread/INFO]: Saving players
+[16:41:52] [Server thread/INFO]: Saving worlds
+[16:41:52] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[16:41:53] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[16:41:53] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[16:41:53] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[16:41:53] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[16:41:53] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[16:41:53] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[16:41:53] [Server thread/INFO]: Thread RCON Listener stopped

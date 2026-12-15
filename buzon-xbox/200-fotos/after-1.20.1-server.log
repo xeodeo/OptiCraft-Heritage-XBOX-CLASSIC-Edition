@@ -1,0 +1,164 @@
+Starting net.minecraft.server.Main
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidor-1.20.1-agy/libraries/net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidor-1.20.1-agy/libraries/com/google/guava/guava/31.1-jre/guava-31.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[17:12:22] [ServerMain/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[17:12:24] [ServerMain/INFO]: Loaded 7 recipes
+[17:12:24] [ServerMain/INFO]: Loaded 1271 advancements
+[17:12:24] [Server thread/INFO]: Starting minecraft server version 1.20.1
+[17:12:24] [Server thread/INFO]: Loading properties
+[17:12:24] [Server thread/INFO]: Default game type: SURVIVAL
+[17:12:24] [Server thread/INFO]: Generating keypair
+[17:12:24] [Server thread/INFO]: Starting Minecraft server on *:25572
+[17:12:24] [Server thread/INFO]: Using default channel type
+[17:12:24] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[17:12:24] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[17:12:24] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[17:12:24] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[17:12:24] [Server thread/INFO]: Preparing level "world"
+[17:12:24] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[17:12:26] [Worker-Main-9/INFO]: Preparing spawn area: 0%
+[17:12:26] [Worker-Main-9/INFO]: Preparing spawn area: 0%
+[17:12:26] [Worker-Main-7/INFO]: Preparing spawn area: 0%
+[17:12:26] [Worker-Main-12/INFO]: Preparing spawn area: 0%
+[17:12:26] [Worker-Main-2/INFO]: Preparing spawn area: 46%
+[17:12:27] [Server thread/INFO]: Time elapsed: 2367 ms
+[17:12:27] [Server thread/INFO]: Done (2.487s)! For help, type "help"
+[17:12:27] [Server thread/INFO]: Starting remote control listener
+[17:12:27] [Server thread/INFO]: Thread RCON Listener started
+[17:12:27] [Server thread/INFO]: RCON running on 0.0.0.0:25582
+[17:12:28] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:12:28] [RCON Client /127.0.0.1 #2/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:12:48] [Server thread/INFO]: Player[/127.0.0.1:53065] logged in with entity id 88 at (-1.5, -60.0, -6.5)
+[17:12:48] [Server thread/INFO]: Player joined the game
+[17:12:49] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,51.915645860787464,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:51] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:52] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:12:53] [Server thread/INFO]: Bot200[/127.0.0.1:53107] logged in with entity id 89 at (-6.5, -60.0, -6.5)
+[17:12:53] [Server thread/INFO]: Bot200 joined the game
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/INFO]: [Rcon: The difficulty has been set to Normal]
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/INFO]: [Rcon: Gamerule doDaylightCycle is now set to: false]
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[17:12:53] [Server thread/INFO]: [Rcon: Gamerule doMobSpawning is now set to: false]
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:53] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/INFO]: [Rcon: Gamerule mobGriefing is now set to: false]
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[17:12:54] [Server thread/INFO]: [Rcon: Set the time to 6000]
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/INFO]: [Rcon: Set the weather to clear]
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/INFO]: [Rcon: Set Player's game mode to Creative Mode]
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/INFO]: [Rcon: Successfully filled 15 block(s)]
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/INFO]: [Rcon: Successfully filled 1 block(s)]
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:54] [Server thread/INFO]: [Rcon: Successfully filled 26 block(s)]
+[17:12:55] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[17:12:55] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:55] [Server thread/INFO]: [Rcon: Successfully filled 22 block(s)]
+[17:12:55] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:55] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:55] [Server thread/INFO]: [Rcon: Successfully filled 22 block(s)]
+[17:12:55] [Server thread/WARN]: Player moved too quickly! 0.0,60.42159999847412,0.0
+[17:12:55] [Server thread/WARN]: Player moved too quickly! 0.0,60.5,0.0
+[17:12:55] [Server thread/INFO]: [Rcon: Teleported Player to 0.500000, 120.000000, 0.500000]
+[17:12:55] [Server thread/WARN]: Player moved too quickly! -2.0,-119.57840000152588,-7.0
+[17:12:55] [Server thread/INFO]: [Rcon: Teleported Bot200 to -2.000000, 120.000000, 4.500000]
+[17:12:55] [Server thread/INFO]: [Rcon: Replaced a slot on Bot200 with [Diamond Sword]]
+[17:12:55] [Server thread/INFO]: [Rcon: Replaced a slot on Bot200 with [Golden Helmet]]
+[17:12:56] [Server thread/INFO]: Bot200 has made the advancement [Suit Up]
+[17:12:56] [Server thread/INFO]: [Rcon: Replaced a slot on Bot200 with [Iron Chestplate]]
+[17:12:56] [Server thread/INFO]: [Rcon: Summoned new Pig]
+[17:12:56] [Server thread/INFO]: [Rcon: Summoned new Cow]
+[17:12:56] [Server thread/INFO]: [Rcon: Summoned new Sheep]
+[17:12:56] [Server thread/INFO]: [Rcon: Summoned new Zombie]
+[17:12:56] [Server thread/INFO]: [Rcon: Replaced a slot on Player with [Diamond Sword]]
+[17:12:57] [RCON Client /127.0.0.1 #3/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:13:03] [Server thread/INFO]: Bot200 was slain by Zombie
+[17:13:04] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:13:04] [Server thread/INFO]: [Rcon: Summoned new Diamond]
+[17:13:05] [RCON Client /127.0.0.1 #4/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:13:08] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:13:08] [Server thread/INFO]: [Rcon: Summoned new TargetPig]
+[17:13:09] [Server thread/INFO]: [Rcon: Teleported Player to 0.500000, 120.000000, 0.500000]
+[17:13:09] [RCON Client /127.0.0.1 #5/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:13:14] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:13:14] [Server thread/INFO]: [Rcon: Teleported TargetPig to 0.500000, 120.000000, 2.300000]
+[17:13:14] [Server thread/INFO]: [Rcon: Teleported Player to 0.500000, 120.000000, 0.500000]
+[17:13:14] [RCON Client /127.0.0.1 #6/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:13:20] [Server thread/INFO]: Player lost connection: Disconnected
+[17:13:20] [Server thread/INFO]: Player left the game
+[17:13:20] [Server thread/INFO]: Bot200 lost connection: Disconnected
+[17:13:20] [Server thread/INFO]: Bot200 left the game
+[17:13:20] [Server thread/INFO]: Stopping the server
+[17:13:20] [Server thread/INFO]: Stopping server
+[17:13:20] [Server thread/INFO]: Saving players
+[17:13:20] [Server thread/INFO]: Saving worlds
+[17:13:21] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[17:13:21] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[17:13:21] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[17:13:21] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[17:13:21] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:13:21] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:13:21] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[17:13:21] [Server thread/INFO]: Thread RCON Listener stopped

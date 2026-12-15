@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "estado": "falta",
+ "area": "Texturas",
+ "nombre": "Packs de recursos con estructura 1.6 (assets/minecraft, .mcmeta, animaciones)",
+ "nota": "15-12: el buscador de packs de la 1.6.4 ya pide packs 1.6.4 a Modrinth (af3c46d6); el conversor entiende assets/minecraft. Falta que los bloques nuevos salgan de esos packs (con la fase 2). | Mantener nuestro motor de texturas + assets.pak y leer packs 1.6 traduciendo rutas (reescribir el gestor entero no cabe en 64 MB).",
+ "ref": "buzon 196",
+ "orden": 20
+}

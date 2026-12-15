@@ -4,6 +4,9 @@ Todo el juego es el mismo C++ para todas las plataformas. Lo de jugabilidad (1.5
 lo que toca **red, mando, dibujado, memoria y almacenamiento** hay que hacerlo para cada consola.
 Página de estado: `ESTADO-OPTICRAFT.html`. Ramas: `ESTADO-ACTUAL.md`.
 
+## PS2 pendiente de la Xbox (10-12)
+- Pasar a PS2: bastiones/portales en ruinas (781e972c 3279d030 171ca47d), strider (a641d724), bajar montura con agachar + cámara strider (4d67d0f9), sonido lento cada 30 s (d9438715, solo si aplica al audio .adp), lava sin vecinos sin cargar + 1 guardado de chunk por tick (1000c23c). ELF 758a0bb3 aún sin copiar a la USB.
+
 ## Xbox clásica (64 MB, 733 MHz, D3D8) — la principal
 - **Ramas buenas**: 1.2.5 `opti30-erluza` (`wt-opti30`), 1.5.2 `port152-erluza` (`wt-152-rend`) + integración
   `port152-int` (1.5.2 con los mods). Todo se compila en `wt-build-152` / `wt-build-125` con `build88.ps1`.
@@ -57,3 +60,126 @@ Página de estado: `ESTADO-OPTICRAFT.html`. Ramas: `ESTADO-ACTUAL.md`.
   europea ya configurada, HostFs activo → lee assets.pak de la carpeta del ELF). El usuario jugó ~34 min sin cuelgue.
   Log del emulador: `C:\RetroXeo\emulators\pcsx2\logs\emulog.txt`. Teclas: X=K, O=L, []=J, /\=I, Start=Enter,
   Select=Retroceso, L1=Q R1=E L2=1 R2=3, stick izq WASD, stick der TFGH.
+
+## Pasar a PS2 (wt-152-ps2) lo hecho solo en Xbox el 07-12
+- 3c8ff3a9 madera Nether ignífuga + relight sin vecinos cargados; 191005f0 solo la parte de lava (blockExists) — la rejilla de luz y 5ce1bf69 NO (PS2 es CONSOLE_LOW, luz diferida).
+- 98be246e tope de mobs cuenta IMob; 26501fb8 sensor repelente hoglin/piglin (Brain1165::findClosestBlockId).
+- a9099e0a mano secundaria (+ botón por defecto en GameSettingsBackend_PS2) y el escudo de agy 174 cuando se acepte.
+- Sonido (9f1b23f1/6ca3d7fe): mirar si el audio PS2 (.adp) tiene el mismo límite antes de portar.
+- 1cb86fa1 crafteo consola: primero lo que se puede hacer.
+- b8de2608 sonidos del escudo (item.shield.block/break): en PS2 hay que pasarlos a .adp (sounds_1165.py ya genera ADP en wt-xbox-igualada/bin/ps2).
+- 09-12: b33a31f4 lava no carga el chunk vecino en checkForHarden (mismo arreglo en 1.2.5); 4b873c3f logo reintenta + pantalla de carga sin arte del menú dentro del mundo (en PS2 mirar si aplica); aa74addf caché de sonido que encoge con poca memoria (en PS2 el audio es distinto: revisar); inventario LCE del encargo 175 cuando se acepte.
+- Solo Xbox, NO portar: b8de2608 cancelar conexión (XboxNetwork).
+
+## PS2 1.5.2 — lo que falta tras la tanda Xbox del 10-12-2026 (wt-152-ps2, rama port152-erluza-0612, HEAD 35bd680f)
+
+Comprobado en el código el 10-12. Ya tiene el Nether 1.16.5 (Nether1165*, biomas) y el arreglo de la flecha (35bd680f).
+
+### SÍ aplica: Nether por partes (lo de agy 179)
+- Tiene el mismo problema que tenía la Xbox:
+  - en el mallado, `WorldRendererPs2.cpp:616` llama a `getChunkFromChunkCoords` para el vecino, que genera el chunk síncrono;
+  - la generación incremental solo cubre `ChunkProviderGenerate`, el Overworld.
+- Diferencias con la Xbox que hay que tener en cuenta:
+  - en PS2 `PLATFORM_DEFERRED_POPULATE = 1`, así que el poblado del Nether va por la cola diferida y no por la rama `#elif PLATFORM_INCREMENTAL_CHUNK_GENERATION` de agy: hay que mirar cuál se usa;
+  - `PS2_GENERATE_SYNC_RADIUS = 0`;
+  - el mallado es `WorldRendererPs2`, no `WorldRendererPcLegacy`.
+- Qué portar:
+  - de xbox-igualada-0612: c6a17c21 (Nether1165 por fases + verificador), 07be369f (ChunkProviderHell/ChunkProvider incremental y `provideChunkForMesh`) y d068db78 (arreglo de caché de Claude);
+  - en `WorldRendererPs2` hay que usar `provideChunkForMesh`.
+- Al portar:
+  - pasar el test de identidad (0 diferencias), con el GCC de la PS2 si se puede;
+  - respetar `Ps2IopLock`: un solo hilo con el IOP.
+
+### SÍ aplica: lo mismo en el End
+`ChunkProviderEnd` genera síncrono, igual que en Xbox. Ver PENDIENTES (10-12). Hacerlo después del Nether.
+
+### NO aplica: sonidos en PCM (837335bd)
+La PS2 ya usa sus propios .adp convertidos de antemano (memoria ps2-audio-adp-only), así que no descomprime .ogg en juego.
+
+### Falta portar de la Xbox (contenido y arreglos)
+- [ ] Strider (agy 178, a641d724) + bajarse de la montura con agachar (4d67d0f9) + que el strider no gire la cámara del jinete (214b96dc, `turnsRiderView`).
+- [ ] Bastiones y portales en ruinas (781e972c, 3279d030, 171ca47d; en consolas, la mitad de mobs de bastión). En el árbol no hay nada todavía.
+- [ ] Barra y muñeco de papel sin lightmap (92acb705): mirar si en PS2 también se oscurecen en tercera persona; no está probado allí.
+- [ ] Guardado de chunks con ticks pendientes (5cd88cab = 758a0bb3 PS2): ya está.
+- [ ] Lava: no busca vecinos sin cargar (b33a31f4 / 1000c23c). El borde de chunk ya estaba (567ab2cc); falta comprobar lo de 1000c23c.
+- [ ] Un guardado de chunk por tick (1000c23c).
+- [ ] Recompilar con LIMPIEZA (`--clean-first`). Puede haber .obj viejos por el problema de deps de ninja (memoria ninja-deps-codepage), aunque en PS2 se compila con GCC, así que quizá no aplica: comprobarlo con `ninja -t deps`.
+
+### Falta en la USB
+- [ ] Pasar a `E:\APPS\OptiCraft152` el ELF actual de `wt-152-ps2/bin/ps2/usb/MCBETA` y su `assets.pak` y `newfeatures.pak`. Lo último que llegó a la USB es de antes del inventario LCE.
+- [ ] Probar en PCSX2 antes de la consola real: Nether, escudo, mano secundaria, inventario LCE y crafteo.
+
+### PS2 1.2.5 (wt-125-ps2)
+- [ ] Flecha (a1adf7cb en wt-opti30): portarla.
+- [ ] Nether por partes: hecho en Xbox 1.2.5 (a289bd74 b03e6860 en opti30-erluza). Para PS2: cherry-pick, conectar WorldRendererPs2 a provideChunkForMesh, y enrutar la cola diferida de PS2 (DEFERRED_POPULATE=1) a beginPopulateTask/advancePopulateTask. Detalle en 180-INFORME.md §3.
+- [ ] End por partes: cuando agy entregue el 181 (las dos versiones de Xbox).
+
+### Música aleatoria (10-12, 4660310e en Xbox 1.5.2)
+Al arrancar suena un tema de inicio, y eso reiniciaba el temporizador de la música del mundo a 10-20 minutos. Java no tiene tema de inicio: empieza con 0-10 minutos de juego. Por eso parecía que nunca sonaba. El arreglo es no tocar el temporizador en `playMusicFileNow`.
+- [x] Xbox 1.2.5: hecho en wt-opti30 (commit de las 18:55).
+- [ ] PS2 1.5.2: `wt-152-ps2/src/platform/audio/SoundManager_PS2.cpp:529`, mismo cambio.
+- [ ] PS2 1.2.5: `wt-125-ps2`, el mismo fichero.
+
+### 11-12: más cosas a portar (Xbox 1.5.2 -> 1.2.5 Xbox y PS2)
+- **Duplicado del crafteo 2x2/3x3 (6133825e, Slot.cpp):** `Slot::takeStack` vaciaba la casilla sin `setInventorySlotContents`, así que el crafteo no recalculaba y el resultado viejo se podía coger otra vez (sacar rápido con Y). Mirar el mismo `Slot::takeStack` en wt-opti30 (1.2.5) y wt-152-ps2.
+- **Música aleatoria:** confirmada en consola 1.5.2 (sonó a los ~10 min, siguiente en 10-20 min como Java). 1.2.5 Xbox ya tiene el arreglo (d9047e04); PS2 sigue pendiente.
+- **Calabaza:** NO hay nada que portar (el dibujo cuesta 0,03 ms; el lag era de entidades acumuladas). El log "pumpkin overlay" (1c9a7847) se puede quitar cuando moleste.
+- **Domesticar ocelotes (4a5f13d4, EntityAITempt.cpp):** la IA de tentar empieza con el ángulo actual del jugador y compara el yaw envuelto. Portar a 1.2.5 no aplica (no hay ocelotes); sí a PS2 1.5.2.
+- **Memoria del Nether (e52e2233, Xbox):** PS2 ya tenía el presupuesto de mallas; lo nuevo de Xbox (reap de pools por pool, evacuación) es solo D3D8. 1.2.5 Xbox: HECHO 14-12 (ecac51b5 en opti30-erluza, subido).
+- **Chocobo crecido (defbbad2, 14-12):** usar setScaleForAge, nunca setSize(0.5) en la cría (EntityAgeable guarda la primera talla como base). 1.2.5: NO aplica (allí el chocobo usa setSize directo, sin escala por edad; probado). PS2 1.5.2: sí. El pak 1.5.2 no traía ChocoCraft: tras regenerar cualquier pak, pasar scripts/chococraft/patch_pak.py.
+- **Mobs por el portal (5b50e659, 14-12):** código común; portar a PS2 1.5.2 y a 1.2.5 (wt-opti30, revisar Chunk/ExtendedBlockStorage).
+
+### 14-12: lo de hoy en Xbox 1.5.2 (xbox-igualada, HEAD a876ed09) -> qué falta en 1.2.5 Xbox y PS2
+- **Arreglos de la auditoría 187 (56bbf08a..e36a639c):** tolva+cofre doble, agua infinita (BlockFlowing j-1), curva de XP,
+  invisibilidad, recetas (libro con cuero, cartel x3, manzana encantada), disco wait, XP de minerales/spawner, títulos,
+  cacao en jungla, libros encantados y vagonetas con cofre en botín, /effect /testfor, hombres-cerdo de portal, polvo de
+  hueso por pasos, cabezas en dispensador, SkullOwner. PS2 1.5.2: TODO (código común, cherry-pick). 1.2.5: casi nada aplica
+  (son cosas de 1.3-1.5); revisar solo agua infinita y la curva de XP de 1.2.5 contra mcp-diff/src125.
+- **Armadura y equipo de mobs (dd932c39..25a6c39b):** PS2 1.5.2 sí (vigilar RAM: equipment[5] por mob). 1.2.5 no (es de 1.4).
+- **Mobs por el portal (5b50e659):** PS2 1.5.2 y 1.2.5 Xbox pendientes (ya apuntado arriba).
+- **Wither menos tirones (5a1fa524 y 3 anteriores, agy 191):** PS2 1.5.2 sí, sobre todo la luz en lote de explosiones
+  (2c572ba8 también acelera TNT y creepers) y menos repath de esqueletos. 1.2.5: solo luz en lote de explosiones + repath (no hay Wither).
+- **Nubes negras desde el suelo (a876ed09):** apagar la luz antes de las nubes. Mirar PS2 (GS no usa luz fija: probablemente no aplica) y 1.2.5 Xbox (sí, mismo fallo posible).
+- **ChestFinder con vagonetas (2827de0b):** 1.2.5 no tiene vagonetas con cofre en minas (sí vagonetas con cofre colocadas por el jugador): portar es barato. PS2 1.5.2: sí si lleva el menú admin.
+- **Traductores de erluza:** Xbox 1.2.5 (a9007656) y 1.5.2 (17fcf639) HECHOS. PS2: pendiente (createUdpSocket sobre lwip, sin tocar Ps2IopLock; medir el ELF en 32 MB; topes PLATFORM_PS2 ya puestos). Probado: 1.8.9 entra en Xbox.
+- **ChocoCraft en el pak 1.5.2:** el pak de PS2 1.5.2 también: comprobar claves 'chococraft' y pasar patch_pak.py si faltan.
+- **Traductores, arreglos 26.2 (1d0f719c, 1.5.2):** setWorld limpia livingPlayer (cuelgue), paquete attack de 26.2, tabla java_776 con plantas. Llevar a 1.2.5 Xbox (opti30-erluza) y a PS2 cuando tenga traductores; pasar fix_ocproto_plants.py a las tablas 770-777.
+
+- 14-12 22:50 Traductores 1.5.2: tablas propias (agy 192, 3fa23eb1) + arreglo Packet52 12 bits (NetClientHandler::handleMultiBlockChange) + newfeatures.pak en MP. PS2 1.5.2: pendiente (los traductores aún no están en PS2; al portarlos, llevar esto). 1.2.5: no aplica (no tiene esos bloques).
+- 14-12 23:20 agy 193 (7e3cff60 adaptador: ataque a entidades no atacables, container_click 1.21.2+/1.21.5+, cursor; 28900bab limpieza al desconectar; ccdd6aae tabla 777 solo 1.5.2): 1.2.5 -> agy 194. PS2: pendiente con los traductores (std::mutex -> PlatformMutex).
+
+### 15-12 Traductores modernos (erluza) — resumen de lo que falta por consola
+- Xbox 1.5.2: TODO hecho (192 tablas propias + Packet52 12 bits + texturas NewFeatures en MP; 193 pegar/cofres 26.2 + limpieza al salir + tabla 777; 194 ítems del suelo y XP reales). Commits 0abee83c..3fa23eb1, 7e3cff60, 28900bab, ccdd6aae, 25a63a18.
+- Xbox 1.2.5: decisión del usuario 15-12: se queda como está (solo necesita entrar). Port hecho y APARCADO en wt-agy-125 rama agy-125-paquetes (5d1951e6, 91ee0ac9) por si se quiere luego. Sus tablas siguen siendo las de erluza (+ plantas 770-775, db53bceb).
+- PS2 1.5.2: NADA de los traductores modernos todavía (ni 190 ni 192-194). Al portarlos: todos los commits de arriba + java_*.ocproto de igualada (ya usan PlatformMutex). Ojo memoria de la PS2.
+- Traductores antiguos 1.8.9 (189) y 1.12.2 (340): aún no usan los bloques NewFeatures (hormigón, terracota, prismarina, vidrio de colores...). Pendiente de decidir.
+- 15-12 agy 195: traductores viejos 189/340 con bloques NewFeatures en 1.5.2 (en marcha). 1.2.5 no. PS2: pendiente con el resto de traductores.
+- 15-12 Red nativa por versión (usuario): 1.5.2 pasa al protocolo 61 (agy 197). PS2 1.5.2 deberá seguirlo después. 1.2.5 se queda en 29.
+
+- **PS2 sin build experimental (15-12, corregido):** PS2 se compila hoy en UNA sola versión (ps2-release), sin experimental. La exp de Xbox = leer/guardar chunks en un hilo aparte (quita tirones de disco). En PS2 NUNCA SE HA INTENTADO, no es que no sirva: habría que ADAPTARLO con un único hilo de E/S que sea el único que habla con el IOP (respeta Ps2IopLock, bb674b5f). Ganancia esperada: menos tirones al caminar/autoguardar (la USB es lenta); los fps medios casi igual (EE de un núcleo). Riesgo: el cuelgue del IOP. Plan: medir en PS2 cuánto tardan carga/guardado de chunks; si hay tirones de >=100 ms, adaptar y probar en PCSX2 y luego una sola prueba en consola. Vale para los DOS destinos de guardado de PS2 (memory card mc0: y USB mass:, elegidos en SavesPromptPS2); en la memory card la ganancia sería mayor (escribe más lento). Medir tirones en ambas.
+- **Red nativa 1.5.2 (protocolo 61), 15-12:** Xbox 1.5.2 hecho (fase A). PS2 1.5.2 pendiente: cherry-pick b577342a 9a0b08d7 becc2dcb 104e1d68 1a88dd43 f73f05ef b4cf756d bc4ccc67 (stack 64 KB y caché diferida ya con guardas PS2). 1.2.5 no se toca.
+- **15-12 bad allocation en servidores 1.13+ (cee48f6c):** ModernJavaAdapter guardaba las 16 capas de cada chunk aunque fueran solo aire (~10 KB cada una): en un 1.20.1 la RAM libre bajaba de 20 MB a 0. Ahora se saltan las capas de aire. Xbox 1.5.2 hecho. PS2 1.5.2: llevarlo cuando tenga los traductores modernos (con 32 MB es aún más necesario). 1.2.5: el mismo fallo existe en su ModernJavaAdapter (wt-opti30) -> portar.
+- **15-12 cristal de colores opaco (efa57d56):** NewFeatureGlass se pintaba en la pasada 0 (recorte), su textura semitransparente salía sólida; ahora pasada 1 (mezcla, como hielo/agua). Xbox 1.5.2 hecho; PS2 1.5.2 llevar (mismo NewFeatureGlass.h). 1.2.5 no tiene NewFeatures.
+- **15-12 chat 1.19+ (ef5e4f7f):** Xbox 1.5.2 hecho. 1.2.5 (wt-opti30 ModernJavaAdapter) y PS2: portar.
+
+### 15-12 TODO lo de hoy en Xbox 1.5.2 (rama xbox-igualada-0612) y qué falta en PS2 1.5.2 y Xbox 1.2.5 (lista única, al día 16:55)
+| # | Qué | Xbox 1.5.2 | PS2 1.5.2 | Xbox 1.2.5 (wt-opti30) |
+|---|---|---|---|---|
+| 1 | Red nativa 1.5.2 (protocolo 61), fase A | PROBADO BIEN | cherry-pick b577342a 9a0b08d7 becc2dcb 104e1d68 1a88dd43 f73f05ef b4cf756d bc4ccc67 | no aplica (se queda en 29) |
+| 2 | Reaparecer en servidores 1.3–26.x | PROBADO BIEN (59d8a67e, 585a73aa) | portar | portar |
+| 3 | Traductores 1.8.9/1.12.2 con nuestros bloques + vitrina; tablas .ocproto propias | PROBADO BIEN (f7fec999, agy 192-194) | PS2 no tiene traductores modernos aún | decidido: se queda como está |
+| 4 | Capas de aire en ModernJavaAdapter (bad allocation 1.13+) | hecho (cee48f6c) | portar (aún más necesario con 32 MB) | portar |
+| 5 | Chat y /comandos 1.19+ | hecho (ef5e4f7f) | portar | portar |
+| 6 | Cristal de colores transparente | PROBADO BIEN (efa57d56) | portar y mirar la pasada translúcida | no tiene ese bloque |
+| 7 | Criaturas por versión (tablas 393-777) + reaparecer sin congelón | integrado (merge 9061cf2c, agy 198) | cherry-pick ffce6ef0 ae8c9049 | adaptar (sin mobs 1.5.2/NewFeatures; ver 198-INFORME §4) + arreglo preloadWorld |
+| 8 | Columnas lejanas aparcadas comprimidas en servidor | PROBADO BIEN sin agujeros; afinado e6df4bfa (desde radio 5) | NO hace falta (ya tiene PLATFORM_MP_DEFERRED_CHUNKS) | portar (WorldClient/NetClientHandler) |
+| 9 | Cofre suena doble en servidor | hecho (5e19ff79) | portar (NetClientHandler::handleLevelSound) | portar |
+| 10 | Creativo con /gamemode en 1.13+ (game_event + abilities) + lluvia al revés | PROBADO BIEN (e6df4bfa) | cherry-pick | portar (Packet70/202 formato 29) |
+| 11 | Criaturas congeladas en 1.13+ (sin movimiento/daño/muerte) | agy 200 EN MARCHA | llevar cuando se integre | llevar (formato 29) |
+| 12 | Red nativa 61 fase B (traductores emiten 61 directo) | agy 199 EN PAUSA (tras el 200) | llevar después | no aplica |
+| 13 | Lanzador una entrada por versión + casillas Exp/720p | PROBADO BIEN (wt-wifi 496f1f1d) | no aplica | probar con la 1.2.5 |
+| 14 | Opción 16:9 rotulada "16:9 (720p)" | hecho (5e19ff79) | no aplica (en PS2 sí cambia) | portar el rótulo |
+| 15 | Lista de servidores de prueba en la consola (servers.dat sin comprimir, E:/TDATA/FFFF4F43/.minecraft) | subida 16:36; herramienta buzon-xbox/servidores-xbox | la PS2 guarda su lista en su carpeta (mirar ruta) | misma lista (mismo TDATA) |
+| 16 | PS2 experimental (hilo único de E/S con el IOP; memory card y USB) | — | sin empezar; medir tirones antes | — |
+
+- **15-12 barras negras 4:3 en 720p (pillarbox720):** Xbox 1.5.2 y 1.2.5 escrito. PS2 no aplica (no tiene 720p). 1.6.4 lo hereda al rebasar.

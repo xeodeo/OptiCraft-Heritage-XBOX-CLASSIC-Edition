@@ -1,0 +1,10 @@
+{
+ "version": "1.5.2",
+ "estado": "por_probar",
+ "area": "Multijugador",
+ "nombre": "Servidores 1.13+: criaturas mal (creeper como cerdo, zombis invisibles) y congelón 25-56 s al reaparecer",
+ "nota": "15-12 agy 198 integrado (9061cf2c): tablas de criaturas por versión 1.13-26.3 (184 tipos, nunca cerdo; sustitutos parecidos), objetos (barcas, vagonetas, TNT, bloques cayendo, marcos) y metadata (creeper cargado, bebés, color oveja, tamaño slime, profesión aldeano). Reaparecer: no se precarga el mundo en servidor (15 s -> 30 ms en xemu). | Tabla fija de ids de criaturas; cambia en cada versión. agy 198 (tablas por protocolo + congelón).",
+ "ref": "9061cf2c",
+ "orden": 4,
+ "estado_152": "por_probar"
+}

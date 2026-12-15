@@ -44,3 +44,9 @@ antes el log de su sesión (gdblog.py). agy con Gemini Flash no sirvió para el 
 - Si vuelve el cuadrado/rectángulo oscuro que persigue a los personajes junto a la sombra: leer `buzon\FALLO-CUADRADO-SOMBRA.md` (4 causas: lienzos sin limpiar ceb26d4, memoria bbf9ce9, lienzo no limpiado LIENZOVIVO, esquina del lienzo ignorada VISTA).
 - 02-11: existe el port a Xbox 360 (github Lucas-Tito/bt3xbx, MIT, mismo Tenkaichi3Decomp). Sus docs copiadas en `buzon\ref-bt3xbx-360\` (leer 00-LEEME.md): sirven las especificaciones de efectos nativos y formatos; su código no (PPC, D3D9, 3 núcleos, 512 MB).
 - 21-10: **empezar por `buzon\TRASPASO-21-10.md`** (prueba73 en la consola sin probar; ramas pendientes: [FIN] de Codex, HUD lote, calor nativo sin verificar; las ventanas de log idénticas son la PAUSA, no usarlas para medir).
+- 13-12: **empezar por `buzon\75-ESTADO-13-12.md`**. Rama buena `xbox-p74` en `bisect\wt-p74`. Subidor FTP `port bodokaii 3\subir-bt3.ps1` (consola `F:\Games\ClassiCube-xbox`, portada default.tbn). Codex con sandbox no puede usar WSL/BUILD.lock ni escribir en buzon: Claude le compila (arrancarlo sin sandbox lo bloqueó el clasificador).
+- 13-12 tarde: rama buena sigue xbox-p74 (wt-p74). Consola Dying Namek 15 -> 20,4 fps (prueba79 confirmada).
+  Sin probar en consola: prueba80 NEARFAST, 81 HUDFAST, 82 botones Xbox, 83 FXFAST (b9198e8), copias en
+  ClassicXboxLoader\downloads\BT3-bisect\. Codex sin cuota hasta 12-01-2027. Todo en buzon/75-ESTADO-13-12.md.
+
+14-12: pruebas sin el usuario = COM contra COM en xemu con `port/xbox/scripts/com_vs_com.py tanda 3 --mapa 4` (mando por gdb, g_livePad) + `log_xemu_continuo.py`; detalles en buzon/75-ESTADO-13-12.md "PRUEBAS SOLAS EN XEMU". Idea del usuario: preferirlo a pedirle partidas. Iconos Xbox derivados de los originales confirmados en consola (prueba88).

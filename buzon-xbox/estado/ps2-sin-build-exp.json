@@ -1,0 +1,9 @@
+{
+ "version": "PS2",
+ "estado": "falta",
+ "area": "Rendimiento",
+ "nombre": "PS2: adaptar la experimental (hilo de E/S de chunks único, respetando el IOP)",
+ "nota": "PS2 se compila hoy en UNA sola versión (ps2-release), sin experimental. La exp de Xbox = leer/guardar chunks en un hilo aparte (quita tirones de disco). En PS2 NUNCA SE HA INTENTADO, no es que no sirva: habría que ADAPTARLO con un único hilo de E/S que sea el único que habla con el IOP (respeta Ps2IopLock, bb674b5f). Ganancia esperada: menos tirones al caminar/autoguardar (la USB es lenta); los fps medios casi igual (EE de un núcleo). Riesgo: el cuelgue del IOP. Plan: medir en PS2 cuánto tardan carga/guardado de chunks; si hay tirones de >=100 ms, adaptar y probar en PCSX2 y luego una sola prueba en consola. Vale para los DOS destinos de guardado de PS2 (memory card mc0: y USB mass:, elegidos en SavesPromptPS2); en la memory card la ganancia sería mayor (escribe más lento). Medir tirones en ambas.",
+ "ref": "bb674b5f (Ps2IopLock)",
+ "orden": 3
+}

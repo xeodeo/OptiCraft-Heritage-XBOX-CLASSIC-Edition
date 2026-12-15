@@ -10,6 +10,9 @@ for p in sorted(glob.glob(os.path.join(d, '*.json'))):
     t['id'] = os.path.basename(p)[:-5]
     tareas.append(t)
 meta = json.load(open(os.path.join(d, '_meta.json'), encoding='utf-8'))
+# The stamp is the time of this run, so it never goes stale (it said 10-12 on 15-12).
+import time
+meta['actualizado'] = time.strftime('%d-%m-%Y %H:%M')
 datos = json.dumps({'tareas': tareas, 'meta': meta}, ensure_ascii=False).replace('</', r'<\/')
 html = open(os.path.join(d, 'plantilla.html'), encoding='utf-8').read().replace('/*DATOS*/', datos)
 out = os.path.join(os.path.dirname(d), 'ESTADO-OPTICRAFT.html')

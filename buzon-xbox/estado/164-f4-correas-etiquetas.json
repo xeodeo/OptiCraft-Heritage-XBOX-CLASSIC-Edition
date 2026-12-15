@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "estado": "falta",
+ "area": "Ítems",
+ "nombre": "Correas (atar mobs y a vallas) y etiquetas de nombre",
+ "nota": "ItemLeash, EntityLeashKnot, ItemNameTag.",
+ "ref": "buzon 196",
+ "orden": 14
+}

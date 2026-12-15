@@ -1,0 +1,1 @@
+{"version": "1.5.2", "estado": "probado", "area": "Sonido", "nombre": "Portal del End sin sonido al activarlo", "nota": "10-12: es igual que Java 1.5.2, que no tiene sonido al activar el portal (el sonido llegó en la 1.9). No es un fallo.", "ref": "", "orden": 30}

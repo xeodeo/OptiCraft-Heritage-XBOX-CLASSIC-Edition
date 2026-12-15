@@ -1,0 +1,61 @@
+229 recipes
+27 achievements
+2026-12-15 12:05:25 [INFO] Starting minecraft server version 1.5.2
+2026-12-15 12:05:25 [INFO] Loading properties
+2026-12-15 12:05:25 [INFO] Default game type: SURVIVAL
+2026-12-15 12:05:25 [INFO] Generating keypair
+2026-12-15 12:05:25 [INFO] Starting Minecraft server on *:25570
+2026-12-15 12:05:25 [WARNING] **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+2026-12-15 12:05:25 [WARNING] The server will make no attempt to authenticate usernames. Beware.
+2026-12-15 12:05:25 [WARNING] While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+2026-12-15 12:05:25 [WARNING] To change this, set "online-mode" to "true" in the server.properties file.
+2026-12-15 12:05:25 [INFO] Preparing level "world"
+2026-12-15 12:05:25 [INFO] Preparing start region for level 0
+2026-12-15 12:05:25 [INFO] Done (0,444s)! For help, type "help" or "?"
+2026-12-15 12:05:25 [INFO] Starting remote control listener
+2026-12-15 12:05:25 [INFO] RCON running on 0.0.0.0:25579
+2026-12-15 12:05:25 [INFO] /127.0.0.1:56572 lost connection
+2026-12-15 12:05:25 [INFO] Rcon connection from: /127.0.0.1
+2026-12-15 12:05:45 [INFO] Player[/127.0.0.1:56702] logged in with entity id 8 at (10.5, 5.0, 4.5)
+2026-12-15 12:06:00 [INFO] Rcon connection from: /127.0.0.1
+2026-12-15 12:06:00 [INFO] [Rcon: Set the time to 6000]
+2026-12-15 12:06:00 [INFO] [Rcon] native61-chat-ok
+2026-12-15 12:06:00 [INFO] [Rcon: Set the display objective in slot 'sidebar' to 'pts']
+2026-12-15 12:06:01 [INFO] [Rcon: Set score of pts for player Player to 42]
+2026-12-15 12:06:01 [INFO] [Rcon: Given Diamond (ID 264) * 5 to Player]
+2026-12-15 12:06:01 [INFO] [Rcon: Given Map (ID 358) * 1 to Player]
+2026-12-15 12:06:01 [INFO] [Rcon: Teleported Player to 12,50,9,50,0,50]
+2026-12-15 12:06:06 [INFO] Rcon connection from: /127.0.0.1
+2026-12-15 12:06:06 [INFO] [Rcon: Given Instant Damage (ID 7) * 10 to Player for 1 seconds]
+2026-12-15 12:06:06 [INFO] Player was killed by magic
+java.net.SocketException: Connection reset
+	at java.net.SocketInputStream.read(SocketInputStream.java:210)
+	at java.net.SocketInputStream.read(SocketInputStream.java:141)
+	at java.io.FilterInputStream.read(FilterInputStream.java:133)
+	at asg.a(Unknown Source)
+	at asg.read(Unknown Source)
+	at java.io.FilterInputStream.read(FilterInputStream.java:83)
+	at ei.a(SourceFile:185)
+	at ci.i(SourceFile:250)
+	at ci.c(SourceFile:16)
+	at cj.run(SourceFile:94)
+2026-12-15 12:06:10 [INFO] Player lost connection: disconnect.genericReason
+2026-12-15 12:06:10 [INFO] Rcon connection from: /127.0.0.1
+2026-12-15 12:06:10 [INFO] [Rcon: Stopping the server]
+2026-12-15 12:06:10 [INFO] Stopping server
+2026-12-15 12:06:10 [INFO] Saving players
+2026-12-15 12:06:10 [INFO] Saving worlds
+2026-12-15 12:06:10 [INFO] Saving chunks for level 'world'/Overworld
+java.net.SocketException: socket closed
+	at java.net.DualStackPlainSocketImpl.accept0(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketAccept(DualStackPlainSocketImpl.java:131)
+	at java.net.AbstractPlainSocketImpl.accept(AbstractPlainSocketImpl.java:409)
+	at java.net.PlainSocketImpl.accept(PlainSocketImpl.java:199)
+	at java.net.ServerSocket.implAccept(ServerSocket.java:560)
+	at java.net.ServerSocket.accept(ServerSocket.java:528)
+	at if.run(SourceFile:61)
+2026-12-15 12:06:10 [INFO] Closing listening thread
+2026-12-15 12:06:10 [INFO] Saving chunks for level 'world'/Nether
+2026-12-15 12:06:10 [INFO] Saving chunks for level 'world'/The End
+2026-12-15 12:06:10 [INFO] Stopping server
+2026-12-15 12:06:10 [INFO] Saving players

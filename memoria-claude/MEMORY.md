@@ -13,13 +13,13 @@
 - [Anotar en buzon-xbox](anotar-en-buzon.md) — en tareas largas dejar hallazgos y plan en buzon-xbox/NN.md por si se corta la sesión
 - [agy y OpenCode sin permisos](agy-sin-permisos.md) — agy --dangerously-skip-permissions; OpenCode opencode.json allow; --worktree current
 - [Una compilación a la vez](una-compilacion-a-la-vez.md) — candado buzon-xbox/BUILD.lock antes de compilar o usar xemu (Claude, agy, OpenCode)
-- [Estado actual del proyecto](estado-actual.md) — empezar por buzon-xbox/PENDIENTES-TODO.md (22-11 18:40): consola = port152-int ee55f32 y opti30-erluza e4af03f
+- [Estado actual del proyecto](estado-actual.md) — lo vivo está en buzon-xbox/ARRANQUE.md (hook al abrir chat) + AHORA.md; actualizar AHORA.md al cambiar de tarea
 - [Música como el original](musica-comportamiento-original.md) — en Xbox y PS2 se revierte lo que cambia OptiJuegos, con guarda por plataforma
 - [Datos del juego en worktrees](xbox-data-dir-worktrees.md) — sin -DXBOX_DATA_DIR el ISO sale vacío
 - [RE4 a Xbox](re4-xbox-port.md) — empezar por RE4 port/buzon/COMO-VAMOS.md (pendientes) y TRASPASO-08-10-noche.md; nada commiteado
 - [Melee-X, referencia del port RE4](melee-x-referencia.md) — revisarla antes de diseñar GX/memoria/ARAM/endianness
 - [Nunca /fp:fast](no-fp-fast.md) — nada que pueda cambiar el terreno de una semilla
-- [BT3 a Xbox](bt3-xbox-port.md) — Budokai Tenkaichi 3; empezar por buzon/TRASPASO-21-10.md; rama buena xbox-memoria-pelea (bisect\wt-mem)
+- [BT3 a Xbox](bt3-xbox-port.md) — Budokai Tenkaichi 3; empezar por buzon/75-ESTADO-13-12.md; rama buena xbox-p74 (bisect\wt-p74)
 - [Skill agy y su escuchador](skill-agy.md) — lanzar/escuchar/revisar agy con ~/.claude/skills/agy (Monitor + escuchador.py)
 - [AnyXboxClasico](anyxboxclasico.md) — Xbox clásica→PC sin emulador, universal; desde 06-11 sobre XboxXBERecomp (suffering12, buzon/04)
 - [XDK sin instalar](xdk-sin-instalar.md) — 7z x XDKSetup<build>.exe; 24 versiones en xbox-sdks\
@@ -57,3 +57,18 @@
 - [Pocas pruebas en consola](pocas-pruebas-consola.md) — un solo ELF al USB; variantes/bisect en PCSX2; borrar las de prueba
 - [SDK Sony PS2 3.0.3 (filtrado)](ps2-sdk-sony-303.md) — sacado sin instalar en ps2-sony-sdk-303\sce; GCC 3.2 Linux, no compila C++17; manuales VU/GS
 - [PS2 audio solo acepta .adp/.wav/.pcm](ps2-audio-adp-only.md) — los .ogg se descartan silenciosamente; preconvertir con adpenc.exe (330 ficheros ya en wt-152-ps2/bin/ps2/usb/MCBETA/data/resources/)
+- [Árboles: no mover troncos](arboles-no-mover-troncos.md) — hojas al chunk vecino (spills), nunca recolocar árboles
+- [Paridad entre consolas](paridad-consolas.md) — arreglo en una consola → mirar y portar a las 3 (Xbox 1.5.2, 1.2.5, PS2) y anotar por versión
+- [Aporte a erluza 1.5.2](aporte-erluza-152.md) — mandar toda la 1.5.2 Xbox+PS2 como rama aparte; antes traer lo suyo (buzon 153)
+- [Revisar código de agy](revisar-codigo-agy.md) — leer el diff entero de cada entrega; compilar no basta (fallo entropía 157)
+- [PS2: descargas a la USB](ps2-guardar-en-usb.md) — skins/packs nunca a la memory card
+- [Expulsar la USB](expulsar-usb.md) — tras copiar a E: expulsarla yo y avisar
+- [PS2: assets.pak siempre](ps2-assets-pak-siempre.md) — el pak de todas las texturas va junto al ELF (app, zip, erluza); ayudó mucho (05-12)
+- [No cerrar el emulador del usuario](no-cerrar-emulador-usuario.md) — nunca cerrar/reiniciar xemu o PCSX2 mientras prueba; dejar la build lista y esperar
+- [Respaldo de paks](paks-respaldo.md) — respaldar cada pak en respaldo-paks/<fecha> con MD5 antes de pisarlo; cómo rehacerlos en buzon 139 §10
+- [Ninja y la página de códigos](ninja-deps-codepage.md) — la consola debe coincidir con el prefijo de rules.ninja de CADA árbol (igualada cp850, opti30 UTF-8); Set-DepsCodepage
+- [Estado por versión en el HTML](estado-por-version.md) — probado en una versión: estado_152/estado_125 en la misma tarjeta
+- [Iconos de botones Xbox](iconos-botones-xbox.md) — sacarlos de la textura original; guía Desktop\COMO-HACER-ICONOS-XBOX.md para cualquier juego
+- [ChocoCraft en el pak 1.5.2](chococraft-en-pak-152.md) — todo pak lleva texturas+kweh de mods; comprobar claves 'chococraft' tras regenerar
+- [No cambiar servidor sin preguntar](no-cambiar-servidor-sin-preguntar.md) — el servidor de prueba abierto no se apaga ni se cambia sin permiso
+- [Op y creativo a xeobox](op-xeobox-servidores.md) — en todo servidor de prueba xeobox es op y entra en creativo

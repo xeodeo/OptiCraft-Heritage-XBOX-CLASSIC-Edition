@@ -25,3 +25,5 @@ lanzador ([[subir-a-consola-ftp]], buzon 130) y quizá packs/texturas. GamePatch
 (Downloads\00040000001B8700.rar) es el mod NuMC3DS (code.ips + romfs, sin code.bin): no se puede "MCP-ear". Para
 contenido nuevo: 1.6.4 desde MCP + Cuberite (C++ Apache) para 1.8-1.12. Idea pendiente: tienda en el lanzador tipo
 UniStore. Detalle: buzon 131.
+
+- wyndchyme/numc3ds (visto 11-12): mod NuMC3DS = parches/hooks (code.ips + romfs) sobre el Minecraft New 3DS Edition OFICIAL, no decompilación. Útil solo como ideas (diagnósticos, conversión de packs, mover mundos); no aporta código al port Java.

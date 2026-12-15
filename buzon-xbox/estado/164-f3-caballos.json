@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "estado": "falta",
+ "area": "Mobs",
+ "nombre": "Caballos, burros y mulas: montar, saltar, silla, armaduras, cofre en burros, cría",
+ "nota": "Inventario en las dos interfaces (Java y Legacy, lce-tu19 IUIScene_HorseInventoryMenu). Aparecen en llanuras.",
+ "ref": "buzon 196",
+ "orden": 13
+}

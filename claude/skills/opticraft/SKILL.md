@@ -23,6 +23,9 @@ wt-build-125                 <-- worktree 1.2.5 (detached HEAD, build)
 wt-152-codex                 <-- worktree port152-claude
 wt-ps3, wt-ps3-agy           <-- PS3 (ps3-base, ps3-comun)
 wt-wifi                      <-- wifi-instalar (lanzador con Update)
+wt-xbox-igualada             <-- 1.5.2 OFICIAL (xbox-igualada-0612)
+wt-164                       <-- 1.6.4 (port164)
+wt-agy-escudo                <-- agy (ramas agy-*)
 
 buzon-xbox\                  <-- buzon del proyecto: 269 entradas numeradas
 contexto-respaldo\           <-- copia local del buzon + memorias (snapshot de la rama contexto)
@@ -62,7 +65,18 @@ texturas\                    <-- packs y texturas sueltas
 
 **Rama HEAD actual del repo principal:** `xbox-unificada` (merge de xbox-port + optimización + OptiJuegos).
 
-**Base de consola (las que acaban en la Xbox real):**
+**ACTUALIZADO 15-12-2026 (manda sobre lo de abajo):**
+- **1.5.2 Xbox oficial = `xbox-igualada-0612` en `wt-xbox-igualada`** (ya no port152-int/wt-build-152). Compilar con
+  scratchpad `bx.ps1` (exp + normal), subir con `subir152.sh`.
+- **1.2.5 Xbox oficial = `opti30-erluza` en `wt-opti30`** (`bxopti30.ps1`, `subir125.sh`). NUNCA subir 1.2.5 desde wt-agy-125.
+- **1.6.4 = `port164` en `wt-164`** (sale de igualada; title id 0xFFFF4F46, partidas propias; carpeta `OptiCraft\1.6.4`;
+  `bx164.ps1`, `subir164.sh`). Plan y reglas: `buzon-xbox/196-PLAN-1.6.4.md`. Mergear igualada en port164 antes de
+  cada fase; no perder servidores 1.3-26.x ni mods. Packs de texturas: busca packs 1.6.4.
+- agy trabaja en `wt-agy-escudo` (ramas agy-*). Encargos 198-201 en el buzón.
+- Estado vivo: `buzon-xbox/AHORA.md` + `ESTADO-OPTICRAFT.html` (tarjetas por versión: estado_152/estado_125/estado_164).
+- Paridad: `PLATAFORMAS-QUE-HACER.md`, tabla "15-12 TODO lo de hoy".
+
+**Base de consola (antes del 15-12):**
 - `port152-int` → `wt-build-152` → **build 1.5.2 oficial**
 - `opti30-erluza` → `wt-opti30` → **build 1.2.5 oficial**
 
@@ -210,6 +224,18 @@ img.crop(img.getbbox()).save("logo-cropped.png")
 ```
 
 Código que los dibuja: `src/net/minecraft/src/legacy/LegacyUiPolicy.*` y `LegacyUiAssets.cpp` (doble cache + alternancia).
+
+**PS2 desde 03-12-2026:** NO alterna. Carga solo `/legacy/title-ps2.png` (logo HD "Minecraft PlayStation 2 Edition"
+del usuario, 995x210, en `wt-152-ps2\data\assets\legacy\` — data/ está en .gitignore, copiarlo a mano a la USB).
+Original en `Desktop\logo-ps2-edition-hd.png`. Sin logo en opciones dentro de un mundo (`legacyOptionsHideTitle`).
+La intro "port by xeodeo" (`logo3.png`) sale en Xbox y PS2.
+
+**Fondo del menú** (03-12): opción Clásico / Noche / Día-Noche (`menuBackground` en options.txt), panorama de noche
+de `lce-tu19\...\Graphics\Panorama_Background_N.png` → `/legacy/panorama_night.png` (`scripts/make_night_panorama.py`).
+En PS2 está en Opciones > Vídeo > Siguiente. El arte de la Wii U no lo tenemos (LCEReborn es solo código).
+
+**Texture packs en PS2:** solo 16x (los 32x se ven mal). Convertir con `texturas\convertir_pack.py --max 16`
+(salida en `texturas\convertidos\ps2-16x`). Van en `<carpeta del ELF>\texturepacks\`.
 
 ### 5.5 Reglas de oro al compilar
 
@@ -376,8 +402,33 @@ GitHub fork (`fork/`) **da 403** — nunca pushear ahí. Solo al remote `xbox`.
 
 Memoria `respaldo-contexto.md`.
 
+## 9bis. REGLA: lo que toca una consola se mira en TODAS (usuario 03-12-2026)
+
+Consolas vivas = **Xbox 1.5.2** (`wt-build-152`, port152-int), **Xbox 1.2.5** (`wt-opti30`, opti30-erluza) y
+**PS2 1.5.2** (`wt-152-ps2`, port152-ps2). Comparten casi todo el código de UI/Legacy/render común.
+
+Cada vez que se arregla o añade algo en una de ellas:
+1. **Mirar si las otras tienen el mismo código** (`grep` del fichero/función en los otros worktrees). Si está, el
+   arreglo va a las tres: `git format-patch -1 <commit>` → `git apply --check` → `git apply` → `git add <ficheros>`
+   (nunca `-a`: hay trabajo a medias de agy) → commit "Same fix as <rama> <hash>". Si el parche choca con cambios sin
+   commit, NO pisarlos: se apunta como pendiente de portar a mano.
+2. Lo que de verdad es de una sola consola va con guarda (`#if PLATFORM_PS2` / `PLATFORM_XBOX`) y un comentario del
+   porqué. Ej.: el logo propio de PS2, el corte de alfa del atlas CT16, quitar el relieve del texto a 640x448.
+3. Si un fallo se ve en una consola, preguntarse si en las otras pasa igual aunque no se note (ej. 03-12: letra
+   borrosa en listas y pasto gris en inventario pasaban también en Xbox, solo que en la tele se notaba menos).
+4. **Anotar SIEMPRE** en `buzon-xbox\estado\*.json` (una entrada por tarea, `version` = "ambas" si toca 1.2.5 y 1.5.2;
+   las de PS2 con id `ps2-*` van a la pestaña PS2) con el hash de commit de CADA rama, regenerar
+   `python -I estado/generar.py`, y dejar traspaso en `buzon-xbox\NNN-TRASPASO-dd-mm.md` en tareas largas.
+5. Compilar todas las afectadas: Xbox con `compilar-y-subir.ps1 -Which "152,125" -Presets "xbox-release-exp,xbox-release"`,
+   PS2 con `cmake --build build/ps2-release` + copiar ELF a la USB `E:\APPS\OptiCraft152` si está puesta.
+
 ## 10. Ritual estándar (checklist por sesión)
 
+0. **Contextualizador (04-12-2026)**: al abrir, reanudar, compactar o hacer /clear, un hook `SessionStart` ejecuta
+   `scripts-claude\contexto_arranque.py` y mete en el contexto `buzon-xbox\ARRANQUE.md`, generado con datos vivos:
+   AHORA.md, los últimos pedidos del chat anterior, encargos de agy, tareas abiertas, USB, candado, escuchador, ramas
+   y último traspaso. Lo único a mano es **`buzon-xbox\AHORA.md`**: reescribirlo (3-8 líneas) al cambiar de tarea,
+   al dejar algo a medias y antes de cerrar. Si el ARRANQUE contradice lo de abajo, manda el ARRANQUE.
 1. **Al abrir**: leer `buzon-xbox\00-CONTEXTO.md` y `PENDIENTES-TODO.md`. Revisar `estado/` si el usuario pregunta por un bug concreto.
 2. **Antes de editar** código Minecraft: comprobar en qué rama/worktree estás. Base de consola = `wt-build-152` (1.5.2) o `wt-opti30` (1.2.5).
 3. **Antes de compilar**: ver `BUILD.lock`. Si no está, créalo. `compilar-y-subir.ps1` lo hace.
@@ -436,6 +487,12 @@ Qué NO comentar:
 
 ## 13. Estado al 28-11/30-11-2026 (resumen rápido)
 
+> **04-12-2026: lo vivo está en `buzon-xbox\ARRANQUE.md` (se genera solo) y `AHORA.md`; esta sección es histórica.**
+> Ese día: PS2 `port152-ps2` `2c98dd8a` (ramas juntadas: checksum TCP, descarga de packs que ya baja entera, borrado en
+> USB con unlink antes que rmdir, entrega 158 de agy) + `c28b962e` (fondo del menú con panorámicas Wii U castillo y
+> templos). Pendiente: `ps2TcpConnect` sin timeout, la tanda Xbox (154-COLA «XBOX PENDIENTE»). Arte de Wii U: solo
+> desde la instalación de Cemu del usuario, nunca descargarlo (memoria `legacy-lce-permitido.md`).
+
 Build de consola: **1.5.2 `port152-int`** (cherry-picks de `agy-mineria` 135 + 136 + revert `fe6398d6` cohetes designer) + **1.2.5 `opti30-erluza`** (commits agy 18f89a7b Water/Jesus, 6d857b59 enderman, 90072f17 lluvia, 9b111b7b skins Halo).
 
 **Probado BIEN en consola real 28-11:** Water/Jesus 1.5.2+1.2.5, Muñeco animado, B crear mundo (funciona pero abre teclado — bug secundario por mirar), Vagoneta 422 + cambio mob con huevo, Enderman gaze eye-height + persistencia, Bloque de comandos 1.5.2, Dr. Halsey / Kat / Drone con SKIN_BOX, Libro con pluma firmar.
@@ -445,6 +502,11 @@ Build de consola: **1.5.2 `port152-int`** (cherry-picks de `agy-mineria` 135 + 1
 **Pendiente futuro (encargo 138):** Panel lateral de cohetes estilo LCE Wii U REAL — usuario rechazó el designer de agy, hay que rediseñar `LegacyFireworksScreen` separado mirando `lce-wiiu-reborn/source/game/ui/UIScene_CraftingMenu.cpp` + `FireworksMenu.cpp`. Lo hace Claude, no agy.
 
 **Falla persistente:** Log UDP 9999 bloqueado por firewall Windows (hace falta regla, pedir permiso al usuario explícito antes de crear).
+
+**03-12-2026 (PS2 pareja con Xbox):** ver `buzon-xbox\152-TRASPASO-03-12.md`. Arreglado en las 3 consolas: pestañas
+del crafteo 2x2, recuadro verde de variantes, letra nítida en listas (`legacyDrawListRowText`), pasto gris en
+inventario/enderman y al cambiar de pack. Solo PS2: agua invisible con packs 1.2.x (atlas CT16 cortaba alfa a 128,
+ahora 26 = 10 % de Java), logo propio, intro xeodeo. Falla: crash de la PS2 real al entrar al Paper 1.12.2.
 
 Para el día a día: memoria `estado-actual.md`. Notas específicas del Enderman: `buzon-xbox/137-NOTAS-ENDERMAN.md`.
 

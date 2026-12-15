@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "estado": "falta",
+ "area": "Mundo",
+ "nombre": "Generación 1.6.4: casa de bruja/templos, mazmorras, caballos; guardado de estructuras",
+ "nota": "Comprobar que una semilla da el mismo terreno que Java 1.6.4 (nunca /fp:fast).",
+ "ref": "buzon 196",
+ "orden": 16
+}

@@ -1,0 +1,29 @@
+[12:14:50] [Server thread/INFO]: Starting minecraft server version 1.8.9
+[12:14:50] [Server thread/INFO]: Loading properties
+[12:14:50] [Server thread/INFO]: Default game type: SURVIVAL
+[12:14:50] [Server thread/INFO]: Generating keypair
+[12:14:50] [Server thread/INFO]: Starting Minecraft server on *:25567
+[12:14:50] [Server thread/INFO]: Using default channel type
+[12:14:50] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[12:14:50] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[12:14:50] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[12:14:50] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[12:14:50] [Server thread/INFO]: Preparing level "world"
+[12:14:50] [Server thread/INFO]: Preparing start region for level 0
+[12:14:51] [Server thread/INFO]: Done (0,549s)! For help, type "help" or "?"
+[12:14:51] [Server thread/INFO]: Starting remote control listener
+[12:14:51] [RCON Listener #1/INFO]: RCON running on 0.0.0.0:25575
+[12:14:51] [RCON Listener #1/INFO]: Rcon connection from: /127.0.0.1
+[12:15:14] [Server thread/INFO]: Player[/127.0.0.1:57390] logged in with entity id 126 at (144.5, 106.0, 78.5)
+[12:15:14] [Server thread/INFO]: Player joined the game
+[12:15:23] [Server thread/INFO]: Player lost connection: TranslatableComponent{key='disconnect.genericReason', args=[Internal Exception: java.io.IOException: Se ha forzado la interrupción de una conexión existente por el host remoto], siblings=[], style=Style{hasParent=false, color=null, bold=null, italic=null, underlined=null, obfuscated=null, clickEvent=null, hoverEvent=null, insertion=null}}
+[12:15:23] [Server thread/INFO]: Player left the game
+[12:15:23] [RCON Listener #1/INFO]: Rcon connection from: /127.0.0.1
+[12:15:23] [RCON Client #3/INFO]: [Rcon: Stopping the server]
+[12:15:23] [Server thread/INFO]: Stopping server
+[12:15:23] [Server thread/INFO]: Saving players
+[12:15:23] [Server thread/INFO]: Saving worlds
+[12:15:23] [Server thread/INFO]: Saving chunks for level 'world'/Overworld
+[12:15:23] [Server thread/INFO]: Saving chunks for level 'world'/Nether
+[12:15:23] [Server thread/INFO]: Saving chunks for level 'world'/The End
+[12:15:24] [Server Shutdown Thread/INFO]: Stopping server

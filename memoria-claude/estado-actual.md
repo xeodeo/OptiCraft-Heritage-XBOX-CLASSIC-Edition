@@ -1,26 +1,23 @@
 ---
 name: estado-actual
-description: "26-11: consola = builds 24-11 12:38 (port152-int 69b94bc5 / opti30-erluza 4d28ed75 + arreglo redstone, ESP, dupe SIN COMMIT) + lanzador Update. Start any session by reading buzon-xbox/PENDIENTES-TODO.md (22-11 20:45): good branches port152-int 6121e6c and opti30-erluza a20d430, in launcher but NOT uploaded"
+description: Since 04-12-2026 the live status is buzon-xbox/ARRANQUE.md (generated on every session start by a hook) + buzon-xbox/AHORA.md (Claude writes it by hand); keep AHORA.md updated on every task change
 metadata:
   node_type: memory
   type: project
-  originSessionId: 03fd57b9-4231-4aeb-8c94-333661eea053
-  modified: 2026-11-20T17:23:29.850Z
+  originSessionId: caa1d503-6ba0-4831-8c06-5359542360cb
+  modified: 2026-12-04T14:12:37.696Z
 ---
 
-`Desktop\Minecraft en xboox clasico\buzon-xbox\ESTADO-ACTUAL.md` is the short status file: branches per version,
-builds in the launcher, decisions the user made, what to test and what is next. Header rewritten on 2026-11-20.
+The status is no longer kept by hand in memory. `scripts-claude\contexto_arranque.py` builds
+`buzon-xbox\ARRANQUE.md` from live sources: AHORA.md, the previous chat's last prompts, agy encargos, open
+estado/*.json tasks, USB/BUILD.lock/UDP listener, branch commits and the latest NNN-TRASPASO. A SessionStart hook in
+`~/.claude/settings.json` (matcher startup|resume|compact|clear, it only acts when cwd is under "Minecraft en xboox
+clasico") prints it into the context.
 
-As of 2026-11-22 20:45: launcher has 1.5.2 `6121e6c` / 1.2.5 `a20d430` (113 chocobos, 114 minimap, 111.5 save hitch, 115 mods off + per-world detector, 116 Modrinth) NOT uploaded (console was off); agy out of quota until ~2026-11-28; next: upload, test, then 108. Older note — as of 17:55: **full pending list in `buzon-xbox/PENDIENTES-TODO.md`** (read it first). On the console (18:40):
-1.5.2 `ee55f32` (branch `port152-int` = everything + mods + 3D skins + HTTPS + UI fixes) and 1.2.5 `e4af03f` (`opti30-erluza`).
-agy-1 encargo 105 half done uncommitted in `wt-152-rend` (no reset); agy-2 encargo 108 on `port152-blq` not started;
-agy queue 105→108→111→113→114→115; 110 HTTPS done by Claude (`XboxTls`, mbedTLS from the Classic Xbox Store, relaxed).
-Merge 105/108 into `port152-int`. Per-console work: [[plataformas-que-hacer]]. Commit in agy trees only with
-`git add <file>` ([[commit-sin-a-con-agy]]). Decisions: hidden mobs 6+ below; erluza leaves culling stays.
+**Why:** 04-12 the user asked for a "contextualizador" so changing chats does not lose the thread. ESTADO-ACTUAL.md,
+00-CONTEXTO.md, this memory and the skill's section 13 were all days stale.
 
-**Why:** the user wants a resume file for each new chat; several worktrees make "which folder is current" non-obvious.
-
-**How to apply:** read it plus `00-CONTEXTO.md` at the start of a session and update it whenever the state changes.
-Keep it short; the technical history goes in `docs/XBOX_PORT.md` (tracked though `docs` is gitignored: `git add -f`),
-per-topic findings in numbered `buzon-xbox\NN-*.md`. Related: [[port152-estado]], [[traspaso-contexto-ia]],
-[[usar-agy-no-subagentes]], [[subir-a-consola-ftp]].
+**How to apply:** when the task changes, something is left half done, or before the session ends, rewrite
+`buzon-xbox\AHORA.md` (3-8 lines: what's on the console/USB, what's half done and where, what comes next). This is the
+only part the script cannot work out. Long tasks still get an NNN-TRASPASO. Related: [[anotar-en-buzon]],
+[[traspaso-contexto-ia]], [[skill-opticraft]].

@@ -10,6 +10,7 @@ Uso (con el tool Monitor, timeout al maximo y rearmado al expirar):
     LISTO      la pantalla muestra el texto de --hecho (o aparece --informe), y sale.
     ATASCADO   permiso pedido, paginador, encuesta, "trust", cuota agotada, error de handle.
     PARADO     esta en el prompt ">" sin trabajar (termino o espera algo).
+    PREGUNTA   agy escribio una duda con la marca --pregunta (por defecto "PREGUNTA-AGY:") y espera respuesta.
     AVANCE     lo que dice cambio, como mucho una vez cada --avance segundos (por defecto 600).
 """
 import argparse
@@ -30,6 +31,7 @@ ap.add_argument("--informe", default="", help="fichero cuya aparicion tambien cu
 ap.add_argument("--handle", default="", help="handle inicial (se mantiene mientras exista)")
 ap.add_argument("--cada", type=int, default=60)
 ap.add_argument("--avance", type=int, default=600)
+ap.add_argument("--pregunta", default=r"PREGUNTA-AGY:", help="regex que marca una duda de agy (avisa con la linea)")
 ap.add_argument("--agente", default="antigravity", help="agentIdentity de la terminal (antigravity = agy, codex = Codex)")
 a = ap.parse_args()
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -115,6 +117,11 @@ while True:
     if m:
         say(f"[agy] LISTO: {m.group(0)}")
         sys.exit(0)
+    # Dudas: cada linea nueva con la marca se avisa una vez (agy se queda esperando la respuesta).
+    for x in ls:
+        if re.search(a.pregunta, x) and ("preg:" + x.strip()) not in avisos:
+            say(f"[agy] PREGUNTA: {x.strip()}")
+            avisos.add("preg:" + x.strip())
     for patron, nombre in ((r"Requesting permission|Run this command\?", "pide permiso (Enter = si)"),
                            (r"pgup/pgdown", "en el paginador (mandar ESC)"),
                            (r"How's the CLI", "encuesta (mandar 0)"),

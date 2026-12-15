@@ -1,5 +1,7 @@
 # Traspaso: port de OptiCraft Heritage a la Xbox clásica
 
+> **10-12-2026: lo vivo está en `AHORA.md` (lo más reciente arriba) y `PENDIENTES-TODO.md`. Este fichero es de 24-11.**
+
 Documento para cualquier IA o persona que continúe el trabajo: otro chat de Claude, agy/Gemini, etc. Léelo entero antes de tocar nada.
 
 > **09-11-2026:** desde el 21-10 el proyecto tiene DOS versiones: la 1.2.5 (`xbox-opti-30`, `wt-opti30`) y el port a

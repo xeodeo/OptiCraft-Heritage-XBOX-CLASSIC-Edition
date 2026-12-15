@@ -247,3 +247,17 @@ Red del PC restaurada con red-QUITAR (DHCP .0.18, internet OK). red-PONER correg
   Solo Xbox a propósito: fullbright, tope FPS, Dolby, descarga de texturas (HTTPS), multijugador, sello de build.
   Gameplay de spawn/creeper/mobs enterrados = parches del async de Xbox, PS2 no lo necesita.
 - Probado en PCSX2 solo el arranque (detecta las 2 memory cards). Falta probar en consola real todo lo de hoy.
+
+## 02-12 tarde — inventario blanco en consola y 480p
+- Causa real del inventario blanco / iconos del crafteo ausentes (solo consola): VRAM del GS llena
+  ("VRAM full for 256x256 tex id=N" miles de veces en el netlog). Las hojas GUI se quedaban para siempre.
+- Arreglo (Ps2Texture.cpp): desalojo LRU. Si no cabe una textura, se suelta la textura estática menos usada
+  (no atlas, sin espejo en RAM, no dibujada en 2 frames); RenderEngine la recarga por ruta en
+  getTexture/bindTexture. Free-list ahora fusiona bloques contiguos. Log "VRAM full" limitado.
+- 480p: arranca en 480i (seguro con cualquier cable); si existe `video480p.txt` junto al ELF cambia a 480p.
+  Botón "480p (al reiniciar)" en Vídeo (Legacy) y Otros ajustes (Java). Pantalla negra = borrar el fichero.
+- initialHeight PS2 = altura real del GS (quitaba franja negra abajo en PAL/480p).
+- Fallo propio corregido: el cambio a 480p dejaba los framebuffers de 480i reservados (gsKit_vram_clear no vuelve a 0):
+  ~1.8 MB perdidos -> inventario y aviso de logro blancos. Ahora CurrentPointer=0 antes de init_screen (commit 64aa7b3d).
+- La recarga de texturas desalojadas se hace en ps2_texture_bind (la fuente y las ayudas atan el id directo).
+- OJO: D:\MCBETA tiene video480p.txt de prueba (lo puse yo); borrarlo si se quiere 480i.

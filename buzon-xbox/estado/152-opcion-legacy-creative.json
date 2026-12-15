@@ -1,0 +1,1 @@
+{"version": "ambas", "estado": "falta", "area": "Interfaz", "nombre": "Opción \"Legacy Creative\" no hace nada", "nota": "11-12: el usuario no ve cambio. En el código la opción solo se guarda y se muestra; ningún sitio la lee (el creativo no se tocó: regla dos-interfaces). Decidir: quitar la opción o hacer el creativo estilo Legacy.", "ref": "", "orden": 20}

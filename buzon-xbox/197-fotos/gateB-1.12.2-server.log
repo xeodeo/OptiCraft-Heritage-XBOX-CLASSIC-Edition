@@ -1,0 +1,137 @@
+Loading libraries, please wait...
+2026-12-15 11:29:41,971 main WARN Disabling terminal, you're running in an unsupported environment.
+[11:29:42 INFO]: Starting minecraft server version 1.12.2
+[11:29:42 INFO]: Loading properties
+[11:29:42 INFO]: Default game type: SURVIVAL
+[11:29:42 INFO]: This server is running Paper version git-Paper-1620 (MC: 1.12.2) (Implementing API version 1.12.2-R0.1-SNAPSHOT)
+[11:29:42 INFO]: Debug logging is disabled
+[11:29:42 INFO]: Server Ping Player Sample Count: 12
+[11:29:42 INFO]: Using 4 threads for Netty based IO
+[11:29:42 INFO]: Generating keypair
+[11:29:43 INFO]: Starting Minecraft server on *:25566
+[11:29:43 INFO]: Using default channel type
+[11:29:43 INFO]: Set PluginClassLoader as parallel capable
+[11:29:43 INFO]: [OptiDupe] Loading OptiDupe v1.0
+[11:29:43 INFO]: Server permissions file permissions.yml is empty, ignoring it
+[11:29:43 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[11:29:43 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[11:29:43 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[11:29:43 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[11:29:43 INFO]: **** Beginning UUID conversion, this may take A LONG time ****
+[11:29:43 INFO]: Preparing level "world"
+[11:29:43 INFO]: -------- World Settings For [world] --------
+[11:29:43 INFO]: Zombie Aggressive Towards Villager: true
+[11:29:43 INFO]: Arrow Despawn Rate: 1200
+[11:29:43 INFO]: Item Despawn Rate: 6000
+[11:29:43 INFO]: Item Merge Radius: 2.5
+[11:29:43 INFO]: View Distance: 6
+[11:29:43 INFO]: Allow Zombie Pigmen to spawn from portal blocks: true
+[11:29:43 INFO]: Experience Merge Radius: 3.0
+[11:29:43 INFO]: Nerfing mobs spawned from spawners: false
+[11:29:43 INFO]: Max TNT Explosions: 100
+[11:29:43 INFO]: Tile Max Tick Time: 50ms Entity max Tick Time: 50ms
+[11:29:43 INFO]: Hopper Transfer: 8 Hopper Check: 1 Hopper Amount: 1
+[11:29:43 INFO]: Random Lighting Updates: false
+[11:29:43 INFO]: Structure Info Saving: true
+[11:29:43 INFO]: Mob Spawn Range: 4
+[11:29:43 INFO]: Entity Tracking Range: Pl 48 / An 48 / Mo 48 / Mi 32 / Other 64
+[11:29:43 INFO]: Cactus Growth Modifier: 100%
+[11:29:43 INFO]: Cane Growth Modifier: 100%
+[11:29:43 INFO]: Melon Growth Modifier: 100%
+[11:29:43 INFO]: Mushroom Growth Modifier: 100%
+[11:29:43 INFO]: Pumpkin Growth Modifier: 100%
+[11:29:43 INFO]: Sapling Growth Modifier: 100%
+[11:29:43 INFO]: Wheat Growth Modifier: 100%
+[11:29:43 INFO]: NetherWart Growth Modifier: 100%
+[11:29:43 INFO]: Vine Growth Modifier: 100%
+[11:29:43 INFO]: Cocoa Growth Modifier: 100%
+[11:29:43 INFO]: Entity Activation Range: An 32 / Mo 32 / Mi 16 / Tiv true
+[11:29:43 INFO]: Custom Map Seeds:  Village: 10387312 Feature: 14357617 Monument: 10387313 Slime: 987234911
+[11:29:43 INFO]: -------- World Settings For [world_nether] --------
+[11:29:43 INFO]: Zombie Aggressive Towards Villager: true
+[11:29:43 INFO]: Arrow Despawn Rate: 1200
+[11:29:43 INFO]: Item Despawn Rate: 6000
+[11:29:43 INFO]: Item Merge Radius: 2.5
+[11:29:43 INFO]: View Distance: 6
+[11:29:43 INFO]: Allow Zombie Pigmen to spawn from portal blocks: true
+[11:29:43 INFO]: Experience Merge Radius: 3.0
+[11:29:43 INFO]: Nerfing mobs spawned from spawners: false
+[11:29:43 INFO]: Max TNT Explosions: 100
+[11:29:43 INFO]: Tile Max Tick Time: 50ms Entity max Tick Time: 50ms
+[11:29:43 INFO]: Hopper Transfer: 8 Hopper Check: 1 Hopper Amount: 1
+[11:29:43 INFO]: Random Lighting Updates: false
+[11:29:43 INFO]: Structure Info Saving: true
+[11:29:43 INFO]: Mob Spawn Range: 4
+[11:29:43 INFO]: Entity Tracking Range: Pl 48 / An 48 / Mo 48 / Mi 32 / Other 64
+[11:29:43 INFO]: Cactus Growth Modifier: 100%
+[11:29:43 INFO]: Cane Growth Modifier: 100%
+[11:29:43 INFO]: Melon Growth Modifier: 100%
+[11:29:43 INFO]: Mushroom Growth Modifier: 100%
+[11:29:43 INFO]: Pumpkin Growth Modifier: 100%
+[11:29:43 INFO]: Sapling Growth Modifier: 100%
+[11:29:43 INFO]: Wheat Growth Modifier: 100%
+[11:29:43 INFO]: NetherWart Growth Modifier: 100%
+[11:29:43 INFO]: Vine Growth Modifier: 100%
+[11:29:43 INFO]: Cocoa Growth Modifier: 100%
+[11:29:43 INFO]: Entity Activation Range: An 32 / Mo 32 / Mi 16 / Tiv true
+[11:29:43 INFO]: Custom Map Seeds:  Village: 10387312 Feature: 14357617 Monument: 10387313 Slime: 987234911
+[11:29:43 INFO]: -------- World Settings For [world_the_end] --------
+[11:29:43 INFO]: Zombie Aggressive Towards Villager: true
+[11:29:43 INFO]: Arrow Despawn Rate: 1200
+[11:29:43 INFO]: Item Despawn Rate: 6000
+[11:29:43 INFO]: Item Merge Radius: 2.5
+[11:29:43 INFO]: View Distance: 6
+[11:29:43 INFO]: Allow Zombie Pigmen to spawn from portal blocks: true
+[11:29:43 INFO]: Experience Merge Radius: 3.0
+[11:29:43 INFO]: Nerfing mobs spawned from spawners: false
+[11:29:43 INFO]: Max TNT Explosions: 100
+[11:29:43 INFO]: Tile Max Tick Time: 50ms Entity max Tick Time: 50ms
+[11:29:43 INFO]: Hopper Transfer: 8 Hopper Check: 1 Hopper Amount: 1
+[11:29:43 INFO]: Random Lighting Updates: false
+[11:29:43 INFO]: Structure Info Saving: true
+[11:29:43 INFO]: Mob Spawn Range: 4
+[11:29:43 INFO]: Entity Tracking Range: Pl 48 / An 48 / Mo 48 / Mi 32 / Other 64
+[11:29:43 INFO]: Cactus Growth Modifier: 100%
+[11:29:43 INFO]: Cane Growth Modifier: 100%
+[11:29:43 INFO]: Melon Growth Modifier: 100%
+[11:29:43 INFO]: Mushroom Growth Modifier: 100%
+[11:29:43 INFO]: Pumpkin Growth Modifier: 100%
+[11:29:43 INFO]: Sapling Growth Modifier: 100%
+[11:29:43 INFO]: Wheat Growth Modifier: 100%
+[11:29:43 INFO]: NetherWart Growth Modifier: 100%
+[11:29:43 INFO]: Vine Growth Modifier: 100%
+[11:29:43 INFO]: Cocoa Growth Modifier: 100%
+[11:29:43 INFO]: Entity Activation Range: An 32 / Mo 32 / Mi 16 / Tiv true
+[11:29:43 INFO]: Custom Map Seeds:  Village: 10387312 Feature: 14357617 Monument: 10387313 Slime: 987234911
+[11:29:43 INFO]: Preparing start region for level 0 (Seed: 1633770022)
+[11:29:44 INFO]: Preparing start region for level 1 (Seed: 1633770022)
+[11:29:44 INFO]: Preparing start region for level 2 (Seed: 1633770022)
+[11:29:44 INFO]: [OptiDupe] Enabling OptiDupe v1.0
+[11:29:44 INFO]: [OptiDupe] OptiDupe listo: /optidupe <mano|llenar|inv>
+[11:29:44 INFO]: Done (0,914s)! For help, type "help" or "?"
+[11:29:44 INFO]: Starting remote control listener
+[11:29:44 INFO]: RCON running on 0.0.0.0:25576
+[11:29:44 INFO]: Timings Reset
+[11:29:44 INFO]: Rcon connection from: /127.0.0.1
+[11:30:04 INFO]: UUID of player Player is a01e3843-e521-3998-958a-f459800e4d11
+[11:30:04 INFO]: Player[/127.0.0.1:53561] logged in with entity id 54 at ([world]72.5, 106.0, 46.5)
+[11:30:19 INFO]: Rcon connection from: /127.0.0.1
+[11:30:19 INFO]: [Rcon: Set the time to 6000]
+[11:30:19 INFO]: [Rcon] gateB-1122-ok
+[11:30:19 INFO]: Player has made the advancement [Diamonds!]
+[11:30:19 INFO]: [Rcon: Given [Diamond] * 1 to Player]
+[11:30:19 INFO]: [Player: Object successfully summoned]
+[11:30:23 INFO]: Rcon connection from: /127.0.0.1
+[11:30:23 INFO]: Player fell out of the world
+[11:30:23 INFO]: [Rcon: Killed Player]
+[11:30:28 INFO]: Player lost connection: Internal Exception: java.io.IOException: Se ha forzado la interrupción de una conexión existente por el host remoto
+[11:30:28 INFO]: Player left the game
+[11:30:28 INFO]: Rcon connection from: /127.0.0.1
+[11:30:28 INFO]: [Rcon: Stopping the server]
+[11:30:28 INFO]: Stopping server
+[11:30:28 INFO]: [OptiDupe] Disabling OptiDupe v1.0
+[11:30:28 INFO]: Saving players
+[11:30:28 INFO]: Saving worlds
+[11:30:28 INFO]: Saving chunks for level 'world'/overworld
+[11:30:28 INFO]: Saving chunks for level 'world_nether'/the_nether
+[11:30:28 INFO]: Saving chunks for level 'world_the_end'/the_end

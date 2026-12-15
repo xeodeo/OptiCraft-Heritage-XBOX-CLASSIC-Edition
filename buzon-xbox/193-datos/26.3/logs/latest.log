@@ -1,0 +1,18 @@
+[22:33:01] [ServerMain/INFO]: Starting provider: vanilla/Biome Parameters
+[22:33:02] [ServerMain/INFO]: vanilla/Biome Parameters finished after 391 ms
+[22:33:02] [ServerMain/INFO]: Starting provider: vanilla/Default Components
+[22:33:02] [ServerMain/INFO]: vanilla/Default Components finished after 556 ms
+[22:33:02] [ServerMain/INFO]: Starting provider: vanilla/Block List
+[22:33:03] [ServerMain/INFO]: vanilla/Block List finished after 334 ms
+[22:33:03] [ServerMain/INFO]: Starting provider: vanilla/Command Syntax
+[22:33:03] [ServerMain/INFO]: vanilla/Command Syntax finished after 244 ms
+[22:33:03] [ServerMain/INFO]: Starting provider: vanilla/Registry Dump
+[22:33:03] [ServerMain/INFO]: vanilla/Registry Dump finished after 13 ms
+[22:33:03] [ServerMain/INFO]: Starting provider: vanilla/Packet Report
+[22:33:03] [ServerMain/INFO]: vanilla/Packet Report finished after 119 ms
+[22:33:03] [ServerMain/INFO]: Starting provider: vanilla/Datapack Structure
+[22:33:03] [ServerMain/INFO]: vanilla/Datapack Structure finished after 2 ms
+[22:33:03] [ServerMain/INFO]: Starting provider: vanilla/Json RPC API schema
+[22:33:03] [ServerMain/INFO]: vanilla/Json RPC API schema finished after 3 ms
+[22:33:03] [ServerMain/INFO]: All providers took: 1675 ms
+[22:33:03] [ServerMain/INFO]: Caching: total files: 1666, old count: 0, new count: 1666, removed stale: 0, written: 1666

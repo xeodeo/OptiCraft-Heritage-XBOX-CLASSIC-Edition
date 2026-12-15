@@ -1,0 +1,8 @@
+[1/4] > difficulty 0
+    < Set game difficulty to Peaceful
+[2/4] > time set 6000
+    < Set the time to 6000
+[3/4] > weather clear 1000000
+    < Changing to clear weather
+[4/4] > save-all
+    < Saving...Saved the world

@@ -1,0 +1,1 @@
+{"version": "1.5.2", "estado": "probado", "area": "Plataformas", "nombre": "PS2: parpadeo en consola real por flip sin esperar al GS (menú 101, Mods)", "nota": "05-12 PS2 real OK. 24d3cebb Display_ps2.cpp: espera CSR.FINISH (gsKit lo pone al final de cada cola) antes del vsync, tope 50 ms. PCSX2 no lo mostraba. Xbox: no aplica (D3D Present ya espera).", "ref": "", "orden": 1}

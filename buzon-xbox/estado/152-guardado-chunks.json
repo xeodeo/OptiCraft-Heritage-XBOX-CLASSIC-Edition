@@ -1,0 +1,1 @@
+{"version": "1.5.2", "estado": "probado", "area": "Rendimiento", "nombre": "Guardar chunk con ticks pendientes (192 ms)", "nota": "5cd88cab Xbox / 758a0bb3 PS2: ticks empaquetados. Log: 0 'slow chunk save' desde entonces. PS2 ELF falta en la USB.", "ref": "AHORA 10-12", "orden": 5}

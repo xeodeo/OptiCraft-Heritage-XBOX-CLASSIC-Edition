@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "estado": "falta",
+ "area": "Interfaz",
+ "nombre": "HUD: barra de salto, vida de la montura, corazones de absorción; selector de idioma; creativo con lo nuevo",
+ "nota": "GuiIngame cambia 718 líneas. Ambas interfaces.",
+ "ref": "buzon 196",
+ "orden": 17
+}

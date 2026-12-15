@@ -1,0 +1,10 @@
+{
+ "version": "1.5.2",
+ "estado": "falta",
+ "estado_152": "falta",
+ "area": "Opciones",
+ "nombre": "Opción 16:9 no cambia nada en 720p",
+ "nota": "15-12 usuario: ojo, que en 720p también se pueda ver en 4:3. IDEA: en 720p, opción '4:3' = imagen 960x720 centrada con barras negras (pillarbox) en vez de no hacer nada. | Normal: 720p ya es 16:9; solo cambia en 480p con tele panorámica. 5e19ff79 la rotula '16:9 (720p)'.",
+ "ref": "5e19ff79",
+ "orden": 4
+}

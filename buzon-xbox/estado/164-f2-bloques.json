@@ -1,0 +1,10 @@
+{
+ "version": "1.6.4",
+ "estado": "en_marcha",
+ "area": "Bloques",
+ "nombre": "Alfombras, bala de paja, arcilla endurecida y teñida, bloque de carbón (ids Java 159, 170-173)",
+ "nota": "15-12: en marcha (subagente de Claude, encargo 201): ids Java 159/170-173, recetas, creativo, texturas 1.6.4. | Ya tenemos paja, carbón y terracotas en NewFeatures: mapearlos a los ids Java sin mover los de NewFeatures.",
+ "ref": "buzon 196",
+ "orden": 12,
+ "estado_164": "en_marcha"
+}

@@ -11,6 +11,10 @@ mkdir -p "$AQUI/mcp-diff/optifine152" "$AQUI/claude/skills"
 
 cp -r "$RAIZ/buzon-xbox" "$AQUI/buzon-xbox"
 rm -f "$AQUI/buzon-xbox/BUILD.lock"
+# GitHub rejects files over 100 MB (15-12: assets-ps2-04-12.pak, 412 MB). Big paks/zips stay only on the PC;
+# their names go to GRANDES-NO-SUBIDOS.txt so it is known they exist.
+find "$AQUI/buzon-xbox" -type f -size +90M > "$AQUI/GRANDES-NO-SUBIDOS.txt"
+find "$AQUI/buzon-xbox" -type f -size +90M -delete
 cp -r "$MEM" "$AQUI/memoria-claude"
 
 # MCP: scripts, listas, arnés y herramientas (el código descompilado se regenera con rehacer.sh)

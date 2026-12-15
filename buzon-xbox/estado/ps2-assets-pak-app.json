@@ -1,0 +1,1 @@
+{"version": "1.5.2", "estado": "probado", "area": "Plataformas", "nombre": "PS2: assets.pak con todas las texturas en la app (junto al ELF)", "nota": "05-12 usuario: el .pak de todas las texturas ayudó mucho (arranque sin escaneo de carpetas, música desde pak://). data/ suelta se queda en la USB. Meterlo en el zip público y en la entrega.", "ref": "", "orden": 2}

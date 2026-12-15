@@ -1,0 +1,10 @@
+{
+ "version": "ambas",
+ "estado": "por_probar",
+ "area": "Lanzador",
+ "nombre": "Lanzador: una entrada por versión + casillas Exp (X) y 720p (BLACK) que eligen la XBE",
+ "nota": "15-12 usuario: BIEN (probado con la 1.5.2). 1.2.5 por probar. | Usuario 15-12: eran 4 entradas por versión. wt-wifi 496f1f1d. Si la carpeta no tiene esa combinación arranca la más parecida y lo dice. Las casillas se guardan en D:\\launcher.ini (720p marcado por defecto si el dashboard lo permite). Viejo respaldado en respaldo-paks/default-lanzador-24-11.xbe. Falta: montar la release 'ultima' con el lanzador nuevo para el Update.",
+ "ref": "wt-wifi",
+ "orden": 4,
+ "estado_152": "probado"
+}

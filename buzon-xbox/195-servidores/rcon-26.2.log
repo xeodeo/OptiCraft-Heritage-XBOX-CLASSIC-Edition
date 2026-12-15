@@ -1,0 +1,1618 @@
+[1/809] > forceload add 0 0 42 108
+    < No chunks were marked for force loading
+[2/809] > difficulty peaceful
+    < The difficulty did not change; it is already set to Peaceful
+[3/809] > gamerule advance_time false
+    < Gamerule advance_time is now set to: false
+[4/809] > time set 6000
+    < Set minecraft:overworld to 6000 tick(s)
+[5/809] > weather clear 100000
+    < Set the weather to clear
+[6/809] > setworldspawn 12 101 2
+    < Set the world spawn point to 12, 101, 2 [0.0, 0.0] in minecraft:overworld
+[7/809] > fill 0 101 0 42 106 15 minecraft:air
+    < Successfully filled 103 block(s)
+[8/809] > fill 0 101 16 42 106 31 minecraft:air
+    < Successfully filled 140 block(s)
+[9/809] > fill 0 101 32 42 106 47 minecraft:air
+    < Successfully filled 144 block(s)
+[10/809] > fill 0 101 48 42 106 63 minecraft:air
+    < Successfully filled 141 block(s)
+[11/809] > fill 0 101 64 42 106 79 minecraft:air
+    < Successfully filled 79 block(s)
+[12/809] > fill 0 101 80 42 106 95 minecraft:air
+    < Successfully filled 128 block(s)
+[13/809] > fill 0 101 96 42 106 108 minecraft:air
+    < Successfully filled 25 block(s)
+[14/809] > fill 0 100 0 42 100 15 minecraft:stone
+    < No blocks were filled
+[15/809] > fill 0 100 16 42 100 31 minecraft:stone
+    < No blocks were filled
+[16/809] > fill 0 100 32 42 100 47 minecraft:stone
+    < No blocks were filled
+[17/809] > fill 0 100 48 42 100 63 minecraft:stone
+    < No blocks were filled
+[18/809] > fill 0 100 64 42 100 79 minecraft:stone
+    < No blocks were filled
+[19/809] > fill 0 100 80 42 100 95 minecraft:stone
+    < No blocks were filled
+[20/809] > fill 0 100 96 42 100 108 minecraft:stone
+    < No blocks were filled
+[21/809] > kill @e[type=minecraft:item]
+    < Killed 36 entities
+[22/809] > setblock 2 101 6 minecraft:oak_sign[rotation=8]{front_text:{messages:["Hormigon 1","","",""]}} replace
+    < Changed the block at 2, 101, 6
+[23/809] > setblock 4 101 6 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 6
+[24/809] > setblock 4 102 6 minecraft:white_concrete replace
+    < Changed the block at 4, 102, 6
+[25/809] > setblock 6 101 6 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 6
+[26/809] > setblock 6 102 6 minecraft:orange_concrete replace
+    < Changed the block at 6, 102, 6
+[27/809] > setblock 8 101 6 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 6
+[28/809] > setblock 8 102 6 minecraft:magenta_concrete replace
+    < Changed the block at 8, 102, 6
+[29/809] > setblock 10 101 6 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 6
+[30/809] > setblock 10 102 6 minecraft:light_blue_concrete replace
+    < Changed the block at 10, 102, 6
+[31/809] > setblock 12 101 6 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 6
+[32/809] > setblock 12 102 6 minecraft:yellow_concrete replace
+    < Changed the block at 12, 102, 6
+[33/809] > setblock 14 101 6 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 6
+[34/809] > setblock 14 102 6 minecraft:lime_concrete replace
+    < Changed the block at 14, 102, 6
+[35/809] > setblock 16 101 6 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 6
+[36/809] > setblock 16 102 6 minecraft:pink_concrete replace
+    < Changed the block at 16, 102, 6
+[37/809] > setblock 18 101 6 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 6
+[38/809] > setblock 18 102 6 minecraft:gray_concrete replace
+    < Changed the block at 18, 102, 6
+[39/809] > setblock 20 101 6 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 6
+[40/809] > setblock 20 102 6 minecraft:light_gray_concrete replace
+    < Changed the block at 20, 102, 6
+[41/809] > setblock 22 101 6 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 6
+[42/809] > setblock 22 102 6 minecraft:cyan_concrete replace
+    < Changed the block at 22, 102, 6
+[43/809] > setblock 24 101 6 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 6
+[44/809] > setblock 24 102 6 minecraft:purple_concrete replace
+    < Changed the block at 24, 102, 6
+[45/809] > setblock 26 101 6 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 6
+[46/809] > setblock 26 102 6 minecraft:blue_concrete replace
+    < Changed the block at 26, 102, 6
+[47/809] > setblock 28 101 6 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 6
+[48/809] > setblock 28 102 6 minecraft:brown_concrete replace
+    < Changed the block at 28, 102, 6
+[49/809] > setblock 30 101 6 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 6
+[50/809] > setblock 30 102 6 minecraft:green_concrete replace
+    < Changed the block at 30, 102, 6
+[51/809] > setblock 32 101 6 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 6
+[52/809] > setblock 32 102 6 minecraft:red_concrete replace
+    < Changed the block at 32, 102, 6
+[53/809] > setblock 34 101 6 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 6
+[54/809] > setblock 34 102 6 minecraft:black_concrete replace
+    < Changed the block at 34, 102, 6
+[55/809] > setblock 36 101 6 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 6
+[56/809] > setblock 36 102 6 minecraft:white_concrete_powder replace
+    < Changed the block at 36, 102, 6
+[57/809] > setblock 38 101 6 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 6
+[58/809] > setblock 38 102 6 minecraft:orange_concrete_powder replace
+    < Changed the block at 38, 102, 6
+[59/809] > setblock 2 101 10 minecraft:oak_sign[rotation=8]{front_text:{messages:["Hormigon 2","","",""]}} replace
+    < Changed the block at 2, 101, 10
+[60/809] > setblock 4 101 10 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 10
+[61/809] > setblock 4 102 10 minecraft:magenta_concrete_powder replace
+    < Changed the block at 4, 102, 10
+[62/809] > setblock 6 101 10 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 10
+[63/809] > setblock 6 102 10 minecraft:light_blue_concrete_powder replace
+    < Changed the block at 6, 102, 10
+[64/809] > setblock 8 101 10 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 10
+[65/809] > setblock 8 102 10 minecraft:yellow_concrete_powder replace
+    < Changed the block at 8, 102, 10
+[66/809] > setblock 10 101 10 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 10
+[67/809] > setblock 10 102 10 minecraft:lime_concrete_powder replace
+    < Changed the block at 10, 102, 10
+[68/809] > setblock 12 101 10 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 10
+[69/809] > setblock 12 102 10 minecraft:pink_concrete_powder replace
+    < Changed the block at 12, 102, 10
+[70/809] > setblock 14 101 10 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 10
+[71/809] > setblock 14 102 10 minecraft:gray_concrete_powder replace
+    < Changed the block at 14, 102, 10
+[72/809] > setblock 16 101 10 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 10
+[73/809] > setblock 16 102 10 minecraft:light_gray_concrete_powder replace
+    < Changed the block at 16, 102, 10
+[74/809] > setblock 18 101 10 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 10
+[75/809] > setblock 18 102 10 minecraft:cyan_concrete_powder replace
+    < Changed the block at 18, 102, 10
+[76/809] > setblock 20 101 10 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 10
+[77/809] > setblock 20 102 10 minecraft:purple_concrete_powder replace
+    < Changed the block at 20, 102, 10
+[78/809] > setblock 22 101 10 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 10
+[79/809] > setblock 22 102 10 minecraft:blue_concrete_powder replace
+    < Changed the block at 22, 102, 10
+[80/809] > setblock 24 101 10 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 10
+[81/809] > setblock 24 102 10 minecraft:brown_concrete_powder replace
+    < Changed the block at 24, 102, 10
+[82/809] > setblock 26 101 10 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 10
+[83/809] > setblock 26 102 10 minecraft:green_concrete_powder replace
+    < Changed the block at 26, 102, 10
+[84/809] > setblock 28 101 10 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 10
+[85/809] > setblock 28 102 10 minecraft:red_concrete_powder replace
+    < Changed the block at 28, 102, 10
+[86/809] > setblock 30 101 10 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 10
+[87/809] > setblock 30 102 10 minecraft:black_concrete_powder replace
+    < Changed the block at 30, 102, 10
+[88/809] > setblock 2 101 14 minecraft:oak_sign[rotation=8]{front_text:{messages:["Terracota 1","","",""]}} replace
+    < Changed the block at 2, 101, 14
+[89/809] > setblock 4 101 14 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 14
+[90/809] > setblock 4 102 14 minecraft:terracotta replace
+    < Changed the block at 4, 102, 14
+[91/809] > setblock 6 101 14 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 14
+[92/809] > setblock 6 102 14 minecraft:white_terracotta replace
+    < Changed the block at 6, 102, 14
+[93/809] > setblock 8 101 14 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 14
+[94/809] > setblock 8 102 14 minecraft:orange_terracotta replace
+    < Changed the block at 8, 102, 14
+[95/809] > setblock 10 101 14 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 14
+[96/809] > setblock 10 102 14 minecraft:magenta_terracotta replace
+    < Changed the block at 10, 102, 14
+[97/809] > setblock 12 101 14 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 14
+[98/809] > setblock 12 102 14 minecraft:light_blue_terracotta replace
+    < Changed the block at 12, 102, 14
+[99/809] > setblock 14 101 14 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 14
+[100/809] > setblock 14 102 14 minecraft:yellow_terracotta replace
+    < Changed the block at 14, 102, 14
+[101/809] > setblock 16 101 14 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 14
+[102/809] > setblock 16 102 14 minecraft:lime_terracotta replace
+    < Changed the block at 16, 102, 14
+[103/809] > setblock 18 101 14 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 14
+[104/809] > setblock 18 102 14 minecraft:pink_terracotta replace
+    < Changed the block at 18, 102, 14
+[105/809] > setblock 20 101 14 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 14
+[106/809] > setblock 20 102 14 minecraft:gray_terracotta replace
+    < Changed the block at 20, 102, 14
+[107/809] > setblock 22 101 14 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 14
+[108/809] > setblock 22 102 14 minecraft:light_gray_terracotta replace
+    < Changed the block at 22, 102, 14
+[109/809] > setblock 24 101 14 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 14
+[110/809] > setblock 24 102 14 minecraft:cyan_terracotta replace
+    < Changed the block at 24, 102, 14
+[111/809] > setblock 26 101 14 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 14
+[112/809] > setblock 26 102 14 minecraft:purple_terracotta replace
+    < Changed the block at 26, 102, 14
+[113/809] > setblock 28 101 14 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 14
+[114/809] > setblock 28 102 14 minecraft:blue_terracotta replace
+    < Changed the block at 28, 102, 14
+[115/809] > setblock 30 101 14 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 14
+[116/809] > setblock 30 102 14 minecraft:brown_terracotta replace
+    < Changed the block at 30, 102, 14
+[117/809] > setblock 32 101 14 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 14
+[118/809] > setblock 32 102 14 minecraft:green_terracotta replace
+    < Changed the block at 32, 102, 14
+[119/809] > setblock 34 101 14 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 14
+[120/809] > setblock 34 102 14 minecraft:red_terracotta replace
+    < Changed the block at 34, 102, 14
+[121/809] > setblock 36 101 14 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 14
+[122/809] > setblock 36 102 14 minecraft:black_terracotta replace
+    < Changed the block at 36, 102, 14
+[123/809] > setblock 38 101 14 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 14
+[124/809] > setblock 38 102 14 minecraft:white_glazed_terracotta replace
+    < Changed the block at 38, 102, 14
+[125/809] > setblock 2 101 18 minecraft:oak_sign[rotation=8]{front_text:{messages:["Terracota 2","","",""]}} replace
+    < Changed the block at 2, 101, 18
+[126/809] > setblock 4 101 18 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 18
+[127/809] > setblock 4 102 18 minecraft:orange_glazed_terracotta replace
+    < Changed the block at 4, 102, 18
+[128/809] > setblock 6 101 18 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 18
+[129/809] > setblock 6 102 18 minecraft:magenta_glazed_terracotta replace
+    < Changed the block at 6, 102, 18
+[130/809] > setblock 8 101 18 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 18
+[131/809] > setblock 8 102 18 minecraft:light_blue_glazed_terracotta replace
+    < Changed the block at 8, 102, 18
+[132/809] > setblock 10 101 18 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 18
+[133/809] > setblock 10 102 18 minecraft:yellow_glazed_terracotta replace
+    < Changed the block at 10, 102, 18
+[134/809] > setblock 12 101 18 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 18
+[135/809] > setblock 12 102 18 minecraft:lime_glazed_terracotta replace
+    < Changed the block at 12, 102, 18
+[136/809] > setblock 14 101 18 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 18
+[137/809] > setblock 14 102 18 minecraft:pink_glazed_terracotta replace
+    < Changed the block at 14, 102, 18
+[138/809] > setblock 16 101 18 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 18
+[139/809] > setblock 16 102 18 minecraft:gray_glazed_terracotta replace
+    < Changed the block at 16, 102, 18
+[140/809] > setblock 18 101 18 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 18
+[141/809] > setblock 18 102 18 minecraft:light_gray_glazed_terracotta replace
+    < Changed the block at 18, 102, 18
+[142/809] > setblock 20 101 18 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 18
+[143/809] > setblock 20 102 18 minecraft:cyan_glazed_terracotta replace
+    < Changed the block at 20, 102, 18
+[144/809] > setblock 22 101 18 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 18
+[145/809] > setblock 22 102 18 minecraft:purple_glazed_terracotta replace
+    < Changed the block at 22, 102, 18
+[146/809] > setblock 24 101 18 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 18
+[147/809] > setblock 24 102 18 minecraft:blue_glazed_terracotta replace
+    < Changed the block at 24, 102, 18
+[148/809] > setblock 26 101 18 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 18
+[149/809] > setblock 26 102 18 minecraft:brown_glazed_terracotta replace
+    < Changed the block at 26, 102, 18
+[150/809] > setblock 28 101 18 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 18
+[151/809] > setblock 28 102 18 minecraft:green_glazed_terracotta replace
+    < Changed the block at 28, 102, 18
+[152/809] > setblock 30 101 18 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 18
+[153/809] > setblock 30 102 18 minecraft:red_glazed_terracotta replace
+    < Changed the block at 30, 102, 18
+[154/809] > setblock 32 101 18 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 18
+[155/809] > setblock 32 102 18 minecraft:black_glazed_terracotta replace
+    < Changed the block at 32, 102, 18
+[156/809] > setblock 2 101 22 minecraft:oak_sign[rotation=8]{front_text:{messages:["Vidrio de color","","",""]}} replace
+    < Changed the block at 2, 101, 22
+[157/809] > setblock 4 101 22 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 22
+[158/809] > setblock 4 102 22 minecraft:white_stained_glass replace
+    < Changed the block at 4, 102, 22
+[159/809] > setblock 6 101 22 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 22
+[160/809] > setblock 6 102 22 minecraft:orange_stained_glass replace
+    < Changed the block at 6, 102, 22
+[161/809] > setblock 8 101 22 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 22
+[162/809] > setblock 8 102 22 minecraft:magenta_stained_glass replace
+    < Changed the block at 8, 102, 22
+[163/809] > setblock 10 101 22 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 22
+[164/809] > setblock 10 102 22 minecraft:light_blue_stained_glass replace
+    < Changed the block at 10, 102, 22
+[165/809] > setblock 12 101 22 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 22
+[166/809] > setblock 12 102 22 minecraft:yellow_stained_glass replace
+    < Changed the block at 12, 102, 22
+[167/809] > setblock 14 101 22 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 22
+[168/809] > setblock 14 102 22 minecraft:lime_stained_glass replace
+    < Changed the block at 14, 102, 22
+[169/809] > setblock 16 101 22 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 22
+[170/809] > setblock 16 102 22 minecraft:pink_stained_glass replace
+    < Changed the block at 16, 102, 22
+[171/809] > setblock 18 101 22 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 22
+[172/809] > setblock 18 102 22 minecraft:gray_stained_glass replace
+    < Changed the block at 18, 102, 22
+[173/809] > setblock 20 101 22 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 22
+[174/809] > setblock 20 102 22 minecraft:light_gray_stained_glass replace
+    < Changed the block at 20, 102, 22
+[175/809] > setblock 22 101 22 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 22
+[176/809] > setblock 22 102 22 minecraft:cyan_stained_glass replace
+    < Changed the block at 22, 102, 22
+[177/809] > setblock 24 101 22 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 22
+[178/809] > setblock 24 102 22 minecraft:purple_stained_glass replace
+    < Changed the block at 24, 102, 22
+[179/809] > setblock 26 101 22 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 22
+[180/809] > setblock 26 102 22 minecraft:blue_stained_glass replace
+    < Changed the block at 26, 102, 22
+[181/809] > setblock 28 101 22 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 22
+[182/809] > setblock 28 102 22 minecraft:brown_stained_glass replace
+    < Changed the block at 28, 102, 22
+[183/809] > setblock 30 101 22 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 22
+[184/809] > setblock 30 102 22 minecraft:green_stained_glass replace
+    < Changed the block at 30, 102, 22
+[185/809] > setblock 32 101 22 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 22
+[186/809] > setblock 32 102 22 minecraft:red_stained_glass replace
+    < Changed the block at 32, 102, 22
+[187/809] > setblock 34 101 22 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 22
+[188/809] > setblock 34 102 22 minecraft:black_stained_glass replace
+    < Changed the block at 34, 102, 22
+[189/809] > setblock 36 101 22 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 22
+[190/809] > setblock 36 102 22 minecraft:white_stained_glass_pane replace
+    < Changed the block at 36, 102, 22
+[191/809] > setblock 38 101 22 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 22
+[192/809] > setblock 38 102 22 minecraft:orange_stained_glass_pane replace
+    < Changed the block at 38, 102, 22
+[193/809] > setblock 2 101 26 minecraft:oak_sign[rotation=8]{front_text:{messages:["Vidrio de color","","",""]}} replace
+    < Changed the block at 2, 101, 26
+[194/809] > setblock 4 101 26 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 26
+[195/809] > setblock 4 102 26 minecraft:magenta_stained_glass_pane replace
+    < Changed the block at 4, 102, 26
+[196/809] > setblock 6 101 26 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 26
+[197/809] > setblock 6 102 26 minecraft:light_blue_stained_glass_pane replace
+    < Changed the block at 6, 102, 26
+[198/809] > setblock 8 101 26 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 26
+[199/809] > setblock 8 102 26 minecraft:yellow_stained_glass_pane replace
+    < Changed the block at 8, 102, 26
+[200/809] > setblock 10 101 26 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 26
+[201/809] > setblock 10 102 26 minecraft:lime_stained_glass_pane replace
+    < Changed the block at 10, 102, 26
+[202/809] > setblock 12 101 26 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 26
+[203/809] > setblock 12 102 26 minecraft:pink_stained_glass_pane replace
+    < Changed the block at 12, 102, 26
+[204/809] > setblock 14 101 26 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 26
+[205/809] > setblock 14 102 26 minecraft:gray_stained_glass_pane replace
+    < Changed the block at 14, 102, 26
+[206/809] > setblock 16 101 26 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 26
+[207/809] > setblock 16 102 26 minecraft:light_gray_stained_glass_pane replace
+    < Changed the block at 16, 102, 26
+[208/809] > setblock 18 101 26 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 26
+[209/809] > setblock 18 102 26 minecraft:cyan_stained_glass_pane replace
+    < Changed the block at 18, 102, 26
+[210/809] > setblock 20 101 26 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 26
+[211/809] > setblock 20 102 26 minecraft:purple_stained_glass_pane replace
+    < Changed the block at 20, 102, 26
+[212/809] > setblock 22 101 26 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 26
+[213/809] > setblock 22 102 26 minecraft:blue_stained_glass_pane replace
+    < Changed the block at 22, 102, 26
+[214/809] > setblock 24 101 26 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 26
+[215/809] > setblock 24 102 26 minecraft:brown_stained_glass_pane replace
+    < Changed the block at 24, 102, 26
+[216/809] > setblock 26 101 26 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 26
+[217/809] > setblock 26 102 26 minecraft:green_stained_glass_pane replace
+    < Changed the block at 26, 102, 26
+[218/809] > setblock 28 101 26 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 26
+[219/809] > setblock 28 102 26 minecraft:red_stained_glass_pane replace
+    < Changed the block at 28, 102, 26
+[220/809] > setblock 30 101 26 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 26
+[221/809] > setblock 30 102 26 minecraft:black_stained_glass_pane replace
+    < Changed the block at 30, 102, 26
+[222/809] > setblock 32 101 26 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 26
+[223/809] > setblock 32 102 26 minecraft:tinted_glass replace
+    < Changed the block at 32, 102, 26
+[224/809] > setblock 2 101 30 minecraft:oak_sign[rotation=8]{front_text:{messages:["Prismarina y Ma","","",""]}} replace
+    < Changed the block at 2, 101, 30
+[225/809] > setblock 4 101 30 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 30
+[226/809] > setblock 4 102 30 minecraft:prismarine replace
+    < Changed the block at 4, 102, 30
+[227/809] > setblock 6 101 30 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 30
+[228/809] > setblock 6 102 30 minecraft:prismarine_bricks replace
+    < Changed the block at 6, 102, 30
+[229/809] > setblock 8 101 30 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 30
+[230/809] > setblock 8 102 30 minecraft:dark_prismarine replace
+    < Changed the block at 8, 102, 30
+[231/809] > setblock 10 101 30 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 30
+[232/809] > setblock 10 102 30 minecraft:sea_lantern replace
+    < Changed the block at 10, 102, 30
+[233/809] > setblock 12 101 30 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 30
+[234/809] > setblock 12 102 30 minecraft:prismarine_stairs[facing=north,half=bottom] replace
+    < Changed the block at 12, 102, 30
+[235/809] > setblock 14 101 30 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 30
+[236/809] > setblock 14 102 30 minecraft:prismarine_brick_stairs[facing=north,half=bottom] replace
+    < Changed the block at 14, 102, 30
+[237/809] > setblock 16 101 30 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 30
+[238/809] > setblock 16 102 30 minecraft:dark_prismarine_stairs[facing=north,half=bottom] replace
+    < Changed the block at 16, 102, 30
+[239/809] > setblock 18 101 30 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 30
+[240/809] > setblock 18 102 30 minecraft:prismarine_slab[type=bottom] replace
+    < Changed the block at 18, 102, 30
+[241/809] > setblock 20 101 30 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 30
+[242/809] > setblock 20 102 30 minecraft:sponge replace
+    < Changed the block at 20, 102, 30
+[243/809] > setblock 22 101 30 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 30
+[244/809] > setblock 22 102 30 minecraft:wet_sponge replace
+    < Changed the block at 22, 102, 30
+[245/809] > setblock 24 101 30 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 30
+[246/809] > setblock 24 102 30 minecraft:packed_ice replace
+    < Changed the block at 24, 102, 30
+[247/809] > setblock 26 101 30 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 30
+[248/809] > setblock 26 102 30 minecraft:blue_ice replace
+    < Changed the block at 26, 102, 30
+[249/809] > setblock 28 101 30 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 30
+[250/809] > setblock 28 102 30 minecraft:dried_kelp_block replace
+    < Changed the block at 28, 102, 30
+[251/809] > setblock 30 101 30 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 30
+[252/809] > setblock 30 102 30 minecraft:sea_pickle replace
+    < Changed the block at 30, 102, 30
+[253/809] > setblock 32 101 30 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 30
+[254/809] > setblock 32 102 30 minecraft:conduit replace
+    < Changed the block at 32, 102, 30
+[255/809] > setblock 2 101 34 minecraft:oak_sign[rotation=8]{front_text:{messages:["Maderas 1","","",""]}} replace
+    < Changed the block at 2, 101, 34
+[256/809] > setblock 4 101 34 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 34
+[257/809] > setblock 4 102 34 minecraft:oak_planks replace
+    < Changed the block at 4, 102, 34
+[258/809] > setblock 6 101 34 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 34
+[259/809] > setblock 6 102 34 minecraft:oak_log replace
+    < Changed the block at 6, 102, 34
+[260/809] > setblock 8 101 34 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 34
+[261/809] > setblock 8 102 34 minecraft:oak_leaves[persistent=true] replace
+    < Changed the block at 8, 102, 34
+[262/809] > setblock 10 101 34 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 34
+[263/809] > setblock 10 102 34 minecraft:oak_stairs[facing=north,half=bottom] replace
+    < Changed the block at 10, 102, 34
+[264/809] > setblock 12 101 34 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 34
+[265/809] > setblock 12 102 34 minecraft:oak_slab[type=bottom] replace
+    < Changed the block at 12, 102, 34
+[266/809] > setblock 14 101 34 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 34
+[267/809] > setblock 14 102 34 minecraft:oak_fence replace
+    < Changed the block at 14, 102, 34
+[268/809] > setblock 16 101 34 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 34
+[269/809] > setblock 16 102 34 minecraft:spruce_planks replace
+    < Changed the block at 16, 102, 34
+[270/809] > setblock 18 101 34 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 34
+[271/809] > setblock 18 102 34 minecraft:spruce_log replace
+    < Changed the block at 18, 102, 34
+[272/809] > setblock 20 101 34 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 34
+[273/809] > setblock 20 102 34 minecraft:spruce_leaves[persistent=true] replace
+    < Changed the block at 20, 102, 34
+[274/809] > setblock 22 101 34 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 34
+[275/809] > setblock 22 102 34 minecraft:spruce_stairs[facing=north,half=bottom] replace
+    < Changed the block at 22, 102, 34
+[276/809] > setblock 24 101 34 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 34
+[277/809] > setblock 24 102 34 minecraft:spruce_slab[type=bottom] replace
+    < Changed the block at 24, 102, 34
+[278/809] > setblock 26 101 34 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 34
+[279/809] > setblock 26 102 34 minecraft:spruce_fence replace
+    < Changed the block at 26, 102, 34
+[280/809] > setblock 28 101 34 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 34
+[281/809] > setblock 28 102 34 minecraft:birch_planks replace
+    < Changed the block at 28, 102, 34
+[282/809] > setblock 30 101 34 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 34
+[283/809] > setblock 30 102 34 minecraft:birch_log replace
+    < Changed the block at 30, 102, 34
+[284/809] > setblock 32 101 34 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 34
+[285/809] > setblock 32 102 34 minecraft:birch_leaves[persistent=true] replace
+    < Changed the block at 32, 102, 34
+[286/809] > setblock 34 101 34 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 34
+[287/809] > setblock 34 102 34 minecraft:birch_stairs[facing=north,half=bottom] replace
+    < Changed the block at 34, 102, 34
+[288/809] > setblock 36 101 34 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 34
+[289/809] > setblock 36 102 34 minecraft:birch_slab[type=bottom] replace
+    < Changed the block at 36, 102, 34
+[290/809] > setblock 38 101 34 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 34
+[291/809] > setblock 38 102 34 minecraft:birch_fence replace
+    < Changed the block at 38, 102, 34
+[292/809] > setblock 2 101 38 minecraft:oak_sign[rotation=8]{front_text:{messages:["Maderas 2","","",""]}} replace
+    < Changed the block at 2, 101, 38
+[293/809] > setblock 4 101 38 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 38
+[294/809] > setblock 4 102 38 minecraft:jungle_planks replace
+    < Changed the block at 4, 102, 38
+[295/809] > setblock 6 101 38 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 38
+[296/809] > setblock 6 102 38 minecraft:jungle_log replace
+    < Changed the block at 6, 102, 38
+[297/809] > setblock 8 101 38 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 38
+[298/809] > setblock 8 102 38 minecraft:jungle_leaves[persistent=true] replace
+    < Changed the block at 8, 102, 38
+[299/809] > setblock 10 101 38 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 38
+[300/809] > setblock 10 102 38 minecraft:jungle_stairs[facing=north,half=bottom] replace
+    < Changed the block at 10, 102, 38
+[301/809] > setblock 12 101 38 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 38
+[302/809] > setblock 12 102 38 minecraft:jungle_slab[type=bottom] replace
+    < Changed the block at 12, 102, 38
+[303/809] > setblock 14 101 38 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 38
+[304/809] > setblock 14 102 38 minecraft:jungle_fence replace
+    < Changed the block at 14, 102, 38
+[305/809] > setblock 16 101 38 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 38
+[306/809] > setblock 16 102 38 minecraft:acacia_planks replace
+    < Changed the block at 16, 102, 38
+[307/809] > setblock 18 101 38 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 38
+[308/809] > setblock 18 102 38 minecraft:acacia_log replace
+    < Changed the block at 18, 102, 38
+[309/809] > setblock 20 101 38 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 38
+[310/809] > setblock 20 102 38 minecraft:acacia_leaves[persistent=true] replace
+    < Changed the block at 20, 102, 38
+[311/809] > setblock 22 101 38 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 38
+[312/809] > setblock 22 102 38 minecraft:acacia_stairs[facing=north,half=bottom] replace
+    < Changed the block at 22, 102, 38
+[313/809] > setblock 24 101 38 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 38
+[314/809] > setblock 24 102 38 minecraft:acacia_slab[type=bottom] replace
+    < Changed the block at 24, 102, 38
+[315/809] > setblock 26 101 38 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 38
+[316/809] > setblock 26 102 38 minecraft:acacia_fence replace
+    < Changed the block at 26, 102, 38
+[317/809] > setblock 28 101 38 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 38
+[318/809] > setblock 28 102 38 minecraft:dark_oak_planks replace
+    < Changed the block at 28, 102, 38
+[319/809] > setblock 30 101 38 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 38
+[320/809] > setblock 30 102 38 minecraft:dark_oak_log replace
+    < Changed the block at 30, 102, 38
+[321/809] > setblock 32 101 38 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 38
+[322/809] > setblock 32 102 38 minecraft:dark_oak_leaves[persistent=true] replace
+    < Changed the block at 32, 102, 38
+[323/809] > setblock 34 101 38 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 38
+[324/809] > setblock 34 102 38 minecraft:dark_oak_stairs[facing=north,half=bottom] replace
+    < Changed the block at 34, 102, 38
+[325/809] > setblock 36 101 38 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 38
+[326/809] > setblock 36 102 38 minecraft:dark_oak_slab[type=bottom] replace
+    < Changed the block at 36, 102, 38
+[327/809] > setblock 38 101 38 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 38
+[328/809] > setblock 38 102 38 minecraft:dark_oak_fence replace
+    < Changed the block at 38, 102, 38
+[329/809] > setblock 2 101 42 minecraft:oak_sign[rotation=8]{front_text:{messages:["Maderas 3","","",""]}} replace
+    < Changed the block at 2, 101, 42
+[330/809] > setblock 4 101 42 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 42
+[331/809] > setblock 4 102 42 minecraft:mangrove_planks replace
+    < Changed the block at 4, 102, 42
+[332/809] > setblock 6 101 42 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 42
+[333/809] > setblock 6 102 42 minecraft:mangrove_log replace
+    < Changed the block at 6, 102, 42
+[334/809] > setblock 8 101 42 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 42
+[335/809] > setblock 8 102 42 minecraft:mangrove_leaves[persistent=true] replace
+    < Changed the block at 8, 102, 42
+[336/809] > setblock 10 101 42 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 42
+[337/809] > setblock 10 102 42 minecraft:mangrove_stairs[facing=north,half=bottom] replace
+    < Changed the block at 10, 102, 42
+[338/809] > setblock 12 101 42 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 42
+[339/809] > setblock 12 102 42 minecraft:mangrove_slab[type=bottom] replace
+    < Changed the block at 12, 102, 42
+[340/809] > setblock 14 101 42 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 42
+[341/809] > setblock 14 102 42 minecraft:mangrove_fence replace
+    < Changed the block at 14, 102, 42
+[342/809] > setblock 16 101 42 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 42
+[343/809] > setblock 16 102 42 minecraft:cherry_planks replace
+    < Changed the block at 16, 102, 42
+[344/809] > setblock 18 101 42 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 42
+[345/809] > setblock 18 102 42 minecraft:cherry_log replace
+    < Changed the block at 18, 102, 42
+[346/809] > setblock 20 101 42 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 42
+[347/809] > setblock 20 102 42 minecraft:cherry_leaves[persistent=true] replace
+    < Changed the block at 20, 102, 42
+[348/809] > setblock 22 101 42 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 42
+[349/809] > setblock 22 102 42 minecraft:cherry_stairs[facing=north,half=bottom] replace
+    < Changed the block at 22, 102, 42
+[350/809] > setblock 24 101 42 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 42
+[351/809] > setblock 24 102 42 minecraft:cherry_slab[type=bottom] replace
+    < Changed the block at 24, 102, 42
+[352/809] > setblock 26 101 42 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 42
+[353/809] > setblock 26 102 42 minecraft:cherry_fence replace
+    < Changed the block at 26, 102, 42
+[354/809] > setblock 28 101 42 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 42
+[355/809] > setblock 28 102 42 minecraft:pale_oak_planks replace
+    < Changed the block at 28, 102, 42
+[356/809] > setblock 30 101 42 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 42
+[357/809] > setblock 30 102 42 minecraft:pale_oak_log replace
+    < Changed the block at 30, 102, 42
+[358/809] > setblock 32 101 42 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 42
+[359/809] > setblock 32 102 42 minecraft:pale_oak_leaves[persistent=true] replace
+    < Changed the block at 32, 102, 42
+[360/809] > setblock 34 101 42 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 42
+[361/809] > setblock 34 102 42 minecraft:pale_oak_stairs[facing=north,half=bottom] replace
+    < Changed the block at 34, 102, 42
+[362/809] > setblock 36 101 42 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 42
+[363/809] > setblock 36 102 42 minecraft:pale_oak_slab[type=bottom] replace
+    < Changed the block at 36, 102, 42
+[364/809] > setblock 38 101 42 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 42
+[365/809] > setblock 38 102 42 minecraft:pale_oak_fence replace
+    < Changed the block at 38, 102, 42
+[366/809] > setblock 2 101 46 minecraft:oak_sign[rotation=8]{front_text:{messages:["Maderas 4","","",""]}} replace
+    < Changed the block at 2, 101, 46
+[367/809] > setblock 4 101 46 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 46
+[368/809] > setblock 4 102 46 minecraft:bamboo_block replace
+    < Changed the block at 4, 102, 46
+[369/809] > setblock 6 101 46 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 46
+[370/809] > setblock 6 102 46 minecraft:bamboo_planks replace
+    < Changed the block at 6, 102, 46
+[371/809] > setblock 8 101 46 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 46
+[372/809] > setblock 8 102 46 minecraft:bamboo_mosaic replace
+    < Changed the block at 8, 102, 46
+[373/809] > setblock 10 101 46 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 46
+[374/809] > setblock 10 102 46 minecraft:bamboo_stairs[facing=north,half=bottom] replace
+    < Changed the block at 10, 102, 46
+[375/809] > setblock 12 101 46 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 46
+[376/809] > setblock 12 102 46 minecraft:bamboo_slab[type=bottom] replace
+    < Changed the block at 12, 102, 46
+[377/809] > setblock 14 101 46 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 46
+[378/809] > setblock 14 102 46 minecraft:bamboo_fence replace
+    < Changed the block at 14, 102, 46
+[379/809] > setblock 16 101 46 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 46
+[380/809] > setblock 16 102 46 minecraft:crimson_planks replace
+    < Changed the block at 16, 102, 46
+[381/809] > setblock 18 101 46 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 46
+[382/809] > setblock 18 102 46 minecraft:crimson_stem replace
+    < Changed the block at 18, 102, 46
+[383/809] > setblock 20 101 46 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 46
+[384/809] > setblock 20 102 46 minecraft:crimson_stairs[facing=north,half=bottom] replace
+    < Changed the block at 20, 102, 46
+[385/809] > setblock 22 101 46 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 46
+[386/809] > setblock 22 102 46 minecraft:crimson_slab[type=bottom] replace
+    < Changed the block at 22, 102, 46
+[387/809] > setblock 24 101 46 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 46
+[388/809] > setblock 24 102 46 minecraft:crimson_fence replace
+    < Changed the block at 24, 102, 46
+[389/809] > setblock 26 101 46 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 46
+[390/809] > setblock 26 102 46 minecraft:warped_planks replace
+    < Changed the block at 26, 102, 46
+[391/809] > setblock 28 101 46 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 46
+[392/809] > setblock 28 102 46 minecraft:warped_stem replace
+    < Changed the block at 28, 102, 46
+[393/809] > setblock 30 101 46 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 46
+[394/809] > setblock 30 102 46 minecraft:warped_stairs[facing=north,half=bottom] replace
+    < Changed the block at 30, 102, 46
+[395/809] > setblock 32 101 46 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 46
+[396/809] > setblock 32 102 46 minecraft:warped_slab[type=bottom] replace
+    < Changed the block at 32, 102, 46
+[397/809] > setblock 34 101 46 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 46
+[398/809] > setblock 34 102 46 minecraft:warped_fence replace
+    < Changed the block at 34, 102, 46
+[399/809] > setblock 2 101 50 minecraft:oak_sign[rotation=8]{front_text:{messages:["Piedras 1","","",""]}} replace
+    < Changed the block at 2, 101, 50
+[400/809] > setblock 4 101 50 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 50
+[401/809] > setblock 4 102 50 minecraft:granite replace
+    < Changed the block at 4, 102, 50
+[402/809] > setblock 6 101 50 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 50
+[403/809] > setblock 6 102 50 minecraft:polished_granite replace
+    < Changed the block at 6, 102, 50
+[404/809] > setblock 8 101 50 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 50
+[405/809] > setblock 8 102 50 minecraft:diorite replace
+    < Changed the block at 8, 102, 50
+[406/809] > setblock 10 101 50 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 50
+[407/809] > setblock 10 102 50 minecraft:polished_diorite replace
+    < Changed the block at 10, 102, 50
+[408/809] > setblock 12 101 50 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 50
+[409/809] > setblock 12 102 50 minecraft:andesite replace
+    < Changed the block at 12, 102, 50
+[410/809] > setblock 14 101 50 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 50
+[411/809] > setblock 14 102 50 minecraft:polished_andesite replace
+    < Changed the block at 14, 102, 50
+[412/809] > setblock 16 101 50 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 50
+[413/809] > setblock 16 102 50 minecraft:smooth_stone replace
+    < Changed the block at 16, 102, 50
+[414/809] > setblock 18 101 50 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 50
+[415/809] > setblock 18 102 50 minecraft:stone_bricks replace
+    < Changed the block at 18, 102, 50
+[416/809] > setblock 20 101 50 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 50
+[417/809] > setblock 20 102 50 minecraft:mossy_stone_bricks replace
+    < Changed the block at 20, 102, 50
+[418/809] > setblock 22 101 50 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 50
+[419/809] > setblock 22 102 50 minecraft:cracked_stone_bricks replace
+    < Changed the block at 22, 102, 50
+[420/809] > setblock 24 101 50 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 50
+[421/809] > setblock 24 102 50 minecraft:chiseled_stone_bricks replace
+    < Changed the block at 24, 102, 50
+[422/809] > setblock 26 101 50 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 50
+[423/809] > setblock 26 102 50 minecraft:red_sandstone replace
+    < Changed the block at 26, 102, 50
+[424/809] > setblock 28 101 50 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 50
+[425/809] > setblock 28 102 50 minecraft:chiseled_red_sandstone replace
+    < Changed the block at 28, 102, 50
+[426/809] > setblock 30 101 50 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 50
+[427/809] > setblock 30 102 50 minecraft:cut_red_sandstone replace
+    < Changed the block at 30, 102, 50
+[428/809] > setblock 32 101 50 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 50
+[429/809] > setblock 32 102 50 minecraft:red_sandstone_stairs[facing=north,half=bottom] replace
+    < Changed the block at 32, 102, 50
+[430/809] > setblock 34 101 50 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 50
+[431/809] > setblock 34 102 50 minecraft:red_sandstone_slab[type=bottom] replace
+    < Changed the block at 34, 102, 50
+[432/809] > setblock 36 101 50 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 50
+[433/809] > setblock 36 102 50 minecraft:quartz_block replace
+    < Changed the block at 36, 102, 50
+[434/809] > setblock 38 101 50 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 50
+[435/809] > setblock 38 102 50 minecraft:chiseled_quartz_block replace
+    < Changed the block at 38, 102, 50
+[436/809] > setblock 2 101 54 minecraft:oak_sign[rotation=8]{front_text:{messages:["Piedras 2","","",""]}} replace
+    < Changed the block at 2, 101, 54
+[437/809] > setblock 4 101 54 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 54
+[438/809] > setblock 4 102 54 minecraft:quartz_pillar replace
+    < Changed the block at 4, 102, 54
+[439/809] > setblock 6 101 54 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 54
+[440/809] > setblock 6 102 54 minecraft:quartz_bricks replace
+    < Changed the block at 6, 102, 54
+[441/809] > setblock 8 101 54 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 54
+[442/809] > setblock 8 102 54 minecraft:quartz_stairs[facing=north,half=bottom] replace
+    < Changed the block at 8, 102, 54
+[443/809] > setblock 10 101 54 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 54
+[444/809] > setblock 10 102 54 minecraft:coal_block replace
+    < Changed the block at 10, 102, 54
+[445/809] > setblock 12 101 54 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 54
+[446/809] > setblock 12 102 54 minecraft:calcite replace
+    < Changed the block at 12, 102, 54
+[447/809] > setblock 14 101 54 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 54
+[448/809] > setblock 14 102 54 minecraft:tuff replace
+    < Changed the block at 14, 102, 54
+[449/809] > setblock 16 101 54 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 54
+[450/809] > setblock 16 102 54 minecraft:polished_tuff replace
+    < Changed the block at 16, 102, 54
+[451/809] > setblock 18 101 54 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 54
+[452/809] > setblock 18 102 54 minecraft:tuff_bricks replace
+    < Changed the block at 18, 102, 54
+[453/809] > setblock 20 101 54 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 54
+[454/809] > setblock 20 102 54 minecraft:chiseled_tuff replace
+    < Changed the block at 20, 102, 54
+[455/809] > setblock 22 101 54 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 54
+[456/809] > setblock 22 102 54 minecraft:packed_mud replace
+    < Changed the block at 22, 102, 54
+[457/809] > setblock 24 101 54 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 54
+[458/809] > setblock 24 102 54 minecraft:mud_bricks replace
+    < Changed the block at 24, 102, 54
+[459/809] > setblock 26 101 54 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 54
+[460/809] > setblock 26 102 54 minecraft:mud_brick_stairs[facing=north,half=bottom] replace
+    < Changed the block at 26, 102, 54
+[461/809] > setblock 28 101 54 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 54
+[462/809] > setblock 28 102 54 minecraft:mud_brick_slab[type=bottom] replace
+    < Changed the block at 28, 102, 54
+[463/809] > setblock 30 101 54 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 54
+[464/809] > setblock 30 102 54 minecraft:resin_bricks replace
+    < Changed the block at 30, 102, 54
+[465/809] > setblock 32 101 54 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 54
+[466/809] > setblock 32 102 54 minecraft:chiseled_resin_bricks replace
+    < Changed the block at 32, 102, 54
+[467/809] > setblock 2 101 58 minecraft:oak_sign[rotation=8]{front_text:{messages:["Nether y End 1","","",""]}} replace
+    < Changed the block at 2, 101, 58
+[468/809] > setblock 4 101 58 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 58
+[469/809] > setblock 4 102 58 minecraft:netherrack replace
+    < Changed the block at 4, 102, 58
+[470/809] > setblock 6 101 58 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 58
+[471/809] > setblock 6 102 58 minecraft:nether_bricks replace
+    < Changed the block at 6, 102, 58
+[472/809] > setblock 8 101 58 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 58
+[473/809] > setblock 8 102 58 minecraft:cracked_nether_bricks replace
+    < Changed the block at 8, 102, 58
+[474/809] > setblock 10 101 58 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 58
+[475/809] > setblock 10 102 58 minecraft:chiseled_nether_bricks replace
+    < Changed the block at 10, 102, 58
+[476/809] > setblock 12 101 58 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 58
+[477/809] > setblock 12 102 58 minecraft:red_nether_bricks replace
+    < Changed the block at 12, 102, 58
+[478/809] > setblock 14 101 58 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 58
+[479/809] > setblock 14 102 58 minecraft:nether_quartz_ore replace
+    < Changed the block at 14, 102, 58
+[480/809] > setblock 16 101 58 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 58
+[481/809] > setblock 16 102 58 minecraft:nether_gold_ore replace
+    < Changed the block at 16, 102, 58
+[482/809] > setblock 18 101 58 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 58
+[483/809] > setblock 18 102 58 minecraft:glowstone replace
+    < Changed the block at 18, 102, 58
+[484/809] > setblock 20 101 58 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 58
+[485/809] > setblock 20 102 58 minecraft:soul_sand replace
+    < Changed the block at 20, 102, 58
+[486/809] > setblock 22 101 58 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 58
+[487/809] > setblock 22 102 58 minecraft:soul_soil replace
+    < Changed the block at 22, 102, 58
+[488/809] > setblock 24 101 58 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 58
+[489/809] > setblock 24 102 58 minecraft:magma_block replace
+    < Changed the block at 24, 102, 58
+[490/809] > setblock 26 101 58 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 58
+[491/809] > setblock 26 102 58 minecraft:nether_wart_block replace
+    < Changed the block at 26, 102, 58
+[492/809] > setblock 28 101 58 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 58
+[493/809] > setblock 28 102 58 minecraft:warped_wart_block replace
+    < Changed the block at 28, 102, 58
+[494/809] > setblock 30 101 58 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 58
+[495/809] > setblock 30 102 58 minecraft:bone_block replace
+    < Changed the block at 30, 102, 58
+[496/809] > setblock 32 101 58 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 58
+[497/809] > setblock 32 102 58 minecraft:shroomlight replace
+    < Changed the block at 32, 102, 58
+[498/809] > setblock 34 101 58 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 58
+[499/809] > setblock 34 102 58 minecraft:crimson_nylium replace
+    < Changed the block at 34, 102, 58
+[500/809] > setblock 36 101 58 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 58
+[501/809] > setblock 36 102 58 minecraft:warped_nylium replace
+    < Changed the block at 36, 102, 58
+[502/809] > setblock 38 101 58 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 58
+[503/809] > setblock 38 102 58 minecraft:blackstone replace
+    < Changed the block at 38, 102, 58
+[504/809] > setblock 2 101 62 minecraft:oak_sign[rotation=8]{front_text:{messages:["Nether y End 2","","",""]}} replace
+    < Changed the block at 2, 101, 62
+[505/809] > setblock 4 101 62 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 62
+[506/809] > setblock 4 102 62 minecraft:polished_blackstone replace
+    < Changed the block at 4, 102, 62
+[507/809] > setblock 6 101 62 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 62
+[508/809] > setblock 6 102 62 minecraft:polished_blackstone_bricks replace
+    < Changed the block at 6, 102, 62
+[509/809] > setblock 8 101 62 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 62
+[510/809] > setblock 8 102 62 minecraft:gilded_blackstone replace
+    < Changed the block at 8, 102, 62
+[511/809] > setblock 10 101 62 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 62
+[512/809] > setblock 10 102 62 minecraft:basalt replace
+    < Changed the block at 10, 102, 62
+[513/809] > setblock 12 101 62 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 62
+[514/809] > setblock 12 102 62 minecraft:polished_basalt replace
+    < Changed the block at 12, 102, 62
+[515/809] > setblock 14 101 62 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 62
+[516/809] > setblock 14 102 62 minecraft:smooth_basalt replace
+    < Changed the block at 14, 102, 62
+[517/809] > setblock 16 101 62 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 62
+[518/809] > setblock 16 102 62 minecraft:ancient_debris replace
+    < Changed the block at 16, 102, 62
+[519/809] > setblock 18 101 62 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 62
+[520/809] > setblock 18 102 62 minecraft:netherite_block replace
+    < Changed the block at 18, 102, 62
+[521/809] > setblock 20 101 62 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 62
+[522/809] > setblock 20 102 62 minecraft:crying_obsidian replace
+    < Changed the block at 20, 102, 62
+[523/809] > setblock 22 101 62 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 62
+[524/809] > setblock 22 102 62 minecraft:respawn_anchor replace
+    < Changed the block at 22, 102, 62
+[525/809] > setblock 24 101 62 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 62
+[526/809] > setblock 24 102 62 minecraft:lodestone replace
+    < Changed the block at 24, 102, 62
+[527/809] > setblock 26 101 62 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 62
+[528/809] > setblock 26 102 62 minecraft:soul_lantern replace
+    < Changed the block at 26, 102, 62
+[529/809] > setblock 28 101 62 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 62
+[530/809] > setblock 28 102 62 minecraft:end_stone replace
+    < Changed the block at 28, 102, 62
+[531/809] > setblock 30 101 62 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 62
+[532/809] > setblock 30 102 62 minecraft:end_stone_bricks replace
+    < Changed the block at 30, 102, 62
+[533/809] > setblock 32 101 62 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 62
+[534/809] > setblock 32 102 62 minecraft:purpur_block replace
+    < Changed the block at 32, 102, 62
+[535/809] > setblock 34 101 62 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 62
+[536/809] > setblock 34 102 62 minecraft:purpur_pillar replace
+    < Changed the block at 34, 102, 62
+[537/809] > setblock 36 101 62 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 62
+[538/809] > setblock 36 102 62 minecraft:purpur_stairs[facing=north,half=bottom] replace
+    < Changed the block at 36, 102, 62
+[539/809] > setblock 38 101 62 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 62
+[540/809] > setblock 38 102 62 minecraft:purpur_slab[type=bottom] replace
+    < Changed the block at 38, 102, 62
+[541/809] > setblock 2 101 66 minecraft:oak_sign[rotation=8]{front_text:{messages:["Nether y End 3","","",""]}} replace
+    < Changed the block at 2, 101, 66
+[542/809] > setblock 4 101 66 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 66
+[543/809] > setblock 4 102 66 minecraft:end_rod replace
+    < Changed the block at 4, 102, 66
+[544/809] > setblock 2 101 70 minecraft:oak_sign[rotation=8]{front_text:{messages:["Deepslate Cobre","","",""]}} replace
+    < Changed the block at 2, 101, 70
+[545/809] > setblock 4 101 70 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 70
+[546/809] > setblock 4 102 70 minecraft:deepslate replace
+    < Changed the block at 4, 102, 70
+[547/809] > setblock 6 101 70 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 70
+[548/809] > setblock 6 102 70 minecraft:cobbled_deepslate replace
+    < Changed the block at 6, 102, 70
+[549/809] > setblock 8 101 70 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 70
+[550/809] > setblock 8 102 70 minecraft:polished_deepslate replace
+    < Changed the block at 8, 102, 70
+[551/809] > setblock 10 101 70 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 70
+[552/809] > setblock 10 102 70 minecraft:deepslate_bricks replace
+    < Changed the block at 10, 102, 70
+[553/809] > setblock 12 101 70 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 70
+[554/809] > setblock 12 102 70 minecraft:cracked_deepslate_bricks replace
+    < Changed the block at 12, 102, 70
+[555/809] > setblock 14 101 70 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 70
+[556/809] > setblock 14 102 70 minecraft:deepslate_tiles replace
+    < Changed the block at 14, 102, 70
+[557/809] > setblock 16 101 70 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 70
+[558/809] > setblock 16 102 70 minecraft:chiseled_deepslate replace
+    < Changed the block at 16, 102, 70
+[559/809] > setblock 18 101 70 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 70
+[560/809] > setblock 18 102 70 minecraft:deepslate_coal_ore replace
+    < Changed the block at 18, 102, 70
+[561/809] > setblock 20 101 70 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 70
+[562/809] > setblock 20 102 70 minecraft:deepslate_iron_ore replace
+    < Changed the block at 20, 102, 70
+[563/809] > setblock 22 101 70 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 70
+[564/809] > setblock 22 102 70 minecraft:deepslate_copper_ore replace
+    < Changed the block at 22, 102, 70
+[565/809] > setblock 24 101 70 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 70
+[566/809] > setblock 24 102 70 minecraft:deepslate_gold_ore replace
+    < Changed the block at 24, 102, 70
+[567/809] > setblock 26 101 70 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 70
+[568/809] > setblock 26 102 70 minecraft:deepslate_redstone_ore replace
+    < Changed the block at 26, 102, 70
+[569/809] > setblock 28 101 70 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 70
+[570/809] > setblock 28 102 70 minecraft:deepslate_emerald_ore replace
+    < Changed the block at 28, 102, 70
+[571/809] > setblock 30 101 70 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 70
+[572/809] > setblock 30 102 70 minecraft:deepslate_lapis_ore replace
+    < Changed the block at 30, 102, 70
+[573/809] > setblock 32 101 70 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 70
+[574/809] > setblock 32 102 70 minecraft:deepslate_diamond_ore replace
+    < Changed the block at 32, 102, 70
+[575/809] > setblock 34 101 70 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 70
+[576/809] > setblock 34 102 70 minecraft:copper_ore replace
+    < Changed the block at 34, 102, 70
+[577/809] > setblock 36 101 70 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 70
+[578/809] > setblock 36 102 70 minecraft:raw_copper_block replace
+    < Changed the block at 36, 102, 70
+[579/809] > setblock 38 101 70 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 70
+[580/809] > setblock 38 102 70 minecraft:raw_iron_block replace
+    < Changed the block at 38, 102, 70
+[581/809] > setblock 2 101 74 minecraft:oak_sign[rotation=8]{front_text:{messages:["Deepslate Cobre","","",""]}} replace
+    < Changed the block at 2, 101, 74
+[582/809] > setblock 4 101 74 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 74
+[583/809] > setblock 4 102 74 minecraft:raw_gold_block replace
+    < Changed the block at 4, 102, 74
+[584/809] > setblock 6 101 74 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 74
+[585/809] > setblock 6 102 74 minecraft:copper_block replace
+    < Changed the block at 6, 102, 74
+[586/809] > setblock 8 101 74 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 74
+[587/809] > setblock 8 102 74 minecraft:exposed_copper replace
+    < Changed the block at 8, 102, 74
+[588/809] > setblock 10 101 74 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 74
+[589/809] > setblock 10 102 74 minecraft:weathered_copper replace
+    < Changed the block at 10, 102, 74
+[590/809] > setblock 12 101 74 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 74
+[591/809] > setblock 12 102 74 minecraft:oxidized_copper replace
+    < Changed the block at 12, 102, 74
+[592/809] > setblock 14 101 74 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 74
+[593/809] > setblock 14 102 74 minecraft:cut_copper replace
+    < Changed the block at 14, 102, 74
+[594/809] > setblock 16 101 74 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 74
+[595/809] > setblock 16 102 74 minecraft:exposed_cut_copper replace
+    < Changed the block at 16, 102, 74
+[596/809] > setblock 18 101 74 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 74
+[597/809] > setblock 18 102 74 minecraft:weathered_cut_copper replace
+    < Changed the block at 18, 102, 74
+[598/809] > setblock 20 101 74 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 74
+[599/809] > setblock 20 102 74 minecraft:oxidized_cut_copper replace
+    < Changed the block at 20, 102, 74
+[600/809] > setblock 22 101 74 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 74
+[601/809] > setblock 22 102 74 minecraft:chiseled_copper replace
+    < Changed the block at 22, 102, 74
+[602/809] > setblock 24 101 74 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 74
+[603/809] > setblock 24 102 74 minecraft:copper_grate replace
+    < Changed the block at 24, 102, 74
+[604/809] > setblock 26 101 74 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 74
+[605/809] > setblock 26 102 74 minecraft:copper_bulb replace
+    < Changed the block at 26, 102, 74
+[606/809] > setblock 28 101 74 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 74
+[607/809] > setblock 28 102 74 minecraft:amethyst_block replace
+    < Changed the block at 28, 102, 74
+[608/809] > setblock 30 101 74 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 74
+[609/809] > setblock 30 102 74 minecraft:budding_amethyst replace
+    < Changed the block at 30, 102, 74
+[610/809] > setblock 32 101 74 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 74
+[611/809] > setblock 32 102 74 minecraft:amethyst_cluster replace
+    < Changed the block at 32, 102, 74
+[612/809] > setblock 34 101 74 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 74
+[613/809] > setblock 34 102 74 minecraft:dripstone_block replace
+    < Changed the block at 34, 102, 74
+[614/809] > setblock 36 101 74 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 74
+[615/809] > setblock 36 102 74 minecraft:sculk replace
+    < Changed the block at 36, 102, 74
+[616/809] > setblock 38 101 74 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 74
+[617/809] > setblock 38 102 74 minecraft:sculk_catalyst replace
+    < Changed the block at 38, 102, 74
+[618/809] > setblock 2 101 78 minecraft:oak_sign[rotation=8]{front_text:{messages:["Deepslate Cobre","","",""]}} replace
+    < Changed the block at 2, 101, 78
+[619/809] > setblock 4 101 78 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 78
+[620/809] > setblock 4 102 78 minecraft:reinforced_deepslate replace
+    < Changed the block at 4, 102, 78
+[621/809] > setblock 2 101 82 minecraft:oak_sign[rotation=8]{front_text:{messages:["Decoracion 1","","",""]}} replace
+    < Changed the block at 2, 101, 82
+[622/809] > setblock 4 101 82 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 82
+[623/809] > setblock 4 102 82 minecraft:hay_block replace
+    < Changed the block at 4, 102, 82
+[624/809] > setblock 6 101 82 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 82
+[625/809] > setblock 6 102 82 minecraft:slime_block replace
+    < Changed the block at 6, 102, 82
+[626/809] > setblock 8 101 82 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 82
+[627/809] > setblock 8 102 82 minecraft:honey_block replace
+    < Changed the block at 8, 102, 82
+[628/809] > setblock 10 101 82 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 82
+[629/809] > setblock 10 102 82 minecraft:honeycomb_block replace
+    < Changed the block at 10, 102, 82
+[630/809] > setblock 12 101 82 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 82
+[631/809] > setblock 12 102 82 minecraft:bee_nest replace
+    < Changed the block at 12, 102, 82
+[632/809] > setblock 14 101 82 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 82
+[633/809] > setblock 14 102 82 minecraft:emerald_block replace
+    < Changed the block at 14, 102, 82
+[634/809] > setblock 16 101 82 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 82
+[635/809] > setblock 16 102 82 minecraft:diamond_block replace
+    < Changed the block at 16, 102, 82
+[636/809] > setblock 18 101 82 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 82
+[637/809] > setblock 18 102 82 minecraft:beacon replace
+    < Changed the block at 18, 102, 82
+[638/809] > setblock 20 101 82 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 82
+[639/809] > setblock 20 102 82 minecraft:anvil replace
+    < Changed the block at 20, 102, 82
+[640/809] > setblock 22 101 82 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 82
+[641/809] > setblock 22 102 82 minecraft:ender_chest replace
+    < Changed the block at 22, 102, 82
+[642/809] > setblock 24 101 82 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 82
+[643/809] > setblock 24 102 82 minecraft:bookshelf replace
+    < Changed the block at 24, 102, 82
+[644/809] > setblock 26 101 82 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 82
+[645/809] > setblock 26 102 82 minecraft:chiseled_bookshelf replace
+    < Changed the block at 26, 102, 82
+[646/809] > setblock 28 101 82 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 82
+[647/809] > setblock 28 102 82 minecraft:decorated_pot replace
+    < Changed the block at 28, 102, 82
+[648/809] > setblock 30 101 82 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 82
+[649/809] > setblock 30 102 82 minecraft:jukebox replace
+    < Changed the block at 30, 102, 82
+[650/809] > setblock 32 101 82 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 82
+[651/809] > setblock 32 102 82 minecraft:lantern replace
+    < Changed the block at 32, 102, 82
+[652/809] > setblock 34 101 82 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 82
+[653/809] > setblock 34 102 82 minecraft:barrel replace
+    < Changed the block at 34, 102, 82
+[654/809] > setblock 36 101 82 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 82
+[655/809] > setblock 36 102 82 minecraft:blast_furnace replace
+    < Changed the block at 36, 102, 82
+[656/809] > setblock 38 101 82 minecraft:stone_bricks replace
+    < Changed the block at 38, 101, 82
+[657/809] > setblock 38 102 82 minecraft:smoker replace
+    < Changed the block at 38, 102, 82
+[658/809] > setblock 2 101 86 minecraft:oak_sign[rotation=8]{front_text:{messages:["Decoracion 2","","",""]}} replace
+    < Changed the block at 2, 101, 86
+[659/809] > setblock 4 101 86 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 86
+[660/809] > setblock 4 102 86 minecraft:cartography_table replace
+    < Changed the block at 4, 102, 86
+[661/809] > setblock 6 101 86 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 86
+[662/809] > setblock 6 102 86 minecraft:fletching_table replace
+    < Changed the block at 6, 102, 86
+[663/809] > setblock 8 101 86 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 86
+[664/809] > setblock 8 102 86 minecraft:smithing_table replace
+    < Changed the block at 8, 102, 86
+[665/809] > setblock 10 101 86 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 86
+[666/809] > setblock 10 102 86 minecraft:loom replace
+    < Changed the block at 10, 102, 86
+[667/809] > setblock 12 101 86 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 86
+[668/809] > setblock 12 102 86 minecraft:composter replace
+    < Changed the block at 12, 102, 86
+[669/809] > setblock 14 101 86 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 86
+[670/809] > setblock 14 102 86 minecraft:campfire replace
+    < Changed the block at 14, 102, 86
+[671/809] > setblock 16 101 86 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 86
+[672/809] > setblock 16 102 86 minecraft:soul_campfire replace
+    < Changed the block at 16, 102, 86
+[673/809] > setblock 18 101 86 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 86
+[674/809] > setblock 18 102 86 minecraft:white_shulker_box replace
+    < Changed the block at 18, 102, 86
+[675/809] > setblock 20 101 86 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 86
+[676/809] > setblock 20 102 86 minecraft:red_shulker_box replace
+    < Changed the block at 20, 102, 86
+[677/809] > setblock 22 101 86 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 86
+[678/809] > setblock 22 102 86 minecraft:blue_shulker_box replace
+    < Changed the block at 22, 102, 86
+[679/809] > setblock 24 101 86 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 86
+[680/809] > setblock 24 102 86 minecraft:purple_shulker_box replace
+    < Changed the block at 24, 102, 86
+[681/809] > setblock 26 101 86 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 86
+[682/809] > setblock 26 102 86 minecraft:lime_shulker_box replace
+    < Changed the block at 26, 102, 86
+[683/809] > setblock 28 101 86 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 86
+[684/809] > setblock 28 102 86 minecraft:black_shulker_box replace
+    < Changed the block at 28, 102, 86
+[685/809] > setblock 30 101 86 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 86
+[686/809] > setblock 30 102 86 minecraft:crafter replace
+    < Changed the block at 30, 102, 86
+[687/809] > setblock 32 101 86 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 86
+[688/809] > setblock 32 102 86 minecraft:vault replace
+    < Changed the block at 32, 102, 86
+[689/809] > setblock 34 101 86 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 86
+[690/809] > setblock 34 102 86 minecraft:trial_spawner replace
+    < Changed the block at 34, 102, 86
+[691/809] > setblock 2 101 90 minecraft:oak_sign[rotation=8]{front_text:{messages:["Redstone","","",""]}} replace
+    < Changed the block at 2, 101, 90
+[692/809] > setblock 4 101 90 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 90
+[693/809] > setblock 4 102 90 minecraft:redstone_block replace
+    < Changed the block at 4, 102, 90
+[694/809] > setblock 6 101 90 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 90
+[695/809] > setblock 6 102 90 minecraft:hopper replace
+    < Changed the block at 6, 102, 90
+[696/809] > setblock 8 101 90 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 90
+[697/809] > setblock 8 102 90 minecraft:dropper replace
+    < Changed the block at 8, 102, 90
+[698/809] > setblock 10 101 90 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 90
+[699/809] > setblock 10 102 90 minecraft:dispenser replace
+    < Changed the block at 10, 102, 90
+[700/809] > setblock 12 101 90 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 90
+[701/809] > setblock 12 102 90 minecraft:observer replace
+    < Changed the block at 12, 102, 90
+[702/809] > setblock 14 101 90 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 90
+[703/809] > setblock 14 102 90 minecraft:daylight_detector replace
+    < Changed the block at 14, 102, 90
+[704/809] > setblock 16 101 90 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 90
+[705/809] > setblock 16 102 90 minecraft:piston replace
+    < Changed the block at 16, 102, 90
+[706/809] > setblock 18 101 90 minecraft:stone_bricks replace
+    < Changed the block at 18, 101, 90
+[707/809] > setblock 18 102 90 minecraft:sticky_piston replace
+    < Changed the block at 18, 102, 90
+[708/809] > setblock 20 101 90 minecraft:stone_bricks replace
+    < Changed the block at 20, 101, 90
+[709/809] > setblock 20 102 90 minecraft:redstone_lamp replace
+    < Changed the block at 20, 102, 90
+[710/809] > setblock 22 101 90 minecraft:stone_bricks replace
+    < Changed the block at 22, 101, 90
+[711/809] > setblock 22 102 90 minecraft:note_block replace
+    < Changed the block at 22, 102, 90
+[712/809] > setblock 24 101 90 minecraft:stone_bricks replace
+    < Changed the block at 24, 101, 90
+[713/809] > setblock 24 102 90 minecraft:iron_trapdoor replace
+    < Changed the block at 24, 102, 90
+[714/809] > setblock 26 101 90 minecraft:stone_bricks replace
+    < Changed the block at 26, 101, 90
+[715/809] > setblock 26 102 90 minecraft:light_weighted_pressure_plate replace
+    < Changed the block at 26, 102, 90
+[716/809] > setblock 28 101 90 minecraft:stone_bricks replace
+    < Changed the block at 28, 101, 90
+[717/809] > setblock 28 102 90 minecraft:heavy_weighted_pressure_plate replace
+    < Changed the block at 28, 102, 90
+[718/809] > setblock 30 101 90 minecraft:stone_bricks replace
+    < Changed the block at 30, 101, 90
+[719/809] > setblock 30 102 90 minecraft:target replace
+    < Changed the block at 30, 102, 90
+[720/809] > setblock 32 101 90 minecraft:stone_bricks replace
+    < Changed the block at 32, 101, 90
+[721/809] > setblock 32 102 90 minecraft:lightning_rod replace
+    < Changed the block at 32, 102, 90
+[722/809] > setblock 34 101 90 minecraft:stone_bricks replace
+    < Changed the block at 34, 101, 90
+[723/809] > setblock 34 102 90 minecraft:sculk_sensor replace
+    < Changed the block at 34, 102, 90
+[724/809] > setblock 36 101 90 minecraft:stone_bricks replace
+    < Changed the block at 36, 101, 90
+[725/809] > setblock 36 102 90 minecraft:calibrated_sculk_sensor replace
+    < Changed the block at 36, 102, 90
+[726/809] > setblock 2 101 94 minecraft:oak_sign[rotation=8]{front_text:{messages:["Plantas 1","","",""]}} replace
+    < Changed the block at 2, 101, 94
+[727/809] > setblock 4 101 94 minecraft:stone_bricks replace
+    < Changed the block at 4, 101, 94
+[728/809] > setblock 4 102 94 minecraft:coarse_dirt replace
+    < Changed the block at 4, 102, 94
+[729/809] > setblock 6 101 94 minecraft:stone_bricks replace
+    < Changed the block at 6, 101, 94
+[730/809] > setblock 6 102 94 minecraft:podzol replace
+    < Changed the block at 6, 102, 94
+[731/809] > setblock 8 101 94 minecraft:stone_bricks replace
+    < Changed the block at 8, 101, 94
+[732/809] > setblock 8 102 94 minecraft:red_sand replace
+    < Changed the block at 8, 102, 94
+[733/809] > setblock 10 101 94 minecraft:stone_bricks replace
+    < Changed the block at 10, 101, 94
+[734/809] > setblock 10 102 94 minecraft:rooted_dirt replace
+    < Changed the block at 10, 102, 94
+[735/809] > setblock 12 101 94 minecraft:stone_bricks replace
+    < Changed the block at 12, 101, 94
+[736/809] > setblock 12 102 94 minecraft:moss_block replace
+    < Changed the block at 12, 102, 94
+[737/809] > setblock 14 101 94 minecraft:stone_bricks replace
+    < Changed the block at 14, 101, 94
+[738/809] > setblock 14 102 94 minecraft:pale_moss_block replace
+    < Changed the block at 14, 102, 94
+[739/809] > setblock 16 101 94 minecraft:stone_bricks replace
+    < Changed the block at 16, 101, 94
+[740/809] > setblock 16 102 94 minecraft:mycelium replace
+    < Changed the block at 16, 102, 94
+[741/809] > setblock 18 101 94 minecraft:grass_block replace
+    < Changed the block at 18, 101, 94
+[742/809] > setblock 18 102 94 minecraft:dandelion replace
+    < Changed the block at 18, 102, 94
+[743/809] > setblock 20 101 94 minecraft:grass_block replace
+    < Changed the block at 20, 101, 94
+[744/809] > setblock 20 102 94 minecraft:poppy replace
+    < Changed the block at 20, 102, 94
+[745/809] > setblock 22 101 94 minecraft:grass_block replace
+    < Changed the block at 22, 101, 94
+[746/809] > setblock 22 102 94 minecraft:blue_orchid replace
+    < Changed the block at 22, 102, 94
+[747/809] > setblock 24 101 94 minecraft:grass_block replace
+    < Changed the block at 24, 101, 94
+[748/809] > setblock 24 102 94 minecraft:allium replace
+    < Changed the block at 24, 102, 94
+[749/809] > setblock 26 101 94 minecraft:grass_block replace
+    < Changed the block at 26, 101, 94
+[750/809] > setblock 26 102 94 minecraft:azure_bluet replace
+    < Changed the block at 26, 102, 94
+[751/809] > setblock 28 101 94 minecraft:grass_block replace
+    < Changed the block at 28, 101, 94
+[752/809] > setblock 28 102 94 minecraft:red_tulip replace
+    < Changed the block at 28, 102, 94
+[753/809] > setblock 30 101 94 minecraft:grass_block replace
+    < Changed the block at 30, 101, 94
+[754/809] > setblock 30 102 94 minecraft:orange_tulip replace
+    < Changed the block at 30, 102, 94
+[755/809] > setblock 32 101 94 minecraft:grass_block replace
+    < Changed the block at 32, 101, 94
+[756/809] > setblock 32 102 94 minecraft:white_tulip replace
+    < Changed the block at 32, 102, 94
+[757/809] > setblock 34 101 94 minecraft:grass_block replace
+    < Changed the block at 34, 101, 94
+[758/809] > setblock 34 102 94 minecraft:pink_tulip replace
+    < Changed the block at 34, 102, 94
+[759/809] > setblock 36 101 94 minecraft:grass_block replace
+    < Changed the block at 36, 101, 94
+[760/809] > setblock 36 102 94 minecraft:oxeye_daisy replace
+    < Changed the block at 36, 102, 94
+[761/809] > setblock 38 101 94 minecraft:grass_block replace
+    < Changed the block at 38, 101, 94
+[762/809] > setblock 38 102 94 minecraft:cornflower replace
+    < Changed the block at 38, 102, 94
+[763/809] > setblock 2 101 98 minecraft:oak_sign[rotation=8]{front_text:{messages:["Plantas 2","","",""]}} replace
+    < Changed the block at 2, 101, 98
+[764/809] > setblock 4 101 98 minecraft:grass_block replace
+    < Changed the block at 4, 101, 98
+[765/809] > setblock 4 102 98 minecraft:lily_of_the_valley replace
+    < Changed the block at 4, 102, 98
+[766/809] > setblock 6 101 98 minecraft:grass_block replace
+    < Changed the block at 6, 101, 98
+[767/809] > setblock 6 102 98 minecraft:wither_rose replace
+    < Changed the block at 6, 102, 98
+[768/809] > setblock 8 101 98 minecraft:grass_block replace
+    < Changed the block at 8, 101, 98
+[769/809] > setblock 8 102 98 minecraft:torchflower replace
+    < Changed the block at 8, 102, 98
+[770/809] > setblock 10 101 98 minecraft:grass_block replace
+    < Changed the block at 10, 101, 98
+[771/809] > setblock 10 102 98 minecraft:closed_eyeblossom replace
+    < Changed the block at 10, 102, 98
+[772/809] > setblock 12 101 98 minecraft:grass_block replace
+    < Changed the block at 12, 101, 98
+[773/809] > setblock 12 102 98 minecraft:open_eyeblossom replace
+    < Changed the block at 12, 102, 98
+[774/809] > setblock 14 101 98 minecraft:grass_block replace
+    < Changed the block at 14, 101, 98
+[775/809] > setblock 14 102 98 minecraft:pink_petals replace
+    < Changed the block at 14, 102, 98
+[776/809] > setblock 16 101 98 minecraft:grass_block replace
+    < Changed the block at 16, 101, 98
+[777/809] > setblock 16 102 98 minecraft:wildflowers replace
+    < Changed the block at 16, 102, 98
+[778/809] > setblock 18 101 98 minecraft:grass_block replace
+    < Changed the block at 18, 101, 98
+[779/809] > setblock 18 102 98 minecraft:oak_sapling replace
+    < Changed the block at 18, 102, 98
+[780/809] > setblock 20 101 98 minecraft:grass_block replace
+    < Changed the block at 20, 101, 98
+[781/809] > setblock 20 102 98 minecraft:spruce_sapling replace
+    < Changed the block at 20, 102, 98
+[782/809] > setblock 22 101 98 minecraft:grass_block replace
+    < Changed the block at 22, 101, 98
+[783/809] > setblock 22 102 98 minecraft:birch_sapling replace
+    < Changed the block at 22, 102, 98
+[784/809] > setblock 24 101 98 minecraft:grass_block replace
+    < Changed the block at 24, 101, 98
+[785/809] > setblock 24 102 98 minecraft:jungle_sapling replace
+    < Changed the block at 24, 102, 98
+[786/809] > setblock 26 101 98 minecraft:grass_block replace
+    < Changed the block at 26, 101, 98
+[787/809] > setblock 26 102 98 minecraft:acacia_sapling replace
+    < Changed the block at 26, 102, 98
+[788/809] > setblock 28 101 98 minecraft:grass_block replace
+    < Changed the block at 28, 101, 98
+[789/809] > setblock 28 102 98 minecraft:dark_oak_sapling replace
+    < Changed the block at 28, 102, 98
+[790/809] > setblock 30 101 98 minecraft:grass_block replace
+    < Changed the block at 30, 101, 98
+[791/809] > setblock 30 102 98 minecraft:mangrove_propagule replace
+    < Changed the block at 30, 102, 98
+[792/809] > setblock 32 101 98 minecraft:grass_block replace
+    < Changed the block at 32, 101, 98
+[793/809] > setblock 32 102 98 minecraft:cherry_sapling replace
+    < Changed the block at 32, 102, 98
+[794/809] > setblock 34 101 98 minecraft:grass_block replace
+    < Changed the block at 34, 101, 98
+[795/809] > setblock 34 102 98 minecraft:pale_oak_sapling replace
+    < Changed the block at 34, 102, 98
+[796/809] > setblock 36 101 98 minecraft:grass_block replace
+    < Changed the block at 36, 101, 98
+[797/809] > setblock 36 102 98 minecraft:azalea replace
+    < Changed the block at 36, 102, 98
+[798/809] > setblock 38 101 98 minecraft:grass_block replace
+    < Changed the block at 38, 101, 98
+[799/809] > setblock 38 102 98 minecraft:flowering_azalea replace
+    < Changed the block at 38, 102, 98
+[800/809] > setblock 2 101 102 minecraft:oak_sign[rotation=8]{front_text:{messages:["Plantas 3","","",""]}} replace
+    < Changed the block at 2, 101, 102
+[801/809] > setblock 4 101 102 minecraft:grass_block replace
+    < Changed the block at 4, 101, 102
+[802/809] > setblock 4 102 102 minecraft:fern replace
+    < Changed the block at 4, 102, 102
+[803/809] > setblock 6 101 102 minecraft:grass_block replace
+    < Changed the block at 6, 101, 102
+[804/809] > setblock 6 102 102 minecraft:crimson_fungus replace
+    < Changed the block at 6, 102, 102
+[805/809] > setblock 8 101 102 minecraft:grass_block replace
+    < Changed the block at 8, 101, 102
+[806/809] > setblock 8 102 102 minecraft:warped_fungus replace
+    < Changed the block at 8, 102, 102
+[807/809] > setblock 10 101 102 minecraft:grass_block replace
+    < Changed the block at 10, 101, 102
+[808/809] > setblock 10 102 102 minecraft:bamboo replace
+    < Changed the block at 10, 102, 102
+[809/809] > save-all
+    < Saving the game (this may take a moment!)Saved the game

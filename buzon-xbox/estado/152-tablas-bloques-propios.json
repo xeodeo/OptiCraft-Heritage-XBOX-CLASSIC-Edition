@@ -1,0 +1,10 @@
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Multijugador",
+ "nombre": "Traductores: usar en 1.5.2 nuestros bloques (1.5.2 + 408 modernos) en vez de piedra o sustitutos de 1.2.5",
+ "nota": "15-12 usuario 1.5.2: BIEN. | agy 192 (3fa23eb1, revisado): 25 tablas 1.13-26.2 usan bloques 1.5.2 reales (cuarzo, esmeralda, escaleras/losas de madera, tolva, zanahorias, cacao, muros...) y los 408 modernos propios (Nether 1.16, deepslate, cobre, hormigón, camas/carteles de colores, maderas acacia..pale_oak). 0 ids inexistentes (antes ~5000 estados salían piedra). Arreglado además Packet52 (ids >255 se cortaban) y carga de texturas modernas en multijugador. Probar: entrar a un server 1.16+ y mirar Nether/deepslate/maderas. 26.3 (777) sin tocar. 1.2.5 sigue con las de erluza.",
+ "ref": "buzon 192",
+ "orden": 5,
+ "estado_152": "probado"
+}

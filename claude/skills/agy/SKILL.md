@@ -53,6 +53,14 @@ y luego hubo que revertir ficheros.
   - la aceptacion en numeros y en fotos;
   - las trampas conocidas;
   - la ruta del informe y la señal literal de fin (p. ej. `FASE 2 LISTA <commit>`).
+- **Dudas (regla del usuario 03-12)**: todo encargo lleva una seccion "SI TIENES DUDAS: PREGUNTA ANTES DE SEGUIR":
+  agy escribe una linea que empieza por la marca `PREGUNTA-AGY:` y espera en el prompt. El escuchador la avisa como
+  `PREGUNTA` (opcion `--pregunta <regex>`). Contestale por la terminal y dile que siga. NO escribas la marca literal en
+  el mensaje de la terminal (el escuchador la veria como pregunta): en el encargo describela ("PREGUNTA y AGY unidas
+  por un guion, y dos puntos").
+- Dale CONTEXTO de sobra en el encargo: para que es, que ficheros leer antes (analisis, colas del buzon), su arbol,
+  lo que no toca, las trampas (guardas `#if PLATFORM_X` con valor, Ps2IopLock, BUILD.lock), como compilar y la
+  regla de paridad Xbox/PS2.
 - Si esta ocupado, tu mensaje queda en cola ("Press up to edit queued messages"): NO lo repitas.
 - Un worktree y una rama para cada agente. Nunca dos agentes sobre el mismo arbol.
 - Si tienes que commitear tu en su worktree, avisale de que no haga reset.
@@ -80,6 +88,7 @@ Que avisa:
   | "Do you trust..." | Enter |
   | cuota agotada | nada: escribe un traspaso y espera al reseteo |
   | no encuentra su terminal | relista y mira las `preview` |
+- `PREGUNTA`: agy dejo una duda con la marca y espera; leer su pantalla, contestar y decirle que siga.
 - `PARADO`: esta en el prompt `>` sin trabajar. Ha acabado sin dar la señal, o pregunta algo: ve a leer su pantalla.
 - `AVANCE`: lo que dice, como mucho cada `--avance` segundos.
 

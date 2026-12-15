@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "estado": "falta",
+ "area": "Multijugador",
+ "nombre": "Red nativa 1.6.4 (protocolo 78): montar, atributos, carteles, correas",
+ "nota": "Servidores 1.6.4 sin traductor; adaptar traductores (1.8.9, 1.12.2, erluza) al destino 1.6.4. Usuario 15-12: la 1.6.4 habla el 78 de forma NATIVA desde el principio (como la 1.5.2 pasará al 61, buzon 197).",
+ "ref": "buzon 196",
+ "orden": 19
+}

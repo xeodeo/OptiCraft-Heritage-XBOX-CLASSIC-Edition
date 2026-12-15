@@ -1,0 +1,1 @@
+{"version": "1.5.2", "estado": "probado", "area": "UI", "nombre": "Logo con cuadros negros/blancos al salir del mundo", "nota": "Probado por el usuario 10-12. | 4b873c3f: la caché del logo no volvía a pedir la textura y no se reintentaba una carga fallida por memoria.", "ref": "AHORA 09-12", "orden": 4}
