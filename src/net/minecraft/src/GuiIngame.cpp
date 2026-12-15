@@ -603,6 +603,10 @@ void GuiIngame::renderAnimatedCharacter(int_t screenWidth, int_t screenHeight)
 	renderTranslate(0.0f, player->yOffset, 0.0f);
 	const float_t savedViewY = RenderManager::instance->playerViewY;
 	RenderManager::instance->playerViewY = 180.0f;
+	// This can run before the first world frame has cached the viewer (just after joining), so
+	// make sure the name-tag distance check sees the live player and never a stale pointer.
+	if (RenderManager::instance->livingPlayer == nullptr)
+		RenderManager::instance->livingPlayer = player;
 	// Model only: renderEntityWithPosYaw would also draw the ground shadow (and
 	// fire) from the player's world position, which landed on the hotbar as a
 	// dark, flickering gradient in dark places and while flying low.
