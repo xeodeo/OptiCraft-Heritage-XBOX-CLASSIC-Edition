@@ -272,6 +272,30 @@ NetworkManager::~NetworkManager()
 	cryptoInputBuf.reset();
 	cryptoOutputBuf.reset();
 #endif
+	// Explicitly release adapter tables (.ocproto), packet queues, crypto streams, and socket
+	// after both threads have joined so freeRamKb reflects actual post-disconnect RAM recovery.
+	{
+		std::lock_guard<PlatformMutex> guard(readQueueLock);
+		readPackets.clear();
+		readQueueByteLength = 0;
+	}
+	{
+		std::lock_guard<PlatformMutex> guard(sendQueueLock);
+		dataPackets.clear();
+		chunkDataPackets.clear();
+		sendQueueByteLength = 0;
+	}
+	protocolAdapter_.reset();
+	translatorConn.reset();
+	adapterCryptoInStream_.reset();
+	adapterCryptoOutStream_.reset();
+	adapterCryptoInBuf_.reset();
+	adapterCryptoOutBuf_.reset();
+	socketInputStream.reset();
+	socketOutputStream.reset();
+	networkSocket.reset();
+	MC_LOG_INFO("proto", "cleanup done: proto=%d freeRamKb=%ld\n",
+	            static_cast<int>(activeProtocolVersion), platformHeapFreeKb());
 }
 
 void NetworkManager::addToSendQueue(Packet *packet)
@@ -571,6 +595,14 @@ void NetworkManager::networkShutdown(const std::string &s, const std::vector<std
 	terminating = true;
 	running = false;
 	wakeThreads();
+
+	// Drop unsent outgoing packets immediately; nothing can be transmitted after running=false.
+	{
+		std::lock_guard<PlatformMutex> guard(sendQueueLock);
+		dataPackets.clear();
+		chunkDataPackets.clear();
+		sendQueueByteLength = 0;
+	}
 
 	// Only close the socket here so a blocked recv() in the read thread returns
 	// and both threads observe running == false and exit. Do NOT free the stream

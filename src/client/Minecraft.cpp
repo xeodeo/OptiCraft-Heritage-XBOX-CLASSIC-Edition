@@ -2112,6 +2112,15 @@ void Minecraft::runTick()
             }
         }
     }
+    // Also tear down PlayerControllerMP if a disconnect left theWorld == nullptr
+    // without a pending World in worldsToDelete (e.g. kicked during login/terrain load),
+    // so NetworkManager + ModernJavaAdapter (.ocproto table, queues, threads) never linger.
+    if (theWorld == nullptr && worldsToDelete.empty() &&
+        dynamic_cast<PlayerControllerMP *>(playerController) != nullptr)
+    {
+        delete playerController;
+        playerController = nullptr;
+    }
 
     #if PLATFORM_XBOX
     // The menu panorama (1230x216 -> 2048x256) and title-xbox.png (995x312 ->
