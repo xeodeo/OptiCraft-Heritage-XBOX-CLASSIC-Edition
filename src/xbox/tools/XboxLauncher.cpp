@@ -81,6 +81,7 @@ struct Version {
 // The two check boxes. Index into kVariants = (exp ? 2 : 0) + (hd ? 1 : 0).
 bool g_exp = false;
 bool g_hd = false;
+char g_lastFolder[48] = "";   // version started last time (user 15-12: open on it, not on 1.2.5)
 
 // The list opens upwards above the bar, 28 px a row: 13 rows fit.
 const int kMaxVersions = 13;
@@ -107,17 +108,18 @@ int chosenVariant(int i, bool* exact = nullptr)
 
 bool versionIsHd(int i) { const int v = chosenVariant(i); return v == 1 || v == 3; }
 
-// D:\launcher.ini holds two characters: exp and hd, '0' or '1'.
+// D:\launcher.ini: two characters, exp and hd ('0' or '1'), then the folder started last.
 void loadChecks()
 {
     g_hd = g_720pAllowed;   // first time: 720p when the dashboard allows it
     HANDLE f = CreateFileA("D:\\launcher.ini", GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     if (f == INVALID_HANDLE_VALUE) return;
-    char b[2] = {0, 0};
+    char b[2 + sizeof(g_lastFolder)] = {};
     DWORD got = 0;
-    if (ReadFile(f, b, 2, &got, NULL) && got == 2) {
+    if (ReadFile(f, b, sizeof(b) - 1, &got, NULL) && got >= 2) {
         g_exp = b[0] == '1';
         g_hd = b[1] == '1';
+        std::snprintf(g_lastFolder, sizeof(g_lastFolder), "%s", b + 2);
     }
     CloseHandle(f);
 }
@@ -126,9 +128,10 @@ void saveChecks()
 {
     HANDLE f = CreateFileA("D:\\launcher.ini", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
     if (f == INVALID_HANDLE_VALUE) return;
-    const char b[2] = {g_exp ? '1' : '0', g_hd ? '1' : '0'};
+    char b[2 + sizeof(g_lastFolder)];
+    const int n = std::snprintf(b, sizeof(b), "%c%c%s", g_exp ? '1' : '0', g_hd ? '1' : '0', g_lastFolder);
     DWORD put = 0;
-    WriteFile(f, b, 2, &put, NULL);
+    WriteFile(f, b, n > 0 ? DWORD(n) : 0, &put, NULL);
     CloseHandle(f);
 }
 
@@ -738,6 +741,8 @@ void launch(State& st)
     }
     const int v = chosenVariant(i);
     if (v < 0) return;
+    std::snprintf(g_lastFolder, sizeof(g_lastFolder), "%s", g_versions[i].folder);
+    saveChecks();
     char file[160];
     std::snprintf(file, sizeof(file), "%s%s", g_versions[i].dir, kVariants[v].file);
     char overlay[96];
@@ -777,7 +782,9 @@ void __cdecl main()
     g_720pAllowed = (XGetVideoFlags() & XC_VIDEO_FLAGS_HDTV_720p) != 0;
     loadChecks();
 
-    State st;   // opens on the first folder
+    State st;   // opens on the version started last time, else the first folder
+    for (int i = 0; i < g_versionCount; ++i)
+        if (!g_versions[i].remote && _stricmp(g_versions[i].folder, g_lastFolder) == 0) st.selected = i;
 
     unsigned previous = readButtons();   // ignore buttons still held from the dashboard
     const DWORD startTick = GetTickCount();
