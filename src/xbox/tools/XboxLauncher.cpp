@@ -12,14 +12,16 @@
 //   D:\1.2.5\OptiCraft_exp_720p.xbe  experimental, 1280x720
 //   D:\1.5.2\...                     same names, another version
 //
-// The launcher lists whatever of those XBEs each folder has, folders in name
-// order; an optional <folder>\version.txt replaces the description. A launched
+// The launcher lists ONE entry per folder (user 15-12: four entries per version
+// were too many) and two check boxes, Experimental (X) and 720p (BLACK), pick
+// which of the folder's XBEs starts. The boxes are remembered in D:\launcher.ini.
+// An optional <folder>\version.txt replaces the description. A launched
 // title sees its own folder as D:, so every version reads only its own data.
 // XBEs left beside default.xbe (the old flat layout) are listed too.
 // The game picks 720p from "720" in its own file name (XboxVideoMode.cpp), so
 // the launcher only has to start the right file. It reads its art from
 // D:\data\assets and draws plain colors if it is missing.
-// It always opens on the first folder's normal build.
+// It always opens on the first folder.
 
 #include "XboxXtl.h"
 #include "xbox/tools/XboxLauncherWifi.h"
@@ -70,10 +72,15 @@ const int kVariantCount = sizeof(kVariants) / sizeof(kVariants[0]);
 struct Version {
     char name[48];
     char folder[48];    // "" for an XBE beside default.xbe
-    char file[128];     // full path for XLaunchNewImage
-    char text[400];
+    char dir[96];       // path prefix of its XBEs ("D:\\1.5.2\\" or "D:\\")
+    char custom[400];   // version.txt, or "" for the variant's own description
+    unsigned mask;      // bit v set: kVariants[v] exists in that folder
     bool remote;        // in the release, not on this console yet: A downloads it
 };
+
+// The two check boxes. Index into kVariants = (exp ? 2 : 0) + (hd ? 1 : 0).
+bool g_exp = false;
+bool g_hd = false;
 
 // The list opens upwards above the bar, 28 px a row: 13 rows fit.
 const int kMaxVersions = 13;
@@ -82,7 +89,48 @@ int g_versionCount;
 bool g_720pAllowed;
 char g_root[64] = "D:\\";   // where downloads go (LauncherWifi::installRootPath)
 
-bool versionIsHd(int i) { return strstr(g_versions[i].file, "720") != nullptr; }
+// The XBE the boxes ask for, or the nearest one the folder has (a folder may lack
+// the experimental or the 720p build): first the same build at the other
+// resolution, then the other build. -1 when the folder has none.
+int chosenVariant(int i, bool* exact = nullptr)
+{
+    const unsigned m = g_versions[i].mask;
+    const int want = (g_exp ? 2 : 0) + (g_hd ? 1 : 0);
+    const int order[4] = {want, want ^ 1, want ^ 2, want ^ 3};
+    for (int k = 0; k < 4; ++k)
+        if (m & (1u << order[k])) {
+            if (exact) *exact = (k == 0);
+            return order[k];
+        }
+    return -1;
+}
+
+bool versionIsHd(int i) { const int v = chosenVariant(i); return v == 1 || v == 3; }
+
+// D:\launcher.ini holds two characters: exp and hd, '0' or '1'.
+void loadChecks()
+{
+    g_hd = g_720pAllowed;   // first time: 720p when the dashboard allows it
+    HANDLE f = CreateFileA("D:\\launcher.ini", GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return;
+    char b[2] = {0, 0};
+    DWORD got = 0;
+    if (ReadFile(f, b, 2, &got, NULL) && got == 2) {
+        g_exp = b[0] == '1';
+        g_hd = b[1] == '1';
+    }
+    CloseHandle(f);
+}
+
+void saveChecks()
+{
+    HANDLE f = CreateFileA("D:\\launcher.ini", GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return;
+    const char b[2] = {g_exp ? '1' : '0', g_hd ? '1' : '0'};
+    DWORD put = 0;
+    WriteFile(f, b, 2, &put, NULL);
+    CloseHandle(f);
+}
 
 bool fileExists(const char* path)
 {
@@ -91,7 +139,7 @@ bool fileExists(const char* path)
 
 bool readFile(const char* path, std::vector<unsigned char>& out);
 
-// Adds every game XBE the folder has. `folder` is "" for D:\ itself.
+// Adds the folder as one entry if it has any game XBE. `folder` is "" for D:\ itself.
 void addFolder(const char* root, const char* folder)
 {
     char custom[400] = "";
@@ -106,19 +154,24 @@ void addFolder(const char* root, const char* folder)
             custom[n] = 0;
         }
     }
-    for (int v = 0; v < kVariantCount && g_versionCount < kMaxVersions; ++v) {
-        Version& out = g_versions[g_versionCount];
-        if (*folder)
-            std::snprintf(out.file, sizeof(out.file), "%s%s\\%s", root, folder, kVariants[v].file);
-        else
-            std::snprintf(out.file, sizeof(out.file), "%s%s", root, kVariants[v].file);
-        if (!fileExists(out.file)) continue;
-        std::snprintf(out.name, sizeof(out.name), "%s%s", *folder ? folder : "OptiCraft", kVariants[v].label);
-        std::snprintf(out.folder, sizeof(out.folder), "%s", folder);
-        std::snprintf(out.text, sizeof(out.text), "%s", *custom ? custom : kVariants[v].text);
-        out.remote = false;
-        ++g_versionCount;
+    if (g_versionCount >= kMaxVersions) return;
+    Version& out = g_versions[g_versionCount];
+    if (*folder)
+        std::snprintf(out.dir, sizeof(out.dir), "%s%s\\", root, folder);
+    else
+        std::snprintf(out.dir, sizeof(out.dir), "%s", root);
+    out.mask = 0;
+    for (int v = 0; v < kVariantCount; ++v) {
+        char path[160];
+        std::snprintf(path, sizeof(path), "%s%s", out.dir, kVariants[v].file);
+        if (fileExists(path)) out.mask |= 1u << v;
     }
+    if (!out.mask) return;
+    std::snprintf(out.name, sizeof(out.name), "%s", *folder ? folder : "OptiCraft");
+    std::snprintf(out.folder, sizeof(out.folder), "%s", folder);
+    std::snprintf(out.custom, sizeof(out.custom), "%s", custom);
+    out.remote = false;
+    ++g_versionCount;
 }
 
 void scanRoot(const char* root)
@@ -170,8 +223,9 @@ void findVersions()
         Version& out = g_versions[g_versionCount++];
         std::snprintf(out.name, sizeof(out.name), "%s (get)", names[i]);
         std::snprintf(out.folder, sizeof(out.folder), "%s", names[i]);
-        out.file[0] = 0;
-        std::snprintf(out.text, sizeof(out.text),
+        out.dir[0] = 0;
+        out.mask = 0;
+        std::snprintf(out.custom, sizeof(out.custom),
                       "Not on this console yet. Press A to download Minecraft %s from the internet (%u MB). "
                       "Only its files are downloaded, each one checked, straight into its folder.",
                       names[i], mb[i]);
@@ -429,7 +483,7 @@ void initVideo()
 // --- input ----------------------------------------------------------------------
 
 enum : unsigned {
-    kUp = 1, kDown = 2, kLeft = 4, kRight = 8, kA = 16, kB = 32, kStart = 64, kY = 128,
+    kUp = 1, kDown = 2, kLeft = 4, kRight = 8, kA = 16, kB = 32, kStart = 64, kY = 128, kX = 256, kBlack = 512,
 };
 
 HANDLE g_pads[4];
@@ -464,6 +518,8 @@ unsigned readButtons(bool* plugged = nullptr)
         if (g.bAnalogButtons[XINPUT_GAMEPAD_A] > 30) bits |= kA;
         if (g.bAnalogButtons[XINPUT_GAMEPAD_B] > 30) bits |= kB;
         if (g.bAnalogButtons[XINPUT_GAMEPAD_Y] > 30) bits |= kY;
+        if (g.bAnalogButtons[XINPUT_GAMEPAD_X] > 30) bits |= kX;
+        if (g.bAnalogButtons[XINPUT_GAMEPAD_BLACK] > 30) bits |= kBlack;
         // In-game reset: LT + RT + Back + Start goes back to the dashboard.
         // (or Back + Start + White + Black, the other usual IGR combo).
         const bool backStart = (g.wButtons & XINPUT_GAMEPAD_BACK) && (g.wButtons & XINPUT_GAMEPAD_START);
@@ -559,14 +615,25 @@ void drawNews(const State& st)
         return;
     }
     const int sel = st.selected;
-    text(g_versions[sel].name, x + 14, y + 12, 3, 0xFFFFFF55);
-    float ty = paragraph(g_versions[sel].text, x + 14, y + 46, w - 28, 2, 0xFFE0E0E0);
-    if (versionIsHd(sel) && !g_720pAllowed) {
+    const Version& ver = g_versions[sel];
+    bool exact = true;
+    const int v = ver.remote ? -1 : chosenVariant(sel, &exact);
+    char title[64];
+    std::snprintf(title, sizeof(title), "%s%s", ver.name, v >= 0 ? kVariants[v].label : "");
+    text(title, x + 14, y + 12, 3, 0xFFFFFF55);
+    const char* desc = ver.custom[0] ? ver.custom : (v >= 0 ? kVariants[v].text : "");
+    float ty = paragraph(desc, x + 14, y + 46, w - 28, 2, 0xFFE0E0E0);
+    if (!exact) {
+        // The boxes ask for a build this folder does not have.
+        ty = paragraph("This version does not have that build: the one above starts instead.", x + 14, ty + 6,
+                       w - 28, 2, 0xFFFFB040);
+    }
+    if (v >= 0 && versionIsHd(sel) && !g_720pAllowed) {
         paragraph("720p is off in the dashboard: it will start at 640x480.", x + 14, ty + 6, w - 28, 2,
                   0xFFFFB040);
     }
     if (st.error) paragraph(st.error, x + 14, y + h - 52, w - 28, 2, 0xFFFF6060);
-    text("A choose  B back  START play  Y update", x + 14, y + h - 22, 2, 0xFF909090);
+    text("A choose  START play  Y update  X exp  BLACK 720p", x + 14, y + h - 22, 2, 0xFF909090);
 }
 
 void drawLogo()
@@ -584,9 +651,24 @@ const float kDropX = 36, kDropY = 410, kDropW = 212, kDropH = 30;
 const float kPlayX = 262, kPlayY = 400, kPlayW = 150;
 const float kUpdX = 426, kUpdW = 180;
 
+// A check box with its pad button, on the dirt bar above Play / Update.
+void checkBox(float x, const char* label, const char* pad, bool on)
+{
+    const float y = 382, s = 14;
+    fill(x, y, s, s, 0xFF000000);
+    frame(x, y, s, s, 0xFFC0C0C0);
+    if (on) fill(x + 3, y + 3, s - 6, s - 6, 0xFF80FF60);
+    text(label, x + s + 6, y - 1, 2, 0xFFFFFFFF);
+    char hint[16];
+    std::snprintf(hint, sizeof(hint), "(%s)", pad);
+    text(hint, x + s + 6 + textWidth(label, 2) + 8, y - 1, 2, 0xFF909090);
+}
+
 void drawBar(const State& st)
 {
     text("Version:", kDropX, 388, 2, 0xFFFFFFFF);
+    checkBox(kPlayX, "Exp", "X", g_exp);
+    checkBox(kUpdX, "720p", "BLACK", g_hd);
     const bool dropFocus = st.focus == 0 || st.listOpen;
     fill(kDropX, kDropY, kDropW, kDropH, 0xFF000000);
     frame(kDropX, kDropY, kDropW, kDropH, dropFocus ? 0xFFFFFFFF : 0xFF808080);
@@ -654,12 +736,16 @@ void launch(State& st)
         startUpdate(st);
         return;
     }
+    const int v = chosenVariant(i);
+    if (v < 0) return;
+    char file[160];
+    std::snprintf(file, sizeof(file), "%s%s", g_versions[i].dir, kVariants[v].file);
     char overlay[96];
-    std::snprintf(overlay, sizeof(overlay), "Starting %s...", g_versions[i].name);
+    std::snprintf(overlay, sizeof(overlay), "Starting %s%s...", g_versions[i].name, kVariants[v].label);
     draw(st, overlay);
     // Keep that frame on screen while the game loads.
     g_dev->PersistDisplay();
-    XLaunchNewImage(g_versions[i].file, NULL);
+    XLaunchNewImage(file, NULL);
     st.error = "Could not start that version.";   // only reached if the launch failed
 }
 
@@ -689,8 +775,9 @@ void __cdecl main()
     findVersions();
     LauncherWifi::CheckState lastCheck = LauncherWifi::CheckState::NotYet;
     g_720pAllowed = (XGetVideoFlags() & XC_VIDEO_FLAGS_HDTV_720p) != 0;
+    loadChecks();
 
-    State st;   // opens on the first folder's normal build
+    State st;   // opens on the first folder
 
     unsigned previous = readButtons();   // ignore buttons still held from the dashboard
     const DWORD startTick = GetTickCount();
@@ -750,6 +837,12 @@ void __cdecl main()
             }
         }
         if (pressed & kY) startUpdate(st);
+        if (pressed & (kX | kBlack)) {
+            if (pressed & kX) g_exp = !g_exp;
+            if (pressed & kBlack) g_hd = !g_hd;
+            st.error = nullptr;
+            saveChecks();
+        }
         if ((pressed & (kUp | kDown)) && g_versionCount) {
             st.listOpen = true;
             st.error = nullptr;
