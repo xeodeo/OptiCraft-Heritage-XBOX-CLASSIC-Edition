@@ -15,6 +15,7 @@
 
 #include "Block.h"
 #include "NewFeatures.h"
+#include "Blocks164.h"
 #include "NewFeature1165Blocks.h"
 #include "BlockBed.h"
 #include "BlockDoor.h"
@@ -4168,6 +4169,11 @@ Tessellator *RenderBlocks::resolveFaceTexture(Block *block, int_t side, int_t x,
 	Tessellator *tessellator = &Tessellator::instance;
 	if (overrideBlockTexture >= 0 || blockAccess == nullptr || block == nullptr)
 		return tessellator;
+
+	// Java 1.6.4 blocks (stained clay, hay...) draw from /blocks164.png: their
+	// own texture group in the chunk mesh, like the NewFeatures atlases below.
+	if (Blocks164::textureId() > 0 && Blocks164::usesAtlas(block))
+		return Tessellator::instance.getSubTessellator(Blocks164::textureId());
 
 	// From erluza 997144c6: route NewFeatures blocks through sub-tessellator texture groups.
 	if (NewFeatures::available() && std::strcmp(block->getTextureFile(), "/terrain.png") != 0)

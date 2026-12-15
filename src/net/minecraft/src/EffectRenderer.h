@@ -36,7 +36,8 @@ protected:
 
 private:
     // 7: NewFeatures item atlas (Mojang 1.16.5 soul particle, EntitySoulFX).
-    static constexpr int_t kFxLayerCount = 8;
+    // 8 = digging particles of the Java 1.6.4 blocks (/blocks164.png).
+    static constexpr int_t kFxLayerCount = 9;
     std::vector<std::unique_ptr<EntityFX>> fxLayers[kFxLayerCount];
     int_t                    fxEvictCursor[kFxLayerCount];
     EntityFX                *currentlyUpdatingEffect;

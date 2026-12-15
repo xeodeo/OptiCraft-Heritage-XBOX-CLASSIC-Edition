@@ -6,6 +6,7 @@
 
 #include "texdl/TexDlJson.h"
 #include "texdl/TexDlTables.h"
+#include "Blocks164.h"
 
 #include "stb_image.h"
 #include "unzip.h"
@@ -957,6 +958,51 @@ bool buildAtlas(Context &ctx, PackView &view, bool terrain, int cell, const std:
     return true;
 }
 
+// /blocks164.png for the 1.6.4 build: the pack's own hay_block_side,
+// hardened_clay_stained_*, coal_block... (1.6 names, textures/blocks/) in the
+// cells of Blocks164::kCellNames, the game's sheet for whatever it lacks.
+// `img` stays empty when the pack has none of them (the game's one is used).
+bool buildBlocks164Atlas(Context &ctx, PackView &view, int cell, const std::vector<std::string> &files, Img &img)
+{
+    if (ctx.in.defaultBlocks164Png.empty())
+        return true;
+    const std::string folder = "textures/blocks/";
+    std::vector<std::string> present;
+    for (const char *name : Blocks164::kCellNames)
+    {
+        const std::string rel = folder + name + ".png";
+        if (std::binary_search(files.begin(), files.end(), rel))
+            present.push_back(rel);
+    }
+    if (present.empty())
+        return true;
+    const int side = 16 * cell;
+    Img decoded;
+    if (decode(ctx.in.defaultBlocks164Png, decoded, ctx.decodeLimit))
+        img = fit(decoded, side, side);
+    else
+        img = Img(side, side);
+    std::string data;
+    for (int index = 0; index < Blocks164::CELL_COUNT; ++index)
+    {
+        if (ctx.cancelled())
+            return false;
+        const std::string rel = folder + Blocks164::kCellNames[index] + ".png";
+        if (std::find(present.begin(), present.end(), rel) == present.end())
+            continue;
+        const ZipEntry *e = view.find(rel);
+        Img icon;
+        if (e == nullptr || !view.zip.read(*e, data) || !decode(data, icon, ctx.decodeLimit))
+        {
+            ++ctx.report.skipped;
+            continue;
+        }
+        paste(img, fit(firstFrame(icon), cell, cell), index % 16 * cell, index / 16 * cell);
+        ++ctx.report.texturesPlaced;
+    }
+    return true;
+}
+
 int packResolution(PackView &view, const std::vector<std::string> &files)
 {
     std::string data;
@@ -1134,6 +1180,19 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
         if (!encode(atlas, png) || !pak.add(terrain ? "terrain.png" : "gui/items.png", png))
             return failWith(ConvertResult::WriteError);
         ++atlases;
+    }
+
+    {
+        Img sheet;
+        if (!buildBlocks164Atlas(ctx, view, cell, files, sheet))
+            return failWith(ConvertResult::Cancelled);
+        if (!sheet.empty())
+        {
+            std::string png;
+            if (!encode(sheet, png) || !pak.add("blocks164.png", png))
+                return failWith(ConvertResult::WriteError);
+            ++atlases;
+        }
     }
 
     int textures = 0;

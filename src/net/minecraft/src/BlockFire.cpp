@@ -43,6 +43,11 @@ void BlockFire::initializeBlock()
 	setBurnRate(Block::tallGrass->blockID, 60, 100);
 	setBurnRate(Block::cloth->blockID, 30, 60);
 	setBurnRate(Block::vine->blockID, 15, 100);
+	// Java 1.6.4 BlockFire.initializeBlock adds these two (carpet gets none).
+	if (Block::coalBlock != nullptr)
+		setBurnRate(Block::coalBlock->blockID, 5, 5);
+	if (Block::hay != nullptr)
+		setBurnRate(Block::hay->blockID, 60, 20);
 	NewFeatures::registerFlammableBlocks(this);
 }
 

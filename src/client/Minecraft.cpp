@@ -4,6 +4,7 @@
 #include "net/minecraft/src/WorldType.h"
 #include "net/minecraft/src/WorldInfo.h"
 #include "net/minecraft/src/NewFeatures.h"
+#include "net/minecraft/src/Blocks164.h"
 #include "net/minecraft/src/NBTTagCompound.h"
 #include "client/Minecraft.h"
 #include "platform/Log.h"
@@ -3159,6 +3160,10 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
     // so vanilla worlds pay 0 extra VRAM on PS2/Xbox.
     if (world != nullptr && renderEngine != nullptr && NewFeatures::enabledForWorld(world))
         NewFeatures::loadAssets(renderEngine);
+    // Java 1.6.4 blocks atlas: its texture id must be known before the chunk
+    // workers mesh this world (they cannot call RenderEngine themselves).
+    if (world != nullptr && renderEngine != nullptr)
+        Blocks164::loadTexture(renderEngine);
     if (renderEngine != nullptr && world == nullptr)
         renderEngine->setBackgroundTextureLoadingEnabled(false);
 

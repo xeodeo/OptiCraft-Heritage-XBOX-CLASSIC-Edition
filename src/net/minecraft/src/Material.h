@@ -81,6 +81,8 @@ public:
 	static Material *pistonBase;
 	static Material *pistonSticky;
 	static Material *anvil;
+	// Java 1.6.4 Material.materialCarpet (BlockCarpet, id 171).
+	static Material *carpet;
 
 private:
 	bool canBurn = false;

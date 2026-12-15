@@ -9,6 +9,7 @@
 #include "EntityFX.h"
 #include "EntityDiggingFX.h"
 #include "NewFeatures.h"
+#include "Blocks164.h"
 #include "Block.h"
 #include "MathHelper.h"
 #include "RenderEngine.h"
@@ -179,6 +180,8 @@ void EffectRenderer::renderParticles(Entity *entity, float_t f)
             continue;
         if (i == 7 && NewFeatures::itemTextureId() <= 0)
             continue;
+        if (i == 8 && Blocks164::textureId() <= 0)
+            continue;
         if (fxLayers[i].empty())
             continue;
 
@@ -190,6 +193,7 @@ void EffectRenderer::renderParticles(Entity *entity, float_t f)
         if (i == 5) j = NewFeatures::bedTextureId();
         if (i == 6) j = NewFeatures::textureId2();
         if (i == 7) j = NewFeatures::itemTextureId();
+        if (i == 8) j = Blocks164::textureId();
 
         renderBindTexture(j);
 
@@ -347,6 +351,7 @@ std::string EffectRenderer::getStatistics()
 {
     std::ostringstream oss;
     oss << (fxLayers[0].size() + fxLayers[1].size() + fxLayers[2].size()
-            + fxLayers[4].size() + fxLayers[5].size() + fxLayers[6].size() + fxLayers[7].size());
+            + fxLayers[4].size() + fxLayers[5].size() + fxLayers[6].size() + fxLayers[7].size()
+            + fxLayers[8].size());
     return oss.str();
 }

@@ -250,6 +250,10 @@ int TileEntityFurnace::getItemBurnTime(ItemStack* itemstack) {
     if (i < 256 && Block::blocksList[i]->blockMaterial == Material::wood) {
         return 300;
     }
+    // Java 1.6.4: a block of coal burns 16000 ticks (ten coal).
+    if (Block::coalBlock != nullptr && i == Block::coalBlock->blockID) {
+        return 16000;
+    }
     if (i == Item::stick->shiftedIndex) {
         return 100;
     }

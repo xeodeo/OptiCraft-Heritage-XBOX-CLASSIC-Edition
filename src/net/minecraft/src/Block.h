@@ -404,6 +404,12 @@ public:
 	static Block *hopperBlock;
 	static Block *dropper;
 	static Block *commandBlock;
+	// Java 1.6.4 blocks with their Java ids (buzon-xbox 201, Blocks164.h).
+	static Block *stainedClay;   // 159
+	static Block *hay;           // 170
+	static Block *carpet;        // 171
+	static Block *hardenedClay;  // 172
+	static Block *coalBlock;     // 173
 	// From erluza 997144c6: optional 26.3 NewFeatures ore/netherite blocks.
 	static Block *oreCopper;
 	static Block *ancientDebris;

@@ -128,6 +128,8 @@
 #include "ItemLilyPad.h"
 #include "ItemColored.h"
 #include "ItemCloth.h"
+#include "Block164Cube.h"
+#include "Blocks164.h"
 #include "ItemLeaves.h"
 #include "ItemLog.h"
 #include "ItemPiston.h"
@@ -341,6 +343,11 @@ Block *Block::redstoneComparatorActive = nullptr;
 Block *Block::hopperBlock = nullptr;
 Block *Block::dropper = nullptr;
 Block *Block::commandBlock = nullptr;
+Block *Block::stainedClay = nullptr;
+Block *Block::hay = nullptr;
+Block *Block::carpet = nullptr;
+Block *Block::hardenedClay = nullptr;
+Block *Block::coalBlock = nullptr;
 Block *Block::oreCopper = nullptr;
 Block *Block::ancientDebris = nullptr;
 Block *Block::netheriteBlock = nullptr;
@@ -1219,8 +1226,22 @@ void Block::initialize()
 	redstoneComparatorActive = (new BlockComparator(150, true))->setHardness(0.0f)->setLightValue(0.625f)->setStepSound(soundWoodFootstep)->setBlockName("comparator")->disableStats()->setRequiresSelfNotify();
 	hopperBlock = (new BlockHopper(154))->setHardness(3.0f)->setResistance(8.0f)->setStepSound(soundWoodFootstep)->setBlockName("hopper")->setRequiresSelfNotify();
 	dropper = (new BlockDropper(158))->setHardness(3.5f)->setStepSound(soundStoneFootstep)->setBlockName("dropper")->setRequiresSelfNotify();
+	// Java 1.6.4 Block.java, same ids, hardness, resistance, sounds and names, so
+	// 1.6.4 worlds and servers line up. Registered before the ItemBlock loop below:
+	// that loop runs BlockFire::initializeBlock, which sets the hay/coal burn rates.
+	// The NewFeatures hay_block/coal_block/terracotta (ids 781/803/714..730) stay
+	// where they are: saved NewFeatures worlds use those ids.
+	stainedClay = (new BlockStainedClay(159))->setHardness(1.25f)->setResistance(7.0f)->setStepSound(soundStoneFootstep)->setBlockName("clayHardenedStained")->setRequiresSelfNotify();
+	hay = (new BlockHay(170))->setHardness(0.5f)->setStepSound(soundGrassFootstep)->setBlockName("hayBlock")->setRequiresSelfNotify();
+	carpet = (new BlockCarpet(171))->setHardness(0.1f)->setStepSound(soundClothFootstep)->setBlockName("woolCarpet")->setLightOpacity(0)->setRequiresSelfNotify();
+	hardenedClay = (new Block164Cube(172, Blocks164::CELL_HARDENED_CLAY, Material::rock))->setHardness(1.25f)->setResistance(7.0f)->setStepSound(soundStoneFootstep)->setBlockName("clayHardened");
+	coalBlock = (new Block164Cube(173, Blocks164::CELL_COAL_BLOCK, Material::rock))->setHardness(5.0f)->setResistance(10.0f)->setStepSound(soundStoneFootstep)->setBlockName("blockCoal");
 
 	Item::itemsList[cloth->blockID] = (new ItemCloth(cloth->blockID - 256))->setItemName("cloth");
+	// Java 1.6.4 Block static {}: stained clay and carpet use ItemCloth (metadata = colour,
+	// name tile.<block>.<colour>).
+	Item::itemsList[stainedClay->blockID] = (new ItemCloth(stainedClay->blockID - 256))->setItemName("clayHardenedStained");
+	Item::itemsList[carpet->blockID] = (new ItemCloth(carpet->blockID - 256))->setItemName("woolCarpet");
 	// As Java 1.5.2: each variant has its own name key (tile.log.oak, tile.monsterStoneEgg.stone...).
 	static const char *const s_woodTypes[4] = { "oak", "spruce", "birch", "jungle" };
 	static const char *const s_silverfishTypes[3] = { "stone", "cobble", "brick" };
@@ -1483,6 +1504,11 @@ void Block::cleanup()
 	hopperBlock = nullptr;
 	dropper = nullptr;
 	commandBlock = nullptr;
+	stainedClay = nullptr;
+	hay = nullptr;
+	carpet = nullptr;
+	hardenedClay = nullptr;
+	coalBlock = nullptr;
 	oreCopper = nullptr;
 	ancientDebris = nullptr;
 	netheriteBlock = nullptr;

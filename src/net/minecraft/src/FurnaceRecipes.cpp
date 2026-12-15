@@ -29,6 +29,8 @@ FurnaceRecipes::FurnaceRecipes()
     addSmelting(Block::oreLapis->blockID,        new ItemStack(Item::dyePowder, 1, 4),   0.2f);
     addSmelting(Block::oreEmerald->blockID,      new ItemStack(Item::emerald),           1.0f);
     addSmelting(Block::oreNetherQuartz->blockID, new ItemStack(Item::netherQuartz),      0.2f);
+    // Java 1.6.4 FurnaceRecipes: clay block -> hardened clay.
+    addSmelting(Block::blockClay->blockID,       new ItemStack(Block::hardenedClay),     0.35f);
 }
 
 FurnaceRecipes* FurnaceRecipes::smelting()

@@ -48,6 +48,9 @@ struct ConvertInput
     // 1.5 pack does not bring and the cells 1.5.2 reassigned.
     std::string defaultTerrainPng;
     std::string defaultItemsPng;
+    // The game's own /blocks164.png (Java 1.6.4 blocks, Blocks164.h), empty on
+    // 1.2.5/1.5.2 builds: only then does a 1.6 pack get a blocks164.png.
+    std::string defaultBlocks164Png;
     bool game152 = false;
     int maxCell = 32;
     // Free RAM probe (KB), so the converter can refuse big decodes; null = unknown.

@@ -2,6 +2,7 @@
 
 #include "Block.h"
 #include "NewFeatures.h"
+#include "Blocks164.h"
 #include "Tessellator.h"
 #include "World.h"
 
@@ -37,6 +38,9 @@ EntityDiggingFX *EntityDiggingFX::applyColourMultiplier(int_t i, int_t j, int_t 
 
 int_t EntityDiggingFX::getFXLayer()
 {
+	// Java 1.6.4 blocks: their particle cells are in /blocks164.png (layer 8).
+	if (field_4082_a != nullptr && Blocks164::textureId() > 0 && Blocks164::usesAtlas(field_4082_a))
+		return 8;
 	if (field_4082_a != nullptr && NewFeatures::available())
 	{
 		if (NewFeatures::isBedBlock(field_4082_a->blockID))

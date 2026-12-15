@@ -19,11 +19,16 @@ RecipesIngots::RecipesIngots()
 	recipeItems[4][1] = new ItemStack(Item::dyePowder, 9, 4);
 	recipeItems[5][0] = Block::blockRedstone;
 	recipeItems[5][1] = new ItemStack(Item::redstone, 9);
+	// Java 1.6.4 RecipesIngots: 9 coal (not charcoal) <-> block of coal, 9 wheat <-> hay bale.
+	recipeItems[6][0] = Block::coalBlock;
+	recipeItems[6][1] = new ItemStack(Item::coal, 9, 0);
+	recipeItems[7][0] = Block::hay;
+	recipeItems[7][1] = new ItemStack(Item::wheat, 9);
 }
 
 void RecipesIngots::addRecipes(CraftingManager *craftingmanager)
 {
-	for (int_t i = 0; i < 6; i++)
+	for (int_t i = 0; i < kRecipeCount; i++)
 	{
 		Block *block = static_cast<Block *>(recipeItems[i][0]);
 		ItemStack *itemstack = static_cast<ItemStack *>(recipeItems[i][1]);

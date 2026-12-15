@@ -349,6 +349,7 @@ struct GuiTexturePackDownload::DownloadJob
     std::string author;
     std::string defaultTerrain;
     std::string defaultItems;
+    std::string defaultBlocks164;
 
     // Progress (read by the render thread)
     std::atomic<bool> cancel{false};
@@ -499,6 +500,7 @@ void runDownload(std::shared_ptr<GuiTexturePackDownload::DownloadJob> job)
     in.fallbackLine2 = "Modrinth - " + job->author;
     in.defaultTerrainPng.swap(job->defaultTerrain);
     in.defaultItemsPng.swap(job->defaultItems);
+    in.defaultBlocks164Png.swap(job->defaultBlocks164);
     in.game152 = TEXDL_GAME_152 != 0;
     in.maxCell = PLATFORM_PS2 ? 16 : 32;
     in.freeKb = []() { return platformHeapFreeKb(); };
@@ -1178,6 +1180,8 @@ void GuiTexturePackDownload::startDownload()
     // The game's own atlases, read here (render thread owns the asset pak).
     job->defaultTerrain = readGameResource("/terrain.png");
     job->defaultItems = readGameResource("/gui/items.png");
+    // Java 1.6.4 blocks atlas (only the 1.6.4 build ships it; empty elsewhere).
+    job->defaultBlocks164 = readGameResource("/blocks164.png");
     downloadJob = job;
     mode = Mode::Downloading;
     statusText.clear();

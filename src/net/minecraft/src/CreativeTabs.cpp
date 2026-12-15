@@ -429,6 +429,12 @@ void CreativeTabs::initTabsForBlocksAndItems()
         { 156,  0 }, // stairsNetherQuartz -> tabBlock
         { 157,  3 }, // railActivator -> tabTransport
         { 158,  2 }, // dropper -> tabRedstone
+        // Java 1.6.4 Block.java tabs: carpet in decorations, the rest in building blocks.
+        { 159,  0 }, // stainedClay -> tabBlock
+        { 170,  0 }, // hay -> tabBlock
+        { 171,  1 }, // carpet -> tabDecorations
+        { 172,  0 }, // hardenedClay -> tabBlock
+        { 173,  0 }, // coalBlock -> tabBlock
     };
     for (const auto &e : s_blocks)
     {

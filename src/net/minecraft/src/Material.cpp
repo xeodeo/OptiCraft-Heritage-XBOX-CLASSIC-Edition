@@ -47,6 +47,7 @@ void Material::cleanup()
 	delete web; web = nullptr;
 	delete piston; piston = nullptr; pistonBase = nullptr; pistonSticky = nullptr;
 	delete anvil; anvil = nullptr;
+	delete carpet; carpet = nullptr;
 }
 
 bool Material::getIsLiquid()
@@ -210,6 +211,7 @@ Material *Material::piston = nullptr;
 Material *Material::pistonBase = nullptr;
 Material *Material::pistonSticky = nullptr;
 Material *Material::anvil = nullptr;
+Material *Material::carpet = nullptr;
 
 void Material::initialize()
 {
@@ -247,4 +249,7 @@ void Material::initialize()
 	pistonBase = piston;
 	pistonSticky = piston;
 	anvil = (new Material(MapColor::ironColor))->setImmovableMobility();
+	// Java 1.6.4: new MaterialLogic(MapColor.clothColor).setBurning() (not solid,
+	// does not block movement).
+	carpet = (new MaterialLogic(MapColor::clothColor))->setBurning();
 }

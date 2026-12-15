@@ -21,6 +21,10 @@ void RecipesDyes::addRecipes(CraftingManager *craftingmanager)
 				new ItemStack(Item::dyePowder, 1, i),
 				new ItemStack(Item::itemsList[Block::cloth->blockID], 1, 0)
 			});
+		// Java 1.6.4 RecipesDyes: 8 hardened clay around a dye -> 8 stained clay.
+		craftingmanager->addRecipe(
+			new ItemStack(Block::stainedClay, 8, BlockCloth::getDyeFromBlock(i)),
+			{ "###", "#X#", "###", '#', new ItemStack(Block::hardenedClay), 'X', new ItemStack(Item::dyePowder, 1, i) });
 	}
 
 	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 2, 11), { Block::plantYellow });
@@ -52,4 +56,8 @@ void RecipesDyes::addRecipes(CraftingManager *craftingmanager)
 	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 4, 13),
 	                                    { new ItemStack(Item::dyePowder, 1, 4),  new ItemStack(Item::dyePowder, 1, 1),
 	                                      new ItemStack(Item::dyePowder, 1, 1),  new ItemStack(Item::dyePowder, 1, 15) });
+
+	// Java 1.6.4 RecipesDyes: two wool of a colour side by side -> 3 carpets of that colour.
+	for (int_t i = 0; i < 16; i++)
+		craftingmanager->addRecipe(new ItemStack(Block::carpet, 3, i), { "##", '#', new ItemStack(Block::cloth, 1, i) });
 }
