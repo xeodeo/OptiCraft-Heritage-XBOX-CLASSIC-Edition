@@ -5,7 +5,9 @@ bushes, wildflowers and pink petals that cover forests/meadows since 1.21.5; sho
 dead bushes looks wrong, so give them the closest 1.5.2 block instead.
 
 usage: python -I fix_ocproto_plants.py <java_NNN.ocproto> <blocks.json from the server --reports>
-(blocks.json: java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --reports)
+(blocks.json: java -DbundlerMainClass=net.minecraft.data.Main -jar server.jar --reports,
+ or PrismarineJS minecraft-data data/pc/<ver>/blocks.json, a list with minStateId/maxStateId:
+ used for 770-775 so we don't have to download and run six server jars)
 """
 import json, struct, sys
 
@@ -21,6 +23,9 @@ REMAP = {
 
 def main(table, blocks):
     b = json.load(open(blocks, encoding='utf-8'))
+    if isinstance(b, list):  # minecraft-data format -> same shape as the server report
+        b = {'minecraft:' + x['name']: {'states': [{'id': i} for i in range(x['minStateId'], x['maxStateId'] + 1)]}
+             for x in b}
     d = bytearray(open(table, 'rb').read())
     assert d[:4] == b'OCPR'
     count = struct.unpack_from('<I', d, 10)[0]
