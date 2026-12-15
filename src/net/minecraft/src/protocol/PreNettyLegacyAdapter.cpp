@@ -963,7 +963,9 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 				std::vector<uint8_t> raw;
 				if (compLen == 0 || zlibDecompressRaw(comp.data(), comp.size(), 0, raw))
 				{
-					const bool sky = (dimension_.load(std::memory_order_acquire) == 0);
+					// Protocol <= 29 (1.2.3/1.2.5) always sends all 3 nibble planes even in Nether/End;
+					// protocol >= 39 (1.3.2+) omits skylight when dimension != 0.
+					const bool sky = (targetProto_ <= 29) ? true : (dimension_.load(std::memory_order_acquire) == 0);
 					(void)convertAnvilChunk(cx, cz, gu != 0, pri, add, raw.data(), raw.size(), sky);
 				}
 			}
@@ -1188,51 +1190,279 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 		}
 		default:
 		{
-			// Fallback: drain native-compatible packets verbatim when versions match (28/29)
-			if (targetProto_ == 28 || targetProto_ == 29)
+			// Never call Packet::readPacket() directly on pre-61 streams: Packet wire formats
+			// are now protocol 61, so reading 1.2.3/1.2.5 (28/29) bytes with Packet::readPacket
+			// desyncs on Packet54/60/61/107/131/132. Parse every remaining S->C packet in its
+			// source protocol wire format and forward 28/29 packets through pushNative() -> Legacy29Bridge.
+			const bool forward29 = (targetProto_ == 28 || targetProto_ == 29);
+			switch (id)
 			{
-				// Unget id and let Packet::readPacket consume it
-				is.putback(static_cast<char>(id));
-				auto pkt = Packet::readPacket(is, false);
-				if (pkt == nullptr)
-					return nullptr;
-				pending_.push_back(std::move(pkt));
+			case 0x10:
+			{
+				uint16_t sl = 0;
+				if (!readBe16(is, sl)) return nullptr;
+				if (forward29) { ByteWriter w; w.u16(sl); pushNative(16, w.buf); }
+				break;
 			}
-			else
+			case 0x11:
 			{
-				// Consume well-known Pre-Netty cosmetic packets so the stream never returns nullptr ("End of stream").
-				switch (id)
-				{
-				case 0x10: { uint16_t sl; if (!readBe16(is, sl)) return nullptr; break; }
-				case 0x11: { int32_t e,x,z; uint8_t m,y; if (!readBe32(is,e)||!readByte(is,m)||!readBe32(is,x)||!readByte(is,y)||!readBe32(is,z)) return nullptr; break; }
-				case 0x12: { int32_t e; uint8_t a; if (!readBe32(is,e)||!readByte(is,a)) return nullptr; break; }
-				case 0x19: { int32_t e,x,y,z,d; std::string t; if (!readBe32(is,e)||!readWireString16(is,t)||!readBe32(is,x)||!readBe32(is,y)||!readBe32(is,z)||!readBe32(is,d)) return nullptr; break; }
-				case 0x1A: { int32_t e,x,y,z; uint16_t cnt; if (!readBe32(is,e)||!readBe32(is,x)||!readBe32(is,y)||!readBe32(is,z)||!readBe16(is,cnt)) return nullptr; break; }
-				case 0x26: { int32_t e; uint8_t s; if (!readBe32(is,e)||!readByte(is,s)) return nullptr; break; }
-				case 0x27: { int32_t a,b; uint8_t l=0; if (!readBe32(is,a)||!readBe32(is,b)) return nullptr; if (targetProto_>=78 && !readByte(is,l)) return nullptr; break; }
-				case 0x29: { int32_t e; uint8_t f,a; uint16_t d; if (!readBe32(is,e)||!readByte(is,f)||!readByte(is,a)||!readBe16(is,d)) return nullptr; break; }
-				case 0x2A: { int32_t e; uint8_t f; if (!readBe32(is,e)||!readByte(is,f)) return nullptr; break; }
-				case 0x2B: { float e; uint16_t l,t; if (!readBeF32(is,e)||!readBe16(is,l)||!readBe16(is,t)) return nullptr; break; }
-				case 0x2C: { int32_t e,cnt=0; if (!readBe32(is,e)||!readBe32(is,cnt)||cnt<0||cnt>512) return nullptr; for (int32_t i=0;i<cnt;++i){ std::string k; double v; if (!readWireString16(is,k)||!readBeF64(is,v)) return nullptr; if (targetProto_>=78){ uint16_t mc=0; if (!readBe16(is,mc)) return nullptr; const int16_t mcnt=static_cast<int16_t>(mc); if (mcnt<0||mcnt>512) return nullptr; for (int16_t j=0;j<mcnt;++j){ int64_t a,b; double amt; uint8_t op; if (!readBe64(is,a)||!readBe64(is,b)||!readBeF64(is,amt)||!readByte(is,op)) return nullptr; } } } break; }
-				case 0x36: { int32_t x,z; uint16_t y,b; uint8_t a,c; if (!readBe32(is,x)||!readBe16(is,y)||!readBe32(is,z)||!readByte(is,a)||!readByte(is,c)) return nullptr; if (targetProto_>=39 && !readBe16(is,b)) return nullptr; break; }
-				case 0x37: { int32_t e,x,y,z; uint8_t d; if (!readBe32(is,e)||!readBe32(is,x)||!readBe32(is,y)||!readBe32(is,z)||!readByte(is,d)) return nullptr; break; }
-				case 0x3D: { int32_t e,x,z,d; uint8_t y,s=0; if (!readBe32(is,e)||!readBe32(is,x)||!readByte(is,y)||!readBe32(is,z)||!readBe32(is,d)) return nullptr; if (targetProto_>=61 && !readByte(is,s)) return nullptr; break; }
-				case 0x3E: { std::string s; int32_t x,y,z; float v; uint8_t p; if (!readWireString16(is,s)||!readBe32(is,x)||!readBe32(is,y)||!readBe32(is,z)||!readBeF32(is,v)||!readByte(is,p)) return nullptr; break; }
-				case 0x3F: { std::string s; float x,y,z,ox,oy,oz,sp; int32_t cnt; if (!readWireString16(is,s)||!readBeF32(is,x)||!readBeF32(is,y)||!readBeF32(is,z)||!readBeF32(is,ox)||!readBeF32(is,oy)||!readBeF32(is,oz)||!readBeF32(is,sp)||!readBe32(is,cnt)) return nullptr; break; }
-				case 0x46: { uint8_t r,m=0; if (!readByte(is,r)) return nullptr; if (targetProto_>=17 && !readByte(is,m)) return nullptr; break; }
-				case 0x47: { int32_t e,x,y,z; uint8_t t; if (!readBe32(is,e)||!readByte(is,t)||!readBe32(is,x)||!readBe32(is,y)||!readBe32(is,z)) return nullptr; break; }
-				case 0x83: { uint16_t t,m,dlen=0; if (!readBe16(is,t)||!readBe16(is,m)) return nullptr; if (targetProto_>=61) { if (!readBe16(is,dlen)) return nullptr; } else { uint8_t b=0; if (!readByte(is,b)) return nullptr; dlen=b; } std::vector<uint8_t> d(dlen); if (dlen>0 && !readExact(is,d.data(),d.size())) return nullptr; break; }
-				case 0x84: { int32_t x,z; uint16_t y,nl=0; uint8_t act; if (!readBe32(is,x)||!readBe16(is,y)||!readBe32(is,z)||!readByte(is,act)) return nullptr; if (targetProto_>=39) { if (!readBe16(is,nl)) return nullptr; std::vector<uint8_t> d(static_cast<int16_t>(nl)>0?nl:0); if (!d.empty() && !readExact(is,d.data(),d.size())) return nullptr; } else { int32_t c1,c2,c3; if (!readBe32(is,c1)||!readBe32(is,c2)||!readBe32(is,c3)) return nullptr; } break; }
-				case 0x85: { uint8_t u; int32_t x,y,z; if (!readByte(is,u)||!readBe32(is,x)||!readBe32(is,y)||!readBe32(is,z)) return nullptr; break; }
-				case 0xC8: { int32_t s; if (!readBe32(is,s)) return nullptr; if (targetProto_>=78) { int32_t a; if (!readBe32(is,a)) return nullptr; } else { uint8_t a; if (!readByte(is,a)) return nullptr; } break; }
-				case 0xCB: { std::string s; if (!readWireString16(is,s)) return nullptr; break; }
-				case 0xCE: { std::string a,b; uint8_t m; if (!readWireString16(is,a)||!readWireString16(is,b)||!readByte(is,m)) return nullptr; break; }
-				case 0xCF: { std::string a,b; uint8_t act; int32_t v; if (!readWireString16(is,a)||!readByte(is,act)) return nullptr; if (act!=1) { if (!readWireString16(is,b)||!readBe32(is,v)) return nullptr; } break; }
-				case 0xD0: { uint8_t p; std::string n; if (!readByte(is,p)||!readWireString16(is,n)) return nullptr; break; }
-				case 0xD1: { std::string n; uint8_t m; if (!readWireString16(is,n)||!readByte(is,m)) return nullptr; if (m==0||m==2) { std::string d,p,s; uint8_t ff; if (!readWireString16(is,d)||!readWireString16(is,p)||!readWireString16(is,s)||!readByte(is,ff)) return nullptr; } if (m==0||m==3||m==4) { uint16_t cnt=0; if (!readBe16(is,cnt)) return nullptr; for (uint16_t i=0;i<cnt;++i){ std::string pl; if (!readWireString16(is,pl)) return nullptr; } } break; }
-				default:
+				int32_t e = 0, x = 0, z = 0; uint8_t m = 0, y = 0;
+				if (!readBe32(is, e) || !readByte(is, m) || !readBe32(is, x) || !readByte(is, y) || !readBe32(is, z))
 					return nullptr;
+				if (forward29) { ByteWriter w; w.i32(e); w.u8(m); w.i32(x); w.u8(y); w.i32(z); pushNative(17, w.buf); }
+				break;
+			}
+			case 0x12:
+			{
+				int32_t e = 0; uint8_t a = 0;
+				if (!readBe32(is, e) || !readByte(is, a)) return nullptr;
+				if (forward29) { ByteWriter w; w.i32(e); w.u8(a); pushNative(18, w.buf); }
+				break;
+			}
+			case 0x19:
+			{
+				int32_t e = 0, x = 0, y = 0, z = 0, d = 0; std::string t;
+				if (!readBe32(is, e) || !readWireString16(is, t) || !readBe32(is, x) ||
+				    !readBe32(is, y) || !readBe32(is, z) || !readBe32(is, d))
+					return nullptr;
+				if (forward29) { ByteWriter w; w.i32(e); w.str16BE(t); w.i32(x); w.i32(y); w.i32(z); w.i32(d); pushNative(25, w.buf); }
+				break;
+			}
+			case 0x1A:
+			{
+				int32_t e = 0, x = 0, y = 0, z = 0; uint16_t cnt = 0;
+				if (!readBe32(is, e) || !readBe32(is, x) || !readBe32(is, y) || !readBe32(is, z) || !readBe16(is, cnt))
+					return nullptr;
+				if (forward29) { ByteWriter w; w.i32(e); w.i32(x); w.i32(y); w.i32(z); w.u16(cnt); pushNative(26, w.buf); }
+				break;
+			}
+			case 0x26:
+			{
+				int32_t e = 0; uint8_t s = 0;
+				if (!readBe32(is, e) || !readByte(is, s)) return nullptr;
+				if (forward29) { ByteWriter w; w.i32(e); w.u8(s); pushNative(38, w.buf); }
+				break;
+			}
+			case 0x27:
+			{
+				int32_t a = 0, b = 0; uint8_t l = 0;
+				if (!readBe32(is, a) || !readBe32(is, b)) return nullptr;
+				if (targetProto_ >= 78 && !readByte(is, l)) return nullptr;
+				if (forward29) { ByteWriter w; w.i32(a); w.i32(b); pushNative(39, w.buf); }
+				break;
+			}
+			case 0x29:
+			{
+				int32_t e = 0; uint8_t f = 0, a = 0; uint16_t d = 0;
+				if (!readBe32(is, e) || !readByte(is, f) || !readByte(is, a) || !readBe16(is, d)) return nullptr;
+				if (forward29) { ByteWriter w; w.i32(e); w.u8(f); w.u8(a); w.u16(d); pushNative(41, w.buf); }
+				break;
+			}
+			case 0x2A:
+			{
+				int32_t e = 0; uint8_t f = 0;
+				if (!readBe32(is, e) || !readByte(is, f)) return nullptr;
+				if (forward29) { ByteWriter w; w.i32(e); w.u8(f); pushNative(42, w.buf); }
+				break;
+			}
+			case 0x2B:
+			{
+				float e = 0; uint16_t l = 0, t = 0;
+				if (!readBeF32(is, e) || !readBe16(is, l) || !readBe16(is, t)) return nullptr;
+				if (forward29) { ByteWriter w; w.f32(e); w.u16(l); w.u16(t); pushNative(43, w.buf); }
+				break;
+			}
+			case 0x2C:
+			{
+				int32_t e = 0, cnt = 0;
+				if (!readBe32(is, e) || !readBe32(is, cnt) || cnt < 0 || cnt > 512) return nullptr;
+				for (int32_t i = 0; i < cnt; ++i)
+				{
+					std::string k; double v = 0;
+					if (!readWireString16(is, k) || !readBeF64(is, v)) return nullptr;
+					if (targetProto_ >= 78)
+					{
+						uint16_t mc = 0;
+						if (!readBe16(is, mc)) return nullptr;
+						const int16_t mcnt = static_cast<int16_t>(mc);
+						if (mcnt < 0 || mcnt > 512) return nullptr;
+						for (int16_t j = 0; j < mcnt; ++j)
+						{
+							int64_t a = 0, b = 0; double amt = 0; uint8_t op = 0;
+							if (!readBe64(is, a) || !readBe64(is, b) || !readBeF64(is, amt) || !readByte(is, op))
+								return nullptr;
+						}
+					}
 				}
+				break;
+			}
+			case 0x36: // PlayNoteBlock (28/29 has no trailing blockId short)
+			{
+				int32_t x = 0, z = 0; uint16_t y = 0, b = 0; uint8_t a = 0, c = 0;
+				if (!readBe32(is, x) || !readBe16(is, y) || !readBe32(is, z) || !readByte(is, a) || !readByte(is, c))
+					return nullptr;
+				if (targetProto_ >= 39 && !readBe16(is, b)) return nullptr;
+				if (forward29) { ByteWriter w; w.i32(x); w.u16(y); w.i32(z); w.u8(a); w.u8(c); pushNative(54, w.buf); }
+				break;
+			}
+			case 0x37:
+			{
+				int32_t e = 0, x = 0, y = 0, z = 0; uint8_t d = 0;
+				if (!readBe32(is, e) || !readBe32(is, x) || !readBe32(is, y) || !readBe32(is, z) || !readByte(is, d))
+					return nullptr;
+				break;
+			}
+			case 0x3C: // Explosion (28/29 has no trailing 3 player velocity floats)
+			{
+				double ex = 0, ey = 0, ez = 0; float rad = 0; int32_t cnt = 0;
+				if (!readBeF64(is, ex) || !readBeF64(is, ey) || !readBeF64(is, ez) ||
+				    !readBeF32(is, rad) || !readBe32(is, cnt) || cnt < 0 || cnt > 65536)
+					return nullptr;
+				std::vector<uint8_t> recs(static_cast<std::size_t>(cnt) * 3u);
+				if (!recs.empty() && !readExact(is, recs.data(), recs.size())) return nullptr;
+				if (targetProto_ >= 39)
+				{
+					float vx = 0, vy = 0, vz = 0;
+					if (!readBeF32(is, vx) || !readBeF32(is, vy) || !readBeF32(is, vz)) return nullptr;
+				}
+				ByteWriter w;
+				w.f64(ex); w.f64(ey); w.f64(ez); w.f32(rad); w.i32(cnt);
+				if (!recs.empty()) w.bytes(recs);
+				pushNative(60, w.buf);
+				break;
+			}
+			case 0x3D: // DoorChange / AuxSFX (28/29 has no trailing disableRelativeVolume bool)
+			{
+				int32_t e = 0, x = 0, z = 0, d = 0; uint8_t y = 0, s = 0;
+				if (!readBe32(is, e) || !readBe32(is, x) || !readByte(is, y) || !readBe32(is, z) || !readBe32(is, d))
+					return nullptr;
+				if (targetProto_ >= 61 && !readByte(is, s)) return nullptr;
+				ByteWriter w;
+				w.i32(e); w.i32(x); w.u8(y); w.i32(z); w.i32(d);
+				pushNative(61, w.buf);
+				break;
+			}
+			case 0x3E:
+			{
+				std::string s; int32_t x = 0, y = 0, z = 0; float v = 0; uint8_t p = 0;
+				if (!readWireString16(is, s) || !readBe32(is, x) || !readBe32(is, y) ||
+				    !readBe32(is, z) || !readBeF32(is, v) || !readByte(is, p))
+					return nullptr;
+				break;
+			}
+			case 0x3F:
+			{
+				std::string s; float x = 0, y = 0, z = 0, ox = 0, oy = 0, oz = 0, sp = 0; int32_t cnt = 0;
+				if (!readWireString16(is, s) || !readBeF32(is, x) || !readBeF32(is, y) || !readBeF32(is, z) ||
+				    !readBeF32(is, ox) || !readBeF32(is, oy) || !readBeF32(is, oz) ||
+				    !readBeF32(is, sp) || !readBe32(is, cnt))
+					return nullptr;
+				break;
+			}
+			case 0x46:
+			{
+				uint8_t r = 0, m = 0;
+				if (!readByte(is, r)) return nullptr;
+				if (targetProto_ >= 17 && !readByte(is, m)) return nullptr;
+				if (forward29) { ByteWriter w; w.u8(r); w.u8(m); pushNative(70, w.buf); }
+				break;
+			}
+			case 0x47:
+			{
+				int32_t e = 0, x = 0, y = 0, z = 0; uint8_t t = 0;
+				if (!readBe32(is, e) || !readByte(is, t) || !readBe32(is, x) || !readBe32(is, y) || !readBe32(is, z))
+					return nullptr;
+				if (forward29) { ByteWriter w; w.i32(e); w.u8(t); w.i32(x); w.i32(y); w.i32(z); pushNative(71, w.buf); }
+				break;
+			}
+			case 0x6B: // CreativeSetSlot (slot + ItemStack in source protocol wire format)
+			{
+				uint16_t slot = 0;
+				if (!readBe16(is, slot)) return nullptr;
+				ByteWriter w; w.u16(slot);
+				if (!readWireSlot(is, w)) return nullptr;
+				pushNative(107, w.buf);
+				break;
+			}
+			case 0x83: // MapData (28/29 uses u8 data length; >=61 uses u16)
+			{
+				uint16_t t = 0, m = 0, dlen = 0;
+				if (!readBe16(is, t) || !readBe16(is, m)) return nullptr;
+				if (targetProto_ >= 61)
+				{
+					if (!readBe16(is, dlen)) return nullptr;
+				}
+				else
+				{
+					uint8_t b = 0;
+					if (!readByte(is, b)) return nullptr;
+					dlen = b;
+				}
+				std::vector<uint8_t> d(dlen);
+				if (dlen > 0 && !readExact(is, d.data(), d.size())) return nullptr;
+				if (forward29 && dlen <= 255)
+				{
+					ByteWriter w;
+					w.u16(t); w.u16(m); w.u8(static_cast<uint8_t>(dlen));
+					if (dlen > 0) w.bytes(d);
+					pushNative(131, w.buf);
+				}
+				break;
+			}
+			case 0x84: // TileEntityData (28/29 uses 3 ints; >=39 uses NBT)
+			{
+				int32_t x = 0, z = 0; uint16_t y = 0, nl = 0; uint8_t act = 0;
+				if (!readBe32(is, x) || !readBe16(is, y) || !readBe32(is, z) || !readByte(is, act)) return nullptr;
+				if (targetProto_ >= 39)
+				{
+					if (!readBe16(is, nl)) return nullptr;
+					std::vector<uint8_t> d(static_cast<int16_t>(nl) > 0 ? nl : 0);
+					if (!d.empty() && !readExact(is, d.data(), d.size())) return nullptr;
+				}
+				else
+				{
+					int32_t c1 = 0, c2 = 0, c3 = 0;
+					if (!readBe32(is, c1) || !readBe32(is, c2) || !readBe32(is, c3)) return nullptr;
+					if (forward29)
+					{
+						ByteWriter w;
+						w.i32(x); w.u16(y); w.i32(z); w.u8(act);
+						w.i32(c1); w.i32(c2); w.i32(c3);
+						pushNative(132, w.buf);
+					}
+				}
+				break;
+			}
+			case 0x85:
+			{
+				uint8_t u = 0; int32_t x = 0, y = 0, z = 0;
+				if (!readByte(is, u) || !readBe32(is, x) || !readBe32(is, y) || !readBe32(is, z)) return nullptr;
+				break;
+			}
+			case 0xC8:
+			{
+				int32_t s = 0;
+				if (!readBe32(is, s)) return nullptr;
+				if (targetProto_ >= 78)
+				{
+					int32_t a = 0;
+					if (!readBe32(is, a)) return nullptr;
+				}
+				else
+				{
+					uint8_t a = 0;
+					if (!readByte(is, a)) return nullptr;
+					if (forward29) { ByteWriter w; w.i32(s); w.u8(a); pushNative(200, w.buf); }
+				}
+				break;
+			}
+			case 0xCB: { std::string s; if (!readWireString16(is, s)) return nullptr; break; }
+			case 0xCE: { std::string a, b; uint8_t m = 0; if (!readWireString16(is, a) || !readWireString16(is, b) || !readByte(is, m)) return nullptr; break; }
+			case 0xCF: { std::string a, b; uint8_t act = 0; int32_t v = 0; if (!readWireString16(is, a) || !readByte(is, act)) return nullptr; if (act != 1) { if (!readWireString16(is, b) || !readBe32(is, v)) return nullptr; } break; }
+			case 0xD0: { uint8_t p = 0; std::string n; if (!readByte(is, p) || !readWireString16(is, n)) return nullptr; break; }
+			case 0xD1: { std::string n; uint8_t m = 0; if (!readWireString16(is, n) || !readByte(is, m)) return nullptr; if (m == 0 || m == 2) { std::string d, p, s; uint8_t ff = 0; if (!readWireString16(is, d) || !readWireString16(is, p) || !readWireString16(is, s) || !readByte(is, ff)) return nullptr; } if (m == 0 || m == 3 || m == 4) { uint16_t cnt = 0; if (!readBe16(is, cnt)) return nullptr; for (uint16_t i = 0; i < cnt; ++i) { std::string pl; if (!readWireString16(is, pl)) return nullptr; } } break; }
+			default:
+				return nullptr;
 			}
 			break;
 		}
