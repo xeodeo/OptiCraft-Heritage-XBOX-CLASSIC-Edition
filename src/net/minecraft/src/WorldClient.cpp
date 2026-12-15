@@ -1412,11 +1412,13 @@ void WorldClient::parkDistantColumns()
 	const EntityPlayer *player = playerEntities[0];
 	const int_t centerX = JavaArithmetic::intShr(MathHelper::floor_double(player->posX), 4);
 	const int_t centerZ = JavaArithmetic::intShr(MathHelper::floor_double(player->posZ), 4);
-	// Drawn radius + 1 stays resident (meshes read their neighbours); beyond
-	// drawn radius + 3 is parked. The gap avoids parking/unparking at the edge.
+	// Drawn radius + 1 stays resident (meshes read their neighbours); everything
+	// farther is parked. The first build parked beyond drawn + 3 = 6, which is
+	// exactly a view-distance 6 server's edge, so nothing was ever saved (log
+	// 15-12: parked=0 resident=169 view=3).
 	const int_t view = std::max<int_t>(3, mc->renderGlobal->getRenderChunksWide() / 2);
 	const int_t keepRadius = view + 1;
-	const int_t parkRadius = view + 3;
+	const int_t parkRadius = view + 1;
 	auto dist = [&](int_t x, int_t z)
 	{
 		return std::max(std::abs(x - centerX), std::abs(z - centerZ));

@@ -447,6 +447,33 @@ ModernWireTable tableForModernProto(int proto)
 	return t;
 }
 
+// game_event and player_abilities clientbound ids, which the table above never
+// had: /gamemode on a 1.20.1 server switched the player server-side (instant
+// break, no damage) but the Xbox stayed in survival UI (user 15-12). Ids from
+// PrismarineJS minecraft-data protocol.json (393..774) and Mojang --reports
+// packets.json (26.2 = 776, 26.3 = 777); they move inside several table ranges.
+struct GameEventIds { int gameEvent; int abilities; };
+GameEventIds gameEventIdsForProto(int proto)
+{
+	if (proto >= 777) return {39, 65}; // 26.3
+	if (proto >= 775) return {38, 64}; // 26.1 - 26.2
+	if (proto >= 773) return {38, 62}; // 1.21.9 - 1.21.11
+	if (proto >= 770) return {34, 57}; // 1.21.5 - 1.21.8
+	if (proto >= 768) return {35, 58}; // 1.21.2 - 1.21.4
+	if (proto >= 766) return {34, 56}; // 1.20.5 - 1.21.1
+	if (proto >= 764) return {32, 54}; // 1.20.2 - 1.20.4
+	if (proto >= 762) return {31, 52}; // 1.19.4 - 1.20.1
+	if (proto >= 761) return {28, 48}; // 1.19.3
+	if (proto >= 760) return {29, 49}; // 1.19.1 - 1.19.2
+	if (proto >= 759) return {27, 47}; // 1.19
+	if (proto >= 755) return {30, 50}; // 1.17 - 1.18.2
+	if (proto >= 751) return {29, 48}; // 1.16.2 - 1.16.5
+	if (proto >= 735) return {30, 49}; // 1.16 - 1.16.1
+	if (proto >= 573) return {31, 50}; // 1.15
+	if (proto >= 477) return {30, 49}; // 1.14
+	return {32, 46};                   // 1.13 - 1.13.2
+}
+
 uint8_t legacyDimFromString(const std::string &s)
 {
 	std::string low = s;
@@ -1720,6 +1747,47 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			pushNative(3, w.buf);
 		}
 		return;
+	}
+	{
+		const GameEventIds ge = gameEventIdsForProto(targetProto_);
+		if (static_cast<int>(wid) == ge.gameEvent)
+		{
+			const uint8_t reason = c.u8();
+			const float value = c.f32();
+			if (!c.ok) return;
+			// 1.5.2 Packet70: 1 = start rain, 2 = stop rain, 3 = game mode, 6 = arrow hit.
+			// Modern swapped the rain pair (1 = stop, 2 = start).
+			int8_t outReason = -1;
+			int8_t outMode = 0;
+			if (reason == 1) outReason = 2;
+			else if (reason == 2) outReason = 1;
+			else if (reason == 3)
+			{
+				outReason = 3;
+				const int mode = static_cast<int>(value);
+				outMode = static_cast<int8_t>(mode == 3 ? 2 : (mode < 0 || mode > 2 ? 0 : mode)); // spectator -> adventure
+			}
+			else if (reason == 6) outReason = 6;
+			if (outReason >= 0)
+			{
+				ByteWriter w; w.i8(outReason); w.i8(outMode);
+				pushNative61(70, w.buf);
+			}
+			return;
+		}
+		if (static_cast<int>(wid) == ge.abilities)
+		{
+			// Same flag bits in both (1 invulnerable, 2 flying, 4 may fly, 8 instabuild);
+			// 1.5.2 carries the two speeds as bytes scaled by 255.
+			const uint8_t flags = c.u8();
+			const float fly = c.f32();
+			const float walk = c.f32();
+			if (!c.ok) return;
+			auto toByte = [](float v) { return static_cast<int8_t>(std::max(-128.0f, std::min(127.0f, v * 255.0f))); };
+			ByteWriter w; w.u8(flags & 0x0Fu); w.i8(toByte(fly)); w.i8(toByte(walk));
+			pushNative61(202, w.buf);
+			return;
+		}
 	}
 	if (wid == tbl.cbSetTime)
 	{
