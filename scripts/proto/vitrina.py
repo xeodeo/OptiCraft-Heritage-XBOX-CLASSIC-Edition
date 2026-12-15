@@ -24,13 +24,16 @@ Caracteristicas:
 from __future__ import annotations
 
 import argparse
+import gzip
+import io
 import json
 import pathlib
 import socket
 import struct
 import sys
 import time
-from typing import Dict, Iterable, List, Optional, Sequence, Set, Tuple
+import zlib
+from typing import Any, Dict, Iterable, List, Optional, Sequence, Set, Tuple
 
 # Colores en orden estandar 0..15 de Minecraft.
 COLORS_16: Tuple[str, ...] = (
@@ -187,6 +190,12 @@ def parse_version_tuple(version: str) -> Tuple[int, ...]:
 def is_pre_flattening(version: str) -> bool:
     v = parse_version_tuple(version)
     return len(v) >= 2 and v[0] == 1 and v[1] <= 12
+
+
+def is_pre_setblock(version: str) -> bool:
+    """True para versiones sin /setblock ni /fill (1.5.2, 1.6.4, etc., < 1.7)."""
+    v = parse_version_tuple(version)
+    return len(v) >= 2 and v[0] == 1 and v[1] < 7
 
 
 def is_1_21_5_or_newer(version: str) -> bool:
@@ -746,39 +755,432 @@ def is_error_response(resp: str) -> bool:
     return False
 
 
+# ---------------------------------------------------------------------------
+# Soporte 1.5.2 (< 1.7): no existen /setblock ni /fill en vanilla 1.5.2,
+# asi que la vitrina se escribe directamente en Anvil (.mca + level.dat)
+# y RCON aplica solo comandos nativos 1.5.2 (0 errores).
+# ---------------------------------------------------------------------------
+
+def _nbt_read_str(buf: io.BytesIO) -> str:
+    (n,) = struct.unpack(">H", buf.read(2))
+    return buf.read(n).decode("utf-8", errors="replace")
+
+
+def _nbt_write_str(out: bytearray, s: str) -> None:
+    b = s.encode("utf-8")
+    out.extend(struct.pack(">H", len(b)))
+    out.extend(b)
+
+
+def _nbt_read_payload(buf: io.BytesIO, tid: int) -> Any:
+    if tid == 1: return ("b", struct.unpack(">b", buf.read(1))[0])
+    if tid == 2: return ("s", struct.unpack(">h", buf.read(2))[0])
+    if tid == 3: return ("i", struct.unpack(">i", buf.read(4))[0])
+    if tid == 4: return ("l", struct.unpack(">q", buf.read(8))[0])
+    if tid == 5: return ("f", struct.unpack(">f", buf.read(4))[0])
+    if tid == 6: return ("d", struct.unpack(">d", buf.read(8))[0])
+    if tid == 7:
+        (n,) = struct.unpack(">i", buf.read(4))
+        return ("ba", bytearray(buf.read(n)))
+    if tid == 8: return ("str", _nbt_read_str(buf))
+    if tid == 9:
+        (elem_t, n) = struct.unpack(">bi", buf.read(5))
+        return ("list", elem_t, [_nbt_read_payload(buf, elem_t) for _ in range(max(0, n))])
+    if tid == 10:
+        d: Dict[str, Any] = {}
+        while True:
+            t = buf.read(1)
+            if not t or t[0] == 0:
+                break
+            name = _nbt_read_str(buf)
+            d[name] = _nbt_read_payload(buf, t[0])
+        return ("cmp", d)
+    if tid == 11:
+        (n,) = struct.unpack(">i", buf.read(4))
+        return ("ia", list(struct.unpack(f">{n}i", buf.read(4 * n))))
+    raise ValueError(f"NBT tag desconocido: {tid}")
+
+
+_NBT_TID = {"b": 1, "s": 2, "i": 3, "l": 4, "f": 5, "d": 6, "ba": 7, "str": 8, "list": 9, "cmp": 10, "ia": 11}
+
+
+def _nbt_write_payload(out: bytearray, val: Any) -> None:
+    kind = val[0]
+    if kind == "b": out.extend(struct.pack(">b", val[1]))
+    elif kind == "s": out.extend(struct.pack(">h", val[1]))
+    elif kind == "i": out.extend(struct.pack(">i", val[1]))
+    elif kind == "l": out.extend(struct.pack(">q", val[1]))
+    elif kind == "f": out.extend(struct.pack(">f", val[1]))
+    elif kind == "d": out.extend(struct.pack(">d", val[1]))
+    elif kind == "ba":
+        out.extend(struct.pack(">i", len(val[1])))
+        out.extend(val[1])
+    elif kind == "str": _nbt_write_str(out, val[1])
+    elif kind == "list":
+        elem_t, items = val[1], val[2]
+        out.extend(struct.pack(">bi", elem_t, len(items)))
+        for it in items:
+            _nbt_write_payload(out, it)
+    elif kind == "cmp":
+        for k, v in val[1].items():
+            out.append(_NBT_TID[v[0]])
+            _nbt_write_str(out, k)
+            _nbt_write_payload(out, v)
+        out.append(0)
+    elif kind == "ia":
+        out.extend(struct.pack(">i", len(val[1])))
+        if val[1]:
+            out.extend(struct.pack(f">{len(val[1])}i", *val[1]))
+
+
+def nbt_parse(raw: bytes) -> Tuple[str, Any]:
+    buf = io.BytesIO(raw)
+    tid = buf.read(1)[0]
+    assert tid == 10
+    root_name = _nbt_read_str(buf)
+    return root_name, _nbt_read_payload(buf, 10)
+
+
+def nbt_dump(root_name: str, root_val: Any) -> bytes:
+    out = bytearray([10])
+    _nbt_write_str(out, root_name)
+    _nbt_write_payload(out, root_val)
+    return bytes(out)
+
+
+def build_vitrina_groups_152() -> List[Tuple[str, List[Tuple[int, int, str]]]]:
+    """Filas de la vitrina nativa 1.5.2: (bloque_id, meta, pedestal)."""
+    return [
+        ("Lanas 1.5.2", [(35, m, "stone") for m in range(16)]),
+        ("Maderas y Hojas", [
+            (17, 0, "stone"), (17, 1, "stone"), (17, 2, "stone"), (17, 3, "stone"),
+            (5, 0, "stone"), (5, 1, "stone"), (5, 2, "stone"), (5, 3, "stone"),
+            (18, 4, "stone"), (18, 5, "stone"), (18, 6, "stone"), (18, 7, "stone"),
+            (53, 0, "stone"), (134, 0, "stone"), (135, 0, "stone"), (136, 0, "stone"),
+        ]),
+        ("Piedras y Cuarzo", [
+            (1, 0, "stone"), (4, 0, "stone"), (48, 0, "stone"), (98, 0, "stone"),
+            (98, 1, "stone"), (98, 2, "stone"), (98, 3, "stone"), (24, 0, "stone"),
+            (24, 1, "stone"), (24, 2, "stone"), (45, 0, "stone"), (155, 0, "stone"),
+            (155, 1, "stone"), (155, 2, "stone"), (42, 0, "stone"), (41, 0, "stone"),
+        ]),
+        ("Minerales y Bloques", [
+            (16, 0, "stone"), (15, 0, "stone"), (14, 0, "stone"), (56, 0, "stone"),
+            (21, 0, "stone"), (73, 0, "stone"), (129, 0, "stone"), (153, 0, "stone"),
+            (57, 0, "stone"), (22, 0, "stone"), (133, 0, "stone"), (152, 0, "stone"),
+            (20, 0, "stone"), (80, 0, "stone"), (79, 0, "stone"), (82, 0, "stone"),
+        ]),
+        ("Redstone 1.5.2", [
+            (152, 0, "stone"), (154, 0, "stone"), (158, 3, "stone"), (151, 0, "stone"),
+            (149, 0, "stone"), (93, 0, "stone"), (23, 3, "stone"), (33, 1, "stone"),
+            (29, 1, "stone"), (123, 0, "stone"), (146, 2, "stone"), (157, 0, "stone"),
+            (147, 0, "stone"), (148, 0, "stone"), (70, 0, "stone"), (25, 0, "stone"),
+        ]),
+        ("Funcional y 1.5.2", [
+            (54, 2, "stone"), (61, 2, "stone"), (58, 0, "stone"), (116, 0, "stone"),
+            (145, 0, "stone"), (117, 0, "stone"), (138, 0, "stone"), (130, 2, "stone"),
+            (137, 0, "stone"), (84, 0, "stone"), (47, 0, "stone"), (46, 0, "stone"),
+            (86, 0, "stone"), (91, 0, "stone"), (103, 0, "stone"), (6, 0, "grass"),
+        ]),
+        ("Nether y End", [
+            (87, 0, "stone"), (88, 0, "stone"), (89, 0, "stone"), (112, 0, "stone"),
+            (113, 0, "stone"), (114, 0, "stone"), (49, 0, "stone"), (121, 0, "stone"),
+            (120, 0, "stone"), (122, 0, "stone"), (37, 0, "grass"), (38, 0, "grass"),
+        ]),
+    ]
+
+
+def build_vitrina_anvil_152(world_dir: pathlib.Path, origin: Tuple[int, int, int]) -> Dict[str, int]:
+    """Escribe la vitrina 1.5.2 directamente en Anvil (.mca + level.dat)."""
+    ox, oy, oz = origin
+    groups = build_vitrina_groups_152()
+    max_cols = max(len(items) for _, items in groups)
+    width = 4 + max_cols * 2 + 4
+    depth = 6 + len(groups) * 4 + 4
+    x0, x1 = ox, ox + width
+    z0, z1 = oz, oz + depth
+    spawn_x = ox + min(12, width // 2)
+    spawn_y = oy + 1
+    spawn_z = oz + 2
+
+    # Mapa de bloques (x, y, z) -> (id, meta) y TileEntities por chunk (cx, cz).
+    blocks: Dict[Tuple[int, int, int], Tuple[int, int]] = {}
+    tiles_by_chunk: Dict[Tuple[int, int], List[Any]] = {}
+
+    def put(x: int, y: int, z: int, bid: int, meta: int = 0) -> None:
+        blocks[(x, y, z)] = (bid, meta & 0xF)
+
+    def add_tile(x: int, y: int, z: int, cmp_dict: Dict[str, Any]) -> None:
+        cmp_dict["x"] = ("i", x)
+        cmp_dict["y"] = ("i", y)
+        cmp_dict["z"] = ("i", z)
+        tiles_by_chunk.setdefault((x >> 4, z >> 4), []).append(("cmp", cmp_dict))
+
+    # Plataforma de piedra en oy y aire encima (oy+1..oy+8).
+    for x in range(x0, x1 + 1):
+        for z in range(z0, z1 + 1):
+            put(x, oy, z, 1, 0)
+            for y in range(oy + 1, oy + 9):
+                put(x, y, z, 0, 0)
+
+    total_blocks = 0
+    for row_idx, (label, items) in enumerate(groups):
+        rz = oz + 6 + row_idx * 4
+        # Cartel standing (id 63, rot=8 mirando al norte)
+        sx, sy, sz = ox + 2, oy + 1, rz
+        put(sx, sy, sz, 63, 8)
+        parts = label.split(" ", 1)
+        l1 = parts[0][:15]
+        l2 = parts[1][:15] if len(parts) > 1 else ""
+        add_tile(sx, sy, sz, {
+            "id": ("str", "Sign"),
+            "Text1": ("str", l1),
+            "Text2": ("str", l2),
+            "Text3": ("str", ""),
+            "Text4": ("str", "1.5.2 nativo"),
+        })
+        for col_idx, (bid, meta, ped) in enumerate(items):
+            bx = ox + 4 + col_idx * 2
+            put(bx, oy + 1, rz, 2 if ped == "grass" else 98, 0)
+            put(bx, oy + 2, rz, bid, meta)
+            if bid == 54:  # Cofre con espada de diamante encantada (NBT) + diamantes
+                add_tile(bx, oy + 2, rz, {
+                    "id": ("str", "Chest"),
+                    "Items": ("list", 10, [
+                        ("cmp", {
+                            "Slot": ("b", 0), "id": ("s", 276), "Count": ("b", 1), "Damage": ("s", 0),
+                            "tag": ("cmp", {
+                                "ench": ("list", 10, [("cmp", {"id": ("s", 16), "lvl": ("s", 5)})]),
+                                "display": ("cmp", {"Name": ("str", "Espada 61")}),
+                            }),
+                        }),
+                        ("cmp", {"Slot": ("b", 1), "id": ("s", 264), "Count": ("b", 16), "Damage": ("s", 0)}),
+                        ("cmp", {"Slot": ("b", 2), "id": ("s", 358), "Count": ("b", 1), "Damage": ("s", 0)}),
+                    ]),
+                })
+            elif bid == 61:
+                add_tile(bx, oy + 2, rz, {"id": ("str", "Furnace"), "BurnTime": ("s", 0), "CookTime": ("s", 0), "Items": ("list", 10, [])})
+            elif bid == 154:
+                add_tile(bx, oy + 2, rz, {"id": ("str", "Hopper"), "TransferCooldown": ("i", 0), "Items": ("list", 10, [])})
+            elif bid == 158:
+                add_tile(bx, oy + 2, rz, {"id": ("str", "Dropper"), "Items": ("list", 10, [])})
+            elif bid == 138:
+                add_tile(bx, oy + 2, rz, {"id": ("str", "Beacon"), "Primary": ("i", 0), "Secondary": ("i", 0), "Levels": ("i", 0)})
+            elif bid == 137:
+                add_tile(bx, oy + 2, rz, {"id": ("str", "Control"), "Command": ("str", "say 1.5.2 ok"), "SuccessCount": ("i", 0)})
+            total_blocks += 1
+
+    # Cama (26) + Portal del Nether encendido (49 + 90) junto al spawn para pruebas directas.
+    put(spawn_x - 3, oy + 1, spawn_z, 26, 0)      # pies
+    put(spawn_x - 3, oy + 1, spawn_z + 1, 26, 8)  # cabeza
+    px, pz = spawn_x + 4, spawn_z
+    for dx in range(4):
+        put(px + dx, oy + 1, pz, 49, 0)
+        put(px + dx, oy + 5, pz, 49, 0)
+    for dy in range(1, 5):
+        put(px, oy + 1 + dy, pz, 49, 0)
+        put(px + 3, oy + 1 + dy, pz, 49, 0)
+    for dx in (1, 2):
+        for dy in (1, 2, 3):
+            put(px + dx, oy + 1 + dy, pz, 90, 0)
+
+    # Agrupar bloques por chunk (cx, cz) y escribir regiones Anvil r.<rx>.<rz>.mca.
+    by_chunk: Dict[Tuple[int, int], List[Tuple[int, int, int, int, int]]] = {}
+    for (x, y, z), (bid, meta) in blocks.items():
+        by_chunk.setdefault((x >> 4, z >> 4), []).append((x & 15, y, z & 15, bid, meta))
+
+    region_dir = world_dir / "region"
+    region_dir.mkdir(parents=True, exist_ok=True)
+    by_region: Dict[Tuple[int, int], List[Tuple[int, int]]] = {}
+    for cx, cz in by_chunk:
+        by_region.setdefault((cx >> 5, cz >> 5), []).append((cx, cz))
+
+    for (rx, rz), chunk_coords in by_region.items():
+        mca_path = region_dir / f"r.{rx}.{rz}.mca"
+        chunk_blobs: Dict[Tuple[int, int], bytes] = {}
+        if mca_path.exists():
+            raw_mca = mca_path.read_bytes()
+            if len(raw_mca) >= 8192:
+                for idx in range(1024):
+                    entry = struct.unpack(">I", raw_mca[idx * 4:(idx + 1) * 4])[0]
+                    sec_off = entry >> 8
+                    sec_cnt = entry & 0xFF
+                    if sec_off >= 2 and sec_cnt > 0:
+                        pos = sec_off * 4096
+                        if pos + 5 <= len(raw_mca):
+                            clen = struct.unpack(">I", raw_mca[pos:pos + 4])[0]
+                            ctype = raw_mca[pos + 4]
+                            cdata = raw_mca[pos + 5:pos + 4 + clen]
+                            if ctype == 2:
+                                chunk_blobs[(idx & 31, idx >> 5)] = zlib.decompress(cdata)
+                            elif ctype == 1:
+                                chunk_blobs[(idx & 31, idx >> 5)] = gzip.decompress(cdata)
+
+        for cx, cz in chunk_coords:
+            lidx = (cx & 31, cz & 31)
+            if lidx in chunk_blobs:
+                root_name, root_val = nbt_parse(chunk_blobs[lidx])
+                lvl = root_val[1]["Level"][1]
+            else:
+                root_name = ""
+                lvl = {
+                    "xPos": ("i", cx), "zPos": ("i", cz),
+                    "LastUpdate": ("l", 0), "TerrainPopulated": ("b", 1),
+                    "Biomes": ("ba", bytearray([1] * 256)),
+                    "HeightMap": ("ia", [oy + 1] * 256),
+                    "Entities": ("list", 10, []),
+                    "TileEntities": ("list", 10, []),
+                    "Sections": ("list", 10, []),
+                }
+                root_val = ("cmp", {"Level": ("cmp", lvl)})
+
+            sec_map: Dict[int, Dict[str, Any]] = {}
+            for sec in lvl.get("Sections", ("list", 10, []))[2]:
+                sec_map[sec[1]["Y"][1]] = sec[1]
+
+            def get_sec(sy: int) -> Dict[str, Any]:
+                if sy not in sec_map:
+                    sec_map[sy] = {
+                        "Y": ("b", sy),
+                        "Blocks": ("ba", bytearray(4096)),
+                        "Data": ("ba", bytearray(2048)),
+                        "BlockLight": ("ba", bytearray(2048)),
+                        "SkyLight": ("ba", bytearray([0xFF] * 2048)),
+                    }
+                return sec_map[sy]
+
+            for lx, y, lz, bid, meta in by_chunk[(cx, cz)]:
+                s = get_sec(y >> 4)
+                idx = ((y & 15) << 8) | (lz << 4) | lx
+                s["Blocks"][1][idx] = bid & 0xFF
+                ni = idx >> 1
+                if idx & 1:
+                    s["Data"][1][ni] = (s["Data"][1][ni] & 0x0F) | ((meta & 0xF) << 4)
+                else:
+                    s["Data"][1][ni] = (s["Data"][1][ni] & 0xF0) | (meta & 0xF)
+                s["SkyLight"][1][ni] = 0xFF
+
+            lvl["Sections"] = ("list", 10, [("cmp", sec_map[k]) for k in sorted(sec_map)])
+            # Reemplaza TileEntities dentro de la zona de vitrina y agrega los nuevos.
+            existing_tes = []
+            for te in lvl.get("TileEntities", ("list", 10, []))[2]:
+                tx, ty, tz = te[1]["x"][1], te[1]["y"][1], te[1]["z"][1]
+                if not (x0 <= tx <= x1 and oy <= ty <= oy + 8 and z0 <= tz <= z1):
+                    existing_tes.append(te)
+            existing_tes.extend(tiles_by_chunk.get((cx, cz), []))
+            lvl["TileEntities"] = ("list", 10, existing_tes)
+            lvl["LightPopulated"] = ("b", 1)
+            chunk_blobs[lidx] = nbt_dump(root_name, root_val)
+
+        # Re-empaquetar r.<rx>.<rz>.mca
+        locs = bytearray(4096)
+        times = bytearray(4096)
+        body = bytearray()
+        cur_sector = 2
+        now_ts = int(time.time())
+        for (lcx, lcz), raw_nbt in sorted(chunk_blobs.items()):
+            comp = zlib.compress(raw_nbt)
+            payload = struct.pack(">IB", len(comp) + 1, 2) + comp
+            sectors = (len(payload) + 4095) // 4096
+            pad = sectors * 4096 - len(payload)
+            idx = (lcz << 5) | lcx
+            struct.pack_into(">I", locs, idx * 4, (cur_sector << 8) | sectors)
+            struct.pack_into(">I", times, idx * 4, now_ts)
+            body.extend(payload)
+            body.extend(b"\x00" * pad)
+            cur_sector += sectors
+        mca_path.write_bytes(bytes(locs) + bytes(times) + bytes(body))
+
+    # Actualizar SpawnX/Y/Z y DayTime en level.dat
+    level_dat = world_dir / "level.dat"
+    if level_dat.exists():
+        rname, rval = nbt_parse(gzip.decompress(level_dat.read_bytes()))
+        data = rval[1]["Data"][1]
+        data["SpawnX"] = ("i", spawn_x)
+        data["SpawnY"] = ("i", spawn_y)
+        data["SpawnZ"] = ("i", spawn_z)
+        data["DayTime"] = ("l", 6000)
+        data["raining"] = ("b", 0)
+        data["thundering"] = ("b", 0)
+        level_dat.write_bytes(gzip.compress(nbt_dump(rname, rval)))
+
+    return {
+        "rows": len(groups),
+        "blocks": total_blocks,
+        "chunks": len(by_chunk),
+        "spawn_x": spawn_x,
+        "spawn_y": spawn_y,
+        "spawn_z": spawn_z,
+        "x0": x0, "x1": x1, "y": oy, "z0": z0, "z1": z1,
+    }
+
+
 def main(argv: Sequence[str]) -> int:
-    ap = argparse.ArgumentParser(description="Construye la vitrina de bloques por RCON.")
-    ap.add_argument("version", help="Version del servidor (ej: 1.8.9, 1.12.2, 1.20.1, 26.2)")
-    ap.add_argument("target", help="host:rconport (ej: 127.0.0.1:25575)")
+    ap = argparse.ArgumentParser(description="Construye la vitrina de bloques por RCON (o Anvil en 1.5.2).")
+    ap.add_argument("version", help="Version del servidor (ej: 1.5.2, 1.8.9, 1.12.2, 1.20.1, 26.2)")
+    ap.add_argument("target", help="host:rconport (ej: 127.0.0.1:25575) o 'offline' con --world-dir en 1.5.2")
     ap.add_argument("password", help="Contrasena RCON")
     ap.add_argument("--origin", nargs=3, type=int, default=[0, 100, 0], metavar=("X", "Y", "Z"),
                     help="Origen de la plataforma (por defecto 0 100 0)")
+    ap.add_argument("--world-dir", default=None, help="Carpeta world/ para construir la vitrina Anvil en 1.5.2 (< 1.7)")
     ap.add_argument("--blocks-json", default=None, help="Ruta a blocks.json (solo 1.13+)")
     ap.add_argument("--max-per-row", type=int, default=18, help="Bloques maximos por fila")
     ap.add_argument("--log", default=None, help="Guardar log completo de comandos/respuestas")
     ap.add_argument("--dry-run", action="store_true", help="No conecta; solo imprime resumen y comandos")
     args = ap.parse_args(argv)
 
+    if is_pre_setblock(args.version):
+        if args.world_dir:
+            wstats = build_vitrina_anvil_152(pathlib.Path(args.world_dir), tuple(args.origin))
+            print(
+                f"[vitrina-152] Anvil escrito en {args.world_dir} | filas={wstats['rows']} "
+                f"bloques={wstats['blocks']} chunks={wstats['chunks']} "
+                f"spawn=({wstats['spawn_x']}, {wstats['spawn_y']}, {wstats['spawn_z']})"
+            )
+        if args.target.lower() == "offline":
+            return 0
+        # Comandos RCON validos en vanilla 1.5.2 (sin /setblock ni /fill ni doDaylightCycle).
+        cmds = [
+            "difficulty 0",
+            "time set 6000",
+            "weather clear 1000000",
+            "save-all",
+        ]
+        stats = {
+            "rows": len(build_vitrina_groups_152()),
+            "blocks": sum(len(items) for _, items in build_vitrina_groups_152()),
+            "commands": len(cmds),
+            "spawn_x": args.origin[0] + 12,
+            "spawn_y": args.origin[1] + 1,
+            "spawn_z": args.origin[2] + 2,
+            "x0": args.origin[0], "x1": args.origin[0] + 40,
+            "y": args.origin[1],
+            "z0": args.origin[2], "z1": args.origin[2] + 38,
+        }
+        src_desc = f"anvil-152 ({args.version})"
+    else:
+        if ":" not in args.target:
+            ap.error("target debe tener formato host:rconport")
+        if is_pre_flattening(args.version):
+            groups = build_groups_pre_flattening(args.version)
+            src_desc = f"pre-flattening ({args.version})"
+        else:
+            bjson = find_blocks_json(args.version, args.blocks_json)
+            if bjson is None:
+                raise FileNotFoundError(
+                    f"No se encontro blocks.json para {args.version}. Pasa --blocks-json."
+                )
+            available = load_block_names(bjson)
+            groups = build_groups_post_flattening(available)
+            src_desc = f"{bjson} ({len(available)} bloques)"
+
+        rows = split_long_groups(groups, max_per_row=args.max_per_row)
+        cmds, stats = build_commands(args.version, rows, tuple(args.origin))
+
     if ":" not in args.target:
         ap.error("target debe tener formato host:rconport")
     host, port_s = args.target.rsplit(":", 1)
     port = int(port_s)
-
-    if is_pre_flattening(args.version):
-        groups = build_groups_pre_flattening(args.version)
-        src_desc = f"pre-flattening ({args.version})"
-    else:
-        bjson = find_blocks_json(args.version, args.blocks_json)
-        if bjson is None:
-            raise FileNotFoundError(
-                f"No se encontro blocks.json para {args.version}. Pasa --blocks-json."
-            )
-        available = load_block_names(bjson)
-        groups = build_groups_post_flattening(available)
-        src_desc = f"{bjson} ({len(available)} bloques)"
-
-    rows = split_long_groups(groups, max_per_row=args.max_per_row)
-    cmds, stats = build_commands(args.version, rows, tuple(args.origin))
 
     print(
         f"[vitrina] version={args.version} fuente={src_desc} "
