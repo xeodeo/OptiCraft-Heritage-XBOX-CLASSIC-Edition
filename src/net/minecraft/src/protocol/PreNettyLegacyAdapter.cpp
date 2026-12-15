@@ -1343,7 +1343,9 @@ void PreNettyLegacyAdapter::writeTranslated(Packet *packet, std::ostream &os)
 		return;
 	}
 
-	if (id == 205 && targetProto_ >= 39)
+	// Our client asks to respawn with Packet9Respawn (native protocol is 1.2.5's, 29); from 1.3 (39) on the
+	// server only understands Packet205ClientCommand(1), so a real 1.3-1.6.4 server never respawned us.
+	if ((id == 205 || id == 9) && targetProto_ >= 39)
 	{
 		ByteWriter w; w.u8(0xCD); w.u8(1);
 		os.write(reinterpret_cast<const char *>(w.buf.data()), static_cast<std::streamsize>(w.buf.size()));
