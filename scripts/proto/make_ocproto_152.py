@@ -76,6 +76,9 @@ WALL_SKULL_FACING = {"north": 2, "south": 3, "west": 4, "east": 5}
 HOPPER_FACING = {"down": 0, "north": 2, "south": 3, "west": 4, "east": 5}
 DISPENSER_FACING = {"down": 0, "up": 1, "north": 2, "south": 3, "west": 4, "east": 5}
 TRAPDOOR_FACING = {"north": 0, "south": 1, "west": 2, "east": 3}
+DOOR_FACING = {"east": 0, "south": 1, "west": 2, "north": 3}
+FENCE_GATE_FACING = {"south": 0, "west": 1, "north": 2, "east": 3}
+LOG_AXIS = {"y": 0, "x": 4, "z": 8}
 BUTTON_WALL_FACING = {"east": 1, "west": 2, "south": 3, "north": 4}
 RAIL_SHAPE = {
     "north_south": 0,
@@ -108,6 +111,26 @@ VANILLA_WOOD_SLABS = {
     "spruce_slab": 1,
     "birch_slab": 2,
     "jungle_slab": 3,
+}
+
+# Vanilla 1.5.2 logs with axis orientation (BlockLog.cpp:58-71: y=0, x=4, z=8)
+VANILLA_WOOD_LOGS = {
+    "oak_log": 0,
+    "spruce_log": 1,
+    "birch_log": 2,
+    "jungle_log": 3,
+}
+
+# Modern wooden slabs without a dedicated NewFeatures slab block -> closest-tone 1.5.2 wood slab
+# (preserves bottom / top | 8 / double 125 instead of erluza's static petrified 44:2).
+FALLBACK_WOOD_SLABS = {
+    "dark_oak_slab": 1,        # spruce (dark)
+    "acacia_slab": 3,          # jungle (warm/orange)
+    "mangrove_slab": 3,        # jungle (warm/reddish)
+    "cherry_slab": 2,          # birch (light)
+    "pale_oak_slab": 2,        # birch (pale)
+    "bamboo_slab": 2,          # birch (light/yellowish)
+    "bamboo_mosaic_slab": 2,   # birch (light/yellowish)
 }
 
 # Vanilla 1.5.2 stone/quartz slabs (single 44, double 43)
@@ -450,6 +473,10 @@ def map_vanilla_152_block(name, props):
             return (125, wood)
         return (126, wood | (8 if st == "top" else 0))
 
+    if name in VANILLA_WOOD_LOGS:
+        wood = VANILLA_WOOD_LOGS[name]
+        return (17, wood | LOG_AXIS.get(props.get("axis", "y"), 0))
+
     if name in VANILLA_STONE_SLABS:
         sub = VANILLA_STONE_SLABS[name]
         st = props.get("type", "bottom")
@@ -599,6 +626,25 @@ def map_vanilla_152_block(name, props):
         op = 4 if props.get("open") == "true" else 0
         return (96, d | op)
 
+    if name == "oak_pressure_plate":
+        return (72, 1 if props.get("powered") == "true" else 0)
+
+    if name == "stone_pressure_plate":
+        return (70, 1 if props.get("powered") == "true" else 0)
+
+    if name == "oak_fence_gate":
+        d = FENCE_GATE_FACING.get(props.get("facing", "south"), 0)
+        op = 4 if props.get("open") == "true" else 0
+        return (107, d | op)
+
+    if name in ("oak_door", "iron_door"):
+        bid = 71 if name == "iron_door" else 64
+        if props.get("half") == "upper":
+            meta = 8 | (1 if props.get("hinge") == "right" else 0) | (2 if props.get("powered") == "true" else 0)
+        else:
+            meta = DOOR_FACING.get(props.get("facing", "east"), 0) | (4 if props.get("open") == "true" else 0)
+        return (bid, meta)
+
     return None
 
 
@@ -658,6 +704,13 @@ def map_nf_block_with_meta(nf_def, name, props, catalog):
 
 def fallback_for_unmapped(name, props, catalog):
     """Reasonable 1.5.2/NewFeatures substitute for blocks with non-native erluza IDs or better 1.5.2 fit."""
+    # Modern wooden slabs without a NewFeatures block -> closest-tone 1.5.2 wood slab with real top/bottom/double
+    if name in FALLBACK_WOOD_SLABS:
+        wood = FALLBACK_WOOD_SLABS[name]
+        st = props.get("type", "bottom")
+        if st == "double":
+            return (125, wood)
+        return (126, wood | (8 if st == "top" else 0))
     # Modern wood buttons not in NewFeatures -> vanilla wooden button (143)
     if name.endswith("_button"):
         return (143, button_meta(props))
@@ -823,7 +876,9 @@ def map_item_by_name(name, catalog):
         if kind <= 3 or kind == 8 or kind == 9 or (11 <= kind <= 17):
             return (nf_def["bid"], 0)
 
-    # Wooden buttons not in NF -> oak_button (143)
+    # Modern wood buttons not in NF -> oak_button (143)
+    if name in FALLBACK_WOOD_SLABS:
+        return (126, FALLBACK_WOOD_SLABS[name])
     if name.endswith("_button"):
         return (77 if "blackstone" in name or "stone" in name else 143, 0)
     if name.endswith("_wall"):
@@ -1021,6 +1076,7 @@ def process_table(table_path, blocks_path, items_path, catalog, dry_run=False):
 def main():
     ap = argparse.ArgumentParser(description="Generate 1.5.2-native .ocproto tables")
     ap.add_argument("--all", action="store_true", help="Process all tables 393..776")
+    ap.add_argument("--protos", help="Comma-separated protocol IDs to process (e.g. 735,751)")
     ap.add_argument("--table", help="Single .ocproto path")
     ap.add_argument("--blocks", help="Single blocks json path")
     ap.add_argument("--items", help="Optional items json path")
@@ -1036,10 +1092,18 @@ def main():
           f"{len(catalog.bed_sign_items)} bed/sign items, {len(catalog.craft_items)} craft items")
 
     results = []
-    if args.all:
+    if args.all or args.protos:
         if not args.data_dir:
-            ap.error("--all requires --data-dir")
-        for pid, (bf, itf) in sorted(PROTO_DATA_FILES.items()):
+            ap.error("--all / --protos requires --data-dir")
+        if args.protos:
+            target_pids = [int(x.strip()) for x in args.protos.split(",") if x.strip()]
+        else:
+            target_pids = sorted(PROTO_DATA_FILES.keys())
+        for pid in target_pids:
+            if pid not in PROTO_DATA_FILES:
+                print(f"SKIP java_{pid}: unknown protocol")
+                continue
+            bf, itf = PROTO_DATA_FILES[pid]
             tpath = os.path.join(args.proto_dir, f"java_{pid}.ocproto")
             bpath = os.path.join(args.data_dir, bf)
             ipath = os.path.join(args.data_dir, itf) if itf else None
