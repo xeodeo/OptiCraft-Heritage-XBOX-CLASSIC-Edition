@@ -168,6 +168,12 @@ void writeItemStackAs29(ItemStack *stack, ByteWriter &w)
 
 } // namespace
 
+void decodeWire61ToPackets(uint8_t id61, const uint8_t *payload61, std::size_t len61,
+                           std::deque<std::unique_ptr<Packet>> &out)
+{
+	decodeWire61(id61, payload61, len61, out);
+}
+
 void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size_t len29,
                                std::deque<std::unique_ptr<Packet>> &out)
 {
