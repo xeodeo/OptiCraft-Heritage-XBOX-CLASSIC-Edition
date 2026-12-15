@@ -282,7 +282,9 @@ void Render::doRenderShadowAndFire(Entity* entity, double x, double y, double z,
     // not affordable per entity per frame.
     (void)yaw;
 #else
-    if (renderManager->options->fancyGraphics && shadowSize > 0.0f) {
+    // RenderGlobal::renderEntities skips cacheActiveRenderInfo while renderEntitiesStartupCounter > 0,
+    // leaving renderManager->options null if EntityPickupFX (Packet22Collect) renders on the first frames.
+    if (renderManager != nullptr && renderManager->options != nullptr && renderManager->options->fancyGraphics && shadowSize > 0.0f) {
         double d = renderManager->getDistanceToCamera(entity->posX, entity->posY, entity->posZ);
         float f = (float)((1.0 - d / 256.0) * (double)shadowOpaque);
         if (f > 0.0f) {
