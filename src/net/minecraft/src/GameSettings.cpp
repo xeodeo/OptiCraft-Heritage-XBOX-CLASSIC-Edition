@@ -1106,7 +1106,13 @@ std::string GameSettings::getKeyBinding(const EnumOptions *enumoptions)
         return s + translateKey("options.graphics.fast");
     }
     if (enumoptions == EnumOptions::ASPECT_RATIO)
+    {
+        // User 15-12: toggled it in 720p and saw no change. A 1280x720 frame is
+        // already 16:9, so the anamorphic stretch only matters in 480p; say so.
+        if (mc != nullptr && mc->displayHeight >= 720)
+            return s + "16:9 (720p)";
         return s + (widescreen ? "16:9" : "4:3");
+    }
     if (enumoptions == EnumOptions::SPLITSCREEN_LAYOUT)
         return s + (splitscreenVertical ? uiText("Vertical") : uiText("Horizontal"));
 

@@ -42,6 +42,8 @@ class EntityFX;
 class RenderGlobal : public IWorldAccess
 {
 public:
+	// WorldClient parks multiplayer columns beyond what is drawn.
+	int_t getRenderChunksWide() const { return renderChunksWide; }
 	RenderGlobal(Minecraft *minecraft, RenderEngine *renderengine);
 	~RenderGlobal();
 

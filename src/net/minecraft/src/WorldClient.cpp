@@ -17,6 +17,11 @@
 #include "EntityPlayer.h"
 #include "TileEntity.h"
 #include "TileEntitySign.h"
+#include "TileEntitySkull.h"
+#include "TileEntityMobSpawner.h"
+#include "TileEntityCommandBlock.h"
+#include "RenderGlobal.h"
+#include "WorldProviderSurface.h"
 #include "IWorldAccess.h"
 #include "MCHash.h"
 #include "Minecraft.h"
@@ -235,6 +240,9 @@ void WorldClient::tick()
 	trimClientChunkCache();
 #endif
 #endif
+#if WORLDCLIENT_PARK_COLUMNS
+	parkDistantColumns();
+#endif
 	// Packet130 may have arrived before its column was imported. Resolve any
 	// queued sign text now that this tick's promotions and imports are done.
 	applyDeferredSignUpdates();
@@ -332,6 +340,8 @@ void WorldClient::doPreChunk(int_t chunkX, int_t chunkZ, bool load)
 {
 	if (load)
 	{
+		// CraftBukkit re-announces loaded columns without resending terrain.
+		ensureColumnUnparked(chunkX, chunkZ);
 #if PLATFORM_PS2 && PLATFORM_MP_DEFERRED_CHUNKS
 		// Packet50 only announces that the server considers this column loaded.
 		// Do not materialize an empty Chunk here: doing so makes the following
@@ -357,23 +367,29 @@ void WorldClient::doPreChunk(int_t chunkX, int_t chunkZ, bool load)
 	else
 	{
 		forgetDeferredChunk(chunkX, chunkZ);
-#if PLATFORM_INCREMENTAL_TERRAIN_BUILD
-		// The incremental mesh build keeps raw Chunk pointers across frames. When the
-		// server drops a column (respawn far away, 23-11 crash on a 1.2.5 server),
-		// abandon a build that reads it; it restarts next frame from fresh data.
-		if (WorldRenderer *building = pcLegacyTerrainStagingOwner())
-		{
-			const int_t bx0 = (building->posX - 1) >> 4;
-			const int_t bz0 = (building->posZ - 1) >> 4;
-			const int_t bx1 = (building->posX + building->sizeWidth + 1) >> 4;
-			const int_t bz1 = (building->posZ + building->sizeDepth + 1) >> 4;
-			if (chunkX >= bx0 && chunkX <= bx1 && chunkZ >= bz0 && chunkZ <= bz1)
-				building->abandonTerrainBuild();
-		}
-#endif
-		clientChunkProvider->unloadChunk(chunkX, chunkZ);
-		markBlocksDirty(JavaArithmetic::intMul(chunkX, 16), 0, JavaArithmetic::intMul(chunkZ, 16), JavaArithmetic::intAdd(JavaArithmetic::intMul(chunkX, 16), 15), WorldHeight::HEIGHT, JavaArithmetic::intAdd(JavaArithmetic::intMul(chunkZ, 16), 15));
+		forgetParkedColumn(chunkX, chunkZ);
+		dropResidentColumn(chunkX, chunkZ);
 	}
+}
+
+void WorldClient::dropResidentColumn(int_t chunkX, int_t chunkZ)
+{
+#if PLATFORM_INCREMENTAL_TERRAIN_BUILD
+	// The incremental mesh build keeps raw Chunk pointers across frames. When the
+	// server drops a column (respawn far away, 23-11 crash on a 1.2.5 server),
+	// abandon a build that reads it; it restarts next frame from fresh data.
+	if (WorldRenderer *building = pcLegacyTerrainStagingOwner())
+	{
+		const int_t bx0 = (building->posX - 1) >> 4;
+		const int_t bz0 = (building->posZ - 1) >> 4;
+		const int_t bx1 = (building->posX + building->sizeWidth + 1) >> 4;
+		const int_t bz1 = (building->posZ + building->sizeDepth + 1) >> 4;
+		if (chunkX >= bx0 && chunkX <= bx1 && chunkZ >= bz0 && chunkZ <= bz1)
+			building->abandonTerrainBuild();
+	}
+#endif
+	clientChunkProvider->unloadChunk(chunkX, chunkZ);
+	markBlocksDirty(JavaArithmetic::intMul(chunkX, 16), 0, JavaArithmetic::intMul(chunkZ, 16), JavaArithmetic::intAdd(JavaArithmetic::intMul(chunkX, 16), 15), WorldHeight::HEIGHT, JavaArithmetic::intAdd(JavaArithmetic::intMul(chunkZ, 16), 15));
 }
 
 void WorldClient::cacheCompressedChunk(int_t chunkX, int_t chunkZ, bool includeInitialize,
@@ -1266,3 +1282,179 @@ void WorldClient::updateWeather()
 	if (thunderingStrength < 0.0f) thunderingStrength = 0.0f;
     if (thunderingStrength > 1.0f) thunderingStrength = 1.0f;
 }
+
+void WorldClient::forgetParkedColumn(int_t chunkX, int_t chunkZ)
+{
+#if WORLDCLIENT_PARK_COLUMNS
+	auto it = parkedColumns.find(ChunkCoordIntPair::chunkXZ2Long(chunkX, chunkZ));
+	if (it == parkedColumns.end())
+		return;
+	parkedColumnBytes -= it->second.compressed.size();
+	parkedColumns.erase(it);
+#else
+	(void)chunkX;
+	(void)chunkZ;
+#endif
+}
+
+void WorldClient::ensureColumnUnparked(int_t chunkX, int_t chunkZ)
+{
+#if WORLDCLIENT_PARK_COLUMNS
+	if (parkedColumns.empty())
+		return;
+	const ulong_t key = ChunkCoordIntPair::chunkXZ2Long(chunkX, chunkZ);
+	if (parkedColumns.find(key) == parkedColumns.end())
+		return;
+	unparkColumn(key);
+	recentlyUnparked[key] = parkTick;
+#else
+	(void)chunkX;
+	(void)chunkZ;
+#endif
+}
+
+#if WORLDCLIENT_PARK_COLUMNS
+bool WorldClient::parkColumn(Chunk *chunk)
+{
+	// Columns holding client-only state that the server will not resend stay
+	// resident: entities (unloading removes them from the world and the server
+	// keeps tracking them, so they would stay invisible) and sign/skull/spawner/
+	// command-block tile entities (their text and NBT live only here).
+	for (int_t section = 0; section < Chunk::SECTION_COUNT; ++section)
+		if (!chunk->entities[section].empty())
+			return false;
+	for (const auto &entry : chunk->chunkTileEntityMap)
+	{
+		TileEntity *te = entry.second;
+		if (te != nullptr && (dynamic_cast<TileEntitySign *>(te) != nullptr ||
+		                      dynamic_cast<TileEntitySkull *>(te) != nullptr ||
+		                      dynamic_cast<TileEntityMobSpawner *>(te) != nullptr ||
+		                      dynamic_cast<TileEntityCommandBlock *>(te) != nullptr))
+			return false;
+	}
+
+	ParkedColumn parked;
+	parked.chunkX = chunk->xPosition;
+	parked.chunkZ = chunk->zPosition;
+	parked.hasSkylight = worldProvider == nullptr || !worldProvider->hasNoSky;
+	std::vector<byte_t> raw;
+	chunk->exportNetworkColumn(raw, parked.primaryMask, parked.addMask, parked.hasSkylight);
+	parked.rawSize = raw.size();
+	uLongf bound = compressBound(static_cast<uLong>(raw.size()));
+	parked.compressed.resize(bound);
+	if (compress2(reinterpret_cast<Bytef *>(parked.compressed.data()), &bound,
+	              reinterpret_cast<const Bytef *>(raw.data()), static_cast<uLong>(raw.size()),
+	              Z_BEST_SPEED) != Z_OK)
+		return false;
+	parked.compressed.resize(bound);
+	parked.compressed.shrink_to_fit();
+
+	const ulong_t key = ChunkCoordIntPair::chunkXZ2Long(parked.chunkX, parked.chunkZ);
+	const int_t chunkX = parked.chunkX, chunkZ = parked.chunkZ;
+	parkedColumnBytes += parked.compressed.size();
+	parkedColumns[key] = std::move(parked);
+	dropResidentColumn(chunkX, chunkZ);
+	++parkedTotal;
+	return true;
+}
+
+bool WorldClient::unparkColumn(ulong_t key)
+{
+	auto it = parkedColumns.find(key);
+	if (it == parkedColumns.end() || clientChunkProvider == nullptr)
+		return false;
+	ParkedColumn parked = std::move(it->second);
+	parkedColumnBytes -= parked.compressed.size();
+	parkedColumns.erase(it);
+
+	std::vector<byte_t> raw(parked.rawSize);
+	uLongf rawLen = static_cast<uLongf>(raw.size());
+	if (uncompress(reinterpret_cast<Bytef *>(raw.data()), &rawLen,
+	               reinterpret_cast<const Bytef *>(parked.compressed.data()),
+	               static_cast<uLong>(parked.compressed.size())) != Z_OK || rawLen != raw.size())
+	{
+		MC_LOG_ERROR("net.park", "corrupt parked column %d,%d\n", parked.chunkX, parked.chunkZ);
+		return false;
+	}
+	Chunk *chunk = clientChunkProvider->prepareChunk(parked.chunkX, parked.chunkZ);
+	if (chunk == nullptr || !chunk->func_48494_a(raw.data(), raw.size(), parked.primaryMask,
+	                                             parked.addMask, true, nullptr, parked.hasSkylight))
+		return false;
+	if (dynamic_cast<WorldProviderSurface *>(worldProvider) == nullptr)
+		chunk->resetRelightChecks();
+	const int_t minX = JavaArithmetic::intShl(parked.chunkX, 4);
+	const int_t minZ = JavaArithmetic::intShl(parked.chunkZ, 4);
+	markBlocksDirty(minX, 0, minZ, minX + 15, WorldHeight::HEIGHT, minZ + 15);
+	// Entities that walked in while it was parked were indexed in the shared
+	// blank column; index them in the real one so hits and collisions find them.
+	for (Entity *entity : loadedEntityList)
+		if (entity != nullptr && !entity->isDead && entity->addedToChunk &&
+		    entity->chunkCoordX == parked.chunkX && entity->chunkCoordZ == parked.chunkZ)
+			chunk->addEntity(entity);
+	++unparkedTotal;
+	return true;
+}
+
+void WorldClient::parkDistantColumns()
+{
+	++parkTick;
+	Minecraft *mc = Minecraft::getMinecraft();
+	if (playerEntities.empty() || playerEntities[0] == nullptr || clientChunkProvider == nullptr ||
+	    mc == nullptr || mc->renderGlobal == nullptr)
+		return;
+	const EntityPlayer *player = playerEntities[0];
+	const int_t centerX = JavaArithmetic::intShr(MathHelper::floor_double(player->posX), 4);
+	const int_t centerZ = JavaArithmetic::intShr(MathHelper::floor_double(player->posZ), 4);
+	// Drawn radius + 1 stays resident (meshes read their neighbours); beyond
+	// drawn radius + 3 is parked. The gap avoids parking/unparking at the edge.
+	const int_t view = std::max<int_t>(3, mc->renderGlobal->getRenderChunksWide() / 2);
+	const int_t keepRadius = view + 1;
+	const int_t parkRadius = view + 3;
+	auto dist = [&](int_t x, int_t z)
+	{
+		return std::max(std::abs(x - centerX), std::abs(z - centerZ));
+	};
+
+	// Bring back what the player approaches, nearest first, 2 per tick.
+	if (!parkedColumns.empty())
+	{
+		std::vector<std::pair<int_t, ulong_t>> near;
+		for (const auto &entry : parkedColumns)
+		{
+			const int_t d = dist(entry.second.chunkX, entry.second.chunkZ);
+			if (d <= keepRadius)
+				near.push_back({d, entry.first});
+		}
+		std::sort(near.begin(), near.end());
+		for (std::size_t i = 0; i < near.size() && i < 2; ++i)
+			unparkColumn(near[i].second);
+	}
+
+	// Park once a second, farthest first, at most 6 columns (~1-2 ms each).
+	if (parkTick % 20 != 0)
+		return;
+	for (auto it = recentlyUnparked.begin(); it != recentlyUnparked.end();)
+		it = (parkTick - it->second > 600) ? recentlyUnparked.erase(it) : std::next(it);
+	std::vector<Chunk *> far;
+	clientChunkProvider->collectOutsideRadius(centerX, centerZ, parkRadius, far);
+	std::sort(far.begin(), far.end(), [&](Chunk *a, Chunk *b)
+	{
+		return dist(a->xPosition, a->zPosition) > dist(b->xPosition, b->zPosition);
+	});
+	int_t parkedNow = 0;
+	for (Chunk *chunk : far)
+	{
+		if (parkedNow >= 6)
+			break;
+		if (recentlyUnparked.count(ChunkCoordIntPair::chunkXZ2Long(chunk->xPosition, chunk->zPosition)) != 0)
+			continue;
+		if (parkColumn(chunk))
+			++parkedNow;
+	}
+	if (parkTick % 600 == 0)
+		MC_LOG_INFO("net.park", "parked=%u (%u KB) resident=%d view=%d parkedTotal=%u unparkedTotal=%u\n",
+		            (unsigned)parkedColumns.size(), (unsigned)(parkedColumnBytes / 1024),
+		            (int)clientChunkProvider->getLoadedChunkCount(), (int)view,
+		            (unsigned)parkedTotal, (unsigned)unparkedTotal);
+}
+#endif

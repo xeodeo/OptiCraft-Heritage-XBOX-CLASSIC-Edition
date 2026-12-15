@@ -24,6 +24,7 @@ public:
 	void    unloadChunk(int_t i, int_t j);   // func_539_c
 	bool    hasChunk(int_t i, int_t j) const;
 	void    unloadOutsideRadius(int_t centerX, int_t centerZ, int_t radius);
+	void    collectOutsideRadius(int_t centerX, int_t centerZ, int_t radius, std::vector<Chunk *> &out) const;
 	Chunk  *prepareChunk(int_t i, int_t j) override;
 	Chunk  *provideChunk(int_t i, int_t j) override;
 

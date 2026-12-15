@@ -104,6 +104,21 @@ void ChunkProviderClient::unloadOutsideRadius(int_t centerX, int_t centerZ, int_
 		unloadChunk(chunk->xPosition, chunk->zPosition);
 }
 
+void ChunkProviderClient::collectOutsideRadius(int_t centerX, int_t centerZ, int_t radius,
+                                               std::vector<Chunk *> &out) const
+{
+	for (const auto &entry : chunkMapping)
+	{
+		Chunk *chunk = entry.second;
+		if (chunk == nullptr || chunk == blankChunk || chunk->isEmptyChunk())
+			continue;
+		const long_t dx = static_cast<long_t>(chunk->xPosition) - static_cast<long_t>(centerX);
+		const long_t dz = static_cast<long_t>(chunk->zPosition) - static_cast<long_t>(centerZ);
+		if (std::llabs(dx) > static_cast<long_t>(radius) || std::llabs(dz) > static_cast<long_t>(radius))
+			out.push_back(chunk);
+	}
+}
+
 Chunk *ChunkProviderClient::prepareChunk(int_t i, int_t j)
 {
 	const ulong_t key = ChunkCoordIntPair::chunkXZ2Long(i, j);

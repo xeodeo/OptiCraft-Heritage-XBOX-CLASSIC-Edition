@@ -733,6 +733,7 @@ void NetClientHandler::handleMultiBlockChange(Packet52MultiBlockChange* packet)
 
     const int_t baseX = JavaArithmetic::intMul(packet->xPosition, 16);
     const int_t baseZ = JavaArithmetic::intMul(packet->zPosition, 16);
+    worldClient->ensureColumnUnparked(packet->xPosition, packet->zPosition);
 
 #if PLATFORM_MP_DEFERRED_CHUNKS
     const bool keepChunk = worldClient->shouldKeepChunk(packet->xPosition, packet->zPosition);
@@ -787,6 +788,12 @@ void NetClientHandler::handleMapChunk(Packet51MapChunk* packet)
         return;
     }
     mapChunkCount++;
+    // Xbox parked far columns: a full column replaces the parked copy, a
+    // section delta must land on the real data.
+    if (packet->includeInitialize)
+        worldClient->forgetParkedColumn(packet->xCh, packet->zCh);
+    else
+        worldClient->ensureColumnUnparked(packet->xCh, packet->zCh);
     // Java 1.5.2 (Packet51MapChunk.java:152 / Chunk.java:790) omits the skylight nibble plane
     // when worldProvider->hasNoSky (Nether/End). Legacy protocol-29 adapters and Translator340
     // always synthesize 3 nibble planes (zeroed skylight), so match the sender's plane layout.
@@ -895,6 +902,8 @@ void NetClientHandler::handleMapChunk(Packet51MapChunk* packet)
 
 void NetClientHandler::handleBlockChange(Packet53BlockChange* packet)
 {
+    worldClient->ensureColumnUnparked(JavaArithmetic::intShr(packet->xPosition, 4),
+                                      JavaArithmetic::intShr(packet->zPosition, 4));
 #if PLATFORM_MP_DEFERRED_CHUNKS
 	worldClient->deferBlockChange(packet->xPosition, packet->yPosition,
 		packet->zPosition, packet->type, packet->metadata);
@@ -1335,6 +1344,11 @@ void NetClientHandler::handleRespawn(Packet9Respawn* packet)
 
 void NetClientHandler::handleExplosion(Packet60Explosion* packet)
 {
+    // The blast edits blocks without per-block packets: every column it touches
+    // must be resident or a parked copy would come back without the crater.
+    if (worldClient != nullptr)
+        for (const ChunkPosition &pos : packet->destroyedBlockPositions.valuesInIterationOrder())
+            worldClient->ensureColumnUnparked(JavaArithmetic::intShr(pos.x, 4), JavaArithmetic::intShr(pos.z, 4));
     Explosion* explosion = new Explosion(
         mc->theWorld,
         nullptr,
@@ -1577,6 +1591,9 @@ void NetClientHandler::handleSignUpdate(Packet130UpdateSign* packet)
 {
     if (packet == nullptr || mc == nullptr || mc->theWorld == nullptr)
         return;
+    if (worldClient != nullptr)
+        worldClient->ensureColumnUnparked(JavaArithmetic::intShr(packet->xPosition, 4),
+                                          JavaArithmetic::intShr(packet->zPosition, 4));
 
     if (!mc->theWorld->blockExists(packet->xPosition, packet->yPosition, packet->zPosition))
     {
@@ -1616,6 +1633,9 @@ void NetClientHandler::handleTileEntityData(Packet132TileEntityData* packet)
 {
     if (packet == nullptr || mc == nullptr || mc->theWorld == nullptr)
         return;
+    if (worldClient != nullptr)
+        worldClient->ensureColumnUnparked(JavaArithmetic::intShr(packet->xPosition, 4),
+                                          JavaArithmetic::intShr(packet->zPosition, 4));
     if (!mc->theWorld->blockExists(packet->xPosition, packet->yPosition, packet->zPosition))
         return;
 
@@ -1892,6 +1912,8 @@ void NetClientHandler::handleMapChunks(Packet56MapChunks &packet)
             mapChunkCount++;
             const int_t primaryMask = meta.primaryMask & 0xffff;
             const int_t addMask = meta.addMask & 0xffff;
+            // Packet56 always carries whole columns: drop any parked copy.
+            worldClient->forgetParkedColumn(meta.chunkX, meta.chunkZ);
 
 #if PLATFORM_PS2 && PLATFORM_MP_DEFERRED_CHUNKS
             const bool keepChunk = worldClient->shouldKeepChunk(meta.chunkX, meta.chunkZ);
@@ -1959,6 +1981,20 @@ void NetClientHandler::handleLevelSound(Packet62LevelSound &packet)
 {
     if (mc == nullptr || mc->theWorld == nullptr || packet.soundName.empty())
         return;
+    // User 15-12: opening a chest on a server sounded twice. TileEntityChest
+    // already plays random.chestopen/chestclosed here when the lid moves (driven
+    // by the server's block event); the server's own copy of that sound arrives
+    // a few ticks later as an echo. Drop the network copy when it comes from a chest.
+    if (packet.soundName == "random.chestopen" || packet.soundName == "random.chestclosed")
+    {
+        const int_t id = mc->theWorld->getBlockId(MathHelper::floor_double(packet.getEffectX()),
+                                                  MathHelper::floor_double(packet.getEffectY()),
+                                                  MathHelper::floor_double(packet.getEffectZ()));
+        if ((Block::chest != nullptr && id == Block::chest->blockID) ||
+            (Block::chestTrapped != nullptr && id == Block::chestTrapped->blockID) ||
+            (Block::enderChest != nullptr && id == Block::enderChest->blockID))
+            return;
+    }
     mc->theWorld->playSoundEffect(
         packet.getEffectX(), packet.getEffectY(), packet.getEffectZ(),
         packet.soundName, packet.volume, packet.getPitch());

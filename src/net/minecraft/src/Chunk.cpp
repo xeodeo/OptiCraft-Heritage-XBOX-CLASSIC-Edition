@@ -1767,6 +1767,48 @@ int_t Chunk::setChunkData(byte_t *abyte0, int_t i, int_t j, int_t k,
 	return k1;
 }
 
+void Chunk::exportNetworkColumn(std::vector<byte_t> &out, int_t &primaryBitMask,
+                                int_t &addBitMask, bool hasSkylight) const
+{
+	primaryBitMask = 0;
+	addBitMask = 0;
+	for (int_t section = 0; section < SECTION_COUNT; ++section)
+	{
+		const ExtendedBlockStorage *storage = storageArrays[section];
+		if (storage == nullptr)
+			continue;
+		primaryBitMask |= 1 << section;
+		if (storage->getBlockMSBArray() != nullptr)
+			addBitMask |= 1 << section;
+	}
+	out.clear();
+	// Same order func_48494_a reads: LSB ids, metadata, block light, [sky light], MSB ids, biomes.
+	for (int_t section = 0; section < SECTION_COUNT; ++section)
+		if ((primaryBitMask & (1 << section)) != 0)
+		{
+			const std::vector<byte_t> &lsb = storageArrays[section]->func_48692_g();
+			out.insert(out.end(), lsb.begin(), lsb.end());
+		}
+	const int nibblePlanes = hasSkylight ? 3 : 2;
+	for (int plane = 0; plane < nibblePlanes; ++plane)
+		for (int_t section = 0; section < SECTION_COUNT; ++section)
+		{
+			if ((primaryBitMask & (1 << section)) == 0)
+				continue;
+			const ExtendedBlockStorage *storage = storageArrays[section];
+			const NibbleArray &array = plane == 0 ? storage->func_48697_j()
+				: plane == 1 ? storage->getBlocklightArray() : storage->getSkylightArray();
+			out.insert(out.end(), array.data.begin(), array.data.end());
+		}
+	for (int_t section = 0; section < SECTION_COUNT; ++section)
+		if ((addBitMask & (1 << section)) != 0)
+		{
+			const NibbleArray *msb = storageArrays[section]->getBlockMSBArray();
+			out.insert(out.end(), msb->data.begin(), msb->data.end());
+		}
+	out.insert(out.end(), blockBiomeArray.begin(), blockBiomeArray.end());
+}
+
 bool Chunk::func_48494_a(const byte_t *bytes, std::size_t length,
 	                    int_t primaryBitMask, int_t addBitMask,
 	                    bool includeBiomeData, std::size_t *bytesConsumed,

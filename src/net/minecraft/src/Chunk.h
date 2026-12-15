@@ -136,6 +136,13 @@ public:
 	                  bool includeBiomeData, std::size_t *bytesConsumed = nullptr,
 	                  bool hasSkylight = true);
 
+	// Inverse of func_48494_a(includeBiomeData=true): writes this column in the
+	// 1.5.2 network layout so WorldClient can park a far multiplayer column
+	// compressed and re-import it unchanged later (the server never resends a
+	// column it still considers loaded).
+	void exportNetworkColumn(std::vector<byte_t> &out, int_t &primaryBitMask,
+	                         int_t &addBitMask, bool hasSkylight) const;
+
 	virtual bool getAreLevelsEmpty(int_t minY, int_t maxY) const;
 	void removeUnknownBlocks();
 	void populateChunk(IChunkProvider *provider, IChunkProvider *generator, int_t chunkX, int_t chunkZ);

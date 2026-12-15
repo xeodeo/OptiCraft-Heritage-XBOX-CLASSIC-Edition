@@ -6,6 +6,8 @@
 #include <string>
 #include <unordered_map>
 #include <vector>
+#include <cstdint>
+#include "platform/PlatformTuning.h"
 
 class ChunkProviderClient;
 class MCHash;
@@ -14,6 +16,17 @@ class WorldBlockPositionType;
 class WorldSettings;
 
 #include "WorldClientEntityIdentity.h"
+
+// Xbox (15-12, user): on a server the far columns the Xbox never draws kept ~5 MB
+// of block and light arrays (server view-distance 6 = 169 columns). They are
+// parked zlib-compressed instead (~5-10 KB each) and re-imported on approach.
+// They cannot simply be dropped: the server never resends a column it still
+// considers loaded, so a dropped one would come back as a hole.
+#if PLATFORM_XBOX && !PLATFORM_MP_DEFERRED_CHUNKS
+#define WORLDCLIENT_PARK_COLUMNS 1
+#else
+#define WORLDCLIENT_PARK_COLUMNS 0
+#endif
 
 class WorldClient : public World
 {
@@ -87,7 +100,34 @@ protected:
 	void onEntityRemoved(Entity *entity) override;
 	void updateWeather() override;
 
+public:
+	// Any packet that edits a column must call this first (no-op unless parked).
+	void ensureColumnUnparked(int_t chunkX, int_t chunkZ);
+	// A full column replace or an unload makes a parked copy obsolete.
+	void forgetParkedColumn(int_t chunkX, int_t chunkZ);
+
 private:
+	void dropResidentColumn(int_t chunkX, int_t chunkZ);
+#if WORLDCLIENT_PARK_COLUMNS
+	void parkDistantColumns();
+	bool parkColumn(Chunk *chunk);
+	bool unparkColumn(ulong_t key);
+	struct ParkedColumn
+	{
+		int_t chunkX = 0, chunkZ = 0;
+		int_t primaryMask = 0, addMask = 0;
+		bool hasSkylight = true;
+		std::size_t rawSize = 0;
+		std::vector<byte_t> compressed;
+	};
+	std::unordered_map<ulong_t, ParkedColumn> parkedColumns;
+	// Columns a packet forced back recently are not re-parked for a while, so a
+	// far redstone clock or another player building cannot thrash zlib.
+	std::unordered_map<ulong_t, std::uint32_t> recentlyUnparked;
+	std::size_t parkedColumnBytes = 0;
+	std::uint32_t parkTick = 0;
+	std::uint32_t parkedTotal = 0, unparkedTotal = 0;
+#endif
 	void trimClientChunkCache();
 	void promoteDeferredChunks(const std::vector<Entity *> *priorityEntities = nullptr);
 	bool promoteDeferredChunk(int_t chunkX, int_t chunkZ);
