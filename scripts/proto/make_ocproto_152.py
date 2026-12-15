@@ -61,6 +61,7 @@ PROTO_DATA_FILES = {
     774: ("blocks-1.21.11.json", "items-1.21.11.json"),
     775: ("blocks-26.1.json", "items-26.1.json"),
     776: ("blocks-26.2-report.json", None),
+    777: ("blocks-26.3-report.json", "items-26.3.json"),
 }
 
 # Direction tables verified against wt-agy-escudo Block*.cpp
