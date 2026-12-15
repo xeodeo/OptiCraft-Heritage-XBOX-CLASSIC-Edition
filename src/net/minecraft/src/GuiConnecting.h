@@ -11,8 +11,8 @@ class ThreadConnectToServer;
 class GuiConnecting : public GuiScreen
 {
 public:
-	// protocolVersion: 0 = Auto, 29 = 1.2.5, 340 = 1.12.2 (translated).
-	GuiConnecting(Minecraft *minecraft, const std::string &host, int_t port, int_t protocolVersion = 29);
+	// protocolVersion: 0 = Auto, 61 = 1.5.2 (native), 340 = 1.12.2 (translated).
+	GuiConnecting(Minecraft *minecraft, const std::string &host, int_t port, int_t protocolVersion = 61);
 	~GuiConnecting() override;
 
 	void updateScreen() override;

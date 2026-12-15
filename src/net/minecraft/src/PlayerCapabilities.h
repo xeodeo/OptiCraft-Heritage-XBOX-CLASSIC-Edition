@@ -16,4 +16,6 @@ public:
 	bool allowFlying;
 	bool isCreativeMode;
 	bool allowEdit;
+	float flySpeed;
+	float walkSpeed;
 };

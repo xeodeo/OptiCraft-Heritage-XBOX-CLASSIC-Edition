@@ -100,7 +100,7 @@ class GuiPlayerInfo;
 class NetClientHandler : public NetHandler
 {
 public:
-    NetClientHandler(Minecraft* minecraft, const std::string& host, int port, int protocolVersion = 29);
+    NetClientHandler(Minecraft* minecraft, const std::string& host, int port, int protocolVersion = 61);
     ~NetClientHandler();
 
     void processReadPackets();
@@ -225,6 +225,19 @@ public:
     void handlePlayerAbilities(Packet202PlayerAbilities &p) override    { handlePlayerAbilities(&p); }
     void handleCloseWindow(Packet101CloseWindow &p) override          { handleCloseWindow(&p); }
     void handleCustomPayload(Packet250CustomPayload &p) override;
+    // Java 1.5.2 (protocol 61) native packet handlers
+    void handleBlockItemSwitch(Packet16BlockItemSwitch &p) override;
+    void handleBlockDestroy(Packet55BlockDestroy &p) override;
+    void handleMapChunks(Packet56MapChunks &p) override;
+    void handleLevelSound(Packet62LevelSound &p) override;
+    void handleWorldParticles(Packet63WorldParticles &p) override;
+    void handleAutoComplete(Packet203AutoComplete &p) override;
+    void handleSetObjective(Packet206SetObjective &p) override;
+    void handleSetScore(Packet207SetScore &p) override;
+    void handleSetDisplayObjective(Packet208SetDisplayObjective &p) override;
+    void handleSetPlayerTeam(Packet209SetPlayerTeam &p) override;
+    void handleSharedKey(Packet252SharedKey &p) override;
+    void handleServerAuthData(Packet253ServerAuthData &p) override;
     // handleErrorMessage already has the correct reference signature above — no wrapper needed.
 
     // Getters

@@ -1769,20 +1769,23 @@ int_t Chunk::setChunkData(byte_t *abyte0, int_t i, int_t j, int_t k,
 
 bool Chunk::func_48494_a(const byte_t *bytes, std::size_t length,
 	                    int_t primaryBitMask, int_t addBitMask,
-	                    bool includeBiomeData, std::size_t *bytesConsumed)
+	                    bool includeBiomeData, std::size_t *bytesConsumed,
+	                    bool hasSkylight)
 {
 	if (bytesConsumed != nullptr)
 		*bytesConsumed = 0u;
 	if (bytes == nullptr)
 		return false;
 
+	// Java 1.5.2 Packet56MapChunks omits the skylight nibble plane when skyLightSent=false (Nether/End).
+	const int nibblePlanes = hasSkylight ? 3 : 2;
 	std::size_t required = 0u;
 	for (int_t section = 0; section < SECTION_COUNT; ++section)
 	{
 		if ((primaryBitMask & (1 << section)) != 0)
 			required += 4096u;
 	}
-	for (int plane = 0; plane < 3; ++plane)
+	for (int plane = 0; plane < nibblePlanes; ++plane)
 	{
 		for (int_t section = 0; section < SECTION_COUNT; ++section)
 		{
@@ -1833,7 +1836,20 @@ bool Chunk::func_48494_a(const byte_t *bytes, std::size_t length,
 	};
 	copyNibblePlane(0);
 	copyNibblePlane(1);
-	copyNibblePlane(2);
+	if (hasSkylight)
+	{
+		copyNibblePlane(2);
+	}
+	else
+	{
+		for (int_t section = 0; section < SECTION_COUNT; ++section)
+		{
+			if ((primaryBitMask & (1 << section)) == 0)
+				continue;
+			NibbleArray &sky = storageArrays[section]->getSkylightArray();
+			std::fill(sky.data.begin(), sky.data.end(), static_cast<byte_t>(0));
+		}
+	}
 
 	for (int_t section = 0; section < SECTION_COUNT; ++section)
 	{

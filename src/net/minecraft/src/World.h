@@ -523,7 +523,7 @@ public:
 	void func_82738_a(long_t l);
 	long_t getTotalWorldTime();
 	long_t getWorldTotalTime();
-	void setWorldTime(long_t l);
+	virtual void setWorldTime(long_t l);
 	long_t getRandomSeed();
 	Random &setRandomSeed(int_t x, int_t z, int_t salt);
 	long_t getWorldTime();

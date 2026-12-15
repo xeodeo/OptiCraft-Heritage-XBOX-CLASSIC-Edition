@@ -5,10 +5,7 @@
 #include "Packet.h"
 #include "Packet1Login.h"
 #include "Packet2ClientProtocol.h"
-#include "Packet2Handshake.h"
 #include "Packet15Place.h"
-#include "Packet21PickupSpawn.h"
-#include "Packet50PreChunk.h"
 #include "Packet102WindowClick.h"
 #include "Packet107CreativeSetSlot.h"
 #include "Packet202PlayerAbilities.h"
@@ -199,12 +196,14 @@ void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size
 		decodeWire61(1, w.buf.data(), w.buf.size(), out);
 		return;
 	}
-	case 2: // Packet2Handshake S->C (temporary in Commit b; Commit c switches NetClientHandler to 252/253)
+	case 2: // Packet2Handshake S->C -> Packet252SharedKey (triggers Packet205ClientCommand(0) -> legacy Packet1Login)
 	{
-		const std::string hash = c.str16BE(64);
+		(void)c.str16BE(64);
 		if (!c.ok)
 			throw std::runtime_error("Legacy29Bridge: malformed Packet2Handshake");
-		out.push_back(std::make_unique<Packet2Handshake>(hash));
+		w.i16(0); // empty sharedSecret
+		w.i16(0); // empty verifyToken
+		decodeWire61(252, w.buf.data(), w.buf.size(), out);
 		return;
 	}
 	case 4: // Packet4UpdateTime: prepend worldAge = 0
@@ -248,13 +247,49 @@ void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size
 		decodeWire61(20, w.buf.data(), w.buf.size(), out);
 		return;
 	}
-	case 21: // Packet21PickupSpawn (kept direct in Commit b until Commit c adds EntityItem in handleVehicleSpawn)
+	case 21: // Packet21PickupSpawn -> Packet23VehicleSpawn(type=2) + Packet40EntityMetadata(slot 10 = ItemStack)
 	{
-		std::string bytes(reinterpret_cast<const char *>(payload29), len29);
-		std::istringstream iss(bytes, std::ios::binary);
-		auto pkt = std::make_unique<Packet21PickupSpawn>();
-		pkt->readPacketData(iss);
-		out.push_back(std::move(pkt));
+		const int32_t eid = c.i32();
+		const int16_t itemId = c.i16();
+		const uint8_t count = c.u8();
+		const int16_t dmg = c.i16();
+		const int32_t x = c.i32();
+		const int32_t y = c.i32();
+		const int32_t z = c.i32();
+		const int8_t rot = c.i8();
+		const int8_t pitch = c.i8();
+		const int8_t roll = c.i8();
+		if (!c.ok)
+			throw std::runtime_error("Legacy29Bridge: malformed Packet21PickupSpawn");
+		w.i32(eid);
+		w.i8(2); // Java 1.5.2 EntityItem vehicle spawn type
+		w.i32(x);
+		w.i32(y);
+		w.i32(z);
+		w.i8(0); // pitch
+		w.i8(0); // yaw
+		w.i32(1); // throwerEntityId > 0 so velocity shorts follow
+		w.i16(static_cast<int16_t>((static_cast<int32_t>(rot) * 8000) / 128));
+		w.i16(static_cast<int16_t>((static_cast<int32_t>(pitch) * 8000) / 128));
+		w.i16(static_cast<int16_t>((static_cast<int32_t>(roll) * 8000) / 128));
+		decodeWire61(23, w.buf.data(), w.buf.size(), out);
+
+		ByteWriter mw;
+		mw.i32(eid);
+		mw.u8(static_cast<uint8_t>((5u << 5) | 10u)); // DataWatcher type 5 (ItemStack), slot 10
+		if (itemId < 0)
+		{
+			mw.i16(-1);
+		}
+		else
+		{
+			mw.i16(itemId);
+			mw.u8(count);
+			mw.i16(dmg);
+			mw.i16(-1); // no NBT in protocol 29 Packet21PickupSpawn
+		}
+		mw.u8(0x7F); // DataWatcher end marker
+		decodeWire61(40, mw.buf.data(), mw.buf.size(), out);
 		return;
 	}
 	case 23: // Packet23VehicleSpawn: insert pitch=0, yaw=0 before throwerEntityId
@@ -333,13 +368,23 @@ void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size
 		decodeWire61(40, w.buf.data(), w.buf.size(), out);
 		return;
 	}
-	case 50: // Packet50PreChunk (kept direct in Commit b until Commit c adds Packet51 unload branch)
+	case 50: // Packet50PreChunk: unload -> Packet51MapChunk(groundUp=1, primary=0); load -> no-op (Packet51 creates chunk)
 	{
-		std::string bytes(reinterpret_cast<const char *>(payload29), len29);
-		std::istringstream iss(bytes, std::ios::binary);
-		auto pkt = std::make_unique<Packet50PreChunk>();
-		pkt->readPacketData(iss);
-		out.push_back(std::move(pkt));
+		const int32_t cx = c.i32();
+		const int32_t cz = c.i32();
+		const uint8_t mode = c.u8();
+		if (!c.ok)
+			throw std::runtime_error("Legacy29Bridge: malformed Packet50PreChunk");
+		if (mode == 0)
+		{
+			w.i32(cx);
+			w.i32(cz);
+			w.u8(1);  // includeInitialize = true
+			w.u16(0); // primaryMask = 0 -> unload
+			w.u16(0); // addMask = 0
+			w.i32(0); // tempLength = 0
+			decodeWire61(51, w.buf.data(), w.buf.size(), out);
+		}
 		return;
 	}
 	case 51: // Packet51MapChunk: drop unused int field_48178_h between compLen and bytes
@@ -542,17 +587,6 @@ bool encodePacket61ToWire29(Packet *packet, uint8_t &outId29, std::vector<uint8_
 	outPayload29.clear();
 	if (packet == nullptr)
 		return false;
-
-	// Temporary Commit (b) compatibility: ThreadConnectToServer still sends Packet2Handshake
-	// until Commit (c) switches it to Packet2ClientProtocol.
-	if (auto *hs = dynamic_cast<Packet2Handshake *>(packet))
-	{
-		ByteWriter w;
-		w.str16BE(hs->username);
-		outId29 = 2;
-		outPayload29 = std::move(w.buf);
-		return true;
-	}
 
 	const int_t pid = packet->getPacketId();
 	ByteWriter w;

@@ -20,7 +20,7 @@
 #include "protocol/ProtocolRegistry.h"
 #include "Minecraft.h"
 #include "NetClientHandler.h"
-#include "Packet2Handshake.h"
+#include "Packet2ClientProtocol.h"
 #include "Session.h"
 #include "java/String.h"
 
@@ -52,9 +52,8 @@ void ThreadConnectToServer::start()
 {
 #if PLATFORM_PS2
 	constexpr int kConnectPriority = Ps2ThreadPriority::kNetwork;
-	// 64 KiB when targeting 1.12.2 / Auto so pre-connect StrictCa token refresh
-	// (dead-RTC safety) has full Mbed TLS X.509 stack headroom before TCP connect.
-	const std::size_t stackBytes = (protocol != 29) ? (64 * 1024) : (32 * 1024);
+	// 64 KiB for 1.5.2 native (61), 1.12.2, and Auto so Mbed TLS RSA/AES/X.509 has full stack headroom.
+	const std::size_t stackBytes = 64 * 1024;
 #else
 	constexpr int kConnectPriority = 64;
 	const std::size_t stackBytes = 32 * 1024;
@@ -171,7 +170,10 @@ void ThreadConnectToServer::run()
 			delete handler;
 			return;
 		}
-		handler->addToSendQueue(new Packet2Handshake(mc->session->username));
+		// Java 1.5.2 (proto 61): open login with Packet2ClientProtocol(61, user, host, port).
+		// Legacy adapters translate this via Legacy29Bridge back to Packet2Handshake(user).
+		handler->addToSendQueue(new Packet2ClientProtocol(
+		    static_cast<int_t>(protocol::kNativeProtocol), mc->session->username, hostName, port));
 		std::lock_guard<PlatformMutex> guard(resultLock);
 		resultHandler = handler;
 	}

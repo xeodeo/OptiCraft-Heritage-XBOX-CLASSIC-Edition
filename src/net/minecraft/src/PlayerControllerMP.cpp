@@ -12,7 +12,9 @@
 #include "InventoryPlayer.h"
 #include "ItemStack.h"
 #include "Minecraft.h"
+#include "MovingObjectPosition.h"
 #include "NetClientHandler.h"
+#include "Vec3D.h"
 #include "Packet102WindowClick.h"
 #include "Packet11PlayerPosition.h"
 #include "EntityLiving.h"
@@ -227,7 +229,14 @@ void PlayerControllerMP::syncCurrentPlayItem()
 bool PlayerControllerMP::sendPlaceBlock(EntityPlayer *entityplayer, World *world, ItemStack *itemstack, int_t i, int_t j, int_t k, int_t l)
 {
 	syncCurrentPlayItem();
-	netClientHandler->addToSendQueue(new Packet15Place(i, j, k, l, entityplayer->inventory->getCurrentItem()));
+	float fx = 0.5f, fy = 0.5f, fz = 0.5f;
+	if (mc != nullptr && mc->objectMouseOver != nullptr && mc->objectMouseOver->hitVec != nullptr)
+	{
+		fx = static_cast<float>(mc->objectMouseOver->hitVec->xCoord - static_cast<double>(i));
+		fy = static_cast<float>(mc->objectMouseOver->hitVec->yCoord - static_cast<double>(j));
+		fz = static_cast<float>(mc->objectMouseOver->hitVec->zCoord - static_cast<double>(k));
+	}
+	netClientHandler->addToSendQueue(new Packet15Place(i, j, k, l, entityplayer->inventory->getCurrentItem(), fx, fy, fz));
 	if (!creativeMode || itemstack == nullptr)
 		return PlayerController::sendPlaceBlock(entityplayer, world, itemstack, i, j, k, l);
 
@@ -295,7 +304,7 @@ ItemStack *PlayerControllerMP::handleWindowClick(int_t i, int_t j, int_t k, bool
 {
 	short_t word0 = entityplayer->craftingInventory->getNextTransactionID(entityplayer->inventory);
 	ItemStack *itemstack = PlayerController::handleWindowClick(i, j, k, flag, entityplayer);
-	netClientHandler->addToSendQueue(new Packet102WindowClick(i, j, k, flag, itemstack, word0));
+	netClientHandler->addToSendQueue(new Packet102WindowClick(i, j, k, flag ? 1 : 0, itemstack, word0));
 	MC_LOG_WARN("dupe", "TX WindowClick win=%d slot=%d button=%d shift=%d action=%d\n", i, j, k, (int)flag, (int)word0);
 	return itemstack;
 }

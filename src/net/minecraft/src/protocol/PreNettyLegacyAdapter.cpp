@@ -518,14 +518,14 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 				if (!readWireString16(is, user) || !readBe64(is, seed) || !readByte(is, db)) return nullptr;
 				dim = static_cast<int8_t>(db);
 			}
-			else if (targetProto_ <= 28) // b1.8..1.2.3
+			else if (targetProto_ <= 29) // b1.8..1.2.5
 			{
 				if (!readWireString16(is, user)) return nullptr;
 				if (targetProto_ <= 23 && !readBe64(is, seed)) return nullptr;
 				if (targetProto_ >= 23 && !readWireString16(is, level)) return nullptr;
 				uint8_t db = 0, dfb = 0, hb = 0, mp = 0;
 				if (!readBe32(is, mode)) return nullptr;
-				if (targetProto_ == 28)
+				if (targetProto_ == 28 || targetProto_ == 29)
 				{
 					if (!readBe32(is, dim)) return nullptr;
 				}
@@ -1188,8 +1188,8 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 		}
 		default:
 		{
-			// Fallback: drain native-compatible packets verbatim when versions match (e.g. 28)
-			if (targetProto_ == 28)
+			// Fallback: drain native-compatible packets verbatim when versions match (28/29)
+			if (targetProto_ == 28 || targetProto_ == 29)
 			{
 				// Unget id and let Packet::readPacket consume it
 				is.putback(static_cast<char>(id));

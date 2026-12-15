@@ -17,7 +17,7 @@ class ThreadConnectToServer
 {
 public:
 	ThreadConnectToServer(GuiConnecting *guiconnecting, Minecraft *minecraft, const std::string &s, int_t i,
-	                      int_t protocolVersion = 29);
+	                      int_t protocolVersion = 61);
 	~ThreadConnectToServer();
 
 	void start();

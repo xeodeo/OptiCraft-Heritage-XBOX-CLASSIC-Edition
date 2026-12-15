@@ -128,7 +128,7 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 	MC_LOG_INFO("proto", "connect start: proto=%d (%s) port=%d freeRamKb=%ld\n",
 	            static_cast<int>(protocolVersion), protoName.c_str(), static_cast<int>(port), freeBeforeKb);
 
-	const char *modeLabel = "native-29";
+	const char *modeLabel = "native";
 	if (protocol::isBedrockProtocol(static_cast<int>(protocolVersion)))
 	{
 		// Bedrock uses RakNet over UDP (no TCP socket).
@@ -204,9 +204,10 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 #if PLATFORM_WII || PLATFORM_PS2 || PLATFORM_XBOX
 #if PLATFORM_PS2
 	constexpr int kNetworkThreadPriority = Ps2ThreadPriority::kNetwork;
-	// 1.12.2 online-mode join runs StrictCa Mbed TLS + X.509 on the read thread.
+	// 1.12.2 and native 1.5.2 (61) run mbedTLS RSA/AES/X.509 on the network threads.
 	const std::size_t readStackSize =
-		(protocolVersion == translator340::kTargetProtocol) ? (64 * 1024) : (32 * 1024);
+		(protocolVersion == translator340::kTargetProtocol ||
+		 protocolVersion == protocol::kNativeProtocol) ? (64 * 1024) : (32 * 1024);
 	constexpr std::size_t writeStackSize = 32 * 1024;
 #elif PLATFORM_WII || PLATFORM_XBOX
 	constexpr int kNetworkThreadPriority = 64;
@@ -287,6 +288,11 @@ NetworkManager::~NetworkManager()
 	}
 	protocolAdapter_.reset();
 	translatorConn.reset();
+	nativeCryptoInStream_.reset();
+	nativeCryptoOutStream_.reset();
+	nativeCryptoInBuf_.reset();
+	nativeCryptoOutBuf_.reset();
+	nativeEncryption_.reset();
 	adapterCryptoInStream_.reset();
 	adapterCryptoOutStream_.reset();
 	adapterCryptoInBuf_.reset();
@@ -311,6 +317,12 @@ void NetworkManager::addToSendQueue(Packet *packet)
 	else
 		dataPackets.emplace_back(std::move(ownedPacket));
 	wakeThreads();
+}
+
+void NetworkManager::setNativeEncryption(std::unique_ptr<EncryptionAdapter_189> enc)
+{
+	std::lock_guard<PlatformMutex> streamGuard(writeStreamLock_);
+	nativeEncryption_ = std::move(enc);
 }
 
 void NetworkManager::enableAdapterEncryption()
@@ -377,7 +389,12 @@ bool NetworkManager::sendPacket()
 			std::ostringstream dummyOut;
 			std::ostream &writeOs = customTransport
 			    ? static_cast<std::ostream &>(dummyOut)
-			    : (adapterEncryptionActive_.load(std::memory_order_acquire) ? *adapterCryptoOutStream_ : *socketOutputStream);
+			    : (adapterEncryptionActive_.load(std::memory_order_acquire)
+			           ? *adapterCryptoOutStream_
+			           : (nativeOutputEncrypted_.load(std::memory_order_acquire)
+			                  ? *nativeCryptoOutStream_
+			                  : *socketOutputStream));
+			const int_t sentId = packet->getPacketId();
 			if (translatorConn != nullptr)
 				translatorConn->writeTranslated(packet.get(), writeOs);
 			else if (protocolAdapter_ != nullptr)
@@ -386,7 +403,22 @@ bool NetworkManager::sendPacket()
 				Packet::writePacket(packet.get(), writeOs);
 			if (!customTransport && !writeOs.good())
 				throw std::runtime_error("Failed to write network packet");
-			field_28144_e[packet->getPacketId()] += packet->getPacketSize() + 1;
+			// Java 1.5.2 TcpConnection.java:105-110: flush plaintext Packet252SharedKey C->S,
+			// then wrap the output stream in AES-128-CFB8 so all subsequent packets go encrypted.
+			if (!customTransport && translatorConn == nullptr && protocolAdapter_ == nullptr &&
+			    sentId == 252 && nativeEncryption_ != nullptr &&
+			    !nativeOutputEncrypted_.load(std::memory_order_acquire))
+			{
+				writeOs.flush();
+				if (!writeOs.good())
+					throw std::runtime_error("Failed to flush native Packet252SharedKey");
+				nativeCryptoOutBuf_ = std::make_unique<CryptoOStreamBuf189>(
+				    socketOutputStream->rdbuf(), nativeEncryption_.get());
+				nativeCryptoOutStream_ = std::make_unique<std::ostream>(nativeCryptoOutBuf_.get());
+				nativeOutputEncrypted_.store(true, std::memory_order_release);
+				MC_LOG_INFO("proto", "native 61 output encryption enabled\n");
+			}
+			field_28144_e[sentId] += packet->getPacketSize() + 1;
 			flag = true;
 		}
 
@@ -406,7 +438,11 @@ bool NetworkManager::sendPacket()
 			std::ostringstream dummyOut;
 			std::ostream &writeOs = customTransport
 			    ? static_cast<std::ostream &>(dummyOut)
-			    : (adapterEncryptionActive_.load(std::memory_order_acquire) ? *adapterCryptoOutStream_ : *socketOutputStream);
+			    : (adapterEncryptionActive_.load(std::memory_order_acquire)
+			           ? *adapterCryptoOutStream_
+			           : (nativeOutputEncrypted_.load(std::memory_order_acquire)
+			                  ? *nativeCryptoOutStream_
+			                  : *socketOutputStream));
 			if (translatorConn != nullptr)
 				translatorConn->writeTranslated(packet1.get(), writeOs);
 			else if (protocolAdapter_ != nullptr)
@@ -474,7 +510,11 @@ bool NetworkManager::readPacket()
 			if (socketInputStream == nullptr)
 				return false;
 
-			std::istream &readIs = encryptedBeforeRead ? *adapterCryptoInStream_ : *socketInputStream;
+			std::istream &readIs = encryptedBeforeRead
+			    ? *adapterCryptoInStream_
+			    : (nativeInputEncrypted_.load(std::memory_order_acquire)
+			           ? *nativeCryptoInStream_
+			           : *socketInputStream);
 			if (translatorConn != nullptr)
 			{
 				packet = translatorConn->readOneTranslated(readIs);
@@ -494,6 +534,18 @@ bool NetworkManager::readPacket()
 			else
 			{
 				packet = Packet::readPacket(readIs, serverHandler);
+				// Java 1.5.2 TcpConnection.java:190-195: server sends Packet252SharedKey in
+				// plaintext and switches its output to AES-128-CFB8 immediately after.
+				if (packet != nullptr && packet->getPacketId() == 252 &&
+				    nativeEncryption_ != nullptr &&
+				    !nativeInputEncrypted_.load(std::memory_order_acquire))
+				{
+					nativeCryptoInBuf_ = std::make_unique<CryptoIStreamBuf189>(
+					    socketInputStream->rdbuf(), nativeEncryption_.get());
+					nativeCryptoInStream_ = std::make_unique<std::istream>(nativeCryptoInBuf_.get());
+					nativeInputEncrypted_.store(true, std::memory_order_release);
+					MC_LOG_INFO("proto", "native 61 input encryption enabled\n");
+				}
 			}
 		}
 #if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS

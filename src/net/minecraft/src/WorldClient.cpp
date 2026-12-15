@@ -129,10 +129,26 @@ WorldClient::~WorldClient()
 	delete entityHash;
 }
 
+void WorldClient::setWorldTime(long_t time)
+{
+	// Servers with gamerule doDaylightCycle=false encode frozen time as negative dayTime.
+	if (time < 0LL)
+	{
+		time = -time;
+		getGameRules().setOrCreateGameRule("doDaylightCycle", "false");
+	}
+	else
+	{
+		getGameRules().setOrCreateGameRule("doDaylightCycle", "true");
+	}
+	World::setWorldTime(time);
+}
+
 void WorldClient::tick()
 {
 	func_82738_a(JavaArithmetic::longAdd(getTotalWorldTime(), 1LL));
-	setWorldTime(JavaArithmetic::longAdd(getWorldTime(), 1LL));
+	if (!getGameRules().hasRule("doDaylightCycle") || getGameRules().getGameRuleBooleanValue("doDaylightCycle"))
+		World::setWorldTime(JavaArithmetic::longAdd(getWorldTime(), 1LL));
 #if PLATFORM_PS2 || PLATFORM_XBOX
 	// This override does not run World::tick(). Advance the client-only weather
 	// interpolation once per tick, including expiration of lightning flashes.

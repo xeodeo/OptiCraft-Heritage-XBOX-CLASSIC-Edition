@@ -20,6 +20,7 @@
 #include "Packet18Animation.h"
 #include "Packet19EntityAction.h"
 #include "Packet202PlayerAbilities.h"
+#include "Packet205ClientCommand.h"
 #include "Packet3Chat.h"
 #include "Packet9Respawn.h"
 #include "StatBase.h"
@@ -204,12 +205,8 @@ void EntityClientPlayerMP::swingItem()
 
 void EntityClientPlayerMP::respawnPlayer()
 {
-	WorldType *terrainType = worldObj != nullptr && worldObj->getWorldInfo() != nullptr
-		? worldObj->getWorldInfo()->getTerrainType()
-		: WorldType::DEFAULT;
-	const int_t difficulty = worldObj != nullptr ? worldObj->difficultySetting : 0;
-	const int_t worldHeight = worldObj != nullptr ? worldObj->getHeight() : 256;
-	sendQueue->addToSendQueue(new Packet9Respawn(dimension, static_cast<byte_t>(difficulty), terrainType, worldHeight, 0));
+	// Java 1.5.2 (proto 61, EntityClientPlayerMP.java:181): respawn request is Packet205ClientCommand(1).
+	sendQueue->addToSendQueue(new Packet205ClientCommand(1));
 }
 
 void EntityClientPlayerMP::damageEntity(int_t i)

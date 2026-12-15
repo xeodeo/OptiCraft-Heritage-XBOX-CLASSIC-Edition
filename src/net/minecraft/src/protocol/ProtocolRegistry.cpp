@@ -17,16 +17,16 @@ const std::vector<ProtocolDescriptor> &buildProtocolList()
 	static const std::vector<ProtocolDescriptor> kProtocols = {
 	    {kAutoProtocol, "Auto (Detect)", "AUTO", ProtocolEra::Auto, ProtocolFamily::Native125, true, 25565},
 
-	    // Native & Pre-Netty Legacy
-	    {kNativeProtocol, "1.2.5 (Native)", "1.2.5", ProtocolEra::Legacy, ProtocolFamily::Native125, true, 25565},
+	    // Native 1.5.2 (61) & Pre-Netty Legacy
+	    {kNativeProtocol, "1.5.2 (Native)", "1.5.2", ProtocolEra::Legacy, ProtocolFamily::Native125, true, 25565},
 	    {14, "Beta 1.7.3", "b1.7.3", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {17, "Beta 1.8.1", "b1.8.1", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {22, "1.0.0", "1.0", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {23, "1.1", "1.1", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {28, "1.2.3", "1.2.3", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
+	    {29, "1.2.5", "1.2.5", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {39, "1.3.2", "1.3.2", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {51, "1.4.7", "1.4.7", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
-	    {61, "1.5.2", "1.5.2", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {78, "1.6.4", "1.6.4", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 
 	    // Pre-Flattening Netty (1.7.2 - 1.12.2)
@@ -538,8 +538,8 @@ bool isPreNettyProtocol(int id)
 {
 	switch (id)
 	{
-	case 14: case 17: case 18: case 22: case 23: case 28:
-	case 39: case 49: case 51: case 60: case 61: case 73: case 74: case 78:
+	case 14: case 17: case 18: case 22: case 23: case 28: case 29:
+	case 39: case 49: case 51: case 60: case 73: case 74: case 78:
 		return true;
 	default:
 		break;

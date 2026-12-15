@@ -10,7 +10,8 @@ namespace protocol
 {
 
 constexpr int kAutoProtocol = 0;
-constexpr int kNativeProtocol = 29;
+// Java 1.5.2 (protocol 61) is the native client wire protocol for this 1.5.2 branch.
+constexpr int kNativeProtocol = 61;
 constexpr int kProtocol172 = 4;
 constexpr int kProtocol1710 = 5;
 constexpr int kProtocol189 = 47;

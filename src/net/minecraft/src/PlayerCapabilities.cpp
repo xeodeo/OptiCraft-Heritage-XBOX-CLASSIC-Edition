@@ -3,7 +3,8 @@
 #include "NBTTagCompound.h"
 
 PlayerCapabilities::PlayerCapabilities() :
-	disableDamage(false), isFlying(false), allowFlying(false), isCreativeMode(false), allowEdit(true)
+	disableDamage(false), isFlying(false), allowFlying(false), isCreativeMode(false), allowEdit(true),
+	flySpeed(0.05f), walkSpeed(0.1f)
 {
 }
 
@@ -15,6 +16,8 @@ void PlayerCapabilities::writeCapabilitiesToNBT(NBTTagCompound *compound) const
 	abilities->setBoolean("mayfly", allowFlying);
 	abilities->setBoolean("instabuild", isCreativeMode);
 	abilities->setBoolean("mayBuild", allowEdit);
+	abilities->setFloat("flySpeed", flySpeed);
+	abilities->setFloat("walkSpeed", walkSpeed);
 	compound->setTag("abilities", abilities);
 }
 
@@ -31,4 +34,9 @@ void PlayerCapabilities::readCapabilitiesFromNBT(NBTTagCompound *compound)
 	allowFlying = abilities->getBoolean("mayfly");
 	isCreativeMode = abilities->getBoolean("instabuild");
 	allowEdit = abilities->hasKey("mayBuild") ? abilities->getBoolean("mayBuild") : true;
+	if (abilities->hasKey("flySpeed"))
+	{
+		flySpeed = abilities->getFloat("flySpeed");
+		walkSpeed = abilities->getFloat("walkSpeed");
+	}
 }

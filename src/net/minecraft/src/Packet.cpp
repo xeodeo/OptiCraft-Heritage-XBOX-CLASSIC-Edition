@@ -15,7 +15,6 @@
 #include "Packet0KeepAlive.h"
 #include "Packet1Login.h"
 #include "Packet2ClientProtocol.h"
-#include "Packet2Handshake.h"
 #include "Packet3Chat.h"
 #include "Packet4UpdateTime.h"
 #include "Packet5PlayerInventory.h"
@@ -34,7 +33,6 @@
 #include "Packet18Animation.h"
 #include "Packet19EntityAction.h"
 #include "Packet20NamedEntitySpawn.h"
-#include "Packet21PickupSpawn.h"
 #include "Packet22Collect.h"
 #include "Packet23VehicleSpawn.h"
 #include "Packet24MobSpawn.h"
@@ -55,7 +53,6 @@
 #include "Packet41EntityEffect.h"
 #include "Packet42RemoveEntityEffect.h"
 #include "Packet43Experience.h"
-#include "Packet50PreChunk.h"
 #include "Packet51MapChunk.h"
 #include "Packet52MultiBlockChange.h"
 #include "Packet53BlockChange.h"
@@ -237,20 +234,10 @@ void Packet::addIdClassMapping(int_t id, bool clientPacket, bool serverPacket, s
 int_t Packet::getPacketId() const
 {
 	initPacketMappings();
-	const std::type_index ti(typeid(*this));
-	auto it = packetClassToIdMap.find(ti);
-	if (it != packetClassToIdMap.end())
-		return it->second;
-	// Temporary Phase A Commit (b) class->id aliases so NetworkManager::getPacketId()
-	// still recognizes legacy protocol-29 Packet2Handshake / Packet21PickupSpawn /
-	// Packet50PreChunk emitted before Commit (c) switches the client handshake & handlers.
-	if (ti == std::type_index(typeid(Packet2Handshake)))
-		return 2;
-	if (ti == std::type_index(typeid(Packet21PickupSpawn)))
-		return 21;
-	if (ti == std::type_index(typeid(Packet50PreChunk)))
-		return 50;
-	throw std::runtime_error("Unregistered packet class");
+	auto it = packetClassToIdMap.find(std::type_index(typeid(*this)));
+	if (it == packetClassToIdMap.end())
+		throw std::runtime_error("Unregistered packet class");
+	return it->second;
 }
 
 std::unique_ptr<Packet> Packet::getNewPacket(int_t id)

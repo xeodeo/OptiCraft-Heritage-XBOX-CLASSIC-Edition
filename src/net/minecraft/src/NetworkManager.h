@@ -25,6 +25,7 @@ class Socket;
 class NetHandler;
 class Packet;
 class Translator340Connection;
+class EncryptionAdapter_189;
 class CryptoIStreamBuf189;
 class CryptoOStreamBuf189;
 #if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
@@ -42,14 +43,18 @@ class IProtocolAdapter;
 class NetworkManager
 {
 public:
-	// protocolVersion: 29 = native 1.2.5 framing; 340 = 1.12.2 via
+	// protocolVersion: 61 = native Java 1.5.2 framing; 340 = 1.12.2 via
 	// ProtocolTranslator340; any other supported ID uses erluza's
 	// protocol::IProtocolAdapter (decided before the threads start).
 	NetworkManager(const std::string &host, int_t port, const std::string &s, NetHandler *nethandler,
-	               int_t protocolVersion = 29);
+	               int_t protocolVersion = 61);
 	~NetworkManager();
 
 	void addToSendQueue(Packet *packet);
+	// Protocol 61 native AES-128-CFB8 key exchange (TcpConnection.java:105,190):
+	// installs shared-secret cipher before Packet252SharedKey C->S is queued; output
+	// encrypts after flushing Packet252 C->S and input decrypts after reading Packet252 S->C.
+	void setNativeEncryption(std::unique_ptr<EncryptionAdapter_189> enc);
 	void processReadPackets();
 	void wakeThreads();
 	void networkShutdown(const std::string &s, const std::vector<std::string> &aobj);
@@ -147,6 +152,14 @@ private:
 	std::unique_ptr<CryptoOStreamBuf189> adapterCryptoOutBuf_;
 	std::unique_ptr<std::istream> adapterCryptoInStream_;
 	std::unique_ptr<std::ostream> adapterCryptoOutStream_;
+	// Native Java 1.5.2 (protocol 61) asymmetric stream encryption (TcpConnection.java:105,190).
+	std::unique_ptr<EncryptionAdapter_189> nativeEncryption_;
+	std::atomic_bool nativeInputEncrypted_{false};
+	std::atomic_bool nativeOutputEncrypted_{false};
+	std::unique_ptr<CryptoIStreamBuf189> nativeCryptoInBuf_;
+	std::unique_ptr<CryptoOStreamBuf189> nativeCryptoOutBuf_;
+	std::unique_ptr<std::istream> nativeCryptoInStream_;
+	std::unique_ptr<std::ostream> nativeCryptoOutStream_;
 #if PLATFORM_PS2 && defined(PLATFORM_CONSOLE_TLS) && PLATFORM_CONSOLE_TLS
 	std::streambuf *rawInputBuf = nullptr;
 	std::streambuf *rawOutputBuf = nullptr;

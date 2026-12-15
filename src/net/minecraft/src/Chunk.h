@@ -130,9 +130,11 @@ public:
 	// when the supplied buffer is shorter than the masks require and leaves data
 	// already copied into earlier sections untouched, matching stream semantics
 	// while preventing out-of-bounds reads in C++.
+	// Protocol 61 Packet56MapChunks sets skyLightSent=false in Nether/End (2 nibble planes instead of 3).
 	bool func_48494_a(const byte_t *bytes, std::size_t length,
 	                  int_t primaryBitMask, int_t addBitMask,
-	                  bool includeBiomeData, std::size_t *bytesConsumed = nullptr);
+	                  bool includeBiomeData, std::size_t *bytesConsumed = nullptr,
+	                  bool hasSkylight = true);
 
 	virtual bool getAreLevelsEmpty(int_t minY, int_t maxY) const;
 	void removeUnknownBlocks();

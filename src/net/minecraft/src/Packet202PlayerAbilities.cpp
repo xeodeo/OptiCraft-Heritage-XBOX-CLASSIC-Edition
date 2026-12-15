@@ -11,8 +11,8 @@ Packet202PlayerAbilities::Packet202PlayerAbilities(const PlayerCapabilities *cap
 	isFlying = capabilities->isFlying;
 	allowFlying = capabilities->allowFlying;
 	isCreativeMode = capabilities->isCreativeMode;
-	flySpeed = 0.05f;
-	walkSpeed = 0.1f;
+	flySpeed = capabilities->flySpeed;
+	walkSpeed = capabilities->walkSpeed;
 }
 
 void Packet202PlayerAbilities::readPacketData(std::istream &is)

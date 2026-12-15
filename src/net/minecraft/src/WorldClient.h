@@ -23,6 +23,8 @@ public:
 	~WorldClient() override;
 
 	void tick() override;
+	// Java 1.6+/1.5.2 convention: negative Packet4UpdateTime freezes daylight cycle at abs(time).
+	void setWorldTime(long_t time) override;
 	void invalidateBlockReceiveRegion(int_t minX, int_t minY, int_t minZ,
 	                                  int_t maxX, int_t maxY, int_t maxZ);
 	void setSpawnLocation() override;

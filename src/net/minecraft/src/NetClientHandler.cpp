@@ -21,6 +21,9 @@
 #include "StatFileWriter.h"
 #include "GuiDownloadTerrain.h"
 #include "EntityItem.h"
+#include "EntityItemFrame.h"
+#include "EntityWitherSkull.h"
+#include "EntityFireworkRocket.h"
 #include "EntityXPOrb.h"
 #include "ItemStack.h"
 #include "EntityMinecart.h"
@@ -144,6 +147,34 @@
 #include "MerchantRecipeList.h"
 #include "TileEntityBeacon.h"
 #include "TileEntityHopper.h"
+#include "TileEntityDropper.h"
+#include "TileEntityCommandBlock.h"
+#include "TileEntitySkull.h"
+#include "EncryptionAdapter_189.h"
+#include "MicrosoftAccount.h"
+#include "GameSettings.h"
+#include "scoreboard/Scoreboard.h"
+#include "scoreboard/Score.h"
+#include "scoreboard/ScoreObjective.h"
+#include "scoreboard/ScoreObjectiveCriteria.h"
+#include "scoreboard/ScorePlayerTeam.h"
+#include "Packet16BlockItemSwitch.h"
+#include "Packet55BlockDestroy.h"
+#include "Packet56MapChunks.h"
+#include "Packet62LevelSound.h"
+#include "Packet63WorldParticles.h"
+#include "Packet203AutoComplete.h"
+#include "Packet204ClientInfo.h"
+#include "Packet205ClientCommand.h"
+#include "Packet206SetObjective.h"
+#include "Packet207SetScore.h"
+#include "Packet208SetDisplayObjective.h"
+#include "Packet209SetPlayerTeam.h"
+#include "Packet252SharedKey.h"
+#include "Packet253ServerAuthData.h"
+#if PLATFORM_PS2 && PLATFORM_MP_DEFERRED_CHUNKS
+#include <zlib.h>
+#endif
 #include <sstream>
 #include "Packet61DoorChange.h"
 #include "Packet200Statistic.h"
@@ -212,7 +243,7 @@ void NetClientHandler::handleLogin(Packet1Login* packet)
     platformMemoryCheckpoint("login controller");
     
     WorldType::initialize();
-    WorldSettings settings(0LL, packet->serverMode, false, false, packet->terrainType != nullptr ? packet->terrainType : WorldType::DEFAULT);
+    WorldSettings settings(0LL, packet->serverMode, false, packet->hardcoreMode, packet->terrainType != nullptr ? packet->terrainType : WorldType::DEFAULT);
     worldClient = new WorldClient(this, settings, packet->dimension, packet->difficultySetting);
     worldClient->multiplayerWorld = true;
     platformMemoryCheckpoint("login WorldClient");
@@ -233,6 +264,13 @@ void NetClientHandler::handleLogin(Packet1Login* packet)
     mc->thePlayer->entityId = packet->protocolVersion;
     currentServerMaxPlayers = static_cast<int_t>(static_cast<unsigned char>(packet->maxPlayers));
     static_cast<PlayerControllerMP *>(mc->playerController)->setCreative(packet->serverMode == 1);
+    // Java 1.5.2 NetClientHandler.java:320: announce client settings and vanilla brand after login.
+    const int_t renderDist = (mc->gameSettings != nullptr) ? mc->gameSettings->renderDistance : 1;
+    const int_t diffSetting = (mc->gameSettings != nullptr) ? mc->gameSettings->difficulty : 2;
+    addToSendQueue(new Packet204ClientInfo("en_US", renderDist, 0, true, diffSetting, true));
+    const std::string brand = "vanilla";
+    addToSendQueue(Packet250CustomPayload::make(
+        "MC|Brand", std::vector<byte_t>(brand.begin(), brand.end())));
 }
 
 void NetClientHandler::handlePickupSpawn(Packet21PickupSpawn* packet)
@@ -267,7 +305,10 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
     
     if (packet->type == 10)
     {
-        entity = new EntityMinecart(worldClient, posX, posY, posZ, 0);
+        // Java 1.5.2 (proto 61): type 10 spawns all minecart variants using throwerEntityId as subtype
+        // (0=rideable, 1=chest, 2=furnace, 3=tnt, 4=spawner, 5=hopper).
+        entity = EntityMinecart::createMinecart(worldClient, posX, posY, posZ, packet->throwerEntityId);
+        packet->throwerEntityId = 0;
     }
     else if (packet->type == 11)
     {
@@ -276,6 +317,11 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
     else if (packet->type == 12)
     {
         entity = new EntityMinecart(worldClient, posX, posY, posZ, 2);
+    }
+    else if (packet->type == 2)
+    {
+        // Java 1.5.2 (proto 61): ground items spawn via Packet23(type=2) + Packet40(slot 10 = ItemStack).
+        entity = new EntityItem(worldClient, posX, posY, posZ, new ItemStack(Block::stone->blockID, 1, 0));
     }
     else if (packet->type == 90)
     {
@@ -317,6 +363,16 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
         );
         packet->throwerEntityId = 0;
     }
+    else if (packet->type == 66)
+    {
+        entity = new EntityWitherSkull(
+            worldClient, posX, posY, posZ,
+            (double)packet->speedX / 8000.0,
+            (double)packet->speedY / 8000.0,
+            (double)packet->speedZ / 8000.0
+        );
+        packet->throwerEntityId = 0;
+    }
     else if (packet->type == 62)
     {
         entity = new EntityEgg(worldClient, posX, posY, posZ);
@@ -329,6 +385,11 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
     else if (packet->type == 75)
     {
         entity = new EntityExpBottle(worldClient, posX, posY, posZ);
+        packet->throwerEntityId = 0;
+    }
+    else if (packet->type == 76)
+    {
+        entity = new EntityFireworkRocket(worldClient, posX, posY, posZ, nullptr);
         packet->throwerEntityId = 0;
     }
     else if (packet->type == 1)
@@ -345,11 +406,19 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
     }
     else if (packet->type == 70)
     {
-        entity = new EntityFallingSand(worldClient, posX, posY, posZ, Block::sand->blockID);
+        // Java 1.5.2 (proto 61): data encodes blockId in low 16 bits and metadata in high 16 bits.
+        const int_t fallingBlockId = (packet->throwerEntityId != 0) ? (packet->throwerEntityId & 0xFFFF) : Block::sand->blockID;
+        const int_t fallingMeta = (packet->throwerEntityId != 0) ? (packet->throwerEntityId >> 16) : 0;
+        entity = new EntityFallingSand(worldClient, posX, posY, posZ, fallingBlockId, fallingMeta);
+        packet->throwerEntityId = 0;
     }
     else if (packet->type == 71)
     {
-        entity = new EntityFallingSand(worldClient, posX, posY, posZ, Block::gravel->blockID);
+        // Java 1.5.2 (proto 61): type 71 is EntityItemFrame (replaces 1.2.5 falling gravel).
+        entity = new EntityItemFrame(worldClient,
+                                     static_cast<int>(posX), static_cast<int>(posY), static_cast<int>(posZ),
+                                     packet->throwerEntityId);
+        packet->throwerEntityId = 0;
     }
     else if (packet->type == 74)
     {
@@ -361,8 +430,11 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
         entity->serverPosX = packet->xPosition;
         entity->serverPosY = packet->yPosition;
         entity->serverPosZ = packet->zPosition;
-        entity->rotationYaw = 0.0f;
-        entity->rotationPitch = 0.0f;
+        if (packet->type != 71)
+        {
+            entity->rotationPitch = static_cast<float>(packet->pitch * 360) / 256.0f;
+            entity->rotationYaw = static_cast<float>(packet->yaw * 360) / 256.0f;
+        }
 
         const std::vector<Entity *> parts = entity->getParts();
         if (!parts.empty())
@@ -514,6 +586,9 @@ void NetClientHandler::handleNamedEntitySpawn(Packet20NamedEntitySpawn* packet)
     
     otherPlayer->setPositionAndRotation(posX, posY, posZ, yaw, pitch);
     worldClient->addEntityToWorld(packet->entityId, otherPlayer);
+    auto meta = packet->getWatchedMetadata();
+    if (!meta.empty())
+        otherPlayer->getDataWatcher()->updateWatchedObjectsFromList(meta);
 }
 
 void NetClientHandler::handleEntityTeleport(Packet34EntityTeleport* packet)
@@ -573,7 +648,10 @@ void NetClientHandler::handleEntityHeadRotation(Packet35EntityHeadRotation* pack
 
 void NetClientHandler::handleDestroyEntity(Packet29DestroyEntity* packet)
 {
-    worldClient->removeEntityFromWorld(packet->entityId);
+    if (packet == nullptr || worldClient == nullptr)
+        return;
+    for (int_t id : packet->entityIds)
+        worldClient->removeEntityFromWorld(id);
 }
 
 void NetClientHandler::handleFlying(Packet10Flying* packet)
@@ -698,6 +776,16 @@ void NetClientHandler::handleMultiBlockChange(Packet52MultiBlockChange* packet)
 
 void NetClientHandler::handleMapChunk(Packet51MapChunk* packet)
 {
+    if (packet == nullptr || worldClient == nullptr)
+        return;
+    // Java 1.5.2 (proto 61, Packet51MapChunk): ground-up continuous with empty section mask
+    // signals a chunk column unload (replaces protocol 29 Packet50PreChunk(mode=false)).
+    if (packet->includeInitialize && (packet->yChMin & 0xffff) == 0)
+    {
+        preChunkUnloadCount++;
+        worldClient->doPreChunk(packet->xCh, packet->zCh, false);
+        return;
+    }
     mapChunkCount++;
 #if PLATFORM_MP_DEFERRED_CHUNKS
     // Keep the initialize packet plus subsequent section deltas compressed for
@@ -1098,6 +1186,9 @@ void NetClientHandler::handleMobSpawn(Packet24MobSpawn* packet)
 
     entityLiving->entityId = packet->entityId;
     entityLiving->setPositionAndRotation(posX, posY, posZ, yaw, pitch);
+    entityLiving->motionX = static_cast<double>(packet->velocityX) / 8000.0;
+    entityLiving->motionY = static_cast<double>(packet->velocityY) / 8000.0;
+    entityLiving->motionZ = static_cast<double>(packet->velocityZ) / 8000.0;
     entityLiving->isMultiplayerEntity = true;
     
     worldClient->addEntityToWorld(packet->entityId, entityLiving);
@@ -1111,6 +1202,9 @@ void NetClientHandler::handleMobSpawn(Packet24MobSpawn* packet)
 
 void NetClientHandler::handleUpdateTime(Packet4UpdateTime* packet)
 {
+    if (packet == nullptr || mc == nullptr || mc->theWorld == nullptr)
+        return;
+    mc->theWorld->func_82738_a(packet->worldAge);
     mc->theWorld->setWorldTime(packet->time);
 }
 
@@ -1247,6 +1341,12 @@ void NetClientHandler::handleExplosion(Packet60Explosion* packet)
         explosion->destroyedBlockPositions.add({pos.x, pos.y, pos.z});
     explosion->doExplosionB(true);
 	delete explosion;
+    if (mc != nullptr && mc->thePlayer != nullptr)
+    {
+        mc->thePlayer->motionX += static_cast<double>(packet->playerVelocityX);
+        mc->thePlayer->motionY += static_cast<double>(packet->playerVelocityY);
+        mc->thePlayer->motionZ += static_cast<double>(packet->playerVelocityZ);
+    }
 }
 
 void NetClientHandler::handleOpenWindow(Packet100OpenWindow* packet)
@@ -1329,6 +1429,12 @@ void NetClientHandler::handleOpenWindow(Packet100OpenWindow* packet)
     else if (packet->inventoryType == 9)
     {
         mc->thePlayer->displayGUIHopper(new TileEntityHopper());
+        mc->thePlayer->craftingInventory->windowId = packet->windowId;
+    }
+    else if (packet->inventoryType == 10)
+    {
+        // Dropper (Java 1.5.2, inherits TileEntityDispenser UI)
+        mc->thePlayer->displayGUIDispenser(new TileEntityDropper());
         mc->thePlayer->craftingInventory->windowId = packet->windowId;
     }
 }
@@ -1507,8 +1613,24 @@ void NetClientHandler::handleTileEntityData(Packet132TileEntityData* packet)
         return;
 
     TileEntity *tileEntity = mc->theWorld->getBlockTileEntity(packet->xPosition, packet->yPosition, packet->zPosition);
+    if (tileEntity == nullptr)
+        return;
+
+    if (packet->customParamNbt != nullptr)
+    {
+        // Java 1.5.2 NetClientHandler.java:1032: NBT updates for Spawner(1), CommandBlock(2), Beacon(3), Skull(4).
+        if ((packet->actionType == 1 && dynamic_cast<TileEntityMobSpawner *>(tileEntity) != nullptr) ||
+            (packet->actionType == 2 && dynamic_cast<TileEntityCommandBlock *>(tileEntity) != nullptr) ||
+            (packet->actionType == 3 && dynamic_cast<TileEntityBeacon *>(tileEntity) != nullptr) ||
+            (packet->actionType == 4 && dynamic_cast<TileEntitySkull *>(tileEntity) != nullptr))
+        {
+            tileEntity->readFromNBT(packet->customParamNbt);
+            return;
+        }
+    }
+
     TileEntityMobSpawner *spawner = dynamic_cast<TileEntityMobSpawner *>(tileEntity);
-    if (spawner != nullptr && packet->actionType == 1)
+    if (spawner != nullptr && packet->actionType == 1 && packet->customParam1 > 0)
         spawner->setMobID(EntityList::getStringFromID(packet->customParam1));
 }
 
@@ -1526,11 +1648,21 @@ void NetClientHandler::handleUpdateProgressbar(Packet105UpdateProgressbar* packe
 
 void NetClientHandler::handlePlayerInventory(Packet5PlayerInventory* packet)
 {
+    if (packet == nullptr)
+        return;
     Entity* entity = getEntityByID(packet->entityID);
     
     if (entity != nullptr)
     {
-        entity->outfitWithItem(packet->slot, packet->itemID, packet->itemDamage);
+        if (entity->isLiving())
+        {
+            // Java 1.5.2 (proto 61): preserves full ItemStack including NBT/enchantments/dyed armor.
+            static_cast<EntityLiving *>(entity)->setCurrentItemOrArmor(packet->slot, packet->releaseItemSlot());
+        }
+        else
+        {
+            entity->outfitWithItem(packet->slot, packet->itemID, packet->itemDamage);
+        }
     }
 }
 
@@ -1579,6 +1711,10 @@ void NetClientHandler::handleBedEvent(Packet70Bed* packet)
     else if (eventType == 4)
     {
         mc->displayGuiScreen(new GuiWinGame());
+    }
+    else if (eventType == 6)
+    {
+        worldClient->playSoundAtEntity(mc->thePlayer, "random.successful_hit", 0.18f, 0.45f);
     }
 }
 
@@ -1656,6 +1792,320 @@ void NetClientHandler::handlePlayerAbilities(Packet202PlayerAbilities* packet)
     mc->thePlayer->capabilities.isCreativeMode = packet->isCreativeMode;
     mc->thePlayer->capabilities.disableDamage = packet->disableDamage;
     mc->thePlayer->capabilities.allowFlying = packet->allowFlying;
+    mc->thePlayer->capabilities.flySpeed = packet->flySpeed;
+    mc->thePlayer->capabilities.walkSpeed = packet->walkSpeed;
+}
+
+void NetClientHandler::handleServerAuthData(Packet253ServerAuthData &packet)
+{
+    // Java 1.5.2 (proto 61) native login encryption handshake (NetClientHandler.java:1497-1547):
+    // even offline-mode ("-") servers perform RSA + AES-128-CFB8 key exchange.
+    if (netManager == nullptr || mc == nullptr || mc->session == nullptr)
+        return;
+
+    auto enc = std::make_unique<EncryptionAdapter_189>();
+    if (!enc->setupEncryptionRaw(
+            reinterpret_cast<const uint8_t *>(packet.serverId.data()), packet.serverId.size(),
+            reinterpret_cast<const uint8_t *>(packet.publicKeyDer.data()), packet.publicKeyDer.size(),
+            reinterpret_cast<const uint8_t *>(packet.verifyToken.data()), packet.verifyToken.size(),
+            true))
+    {
+        netManager->networkShutdown("disconnect.genericReason", {"Failed to initialize 1.5.2 encryption"});
+        return;
+    }
+
+    if (packet.serverId != "-")
+    {
+        // Legacy session.minecraft.net/game/joinserver.jsp is retired; use Mojang sessionserver via MicrosoftAccounts.
+        std::string authErr;
+        if (!MicrosoftAccounts::joinServer(enc->sessionHash(), authErr))
+        {
+            netManager->networkShutdown("disconnect.loginFailedInfo",
+                                        {authErr.empty() ? "Authentication failed" : authErr});
+            return;
+        }
+    }
+
+    // Parse [u16 len][encSecret][u16 len][encToken] prepared by setupEncryptionRaw(..., shortLengths=true).
+    const std::vector<uint8_t> &resp = enc->encryptionResponse();
+    if (resp.size() < 4)
+    {
+        netManager->networkShutdown("disconnect.genericReason", {"Invalid 1.5.2 encryption response"});
+        return;
+    }
+    const std::size_t secretLen = (static_cast<std::size_t>(resp[0]) << 8) | resp[1];
+    if (resp.size() < 2 + secretLen + 2)
+    {
+        netManager->networkShutdown("disconnect.genericReason", {"Truncated 1.5.2 encrypted secret"});
+        return;
+    }
+    const std::size_t tokenOff = 2 + secretLen;
+    const std::size_t tokenLen = (static_cast<std::size_t>(resp[tokenOff]) << 8) | resp[tokenOff + 1];
+    if (resp.size() < tokenOff + 2 + tokenLen)
+    {
+        netManager->networkShutdown("disconnect.genericReason", {"Truncated 1.5.2 encrypted token"});
+        return;
+    }
+    std::vector<byte_t> encSecret(resp.begin() + 2, resp.begin() + 2 + secretLen);
+    std::vector<byte_t> encToken(resp.begin() + tokenOff + 2, resp.begin() + tokenOff + 2 + tokenLen);
+
+    netManager->setNativeEncryption(std::move(enc));
+    addToSendQueue(new Packet252SharedKey(std::move(encSecret), std::move(encToken)));
+}
+
+void NetClientHandler::handleSharedKey(Packet252SharedKey &)
+{
+    // Java 1.5.2 NetClientHandler.java:1554: encryption is active; request login spawn.
+    addToSendQueue(new Packet205ClientCommand(0));
+}
+
+void NetClientHandler::handleBlockItemSwitch(Packet16BlockItemSwitch &packet)
+{
+    if (mc != nullptr && mc->thePlayer != nullptr && mc->thePlayer->inventory != nullptr &&
+        packet.id >= 0 && packet.id < 9)
+    {
+        mc->thePlayer->inventory->currentItem = packet.id;
+    }
+}
+
+void NetClientHandler::handleBlockDestroy(Packet55BlockDestroy &packet)
+{
+    // Block break crack overlay from remote players (render hook optional on console builds).
+    (void)packet;
+}
+
+void NetClientHandler::handleMapChunks(Packet56MapChunks &packet)
+{
+    if (worldClient == nullptr)
+        return;
+
+    const bool ok = packet.forEachColumn(
+        [this](const Packet56MapChunks::ColumnMeta &meta, const byte_t *colData, std::size_t colLen, bool hasSky)
+        {
+            mapChunkCount++;
+            const int_t primaryMask = meta.primaryMask & 0xffff;
+            const int_t addMask = meta.addMask & 0xffff;
+
+#if PLATFORM_PS2 && PLATFORM_MP_DEFERRED_CHUNKS
+            const bool keepChunk = worldClient->shouldKeepChunk(meta.chunkX, meta.chunkZ);
+            Chunk *existing = worldClient->getChunkFromChunkCoords(meta.chunkX, meta.chunkZ);
+            const bool resident = existing != nullptr && !existing->isEmptyChunk();
+            if (!keepChunk || !resident)
+            {
+                // Re-compress only this single column (~10-20 KB) for PS2 deferred chunk cache.
+                uLongf bound = compressBound(static_cast<uLong>(colLen));
+                std::vector<byte_t> comp(bound);
+                if (compress2(reinterpret_cast<Bytef *>(comp.data()), &bound,
+                              reinterpret_cast<const Bytef *>(colData), static_cast<uLong>(colLen),
+                              Z_BEST_SPEED) == Z_OK)
+                {
+                    comp.resize(bound);
+                    worldClient->cacheCompressedChunk(meta.chunkX, meta.chunkZ, true,
+                                                      primaryMask, addMask, std::move(comp));
+                }
+                return;
+            }
+#endif
+            int_t yMinBlocks = 0;
+            int_t yMaxBlocks = WorldHeight::HEIGHT;
+            if (primaryMask != 0)
+            {
+                int_t lo = 0;
+                while (((primaryMask >> lo) & 1) == 0) ++lo;
+                int_t hi = 15;
+                while (((primaryMask >> hi) & 1) == 0) --hi;
+                yMinBlocks = JavaArithmetic::intShl(lo, 4);
+                yMaxBlocks = std::min<int_t>(WorldHeight::HEIGHT, JavaArithmetic::intShl(hi + 1, 4));
+            }
+
+            worldClient->invalidateBlockReceiveRegion(
+                JavaArithmetic::intShl(meta.chunkX, 4), yMinBlocks, JavaArithmetic::intShl(meta.chunkZ, 4),
+                JavaArithmetic::intAdd(JavaArithmetic::intShl(meta.chunkX, 4), 15), yMaxBlocks,
+                JavaArithmetic::intAdd(JavaArithmetic::intShl(meta.chunkZ, 4), 15));
+
+            Chunk *chunk = worldClient->getChunkFromChunkCoords(meta.chunkX, meta.chunkZ);
+            if (chunk == nullptr || chunk->isEmptyChunk())
+            {
+                worldClient->doPreChunk(meta.chunkX, meta.chunkZ, true);
+                chunk = worldClient->getChunkFromChunkCoords(meta.chunkX, meta.chunkZ);
+            }
+            if (chunk == nullptr || chunk->isEmptyChunk())
+                return;
+
+            if (!chunk->func_48494_a(colData, colLen, primaryMask, addMask, true, nullptr, hasSky))
+                return;
+
+            worldClient->markBlocksDirty(
+                JavaArithmetic::intShl(meta.chunkX, 4), yMinBlocks, JavaArithmetic::intShl(meta.chunkZ, 4),
+                JavaArithmetic::intAdd(JavaArithmetic::intShl(meta.chunkX, 4), 15), yMaxBlocks,
+                JavaArithmetic::intAdd(JavaArithmetic::intShl(meta.chunkZ, 4), 15));
+
+            if (dynamic_cast<WorldProviderSurface *>(worldClient->worldProvider) == nullptr)
+                chunk->resetRelightChecks();
+        });
+
+    if (!ok && netManager != nullptr)
+        netManager->networkShutdown("disconnect.genericReason", {"Invalid bulk chunk data"});
+}
+
+void NetClientHandler::handleLevelSound(Packet62LevelSound &packet)
+{
+    if (mc == nullptr || mc->theWorld == nullptr || packet.soundName.empty())
+        return;
+    mc->theWorld->playSoundEffect(
+        packet.getEffectX(), packet.getEffectY(), packet.getEffectZ(),
+        packet.soundName, packet.volume, packet.getPitch());
+}
+
+void NetClientHandler::handleWorldParticles(Packet63WorldParticles &packet)
+{
+    if (worldClient == nullptr || packet.particleName.empty())
+        return;
+    if (packet.quantity == 0)
+    {
+        const double vx = static_cast<double>(packet.speed * packet.offsetX);
+        const double vy = static_cast<double>(packet.speed * packet.offsetY);
+        const double vz = static_cast<double>(packet.speed * packet.offsetZ);
+        worldClient->spawnParticle(packet.particleName,
+                                   packet.posX, packet.posY, packet.posZ, vx, vy, vz);
+        return;
+    }
+    const int_t count = std::min<int_t>(packet.quantity, 64);
+    for (int_t i = 0; i < count; ++i)
+    {
+        const double ox = rand.nextGaussian() * static_cast<double>(packet.offsetX);
+        const double oy = rand.nextGaussian() * static_cast<double>(packet.offsetY);
+        const double oz = rand.nextGaussian() * static_cast<double>(packet.offsetZ);
+        const double vx = rand.nextGaussian() * static_cast<double>(packet.speed);
+        const double vy = rand.nextGaussian() * static_cast<double>(packet.speed);
+        const double vz = rand.nextGaussian() * static_cast<double>(packet.speed);
+        worldClient->spawnParticle(packet.particleName,
+                                   packet.posX + ox, packet.posY + oy, packet.posZ + oz,
+                                   vx, vy, vz);
+    }
+}
+
+void NetClientHandler::handleAutoComplete(Packet203AutoComplete &packet)
+{
+    (void)packet;
+}
+
+void NetClientHandler::handleSetObjective(Packet206SetObjective &packet)
+{
+    if (worldClient == nullptr)
+        return;
+    Scoreboard *sb = worldClient->getScoreboard();
+    if (sb == nullptr)
+        return;
+    ScoreObjectiveCriteria::initialize();
+
+    if (packet.change == 0)
+    {
+        ScoreObjective *obj = sb->getObjective(packet.objectiveName);
+        if (obj == nullptr)
+            obj = sb->addScoreObjective(packet.objectiveName, ScoreObjectiveCriteria::DUMMY);
+        if (obj != nullptr)
+            obj->setDisplayName(packet.objectiveDisplayName);
+    }
+    else
+    {
+        ScoreObjective *obj = sb->getObjective(packet.objectiveName);
+        if (obj != nullptr)
+        {
+            if (packet.change == 1)
+                sb->removeObjective(obj);
+            else if (packet.change == 2)
+                obj->setDisplayName(packet.objectiveDisplayName);
+        }
+    }
+}
+
+void NetClientHandler::handleSetScore(Packet207SetScore &packet)
+{
+    if (worldClient == nullptr)
+        return;
+    Scoreboard *sb = worldClient->getScoreboard();
+    if (sb == nullptr)
+        return;
+
+    if (packet.updateOrRemove == 0)
+    {
+        ScoreObjective *obj = sb->getObjective(packet.scoreName);
+        if (obj != nullptr)
+        {
+            Score *score = sb->getValueFromObjective(packet.itemName, obj);
+            if (score != nullptr)
+                score->setScorePoints(packet.value);
+        }
+    }
+    else if (packet.updateOrRemove == 1)
+    {
+        sb->resetPlayerScores(packet.itemName);
+    }
+}
+
+void NetClientHandler::handleSetDisplayObjective(Packet208SetDisplayObjective &packet)
+{
+    if (worldClient == nullptr)
+        return;
+    Scoreboard *sb = worldClient->getScoreboard();
+    if (sb == nullptr)
+        return;
+
+    if (packet.scoreName.empty())
+    {
+        sb->setObjectiveInDisplaySlot(packet.scoreboardPosition, nullptr);
+    }
+    else
+    {
+        ScoreObjective *obj = sb->getObjective(packet.scoreName);
+        sb->setObjectiveInDisplaySlot(packet.scoreboardPosition, obj);
+    }
+}
+
+void NetClientHandler::handleSetPlayerTeam(Packet209SetPlayerTeam &packet)
+{
+    if (worldClient == nullptr)
+        return;
+    Scoreboard *sb = worldClient->getScoreboard();
+    if (sb == nullptr)
+        return;
+
+    ScorePlayerTeam *team = nullptr;
+    if (packet.mode == 0)
+    {
+        team = sb->getTeam(packet.teamName);
+        if (team == nullptr)
+            team = sb->createTeam(packet.teamName);
+    }
+    else
+    {
+        team = sb->getTeam(packet.teamName);
+    }
+    if (team == nullptr)
+        return;
+
+    if (packet.mode == 0 || packet.mode == 2)
+    {
+        team->setTeamName(packet.teamDisplayName);
+        team->setNamePrefix(packet.teamPrefix);
+        team->setNameSuffix(packet.teamSuffix);
+        team->unpackFriendlyFlags(packet.friendlyFire);
+    }
+    if (packet.mode == 0 || packet.mode == 3)
+    {
+        for (const jstring &player : packet.playerNames)
+            sb->addPlayerToTeam(player, team);
+    }
+    if (packet.mode == 4)
+    {
+        for (const jstring &player : packet.playerNames)
+            sb->removePlayerFromTeam(player, team);
+    }
+    if (packet.mode == 1)
+    {
+        sb->removeTeam(team);
+    }
 }
 
 bool NetClientHandler::isServerHandler()
