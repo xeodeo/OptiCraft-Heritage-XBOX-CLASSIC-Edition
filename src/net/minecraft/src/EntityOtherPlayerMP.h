@@ -24,6 +24,7 @@ public:
 	float getEyeHeight() override;
 	void onLivingUpdate() override;
 	void outfitWithItem(int_t i, int_t j, int_t k);
+	void setCurrentItemOrArmor(int_t slot, ItemStack *stack) override;
 	void handleItemUseFinish();
 
 private:
