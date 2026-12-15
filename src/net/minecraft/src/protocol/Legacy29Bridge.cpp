@@ -1,7 +1,9 @@
 #include "protocol/Legacy29Bridge.h"
 
+#include "EntityList.h"
 #include "Item.h"
 #include "ItemStack.h"
+#include "NBTTagCompound.h"
 #include "Packet.h"
 #include "Packet1Login.h"
 #include "Packet2ClientProtocol.h"
@@ -206,12 +208,12 @@ void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size
 		decodeWire61(252, w.buf.data(), w.buf.size(), out);
 		return;
 	}
-	case 4: // Packet4UpdateTime: prepend worldAge = 0
+	case 4: // Packet4UpdateTime: pass world time as worldAge (non-zero monotonic reference)
 	{
 		const int64_t t = c.i64();
 		if (!c.ok)
 			throw std::runtime_error("Legacy29Bridge: malformed Packet4UpdateTime");
-		w.i64(0);
+		w.i64(t);
 		w.i64(t);
 		decodeWire61(4, w.buf.data(), w.buf.size(), out);
 		return;
@@ -292,29 +294,66 @@ void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size
 		decodeWire61(40, mw.buf.data(), mw.buf.size(), out);
 		return;
 	}
-	case 23: // Packet23VehicleSpawn: insert pitch=0, yaw=0 before throwerEntityId
+	case 23: // Packet23VehicleSpawn: insert pitch/yaw and remap protocol-29 vehicle types that changed in 61
 	{
 		const int32_t eid = c.i32();
-		const int8_t type = c.i8();
+		const int8_t type29 = c.i8();
 		const int32_t x = c.i32();
 		const int32_t y = c.i32();
 		const int32_t z = c.i32();
-		const int32_t thrower = c.i32();
+		const int32_t thrower29 = c.i32();
 		if (!c.ok)
 			throw std::runtime_error("Legacy29Bridge: malformed Packet23VehicleSpawn");
+		int16_t vx = 0, vy = 0, vz = 0;
+		if (thrower29 > 0)
+		{
+			vx = c.i16();
+			vy = c.i16();
+			vz = c.i16();
+			if (!c.ok)
+				throw std::runtime_error("Legacy29Bridge: truncated Packet23 velocity");
+		}
+		int8_t type61 = type29;
+		int32_t data61 = thrower29;
+		if (type29 == 11) // chest minecart -> type 10 subtype 1
+		{
+			type61 = 10;
+			data61 = 1;
+		}
+		else if (type29 == 12) // furnace minecart -> type 10 subtype 2
+		{
+			type61 = 10;
+			data61 = 2;
+		}
+		else if (type29 == 70) // falling sand -> type 70 blockId=12
+		{
+			type61 = 70;
+			data61 = (thrower29 != 0) ? thrower29 : 12;
+		}
+		else if (type29 == 71) // falling gravel in 29 (type 71 is ItemFrame in 61) -> type 70 blockId=13
+		{
+			type61 = 70;
+			data61 = 13;
+		}
+		else if (type29 == 74) // falling dragon egg in 29 -> type 70 blockId=122
+		{
+			type61 = 70;
+			data61 = 122;
+		}
 		w.i32(eid);
-		w.i8(type);
+		w.i8(type61);
 		w.i32(x);
 		w.i32(y);
 		w.i32(z);
 		w.i8(0); // pitch
 		w.i8(0); // yaw
-		w.i32(thrower);
-		if (thrower > 0)
+		w.i32(data61);
+		// Packet23VehicleSpawn::readPacketData reads 3 velocity shorts whenever data61 > 0.
+		if (data61 > 0)
 		{
-			w.i16(c.i16());
-			w.i16(c.i16());
-			w.i16(c.i16());
+			w.i16(vx);
+			w.i16(vy);
+			w.i16(vz);
 		}
 		decodeWire61(23, w.buf.data(), w.buf.size(), out);
 		return;
@@ -387,7 +426,7 @@ void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size
 		}
 		return;
 	}
-	case 51: // Packet51MapChunk: drop unused int field_48178_h between compLen and bytes
+	case 51: // Packet51MapChunk: drop unused int field_48178_h; preserve all-air init=1 primary=0 columns
 	{
 		const int32_t cx = c.i32();
 		const int32_t cz = c.i32();
@@ -398,6 +437,34 @@ void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size
 		(void)c.i32(); // field_48178_h (protocol 29 only)
 		if (!c.ok || compLen < 0 || !c.need(static_cast<std::size_t>(compLen)))
 			throw std::runtime_error("Legacy29Bridge: malformed Packet51MapChunk");
+		if (init != 0 && primary == 0)
+		{
+			// In protocol 29, init=1 + primary=0 is a valid all-air column (e.g. 1.9+ void/skyblock),
+			// whereas in protocol 61 it signals a chunk unload! Materialize an empty air section 0
+			// (primary=0x0001) preserving the 256 biome bytes so handleMapChunk creates the empty column.
+			std::vector<uint8_t> rawIn;
+			if (compLen > 0)
+				(void)zlibDecompressRaw(c.p, static_cast<std::size_t>(compLen), 256, rawIn);
+			std::vector<uint8_t> emptySec(4096 + 2048 + 2048 + 2048 + 256, 0);
+			// Fill skylight plane (bytes 8192..10239) with 0xFF and append biome table.
+			std::fill(emptySec.begin() + 8192, emptySec.begin() + 10240, static_cast<uint8_t>(0xFF));
+			if (rawIn.size() >= 256)
+				std::copy(rawIn.end() - 256, rawIn.end(), emptySec.begin() + 10240);
+			else
+				std::fill(emptySec.begin() + 10240, emptySec.end(), static_cast<uint8_t>(1));
+			std::vector<uint8_t> compEmpty;
+			if (!zlibCompressRaw(emptySec.data(), emptySec.size(), compEmpty))
+				throw std::runtime_error("Legacy29Bridge: failed to compress empty air column");
+			w.i32(cx);
+			w.i32(cz);
+			w.u8(1);
+			w.u16(0x0001);
+			w.u16(0);
+			w.i32(static_cast<int32_t>(compEmpty.size()));
+			w.bytes(compEmpty);
+			decodeWire61(51, w.buf.data(), w.buf.size(), out);
+			return;
+		}
 		w.i32(cx);
 		w.i32(cz);
 		w.u8(init);
@@ -505,13 +572,13 @@ void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size
 		decodeWire61(131, w.buf.data(), w.buf.size(), out);
 		return;
 	}
-	case 132: // Packet132TileEntityData: 3 ints -> empty NBT (-1)
+	case 132: // Packet132TileEntityData: 3 ints -> NBT (action 1 = MobSpawner EntityId)
 	{
 		const int32_t x = c.i32();
 		const int16_t y = c.i16();
 		const int32_t z = c.i32();
 		const int8_t action = c.i8();
-		(void)c.i32();
+		const int32_t param1 = c.i32();
 		(void)c.i32();
 		(void)c.i32();
 		if (!c.ok)
@@ -520,6 +587,24 @@ void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size
 		w.i16(y);
 		w.i32(z);
 		w.i8(action);
+		if (action == 1)
+		{
+			const jstring mobName = EntityList::getStringFromID(static_cast<int_t>(param1));
+			if (!mobName.empty())
+			{
+				NBTTagCompound tag;
+				tag.setString("EntityId", mobName);
+				tag.setInteger("x", x);
+				tag.setInteger("y", y);
+				tag.setInteger("z", z);
+				std::ostringstream nbtOs(std::ios::binary);
+				Packet::writeNBTTagCompound(&tag, nbtOs);
+				const std::string nbtBytes = nbtOs.str();
+				w.bytes(reinterpret_cast<const uint8_t *>(nbtBytes.data()), nbtBytes.size());
+				decodeWire61(132, w.buf.data(), w.buf.size(), out);
+				return;
+			}
+		}
 		w.i16(-1);
 		decodeWire61(132, w.buf.data(), w.buf.size(), out);
 		return;
