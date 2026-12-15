@@ -63,6 +63,7 @@
 #include "WorldInfo.h"
 #include "WorldSettings.h"
 #include "WorldType.h"
+#include "NewFeatures.h"
 #include "Explosion.h"
 #include "InventoryBasic.h"
 #include "Container.h"
@@ -217,6 +218,15 @@ void NetClientHandler::handleLogin(Packet1Login* packet)
     platformMemoryCheckpoint("login WorldClient");
     
     mc->changeWorld1(worldClient);
+    // In multiplayer WorldInfo::isNewFeaturesEnabled() is false, so Minecraft::changeWorld1
+    // skips newfeatures.pak. When connected through the multi-version protocol adapter
+    // (1.13..26.3 / Bedrock), our 1.5.2 .ocproto tables emit native NewFeatures block IDs
+    // (516..923) and require the newfeatures atlases to be loaded before chunks render.
+    if (netManager != nullptr && netManager->usesProtocolAdapter() &&
+        mc != nullptr && mc->renderEngine != nullptr)
+    {
+        NewFeatures::loadAssets(mc->renderEngine);
+    }
     platformMemoryCheckpoint("login changeWorld done");
     mc->thePlayer->dimension = packet->dimension;
     mc->displayGuiScreen(new GuiDownloadTerrain(this));
@@ -664,7 +674,11 @@ void NetClientHandler::handleMultiBlockChange(Packet52MultiBlockChange* packet)
         const int_t localX = (coordinate >> 12) & 0xf;
         const int_t localZ = (coordinate >> 8) & 0xf;
         const int_t y = coordinate & 0xff;
-        const int_t blockId = (blockData & 0x0fff) >> 4;
+        // Java 1.5.2 Anvil Packet52MultiBlockChange packs 12-bit blockId in bits 15..4 and
+        // 4-bit metadata in bits 3..0 (ModernJavaAdapter uses Packet52 for all block updates
+        // with id >= 256 as well as multi-block updates). Masking before >> 4 truncated ids
+        // above 255 to 8 bits, corrupting NewFeatures blocks (516..923).
+        const int_t blockId = (blockData >> 4) & 0x0fff;
         const int_t metadata = blockData & 0xf;
 
 #if PLATFORM_MP_DEFERRED_CHUNKS
