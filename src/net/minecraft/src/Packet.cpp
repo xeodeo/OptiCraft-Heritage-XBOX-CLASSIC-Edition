@@ -38,7 +38,7 @@
 #include "Packet24MobSpawn.h"
 #include "Packet25EntityPainting.h"
 #include "Packet26EntityExpOrb.h"
-#include "Packet27Position.h"
+#include "Packet27PlayerInput.h"
 #include "Packet28EntityVelocity.h"
 #include "Packet29DestroyEntity.h"
 #include "Packet30Entity.h"
@@ -53,6 +53,7 @@
 #include "Packet41EntityEffect.h"
 #include "Packet42RemoveEntityEffect.h"
 #include "Packet43Experience.h"
+#include "Packet44UpdateAttributes.h"
 #include "Packet51MapChunk.h"
 #include "Packet52MultiBlockChange.h"
 #include "Packet53BlockChange.h"
@@ -77,6 +78,7 @@
 #include "Packet130UpdateSign.h"
 #include "Packet131MapData.h"
 #include "Packet132TileEntityData.h"
+#include "Packet133TileEditorOpen.h"
 #include "Packet200Statistic.h"
 #include "Packet201PlayerInfo.h"
 #include "Packet202PlayerAbilities.h"
@@ -99,6 +101,7 @@ std::set<int_t> Packet::clientPacketIdList;
 std::set<int_t> Packet::serverPacketIdList;
 std::map<int_t, std::unique_ptr<PacketCounter>> Packet::packetStats;
 int_t Packet::totalPacketsCount = 0;
+volatile int_t Packet::currentWireProtocol = 61;
 
 namespace
 {
@@ -115,7 +118,9 @@ void initPacketMappings()
 {
 	std::call_once(packetMappingsOnce, []()
 	{
-		// Java 1.5.2 (protocol 61) packet registry (Packet.java:223-305).
+		// Java 1.5.2 (protocol 61) packet registry (Packet.java:223-305), plus the three
+		// packets Java 1.6.4 (protocol 78) added: 27, 44 and 133. They only travel on a
+		// native 78 connection (see Packet::wireProtocol); a 61 peer never sends them.
 		// Protocol 29 packets 21 (PickupSpawn) and 50 (PreChunk) were removed in 1.3-1.4.6;
 		// older/newer servers map through protocol adapters.
 		Packet::addIdClassMapping(0, true, true, createPacket<Packet0KeepAlive>);
@@ -144,6 +149,7 @@ void initPacketMappings()
 		Packet::addIdClassMapping(24, true, false, createPacket<Packet24MobSpawn>);
 		Packet::addIdClassMapping(25, true, false, createPacket<Packet25EntityPainting>);
 		Packet::addIdClassMapping(26, true, false, createPacket<Packet26EntityExpOrb>);
+		Packet::addIdClassMapping(27, false, true, createPacket<Packet27PlayerInput>);
 		Packet::addIdClassMapping(28, true, false, createPacket<Packet28EntityVelocity>);
 		Packet::addIdClassMapping(29, true, false, createPacket<Packet29DestroyEntity>);
 		Packet::addIdClassMapping(30, true, false, createPacket<Packet30Entity>);
@@ -158,6 +164,7 @@ void initPacketMappings()
 		Packet::addIdClassMapping(41, true, false, createPacket<Packet41EntityEffect>);
 		Packet::addIdClassMapping(42, true, false, createPacket<Packet42RemoveEntityEffect>);
 		Packet::addIdClassMapping(43, true, false, createPacket<Packet43Experience>);
+		Packet::addIdClassMapping(44, true, false, createPacket<Packet44UpdateAttributes>);
 		Packet::addIdClassMapping(51, true, false, createPacket<Packet51MapChunk>);
 		Packet::addIdClassMapping(52, true, false, createPacket<Packet52MultiBlockChange>);
 		Packet::addIdClassMapping(53, true, false, createPacket<Packet53BlockChange>);
@@ -182,6 +189,7 @@ void initPacketMappings()
 		Packet::addIdClassMapping(130, true, true, createPacket<Packet130UpdateSign>);
 		Packet::addIdClassMapping(131, true, false, createPacket<Packet131MapData>);
 		Packet::addIdClassMapping(132, true, false, createPacket<Packet132TileEntityData>);
+		Packet::addIdClassMapping(133, true, false, createPacket<Packet133TileEditorOpen>);
 		Packet::addIdClassMapping(200, true, false, createPacket<Packet200Statistic>);
 		Packet::addIdClassMapping(201, true, false, createPacket<Packet201PlayerInfo>);
 		Packet::addIdClassMapping(202, true, true, createPacket<Packet202PlayerAbilities>);

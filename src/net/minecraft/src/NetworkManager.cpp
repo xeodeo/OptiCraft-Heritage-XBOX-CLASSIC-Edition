@@ -150,7 +150,7 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 		// preserving original host:port for Netty handshake (BungeeCord/Velocity forced hosts).
 		std::string connectHost = host;
 		int connectPort = static_cast<int>(port);
-		if (protocolVersion != protocol::kNativeProtocol)
+		if (!protocol::isNativeWireProtocol(static_cast<int>(protocolVersion)))
 		{
 			const protocol::SrvResolution srv =
 			    protocol::resolveMinecraftSrv(host, static_cast<int>(port));
@@ -175,7 +175,7 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 			translatorConn->setCancelFlag(&terminating);
 #endif
 		}
-		else if (protocolVersion != protocol::kNativeProtocol &&
+		else if (!protocol::isNativeWireProtocol(static_cast<int>(protocolVersion)) &&
 		         protocolVersion != protocol::kAutoProtocol)
 		{
 			modeLabel = "erluza-adapter";
@@ -196,9 +196,15 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 		socketOutputStream->exceptions(std::ios::badbit | std::ios::failbit);
 	}
 
+	// Wire dialect for the Packet classes: native 1.6.4 talks 78, native 1.5.2 and every
+	// translator/adapter talk 61 bytes (see Packet::wireProtocol). Set before the network
+	// threads start and before ThreadConnectToServer queues the first packet.
+	Packet::setWireProtocol(
+	    protocolVersion == protocol::kNativeProtocol ? protocol::kNativeProtocol : protocol::kNative152Protocol);
+
 	const long freeAfterKb = platformHeapFreeKb();
-	MC_LOG_INFO("proto", "connect ready: proto=%d mode=%s freeRamKb=%ld deltaKb=%ld\n",
-	            static_cast<int>(protocolVersion), modeLabel, freeAfterKb,
+	MC_LOG_INFO("proto", "connect ready: proto=%d mode=%s wire=%d freeRamKb=%ld deltaKb=%ld\n",
+	            static_cast<int>(protocolVersion), modeLabel, static_cast<int>(Packet::wireProtocol()), freeAfterKb,
 	            (freeBeforeKb >= 0 && freeAfterKb >= 0) ? (freeAfterKb - freeBeforeKb) : 0L);
 
 #if PLATFORM_WII || PLATFORM_PS2 || PLATFORM_XBOX
@@ -207,7 +213,7 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 	// 1.12.2 and native 1.5.2 (61) run mbedTLS RSA/AES/X.509 on the network threads.
 	const std::size_t readStackSize =
 		(protocolVersion == translator340::kTargetProtocol ||
-		 protocolVersion == protocol::kNativeProtocol) ? (64 * 1024) : (32 * 1024);
+		 protocol::isNativeWireProtocol(static_cast<int>(protocolVersion))) ? (64 * 1024) : (32 * 1024);
 	constexpr std::size_t writeStackSize = 32 * 1024;
 #elif PLATFORM_WII || PLATFORM_XBOX
 	constexpr int kNetworkThreadPriority = 64;
@@ -416,7 +422,7 @@ bool NetworkManager::sendPacket()
 				    socketOutputStream->rdbuf(), nativeEncryption_.get());
 				nativeCryptoOutStream_ = std::make_unique<std::ostream>(nativeCryptoOutBuf_.get());
 				nativeOutputEncrypted_.store(true, std::memory_order_release);
-				MC_LOG_INFO("proto", "native 61 output encryption enabled\n");
+				MC_LOG_INFO("proto", "native %d output encryption enabled\n", static_cast<int>(Packet::wireProtocol()));
 			}
 			field_28144_e[sentId] += packet->getPacketSize() + 1;
 			flag = true;
@@ -544,7 +550,7 @@ bool NetworkManager::readPacket()
 					    socketInputStream->rdbuf(), nativeEncryption_.get());
 					nativeCryptoInStream_ = std::make_unique<std::istream>(nativeCryptoInBuf_.get());
 					nativeInputEncrypted_.store(true, std::memory_order_release);
-					MC_LOG_INFO("proto", "native 61 input encryption enabled\n");
+					MC_LOG_INFO("proto", "native %d input encryption enabled\n", static_cast<int>(Packet::wireProtocol()));
 				}
 			}
 		}

@@ -610,7 +610,7 @@ inline bool skipNbt(ByteCursor &c, bool namelessRoot = false)
 // Convert a Minecraft modern JSON Text Component (with text, extra, translate/with,
 // colors, styles, or array roots) or SNBT string into legacy §-formatted plain text
 // suitable for Heritage's font renderer and chat box.
-std::string chatJsonToLegacy(const std::string &json);
+std::string chatJsonToLegacy(const std::string &json, std::string (*translate)(const std::string &key) = nullptr);
 
 inline std::string truncateUtf8Safe(const std::string &s, std::size_t maxChars)
 {

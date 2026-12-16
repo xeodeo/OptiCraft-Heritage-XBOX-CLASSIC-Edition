@@ -236,6 +236,8 @@ public:
     void handleSetScore(Packet207SetScore &p) override;
     void handleSetDisplayObjective(Packet208SetDisplayObjective &p) override;
     void handleSetPlayerTeam(Packet209SetPlayerTeam &p) override;
+    void handleUpdateAttributes(Packet44UpdateAttributes &p) override;
+    void handleTileEditorOpen(Packet133TileEditorOpen &p) override;
     void handleSharedKey(Packet252SharedKey &p) override;
     void handleServerAuthData(Packet253ServerAuthData &p) override;
     // handleErrorMessage already has the correct reference signature above — no wrapper needed.

@@ -2,9 +2,10 @@
 // Kept in their own file so EntityLiving.cpp / EntityCreature.cpp only gain a few calls: those
 // files are also edited by the 1.6.4 mob phase.
 //
-// Single player only for now: the proto-61 servers have no leads (Packet39 has no leash byte),
-// so in a multiplayer world nothing here ties or unties anything; the client just waits for the
-// server. Protocol 78 (phase 9) has to feed setLeashedToEntity/clearLeashed from Packet39.
+// Multiplayer: a protocol-78 (1.6.4) server ties and unties through Packet39 attachState 1
+// (NetClientHandler::handleAttachEntity), and the click is predicted here as in Java. A
+// 1.5.2-dialect server (native 61 or any translator) has no leads at all, so there the client
+// ties nothing and just waits for the server.
 
 #include "EntityLiving.h"
 #include "EntityCreature.h"
@@ -28,6 +29,7 @@
 #include "PathNavigate.h"
 #include "SharedMonsterAttributes.h"
 #include "World.h"
+#include "Packet.h"
 #include "java/String.h"
 
 void EntityLiving::onUpdate()
@@ -81,7 +83,9 @@ bool EntityLiving::allowLeashing()
 
 bool EntityLiving::interactFirstLeash(EntityPlayer *player)
 {
-	if (player == nullptr || worldObj == nullptr || worldObj->multiplayerWorld)
+	// Java 1.6.4 runs interactFirst on the client too (prediction; the server confirms with
+	// Packet39). Only on protocol 78: with a 61 server it would leave a phantom lead.
+	if (player == nullptr || worldObj == nullptr || (worldObj->multiplayerWorld && !Packet::isWire78()))
 		return false;
 	if (getLeashed() && getLeashedToEntity() == player)
 	{

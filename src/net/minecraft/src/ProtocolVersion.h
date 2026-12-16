@@ -24,7 +24,7 @@ namespace ProtocolVersions
 		// Native 1.2.5 (29), Pre-Netty Legacy (Beta 1.7.3 - 1.6.4),
 		// Pre-Flattening Netty (1.7.2 - 1.12.2), Modern Java (1.13 - 26.3),
 		// and Bedrock Edition (RakNet UDP + Offline Auth)
-		if (id == kNativeVersion || id == protocol::kProtocol189 ||
+		if (protocol::isNativeWireProtocol(id) || id == protocol::kProtocol189 ||
 		    protocol::isPreNettyProtocol(id) ||
 		    protocol::isPreFlatteningNettyProtocol(id) ||
 		    protocol::isModernJavaProtocol(id) ||

@@ -10,8 +10,17 @@ namespace protocol
 {
 
 constexpr int kAutoProtocol = 0;
-// Java 1.5.2 (protocol 61) is the native client wire protocol for this 1.5.2 branch.
-constexpr int kNativeProtocol = 61;
+// Java 1.6.4 (protocol 78) is the native client wire protocol of the 1.6.4 build (each
+// OptiCraft version speaks its own real protocol: 1.2.5=29, 1.5.2=61, 1.6.4=78).
+constexpr int kNativeProtocol = 78;
+// Java 1.5.2 (protocol 61) is also spoken natively, without an adapter: only 7 packets
+// differ from 78 and they switch on Packet::wireProtocol(). The translators keep
+// emitting 61 bytes too.
+constexpr int kNative152Protocol = 61;
+inline bool isNativeWireProtocol(int id)
+{
+	return id == kNativeProtocol || id == kNative152Protocol;
+}
 constexpr int kProtocol172 = 4;
 constexpr int kProtocol1710 = 5;
 constexpr int kProtocol189 = 47;

@@ -17,8 +17,9 @@ const std::vector<ProtocolDescriptor> &buildProtocolList()
 	static const std::vector<ProtocolDescriptor> kProtocols = {
 	    {kAutoProtocol, "Auto (Detect)", "AUTO", ProtocolEra::Auto, ProtocolFamily::Native125, true, 25565},
 
-	    // Native 1.5.2 (61) & Pre-Netty Legacy
-	    {kNativeProtocol, "1.5.2 (Native)", "1.5.2", ProtocolEra::Legacy, ProtocolFamily::Native125, true, 25565},
+	    // Native 1.6.4 (78) and 1.5.2 (61), then Pre-Netty Legacy through PreNettyLegacyAdapter
+	    {kNativeProtocol, "1.6.4 (Native)", "1.6.4", ProtocolEra::Legacy, ProtocolFamily::Native125, true, 25565},
+	    {kNative152Protocol, "1.5.2", "1.5.2", ProtocolEra::Legacy, ProtocolFamily::Native125, true, 25565},
 	    {14, "Beta 1.7.3", "b1.7.3", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {17, "Beta 1.8.1", "b1.8.1", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {22, "1.0.0", "1.0", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
@@ -27,7 +28,6 @@ const std::vector<ProtocolDescriptor> &buildProtocolList()
 	    {29, "1.2.5", "1.2.5", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {39, "1.3.2", "1.3.2", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {51, "1.4.7", "1.4.7", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
-	    {78, "1.6.4", "1.6.4", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 
 	    // Pre-Flattening Netty (1.7.2 - 1.12.2)
 	    {4, "1.7.2 - 1.7.5", "1.7.2", ProtocolEra::PreFlattening, ProtocolFamily::PreFlatteningNetty, true, 25565},
@@ -99,6 +99,10 @@ struct ChatParser
 	const char *p = nullptr;
 	const char *end = nullptr;
 	int depth = 0;
+	// Optional pattern lookup in the game's .lang files (returns "" when the key is
+	// missing). Only the main thread passes it: the table can be reloaded on a language
+	// change, and the adapters call this parser from the network thread.
+	std::string (*translate)(const std::string &key) = nullptr;
 
 	void skipWs()
 	{
@@ -178,9 +182,12 @@ struct ChatParser
 		return it != kPatterns.end() ? it->second : nullptr;
 	}
 
-	static std::string formatTranslation(const std::string &key, const std::vector<std::string> &args)
+	std::string formatTranslation(const std::string &key, const std::vector<std::string> &args)
 	{
-		const char *pat = lookupTranslatePattern(key);
+		std::string localized;
+		if (translate != nullptr)
+			localized = translate(key);
+		const char *pat = !localized.empty() ? localized.c_str() : lookupTranslatePattern(key);
 		if (pat == nullptr)
 		{
 			// If key already looks like a format string or has placeholders, format it;
@@ -216,23 +223,32 @@ struct ChatParser
 				++i;
 				continue;
 			}
-			if (pat[i + 1] == 's')
+			// Java String.format placeholders: %s, %d, %f, %.2f and the indexed %1$s / %2$d.
+			// Java 1.6.4 .lang patterns use %d/%f for numbers (commands.give.success "Given %s
+			// (ID %d) * %d to %s", commands.tp "%.2f"), and the JSON arguments arrive already
+			// as text, so every conversion just inserts the argument.
 			{
-				if (nextArg < args.size())
-					out += args[nextArg];
-				++nextArg;
-				++i;
-				continue;
-			}
-			// Indexed %1$s .. %9$s
-			if (std::isdigit(static_cast<unsigned char>(pat[i + 1])) &&
-			    pat[i + 2] == '$' && pat[i + 3] == 's')
-			{
-				const std::size_t idx = static_cast<std::size_t>(pat[i + 1] - '1');
-				if (idx < args.size())
-					out += args[idx];
-				i += 3;
-				continue;
+				std::size_t j = i + 1;
+				std::size_t argIndex = static_cast<std::size_t>(-1);
+				if (std::isdigit(static_cast<unsigned char>(pat[j])) && pat[j + 1] == '$')
+				{
+					argIndex = static_cast<std::size_t>(pat[j] - '1');
+					j += 2;
+				}
+				if (pat[j] == '.')
+				{
+					++j;
+					while (std::isdigit(static_cast<unsigned char>(pat[j])))
+						++j;
+				}
+				if (pat[j] == 's' || pat[j] == 'd' || pat[j] == 'f')
+				{
+					const std::size_t idx = (argIndex != static_cast<std::size_t>(-1)) ? argIndex : nextArg++;
+					if (idx < args.size())
+						out += args[idx];
+					i = j;
+					continue;
+				}
 			}
 			out.push_back(pat[i]);
 		}
@@ -422,7 +438,8 @@ struct ChatParser
 				{
 					translateKey = peek('"') ? readString() : parseComponent();
 				}
-				else if (key == "with" && peek('['))
+				// "with" is 1.7+; Java 1.6.4 ChatMessageComponent calls the arguments "using".
+				else if ((key == "with" || key == "using") && peek('['))
 				{
 					++p;
 					while (p < end && !consume(']'))
@@ -539,7 +556,8 @@ bool isPreNettyProtocol(int id)
 	switch (id)
 	{
 	case 14: case 17: case 18: case 22: case 23: case 28: case 29:
-	case 39: case 49: case 51: case 60: case 73: case 74: case 78:
+	case 39: case 49: case 51: case 60: case 73: case 74:
+		// 78 (1.6.4) and 61 (1.5.2) are native in this build, not PreNetty.
 		return true;
 	default:
 		break;
@@ -564,7 +582,7 @@ bool isModernJavaProtocol(int id)
 ProtocolCapabilities capabilitiesForProtocol(int id)
 {
 	ProtocolCapabilities caps;
-	if (id == kNativeProtocol || id == kAutoProtocol)
+	if (isNativeWireProtocol(id) || id == kAutoProtocol)
 	{
 		caps.family = ProtocolFamily::Native125;
 		caps.maxWorldHeight = 256;
@@ -638,7 +656,7 @@ int canonicalOcProtoId(int javaProtocolId)
 	return javaProtocolId;
 }
 
-std::string chatJsonToLegacy(const std::string &json)
+std::string chatJsonToLegacy(const std::string &json, std::string (*translate)(const std::string &key))
 {
 	if (json.empty())
 		return {};
@@ -651,6 +669,7 @@ std::string chatJsonToLegacy(const std::string &json)
 	if (*p != '{' && *p != '[' && *p != '"')
 		return json; // Plain text passthrough
 	ChatParser parser{p, end, 0};
+	parser.translate = translate;
 	return parser.parseComponent();
 }
 

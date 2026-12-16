@@ -170,10 +170,13 @@ void ThreadConnectToServer::run()
 			delete handler;
 			return;
 		}
-		// Java 1.5.2 (proto 61): open login with Packet2ClientProtocol(61, user, host, port).
-		// Legacy adapters translate this via Legacy29Bridge back to Packet2Handshake(user).
+		// Open login with Packet2ClientProtocol(proto, user, host, port): 78 to a native 1.6.4
+		// server, 61 to a native 1.5.2 one, and 61 for every adapter/translator (they speak
+		// 1.5.2 bytes; legacy adapters turn it back into Packet2Handshake(user)).
+		const int_t helloProto = protocol::isNativeWireProtocol(static_cast<int>(protocol))
+		    ? protocol : static_cast<int_t>(protocol::kNative152Protocol);
 		handler->addToSendQueue(new Packet2ClientProtocol(
-		    static_cast<int_t>(protocol::kNativeProtocol), mc->session->username, hostName, port));
+		    helloProto, mc->session->username, hostName, port));
 		std::lock_guard<PlatformMutex> guard(resultLock);
 		resultHandler = handler;
 	}

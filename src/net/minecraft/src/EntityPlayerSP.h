@@ -90,6 +90,13 @@ protected:
 	// to the horse directly; Java's EntityClientPlayerMP sends Packet19 action 6.
 	virtual void func_110318_g();
 
+public:
+	// Java 1.6.4 func_110322_i: inventory key while riding a horse. Single player opens the
+	// screen through EntityHorse::openGUI; EntityClientPlayerMP asks the server (Packet19 7).
+	virtual void func_110322_i() {}
+
+protected:
+
 	Minecraft *mc;
 	int_t sprintToggleTimer;
 

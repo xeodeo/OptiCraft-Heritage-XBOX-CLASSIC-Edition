@@ -296,6 +296,7 @@ void PlayerControllerMP::interactWithEntity(EntityPlayer *entityplayer, Entity *
 	if (entityplayer == nullptr || entity == nullptr)
 		return;
 	syncCurrentPlayItem();
+	MC_LOG_INFO("net.use", "UseEntity target=%d\n", static_cast<int>(entity->entityId));
 	netClientHandler->addToSendQueue(new Packet7UseEntity(entityplayer->entityId, entity->entityId, 0));
 	entityplayer->useCurrentItemOnEntity(entity);
 }

@@ -406,5 +406,11 @@ void DataWatcher::updateWatchedObjectsFromList(const std::vector<WatchableObject
                 : static_cast<float>(std::any_cast<short_t>(incoming->getObject()));
             it->second->setObject(fval);
         }
+        else if (targetType == 2 && incomingType == 3)
+        {
+            // Protocol 78 (1.6.4) sends the boat/minecart damage wobble (slot 19) as a float;
+            // this client keeps it in an int like 1.5.2 did. Truncate as Java's (int) cast.
+            it->second->setObject(static_cast<int_t>(std::any_cast<float>(incoming->getObject())));
+        }
     }
 }

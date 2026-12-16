@@ -139,7 +139,9 @@ bool pollNettySlp(const std::string &connectHost, int connectPort,
 	std::unique_ptr<JavaNetwork::Socket> sock = JavaNetwork::createSocket();
 	if (sock == nullptr)
 		return false;
-	sock->setReadTimeout(3500);
+	// A vanilla 1.6.4 server measured 2.1-3.7 s to answer the ping on the PC (it waits
+	// for the MC|PingHost tail before replying to a bare FE 01), so 3.5 s was a coin flip.
+	sock->setReadTimeout(6000);
 	if (!sock->connect(connectHost, connectPort))
 		return false;
 
@@ -253,8 +255,37 @@ bool pollPreNettySlp(const std::string &host, int port, int requestedProto,
 
 	// b1.8..1.3 servers expect single byte 0xFE; 1.4..1.6 servers also answer 0xFE 0x01.
 	const bool useExtended = (requestedProto == kAutoProtocol || requestedProto >= 39);
-	const uint8_t req[2] = {0xFE, 0x01};
-	if (!writeAllSocket(*sock, req, useExtended ? 2u : 1u))
+	std::vector<uint8_t> req = {0xFE, 0x01};
+	if (!useExtended)
+		req.resize(1);
+	// Java 1.6.4 Packet254ServerPing.writePacketData: FE 01 then a Packet250 "MC|PingHost"
+	// (protocol byte, host, port). A 1.6 server only answers right away once it has that
+	// tail; 1.4/1.5 servers reply to FE 01 and close, ignoring the rest.
+	if (requestedProto == kAutoProtocol || requestedProto >= 73)
+	{
+		auto put16 = [&req](int v) {
+			req.push_back(static_cast<uint8_t>((v >> 8) & 0xFF));
+			req.push_back(static_cast<uint8_t>(v & 0xFF));
+		};
+		auto putStr16 = [&req, &put16](const std::string &s) {
+			put16(static_cast<int>(s.size()));
+			for (unsigned char ch : s) // host names and the channel are ASCII
+			{
+				req.push_back(0);
+				req.push_back(ch);
+			}
+		};
+		req.push_back(0xFA);
+		putStr16("MC|PingHost");
+		put16(static_cast<int>(1 + 2 + 2 * host.size() + 4));
+		req.push_back(static_cast<uint8_t>(kNativeProtocol));
+		putStr16(host);
+		req.push_back(static_cast<uint8_t>((port >> 24) & 0xFF));
+		req.push_back(static_cast<uint8_t>((port >> 16) & 0xFF));
+		req.push_back(static_cast<uint8_t>((port >> 8) & 0xFF));
+		req.push_back(static_cast<uint8_t>(port & 0xFF));
+	}
+	if (!writeAllSocket(*sock, req.data(), req.size()))
 	{
 		sock->close();
 		return false;
@@ -344,7 +375,9 @@ bool pollPreNettySlp(const std::string &host, int port, int requestedProto,
 		motdOut = text.substr(0, prev);
 		onlineOut = std::atoi(text.substr(prev + sep.size(), last - (prev + sep.size())).c_str());
 		maxOut = std::atoi(text.substr(last + sep.size()).c_str());
-		resolvedProtoOut = kNativeProtocol;
+		// b1.8..1.3 answer this old format; kept on 61 as the 1.5.2 build did (an
+		// explicit protocol in the server entry is what reaches those servers).
+		resolvedProtoOut = kNative152Protocol;
 		return true;
 	}
 	return false;
@@ -387,7 +420,7 @@ std::unique_ptr<IProtocolAdapter> createProtocolAdapter(int id, const std::strin
 		MC_LOG_INFO("proto", "adapter=%s proto=%d (%s) port=%d\n",
 		            adapterName, id, desc != nullptr ? desc->name : "?", port);
 	}
-	else if (id != kNativeProtocol && id != kAutoProtocol)
+	else if (!isNativeWireProtocol(id) && id != kAutoProtocol)
 	{
 		MC_LOG_WARN("proto", "no adapter for proto=%d\n", id);
 	}
@@ -473,7 +506,7 @@ bool pollServerUnified(const std::string &host, int port, int requestedVersion,
 		return logPollResult("auto", false);
 	}
 
-	if (isPreNettyProtocol(requestedVersion) || requestedVersion == kNativeProtocol)
+	if (isPreNettyProtocol(requestedVersion) || isNativeWireProtocol(requestedVersion))
 	{
 		int protoOut = requestedVersion;
 		const bool ok = pollPreNettySlp(targetHost, targetPort, requestedVersion, protoOut, motdOut,

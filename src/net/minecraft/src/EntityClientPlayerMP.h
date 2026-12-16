@@ -34,6 +34,10 @@ public:
 	void incrementStat(StatBase *statbase, int_t i);
 	void addServerStatistic(StatBase *statbase, int_t i);
 	void func_50009_aI() override;
+	void func_110322_i() override;
+
+protected:
+	void func_110318_g() override;
 
 public:
 	NetClientHandler *sendQueue;

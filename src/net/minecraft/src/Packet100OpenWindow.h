@@ -20,4 +20,6 @@ public:
 	jstring windowTitle;
 	int_t slotsCount = 0;
 	bool useProvidedWindowTitle = false; // Java 1.5.2 (proto 61)
+	// Java 1.6.4 (protocol 78) field_111008_f: entity id of the horse for type 11.
+	int_t entityId = 0;
 };

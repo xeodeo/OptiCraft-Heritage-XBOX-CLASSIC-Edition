@@ -1,4 +1,5 @@
 #include "EntityClientPlayerMP.h"
+#include "platform/Log.h"
 #include "mods/adminmode/AdminHooks.h"
 
 #include "AxisAlignedBB.h"
@@ -19,6 +20,8 @@
 #include "Packet14BlockDig.h"
 #include "Packet18Animation.h"
 #include "Packet19EntityAction.h"
+#include "Packet27PlayerInput.h"
+#include "MovementInput.h"
 #include "Packet202PlayerAbilities.h"
 #include "Packet205ClientCommand.h"
 #include "Packet3Chat.h"
@@ -73,6 +76,26 @@ void EntityClientPlayerMP::onUpdate()
 void EntityClientPlayerMP::sendMotionUpdates()
 {
 	motionUpdatesSentSinceWorldTick = true;
+	// Java 1.6.4 EntityClientPlayerMP.onUpdate (protocol 78): while riding, only the look
+	// and the raw inputs go up. The server moves the horse/pig/boat/minecart from them and
+	// dismounts on sneak; no position packets and no sprint/sneak actions are sent.
+	if (Packet::isWire78() && ridingEntity != nullptr)
+	{
+		sendQueue->addToSendQueue(new Packet12PlayerLook(rotationYaw, rotationPitch, onGround));
+		const bool jump = movementInput != nullptr && movementInput->jump;
+		const bool sneak = movementInput != nullptr && movementInput->sneak;
+		sendQueue->addToSendQueue(new Packet27PlayerInput(moveStrafing, moveForward, jump, sneak));
+		// Logged on change only: a stuck sneak here would throw the player off every mount.
+		static int s_lastInputBits = -1;
+		const int bits = (jump ? 1 : 0) | (sneak ? 2 : 0);
+		if (bits != s_lastInputBits)
+		{
+			s_lastInputBits = bits;
+			MC_LOG_INFO("net.ride", "PlayerInput jump=%d sneak=%d vehicle=%d\n", jump ? 1 : 0, sneak ? 1 : 0,
+			            static_cast<int>(ridingEntity->entityId));
+		}
+		return;
+	}
 	if (field_9380_bx++ == 20)
 	{
 		sendInventoryChanged();
@@ -107,7 +130,10 @@ void EntityClientPlayerMP::sendMotionUpdates()
 	double d3 = posZ - oldPosZ;
 	double d4 = rotationYaw - oldRotationYaw;
 	double d5 = rotationPitch - oldRotationPitch;
-	bool flag1 = d1 != 0.0 || d2 != 0.0 || d != 0.0 || d3 != 0.0;
+	// Java 1.3+ also resends the position after 20 idle ticks. Without it a server that
+	// lost our echo of its Packet13 (seen after respawning on vanilla 1.6.4) keeps
+	// ignoring the player - no item pickup, no ticking - until we happen to move.
+	bool flag1 = d1 != 0.0 || d2 != 0.0 || d != 0.0 || d3 != 0.0 || field_12242_bI >= 20;
 	bool flag2 = d4 != 0.0 || d5 != 0.0;
 	if (ridingEntity != nullptr)
 	{
@@ -161,6 +187,22 @@ void EntityClientPlayerMP::flushMotionUpdatesForWorldTick()
 		sendMotionUpdates();
 
 	motionUpdatesSentSinceWorldTick = false;
+}
+
+// Java 1.6.4 EntityClientPlayerMP.func_110318_g: release of the charged horse jump. The
+// server applies it (EntityHorse.setJumpPower); protocol 61 has no field for it.
+void EntityClientPlayerMP::func_110318_g()
+{
+	if (Packet::isWire78())
+		sendQueue->addToSendQueue(new Packet19EntityAction(this, 6, static_cast<int_t>(getHorseJumpPower() * 100.0f)));
+}
+
+// Java 1.6.4 EntityClientPlayerMP.func_110322_i: ask the server for the horse inventory; it
+// answers with Packet100 type 11.
+void EntityClientPlayerMP::func_110322_i()
+{
+	if (Packet::isWire78())
+		sendQueue->addToSendQueue(new Packet19EntityAction(this, 7));
 }
 
 void EntityClientPlayerMP::dropCurrentItem()

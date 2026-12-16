@@ -4,7 +4,9 @@
 
 void Packet62LevelSound::readPacketData(std::istream &is)
 {
-	soundName = readString(is, 32);
+	// Java 1.6.4 raised the limit from 32 to 256 (longer 1.6 sound event names); reading
+	// with 32 would throw and drop the connection on the first long name.
+	soundName = readString(is, Packet::isWire78() ? 256 : 32);
 	effectX = IOUtil::readInt(is);
 	effectY = IOUtil::readInt(is);
 	effectZ = IOUtil::readInt(is);

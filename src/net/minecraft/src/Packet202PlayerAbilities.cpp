@@ -24,6 +24,13 @@ void Packet202PlayerAbilities::readPacketData(std::istream &is)
 	isFlying = (flags & 2) > 0;
 	allowFlying = (flags & 4) > 0;
 	isCreativeMode = (flags & 8) > 0;
+	if (Packet::isWire78())
+	{
+		// Java 1.6.1+ (protocol 73..78): the two speeds are plain floats.
+		flySpeed = IOUtil::readFloat(is);
+		walkSpeed = IOUtil::readFloat(is);
+		return;
+	}
 	flySpeed = static_cast<float>(static_cast<signed char>(IOUtil::readByte(is))) / 255.0f;
 	walkSpeed = static_cast<float>(static_cast<signed char>(IOUtil::readByte(is))) / 255.0f;
 }
@@ -36,6 +43,12 @@ void Packet202PlayerAbilities::writePacketData(std::ostream &os)
 	if (allowFlying) flags |= 4;
 	if (isCreativeMode) flags |= 8;
 	IOUtil::writeByte(os, flags);
+	if (Packet::isWire78())
+	{
+		IOUtil::writeFloat(os, flySpeed);
+		IOUtil::writeFloat(os, walkSpeed);
+		return;
+	}
 	IOUtil::writeByte(os, static_cast<byte_t>(static_cast<int_t>(flySpeed * 255.0f)));
 	IOUtil::writeByte(os, static_cast<byte_t>(static_cast<int_t>(walkSpeed * 255.0f)));
 }
@@ -47,5 +60,5 @@ void Packet202PlayerAbilities::processPacket(NetHandler &nethandler)
 
 int_t Packet202PlayerAbilities::getPacketSize()
 {
-	return 3;
+	return Packet::isWire78() ? 9 : 3;
 }

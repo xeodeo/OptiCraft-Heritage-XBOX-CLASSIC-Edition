@@ -90,6 +90,16 @@
 #include "ChunkPosition.h"
 #include "AxisAlignedBB.h"
 #include "GuiWinGame.h"
+#include "EntityHorse.h"
+#include "AnimalChest.h"
+#include "EntityLeashKnot.h"
+#include "EntityLivingBase.h"
+#include "AttributeInstance.h"
+#include "BaseAttributeMap.h"
+#include "StringTranslate.h"
+#include "protocol/WireCodec.h"
+#include "Packet44UpdateAttributes.h"
+#include "Packet133TileEditorOpen.h"
 
 // Packets
 #include "Packet0KeepAlive.h"
@@ -187,8 +197,9 @@
 
 namespace
 {
-// The client still speaks protocol 61 (1.5.2) -- the 1.6.4 protocol 78 is phase 9 -- and
-// the translators (189/340/erluza) also emit 1.5.2 metadata. Java 1.5.2 EntityLiving
+// A native 1.6.4 server (protocol 78) already sends the 1.6.4 layout, so this only applies
+// to connections whose wire dialect is 61: native 1.5.2 servers and every translator
+// (189/340/erluza), which emit 1.5.2 metadata. Java 1.5.2 EntityLiving
 // watched 5=CustomName, 6=CustomNameVisible, 8=potion colour, 9=ambient, 10=arrows;
 // Java 1.6.4 EntityLivingBase/EntityLiving moved them to 10, 11, 7, 8, 9 and put the
 // float health in 6. Rename the incoming ids for living entities so name tags, potion
@@ -200,8 +211,25 @@ const signed char *proto61LivingMetadataRemap(Entity *entity)
     static const signed char kRemap[32] = {
         0, 1, 2, 3, 4, 10, 11, -1, 7, 8, 9, -1, 12, 13, 14, 15,
         16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
+    if (Packet::isWire78())
+        return nullptr;
     return entity != nullptr && entity->isLiving() ? kRemap : nullptr;
 }
+
+// Chat JSON of protocol 78 names translation keys (chat.type.text, death.attack.*,
+// multiplayer.player.joined...): look the pattern up in the game's .lang files, which carry
+// every Java 1.6.4 language. "" lets the parser fall back to its built-in English table.
+std::string chatPatternFromLang(const std::string &key)
+{
+    StringTranslate *st = StringTranslate::getInstance();
+    if (st == nullptr || !st->containsTranslateKey(key))
+        return std::string();
+    return st->translateKey(key);
+}
+
+// Java 1.6.4 hands a fresh AnimalChest to the horse screen and lets the GC take it. The
+// screen does not own it here, so keep the last one alive until the next horse window.
+std::unique_ptr<AnimalChest> s_mpHorseChest;
 }
 
 NetClientHandler::NetClientHandler(Minecraft* minecraft, const std::string& host, int port, int protocolVersion)
@@ -445,13 +473,20 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
     {
         entity = new EntityFallingSand(worldClient, posX, posY, posZ, Block::dragonEgg->blockID);
     }
+    else if (packet->type == 77)
+    {
+        // Java 1.6.4 (protocol 78): lead knot on a fence post, sent in block coordinates.
+        entity = new EntityLeashKnot(worldClient,
+                                     static_cast<int>(posX), static_cast<int>(posY), static_cast<int>(posZ));
+        packet->throwerEntityId = 0;
+    }
     
     if (entity != nullptr)
     {
         entity->serverPosX = packet->xPosition;
         entity->serverPosY = packet->yPosition;
         entity->serverPosZ = packet->zPosition;
-        if (packet->type != 71)
+        if (packet->type != 71 && packet->type != 77)
         {
             entity->rotationPitch = static_cast<float>(packet->pitch * 360) / 256.0f;
             entity->rotationYaw = static_cast<float>(packet->yaw * 360) / 256.0f;
@@ -1033,6 +1068,10 @@ void NetClientHandler::handleCollect(Packet22Collect* packet)
 void NetClientHandler::handleChat(Packet3Chat* packet)
 {
     // Mods see the line first (AutoLogin answers AuthMe prompts), from erluza 574be913.
+    // Java 1.6.4 (protocol 78) chat is a ChatMessageComponent in JSON; earlier protocols and
+    // the translators deliver ready-made text.
+    if (Packet::isWire78())
+        packet->message = protocol::chatJsonToLegacy(packet->message, &chatPatternFromLang);
     ModManager::getInstance().onChatMessageReceived(packet->message);
     mc->ingameGUI->addChatMessage(packet->message);
 }
@@ -1263,6 +1302,24 @@ void NetClientHandler::handleAttachEntity(Packet39AttachEntity* packet)
 {
     Entity* entity = getEntityByID(packet->entityId);
     Entity* vehicle = getEntityByID(packet->vehicleEntityId);
+    MC_LOG_INFO("net.attach", "attach entity=%d vehicle=%d state=%d found=%d/%d\n",
+                (int)packet->entityId, (int)packet->vehicleEntityId, (int)packet->attachState,
+                entity != nullptr ? 1 : 0, vehicle != nullptr ? 1 : 0);
+
+    // Java 1.6.4 handleAttachEntity: attachState 1 is a lead (protocol 78 only), held by
+    // the vehicle id, or untied when that is -1.
+    if (packet->attachState == 1)
+    {
+        EntityLiving *living = (entity != nullptr && entity->isLiving()) ? dynamic_cast<EntityLiving *>(entity) : nullptr;
+        if (living != nullptr)
+        {
+            if (vehicle != nullptr)
+                living->setLeashedToEntity(vehicle, false);
+            else
+                living->clearLeashed(false, false);
+        }
+        return;
+    }
     
     if (packet->entityId == mc->thePlayer->entityId)
     {
@@ -1307,8 +1364,8 @@ void NetClientHandler::handleHealth(Packet8UpdateHealth* packet)
     if (packet == nullptr || mc == nullptr || mc->thePlayer == nullptr)
         return;
 
-    // Proto 61 Packet8 carries a short; Java 1.6.4 routes it through setPlayerSPHealth.
-    mc->thePlayer->setPlayerSPHealth(static_cast<float>(packet->healthMP));
+    // Protocol 78 sends a float, 61 a short (already widened in Packet8UpdateHealth).
+    mc->thePlayer->setPlayerSPHealth(packet->healthMP);
     FoodStats *foodStats = mc->thePlayer->getFoodStats();
     if (foodStats != nullptr)
     {
@@ -1487,6 +1544,71 @@ void NetClientHandler::handleOpenWindow(Packet100OpenWindow* packet)
         // Dropper (Java 1.5.2, inherits TileEntityDispenser UI)
         mc->thePlayer->displayGUIDispenser(new TileEntityDropper());
         mc->thePlayer->craftingInventory->windowId = packet->windowId;
+    }
+    else if (packet->inventoryType == 11)
+    {
+        // Java 1.6.4 (protocol 78): horse inventory, with the horse's entity id. The screen
+        // gets a fresh AnimalChest sized by the server (2, or 17 with a donkey chest).
+        Entity *entity = getEntityByID(packet->entityId);
+        if (EntityHorse *horse = dynamic_cast<EntityHorse *>(entity))
+        {
+            s_mpHorseChest.reset(new AnimalChest(packet->windowTitle, packet->useProvidedWindowTitle,
+                                                 packet->slotsCount));
+            mc->thePlayer->displayGUIHorse(horse, s_mpHorseChest.get());
+            if (mc->thePlayer->craftingInventory != nullptr)
+                mc->thePlayer->craftingInventory->windowId = packet->windowId;
+        }
+    }
+}
+
+// Java 1.6.4 NetClientHandler.func_110773_a (protocol 78): the server's attribute values
+// for a living entity -- the player's walking speed (and sprint modifier), a horse's speed,
+// jump strength and max health. Attributes this client never registers are skipped: Java
+// creates a placeholder RangedAttribute for them, which nothing on the client reads.
+void NetClientHandler::handleUpdateAttributes(Packet44UpdateAttributes &packet)
+{
+    Entity *entity = getEntityByID(packet.entityId);
+    if (entity == nullptr)
+        return;
+    EntityLivingBase *living = dynamic_cast<EntityLivingBase *>(entity);
+    if (living == nullptr)
+        return;
+    BaseAttributeMap *map = living->getAttributeMap();
+    if (map == nullptr)
+        return;
+    for (const Packet44UpdateAttributes::Snapshot &snap : packet.snapshots)
+    {
+        AttributeInstance *instance = map->getAttributeInstanceByName(snap.name);
+        if (instance == nullptr)
+            continue;
+        instance->setAttribute(snap.baseValue);
+        instance->removeAllModifiers();
+        for (const AttributeModifier &mod : snap.modifiers)
+            instance->applyModifier(mod);
+    }
+}
+
+// Java 1.6.4 NetClientHandler.func_142031_a (protocol 78): the server opens the sign editor
+// after placing a sign. The tile entity may not have reached the client yet; Java then
+// edits a detached one at that position, which is what Packet130 will name anyway.
+void NetClientHandler::handleTileEditorOpen(Packet133TileEditorOpen &packet)
+{
+    if (worldClient == nullptr || mc == nullptr || mc->thePlayer == nullptr)
+        return;
+    TileEntity *tile = worldClient->getBlockTileEntity(packet.xPosition, packet.yPosition, packet.zPosition);
+    if (TileEntitySign *sign = dynamic_cast<TileEntitySign *>(tile))
+    {
+        mc->thePlayer->displayGUIEditSign(sign);
+    }
+    else if (tile == nullptr && packet.tileType == 0)
+    {
+        static std::unique_ptr<TileEntitySign> s_detachedSign;
+        s_detachedSign.reset(new TileEntitySign());
+        s_detachedSign->worldObj = worldClient;
+        s_detachedSign->xCoord = packet.xPosition;
+        s_detachedSign->yCoord = packet.yPosition;
+        s_detachedSign->zCoord = packet.zPosition;
+        mc->thePlayer->displayGUIEditSign(s_detachedSign.get());
     }
 }
 

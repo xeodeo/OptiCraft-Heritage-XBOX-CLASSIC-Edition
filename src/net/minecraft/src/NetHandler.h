@@ -30,6 +30,8 @@ class Packet24MobSpawn;
 class Packet25EntityPainting;
 class Packet26EntityExpOrb;
 class Packet27Position;
+class Packet44UpdateAttributes;
+class Packet133TileEditorOpen;
 class Packet28EntityVelocity;
 class Packet29DestroyEntity;
 class Packet30Entity;
@@ -173,4 +175,7 @@ public:
 	virtual void handleSetPlayerTeam(Packet209SetPlayerTeam &) {}
 	virtual void handleSharedKey(Packet252SharedKey &) {}
 	virtual void handleServerAuthData(Packet253ServerAuthData &) {}
+	// Java 1.6.4 (protocol 78): func_110773_a / func_142031_a.
+	virtual void handleUpdateAttributes(Packet44UpdateAttributes &) {}
+	virtual void handleTileEditorOpen(Packet133TileEditorOpen &) {}
 };

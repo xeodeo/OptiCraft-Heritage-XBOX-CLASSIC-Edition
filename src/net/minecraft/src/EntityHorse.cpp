@@ -1,4 +1,6 @@
 #include "EntityHorse.h"
+#include "EntityPlayerSP.h"
+#include "Packet.h"
 
 #include <algorithm>
 #include <limits>
@@ -369,11 +371,22 @@ void EntityHorse::openGUI(EntityPlayer *player)
 
 bool EntityHorse::handleInventoryKeyWhileRiding(EntityPlayer *player)
 {
-	if (player == nullptr || player->worldObj == nullptr || player->worldObj->multiplayerWorld)
+	if (player == nullptr || player->worldObj == nullptr)
 		return false;
 	EntityHorse *horse = dynamic_cast<EntityHorse *>(player->ridingEntity);
 	if (horse == nullptr)
 		return false;
+	if (player->worldObj->multiplayerWorld)
+	{
+		// Java 1.6.4 Minecraft.runTick: on a horse the key always goes to func_110322_i
+		// (Packet19 action 7 on protocol 78). A 1.5.2-dialect server knows no horse
+		// inventory, so there the normal inventory opens as before.
+		if (!Packet::isWire78())
+			return false;
+		if (EntityPlayerSP *sp = dynamic_cast<EntityPlayerSP *>(player))
+			sp->func_110322_i();
+		return true;
+	}
 	horse->openGUI(player);
 	return true;
 }

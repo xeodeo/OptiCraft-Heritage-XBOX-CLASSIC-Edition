@@ -66,8 +66,11 @@ void processMessages()
     if (mc != nullptr && mc->theWorld != nullptr && mc->thePlayer != nullptr && (++s_pollCount % 30) == 0)
     {
         const Entity* p = reinterpret_cast<const Entity*>(mc->thePlayer);
-        MC_LOG_INFO("xbox.player", "pos=%.3f %.3f %.3f motionY=%.4f onGround=%d menu=%d\n",
-                    p->posX, p->posY, p->posZ, p->motionY, p->onGround ? 1 : 0, inMenu ? 1 : 0);
+        // ride= is the mount's entity id (-1 on foot): xemu tests of horses/boats/minecarts can
+        // only tell from the log whether the player is really mounted.
+        MC_LOG_INFO("xbox.player", "pos=%.3f %.3f %.3f motionY=%.4f onGround=%d menu=%d ride=%d\n",
+                    p->posX, p->posY, p->posZ, p->motionY, p->onGround ? 1 : 0, inMenu ? 1 : 0,
+                    p->ridingEntity != nullptr ? static_cast<int>(p->ridingEntity->entityId) : -1);
     }
 #endif
 }
