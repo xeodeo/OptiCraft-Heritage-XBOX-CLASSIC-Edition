@@ -839,6 +839,14 @@ int_t FontRenderer::getCharIndex(char_t c)
 				table.first[table.units[i]] = static_cast<std::int16_t>(i);
 		return table;
 	}();
+	// No-break spaces are not in font.txt, so they had no index and were
+	// drawn and measured with width 0: es_ES commands.time.set ("Tiempo
+	// ajustado a %s", written with U+00A0 in the 1.6.4 .lang) came out as
+	// "Tiempoajustadoa". Java draws them from the unicode page as a blank of
+	// about a space's width; here they use the ' ' glyph (French also uses
+	// U+202F narrow no-break space before ':' and '!').
+	if (c == 0x00a0u || c == 0x202fu || c == 0x2007u)
+		c = ' ';
 	if (c < 256)
 		return lookup.first[c];
 	for (std::size_t i = 0; i < lookup.units.size(); ++i)
