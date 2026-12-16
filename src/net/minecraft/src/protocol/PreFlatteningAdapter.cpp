@@ -3,8 +3,9 @@
 #include "EncryptionAdapter_189.h"
 #include "MicrosoftAccount.h"
 #include "Packet.h"
+#include "Packet205ClientCommand.h"
+#include "Packet2ClientProtocol.h"
 #include "protocol/JavaNettyPipeline.h"
-#include "protocol/Legacy29Bridge.h"
 #include "protocol/PalettedSection.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "protocol/ProtocolRegistry.h"
@@ -280,30 +281,29 @@ bool readPreFlatSlotToNative(ByteCursor &c, bool shortNbt, ByteWriter &out)
 	out.i16(mapped.id);
 	out.u8(count);
 	out.i16(mapped.damage);
-	if (nativeItemWantsNbtSafe(mapped.id))
+	// Java 1.5.2 (proto 61, Packet.readItemStack): the i16 gzipped-NBT length follows every
+	// non-empty stack, not only damageable items as in protocol 29.
+	if (compressedNbt && nbtLen > 0)
 	{
-		if (compressedNbt && nbtLen > 0)
+		out.i16(static_cast<int16_t>(nbtLen));
+		out.bytes(nbtPtr, nbtLen);
+	}
+	else if (!compressedNbt && nbtLen > 0)
+	{
+		std::vector<uint8_t> gz;
+		if (gzipCompressRaw(nbtPtr, nbtLen, gz) && gz.size() <= 32767)
 		{
-			out.i16(static_cast<int16_t>(nbtLen));
-			out.bytes(nbtPtr, nbtLen);
-		}
-		else if (!compressedNbt && nbtLen > 0)
-		{
-			std::vector<uint8_t> gz;
-			if (gzipCompressRaw(nbtPtr, nbtLen, gz) && gz.size() <= 32767)
-			{
-				out.i16(static_cast<int16_t>(gz.size()));
-				out.bytes(gz);
-			}
-			else
-			{
-				out.i16(-1);
-			}
+			out.i16(static_cast<int16_t>(gz.size()));
+			out.bytes(gz);
 		}
 		else
 		{
 			out.i16(-1);
 		}
+	}
+	else
+	{
+		out.i16(-1);
 	}
 	return true;
 }
@@ -320,20 +320,17 @@ bool writeNativeSlotToPreFlat(ByteCursor &c, int targetProto, bool shortNbt, Byt
 	}
 	const uint8_t count = c.u8();
 	const int16_t natDmg = c.i16();
-	int16_t nbtLen = -1;
+	// Java 1.5.2 (proto 61): the i16 gzipped-NBT length is always present on non-empty slots.
 	const uint8_t *nbtPtr = nullptr;
-	if (nativeItemWantsNbtSafe(natId))
+	const int16_t nbtLen = c.i16();
+	if (!c.ok || nbtLen < -1)
+		return false;
+	if (nbtLen > 0)
 	{
-		nbtLen = c.i16();
-		if (!c.ok || nbtLen < -1)
+		if (!c.need(static_cast<std::size_t>(nbtLen)))
 			return false;
-		if (nbtLen > 0)
-		{
-			if (!c.need(static_cast<std::size_t>(nbtLen)))
-				return false;
-			nbtPtr = c.p;
-			c.skip(static_cast<std::size_t>(nbtLen));
-		}
+		nbtPtr = c.p;
+		c.skip(static_cast<std::size_t>(nbtLen));
 	}
 	const MappedItem srv = mapNativeItemToPreFlattening(natId, natDmg, targetProto);
 	out.i16(srv.id);
@@ -449,6 +446,80 @@ bool skipPreFlatMetadata17Or19(ByteCursor &c, bool is19, int16_t &itemIdOut,
 	}
 }
 
+// Java 1.5.2 (proto 61, Packet29DestroyEntity): u8 count (max 127) + i32 ids.
+void appendDestroy61(std::vector<int32_t> &ids, std::deque<std::unique_ptr<Packet>> &out)
+{
+	for (std::size_t off = 0; off < ids.size(); off += 127)
+	{
+		const std::size_t batch = (ids.size() - off) < 127 ? (ids.size() - off) : 127;
+		ByteWriter w;
+		w.u8(static_cast<uint8_t>(batch));
+		for (std::size_t j = 0; j < batch; j++)
+			w.i32(ids[off + j]);
+		decodeWire61Packet(29, w.buf.data(), w.buf.size(), out);
+	}
+}
+
+// Java 1.5.2 (proto 61) has no Packet21: a ground item is Packet23(type 2) followed by
+// Packet40 with the stack in watcher slot 10 (type 5, full ItemStack).
+void appendGroundItem61(int32_t eid, int32_t x, int32_t y, int32_t z, bool hasVel, int16_t vx,
+                        int16_t vy, int16_t vz, int16_t itemId, uint8_t count, int16_t damage,
+                        std::deque<std::unique_ptr<Packet>> &out)
+{
+	ByteWriter sp;
+	sp.i32(eid);
+	sp.u8(2);
+	sp.i32(x);
+	sp.i32(y);
+	sp.i32(z);
+	sp.i8(0); // pitch
+	sp.i8(0); // yaw
+	sp.i32(1); // thrower > 0: the three velocity shorts follow
+	sp.i16(hasVel ? vx : 0);
+	sp.i16(hasVel ? vy : 0);
+	sp.i16(hasVel ? vz : 0);
+	decodeWire61Packet(23, sp.buf.data(), sp.buf.size(), out);
+	ByteWriter meta;
+	meta.i32(eid);
+	meta.u8(static_cast<uint8_t>((5u << 5) | 10u));
+	meta.i16(itemId);
+	meta.u8(count == 0 ? 1 : count);
+	meta.i16(damage);
+	meta.i16(-1); // no NBT
+	meta.u8(0x7F);
+	decodeWire61Packet(40, meta.buf.data(), meta.buf.size(), out);
+}
+
+// Java 1.5.2 (proto 61, Packet53BlockChange): the block id is a u16, so ids >= 256 no
+// longer need the one-entry Packet52 workaround protocol 29 required.
+void appendBlockChange61(int32_t x, uint8_t y, int32_t z, const MappedBlock &mb,
+                         std::deque<std::unique_ptr<Packet>> &out)
+{
+	ByteWriter w;
+	w.i32(x);
+	w.u8(y);
+	w.i32(z);
+	w.u16(static_cast<uint16_t>(mb.id & 0xFFF));
+	w.u8(static_cast<uint8_t>(mb.meta & 0xF));
+	decodeWire61Packet(53, w.buf.data(), w.buf.size(), out);
+}
+
+// Java 1.5.2 (proto 61, Packet1Login): eid, levelType, mode byte, dimension byte,
+// difficulty, unused height, maxPlayers (no username, unlike protocol 29).
+void appendLogin61(int32_t eid, const std::string &level, uint8_t mode, int32_t dim, uint8_t diff,
+                   uint8_t maxP, std::deque<std::unique_ptr<Packet>> &out)
+{
+	ByteWriter w;
+	w.i32(eid);
+	w.str16BE(level.empty() ? "default" : level);
+	w.u8(mode == 1 ? 1 : 0);
+	w.i8(static_cast<int8_t>(dim));
+	w.u8(diff);
+	w.u8(128);
+	w.u8(maxP);
+	decodeWire61Packet(1, w.buf.data(), w.buf.size(), out);
+}
+
 uint8_t mapObjectType(uint8_t srcType)
 {
 	switch (srcType)
@@ -508,7 +579,8 @@ bool PreFlatteningAdapter::pollEncryptionActivated()
 
 void PreFlatteningAdapter::pushNative(uint8_t id, const std::vector<uint8_t> &payload)
 {
-	decodeNative29ToPackets61(id, payload.data(), payload.size(), pending_);
+	// Every emitter below writes Java 1.5.2 (protocol 61) wire layouts directly.
+	decodeWire61Packet(id, payload.data(), payload.size(), pending_);
 }
 
 void PreFlatteningAdapter::pushKick(const std::string &msg)
@@ -525,11 +597,8 @@ bool PreFlatteningAdapter::convertChunkSections17(uint16_t bitmask, uint16_t add
 {
 	if (bitmask == 0)
 	{
-		ByteWriter pre;
-		pre.i32(cx);
-		pre.i32(cz);
-		pre.u8(0);
-		pushNative(50, pre.buf);
+		// Java 1.5.2 (proto 61): no Packet50; groundUp Packet51 with mask 0 unloads.
+		enqueueChunkUnload61(pending_, cx, cz);
 		return true;
 	}
 
@@ -629,8 +698,8 @@ bool PreFlatteningAdapter::convertChunkSections17(uint16_t bitmask, uint16_t add
 		for (int i = 0; i < 256; ++i)
 			biomes[i] = mapBiomeTo125(srcBiomes[i]);
 	}
-	enqueueNativeChunkColumn(pending_, cx, cz, groundUp, bitmask, outAddMask, raw,
-	                         groundUp ? biomes : nullptr);
+	enqueueChunkColumn61(pending_, cx, cz, groundUp, bitmask, outAddMask, raw,
+	                     groundUp ? biomes : nullptr);
 	return true;
 }
 
@@ -680,9 +749,12 @@ std::unique_ptr<Packet> PreFlatteningAdapter::readTranslated(std::istream &is, s
 			{
 				(void)c.utf8String(); // uuid
 				(void)c.utf8String(); // name
+				// Java 1.5.2 (proto 61): an empty Packet252SharedKey moves NetClientHandler
+				// on to Packet205(0); the real login already happened on the modern side.
 				ByteWriter w;
-				w.str16BE("-");
-				pushNative(2, w.buf); // Native Packet2Handshake
+				w.i16(0);
+				w.i16(0);
+				pushNative(252, w.buf);
 				stage_.store(static_cast<int>(Stage::Play), std::memory_order_release);
 				break;
 			}
@@ -709,19 +781,12 @@ void PreFlatteningAdapter::writeTranslated(Packet *packet, std::ostream &os)
 {
 	if (packet == nullptr)
 		return;
-	std::vector<uint8_t> wire;
-	if (!encodePacket61ToWire29Bytes(packet, wire) || wire.empty())
-		return;
-
-	const uint8_t nativeId = wire[0];
-	const uint8_t *payload = wire.data() + 1;
-	const std::size_t len = wire.size() - 1;
-
+	const int pid = packet->getPacketId();
 	const int st = stage_.load(std::memory_order_acquire);
-	if (st == static_cast<int>(Stage::Idle) && nativeId == 2)
+	if (st == static_cast<int>(Stage::Idle) && pid == 2)
 	{
-		ByteCursor c(payload, len);
-		std::string name = c.str16BE(64);
+		// Java 1.5.2 (proto 61): the username comes straight from Packet2ClientProtocol.
+		std::string name = static_cast<Packet2ClientProtocol *>(packet)->username;
 		const std::size_t semi = name.find(';');
 		if (semi != std::string::npos)
 			name = name.substr(0, semi);
@@ -740,10 +805,20 @@ void PreFlatteningAdapter::writeTranslated(Packet *packet, std::ostream &os)
 		stage_.store(static_cast<int>(Stage::Login), std::memory_order_release);
 		return;
 	}
-	if (st == static_cast<int>(Stage::Login) && nativeId == 1)
-		return; // Swallow Packet1Login
-	if (st != static_cast<int>(Stage::Play) || nativeId == 255)
+	if (st != static_cast<int>(Stage::Play))
 		return;
+	// Proto-61 packets with no counterpart here: tab-complete, client info, shared key,
+	// and Packet205(0) (login-ready; the Netty login already happened).
+	if (pid == 203 || pid == 204 || pid == 252 || pid == 255)
+		return;
+	if (pid == 205 && static_cast<Packet205ClientCommand *>(packet)->forceRespawn != 1)
+		return;
+	std::vector<uint8_t> wire;
+	if (!encodePacket61ToWire61Bytes(packet, wire) || wire.empty())
+		return;
+	const uint8_t nativeId = wire[0];
+	const uint8_t *payload = wire.data() + 1;
+	const std::size_t len = wire.size() - 1;
 
 	if (targetProto_ <= 5)
 		writePlay17(nativeId, payload, len, os);
@@ -783,16 +858,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		openWindows_.clear();
 		pendingObjects_.clear();
 		entityKinds_.clear();
-		ByteWriter w;
-		w.i32(eid);
-		w.str16BE(truncateUtf8Safe(username_, 16));
-		w.str16BE(level.empty() ? "default" : level);
-		w.i32(mode == 1 ? 1 : 0);
-		w.i32(dim);
-		w.u8(diff);
-		w.u8(128);
-		w.u8(maxP);
-		pushNative(1, w.buf);
+		appendLogin61(eid, level, mode, dim, diff, maxP, pending_);
 
 		// Emit 1.7.x MC|Brand ("vanilla") + ClientSettings so proxies stream cleanly
 		{
@@ -824,8 +890,9 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 	}
 	case 0x03: // TimeUpdate
 	{
-		(void)c.i64();
+		// Java 1.5.2 (proto 61, Packet4UpdateTime): world age + time of day.
 		ByteWriter w;
+		w.i64(c.i64());
 		w.i64(c.i64());
 		if (c.ok) pushNative(4, w.buf);
 		break;
@@ -834,25 +901,14 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 	{
 		const int32_t eid = c.i32();
 		const int16_t slot = c.i16();
-		const int16_t item17 = c.i16();
-		int16_t outId = -1;
-		int16_t outDmg = 0;
-		if (item17 >= 0)
-		{
-			(void)c.u8();
-			const int16_t dmg = c.i16();
-			const int16_t nl = c.i16();
-			if (nl > 0) c.skip(static_cast<std::size_t>(nl));
-			const MappedItem m = mapPreFlatteningItemToNative(item17, dmg, &nativeItemExistsSafe);
-			outId = m.id;
-			outDmg = m.damage;
-		}
+		// Java 1.5.2 (proto 61, Packet5PlayerInventory): full ItemStack with count and NBT.
+		ByteWriter stack;
+		if (!readPreFlatSlotToNative(c, true, stack)) break;
 		if (!c.ok || slot < 0 || slot > 4) break;
 		ByteWriter w;
 		w.i32(eid);
 		w.i16(slot);
-		w.i16(outId);
-		w.i16(outDmg);
+		w.bytes(stack.buf);
 		pushNative(5, w.buf);
 		break;
 	}
@@ -957,6 +1013,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		w.i8(yaw);
 		w.i8(pitch);
 		w.i16(m.id > 0 ? m.id : 0);
+		w.u8(0x7F); // Java 1.5.2 (proto 61, Packet20): trailing empty DataWatcher
 		pushNative(20, w.buf);
 		break;
 	}
@@ -965,8 +1022,8 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const int32_t eid = c.varint();
 		const uint8_t objType = c.u8();
 		const int32_t x = c.i32(), y = c.i32(), z = c.i32();
-		c.i8();
-		c.i8();
+		const int8_t pitch = c.i8();
+		const int8_t yaw = c.i8();
 		const int32_t data = c.i32();
 		if (!c.ok) break;
 		int16_t vx = 0, vy = 0, vz = 0;
@@ -994,14 +1051,25 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		}
 		const uint8_t mappedType = mapObjectType(objType);
 		if (mappedType == 0) break;
+		// Java 1.5.2 (proto 61, Packet23): pitch/yaw precede the thrower int. 1.7 falling
+		// blocks already use 1.5.2's id | meta << 16 data, only the id needs remapping.
+		int32_t thrower = data;
+		if (mappedType == 70)
+		{
+			const MappedBlock mb = mapPreFlatteningBlock(static_cast<uint16_t>(data & 0xFFF),
+			                                             static_cast<uint8_t>((data >> 16) & 0xF));
+			thrower = (static_cast<int32_t>(mb.meta & 0xF) << 16) | static_cast<int32_t>(mb.id & 0xFFF);
+		}
 		ByteWriter w;
 		w.i32(eid);
 		w.u8(mappedType);
 		w.i32(x);
 		w.i32(y);
 		w.i32(z);
-		w.i32(data);
-		if (data > 0)
+		w.i8(pitch);
+		w.i8(yaw);
+		w.i32(thrower);
+		if (thrower > 0)
 		{
 			w.i16(vx);
 			w.i16(vy);
@@ -1016,7 +1084,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const uint8_t mobType = c.u8();
 		const int32_t x = c.i32(), y = c.i32(), z = c.i32();
 		const int8_t yaw = c.i8(), pitch = c.i8(), headYaw = c.i8();
-		c.i16(); c.i16(); c.i16();
+		const int16_t mvx = c.i16(), mvy = c.i16(), mvz = c.i16();
 		if (!c.ok) break;
 		entityKinds_[eid] = (mobType == 63) ? 3 : 0;
 		ByteWriter w;
@@ -1028,6 +1096,10 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		w.i8(yaw);
 		w.i8(pitch);
 		w.i8(headYaw);
+		// Java 1.5.2 (proto 61, Packet24MobSpawn): velocity shorts precede the watcher.
+		w.i16(mvx);
+		w.i16(mvy);
+		w.i16(mvz);
 		w.u8(0x7F); // empty native metadata terminator
 		pushNative(24, w.buf);
 		break;
@@ -1045,15 +1117,16 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 	case 0x13: // DestroyEntities
 	{
 		const uint8_t count = c.u8();
+		std::vector<int32_t> ids;
 		for (uint8_t i = 0; i < count && c.ok; ++i)
 		{
 			const int32_t eid = c.i32();
+			if (!c.ok) break;
 			entityKinds_.erase(eid);
 			pendingObjects_.erase(eid);
-			ByteWriter w;
-			w.i32(eid);
-			pushNative(29, w.buf);
+			ids.push_back(eid);
 		}
+		appendDestroy61(ids, pending_);
 		break;
 	}
 	case 0x14: case 0x15: case 0x16: case 0x17:
@@ -1099,22 +1172,9 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 				const MappedItem m = mapPreFlatteningItemToNative(itemId, itemDmg, &nativeItemExistsSafe);
 				if (m.id >= 0)
 				{
-					ByteWriter sp;
-					sp.i32(eid);
-					sp.i16(m.id);
-					sp.u8(itemCount == 0 ? 1 : itemCount);
-					sp.i16(m.damage);
-					sp.i32(it->second.x);
-					sp.i32(it->second.y);
-					sp.i32(it->second.z);
-					sp.i8(0); sp.i8(0); sp.i8(0);
-					pushNative(21, sp.buf);
-					if (it->second.hasVel)
-					{
-						ByteWriter vel;
-						vel.i32(eid); vel.i16(it->second.vx); vel.i16(it->second.vy); vel.i16(it->second.vz);
-						pushNative(28, vel.buf);
-					}
+					appendGroundItem61(eid, it->second.x, it->second.y, it->second.z, it->second.hasVel,
+					                   it->second.vx, it->second.vy, it->second.vz, m.id, itemCount,
+					                   m.damage, pending_);
 				}
 			}
 			pendingObjects_.erase(it);
@@ -1209,28 +1269,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const uint16_t srcId = static_cast<uint16_t>(c.varint());
 		const uint8_t srcMeta = c.u8();
 		if (!c.ok) break;
-		const MappedBlock mb = mapPreFlatteningBlock(srcId, srcMeta);
-		if (mb.id >= 256)
-		{
-			ByteWriter w;
-			w.i32(x >> 4);
-			w.i32(z >> 4);
-			w.i16(1);
-			w.i32(4);
-			w.u16(static_cast<uint16_t>(((x & 0xF) << 12) | ((z & 0xF) << 8) | y));
-			w.u16(static_cast<uint16_t>(((mb.id & 0xFFF) << 4) | (mb.meta & 0xF)));
-			pushNative(52, w.buf);
-		}
-		else
-		{
-			ByteWriter w;
-			w.i32(x);
-			w.u8(y);
-			w.i32(z);
-			w.u8(static_cast<uint8_t>(mb.id));
-			w.u8(mb.meta);
-			pushNative(53, w.buf);
-		}
+		appendBlockChange61(x, y, z, mapPreFlatteningBlock(srcId, srcMeta), pending_);
 		break;
 	}
 	case 0x2D: // OpenWindow
@@ -1239,7 +1278,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const uint8_t type = c.u8();
 		const std::string title = c.utf8String();
 		const uint8_t slots = c.u8();
-		(void)c.u8();
+		const uint8_t useTitle = c.u8();
 		if (type == 11) (void)c.i32();
 		if (!c.ok || type > 5) break;
 		openWindows_[wid] = (type == 2) ? WindowKind::Furnace : WindowKind::Other;
@@ -1248,6 +1287,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		w.i8(static_cast<int8_t>(type));
 		w.str16BE(truncateUtf8Safe(title, 32));
 		w.u8(slots);
+		w.u8(useTitle != 0 ? 1 : 0); // Java 1.5.2 (proto 61, Packet100): useProvidedWindowTitle
 		pushNative(100, w.buf);
 		break;
 	}
@@ -1397,7 +1437,11 @@ void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
 		ByteWriter w;
 		w.i32(c.i32()); w.u8(c.u8()); w.i32(c.i32()); w.u8(c.u8());
 		if (!writeNativeSlotToPreFlat(c, targetProto_, true, w)) break;
-		w.u8(8); w.u8(8); w.u8(8);
+		// Java 1.5.2 (proto 61, Packet15Place): real cursor offsets (0..16) for slabs/stairs.
+		const uint8_t cx = c.left >= 3 ? c.u8() : 8;
+		const uint8_t cy = c.left >= 2 ? c.u8() : 8;
+		const uint8_t cz = c.left >= 1 ? c.u8() : 8;
+		w.u8(cx); w.u8(cy); w.u8(cz);
 		(void)writeNettyFrame(os, -1, 0x08, w.buf.data(), w.buf.size());
 		break;
 	}
@@ -1434,7 +1478,7 @@ void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
 		w.i16(c.i16());
 		w.i8(c.i8());
 		w.i16(c.i16());
-		w.u8(c.u8() ? 1 : 0);
+		w.u8(c.u8()); // Java 1.5.2 (proto 61, Packet102): click mode 0..6, as 1.7 expects
 		if (writeNativeSlotToPreFlat(c, targetProto_, true, w))
 			(void)writeNettyFrame(os, -1, 0x0E, w.buf.data(), w.buf.size());
 		break;
@@ -1469,12 +1513,12 @@ void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
 	}
 	case 202:
 	{
-		uint8_t fl = 0;
-		if (c.u8()) fl |= 1;
-		if (c.u8()) fl |= 2;
-		if (c.u8()) fl |= 4;
-		if (c.u8()) fl |= 8;
-		ByteWriter w; w.u8(fl); w.f32(0.05f); w.f32(0.1f);
+		// Java 1.5.2 (proto 61, Packet202): flags + fly/walk speed bytes (value * 255).
+		const uint8_t fl = static_cast<uint8_t>(c.u8() & 0x0F);
+		const int8_t fly = c.i8();
+		const int8_t walk = c.i8();
+		if (!c.ok) break;
+		ByteWriter w; w.u8(fl); w.f32(static_cast<float>(fly) / 255.0f); w.f32(static_cast<float>(walk) / 255.0f);
 		(void)writeNettyFrame(os, -1, 0x13, w.buf.data(), w.buf.size());
 		break;
 	}
@@ -1524,16 +1568,7 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		openWindows_.clear();
 		pendingObjects_.clear();
 		entityKinds_.clear();
-		ByteWriter w;
-		w.i32(eid);
-		w.str16BE(truncateUtf8Safe(username_, 16));
-		w.str16BE(level.empty() ? "default" : level);
-		w.i32(mode == 1 ? 1 : 0);
-		w.i32(dim);
-		w.u8(diff);
-		w.u8(128);
-		w.u8(maxP);
-		pushNative(1, w.buf);
+		appendLogin61(eid, level, mode, dim, diff, maxP, pending_);
 
 		// Emit 1.9-1.12.2 MC|Brand ("vanilla") + ClientInformation
 		{
@@ -1565,8 +1600,8 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 	}
 	if (id == tbl.cbSetTime)
 	{
-		(void)c.i64();
-		ByteWriter w; w.i64(c.i64());
+		// Java 1.5.2 (proto 61, Packet4UpdateTime): world age + time of day.
+		ByteWriter w; w.i64(c.i64()); w.i64(c.i64());
 		if (c.ok) pushNative(4, w.buf);
 		return;
 	}
@@ -1716,17 +1751,14 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 			}
 			++secIdx;
 		}
-		enqueueNativeChunkColumn(pending_, cx, cz, groundUp, mask, addMask, raw,
-		                         groundUp ? biomes : nullptr);
+		enqueueChunkColumn61(pending_, cx, cz, groundUp, mask, addMask, raw,
+		                     groundUp ? biomes : nullptr);
 		return;
 	}
 	if (id == tbl.cbUnloadChunk)
 	{
-		ByteWriter w;
-		w.i32(c.i32());
-		w.i32(c.i32());
-		w.u8(0);
-		if (c.ok) pushNative(50, w.buf);
+		const int32_t ux = c.i32(), uz = c.i32();
+		if (c.ok) enqueueChunkUnload61(pending_, ux, uz); // Java 1.5.2 (proto 61): no Packet50
 		return;
 	}
 	if (id == tbl.cbMultiBlock)
@@ -1758,23 +1790,10 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		c.position18(x, y, z);
 		const uint32_t st = static_cast<uint32_t>(c.varint());
 		if (!c.ok) return;
-		const MappedBlock mb = mapPreFlatteningBlock(
-		    static_cast<uint16_t>((st >> 4) & 0xFFF), static_cast<uint8_t>(st & 0xF));
-		if (mb.id >= 256)
-		{
-			ByteWriter w;
-			w.i32(x >> 4); w.i32(z >> 4); w.i16(1); w.i32(4);
-			w.u16(static_cast<uint16_t>(((x & 0xF) << 12) | ((z & 0xF) << 8) | (y & 0xFF)));
-			w.u16(static_cast<uint16_t>(((mb.id & 0xFFF) << 4) | (mb.meta & 0xF)));
-			pushNative(52, w.buf);
-		}
-		else
-		{
-			ByteWriter w;
-			w.i32(x); w.u8(static_cast<uint8_t>(y)); w.i32(z);
-			w.u8(static_cast<uint8_t>(mb.id)); w.u8(mb.meta);
-			pushNative(53, w.buf);
-		}
+		appendBlockChange61(x, static_cast<uint8_t>(y), z,
+		                    mapPreFlatteningBlock(static_cast<uint16_t>((st >> 4) & 0xFFF),
+		                                          static_cast<uint8_t>(st & 0xF)),
+		                    pending_);
 		return;
 	}
 	if (id == tbl.cbEntityEquip)
@@ -1784,20 +1803,12 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		// 1.9..1.12 slots: 0=mainhand, 1=offhand (drop), 2..5 -> 1..4
 		if (slot19 == 1 || slot19 < 0 || slot19 > 5) return;
 		const int16_t natSlot = (slot19 == 0) ? 0 : static_cast<int16_t>(slot19 - 1);
-		const int16_t item19 = c.i16();
-		int16_t outId = -1, outDmg = 0;
-		if (item19 >= 0)
-		{
-			(void)c.u8();
-			const int16_t dmg = c.i16();
-			if (!skipNbt(c, false)) return;
-			const MappedItem m = mapPreFlatteningItemToNative(item19, dmg, &nativeItemExistsSafe);
-			outId = m.id;
-			outDmg = m.damage;
-		}
+		// Java 1.5.2 (proto 61, Packet5PlayerInventory): full ItemStack with count and NBT.
+		ByteWriter stack;
+		if (!readPreFlatSlotToNative(c, false, stack)) return;
 		if (!c.ok) return;
 		ByteWriter w;
-		w.i32(eid); w.i16(natSlot); w.i16(outId); w.i16(outDmg);
+		w.i32(eid); w.i16(natSlot); w.bytes(stack.buf);
 		pushNative(5, w.buf);
 		return;
 	}
@@ -1819,6 +1830,7 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		w.i32(static_cast<int32_t>(y * 32.0));
 		w.i32(static_cast<int32_t>(z * 32.0));
 		w.i8(yaw); w.i8(pitch); w.i16(0);
+		w.u8(0x7F); // Java 1.5.2 (proto 61, Packet20): trailing empty DataWatcher
 		pushNative(20, w.buf);
 		return;
 	}
@@ -1829,7 +1841,7 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		c.skip(16); // UUID
 		const uint8_t objType = c.u8();
 		const double x = c.f64(), y = c.f64(), z = c.f64();
-		c.i8(); c.i8();
+		const int8_t pitch = c.i8(), yaw = c.i8();
 		const int32_t data = c.i32();
 		const int16_t vx = c.i16(), vy = c.i16(), vz = c.i16();
 		if (!c.ok) return;
@@ -1843,9 +1855,19 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		}
 		const uint8_t mappedType = mapObjectType(objType);
 		if (mappedType == 0) return;
+		// Java 1.5.2 (proto 61, Packet23): pitch/yaw precede the thrower int. 1.8+ falling
+		// blocks send a block state (id | meta << 12); 1.5.2 wants id | meta << 16.
+		int32_t thrower = data;
+		if (mappedType == 70)
+		{
+			const MappedBlock mb = mapPreFlatteningBlock(static_cast<uint16_t>(data & 0xFFF),
+			                                             static_cast<uint8_t>((data >> 12) & 0xF));
+			thrower = (static_cast<int32_t>(mb.meta & 0xF) << 16) | static_cast<int32_t>(mb.id & 0xFFF);
+		}
 		ByteWriter w;
-		w.i32(eid); w.u8(mappedType); w.i32(fx); w.i32(fy); w.i32(fz); w.i32(data);
-		if (data > 0) { w.i16(vx); w.i16(vy); w.i16(vz); }
+		w.i32(eid); w.u8(mappedType); w.i32(fx); w.i32(fy); w.i32(fz);
+		w.i8(pitch); w.i8(yaw); w.i32(thrower);
+		if (thrower > 0) { w.i16(vx); w.i16(vy); w.i16(vz); }
 		pushNative(23, w.buf);
 		return;
 	}
@@ -1857,7 +1879,7 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		const uint32_t mobType = static_cast<uint32_t>(c.varint());
 		const double x = c.f64(), y = c.f64(), z = c.f64();
 		const int8_t yaw = c.i8(), pitch = c.i8(), headYaw = c.i8();
-		c.i16(); c.i16(); c.i16();
+		const int16_t mvx = c.i16(), mvy = c.i16(), mvz = c.i16();
 		if (!c.ok) return;
 		ByteWriter w;
 		w.i32(eid);
@@ -1865,7 +1887,9 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		w.i32(static_cast<int32_t>(x * 32.0));
 		w.i32(static_cast<int32_t>(y * 32.0));
 		w.i32(static_cast<int32_t>(z * 32.0));
-		w.i8(yaw); w.i8(pitch); w.i8(headYaw); w.u8(0x7F);
+		w.i8(yaw); w.i8(pitch); w.i8(headYaw);
+		w.i16(mvx); w.i16(mvy); w.i16(mvz); // Java 1.5.2 (proto 61, Packet24): velocity
+		w.u8(0x7F);
 		pushNative(24, w.buf);
 		return;
 	}
@@ -1881,14 +1905,16 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 	{
 		const int32_t count = c.varint();
 		if (!c.ok || count < 0 || count > 4096) return;
+		std::vector<int32_t> ids;
+		ids.reserve(static_cast<std::size_t>(count));
 		for (int32_t i = 0; i < count; ++i)
 		{
 			const int32_t eid = c.varint();
-			if (!c.ok) return;
+			if (!c.ok) break;
 			pendingObjects_.erase(eid);
-			ByteWriter w; w.i32(eid);
-			pushNative(29, w.buf);
+			ids.push_back(eid);
 		}
+		appendDestroy61(ids, pending_);
 		return;
 	}
 	if (id == tbl.cbEntityMetadata)
@@ -1908,17 +1934,9 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 				const MappedItem m = mapPreFlatteningItemToNative(itemId, itemDmg, &nativeItemExistsSafe);
 				if (m.id >= 0)
 				{
-					ByteWriter sp;
-					sp.i32(eid); sp.i16(m.id); sp.u8(itemCount == 0 ? 1 : itemCount); sp.i16(m.damage);
-					sp.i32(it->second.x); sp.i32(it->second.y); sp.i32(it->second.z);
-					sp.i8(0); sp.i8(0); sp.i8(0);
-					pushNative(21, sp.buf);
-					if (it->second.hasVel)
-					{
-						ByteWriter vel;
-						vel.i32(eid); vel.i16(it->second.vx); vel.i16(it->second.vy); vel.i16(it->second.vz);
-						pushNative(28, vel.buf);
-					}
+					appendGroundItem61(eid, it->second.x, it->second.y, it->second.z, it->second.hasVel,
+					                   it->second.vx, it->second.vy, it->second.vz, m.id, itemCount,
+					                   m.damage, pending_);
 				}
 			}
 			pendingObjects_.erase(it);
@@ -1947,6 +1965,7 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		w.u8(wid); w.i8(static_cast<int8_t>(nat));
 		w.str16BE(truncateUtf8Safe(chatJsonToLegacy(title), 32));
 		w.u8(slots);
+		w.u8(0); // Java 1.5.2 (proto 61, Packet100): useProvidedWindowTitle
 		pushNative(100, w.buf);
 		return;
 	}
@@ -2183,13 +2202,28 @@ void PreFlatteningAdapter::writePlay19(uint8_t nativeId, const uint8_t *payload,
 			w.position18(x, y, z);
 			w.varint(dir);
 			w.varint(0); // main hand
+			// Java 1.5.2 (proto 61, Packet15Place): skip the stack to reach the cursor
+			// offsets (0..16) so slabs and stairs land on the clicked half.
+			uint8_t cur[3] = {8, 8, 8};
+			const int16_t sid = c.i16();
+			if (sid >= 0)
+			{
+				c.u8();
+				c.i16();
+				const int16_t nl = c.i16();
+				if (nl > 0) c.skip(static_cast<std::size_t>(nl));
+			}
+			if (c.ok && c.left >= 3)
+			{
+				cur[0] = c.u8(); cur[1] = c.u8(); cur[2] = c.u8();
+			}
 			if (targetProto_ >= 315)
 			{
-				w.f32(0.5f); w.f32(0.5f); w.f32(0.5f);
+				w.f32(cur[0] / 16.0f); w.f32(cur[1] / 16.0f); w.f32(cur[2] / 16.0f);
 			}
 			else
 			{
-				w.u8(8); w.u8(8); w.u8(8);
+				w.u8(cur[0]); w.u8(cur[1]); w.u8(cur[2]);
 			}
 			(void)writeNettyFrame(os, thresh, tbl.sbUseItemOn, w.buf.data(), w.buf.size());
 		}
@@ -2231,13 +2265,13 @@ void PreFlatteningAdapter::writePlay19(uint8_t nativeId, const uint8_t *payload,
 		int16_t slot = c.i16();
 		const int8_t btn = c.i8();
 		const int16_t act = c.i16();
-		const bool sh = c.u8() != 0;
+		const uint8_t mode = c.u8(); // Java 1.5.2 (proto 61, Packet102): click mode 0..6
 		const auto it = openWindows_.find(static_cast<uint8_t>(wid));
 		if (it != openWindows_.end() && it->second == WindowKind::Enchantment && slot >= 1)
 			slot = static_cast<int16_t>(slot + 1);
 		ByteWriter w;
 		w.u8(static_cast<uint8_t>(wid)); w.i16(slot); w.i8(btn); w.i16(act);
-		w.varint(sh ? 1 : 0);
+		w.varint(mode);
 		if (writeNativeSlotToPreFlat(c, targetProto_, false, w))
 			(void)writeNettyFrame(os, thresh, tbl.sbWindowClick, w.buf.data(), w.buf.size());
 		break;
