@@ -15,7 +15,8 @@ RenderWither::RenderWither()
 void RenderWither::doRenderLiving(EntityLivingBase *entity, double x, double y, double z, float yaw, float partialTick)
 {
 	EntityWither *wither = static_cast<EntityWither *>(entity);
-	BossStatus::func_82824_a(wither->getBossHealth(), wither->getMaxHealth(),
+	// Java 1.6.4: BossStatus.setBossStatus(wither, true) -- see BossStatus.h.
+	BossStatus::setBossStatus(wither, wither->getBossHealth(),
 		StatCollector::translateToLocal("entity.WitherBoss.name"), true);
 	RenderLiving::doRenderLiving(entity, x, y, z, yaw, partialTick);
 }

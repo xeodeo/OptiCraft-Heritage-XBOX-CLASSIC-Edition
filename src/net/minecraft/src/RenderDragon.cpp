@@ -223,7 +223,9 @@ void RenderDragon::renderEquippedItems(EntityLivingBase* entity, float partialTi
 
 void RenderDragon::renderDragon(EntityDragon* dragon, double x, double y, double z, float yaw, float partialTick)
 {
-    BossStatus::func_82824_a(dragon->func_41010_ax(), dragon->getMaxHealth(),
+    // Java 1.6.4: BossStatus.setBossStatus(dragon, false) -- float health (the
+    // 1.5.2 int slot 16 only for protocol-61 servers) and the name tag.
+    BossStatus::setBossStatus(dragon, dragon->func_41010_ax(),
         StatCollector::translateToLocal("entity.EnderDragon.name"), false);
     RenderLiving::doRenderLiving(dragon, x, y, z, yaw, partialTick);
     renderHealingBeam(dragon, x, y, z, partialTick);
