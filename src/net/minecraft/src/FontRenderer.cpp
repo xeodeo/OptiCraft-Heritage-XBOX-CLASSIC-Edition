@@ -827,6 +827,12 @@ int_t FontRenderer::getCharIndex(char_t c)
 				table.first[table.units[i]] = static_cast<std::int16_t>(i);
 		return table;
 	}();
+	// No-break spaces are not in font.txt, so they had no index and were drawn
+	// with width 0: es_ES/fr_FR/ro_RO strings that use U+00A0 or U+202F (French
+	// before ':' and '!') came out glued together. Java draws them as a blank;
+	// here they use the ' ' glyph. Same fix as the 1.6.4 tree (706307b3).
+	if (c == 0x00a0u || c == 0x202fu || c == 0x2007u)
+		c = ' ';
 	if (c < 256)
 		return lookup.first[c];
 	for (std::size_t i = 0; i < lookup.units.size(); ++i)
