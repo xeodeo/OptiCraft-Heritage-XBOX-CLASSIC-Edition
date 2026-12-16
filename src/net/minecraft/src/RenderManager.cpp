@@ -19,6 +19,9 @@
 #include "EntitySpider.h"
 #include "RenderSpider.h"
 #include "EntityPig.h"
+#include "EntityHorse.h"
+#include "RenderHorse.h"
+#include "ModelHorse.h"
 #include "RenderPig.h"
 #include "ModelPig.h"
 #include "EntitySheep.h"
@@ -194,9 +197,8 @@ void RenderManager::registerRenderers() {
     entityRenderMap[std::type_index(typeid(EntitySpider))] = new RenderSpider();
     entityRenderMap[std::type_index(typeid(EntityCaveSpider))] = new RenderSpider();
     entityRenderMap[std::type_index(typeid(EntityPig))] = new RenderPig(new ModelPig(), new ModelPig(0.5f), 0.7f);
-    // TODO(1.6.4 phase 3 part B, buzon-xbox 204): once EntityHorse exists,
-    //   entityRenderMap[std::type_index(typeid(EntityHorse))] = new RenderHorse(new ModelHorse(), 0.75f);
-    // plus PARENT_OF(EntityHorse, EntityAnimal) and RESOLVE_BASE(EntityHorse) below.
+    // Java 1.6.4 RenderManager: new RenderHorse(new ModelHorse(), 0.75F).
+    entityRenderMap[std::type_index(typeid(EntityHorse))] = new RenderHorse(new ModelHorse(), 0.75f);
     entityRenderMap[std::type_index(typeid(EntitySheep))] = new RenderSheep(new ModelSheep2(), new ModelSheep1(), 0.7f);
     entityRenderMap[std::type_index(typeid(EntityCow))] = new RenderCow(new ModelCow(), 0.7f);
     entityRenderMap[std::type_index(typeid(EntityWolf))] = new RenderWolf(new ModelWolf(), new ModelWolf(), 0.5f);
@@ -275,6 +277,7 @@ std::type_index parentEntityType(std::type_index type)
     PARENT_OF(EntityCaveSpider, EntitySpider);
     PARENT_OF(EntitySpider, EntityMob);
     PARENT_OF(EntityPig, EntityAnimal);
+    PARENT_OF(EntityHorse, EntityAnimal);
     PARENT_OF(EntitySheep, EntityAnimal);
     PARENT_OF(EntityCow, EntityAnimal);
     PARENT_OF(EntityWolf, EntityAnimal);
@@ -368,6 +371,7 @@ Render* RenderManager::getEntityRenderObject(Entity* entity) {
     RESOLVE_BASE(EntityCaveSpider);
     RESOLVE_BASE(EntitySpider);
     RESOLVE_BASE(EntityPig);
+    RESOLVE_BASE(EntityHorse);
     RESOLVE_BASE(EntitySheep);
     RESOLVE_BASE(EntityCow);
     RESOLVE_BASE(EntityWolf);

@@ -66,6 +66,10 @@ public:
 	void addChatMessage(const std::string &s) override;
 	void addStat(StatBase *statbase, int_t i) override;
 	void setXPStats(float progress, int_t total, int_t level);
+	// Java 1.6.4 EntityPlayerSP.isRidingHorse / getHorseJumpPower (the HUD jump
+	// bar replaces the XP bar while riding a horse).
+	bool isRidingHorse() const;
+	float getHorseJumpPower() const { return horseJumpPower; }
 
 private:
 	bool isBlockTranslucent(int_t i, int_t j, int_t k);
@@ -82,6 +86,15 @@ public:
 protected:
 	bool isClientWorld() const override;
 
+	// Java 1.6.4 func_110318_g: release the charged jump. Single player hands it
+	// to the horse directly; Java's EntityClientPlayerMP sends Packet19 action 6.
+	virtual void func_110318_g();
+
 	Minecraft *mc;
 	int_t sprintToggleTimer;
+
+private:
+	// Java 1.6.4 horseJumpPowerCounter / horseJumpPower: hold jump to charge.
+	int_t horseJumpPowerCounter = 0;
+	float horseJumpPower = 0.0f;
 };

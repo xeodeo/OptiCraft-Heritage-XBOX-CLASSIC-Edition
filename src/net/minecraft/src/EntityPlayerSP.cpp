@@ -54,6 +54,7 @@
 #include "NBTTagCompound.h"
 #include "Potion.h"
 #include "PotionEffect.h"
+#include "EntityHorse.h"
 
 EntityPlayerSP::EntityPlayerSP(Minecraft *minecraft, World *world, Session *session, int_t i)
 	: EntityPlayer(world)
@@ -266,12 +267,64 @@ void EntityPlayerSP::onLivingUpdate()
 		}
 	}
 
+	// Java 1.6.4 EntityPlayerSP.onLivingUpdate: on a horse, holding jump (A on
+	// the pad) charges for 10 ticks to 0.9, then sinks back towards 0.8; letting
+	// go jumps with the power reached. After a jump the bar is locked 10 ticks.
+	if (isRidingHorse())
+	{
+		if (horseJumpPowerCounter < 0)
+		{
+			++horseJumpPowerCounter;
+			if (horseJumpPowerCounter == 0)
+				horseJumpPower = 0.0f;
+		}
+		const bool jumpHeld = movementInput != nullptr && movementInput->jump;
+		if (wasJumping && !jumpHeld)
+		{
+			horseJumpPowerCounter = -10;
+			func_110318_g();
+		}
+		else if (!wasJumping && jumpHeld)
+		{
+			horseJumpPowerCounter = 0;
+			horseJumpPower = 0.0f;
+		}
+		else if (wasJumping)
+		{
+			++horseJumpPowerCounter;
+			if (horseJumpPowerCounter < 10)
+				horseJumpPower = static_cast<float>(horseJumpPowerCounter) * 0.1f;
+			else
+				horseJumpPower = 0.8f + 2.0f / static_cast<float>(horseJumpPowerCounter - 9) * 0.1f;
+		}
+	}
+	else
+	{
+		horseJumpPower = 0.0f;
+	}
+
 	EntityPlayer::onLivingUpdate();
 	if (onGround && capabilities.isFlying)
 	{
 		capabilities.isFlying = false;
 		func_50009_aI();
 	}
+}
+
+bool EntityPlayerSP::isRidingHorse() const
+{
+	return ridingEntity != nullptr && dynamic_cast<EntityHorse *>(ridingEntity) != nullptr;
+}
+
+void EntityPlayerSP::func_110318_g()
+{
+	// Java 1.6.4 sends (int)(getHorseJumpPower() * 100) to the server, which
+	// calls EntityHorse.setJumpPower. In multiplayer protocol 61's Packet19 has
+	// no aux data for it (network phase 9), so only single player jumps.
+	if (worldObj == nullptr || worldObj->multiplayerWorld)
+		return;
+	if (EntityHorse *horse = dynamic_cast<EntityHorse *>(ridingEntity))
+		horse->setJumpPower(static_cast<int>(horseJumpPower * 100.0f));
 }
 
 void EntityPlayerSP::setSprinting(bool value)

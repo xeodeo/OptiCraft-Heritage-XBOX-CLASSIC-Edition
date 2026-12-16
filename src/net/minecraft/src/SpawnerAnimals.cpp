@@ -47,6 +47,14 @@ static std::map<std::type_index, std::function<EntityLiving*(World*)>>& getEntit
     return instance;
 }
 
+// Pack numbers for SpawnerAnimals::currentPack; never 0 (= no pack).
+static int_t nextSpawnPackId()
+{
+    static int_t counter = 0;
+    counter = counter >= 0x7fffffff ? 1 : counter + 1;
+    return counter;
+}
+
 void SpawnerAnimals_registerFactory(std::type_index idx, std::function<EntityLiving*(World*)> factory)
 {
     getEntityFactory()[idx] = factory;
@@ -295,6 +303,7 @@ int_t SpawnerAnimals::performSpawning(World *world, bool spawnHostiles, bool spa
                     SpawnListEntry *spawnEntry = nullptr;
                     // from Mojang 1.16.5 NaturalSpawner: one SpawnGroupData per pack.
                     int_t groupFinalized = 0;
+                    const int_t packId = nextSpawnPackId();
 
                     for (int_t subAttempt = 0; subAttempt < 4; ++subAttempt)
                     {
@@ -344,7 +353,9 @@ int_t SpawnerAnimals::performSpawning(World *world, bool spawnHostiles, bool spa
                             {
                                 ++spawnedInGroup;
                                 spawnGroupIndex = groupFinalized++;
+                                currentPack = packId;
                                 creatureSpecificInit(entity, world, spawnX, spawnY, spawnZ);
+                                currentPack = 0;
                                 spawnGroupIndex = -1;
 #if PLATFORM_MOB_SPAWN_INTERVAL_TICKS > 1 || PLATFORM_MAX_LIVE_MOBS < 0x7fffffff
                                 ++liveMobs;
@@ -423,6 +434,8 @@ void SpawnerAnimals::performWorldGenSpawning(World *world, BiomeGenBase *biome,
         int_t spawnZ = z + random.nextInt(depth);
         const int_t originX = spawnX;
         const int_t originZ = spawnZ;
+        // Java 1.6.4 performWorldGenSpawning: one EntityLivingData per group.
+        const int_t packId = nextSpawnPackId();
 
         for (int_t member = 0; member < groupCount; ++member)
         {
@@ -445,7 +458,9 @@ void SpawnerAnimals::performWorldGenSpawning(World *world, BiomeGenBase *biome,
                                                          static_cast<double>(fz), random.nextFloat() * 360.0f, 0.0f);
                             if (world->spawnEntityInWorld(entity))
                             {
+                                currentPack = packId;
                                 creatureSpecificInit(entity, world, fx, fy, fz);
+                                currentPack = 0;
                                 spawned = true;
                             }
                             else
@@ -501,6 +516,7 @@ bool SpawnerAnimals::canCreatureTypeSpawnAtLocation(const EnumCreatureType &type
 }
 
 int_t SpawnerAnimals::spawnGroupIndex = -1;
+int_t SpawnerAnimals::currentPack = 0;
 
 void SpawnerAnimals::creatureSpecificInit(EntityLiving *entity, World *world, float x, float y, float z)
 {

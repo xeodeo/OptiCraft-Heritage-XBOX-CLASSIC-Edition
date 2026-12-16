@@ -78,6 +78,7 @@ void xboxSoundMemoryPressure(bool low);  // platform/audio/SoundManager_XBOX.cpp
 #include "net/minecraft/src/EntityClientPlayerMP.h"
 #include "net/minecraft/src/EntityPlayer.h"
 #include "net/minecraft/src/EntityPlayerSP.h"
+#include "net/minecraft/src/EntityHorse.h"
 #include "net/minecraft/src/EntityRenderer.h"
 #include "net/minecraft/src/EnumMovingObjectType.h"
 #include "net/minecraft/src/EnumOptions.h"
@@ -2451,6 +2452,11 @@ void Minecraft::runTick()
 
         while (gameSettings->keyBindInventory->isPressed())
         {
+            // Java 1.6.4: on a horse the inventory key opens the horse's
+            // saddle/armour/chest screen instead (EntityHorse::openGUI).
+            if (!(isSplitScreenActive() && isPlayerScreenActive(0)) &&
+                EntityHorse::handleInventoryKeyWhileRiding(thePlayer))
+                continue;
             if (isSplitScreenActive())
             {
                 if (isPlayerScreenActive(0))

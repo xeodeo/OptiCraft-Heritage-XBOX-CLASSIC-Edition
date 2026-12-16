@@ -775,8 +775,19 @@ void EntityRenderer::getMouseOver(float partialTicks)
             const double hitDistance = viewPos->distanceTo(hit->hitVec);
             if (hitDistance < closestEntityDistance || closestEntityDistance == 0.0)
             {
-                pointedEntity = entity;
-                closestEntityDistance = hitDistance;
+                // Java 1.6.4 getMouseOver: the entity you ride (a horse's head is
+                // right under the camera) is only aimed at when nothing else is,
+                // so riding does not block hitting blocks and other mobs.
+                if (entity == mc->renderViewEntity->ridingEntity)
+                {
+                    if (closestEntityDistance == 0.0)
+                        pointedEntity = entity;
+                }
+                else
+                {
+                    pointedEntity = entity;
+                    closestEntityDistance = hitDistance;
+                }
             }
         }
         delete hit;

@@ -8,6 +8,7 @@
 #include "Material.h"
 #include "TileEntityChest.h"
 #include "TileEntityMobSpawner.h"
+#include "WeightedRandomChestContent.h"
 #include "World.h"
 
 bool WorldGenDungeons::generate(World *world, Random &random, int_t i, int_t j, int_t k)
@@ -79,20 +80,17 @@ bool WorldGenDungeons::generate(World *world, Random &random, int_t i, int_t j, 
 			if (j4 != 1)
 				continue;
 			world->setBlockWithNotify(k3, l3, i4, Block::chest->blockID);
+			// Java 1.6.4 WorldGenDungeons: 8 weighted rolls from field_111189_a plus
+			// one enchanted book entry (it replaced 1.5.2's pickCheckLootItem and
+			// added the saddle weights and the horse armours).
+			ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook);
+			std::vector<WeightedRandomChestContent> loot = dungeonChestLoot();
+			if (book != nullptr)
+				loot.push_back(book->func_92114_b(random));
 			TileEntityChest *tileentitychest = dynamic_cast<TileEntityChest *>(world->getBlockTileEntity(k3, l3, i4));
-			if (!tileentitychest)
-				breakLabel0 = true;
-			for (int_t k4 = 0; tileentitychest && k4 < 8; k4++)
-			{
-				ItemStack *itemstack = pickCheckLootItem(random);
-				if (itemstack != nullptr)
-				{
-					const int_t slot = random.nextInt(tileentitychest->getSizeInventory());
-					tileentitychest->setInventorySlotContents(slot, itemstack);
-				}
-				if (k4 >= 7)
-					breakLabel0 = true;
-			}
+			if (tileentitychest != nullptr)
+				WeightedRandomChestContent::generateChestContents(random, loot, tileentitychest, 8);
+			breakLabel0 = true;
 		}
 	}
 	world->setBlockWithNotify(i, j, k, Block::mobSpawner->blockID);
@@ -102,27 +100,28 @@ bool WorldGenDungeons::generate(World *world, Random &random, int_t i, int_t j, 
 	return true;
 }
 
-ItemStack *WorldGenDungeons::pickCheckLootItem(Random &random)
+const std::vector<WeightedRandomChestContent> &WorldGenDungeons::dungeonChestLoot()
 {
-	// Java 1.5.2 WorldGenDungeons.java:113,137 - 12 loot slots including enchanted books.
-	int_t i = random.nextInt(12);
-	if (i == 0) return new ItemStack(Item::saddle);
-	if (i == 1) return new ItemStack(Item::ingotIron, random.nextInt(4) + 1);
-	if (i == 2) return new ItemStack(Item::bread);
-	if (i == 3) return new ItemStack(Item::wheat, random.nextInt(4) + 1);
-	if (i == 4) return new ItemStack(Item::gunpowder, random.nextInt(4) + 1);
-	if (i == 5) return new ItemStack(Item::silk, random.nextInt(4) + 1);
-	if (i == 6) return new ItemStack(Item::bucketEmpty);
-	if (i == 7 && random.nextInt(100) == 0) return new ItemStack(Item::appleGold);
-	if (i == 8 && random.nextInt(2) == 0) return new ItemStack(Item::redstone, random.nextInt(4) + 1);
-	if (i == 9 && random.nextInt(10) == 0) return new ItemStack(Item::itemsList[Item::record13->shiftedIndex + random.nextInt(2)]);
-	if (i == 10) return new ItemStack(Item::dyePowder, 1, 3);
-	if (i == 11)
-	{
-		if (ItemEnchantedBook *book = dynamic_cast<ItemEnchantedBook *>(Item::enchantedBook))
-			return book->func_92109_a(random);
-	}
-	return nullptr;
+	// Java 1.6.4 WorldGenDungeons.field_111189_a. The name tag entry
+	// (Item.nameTag, 1-1, weight 10) waits for the name tag phase of the 1.6.4
+	// port; until then these weights add up to 10 less than Java's.
+	static const std::vector<WeightedRandomChestContent> loot = {
+		WeightedRandomChestContent(Item::saddle->shiftedIndex, 0, 1, 1, 10),
+		WeightedRandomChestContent(Item::ingotIron->shiftedIndex, 0, 1, 4, 10),
+		WeightedRandomChestContent(Item::bread->shiftedIndex, 0, 1, 1, 10),
+		WeightedRandomChestContent(Item::wheat->shiftedIndex, 0, 1, 4, 10),
+		WeightedRandomChestContent(Item::gunpowder->shiftedIndex, 0, 1, 4, 10),
+		WeightedRandomChestContent(Item::silk->shiftedIndex, 0, 1, 4, 10),
+		WeightedRandomChestContent(Item::bucketEmpty->shiftedIndex, 0, 1, 1, 10),
+		WeightedRandomChestContent(Item::appleGold->shiftedIndex, 0, 1, 1, 1),
+		WeightedRandomChestContent(Item::redstone->shiftedIndex, 0, 1, 4, 10),
+		WeightedRandomChestContent(Item::record13->shiftedIndex, 0, 1, 1, 10),
+		WeightedRandomChestContent(Item::recordCat->shiftedIndex, 0, 1, 1, 10),
+		WeightedRandomChestContent(Item::horseArmorGold->shiftedIndex, 0, 1, 1, 2),
+		WeightedRandomChestContent(Item::horseArmorIron->shiftedIndex, 0, 1, 1, 5),
+		WeightedRandomChestContent(Item::horseArmorDiamond->shiftedIndex, 0, 1, 1, 1)
+	};
+	return loot;
 }
 
 std::string WorldGenDungeons::pickMobSpawner(Random &random)

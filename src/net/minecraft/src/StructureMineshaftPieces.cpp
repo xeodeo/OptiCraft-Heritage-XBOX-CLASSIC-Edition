@@ -80,7 +80,10 @@ const std::vector<StructurePieceTreasure> &StructureMineshaftPieces::getTreasure
 		StructurePieceTreasure(Item::pickaxeSteel->shiftedIndex, 0, 1, 1, 1),
 		StructurePieceTreasure(Block::rail->blockID, 0, 4, 8, 1),
 		StructurePieceTreasure(106 + 256, 0, 2, 4, 10),
-		StructurePieceTreasure(105 + 256, 0, 2, 4, 10)
+		StructurePieceTreasure(105 + 256, 0, 2, 4, 10),
+		// Java 1.6.4 added a saddle and iron horse armour to mineshaft carts.
+		StructurePieceTreasure(Item::saddle->shiftedIndex, 0, 1, 1, 3),
+		StructurePieceTreasure(Item::horseArmorIron->shiftedIndex, 0, 1, 1, 1)
 	};
 	return loot;
 }

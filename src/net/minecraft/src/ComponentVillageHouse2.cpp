@@ -26,7 +26,12 @@ const std::vector<StructurePieceTreasure> &blacksmithChestLoot()
 		{Item::legsSteel->shiftedIndex, 0, 1, 1, 5},
 		{Item::bootsSteel->shiftedIndex, 0, 1, 1, 5},
 		{Block::obsidian->blockID, 0, 3, 7, 5},
-		{Block::sapling->blockID, 0, 3, 7, 5}
+		{Block::sapling->blockID, 0, 3, 7, 5},
+		// Java 1.6.4 added the saddle and the three horse armours (blacksmith).
+		{Item::saddle->shiftedIndex, 0, 1, 1, 3},
+		{Item::horseArmorIron->shiftedIndex, 0, 1, 1, 1},
+		{Item::horseArmorGold->shiftedIndex, 0, 1, 1, 1},
+		{Item::horseArmorDiamond->shiftedIndex, 0, 1, 1, 1}
 	};
 	return loot;
 }

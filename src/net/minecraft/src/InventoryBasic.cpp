@@ -100,3 +100,12 @@ bool InventoryBasic::canInteractWith(EntityPlayer* player) {
 void InventoryBasic::addInventoryChangeCallback(IInvBasic* callback) {
     changeCallbacks.push_back(callback);
 }
+
+void InventoryBasic::removeInventoryChangeCallback(IInvBasic* callback) {
+    for (size_t i = 0; i < changeCallbacks.size(); i++) {
+        if (changeCallbacks[i] == callback) {
+            changeCallbacks.erase(changeCallbacks.begin() + static_cast<std::ptrdiff_t>(i));
+            return;
+        }
+    }
+}

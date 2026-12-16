@@ -16,6 +16,7 @@
 // and its old STL, which must not mix with the game's (see JavaNetworkXbox).
 #include "client/XboxSplitScreen.h"
 #include "EntityLiving.h"
+#include "EntityHorse.h"
 
 #ifdef XBOX_PLATFORM
 
@@ -350,6 +351,9 @@ void tick(Minecraft *mc)
     if (pressed & XBOX_PAD_Y)
     {
         asPlayer2(mc, [mc, p2]() {
+            // Java 1.6.4: riding a horse, inventory opens the horse screen.
+            if (EntityHorse::handleInventoryKeyWhileRiding(p2))
+                return;
             if (mc->playerController != nullptr && mc->playerController->isInCreativeMode())
                 mc->displayGuiScreen(new GuiContainerCreative(p2));
             else

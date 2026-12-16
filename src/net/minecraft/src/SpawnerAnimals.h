@@ -48,6 +48,11 @@ public:
     // AgableMobGroupData.groupSize, read by the NewFeatures 1.16.5 mobs in
     // initCreature); -1 outside natural spawning (spawn egg, commands).
     static int_t spawnGroupIndex;
+    // Number of the natural/world-gen spawn pack being finalized, 0 outside one.
+    // Java 1.6.4 hands an EntityLivingData from one pack member's onSpawnWithEgg
+    // to the next (EntityHorseGroupData: a herd shares type and coat); here the
+    // mob keeps its own data and compares pack numbers (EntityHorse::initCreature).
+    static int_t currentPack;
 
 protected:
     static class ChunkPosition getRandomSpawningPointInChunk(World *world, int_t chunkX, int_t chunkZ);

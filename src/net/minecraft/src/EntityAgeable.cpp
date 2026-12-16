@@ -94,6 +94,14 @@ void EntityAgeable::onLivingUpdate()
 	}
 }
 
+void EntityAgeable::addGrowth(int_t seconds)
+{
+	int_t age = getGrowingAge() + seconds * 20;
+	if (age > 0)
+		age = 0;
+	setGrowingAge(age);
+}
+
 bool EntityAgeable::isChild()
 {
 	return getGrowingAge() < 0;

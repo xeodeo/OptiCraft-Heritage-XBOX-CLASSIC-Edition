@@ -30,7 +30,12 @@ const std::vector<StructurePieceTreasure> &getChestLoot()
 		StructurePieceTreasure(Item::helmetSteel->shiftedIndex, 0, 1, 1, 5),
 		StructurePieceTreasure(Item::legsSteel->shiftedIndex, 0, 1, 1, 5),
 		StructurePieceTreasure(Item::bootsSteel->shiftedIndex, 0, 1, 1, 5),
-		StructurePieceTreasure(Item::appleGold->shiftedIndex, 0, 1, 1, 1)
+		StructurePieceTreasure(Item::appleGold->shiftedIndex, 0, 1, 1, 1),
+		// Java 1.6.4 added the saddle and the three horse armours.
+		StructurePieceTreasure(Item::saddle->shiftedIndex, 0, 1, 1, 1),
+		StructurePieceTreasure(Item::horseArmorIron->shiftedIndex, 0, 1, 1, 1),
+		StructurePieceTreasure(Item::horseArmorGold->shiftedIndex, 0, 1, 1, 1),
+		StructurePieceTreasure(Item::horseArmorDiamond->shiftedIndex, 0, 1, 1, 1)
 	};
 	return loot;
 }

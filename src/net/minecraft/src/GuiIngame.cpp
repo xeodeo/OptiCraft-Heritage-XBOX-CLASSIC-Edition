@@ -691,7 +691,20 @@ void GuiIngame::renderPlayerStatusHudGeometry(int_t sw, int_t sh, Tessellator *c
 	const int_t left = sw / 2 - 91;
 	const int_t right = sw / 2 + 91;
 	const int_t xpCap = mc->thePlayer->xpBarCap();
-	if (xpCap > 0)
+	if (mc->thePlayer->isRidingHorse())
+	{
+		// Java 1.6.4 GuiIngame "jumpBar": on a horse the XP bar becomes the
+		// jump charge (icons.png rows 84/89, added to the 1.6.4 data by
+		// scripts/port164/add_horse_assets.py). Same place in the Legacy HUD,
+		// as the console editions draw it.
+		constexpr int_t JUMP_BAR_WIDTH = 182;
+		const int_t filled = static_cast<int_t>(mc->thePlayer->getHorseJumpPower() * static_cast<float_t>(JUMP_BAR_WIDTH + 1));
+		const int_t barY = sh - 32 + 3;
+		emitRect(left, barY, 0, 84, JUMP_BAR_WIDTH, 5);
+		if (filled > 0)
+			emitRect(left, barY, 0, 89, filled, 5);
+	}
+	else if (xpCap > 0)
 	{
 		constexpr int_t XP_BAR_WIDTH = 182;
 		const int_t filled = static_cast<int_t>(mc->thePlayer->experience * static_cast<float_t>(XP_BAR_WIDTH + 1));
@@ -742,10 +755,38 @@ void GuiIngame::renderPlayerStatusHudGeometry(int_t sw, int_t sh, Tessellator *c
 		if (index * 2 + 1 == health) emitRect(hx, hy, heartTextureX + 45, 9 * hardcoreRow, 9, 9);
 	}
 
+	// Java 1.6.4 GuiIngame.func_110327_a: riding anything hides the food bar;
+	// riding something alive (horse, pig...) shows its hearts there instead, in
+	// rows of 10, up to 30 hearts (icons.png u=52/88/97, v=9).
+	Entity *mount = mc->thePlayer->ridingEntity;
+	EntityLivingBase *livingMount = EntityLivingBase::asLivingBase(mount);
+	if (livingMount != nullptr)
+	{
+		const int_t mountHealth = static_cast<int_t>(std::ceil(static_cast<double>(livingMount->getHealth())));
+		int_t heartsLeft = static_cast<int_t>(livingMount->getMaxHealth() + 0.5f) / 2;
+		if (heartsLeft > 30)
+			heartsLeft = 30;
+		int_t rowY = healthY;
+		for (int_t rowBase = 0; heartsLeft > 0; rowBase += 20)
+		{
+			const int_t inRow = std::min<int_t>(heartsLeft, 10);
+			heartsLeft -= inRow;
+			for (int_t index = 0; index < inRow; ++index)
+			{
+				const int_t mx = right - index * 8 - 9;
+				// Java's flash flag here (var6) is always false.
+				emitRect(mx, rowY, 52, 9, 9, 9);
+				if (index * 2 + 1 + rowBase < mountHealth)  emitRect(mx, rowY, 52 + 36, 9, 9, 9);
+				if (index * 2 + 1 + rowBase == mountHealth) emitRect(mx, rowY, 52 + 45, 9, 9, 9);
+			}
+			rowY -= 10;
+		}
+	}
+
 	FoodStats *foodStats = mc->thePlayer->getFoodStats();
 	const int_t foodLevel = foodStats != nullptr ? foodStats->getFoodLevel() : 20;
 	const float_t saturation = foodStats != nullptr ? foodStats->getSaturationLevel() : 5.0f;
-	for (int_t index = 0; index < 10; ++index)
+	for (int_t index = 0; mount == nullptr && index < 10; ++index)
 	{
 		int_t fy = healthY;
 		int_t foodTextureX = 16;
@@ -864,7 +905,9 @@ void GuiIngame::pcLegacyRenderPlayerStatusHud(int_t sw, int_t sh)
 #if PC_LEGACY_HUD_DISPLAY_LIST_CACHE
 	const PcLegacyHudStatusState state = makeHudStatusState(mc);
 
-	if (pcLegacyCanCacheHudStatus(state))
+	// The cache key does not know mounts (jump bar, mount hearts): draw live
+	// while riding.
+	if (pcLegacyCanCacheHudStatus(state) && mc->thePlayer->ridingEntity == nullptr)
 	{
 		pcLegacyEnsureHudCacheLists(sw, sh);
 		const unsigned long long signature = static_cast<unsigned long long>(pcLegacyHudStatusSignature(state));
@@ -974,7 +1017,8 @@ void GuiIngame::ps2RenderPlayerStatusHud(int_t sw, int_t sh)
 
 	Ps2HudCache &cache = *ps2HudCache;
 	const PcLegacyHudStatusState state = makeHudStatusState(mc);
-	if (!pcLegacyCanCacheHudStatus(state))
+	// The cache key does not know mounts (jump bar, mount hearts).
+	if (!pcLegacyCanCacheHudStatus(state) || mc->thePlayer->ridingEntity != nullptr)
 	{
 		cache.statusValid = false;
 		renderPlayerStatusHudUncached(sw, sh);
@@ -1175,7 +1219,9 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 	}
 
 	// [FIX DEFENSIVO] Verificación contra nullptr en mc->playerController
-	if (mc->playerController != nullptr && mc->playerController->func_35642_f() && mc->thePlayer->experienceLevel > 0)
+	// Java 1.6.4: no level number while the jump bar is up (riding a horse).
+	if (mc->playerController != nullptr && mc->playerController->func_35642_f() && mc->thePlayer->experienceLevel > 0 &&
+	    !mc->thePlayer->isRidingHorse())
 	{
 		const std::string level = std::to_string(mc->thePlayer->experienceLevel);
 		const int_t color = 0x80ff20;

@@ -24,6 +24,9 @@ public:
     bool canInteractWith(EntityPlayer* player) override;
     
     void addInventoryChangeCallback(IInvBasic* callback);
+    // Java 1.6.4 InventoryBasic.func_110132_b: EntityHorse drops its old
+    // AnimalChest when it rebuilds it (a chest put on a donkey).
+    void removeInventoryChangeCallback(IInvBasic* callback);
 
 private:
     std::string inventoryTitle;

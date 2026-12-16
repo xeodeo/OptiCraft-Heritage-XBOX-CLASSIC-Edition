@@ -23,7 +23,12 @@ bool ComponentScatteredFeatureDesertPyramid::addComponentParts(World *world, Ran
 		WeightedRandomChestContent(Item::ingotGold != nullptr ? Item::ingotGold->itemID : 266, 0, 2, 7, 15),
 		WeightedRandomChestContent(Item::emerald != nullptr ? Item::emerald->itemID : 388, 0, 1, 3, 2),
 		WeightedRandomChestContent(Item::bone != nullptr ? Item::bone->itemID : 352, 0, 4, 6, 20),
-		WeightedRandomChestContent(Item::rottenFlesh != nullptr ? Item::rottenFlesh->itemID : 367, 0, 3, 7, 16)
+		WeightedRandomChestContent(Item::rottenFlesh != nullptr ? Item::rottenFlesh->itemID : 367, 0, 3, 7, 16),
+		// Java 1.6.4 added the saddle and the three horse armours.
+		WeightedRandomChestContent(Item::saddle->itemID, 0, 1, 1, 3),
+		WeightedRandomChestContent(Item::horseArmorIron->itemID, 0, 1, 1, 1),
+		WeightedRandomChestContent(Item::horseArmorGold->itemID, 0, 1, 1, 1),
+		WeightedRandomChestContent(Item::horseArmorDiamond->itemID, 0, 1, 1, 1)
 	};
 	constexpr std::size_t templeLootCount = sizeof(itemsToGenerateInTemple) / sizeof(itemsToGenerateInTemple[0]);
 

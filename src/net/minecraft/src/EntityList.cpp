@@ -46,6 +46,7 @@
 #include "EntityPainting.h"
 #include "EntityItemFrame.h"
 #include "EntityPig.h"
+#include "EntityHorse.h"
 #include "EntityPigZombie.h"
 #include "EntitySheep.h"
 #include "EntitySilverfish.h"
@@ -233,9 +234,9 @@ static struct EntityListInit
         EntityList::addMapping<EntitySnowman>("SnowMan", 97);
         EntityList::addMapping<EntityOcelot>("Ozelot", 98, 15720061, 5653556);
         EntityList::addMapping<EntityIronGolem>("VillagerGolem", 99);
-        // TODO(1.6.4 phase 3 part B, buzon-xbox 204): Java 1.6.4 EntityList.java:169,
-        //   EntityList::addMapping<EntityHorse>("EntityHorse", 100, 12623485, 15656192);
-        // The colours give the horse spawn egg (monsterPlacer damage 100) for free.
+        // Java 1.6.4 EntityList.java:169. The colours give the horse spawn egg
+        // (monsterPlacer damage 100); "EntityHorse" is also the NBT id Java saves.
+        EntityList::addMapping<EntityHorse>("EntityHorse", 100, 12623485, 15656192);
         EntityList::addMapping<EntityVillager>("Villager", 120, 5651507, 12422002);
         EntityList::addMapping<EntityEnderCrystal>("EnderCrystal", 200);
         EntityList::addMapping<EntityTNTPrimed>("PrimedTnt", 20);
@@ -299,6 +300,7 @@ static struct EntityListInit
         SPAWN_REG(EntityMooshroom);
         SPAWN_REG(EntitySnowman);
         SPAWN_REG(EntityOcelot);
+        SPAWN_REG(EntityHorse);
         SPAWN_REG(EntityVillager);
         SPAWN_REG(EntityMob);
         SPAWN_REG(EntityLiving);
