@@ -763,6 +763,12 @@ void registerItems()
         const int blockId = defIndexToBlockId(i);
         if (Item::itemsList[blockId] != nullptr)
             continue;
+        // 1.6.4: blocks Java already has (hay, coal block, terracotta) are not
+        // registered (61096d8e), so blocksList[blockId] is null. An ItemBlock for
+        // them crashed at boot in StatList::initItemStats -> getItemName (16-12,
+        // xemu: read of 0 in ItemBlock::getItemName for id 714).
+        if (Block::blocksList[blockId] == nullptr)
+            continue;
         if (def.kind <= 3 || def.kind == 8 || (def.kind >= 11 && def.kind <= 14) || def.kind == 17)
             new ItemBlock(blockId - 256);
         else if (def.kind == 15 || def.kind == 16)
