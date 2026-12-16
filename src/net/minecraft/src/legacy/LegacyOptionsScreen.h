@@ -27,8 +27,10 @@ protected:
     void keyTyped(char_t c, int_t key) override;
     bool handleLegacyNavigationKey(int_t key);
     void activateLegacySelection();
-    void adjustLegacySelection(int_t direction);
-    void moveLegacySelection(int_t direction);
+    // Virtual so a screen with more rows than fit (the 1.6.4 language list)
+    // can scroll instead of stopping at the last visible button.
+    virtual void adjustLegacySelection(int_t direction);
+    virtual void moveLegacySelection(int_t direction);
     void syncLegacySelection();
     void updateLegacyPointerHover(int_t mouseX, int_t mouseY);
     void drawLegacyBackground(float_t partialTick);

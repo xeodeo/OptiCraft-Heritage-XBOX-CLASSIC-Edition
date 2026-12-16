@@ -72,11 +72,10 @@ void GuiLanguage::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
     if (languageList != nullptr)
         languageList->drawScreen(mouseX, mouseY, partialTick);
 
-    if (updateTimer <= 0 && mc->texturePackList != nullptr)
-    {
-        mc->texturePackList->updateAvailableTexturePacks();
-        updateTimer += 20;
-    }
+    // Java 1.5.2's GuiLanguage rescanned the texture pack folder every 20
+    // ticks here; Java 1.6.4's GuiLanguage dropped that (packs are resource
+    // packs with their own screen), and on the Xbox it was a disk scan a
+    // second for nothing.
 
     StringTranslate *translate = StringTranslate::getInstance();
     drawCenteredString(fontRenderer, translate->translateKey("options.language"), width / 2, 16, 0xffffff);
