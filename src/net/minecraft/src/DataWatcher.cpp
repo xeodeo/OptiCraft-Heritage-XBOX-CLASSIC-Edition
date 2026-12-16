@@ -369,11 +369,23 @@ static std::any cloneWatchableValue(const WatchableObject *wo)
 
 void DataWatcher::updateWatchedObjectsFromList(const std::vector<WatchableObject*> &list)
 {
+    updateWatchedObjectsFromList(list, nullptr);
+}
+
+void DataWatcher::updateWatchedObjectsFromList(const std::vector<WatchableObject*> &list, const signed char *idRemap)
+{
     for (WatchableObject *incoming : list)
     {
         if (incoming == nullptr)
             continue;
-        auto it = watchedObjects.find(incoming->getDataValueId());
+        int_t id = incoming->getDataValueId();
+        if (idRemap != nullptr && id >= 0 && id < 32)
+        {
+            id = idRemap[id];
+            if (id < 0)
+                continue;
+        }
+        auto it = watchedObjects.find(id);
         if (it == watchedObjects.end())
             continue;
 

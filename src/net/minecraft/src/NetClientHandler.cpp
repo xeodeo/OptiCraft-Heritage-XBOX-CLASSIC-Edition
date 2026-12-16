@@ -185,6 +185,25 @@
 
 // Networking uses the platform socket implementation selected by NetworkManager.
 
+namespace
+{
+// The client still speaks protocol 61 (1.5.2) -- the 1.6.4 protocol 78 is phase 9 -- and
+// the translators (189/340/erluza) also emit 1.5.2 metadata. Java 1.5.2 EntityLiving
+// watched 5=CustomName, 6=CustomNameVisible, 8=potion colour, 9=ambient, 10=arrows;
+// Java 1.6.4 EntityLivingBase/EntityLiving moved them to 10, 11, 7, 8, 9 and put the
+// float health in 6. Rename the incoming ids for living entities so name tags, potion
+// swirls and stuck arrows keep working; 1.5.2 never sends 7, and nothing a 1.5.2 server
+// sends lands on the float health slot. Wolf (18) and boss (16) health stay where they
+// were; DataWatcher converts an int/short value arriving on a float slot.
+const signed char *proto61LivingMetadataRemap(Entity *entity)
+{
+    static const signed char kRemap[32] = {
+        0, 1, 2, 3, 4, 10, 11, -1, 7, 8, 9, -1, 12, 13, 14, 15,
+        16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
+    return entity != nullptr && entity->isLiving() ? kRemap : nullptr;
+}
+}
+
 NetClientHandler::NetClientHandler(Minecraft* minecraft, const std::string& host, int port, int protocolVersion)
 {
     translator340::resetLocalOpLevel(); // new connection: not op until the server says so
@@ -457,7 +476,7 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
             if (packet->type == 60)
             {
                 Entity* thrower = getEntityByID(packet->throwerEntityId);
-                EntityLiving* throwerLiving = (thrower && thrower->isLiving()) ? static_cast<EntityLiving*>(thrower) : nullptr;
+                EntityLivingBase* throwerLiving = EntityLivingBase::asLivingBase(thrower);
                 if (throwerLiving != nullptr)
                 {
                     EntityArrow* arrow = (entity->getEntityClassID() == EntityArrow::CLASS_ID) ? static_cast<EntityArrow*>(entity) : nullptr;
@@ -556,7 +575,7 @@ void NetClientHandler::handleEntityMetadata(Packet40EntityMetadata* packet)
     {
         auto metaList = packet->getMetadata();
         if (!metaList.empty())
-            entity->getDataWatcher()->updateWatchedObjectsFromList(metaList);
+            entity->getDataWatcher()->updateWatchedObjectsFromList(metaList, proto61LivingMetadataRemap(entity));
     }
 }
 
@@ -590,7 +609,7 @@ void NetClientHandler::handleNamedEntitySpawn(Packet20NamedEntitySpawn* packet)
     worldClient->addEntityToWorld(packet->entityId, otherPlayer);
     auto meta = packet->getWatchedMetadata();
     if (!meta.empty())
-        otherPlayer->getDataWatcher()->updateWatchedObjectsFromList(meta);
+        otherPlayer->getDataWatcher()->updateWatchedObjectsFromList(meta, proto61LivingMetadataRemap(otherPlayer));
 }
 
 void NetClientHandler::handleEntityTeleport(Packet34EntityTeleport* packet)
@@ -987,7 +1006,7 @@ void NetClientHandler::handleCollect(Packet22Collect* packet)
 {
     Entity* collected = getEntityByID(packet->collectedEntityId);
     Entity* collectorRaw = getEntityByID(packet->collectorEntityId);
-    EntityLiving* collector = (collectorRaw && collectorRaw->isLiving()) ? static_cast<EntityLiving*>(collectorRaw) : nullptr;
+    EntityLivingBase* collector = EntityLivingBase::asLivingBase(collectorRaw);
     
     if (collector == nullptr)
     {
@@ -1177,7 +1196,7 @@ void NetClientHandler::handleMobSpawn(Packet24MobSpawn* packet)
     float pitch = (float)(packet->pitch * 360) / 256.0f;
     
     Entity* entityCreated = EntityList::createEntity(packet->type, mc->theWorld);
-    EntityLiving* entityLiving = (entityCreated && entityCreated->isLiving()) ? static_cast<EntityLiving*>(entityCreated) : nullptr;
+    EntityLivingBase* entityLiving = EntityLivingBase::asLivingBase(entityCreated);
 	if (entityLiving == nullptr)
 	{
 		delete entityCreated;
@@ -1216,7 +1235,7 @@ void NetClientHandler::handleMobSpawn(Packet24MobSpawn* packet)
     auto metadata = packet->getMetadata();
     if (!metadata.empty())
     {
-        entityLiving->getDataWatcher()->updateWatchedObjectsFromList(metadata);
+        entityLiving->getDataWatcher()->updateWatchedObjectsFromList(metadata, proto61LivingMetadataRemap(entityLiving));
     }
 }
 
@@ -1288,7 +1307,8 @@ void NetClientHandler::handleHealth(Packet8UpdateHealth* packet)
     if (packet == nullptr || mc == nullptr || mc->thePlayer == nullptr)
         return;
 
-    mc->thePlayer->setHealth(packet->healthMP);
+    // Proto 61 Packet8 carries a short; Java 1.6.4 routes it through setPlayerSPHealth.
+    mc->thePlayer->setPlayerSPHealth(static_cast<float>(packet->healthMP));
     FoodStats *foodStats = mc->thePlayer->getFoodStats();
     if (foodStats != nullptr)
     {
@@ -1302,7 +1322,7 @@ void NetClientHandler::handleEntityEffect(Packet41EntityEffect* packet)
     if (packet == nullptr)
         return;
     Entity *entity = getEntityByID(packet->entityId);
-    EntityLiving *living = entity != nullptr && entity->isLiving() ? static_cast<EntityLiving *>(entity) : nullptr;
+    EntityLivingBase *living = EntityLivingBase::asLivingBase(entity);
     if (living != nullptr)
         living->addPotionEffect(new PotionEffect(packet->effectId, packet->duration, packet->effectAmp));
 }
@@ -1312,7 +1332,7 @@ void NetClientHandler::handleRemoveEntityEffect(Packet42RemoveEntityEffect* pack
     if (packet == nullptr)
         return;
     Entity *entity = getEntityByID(packet->entityId);
-    EntityLiving *living = entity != nullptr && entity->isLiving() ? static_cast<EntityLiving *>(entity) : nullptr;
+    EntityLivingBase *living = EntityLivingBase::asLivingBase(entity);
     if (living != nullptr)
         living->removePotionEffect(packet->effectId);
 }
@@ -1694,7 +1714,7 @@ void NetClientHandler::handlePlayerInventory(Packet5PlayerInventory* packet)
         if (entity->isLiving())
         {
             // Java 1.5.2 (proto 61): preserves full ItemStack including NBT/enchantments/dyed armor.
-            static_cast<EntityLiving *>(entity)->setCurrentItemOrArmor(packet->slot, packet->releaseItemSlot());
+            static_cast<EntityLivingBase *>(entity)->setCurrentItemOrArmor(packet->slot, packet->releaseItemSlot());
         }
         else
         {

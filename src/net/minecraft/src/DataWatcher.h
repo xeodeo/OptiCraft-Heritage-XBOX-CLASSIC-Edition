@@ -48,6 +48,9 @@ public:
 
     static std::vector<WatchableObject*> readWatchableObjects(std::istream &is);
     void updateWatchedObjectsFromList(const std::vector<WatchableObject*> &list);
+    // idRemap (32 entries, -1 = drop) renames incoming slot ids before they are applied:
+    // proto 61 servers send the 1.5.2 living layout, our entities use the 1.6.4 one.
+    void updateWatchedObjectsFromList(const std::vector<WatchableObject*> &list, const signed char *idRemap);
 
 private:
     static void writeWatchableObject(std::ostream &os, WatchableObject *obj);
