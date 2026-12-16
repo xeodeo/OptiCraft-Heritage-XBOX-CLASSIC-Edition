@@ -58,8 +58,12 @@ ComponentNetherBridgePiece *ComponentNetherBridgePiece::getNextWeightedComponent
 
 			ComponentNetherBridgePiece *piece = StructureNetherBridgePieces::createNextComponent(
 				*weight, components, random, x, y, z, direction, depth);
+			// Java 1.2.5 does not leave the loop when the piece does not fit: it
+			// goes on to the next weight, whose running total is still negative,
+			// and tries that type at the same spot. Stopping here made fortresses
+			// differ from Java's for the same seed (found in the 1.6.4 check, 207).
 			if (piece == nullptr)
-				break;
+				continue;
 
 			++weight->spawnedCount;
 			start->previousPiece = weight;

@@ -96,7 +96,13 @@ ComponentStronghold *StructureStrongholdPieces::getStrongholdComponentFromWeight
 	case StrongholdPieceType::LeftTurn:
 		return ComponentStrongholdLeftTurn::findValidPlacement(components, random, x, y, z, direction, depth);
 	case StrongholdPieceType::RightTurn:
-		return ComponentStrongholdRightTurn::findValidPlacement(components, random, x, y, z, direction, depth);
+		// Java 1.2.5 calls ComponentStrongholdRightTurn.findValidPlacement, but
+		// RightTurn has no such static method: Java resolves it to LeftTurn's
+		// (inherited), which builds a LEFT turn. So the right-turn weight only
+		// ever yields left turns, and the rest of the stronghold grows from
+		// there. Building a real right turn gave every seed a different
+		// stronghold from Java (found in the 1.6.4 check, 207).
+		return ComponentStrongholdLeftTurn::findValidPlacement(components, random, x, y, z, direction, depth);
 	case StrongholdPieceType::RoomCrossing:
 		return ComponentStrongholdRoomCrossing::findValidPlacement(components, random, x, y, z, direction, depth);
 	case StrongholdPieceType::StairsStraight:
