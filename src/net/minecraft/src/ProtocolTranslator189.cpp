@@ -825,19 +825,18 @@ bool convertSlot189To125(Cursor &c, Writer &w)
 	w.i16(mapped.id);
 	w.u8(count);
 	w.i16(mapped.damage);
-	if (g_nativeItemWantsNbt == nullptr || g_nativeItemWantsNbt(mapped.id))
+	// Java 1.5.2 (proto 61, Packet.readItemStack): every non-empty slot unconditionally carries
+	// an i16 gzipped-NBT length (-1 when absent).
+	std::vector<uint8_t> gz;
+	if (blobLen > 0 && g_gzipCompress != nullptr && g_gzipCompress(nbt, blobLen, gz) &&
+	    gz.size() <= 32767)
 	{
-		std::vector<uint8_t> gz;
-		if (blobLen > 0 && g_gzipCompress != nullptr && g_gzipCompress(nbt, blobLen, gz) &&
-		    gz.size() <= 32767)
-		{
-			w.i16(static_cast<int16_t>(gz.size()));
-			w.raw(gz.data(), gz.size());
-		}
-		else
-		{
-			w.i16(-1);
-		}
+		w.i16(static_cast<int16_t>(gz.size()));
+		w.raw(gz.data(), gz.size());
+	}
+	else
+	{
+		w.i16(-1);
 	}
 	return true;
 }
@@ -855,20 +854,16 @@ bool convertSlot125To189(Cursor &c, Writer &w)
 	const uint8_t count = c.u8();
 	const int16_t damage = c.i16();
 
-	int16_t nbtLen = -1;
-	const uint8_t *nbt = nullptr;
-	if (g_nativeItemWantsNbt == nullptr || g_nativeItemWantsNbt(id125))
+	// Java 1.5.2 (proto 61): i16 gzipped-NBT length is always present on non-empty slots.
+	const int16_t nbtLen = c.i16();
+	if (!c.ok || nbtLen < -1)
+		return false;
+	const uint8_t *nbt = c.p;
+	if (nbtLen > 0)
 	{
-		nbtLen = c.i16();
-		if (!c.ok || nbtLen < -1)
+		if (static_cast<std::size_t>(nbtLen) > c.left)
 			return false;
-		nbt = c.p;
-		if (nbtLen > 0)
-		{
-			if (static_cast<std::size_t>(nbtLen) > c.left)
-				return false;
-			c.skip(static_cast<std::size_t>(nbtLen));
-		}
+		c.skip(static_cast<std::size_t>(nbtLen));
 	}
 	if (!c.ok)
 		return false;
@@ -1200,15 +1195,25 @@ bool translateServerbound(Session189 &s, uint8_t nativeId,
 		const int32_t z = c.i32();
 		const int8_t dir = c.i8();
 		Writer slot;
-		if (!convertSlot125To189(c, slot) || c.left != 0)
+		if (!convertSlot125To189(c, slot))
+			return false;
+		// Java 1.5.2 (proto 61, Packet15Place): trailing cursor hit offsets (0..16).
+		uint8_t cx = 8, cy = 8, cz = 8;
+		if (c.left >= 3)
+		{
+			cx = c.u8();
+			cy = c.u8();
+			cz = c.u8();
+		}
+		if (!c.ok || c.left != 0)
 			return false;
 		Writer w;
 		w.i64(encodePosition(x, static_cast<int32_t>(y), z));
 		w.i8(dir);
 		w.raw(slot.b);
-		w.u8(8);
-		w.u8(8);
-		w.u8(8); // cursor at the block centre
+		w.u8(cx);
+		w.u8(cy);
+		w.u8(cz);
 		emit189(0x08, w, framesOut);
 		return true;
 	}
@@ -1292,7 +1297,8 @@ bool translateServerbound(Session189 &s, uint8_t nativeId,
 		int16_t slot = c.i16();
 		const int8_t button = c.i8();
 		const int16_t action = c.i16();
-		const bool shift = c.u8() != 0;
+		// Java 1.5.2 (proto 61, Packet102WindowClick): byte carries full click mode (0..6).
+		const uint8_t mode = c.u8();
 		Writer stack;
 		if (!convertSlot125To189(c, stack))
 			return false;
@@ -1311,11 +1317,11 @@ bool translateServerbound(Session189 &s, uint8_t nativeId,
 		w.i16(slot);
 		w.i8(button);
 		w.i16(action);
-		w.u8(shift ? 1 : 0); // mode: 0 click, 1 shift click
+		w.u8(mode);
 		w.raw(stack.b);
-		MC_LOG_DEBUG("tr189", "windowClick: window=%d slot=%d button=%d action=%d mode=%d stackBytes=%u",
+		MC_LOG_DEBUG("tr189", "windowClick: window=%d slot=%d button=%d action=%d mode=%u stackBytes=%u",
 		             static_cast<int>(windowId), static_cast<int>(slot), static_cast<int>(button),
-		             static_cast<int>(action), shift ? 1 : 0, static_cast<unsigned>(stack.b.size()));
+		             static_cast<int>(action), static_cast<unsigned>(mode), static_cast<unsigned>(stack.b.size()));
 		emit189(0x0E, w, framesOut);
 		return true;
 	}
@@ -1377,28 +1383,30 @@ bool translateServerbound(Session189 &s, uint8_t nativeId,
 	}
 	case kNAbilities:
 	{
-		// Native Packet202 is four booleans; 1.8.9 packs the same four
-		// meanings into a flags byte and appends the two speeds.
-		const bool invulnerable = c.u8() != 0;
-		const bool flying = c.u8() != 0;
-		const bool allowFlying = c.u8() != 0;
-		const bool creative = c.u8() != 0;
+		// Java 1.5.2 (proto 61, Packet202PlayerAbilities): flags bitmask + fly/walk bytes (val / 255.0f).
+		const uint8_t flags = c.u8();
+		const int8_t flyByte = c.i8();
+		const int8_t walkByte = c.i8();
 		if (!c.ok || c.left != 0)
 			return false;
-		uint8_t flags = 0;
-		if (invulnerable)
-			flags |= 0x01;
-		if (flying)
-			flags |= 0x02;
-		if (allowFlying)
-			flags |= 0x04;
-		if (creative)
-			flags |= 0x08;
 		Writer w;
-		w.u8(flags);
-		w.f32(0.05f); // fly speed (the 1.2.5 default)
-		w.f32(0.1f);  // walk speed
+		w.u8(static_cast<uint8_t>(flags & 0x0F));
+		w.f32(static_cast<float>(flyByte) / 255.0f);
+		w.f32(static_cast<float>(walkByte) / 255.0f);
 		emit189(0x13, w, framesOut);
+		return true;
+	}
+	case kNClientCommand:
+	{
+		// Java 1.5.2 (proto 61, Packet205ClientCommand): payload=1 requests respawn (0 is login-ready).
+		const uint8_t cmd = c.u8();
+		if (!c.ok)
+			return false;
+		if (cmd != 1)
+			return true;
+		Writer w;
+		w.varint(0); // Client Status: perform respawn
+		emit189(0x16, w, framesOut);
 		return true;
 	}
 	case kNRespawn:
@@ -1407,6 +1415,26 @@ bool translateServerbound(Session189 &s, uint8_t nativeId,
 		Writer w;
 		w.varint(0); // Client Status: perform respawn
 		emit189(0x16, w, framesOut);
+		return true;
+	}
+	case kNPlugin:
+	{
+		// Java 1.5.2 (proto 61): forward villager trade select, anvil rename, beacon effect to 1.8.9 (0x17).
+		const std::string channel = c.str125(20);
+		const int16_t dlen = c.i16();
+		if (!c.ok || dlen < 0 || static_cast<std::size_t>(dlen) > c.left)
+			return false;
+		const uint8_t *data = c.p;
+		c.skip(static_cast<std::size_t>(dlen));
+		if (channel != "MC|ItemName" && channel != "MC|Beacon" && channel != "MC|TrSel")
+			return true;
+		Writer w;
+		w.str189(channel);
+		if (channel == "MC|ItemName")
+			w.str189(std::string(reinterpret_cast<const char *>(data), static_cast<std::size_t>(dlen)));
+		else
+			w.raw(data, static_cast<std::size_t>(dlen));
+		emit189(0x17, w, framesOut);
 		return true;
 	}
 	case kNLogin:
@@ -1747,8 +1775,8 @@ ObjectPlan planObject189(uint8_t type189, int32_t data)
 	case 2: // item: the stack only arrives with the metadata
 		p.defer = true;
 		return p;
-	case 10: // minecart: data selects the variant
-		p.nativeType = data == 1 ? 11 : (data == 2 ? 12 : 10);
+	case 10: // minecart: proto 61 type 10 handles all variants via thrower (0..5)
+		p.nativeType = 10;
 		return p;
 	case 50: // primed TNT
 		p.nativeType = 50;
@@ -1762,26 +1790,21 @@ ObjectPlan planObject189(uint8_t type189, int32_t data)
 	case 63: // ghast fireball
 	case 64: // blaze fireball
 	case 65: // ender pearl
+	case 66: // wither skull (native 1.5.2)
 	case 72: // eye of ender
 	case 75: // experience bottle
+	case 76: // firework rocket (native 1.5.2)
 	case 90: // fishing hook (data = owner entity id)
 		p.nativeType = type189;
 		return p;
-	case 70: // falling block: data is the block id
-		if (data == 12)
-			p.nativeType = 70; // sand
-		else if (data == 13)
-			p.nativeType = 71; // gravel
-		else if (data == 122)
-			p.nativeType = 74; // dragon egg
-		else
-			p.drop = true;
+	case 70: // falling block: proto 61 encodes blockId|(meta<<16) in throwerEntityId
+		p.nativeType = 70;
 		return p;
 	case 73: // potion: the item damage only arrives with the metadata
 		p.defer = true;
 		p.potion = true;
 		return p;
-	default: // item frame, firework, leash knot, wither skull, ...
+	default: // item frame, leash knot, ...
 		p.drop = true;
 		return p;
 	}
@@ -1810,7 +1833,9 @@ MobPlan planMob189(uint32_t type189)
 	case 61: p.nativeType = 61; p.kind = EntityKind::Simple16; return p; // blaze
 	case 62: p.nativeType = 62; p.kind = EntityKind::Simple16; return p; // magma cube
 	case 63: p.nativeType = 63; p.kind = EntityKind::Dragon; return p;   // ender dragon
-	case 66: p.nativeType = 120; p.kind = EntityKind::Villager; return p; // witch
+	case 64: p.nativeType = 64; p.kind = EntityKind::Living; return p;   // wither (native 1.5.2)
+	case 65: p.nativeType = 65; p.kind = EntityKind::Living; return p;   // bat (native 1.5.2)
+	case 66: p.nativeType = 66; p.kind = EntityKind::Living; return p;   // witch (native 1.5.2)
 	case 67: p.nativeType = 60; p.kind = EntityKind::Living; return p;   // endermite
 	case 68: p.nativeType = 94; p.kind = EntityKind::Living; return p;   // guardian
 	case 90: p.nativeType = 90; p.kind = EntityKind::Ageable; return p;  // pig
@@ -2078,9 +2103,11 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		{
 			c.str189(); // uuid: the engine has no uuid field to fill
 			c.str189(); // profile name
+			// Java 1.5.2 (proto 61): empty Packet252SharedKey advances NetClientHandler login state.
 			Writer w;
-			w.str125("-", 64); // offline-style key: handler sends Packet1Login
-			pushNative(out, kNHandshake, w);
+			w.i16(0);
+			w.i16(0);
+			pushNative(out, kNSharedKey, w);
 			s.stage.store(static_cast<int>(Session189::Stage::Play),
 			              std::memory_order_release);
 			return;
@@ -2123,12 +2150,12 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		s.entityKinds.clear();
 		s.pendingObjects.clear();
 		s.openWindows.clear();
+		// Java 1.5.2 (proto 61, Packet1Login): eid, levelType, modeByte, dim(i8), diff, height, maxPlayers.
 		Writer w;
-		w.i32(eid); // native Packet1Login: the first int doubles as the entity id
-		w.str125(s.username, 16);
+		w.i32(eid);
 		w.str125(level.empty() ? "default" : level, 16);
-		w.i32(mode == 1 ? 1 : 0); // serverMode: the creative flag
-		w.i32(dim);
+		w.u8(mode == 1 ? 1 : 0);
+		w.i8(dim);
 		w.u8(difficulty);
 		w.u8(128); // world height
 		w.u8(maxPlayers);
@@ -2164,13 +2191,13 @@ void translateClientbound(Session189 &s, uint32_t id189,
 	}
 	case kTimeUpdate:
 	{
-		c.i64(); // world age: no native counterpart
+		// Java 1.5.2 (proto 61, Packet4UpdateTime): worldAge(i64) + timeOfDay(i64).
+		const int64_t worldAge = c.i64();
 		const int64_t timeOfDay = c.i64();
 		if (!c.ok)
 			return;
-		// The native Packet4 carries a single long used for the day cycle,
-		// so the time of day (not the raw age) is the value it wants.
 		Writer w;
+		w.i64(worldAge);
 		w.i64(timeOfDay);
 		pushNative(out, kNTime, w);
 		return;
@@ -2275,41 +2302,37 @@ void translateClientbound(Session189 &s, uint32_t id189,
 	}
 	case kHeldItemChange:
 	{
-		// 1.8 sends only the hotbar slot; the native side needs the entity
-		// (the port resolves it through getEntityByID) and an item stack.
+		// Java 1.5.2 (proto 61): Packet16BlockItemSwitch is bidirectional (S->C updates selected hotbar slot).
 		const uint8_t slot = c.u8();
 		if (!c.ok)
 			return;
 		Writer w;
-		w.i32(static_cast<int32_t>(s.entityId.load(std::memory_order_acquire)));
 		w.i16(static_cast<int16_t>(slot));
-		w.i16(0); // item id (Entity::outfitWithItem is a no-op in this port)
-		w.i16(0); // item damage
-		pushNative(out, kNPlayerInventory, w);
+		pushNative(out, kNHeld, w);
 		return;
 	}
 	case kPlayerAbilities:
 	{
-		// 1.8.9: flags (byte), flyingSpeed (float), fieldOfViewModifier (float).
-		// Native Packet202 carries four booleans instead; the speeds have no
-		// protocol-29 representation (the port derives them locally).
+		// Java 1.5.2 (proto 61, Packet202PlayerAbilities): flags(u8), flySpeed(i8), walkSpeed(i8).
 		const uint8_t flags = c.u8();
-		c.f32(); // flying speed
-		c.f32(); // field of view modifier
+		const float flySpeed = c.f32();
+		const float walkSpeed = c.f32();
 		if (!c.ok)
 			return;
+		auto clampSpeed = [](float v) -> int8_t {
+			const int scaled = static_cast<int>(v * 255.0f);
+			return static_cast<int8_t>(scaled < -128 ? -128 : (scaled > 127 ? 127 : scaled));
+		};
 		Writer w;
-		w.u8((flags & 0x01) ? 1 : 0); // disable damage
-		w.u8((flags & 0x02) ? 1 : 0); // flying
-		w.u8((flags & 0x04) ? 1 : 0); // allow flying
-		w.u8((flags & 0x08) ? 1 : 0); // creative mode
+		w.u8(static_cast<uint8_t>(flags & 0x0F));
+		w.i8(clampSpeed(flySpeed));
+		w.i8(clampSpeed(walkSpeed));
 		pushNative(out, kNAbilities, w);
 		return;
 	}
 	case kServerDifficulty:
 	{
-		// No protocol-29 packet carries the difficulty: the port reads it from
-		// the login packet. Consume+drop so the frame does not look malformed.
+		// No protocol-61 packet carries standalone difficulty; consume+drop.
 		c.u8();
 		if (!c.ok)
 			return;
@@ -2317,23 +2340,11 @@ void translateClientbound(Session189 &s, uint32_t id189,
 	}
 	case kEntityEquipment:
 	{
-		// 1.8.9: entityId(VARINT), slot(VARINT), item(Slot). Native Packet5
-		// carries entityId, slot, itemId, damage -- no count, no NBT.
 		const int32_t eid = static_cast<int32_t>(c.varint());
 		const int32_t slot = static_cast<int32_t>(c.varint());
-		const int16_t id189 = c.i16();
-		int16_t id125 = -1;
-		int16_t damage = 0;
-		if (id189 >= 0)
-		{
-			c.u8(); // count: not representable
-			const int16_t dmg189 = c.i16();
-			if (!skipSlotNbt189(c))
-				return;
-			const protocol::MappedItem mapped = mapItem189To125Pair(id189, dmg189);
-			id125 = mapped.id;
-			damage = mapped.damage;
-		}
+		Writer stack;
+		if (!convertSlot189To125(c, stack))
+			return;
 		if (!c.ok)
 			return;
 		if (slot < 0 || slot > 4)
@@ -2341,8 +2352,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		Writer w;
 		w.i32(eid);
 		w.i16(static_cast<int16_t>(slot));
-		w.i16(id125); // < 0 clears the native slot
-		w.i16(damage);
+		w.raw(stack.b);
 		pushNative(out, kNPlayerInventory, w);
 		return;
 	}
@@ -2358,8 +2368,6 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		if (!c.ok)
 			return;
 		s.entityKinds[eid] = EntityKind::Player;
-		// The native handler builds an ItemStack from the held id: an
-		// undecodable one would crash it, so empty is the safe form.
 		int16_t held = currentItem;
 		if (held > 0)
 			held = mapItemId189To125(held);
@@ -2378,9 +2386,9 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		w.i8(yaw);
 		w.i8(pitch);
 		w.i16(held);
+		// Java 1.5.2 (proto 61, Packet20NamedEntitySpawn): trailing DataWatcher terminated by 0x7F.
+		w.u8(0x7F);
 		pushNative(out, kNNamedEntitySpawn, w);
-		// The native spawn packet has no metadata; follow up with the
-		// converted watcher list (the flags byte carries burning/sneaking).
 		MetaHarvest harvest;
 		Writer meta;
 		meta.i32(eid);
@@ -2408,18 +2416,25 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		const int32_t eid = static_cast<int32_t>(c.varint());
 		const uint8_t type189 = c.u8();
 		const int32_t x = c.i32(), y = c.i32(), z = c.i32();
-		c.i8(); // pitch: the native vehicle spawn has no rotation
-		c.i8(); // yaw
+		const int8_t pitch = c.i8();
+		const int8_t yaw = c.i8();
 		const int32_t data = c.i32();
 		if (!c.ok)
 			return;
 		const ObjectPlan plan = planObject189(type189, data);
 		if (plan.drop)
 			return;
+		int16_t vx = 0, vy = 0, vz = 0;
+		if (data > 0)
+		{
+			vx = c.i16();
+			vy = c.i16();
+			vz = c.i16();
+			if (!c.ok)
+				return;
+		}
 		if (plan.defer)
 		{
-			// Items and potions carry their payload in the follow-up
-			// metadata; park the position + velocity until it arrives.
 			if (s.pendingObjects.size() >= 512)
 				s.pendingObjects.erase(s.pendingObjects.begin());
 			PendingObject pending;
@@ -2430,11 +2445,9 @@ void translateClientbound(Session189 &s, uint32_t id189,
 			if (data > 0)
 			{
 				pending.hasVel = true;
-				pending.vx = c.i16();
-				pending.vy = c.i16();
-				pending.vz = c.i16();
-				if (!c.ok)
-					return;
+				pending.vx = vx;
+				pending.vy = vy;
+				pending.vz = vz;
 			}
 			s.pendingObjects[eid] = pending;
 			s.entityKinds[eid] =
@@ -2447,37 +2460,42 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		          ? EntityKind::Minecart
 		    : plan.nativeType == 51 ? EntityKind::Crystal
 		                            : EntityKind::Unknown;
+		int32_t thrower = data;
+		if (plan.nativeType == 10)
+			thrower = (data >= 0 && data <= 5) ? data : 0;
+		else if (plan.nativeType == 70)
+		{
+			const protocol::MappedBlock mb =
+			    protocol::mapPreFlatteningBlock(static_cast<uint16_t>(data & 0xFFF),
+			                                    static_cast<uint8_t>((data >> 12) & 0xF));
+			thrower = (static_cast<int32_t>(mb.meta & 0xF) << 16) | static_cast<int32_t>(mb.id & 0xFFFF);
+		}
 		Writer w;
 		w.i32(eid);
 		w.u8(plan.nativeType);
 		w.i32(x);
 		w.i32(y);
 		w.i32(z);
-		// data doubles as the thrower: > 0 also gates the three speeds on
-		// both wire formats, and it preserves arrow shooter attribution.
-		w.i32(data);
-		if (data > 0)
+		// Java 1.5.2 (proto 61, Packet23VehicleSpawn): pitch/yaw bytes precede throwerEntityId.
+		w.i8(pitch);
+		w.i8(yaw);
+		w.i32(thrower);
+		if (thrower > 0)
 		{
-			w.i16(c.i16());
-			w.i16(c.i16());
-			w.i16(c.i16());
-			if (!c.ok)
-				return;
+			w.i16(vx);
+			w.i16(vy);
+			w.i16(vz);
 		}
 		pushNative(out, kNVehicleSpawn, w);
 		return;
 	}
 	case kSpawnMob:
 	{
-		// 1.8.9 Spawn Mob: entityId(VARINT), type(BYTE), x/y/z(INT),
-		// yaw/pitch/headPitch(BYTE), velocity 3x(SHORT, always), metadata.
 		const int32_t eid = static_cast<int32_t>(c.varint());
 		const uint8_t type189 = c.u8();
 		const int32_t x = c.i32(), y = c.i32(), z = c.i32();
 		const int8_t yaw = c.i8(), pitch = c.i8(), headPitch = c.i8();
-		c.i16();
-		c.i16();
-		c.i16(); // velocity: the server sends Packet28 separately
+		const int16_t vx = c.i16(), vy = c.i16(), vz = c.i16();
 		if (!c.ok)
 			return;
 		const MobPlan plan = planMob189(type189);
@@ -2493,6 +2511,10 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		w.i8(yaw);
 		w.i8(pitch);
 		w.i8(headPitch);
+		// Java 1.5.2 (proto 61, Packet24MobSpawn): 3 velocity shorts precede DataWatcher.
+		w.i16(vx);
+		w.i16(vy);
+		w.i16(vz);
 		MetaHarvest harvest;
 		if (!convertEntityMetadata189To125(c, plan.kind, w, harvest))
 			return;
@@ -2553,6 +2575,8 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		const uint32_t count = c.varint();
 		if (!c.ok || count > 4096)
 			return;
+		std::vector<int32_t> ids;
+		ids.reserve(count);
 		for (uint32_t i = 0; i < count; i++)
 		{
 			const int32_t eid = static_cast<int32_t>(c.varint());
@@ -2560,9 +2584,16 @@ void translateClientbound(Session189 &s, uint32_t id189,
 				return;
 			s.entityKinds.erase(eid);
 			s.pendingObjects.erase(eid);
-			// Native Packet29 destroys one entity per packet.
+			ids.push_back(eid);
+		}
+		// Java 1.5.2 (proto 61, Packet29DestroyEntity): u8 count (max 127) + i32[] entity IDs.
+		for (std::size_t off = 0; off < ids.size(); off += 127)
+		{
+			const std::size_t batch = (ids.size() - off) < 127 ? (ids.size() - off) : 127;
 			Writer w;
-			w.i32(eid);
+			w.u8(static_cast<uint8_t>(batch));
+			for (std::size_t j = 0; j < batch; j++)
+				w.i32(ids[off + j]);
 			pushNative(out, kNDestroyEntity, w);
 		}
 		return;
@@ -2693,18 +2724,30 @@ void translateClientbound(Session189 &s, uint32_t id189,
 					    mapItem189To125Pair(harvest.id189, harvest.damage);
 					if (mapped.id >= 0)
 					{
+						// Java 1.5.2 (proto 61): ground item spawns via Packet23(type=2) + Packet40(slot 10).
 						Writer spawn;
 						spawn.i32(eid);
-						spawn.i16(mapped.id);
-						spawn.u8(harvest.count == 0 ? 1 : harvest.count);
-						spawn.i16(mapped.damage);
+						spawn.u8(2);
 						spawn.i32(pending->second.x);
 						spawn.i32(pending->second.y);
 						spawn.i32(pending->second.z);
 						spawn.i8(0);
 						spawn.i8(0);
-						spawn.i8(0);
-						pushNative(out, kNPickupSpawn, spawn);
+						spawn.i32(1);
+						spawn.i16(pending->second.hasVel ? pending->second.vx : 0);
+						spawn.i16(pending->second.hasVel ? pending->second.vy : 0);
+						spawn.i16(pending->second.hasVel ? pending->second.vz : 0);
+						pushNative(out, kNVehicleSpawn, spawn);
+
+						Writer itemMeta;
+						itemMeta.i32(eid);
+						itemMeta.u8(static_cast<uint8_t>((5 << 5) | 10));
+						itemMeta.i16(mapped.id);
+						itemMeta.u8(harvest.count == 0 ? 1 : harvest.count);
+						itemMeta.i16(mapped.damage);
+						itemMeta.i16(-1);
+						itemMeta.u8(0x7F);
+						pushNative(out, kNEntityMetadata, itemMeta);
 					}
 				}
 				else
@@ -2716,6 +2759,8 @@ void translateClientbound(Session189 &s, uint32_t id189,
 					spawn.i32(pending->second.x);
 					spawn.i32(pending->second.y);
 					spawn.i32(pending->second.z);
+					spawn.i8(0);
+					spawn.i8(0);
 					spawn.i32(damage);
 					if (damage > 0)
 					{
@@ -2825,7 +2870,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		}
 		int nativeType = -1;
 		Session189::WindowKind189 kind = Session189::WindowKind189::Other;
-		if (type == "minecraft:chest")
+		if (type == "minecraft:chest" || type == "minecraft:container")
 		{
 			nativeType = 0;
 			kind = Session189::WindowKind189::Chest;
@@ -2855,8 +2900,28 @@ void translateClientbound(Session189 &s, uint32_t id189,
 			nativeType = 5;
 			kind = Session189::WindowKind189::Brewing;
 		}
+		else if (type == "minecraft:villager")
+		{
+			// Java 1.5.2 (proto 61): villager (6), beacon (7), anvil (8), hopper (9) are native containers.
+			nativeType = 6;
+		}
+		else if (type == "minecraft:beacon")
+		{
+			nativeType = 7;
+		}
+		else if (type == "minecraft:anvil")
+		{
+			nativeType = 8;
+		}
+		else if (type == "minecraft:hopper")
+		{
+			nativeType = 9;
+		}
 		if (nativeType < 0)
 		{
+			Writer close;
+			close.u8(windowId);
+			emit189(0x0D, close, out.replyFrames);
 			Writer m;
 			m.str125("container.notSupported", 119);
 			pushNative(out, kNChat, m);
@@ -2868,6 +2933,8 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		w.i8(static_cast<int8_t>(nativeType));
 		w.str125(chatToText(titleJson), 32);
 		w.u8(slots);
+		// Java 1.5.2 (proto 61, Packet100OpenWindow): trailing useProvidedWindowTitle boolean.
+		w.u8(0);
 		pushNative(out, kNOpenWindow, w);
 		return;
 	}
@@ -3040,12 +3107,15 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		const bool skylight = s.dimension.load(std::memory_order_acquire) == 0;
 		if (bitmask == 0)
 		{
-			// Unload: 1.8.9 sends an empty chunk payload with bitmask 0.
+			// Unload: Java 1.5.2 (proto 61) unloads via Packet51MapChunk(groundUp=1, primary=0, add=0, len=0).
 			Writer w;
 			w.i32(cx);
 			w.i32(cz);
-			w.u8(0);
-			pushNative(out, kNPreChunk, w);
+			w.u8(1);
+			w.u16(0);
+			w.u16(0);
+			w.i32(0);
+			pushNative(out, kNMapChunk, w);
 			return;
 		}
 		// 1.8 appends the 256 biome bytes after the section data when
@@ -3125,13 +3195,15 @@ void translateClientbound(Session189 &s, uint32_t id189,
 				return; // malformed tail: drop, framing already consumed it
 			if (m.mask == 0)
 			{
-				// Column unload entry; vanilla bulk never carries one, but
-				// consume the biome block so later entries stay aligned.
+				// Column unload entry; consume biome block so later entries stay aligned.
 				Writer w;
 				w.i32(m.x);
 				w.i32(m.z);
-				w.u8(0);
-				pushNative(out, kNPreChunk, w);
+				w.u8(1);
+				w.u16(0);
+				w.u16(0);
+				w.i32(0);
+				pushNative(out, kNMapChunk, w);
 				c.p += need;
 				c.left -= need;
 				continue;
@@ -3195,43 +3267,18 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		const uint16_t srcId = static_cast<uint16_t>((blockId >> 4) & 0xFFF);
 		const uint8_t srcMeta = static_cast<uint8_t>(blockId & 0xF);
 		const protocol::MappedBlock mb = protocol::mapPreFlatteningBlock(srcId, srcMeta);
-		if (mb.id >= 256)
-		{
-			// Packet53BlockChange only carries 8-bit block type! Emit a 1-entry
-			// Packet52MultiBlockChange whose data record carries full 12-bit ids.
-			const int32_t cx = x >> 4;
-			const int32_t cz = z >> 4;
-			const uint16_t coord = static_cast<uint16_t>(
-			    (((x & 0xF) << 12) | ((z & 0xF) << 8) | (y & 0xFF)));
-			const uint16_t data = static_cast<uint16_t>(((mb.id & 0xFFF) << 4) | (mb.meta & 0xF));
-			Writer w;
-			w.i32(cx);
-			w.i32(cz);
-			w.i16(1);
-			w.i32(4);
-			w.u16(coord);
-			w.u16(data);
-			pushNative(out, kNMultiBlock, w);
-			return;
-		}
+		// Java 1.5.2 (proto 61, Packet53BlockChange): 16-bit block ID handles >=256 natively.
 		Writer w;
 		w.i32(x);
 		w.u8(static_cast<uint8_t>(y));
 		w.i32(z);
-		w.u8(static_cast<uint8_t>(mb.id & 0xFF));
+		w.u16(mb.id);
 		w.u8(static_cast<uint8_t>(mb.meta & 0xF));
 		pushNative(out, kNBlockChange, w);
 		return;
 	}
 	case kBlockAction:
 	{
-		// 1.8.9: location (packed position), byte1(u8), byte2(u8),
-		// blockId(VarInt). The only action the native side can render is a
-		// note block playing: 1.8 sends pitch in byte1 and the instrument
-		// index in byte2, and its numbering (0 default, 1 rock, 2 sand,
-		// 3 glass, 4 wood) is exactly TileEntityNote::triggerNote's, so the
-		// bytes map across unchanged. Piston/dispenser/beacon actions have
-		// no protocol-29 packet and are dropped.
 		int32_t x = 0, y = 0, z = 0;
 		decodePosition(c.i64(), x, y, z);
 		const uint8_t byte1 = c.u8(); // note block: pitch
@@ -3247,22 +3294,18 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		w.i32(z);
 		w.u8(byte2 > 4 ? 0 : byte2);
 		w.u8(byte1 > 24 ? 24 : byte1);
+		// Java 1.5.2 (proto 61, Packet54PlayNoteBlock): trailing blockId short.
+		w.u16(static_cast<uint16_t>(blockId));
 		pushNative(out, kNPlayNoteBlock, w);
 		return;
 	}
 	case kWorldEvent:
 	{
-		// 1.8.9: effectId(i32), location (packed position), data(i32),
-		// global(bool). Native Packet61 carries the same five values, with
-		// Y as a signed byte and no global flag; the port's playAuxSFX is
-		// position-agnostic, so the global bit is irrelevant. Effects the
-		// native switch does not know fall through harmlessly in
-		// RenderGlobal::playAuxSFX.
 		const int32_t effectId = c.i32();
 		int32_t x = 0, y = 0, z = 0;
 		decodePosition(c.i64(), x, y, z);
 		const int32_t data = c.i32();
-		c.u8(); // global
+		const uint8_t global = c.u8();
 		if (!c.ok)
 			return;
 		if (y < -128 || y > 127)
@@ -3273,14 +3316,13 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		w.i8(static_cast<int8_t>(y));
 		w.i32(z);
 		w.i32(data);
+		// Java 1.5.2 (proto 61, Packet61DoorChange): trailing disableRelativeVolume boolean.
+		w.u8(global ? 1 : 0);
 		pushNative(out, kNDoorChange, w);
 		return;
 	}
 	case kNamedSoundEffect:
 	{
-		// 1.8.9: name(String), x/y/z(i32, position * 8), volume(f32),
-		// pitch(u8). Only the name selects the native effect; volume and
-		// pitch have no place in the native packet.
 		const std::string name = c.str189();
 		const int32_t fx = c.i32();
 		const int32_t fy = c.i32();
@@ -3303,6 +3345,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		w.i8(static_cast<int8_t>(y));
 		w.i32(z);
 		w.i32(data);
+		w.u8(0);
 		pushNative(out, kNDoorChange, w);
 		return;
 	}
@@ -3356,6 +3399,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		w.i8(static_cast<int8_t>(y));
 		w.i32(z);
 		w.i32(data);
+		w.u8(0);
 		pushNative(out, kNDoorChange, w);
 		return;
 	}
@@ -3415,9 +3459,10 @@ void translateClientbound(Session189 &s, uint32_t id189,
 			if (!c.ok)
 				return;
 		}
-		c.f32(); // player motion X
-		c.f32(); // player motion Y
-		c.f32(); // player motion Z
+		// Java 1.5.2 (proto 61, Packet60Explosion): 3 trailing player velocity floats.
+		w.f32(c.f32());
+		w.f32(c.f32());
+		w.f32(c.f32());
 		if (!c.ok)
 			return;
 		pushNative(out, kNExplosion, w);
@@ -3517,6 +3562,36 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		const std::string channel = c.str189();
 		if (!c.ok || c.left > 32766)
 			return;
+		if (channel == "MC|TrList")
+		{
+			// Java 1.5.2 (MerchantRecipeList.readRecipiesFromStream) wants proto-61 ItemStacks
+			// and no uses/maxUses ints; 1.8 trades carry raw-NBT slots plus those two ints.
+			// Forwarding the 1.8 bytes as-is misaligned the villager GUI.
+			Writer tr;
+			tr.i32(c.i32()); // window id
+			const uint8_t count = c.u8();
+			tr.u8(count);
+			for (uint8_t i = 0; i < count && c.ok; i++)
+			{
+				if (!convertSlot189To125(c, tr) || !convertSlot189To125(c, tr))
+					return;
+				const uint8_t hasSecond = c.u8();
+				tr.u8(hasSecond != 0 ? 1 : 0);
+				if (hasSecond != 0 && !convertSlot189To125(c, tr))
+					return;
+				tr.u8(c.u8() != 0 ? 1 : 0); // disabled
+				c.i32();                    // uses (1.8 only)
+				c.i32();                    // max uses (1.8 only)
+			}
+			if (!c.ok || tr.b.size() > 32766)
+				return;
+			Writer w;
+			w.str125(channel, 20);
+			w.i16(static_cast<int16_t>(tr.b.size()));
+			w.raw(tr.b);
+			pushNative(out, kNPlugin, w);
+			return;
+		}
 		Writer w;
 		w.str125(channel, 16);
 		w.i16(static_cast<int16_t>(c.left));

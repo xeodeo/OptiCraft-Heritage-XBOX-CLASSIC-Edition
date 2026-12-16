@@ -1,9 +1,9 @@
 #include "protocol/BedrockAdapter.h"
 
 #include "Packet.h"
+#include "Packet2ClientProtocol.h"
 #include "java/System.h"
 #include "protocol/JavaNettyPipeline.h"
-#include "protocol/Legacy29Bridge.h"
 #include "protocol/ProtocolRegistry.h"
 #include "protocol/SnappyCodec.h"
 #include "protocol/WireCodec.h"
@@ -251,7 +251,8 @@ void BedrockAdapter::tick()
 
 void BedrockAdapter::pushNative(uint8_t id, const std::vector<uint8_t> &payload)
 {
-	decodeNative29ToPackets61(id, payload.data(), payload.size(), pendingNative_);
+	// Every emitter below writes Java 1.5.2 (protocol 61) wire layouts directly.
+	decodeWire61Packet(id, payload.data(), payload.size(), pendingNative_);
 }
 
 void BedrockAdapter::pushKick(const std::string &msg)
@@ -394,15 +395,9 @@ void BedrockAdapter::writeTranslated(Packet *packet, std::ostream &)
 {
 	if (packet == nullptr || rak_ == nullptr)
 		return;
-	uint8_t nativeId = 0;
-	std::vector<uint8_t> rawPayload;
-	if (!encodePacket61ToWire29(packet, nativeId, rawPayload))
-		return;
-	ByteCursor c(rawPayload.data(), rawPayload.size());
-
-	if (nativeId == 2) // Native Packet2Handshake supplies username!
+	if (packet->getPacketId() == 2) // Java 1.5.2 Packet2ClientProtocol supplies the username
 	{
-		const std::string u = c.str16BE(256);
+		const std::string u = static_cast<Packet2ClientProtocol *>(packet)->username;
 		const std::size_t semi = u.find(';');
 		const std::string clean = (semi != std::string::npos) ? u.substr(0, semi) : u;
 		if (!clean.empty())
@@ -411,6 +406,13 @@ void BedrockAdapter::writeTranslated(Packet *packet, std::ostream &)
 	}
 	if (!playReady_)
 		return;
+	// Only packets whose protocol-61 layout matches 29 are translated below (chat, moves,
+	// use entity, held item, swing), so the 61 encoder feeds them unchanged.
+	uint8_t nativeId = 0;
+	std::vector<uint8_t> rawPayload;
+	if (!encodePacket61ToWire61(packet, nativeId, rawPayload))
+		return;
+	ByteCursor c(rawPayload.data(), rawPayload.size());
 
 	switch (nativeId)
 	{
@@ -748,7 +750,7 @@ void BedrockAdapter::emitPendingSectionColumn(int32_t cx, int32_t cz, int32_t wo
 	raw.insert(raw.end(), 2048u, dimension_ == 0 ? 0xFFu : 0x00u);
 	if (addMask)
 		raw.insert(raw.end(), sec.addNibbles, sec.addNibbles + 2048);
-	enqueueNativeChunkColumn(pendingNative_, cx, cz, true, primaryMask, addMask, raw, nullptr);
+	enqueueChunkColumn61(pendingNative_, cx, cz, true, primaryMask, addMask, raw, nullptr);
 }
 
 void BedrockAdapter::handleGamePacket(uint32_t id, const uint8_t *payload, std::size_t len)
@@ -847,15 +849,16 @@ void BedrockAdapter::handleGamePacket(uint32_t id, const uint8_t *payload, std::
 		lastPitch_ = pitch;
 		playReady_ = true;
 
-		ByteWriter hw; hw.str16BE("-");
-		pushNative(2, hw.buf);
+		// Java 1.5.2 (proto 61): empty Packet252SharedKey advances NetClientHandler to
+		// Packet205(0), then Packet1Login without username and with byte mode/dimension.
+		ByteWriter hw; hw.i16(0); hw.i16(0);
+		pushNative(252, hw.buf);
 
 		ByteWriter lw;
 		lw.i32(static_cast<int32_t>(runtimeEntityId_ & 0x7FFFFFFFull));
-		lw.str16BE(truncateUtf8Safe(username_, 16));
 		lw.str16BE("default");
-		lw.i32(gm == 1 ? 1 : 0);
-		lw.i32(dimension_);
+		lw.u8(gm == 1 ? 1 : 0);
+		lw.i8(static_cast<int8_t>(dimension_));
 		lw.u8(1); lw.u8(128); lw.u8(20);
 		pushNative(1, lw.buf);
 
@@ -892,7 +895,9 @@ void BedrockAdapter::handleGamePacket(uint32_t id, const uint8_t *payload, std::
 	case kPktSetTime:
 	{
 		const int32_t t = c.zigzag32();
+		// Java 1.5.2 (proto 61, Packet4UpdateTime): world age + time of day.
 		ByteWriter w;
+		w.i64(static_cast<int64_t>(t));
 		w.i64(static_cast<int64_t>(t));
 		if (c.ok) pushNative(4, w.buf);
 		break;
@@ -932,23 +937,11 @@ void BedrockAdapter::handleGamePacket(uint32_t id, const uint8_t *payload, std::
 		const uint16_t mapped = table_.mapBlockState(rid);
 		const uint16_t bid = mapped >> 4;
 		const uint8_t meta = static_cast<uint8_t>(mapped & 0xF);
-		if (bid < 256)
-		{
-			ByteWriter w;
-			w.i32(bx); w.u8(static_cast<uint8_t>(by)); w.i32(bz);
-			w.u8(static_cast<uint8_t>(bid)); w.u8(meta);
-			pushNative(53, w.buf);
-		}
-		else
-		{
-			ByteWriter w;
-			w.i32(bx >> 4); w.i32(bz >> 4); w.i16(1); w.i32(4);
-			w.u32((static_cast<uint32_t>(bx & 0xF) << 28) |
-			      (static_cast<uint32_t>(bz & 0xF) << 24) |
-			      (static_cast<uint32_t>(by & 0xFF) << 16) |
-			      ((static_cast<uint32_t>(bid) & 0xFFF) << 4) | meta);
-			pushNative(52, w.buf);
-		}
+		// Java 1.5.2 (proto 61, Packet53BlockChange): u16 block id covers ids >= 256.
+		ByteWriter w;
+		w.i32(bx); w.u8(static_cast<uint8_t>(by)); w.i32(bz);
+		w.u16(static_cast<uint16_t>(bid & 0xFFF)); w.u8(meta);
+		pushNative(53, w.buf);
 		break;
 	}
 	case kPktMovePlayer:

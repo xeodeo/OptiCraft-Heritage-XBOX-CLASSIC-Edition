@@ -3,6 +3,7 @@
 #include "Block.h"
 #include "Item.h"
 #include "Packet.h"
+#include "Packet51MapChunk.h"
 #include "platform/PlatformConfig.h"
 #include "protocol/Legacy29Bridge.h"
 #include "protocol/PreFlatteningMappings.h"
@@ -347,6 +348,110 @@ std::unique_ptr<Packet> decodeNativePacket(uint8_t nativeId,
 		throw std::runtime_error("Native bridge rejected synthesized packet id=" +
 		                         std::to_string(nativeId));
 	return std::move(decoded.front());
+}
+
+void decodeWire61Packet(uint8_t id61, const uint8_t *payload61, std::size_t len61,
+                        std::deque<std::unique_ptr<Packet>> &out)
+{
+	std::string wire;
+	wire.reserve(len61 + 1);
+	wire.push_back(static_cast<char>(id61));
+	if (payload61 != nullptr && len61 > 0)
+		wire.append(reinterpret_cast<const char *>(payload61), len61);
+	std::istringstream iss(wire, std::ios::binary);
+	auto pkt = Packet::readPacket(iss, false);
+	if (pkt == nullptr)
+		throw std::runtime_error("Native 61 decoder rejected packet id=" +
+		                         std::to_string(id61));
+	out.push_back(std::move(pkt));
+}
+
+bool encodePacket61ToWire61(Packet *packet, uint8_t &outId61,
+                            std::vector<uint8_t> &outPayload61)
+{
+	outPayload61.clear();
+	if (packet == nullptr)
+		return false;
+	const int_t pid = packet->getPacketId();
+	if (pid < 0 || pid > 255)
+		return false;
+	std::ostringstream oss(std::ios::binary);
+	packet->writePacketData(oss);
+	const std::string raw = oss.str();
+	outId61 = static_cast<uint8_t>(pid);
+	outPayload61.assign(reinterpret_cast<const uint8_t *>(raw.data()),
+	                    reinterpret_cast<const uint8_t *>(raw.data()) + raw.size());
+	return true;
+}
+
+bool encodePacket61ToWire61Bytes(Packet *packet, std::vector<uint8_t> &outWire61)
+{
+	uint8_t id61 = 0;
+	std::vector<uint8_t> payload;
+	if (!encodePacket61ToWire61(packet, id61, payload))
+	{
+		outWire61.clear();
+		return false;
+	}
+	outWire61.clear();
+	outWire61.reserve(payload.size() + 1);
+	outWire61.push_back(id61);
+	outWire61.insert(outWire61.end(), payload.begin(), payload.end());
+	return true;
+}
+
+void enqueueChunkColumn61(std::deque<std::unique_ptr<Packet>> &pending,
+                          int32_t cx, int32_t cz, bool groundUp,
+                          uint16_t primaryMask, uint16_t addMask,
+                          const std::vector<uint8_t> &rawBlocksLightAdd,
+                          const uint8_t *biomes256)
+{
+	// Java 1.5.2 (proto 61): Packet51MapChunk with includeInitialize && primaryMask == 0
+	// signals a column unload! Synthesize one empty air section (primaryMask=0x0001) so
+	// all-air columns from modern/void worlds still materialize cleanly on the client.
+	std::vector<byte_t> decoded;
+	if (groundUp && primaryMask == 0)
+	{
+		primaryMask = 0x0001;
+		addMask = 0;
+		decoded.assign(4096u + 2048u + 2048u + 2048u + 256u, 0);
+		std::fill(decoded.begin() + 8192, decoded.begin() + 10240, static_cast<byte_t>(0xFF));
+		if (biomes256 != nullptr)
+			std::memcpy(decoded.data() + 10240, biomes256, 256u);
+		else
+			std::fill(decoded.begin() + 10240, decoded.end(), static_cast<byte_t>(1));
+	}
+	else
+	{
+		const std::size_t baseSize = rawBlocksLightAdd.size();
+		decoded.resize(baseSize + (groundUp ? 256u : 0u));
+		if (baseSize > 0)
+			std::memcpy(decoded.data(), rawBlocksLightAdd.data(), baseSize);
+		if (groundUp)
+		{
+			if (biomes256 != nullptr)
+				std::memcpy(decoded.data() + baseSize, biomes256, 256u);
+			else
+				std::fill(decoded.begin() + static_cast<std::ptrdiff_t>(baseSize),
+				          decoded.end(), static_cast<byte_t>(1));
+		}
+	}
+
+	auto pkt = std::make_unique<Packet51MapChunk>();
+	pkt->setDecoded(cx, cz, groundUp, primaryMask, std::move(decoded), addMask);
+	pending.push_back(std::move(pkt));
+}
+
+void enqueueChunkUnload61(std::deque<std::unique_ptr<Packet>> &pending,
+                          int32_t cx, int32_t cz)
+{
+	auto pkt = std::make_unique<Packet51MapChunk>();
+	pkt->xCh = cx;
+	pkt->zCh = cz;
+	pkt->includeInitialize = true;
+	pkt->yChMin = 0;
+	pkt->yChMax = 0;
+	pending.push_back(std::move(pkt));
 }
 
 void enqueueNativeChunkColumn(std::deque<std::unique_ptr<Packet>> &pending,

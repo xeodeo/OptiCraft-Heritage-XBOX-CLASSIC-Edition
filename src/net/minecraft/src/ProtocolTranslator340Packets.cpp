@@ -1,5 +1,5 @@
-// ProtocolTranslator340: packet tables. Serverbound = native 1.2.5 packet ->
-// 1.12.2, clientbound = 1.12.2 packet -> native 1.2.5 packets.
+// ProtocolTranslator340: packet tables. Serverbound = native 1.5.2 (proto 61)
+// packet -> 1.12.2, clientbound = 1.12.2 packet -> native 1.5.2 (proto 61) packets.
 // Packet ids and layouts: wiki.vg "Protocol" (1.12.2, protocol 340),
 // cross-checked against plushmonkey/mclib (Protocol_1_12_1 tables).
 
@@ -105,7 +105,7 @@ enum Serverbound : uint32_t
 	sUseItem = 0x20,
 };
 
-// Native 1.2.5 packet ids.
+// Native 1.5.2 (protocol 61) packet ids.
 enum Native : uint8_t
 {
 	nKeepAlive = 0x00,
@@ -129,7 +129,6 @@ enum Native : uint8_t
 	nAnimation = 0x12,
 	nEntityAction = 0x13,
 	nNamedEntitySpawn = 0x14,
-	nPickupSpawn = 0x15,
 	nCollect = 0x16,
 	nVehicleSpawn = 0x17,
 	nMobSpawn = 0x18,
@@ -148,7 +147,7 @@ enum Native : uint8_t
 	nEffect = 0x29,
 	nRemoveEffect = 0x2A,
 	nExperience = 0x2B,
-	nPreChunk = 0x32,
+	nMapChunk = 0x33,
 	nMultiBlock = 0x34,
 	nBlockChange = 0x35,
 	nNoteBlock = 0x36,
@@ -169,7 +168,9 @@ enum Native : uint8_t
 	nTileEntityData = 0x84,
 	nPlayerInfo = 0xC9,
 	nAbilities = 0xCA,
+	nClientCommand = 0xCD,
 	nCustomPayload = 0xFA,
+	nSharedKey = 0xFC,
 	nKick = 0xFF,
 };
 
@@ -631,27 +632,32 @@ bool signFromNbt(const uint8_t *d, std::size_t len, ClientboundOut &out)
 	return true;
 }
 
-// Mob spawner block entity NBT -> native Packet132 (action 1, numeric entity id). Without
-// it every spawner from a 1.12 server showed the default pig (user 26-11: spider spawner).
-int32_t spawnerEntityId(const std::string &name)
+// Mob spawner block entity NBT -> native 1.5.2 Packet132 (action 1, gzipped NBT with
+// EntityId string). Without it every spawner from a 1.12 server showed the default pig
+// (user 26-11: spider spawner).
+const char *spawnerEntityName152(const std::string &name)
 {
 	std::string n = name.compare(0, 10, "minecraft:") == 0 ? name.substr(10) : name;
-	struct M { const char *n; int32_t id; };
+	struct M { const char *n; const char *name152; };
 	static const M map[] = {
-		{"creeper", 50}, {"skeleton", 51}, {"stray", 51}, {"wither_skeleton", 51}, {"spider", 52},
-		{"giant", 53}, {"zombie", 54}, {"husk", 54}, {"zombie_villager", 54}, {"slime", 55}, {"ghast", 56},
-		{"zombie_pigman", 57}, {"enderman", 58}, {"cave_spider", 59}, {"silverfish", 60}, {"endermite", 60},
-		{"blaze", 61}, {"magma_cube", 62}, {"ender_dragon", 63}, {"wither", 64}, {"bat", 65}, {"witch", 66},
-		{"pig", 90}, {"sheep", 91}, {"cow", 92}, {"chicken", 93}, {"squid", 94}, {"wolf", 95},
-		{"mooshroom", 96}, {"snowman", 97}, {"ocelot", 98}, {"villager_golem", 99}, {"villager", 120},
+		{"creeper", "Creeper"}, {"skeleton", "Skeleton"}, {"stray", "Skeleton"}, {"wither_skeleton", "Skeleton"},
+		{"spider", "Spider"}, {"giant", "Giant"}, {"zombie", "Zombie"}, {"husk", "Zombie"},
+		{"zombie_villager", "Zombie"}, {"slime", "Slime"}, {"ghast", "Ghast"}, {"zombie_pigman", "PigZombie"},
+		{"enderman", "Enderman"}, {"cave_spider", "CaveSpider"}, {"silverfish", "Silverfish"},
+		{"endermite", "Silverfish"}, {"blaze", "Blaze"}, {"magma_cube", "LavaSlime"},
+		{"ender_dragon", "EnderDragon"}, {"wither", "WitherBoss"}, {"bat", "Bat"}, {"witch", "Witch"},
+		{"pig", "Pig"}, {"sheep", "Sheep"}, {"cow", "Cow"}, {"chicken", "Chicken"}, {"squid", "Squid"},
+		{"wolf", "Wolf"}, {"mooshroom", "MushroomCow"}, {"snowman", "SnowMan"}, {"ocelot", "Ozelot"},
+		{"villager_golem", "VillagerGolem"}, {"villager", "Villager"},
 		// 1.5.2 Java names, in case a server sends them
-		{"Creeper", 50}, {"Skeleton", 51}, {"Spider", 52}, {"Zombie", 54}, {"CaveSpider", 59}, {"Blaze", 61},
-		{"Silverfish", 60}, {"LavaSlime", 62}, {"PigZombie", 57}, {"Pig", 90},
+		{"Creeper", "Creeper"}, {"Skeleton", "Skeleton"}, {"Spider", "Spider"}, {"Zombie", "Zombie"},
+		{"CaveSpider", "CaveSpider"}, {"Blaze", "Blaze"}, {"Silverfish", "Silverfish"},
+		{"LavaSlime", "LavaSlime"}, {"PigZombie", "PigZombie"}, {"Pig", "Pig"},
 	};
 	for (const M &m : map)
 		if (n == m.n)
-			return m.id;
-	return -1;
+			return m.name152;
+	return nullptr;
 }
 
 // Walks one compound (off just past its name); finds x/y/z ints, the root "id" and the
@@ -733,17 +739,39 @@ bool spawnerFromNbt(const uint8_t *d, std::size_t len, ClientboundOut &out)
 		return false;
 	if ((rootId != "minecraft:mob_spawner" && rootId != "MobSpawner") || y < 0 || y > 255)
 		return false;
-	const int32_t eid = spawnerEntityId(mob);
-	if (eid < 0)
+	const char *mob152 = spawnerEntityName152(mob);
+	if (mob152 == nullptr)
+		return false;
+	// Build minimal uncompressed NBT compound: { "EntityId": mob152, "x": x, "y": y, "z": z }
+	Writer nbt;
+	nbt.u8(10); // TAG_Compound root
+	nbt.u16(0); // empty root name
+	const std::size_t mobLen = std::strlen(mob152);
+	nbt.u8(8);  // TAG_String "EntityId"
+	nbt.u16(8);
+	nbt.raw(reinterpret_cast<const uint8_t *>("EntityId"), 8);
+	nbt.u16(static_cast<uint16_t>(mobLen));
+	nbt.raw(reinterpret_cast<const uint8_t *>(mob152), mobLen);
+	auto putInt = [&](char axis, int32_t val) {
+		nbt.u8(3);
+		nbt.u16(1);
+		nbt.u8(static_cast<uint8_t>(axis));
+		nbt.i32(val);
+	};
+	putInt('x', x);
+	putInt('y', y);
+	putInt('z', z);
+	nbt.u8(0); // TAG_End
+	std::vector<uint8_t> gz;
+	if (g_gzipCompress == nullptr || !g_gzipCompress(nbt.b.data(), nbt.b.size(), gz) || gz.size() > 32767)
 		return false;
 	Writer w;
 	w.i32(x);
 	w.i16(static_cast<int16_t>(y));
 	w.i32(z);
 	w.i8(1);
-	w.i32(eid);
-	w.i32(0);
-	w.i32(0);
+	w.i16(static_cast<int16_t>(gz.size()));
+	w.raw(gz.data(), gz.size());
 	push(out, nTileEntityData, w);
 	return true;
 }
@@ -988,12 +1016,29 @@ bool translateServerbound(Session &s, uint8_t nativeId, const uint8_t *payload, 
 			id = sUseItem;
 			break;
 		}
+		// Skip protocol-61 ItemStack to reach trailing cursor hit offsets (0..16 -> 0.0..1.0).
+		float cx = 0.5f, cy = 0.5f, cz = 0.5f;
+		const int16_t slotId = c.i16();
+		if (slotId >= 0)
+		{
+			c.u8();
+			c.i16();
+			const int16_t nbtLen = c.i16();
+			if (nbtLen > 0)
+				c.skip(static_cast<std::size_t>(nbtLen));
+		}
+		if (c.ok && c.left >= 3)
+		{
+			cx = static_cast<float>(c.u8()) / 16.0f;
+			cy = static_cast<float>(c.u8()) / 16.0f;
+			cz = static_cast<float>(c.u8()) / 16.0f;
+		}
 		w.i64(encodePosition(x, y, z));
 		w.varint(static_cast<uint32_t>(dir));
 		w.varint(0);
-		w.f32(0.5f);
-		w.f32(0.5f);
-		w.f32(0.5f);
+		w.f32(cx);
+		w.f32(cy);
+		w.f32(cz);
 		id = sBlockPlacement;
 		break;
 	}
@@ -1027,6 +1072,15 @@ bool translateServerbound(Session &s, uint8_t nativeId, const uint8_t *payload, 
 		w.varint(0);
 		id = sClientStatus;
 		break;
+	case nClientCommand:
+	{
+		// Java 1.5.2 (proto 61): Packet205ClientCommand payload=1 requests respawn (0 is initial login).
+		if (c.u8() != 1)
+			return false;
+		w.varint(0);
+		id = sClientStatus;
+		break;
+	}
 	case nCloseWindow:
 		w.u8(static_cast<uint8_t>(c.i8()));
 		id = sCloseWindow;
@@ -1037,7 +1091,8 @@ bool translateServerbound(Session &s, uint8_t nativeId, const uint8_t *payload, 
 		const int16_t slot = c.i16();
 		const int8_t button = c.i8();
 		const int16_t action = c.i16();
-		const bool shift = c.u8() != 0;
+		// Java 1.5.2 (proto 61): Packet102WindowClick carries full click mode (0..6) in the byte.
+		const uint32_t mode = c.u8();
 		Writer stack;
 		if (!convertSlotFromNative(c, stack))
 			return false;
@@ -1052,7 +1107,7 @@ bool translateServerbound(Session &s, uint8_t nativeId, const uint8_t *payload, 
 		w.i16(serverSlot);
 		w.i8(button);
 		w.i16(action);
-		w.varint(shift ? 1u : 0u);
+		w.varint(mode);
 		w.raw(stack.b);
 		id = sClickWindow;
 		break;
@@ -1113,14 +1168,13 @@ bool translateServerbound(Session &s, uint8_t nativeId, const uint8_t *payload, 
 	}
 	case nAbilities:
 	{
-		const bool invulnerable = c.u8() != 0;
-		const bool flying = c.u8() != 0;
-		const bool allowFlying = c.u8() != 0;
-		const bool creative = c.u8() != 0;
-		w.u8(static_cast<uint8_t>((invulnerable ? 1 : 0) | (flying ? 2 : 0) | (allowFlying ? 4 : 0) |
-		                          (creative ? 8 : 0)));
-		w.f32(0.05f);
-		w.f32(0.1f);
+		// Java 1.5.2 (proto 61): flags bitmask + flySpeed/walkSpeed as signed bytes (val / 255.0f).
+		const uint8_t flags = c.u8();
+		const int8_t flyByte = c.i8();
+		const int8_t walkByte = c.i8();
+		w.u8(static_cast<uint8_t>(flags & 0x0F));
+		w.f32(static_cast<float>(flyByte) / 255.0f);
+		w.f32(static_cast<float>(walkByte) / 255.0f);
 		id = sPlayerAbilities;
 		break;
 	}
@@ -1157,9 +1211,11 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			const std::string name = c.strMc();
 			if (!name.empty())
 				s.username = name;
+			// Java 1.5.2 (proto 61): Packet252SharedKey(empty) advances NetClientHandler login state.
 			Writer w;
-			w.str125("-", 64);
-			push(out, nHandshake, w);
+			w.i16(0);
+			w.i16(0);
+			push(out, nSharedKey, w);
 			s.stage.store(static_cast<int>(Session::Stage::Play), std::memory_order_release);
 			return;
 		}
@@ -1210,11 +1266,11 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			std::lock_guard<std::mutex> g(g_horseLock);
 			g_horseKinds.clear();
 		}
+		// Java 1.5.2 (proto 61, Packet1Login): eid, levelType, modeByte, dim(i8), diff, height, maxPlayers.
 		w.i32(eid);
-		w.str125(truncateUtf8(s.username, 16), 16);
 		w.str125(level == "flat" ? "flat" : "default", 16);
-		w.i32(mode == 1 || mode == 3 ? 1 : 0);
-		w.i32(dim);
+		w.u8(mode == 1 || mode == 3 ? 1 : 0);
+		w.i8(static_cast<int8_t>(dim));
 		w.u8(difficulty);
 		w.u8(128);
 		w.u8(maxPlayers);
@@ -1247,10 +1303,12 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 	}
 	case cTimeUpdate:
 	{
-		c.i64();
+		// Java 1.5.2 (proto 61, Packet4UpdateTime): worldAge(i64) + timeOfDay(i64).
+		const int64_t worldAge = c.i64();
 		int64_t time = c.i64();
 		if (time < 0)
 			time = -time;
+		w.i64(worldAge);
 		w.i64(time);
 		push(out, nTime, w);
 		return;
@@ -1357,11 +1415,17 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 	}
 	case cPlayerAbilities:
 	{
+		// Java 1.5.2 (proto 61, Packet202PlayerAbilities): flags(u8), flySpeed(i8), walkSpeed(i8).
 		const uint8_t flags = c.u8();
-		w.u8(flags & 1 ? 1 : 0);
-		w.u8(flags & 2 ? 1 : 0);
-		w.u8(flags & 4 ? 1 : 0);
-		w.u8(flags & 8 ? 1 : 0);
+		const float fly = c.f32();
+		const float walk = c.f32();
+		auto clampSpeed = [](float v) -> int8_t {
+			const int scaled = static_cast<int>(v * 255.0f);
+			return static_cast<int8_t>(scaled < -128 ? -128 : (scaled > 127 ? 127 : scaled));
+		};
+		w.u8(static_cast<uint8_t>(flags & 0x0F));
+		w.i8(clampSpeed(fly));
+		w.i8(clampSpeed(walk));
 		push(out, nAbilities, w);
 		return;
 	}
@@ -1395,22 +1459,15 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 	{
 		const int32_t eid = c.svarint();
 		const uint32_t slot = c.varint();
-		Writer stack;
-		Cursor peek = c;
-		int16_t itemId = peek.i16();
-		int16_t damage = 0;
-		if (itemId >= 0)
-		{
-			peek.u8();
-			damage = peek.i16();
-			itemId = mapItem(itemId, damage);
-		}
 		if (!c.ok || slot == 1 || slot > 5)
+			return;
+		// Java 1.5.2 (proto 61, Packet5PlayerInventory): full ItemStack including NBT.
+		Writer stack;
+		if (!convertSlotToNative(c, stack))
 			return;
 		w.i32(eid);
 		w.i16(static_cast<int16_t>(slot == 0 ? 0 : slot - 1));
-		w.i16(itemId);
-		w.i16(damage);
+		w.raw(stack.b);
 		push(out, nPlayerInventory, w);
 		return;
 	}
@@ -1437,6 +1494,8 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		w.i8(yaw);
 		w.i8(pitch);
 		w.i16(0);
+		// Java 1.5.2 (proto 61, Packet20NamedEntitySpawn): trailing DataWatcher terminated by 0x7F.
+		w.u8(0x7F);
 		push(out, nNamedEntitySpawn, w);
 		MetaHarvest harvest;
 		Writer meta;
@@ -1451,13 +1510,14 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		readUuid(c);
 		const uint8_t type = c.u8();
 		const double x = c.f64(), y = c.f64(), z = c.f64();
-		c.i8();
-		c.i8();
+		const int8_t pitch = c.i8();
+		const int8_t yaw = c.i8();
 		const int32_t data = c.i32();
 		const int16_t vx = c.i16(), vy = c.i16(), vz = c.i16();
 		if (!c.ok)
 			return;
 		uint8_t nativeType = 0;
+		int32_t thrower = 0;
 		EntityKind kind = EntityKind::Unknown;
 		switch (type)
 		{
@@ -1472,21 +1532,29 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			t.vz = vz;
 			return;
 		}
-		case 10: nativeType = data == 1 ? 11 : (data == 2 ? 12 : 10); kind = EntityKind::Minecart; break;
-		case 50: case 51: case 60: case 61: case 62: case 63: case 64: case 65: case 72: case 75: case 90:
+		case 10:
+			// Java 1.5.2 (proto 61): type 10 spawns all minecart variants via thrower (0..5).
+			nativeType = 10;
+			thrower = (data >= 0 && data <= 5) ? data : 0;
+			kind = EntityKind::Minecart;
+			break;
+		case 50: case 51: case 60: case 61: case 62: case 63: case 64: case 65: case 66: case 72: case 75: case 76: case 90:
 			nativeType = type;
 			break;
 		case 91: nativeType = 60; break; // spectral arrow
-		case 66: nativeType = 64; break; // wither skull
 		case 93: nativeType = 63; break; // dragon fireball
 		case 70:
 		{
-			const int32_t block = data & 0xFFF;
-			nativeType = block == 13 ? 71 : (block == 122 ? 74 : 70);
+			// Java 1.5.2 (proto 61): falling block encodes blockId|(meta<<16) in throwerEntityId.
+			uint16_t bid = 12;
+			uint8_t bmeta = 0;
+			mapBlock(static_cast<uint32_t>(data) & 0xFFF, (static_cast<uint32_t>(data) >> 12) & 15, bid, bmeta);
+			nativeType = 70;
+			thrower = (static_cast<int32_t>(bmeta & 0xF) << 16) | static_cast<int32_t>(bid & 0xFFFF);
 			break;
 		}
 		default:
-			return; // item frame, armor stand, firework, leash knot...
+			return; // item frame, armor stand, leash knot...
 		}
 		EntityTrack &t = track(s, eid, kind, x, y, z);
 		w.i32(eid);
@@ -1494,8 +1562,10 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		w.i32(t.nx);
 		w.i32(t.ny);
 		w.i32(t.nz);
-		const bool projectile = nativeType >= 60 && nativeType != 70 && nativeType != 71 && nativeType != 74;
-		int32_t thrower = 0;
+		// Java 1.5.2 (proto 61, Packet23VehicleSpawn): pitch/yaw bytes precede throwerEntityId.
+		w.i8(pitch);
+		w.i8(yaw);
+		const bool projectile = nativeType >= 60 && nativeType != 70 && nativeType != 76;
 		if (projectile)
 			thrower = (nativeType == 60 || nativeType == 90) && data > 0 ? data : 1;
 		w.i32(thrower);
@@ -1530,9 +1600,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		const uint32_t type = c.varint();
 		const double x = c.f64(), y = c.f64(), z = c.f64();
 		const int8_t yaw = c.i8(), pitch = c.i8(), headPitch = c.i8();
-		c.i16();
-		c.i16();
-		c.i16();
+		const int16_t vx = c.i16(), vy = c.i16(), vz = c.i16();
 		if (!c.ok)
 			return;
 		const MobPlan plan = planMob(type);
@@ -1550,6 +1618,10 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		w.i8(yaw);
 		w.i8(pitch);
 		w.i8(headPitch);
+		// Java 1.5.2 (proto 61, Packet24MobSpawn): 3 velocity shorts precede DataWatcher.
+		w.i16(vx);
+		w.i16(vy);
+		w.i16(vz);
 		MetaHarvest harvest;
 		if (!convertMetadata(c, plan.kind, w, harvest))
 			return;
@@ -1628,6 +1700,8 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		const uint32_t count = c.varint();
 		if (!c.ok || count > 4096)
 			return;
+		std::vector<int32_t> liveIds;
+		liveIds.reserve(count);
 		for (uint32_t i = 0; i < count; i++)
 		{
 			const int32_t eid = c.svarint();
@@ -1639,10 +1713,17 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			if (it != s.entities.end())
 				s.entities.erase(it);
 			s.passengers.erase(eid);
-			if (pending)
-				continue; // never reached the native world
+			if (!pending)
+				liveIds.push_back(eid);
+		}
+		// Java 1.5.2 (proto 61, Packet29DestroyEntity): u8 count (max 127) + i32[] entity IDs.
+		for (std::size_t off = 0; off < liveIds.size(); off += 127)
+		{
+			const std::size_t batch = (liveIds.size() - off) < 127 ? (liveIds.size() - off) : 127;
 			Writer d;
-			d.i32(eid);
+			d.u8(static_cast<uint8_t>(batch));
+			for (std::size_t j = 0; j < batch; j++)
+				d.i32(liveIds[off + j]);
 			push(out, nDestroy, d);
 		}
 		return;
@@ -1797,17 +1878,28 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 				const int16_t nid = mapItem(harvest.id, damage);
 				if (nid < 0)
 					return;
+				// Java 1.5.2 (proto 61): ground item spawns via Packet23(type=2) + Packet40(slot 10 = ItemStack).
 				spawn.i32(eid);
-				spawn.i16(nid);
-				spawn.u8(harvest.count == 0 ? 1 : harvest.count);
-				spawn.i16(damage);
+				spawn.u8(2);
 				spawn.i32(t.nx);
 				spawn.i32(t.ny);
 				spawn.i32(t.nz);
-				spawn.i8(static_cast<int8_t>(t.vx / 64));
-				spawn.i8(static_cast<int8_t>(t.vy / 64));
-				spawn.i8(static_cast<int8_t>(t.vz / 64));
-				push(out, nPickupSpawn, spawn);
+				spawn.i8(0);
+				spawn.i8(0);
+				spawn.i32(1);
+				spawn.i16(t.vx);
+				spawn.i16(t.vy);
+				spawn.i16(t.vz);
+				push(out, nVehicleSpawn, spawn);
+				Writer meta;
+				meta.i32(eid);
+				meta.u8(static_cast<uint8_t>((5 << 5) | 10));
+				meta.i16(nid);
+				meta.u8(harvest.count == 0 ? 1 : harvest.count);
+				meta.i16(damage);
+				meta.i16(-1);
+				meta.u8(0x7F);
+				push(out, nMetadata, meta);
 			}
 			else
 			{
@@ -1817,6 +1909,8 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 				spawn.i32(t.nx);
 				spawn.i32(t.ny);
 				spawn.i32(t.nz);
+				spawn.i8(0);
+				spawn.i8(0);
 				spawn.i32(potion);
 				spawn.i16(t.vx);
 				spawn.i16(t.vy);
@@ -1960,6 +2054,8 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		w.u8(static_cast<uint8_t>(nativeType));
 		w.str125(truncateUtf8(text, 32), 32);
 		w.u8(hiddenSlotFor(nativeType) >= 0 && slots > 0 ? static_cast<uint8_t>(slots - 1) : slots);
+		// Java 1.5.2 (proto 61, Packet100OpenWindow): trailing useProvidedWindowTitle boolean.
+		w.u8(0);
 		push(out, nOpenWindow, w);
 		return;
 	}
@@ -2200,10 +2296,14 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		const int32_t cx = c.i32(), cz = c.i32();
 		if (!c.ok)
 			return;
+		// Java 1.5.2 (proto 61): Packet51MapChunk with groundUp=1, primaryMask=0, addMask=0, len=0 unloads the column.
 		w.i32(cx);
 		w.i32(cz);
-		w.u8(0);
-		push(out, nPreChunk, w);
+		w.u8(1);
+		w.u16(0);
+		w.u16(0);
+		w.i32(0);
+		push(out, nMapChunk, w);
 		return;
 	}
 	case cBlockChange:
@@ -2216,23 +2316,11 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		uint16_t bid;
 		uint8_t bmeta;
 		mapBlock(state >> 4, state & 15, bid, bmeta);
-		if (bid >= 256)
-		{
-			// Packet53BlockChange only carries an 8-bit block type; emit a 1-entry
-			// Packet52MultiBlockChange whose 16-bit record carries full 12-bit block IDs.
-			w.i32(x >> 4);
-			w.i32(z >> 4);
-			w.i16(1);
-			w.i32(4);
-			w.u16(static_cast<uint16_t>(((x & 15) << 12) | ((z & 15) << 8) | (y & 0xFF)));
-			w.u16(static_cast<uint16_t>(((bid & 0xFFF) << 4) | (bmeta & 15)));
-			push(out, nMultiBlock, w);
-			return;
-		}
+		// Java 1.5.2 (proto 61, Packet53BlockChange): 16-bit block ID handles >=256 natively.
 		w.i32(x);
 		w.u8(static_cast<uint8_t>(y));
 		w.i32(z);
-		w.u8(static_cast<uint8_t>(bid & 0xFF));
+		w.u16(bid);
 		w.u8(bmeta);
 		push(out, nBlockChange, w);
 		return;
@@ -2277,6 +2365,8 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		w.i32(z);
 		w.u8(action);
 		w.u8(param);
+		// Java 1.5.2 (proto 61, Packet54PlayNoteBlock): trailing blockId short.
+		w.u16(static_cast<uint16_t>(block));
 		push(out, nNoteBlock, w);
 		return;
 	}
@@ -2320,6 +2410,8 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		w.i8(static_cast<int8_t>(y));
 		w.i32(z);
 		w.i32(data);
+		// Java 1.5.2 (proto 61, Packet61DoorChange): trailing disableRelativeVolume boolean.
+		w.u8(0);
 		push(out, nDoorChange, w);
 		return;
 	}
@@ -2335,6 +2427,14 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		w.f32(radius);
 		w.i32(count);
 		w.raw(c.p, static_cast<std::size_t>(count) * 3);
+		c.skip(static_cast<std::size_t>(count) * 3);
+		// Java 1.5.2 (proto 61, Packet60Explosion): 3 trailing player velocity floats.
+		const float mx = c.left >= 12 ? c.f32() : 0.0f;
+		const float my = c.left >= 8 ? c.f32() : 0.0f;
+		const float mz = c.left >= 4 ? c.f32() : 0.0f;
+		w.f32(mx);
+		w.f32(my);
+		w.f32(mz);
 		push(out, nExplosion, w);
 		return;
 	}
