@@ -91,6 +91,12 @@ float EntityHanging::func_70517_b(int size)
 
 void EntityHanging::onUpdate()
 {
+    // Java 1.6.4 EntityHanging.onUpdate starts by copying pos into prevPos. Without it the
+    // leash knot kept prevPos at 0,0,0 and the lead rope (interpolated between prevPos and
+    // pos) was drawn towards the wrong place instead of the fence post (16-12).
+    prevPosX = posX;
+    prevPosY = posY;
+    prevPosZ = posZ;
     if (tickCounter1++ == 100 && worldObj != nullptr && !worldObj->multiplayerWorld)
     {
         tickCounter1 = 0;

@@ -716,8 +716,10 @@ bool EntityHorse::interact(EntityPlayer *player)
 
 		if (!isTame() && !used)
 		{
-			// Java first lets the item act on the horse (ItemStack.func_111282_a:
-			// name tag / lead). Those items belong to later 1.6.4 phases.
+			// Java 1.6.4: the item acts on the horse first (ItemStack.func_111282_a),
+			// so a named tag names a wild horse instead of making it rear.
+			if (tryNameTag(held))
+				return true;
 			makeHorseRearWithSound();
 			return true;
 		}
@@ -746,8 +748,20 @@ bool EntityHorse::interact(EntityPlayer *player)
 
 	if (!func_110253_bW() || riddenByEntity != nullptr)
 		return EntityAnimal::interact(player);
-	// (Java: name tag / lead act here first; later phases.)
+	// Java 1.6.4: a named tag names the tame horse instead of mounting it.
+	if (tryNameTag(player->inventory->getCurrentItem()))
+		return true;
 	func_110237_h(player);
+	return true;
+}
+
+bool EntityHorse::tryNameTag(ItemStack *held)
+{
+	// Java ItemNameTag.itemInteractionForEntity returns false for an unnamed
+	// tag, and the horse then carries on (rears or gets mounted).
+	if (held == nullptr || Item::nameTag == nullptr || held->itemID != Item::nameTag->itemID || !held->hasDisplayName())
+		return false;
+	held->useItemOnEntity(this);
 	return true;
 }
 

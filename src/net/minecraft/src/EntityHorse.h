@@ -102,6 +102,7 @@ public:
 	// LCE TU19 donkey/mule spawn eggs (damage 100 | (type + 1) << 12): set by
 	// ItemMonsterPlacer around initCreature(); -1 = Java's random type.
 	static int s_eggForcedType;
+	bool tryNameTag(ItemStack *held);
 
 	// IInvBasic: Java onInventoryChanged(InventoryBasic).
 	void onInventoryChanged(IInventory *inventory) override;

@@ -43,6 +43,10 @@ EntityLeashKnot::EntityLeashKnot(World *world, int x, int y, int z)
     ensureEntityInit();
     // Java: no setDirection (the knot sits in the middle of the post), just the block centre.
     setPosition(static_cast<double>(x) + 0.5, static_cast<double>(y) + 0.5, static_cast<double>(z) + 0.5);
+    // Rendered on the frame it spawns, before its first onUpdate copies pos into prevPos.
+    prevPosX = posX;
+    prevPosY = posY;
+    prevPosZ = posZ;
 }
 
 void EntityLeashKnot::entityInit()
