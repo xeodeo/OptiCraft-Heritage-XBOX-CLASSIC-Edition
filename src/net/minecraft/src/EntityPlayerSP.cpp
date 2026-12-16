@@ -21,6 +21,7 @@
 #include "EntityCrit2FX.h"
 #include "GuiChest.h"
 #include "GuiHopper.h"
+#include "GuiScreenHorseInventory.h"
 #include "TileEntityHopper.h"
 #include "EntityMinecartHopper.h"
 #include "legacy/LegacyCraftingScreen.h"
@@ -372,6 +373,21 @@ void EntityPlayerSP::displayGUIHopperMinecart(EntityMinecartHopper *entitymineca
 		return;
 	}
 	mc->displayGuiScreen(new GuiHopper(inventory, static_cast<IInventory *>(entityminecarthopper), this));
+}
+
+// Java 1.6.4 EntityPlayerSP.displayGUIHorse. The screen (Java or Legacy look)
+// does not own the horse inventory: the horse keeps it (Java AnimalChest).
+void EntityPlayerSP::displayGUIHorse(Entity *horse, IInventory *horseInventory)
+{
+	if (horse == nullptr || horseInventory == nullptr)
+		return;
+	if (mc != nullptr && mc->isSplitScreenActive())
+	{
+		const int pIdx = (this == mc->thePlayer2) ? 1 : 0;
+		mc->displayPlayerScreen(pIdx, new GuiScreenHorseInventory(inventory, horseInventory, horse, this));
+		return;
+	}
+	mc->displayGuiScreen(new GuiScreenHorseInventory(inventory, horseInventory, horse, this));
 }
 
 void EntityPlayerSP::displayGUIRepair(int_t x, int_t y, int_t z)

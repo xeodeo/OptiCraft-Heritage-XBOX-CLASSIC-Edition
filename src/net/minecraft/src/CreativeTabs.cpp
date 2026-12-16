@@ -592,6 +592,10 @@ void CreativeTabs::initTabsForBlocksAndItems()
         {  406, 10 }, // netherQuartz -> tabMaterials
         {  407,  3 }, // minecartTnt -> tabTransport
         {  408,  3 }, // minecartHopper -> tabTransport
+        // Java 1.6.4 Item.java: horse armour in the misc tab.
+        {  417,  4 }, // horseArmorIron -> tabMisc
+        {  418,  4 }, // horseArmorGold -> tabMisc
+        {  419,  4 }, // horseArmorDiamond -> tabMisc
         { 2256,  4 }, // record13 -> tabMisc
         { 2257,  4 }, // recordCat -> tabMisc
         { 2258,  4 }, // recordBlocks -> tabMisc

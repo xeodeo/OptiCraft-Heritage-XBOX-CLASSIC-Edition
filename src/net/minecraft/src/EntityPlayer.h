@@ -141,6 +141,10 @@ public:
 	virtual void displayGUIEditSign(TileEntitySign *tileentitysign);
 	virtual void displayGUIHopper(TileEntityHopper *tileentityhopper);
 	virtual void displayGUIHopperMinecart(EntityMinecartHopper *entityminecarthopper);
+	// Java 1.6.4 EntityPlayer.displayGUIHorse(EntityHorse, IInventory): the horse
+	// inventory (saddle, armour, donkey chest). `horse` is the EntityHorse; it is
+	// an Entity here so this builds before EntityHorse exists (buzon-xbox 204).
+	virtual void displayGUIHorse(Entity *horse, IInventory *horseInventory);
 	virtual void displayGUIRepair(int_t x, int_t y, int_t z);
 	virtual void displayGUIBeacon(TileEntityBeacon *beacon);
 	virtual void displayGUICommandBlock(TileEntityCommandBlock *tile);

@@ -194,6 +194,9 @@ void RenderManager::registerRenderers() {
     entityRenderMap[std::type_index(typeid(EntitySpider))] = new RenderSpider();
     entityRenderMap[std::type_index(typeid(EntityCaveSpider))] = new RenderSpider();
     entityRenderMap[std::type_index(typeid(EntityPig))] = new RenderPig(new ModelPig(), new ModelPig(0.5f), 0.7f);
+    // TODO(1.6.4 phase 3 part B, buzon-xbox 204): once EntityHorse exists,
+    //   entityRenderMap[std::type_index(typeid(EntityHorse))] = new RenderHorse(new ModelHorse(), 0.75f);
+    // plus PARENT_OF(EntityHorse, EntityAnimal) and RESOLVE_BASE(EntityHorse) below.
     entityRenderMap[std::type_index(typeid(EntitySheep))] = new RenderSheep(new ModelSheep2(), new ModelSheep1(), 0.7f);
     entityRenderMap[std::type_index(typeid(EntityCow))] = new RenderCow(new ModelCow(), 0.7f);
     entityRenderMap[std::type_index(typeid(EntityWolf))] = new RenderWolf(new ModelWolf(), new ModelWolf(), 0.5f);

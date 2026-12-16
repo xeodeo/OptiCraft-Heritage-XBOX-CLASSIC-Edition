@@ -37,6 +37,7 @@ public:
 	void displayGUIEditSign(TileEntitySign *tileentitysign) override;
 	void displayGUIHopper(TileEntityHopper *tileentityhopper) override;
 	void displayGUIHopperMinecart(EntityMinecartHopper *entityminecarthopper) override;
+	void displayGUIHorse(Entity *horse, IInventory *horseInventory) override;
 	void displayGUIRepair(int_t x, int_t y, int_t z) override;
 	void displayGUIBeacon(TileEntityBeacon *beacon) override;
 	void displayGUICommandBlock(TileEntityCommandBlock *tile) override;

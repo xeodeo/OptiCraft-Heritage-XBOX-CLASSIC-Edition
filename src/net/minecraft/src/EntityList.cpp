@@ -233,6 +233,9 @@ static struct EntityListInit
         EntityList::addMapping<EntitySnowman>("SnowMan", 97);
         EntityList::addMapping<EntityOcelot>("Ozelot", 98, 15720061, 5653556);
         EntityList::addMapping<EntityIronGolem>("VillagerGolem", 99);
+        // TODO(1.6.4 phase 3 part B, buzon-xbox 204): Java 1.6.4 EntityList.java:169,
+        //   EntityList::addMapping<EntityHorse>("EntityHorse", 100, 12623485, 15656192);
+        // The colours give the horse spawn egg (monsterPlacer damage 100) for free.
         EntityList::addMapping<EntityVillager>("Villager", 120, 5651507, 12422002);
         EntityList::addMapping<EntityEnderCrystal>("EnderCrystal", 200);
         EntityList::addMapping<EntityTNTPrimed>("PrimedTnt", 20);

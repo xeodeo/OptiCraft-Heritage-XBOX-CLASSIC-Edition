@@ -238,6 +238,9 @@ Item* Item::recordStrad = nullptr;
 Item* Item::recordWard = nullptr;
 Item* Item::record11 = nullptr;
 Item* Item::recordWait = nullptr;
+Item* Item::horseArmorIron = nullptr;
+Item* Item::horseArmorGold = nullptr;
+Item* Item::horseArmorDiamond = nullptr;
 
 Item::Item(int i) {
     maxStackSize = 64;
@@ -697,6 +700,11 @@ void Item::initItems() {
     record11 = (new ItemRecord(2010, "11"))->setIconCoord(10, 15)->setItemName("record");
     // Java 1.5.2 Item.java:203 - 12th disc "wait" (id 2011 -> shiftedIndex 2267, comparator signal 12).
     recordWait = (new ItemRecord(2011, "wait"))->setIconIndex(TEX152_ITEM_ICON("record_wait.png"))->setItemName("record");
+    // Java 1.6.4 Item.java:309-323 (horsearmormetal/gold/diamond, max stack 1).
+    // Names come from the 1.6.4 .lang files (item.horsearmor*.name, all languages).
+    horseArmorIron = (new Item(161))->setIconIndex(HORSE_ARMOR_IRON_ICON)->setItemName("horsearmormetal")->setMaxStackSize(1);
+    horseArmorGold = (new Item(162))->setIconIndex(HORSE_ARMOR_GOLD_ICON)->setItemName("horsearmorgold")->setMaxStackSize(1);
+    horseArmorDiamond = (new Item(163))->setIconIndex(HORSE_ARMOR_DIAMOND_ICON)->setItemName("horsearmordiamond")->setMaxStackSize(1);
     NewFeatures::registerItems();
     StatList::initItemStats(); // func_25151_b
 }

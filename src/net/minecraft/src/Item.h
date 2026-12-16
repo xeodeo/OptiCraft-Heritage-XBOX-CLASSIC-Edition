@@ -277,6 +277,18 @@ public:
     static Item* record11;
     // Java 1.5.2 Item.java:203 - 12th music disc ("wait", shiftedIndex 2267).
     static Item* recordWait;
+    // Java 1.6.4 Item.java:309-323 - horse armour (ids 417/418/419, stack of 1,
+    // misc tab). Only worn by EntityHorse (IHorse::func_110211_v); not craftable
+    // in 1.6.4, it comes from dungeon/temple chests.
+    static Item* horseArmorIron;
+    static Item* horseArmorGold;
+    static Item* horseArmorDiamond;
+    // Cells of gui/items.png that 1.5.2 left empty, filled with the 1.6.4 icons
+    // by scripts/port164/add_horse_assets.py (also kept by downloaded packs:
+    // TexDlTables::kNew152Items).
+    static constexpr int HORSE_ARMOR_IRON_ICON = 192;
+    static constexpr int HORSE_ARMOR_GOLD_ICON = 193;
+    static constexpr int HORSE_ARMOR_DIAMOND_ICON = 194;
 
     union
     {
