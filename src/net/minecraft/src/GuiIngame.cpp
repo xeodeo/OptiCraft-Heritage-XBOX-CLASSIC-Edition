@@ -18,6 +18,7 @@
 #include "InventoryPlayer.h"
 #include "GameSettings.h"
 #include "KeyBinding.h"
+#include "StatCollector.h"
 #include "ItemStack.h"
 #include "EnumRarity.h"
 #include "Block.h"
@@ -1246,18 +1247,22 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 	if (recordPlayingUpFor > 0)
 	{
 		float_t f2 = (float_t)recordPlayingUpFor - partialTick;
-		int_t alpha = (int_t)((f2 * 256.0f) / 20.0f);
+		// Java 1.6.4: fade over 255 (not 256) and stop drawing below alpha 8
+		// (the font treats a near-zero alpha as opaque), 68 px above the bottom
+		// instead of 48 so it clears the jump bar, the mount's hearts and the
+		// item name.
+		int_t alpha = (int_t)((f2 * 255.0f) / 20.0f);
 		if (alpha > 255) alpha = 255;
-		if (alpha > 0)
+		if (alpha > 8)
 		{
 			renderPushMatrix();
-			renderTranslate((float_t)(sw / 2), (float_t)(hudHeight - 48), 0.0f);
+			renderTranslate((float_t)(sw / 2), (float_t)(hudHeight - 68), 0.0f);
 			renderEnable(RenderCapability::Blend);
 			renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
 			int_t color = 0xffffff;
 			if (field_22065_l)
 				color = hsbToRgb(f2 / 50.0f, 0.7f, 0.6f) & 0xffffff;
-			fr->drawString(recordPlaying, -fr->getStringWidth(recordPlaying) / 2, -4, JavaArithmetic::intAdd(color, JavaArithmetic::intShl(alpha, 24)));
+			fr->drawString(recordPlaying, -fr->getStringWidth(recordPlaying) / 2, -4, JavaArithmetic::intAdd(color, JavaArithmetic::intShl(alpha, 24) & static_cast<int_t>(0xff000000u)));
 			renderDisable(RenderCapability::Blend);
 			renderPopMatrix();
 		}
@@ -1665,9 +1670,26 @@ void GuiIngame::updateTick()
 			}
 			delete highlightingItemStack[pIdx];
 			highlightingItemStack[pIdx] = current != nullptr ? current->copy() : nullptr;
+
+			// Java 1.6.4 NetClientHandler.handleAttachEntity shows "mount.onboard"
+			// when the player goes from riding nothing to riding something.
+			// Single player here has no attach packet, so the same edge is
+			// watched on the player itself; it covers SP and MP alike.
+			const bool riding = p->ridingEntity != nullptr;
+			if (riding && !wasRiding[pIdx] && mc->gameSettings != nullptr && mc->gameSettings->keyBindSneak != nullptr)
+			{
+				std::string key = GameSettings::getKeyDisplayString(mc->gameSettings->keyBindSneak->keyCode);
+				// Pad names: the Xbox reports the stick clicks as "Left/Right
+				// Stick"; the console editions write them LS/RS.
+				if (key == "Left Stick") key = "LS";
+				else if (key == "Right Stick") key = "RS";
+				setOverlayMessage(StatCollector::translateToLocalFormatted("mount.onboard", key), false);
+			}
+			wasRiding[pIdx] = riding;
 		}
 		else
 		{
+			wasRiding[pIdx] = false;
 			remainingHighlightTicks[pIdx] = 0;
 			delete highlightingItemStack[pIdx];
 			highlightingItemStack[pIdx] = nullptr;
@@ -1773,9 +1795,14 @@ ChatClickData *GuiIngame::getChatClickData(int_t rawMouseX, int_t rawMouseY)
 
 void GuiIngame::setRecordPlayingMessage(const std::string &record)
 {
-	recordPlaying = uiText("Now playing: ") + record;
+	setOverlayMessage(uiText("Now playing: ") + record, true);
+}
+
+void GuiIngame::setOverlayMessage(const std::string &message, bool animateColor)
+{
+	recordPlaying = message;
 	recordPlayingUpFor = 60;
-	field_22065_l = true;
+	field_22065_l = animateColor;
 }
 
 void GuiIngame::addChatMessageTranslate(const std::string &key)

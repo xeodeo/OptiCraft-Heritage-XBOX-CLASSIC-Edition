@@ -58,6 +58,9 @@ public:
 	void clearChatMessages();
 	void addChatMessage(const std::string &msg);
 	void setRecordPlayingMessage(const std::string &record);
+	// Java 1.6.4 GuiIngame.func_110326_a: the line above the hotbar, used for
+	// "Now playing" (colour-cycling) and for "mount.onboard" (plain white).
+	void setOverlayMessage(const std::string &message, bool animateColor);
 	void addChatMessageTranslate(const std::string &key);
 	const std::vector<std::string> &getSentMessages() const { return sentMessages; }
 	std::vector<std::string> &getSentMessages() { return sentMessages; }
@@ -88,6 +91,7 @@ private:
 	std::string recordPlaying;
 	int_t recordPlayingUpFor;
 	bool field_22065_l;        // record playing with color effect
+	bool wasRiding[2] = {false, false}; // per split-screen player, for mount.onboard
 	int_t chatScroll;
 	bool isScrolled;
 	int_t remainingHighlightTicks[2] = {0, 0};
