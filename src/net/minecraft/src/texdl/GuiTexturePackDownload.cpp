@@ -276,6 +276,38 @@ JavaNetwork::HttpStreamOptions apiOptions(const std::atomic<bool> *cancel)
     return o;
 }
 
+// Header line scripts/port164/hacer_cache_modrinth.py writes on top of
+// texturepacks\.modrinth-<version>.txt when it has checked EVERY pack Modrinth
+// lists for this version on the PC. The per-line reader below skips it ("#"
+// has no number after it), so the file keeps the game's own format.
+const char kPcIndexHeader[] = "# opticraft-index complete";
+
+// Project ids marked "1" in a complete PC index, or false when the file is
+// missing or was written by the game itself (partial: only what it checked).
+bool readPcIndex(std::vector<std::string> &ids)
+{
+    ids.clear();
+    FILE *f = std::fopen(PlatformStorage::join(packDir(), std::string(".modrinth-") + kGameVersion + ".txt").c_str(), "rb");
+    if (f == nullptr)
+        return false;
+    bool complete = false;
+    char line[128];
+    while (std::fgets(line, sizeof(line), f) != nullptr)
+    {
+        if (std::strncmp(line, kPcIndexHeader, sizeof(kPcIndexHeader) - 1) == 0)
+        {
+            complete = true;
+            continue;
+        }
+        char id[64] = {0};
+        int value = 0;
+        if (std::sscanf(line, "%63s %d", id, &value) == 2 && value != 0 && id[0] != '#')
+            ids.push_back(id);
+    }
+    std::fclose(f);
+    return complete && !ids.empty();
+}
+
 std::string readGameResource(const char *path)
 {
     std::unique_ptr<std::istream> in = GameResources::open(path);
@@ -703,18 +735,66 @@ void GuiTexturePackDownload::requestPage()
         std::vector<unsigned char> body;
         std::vector<TexDl::SearchHit> candidates;
         int status = -1;
-        JavaNetwork::HttpResult result =
-            JavaNetwork::httpGetToMemory(job->url, body, kMaxJsonBytes, &status, apiOptions(&job->cancel));
-        if (result != JavaNetwork::HttpResult::Ok && !job->cancel.load())
-        {
-            std::vector<unsigned char>().swap(body);
-            result = JavaNetwork::httpGetToMemory(job->url, body, kMaxJsonBytes, &status, apiOptions(&job->cancel));
-        }
+        JavaNetwork::HttpResult result = JavaNetwork::HttpResult::Ok;
         TexDl::SearchPage page;
-        bool parsed = result == JavaNetwork::HttpResult::Ok &&
-            TexDl::parseSearch(reinterpret_cast<const char *>(body.data()), body.size(), page);
-        std::vector<unsigned char>().swap(body);
-        if (job->fetchAll && parsed)
+        bool parsed = false;
+        // Tab 0 with a complete PC index (buzon 203): Modrinth lists ~1500
+        // packs for 1.6.4, nearly all multi-version, so the full search (15
+        // pages) plus checking each one took minutes on the Xbox ("dice que
+        // son 1000"). The index already says which ones are usable: ask the
+        // search for exactly those, 40 ids per request (the same answer
+        // format, with author and downloads), and skip the checks.
+        std::vector<std::string> indexed;
+        const bool useIndex = job->fetchAll && readPcIndex(indexed);
+        if (useIndex)
+        {
+            const std::size_t kIdsPerRequest = 40;
+            parsed = true;
+            for (std::size_t start = 0; start < indexed.size() && !job->cancel.load(); start += kIdsPerRequest)
+            {
+                std::string facets = "[[\"project_type:resourcepack\"],[";
+                for (std::size_t i = start; i < indexed.size() && i < start + kIdsPerRequest; ++i)
+                    facets += std::string(i == start ? "" : ",") + "\"project_id:" + indexed[i] + "\"";
+                facets += "]]";
+                const std::string url = "https://api.modrinth.com/v2/search?limit=100&index=downloads&facets=" +
+                    TexDl::urlEncode(facets);
+                TexDl::SearchPage part;
+                result = JavaNetwork::httpGetToMemory(url, body, kMaxJsonBytes, &status, apiOptions(&job->cancel));
+                if (result != JavaNetwork::HttpResult::Ok && !job->cancel.load())
+                {
+                    std::vector<unsigned char>().swap(body);
+                    result = JavaNetwork::httpGetToMemory(url, body, kMaxJsonBytes, &status, apiOptions(&job->cancel));
+                }
+                const bool ok = result == JavaNetwork::HttpResult::Ok &&
+                    TexDl::parseSearch(reinterpret_cast<const char *>(body.data()), body.size(), part);
+                std::vector<unsigned char>().swap(body);
+                if (!ok)
+                {
+                    parsed = !page.hits.empty(); // keep what came; nothing at all = error
+                    break;
+                }
+                for (TexDl::SearchHit &h : part.hits)
+                    page.hits.push_back(std::move(h));
+            }
+            std::stable_sort(page.hits.begin(), page.hits.end(),
+                [](const TexDl::SearchHit &a, const TexDl::SearchHit &b) { return a.downloads > b.downloads; });
+            page.totalHits = static_cast<int>(page.hits.size());
+            if (parsed)
+                result = JavaNetwork::HttpResult::Ok;
+        }
+        else
+        {
+            result = JavaNetwork::httpGetToMemory(job->url, body, kMaxJsonBytes, &status, apiOptions(&job->cancel));
+            if (result != JavaNetwork::HttpResult::Ok && !job->cancel.load())
+            {
+                std::vector<unsigned char>().swap(body);
+                result = JavaNetwork::httpGetToMemory(job->url, body, kMaxJsonBytes, &status, apiOptions(&job->cancel));
+            }
+            parsed = result == JavaNetwork::HttpResult::Ok &&
+                TexDl::parseSearch(reinterpret_cast<const char *>(body.data()), body.size(), page);
+            std::vector<unsigned char>().swap(body);
+        }
+        if (job->fetchAll && parsed && !useIndex)
         {
             // Old-format packs only; the rest of the pages one after another.
             std::vector<TexDl::SearchHit> kept;
@@ -861,7 +941,7 @@ void GuiTexturePackDownload::requestPage()
                                 else if (c == '.' && idx < 2) ++idx;
                                 else break;
                             }
-                            const bool newer = parts[0] > 1 || (parts[0] == 1 && (parts[1] > 5 || (parts[1] == 5 && parts[2] > 2)));
+                            const bool newer = TexDl::newerThanOldFormat(parts);
                             ok = !pv.listsModernVersions && !newer;
                             if (ok)
                                 MC_LOG_INFO("texdl", "verified %s: file for %s is old format (%s)\n", cand.title.c_str(),

@@ -480,7 +480,7 @@ bool parseSearch(const char *data, std::size_t size, SearchPage &out)
                             r.readStringOrNull(gv);
                             int parts[3];
                             splitVersion(gv, parts);
-                            if (parts[0] > 1 || (parts[0] == 1 && (parts[1] > 5 || (parts[1] == 5 && parts[2] > 2))))
+                            if (newerThanOldFormat(parts))
                                 hit.newerThanConsole = true;
                         }
                     }

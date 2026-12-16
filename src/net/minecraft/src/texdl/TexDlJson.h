@@ -9,6 +9,22 @@
 // fields kept below are copied, everything else is skipped in place).
 namespace TexDl
 {
+// Newest Minecraft version whose packs this build takes as "old format" (the
+// converter, TexDlConvert, rebuilds them). The 1.5.2 build stopped at 1.5.2, so
+// on the 1.6.4 build every 1.6 pack was thrown out as multi-version (user 15-12:
+// "no carga los packs"). 1.6.x and 1.7.x packs are pack_format 1 with the
+// assets/minecraft/textures/{blocks,items} layout TexDlConvert reads, and Java
+// 1.6.4 itself loads them, so the 1.6.4 build takes up to 1.7.10 (buzon 203).
+// scripts/port164/hacer_cache_modrinth.py uses the same limit.
+constexpr int kNewestOldFormat[3] = {1, 7, 10};
+inline bool newerThanOldFormat(const int parts[3])
+{
+    for (int i = 0; i < 3; ++i)
+        if (parts[i] != kNewestOldFormat[i])
+            return parts[i] > kNewestOldFormat[i];
+    return false;
+}
+
 struct SearchHit
 {
     std::string projectId;
@@ -19,7 +35,7 @@ struct SearchHit
     std::string iconUrl;
     std::int64_t downloads = 0;
     std::int64_t follows = 0;
-    // Lists a game version after 1.5.2: most likely a newer-format pack that only
+    // Lists a game version after kNewestOldFormat: most likely a newer-format pack that only
     // "claims" the old version too (user 23-11: hidden from the default list).
     bool newerThanConsole = false;
 };
