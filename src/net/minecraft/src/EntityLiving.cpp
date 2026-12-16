@@ -246,7 +246,7 @@ int_t EntityLiving::getTalkInterval()
 void EntityLiving::playLivingSound()
 {
 	jstring s = getLivingSound();
-	if (s != nullptr)
+	if (!s.empty()) // jstring != nullptr compiles to strlen(NULL): zombie groan crashed the 1.6.4 (16-12)
 		worldObj->playSoundAtEntity(this, s, getSoundVolume(), getSoundPitch());
 }
 

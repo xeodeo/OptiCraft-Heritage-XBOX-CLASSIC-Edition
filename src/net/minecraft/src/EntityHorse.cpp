@@ -524,7 +524,7 @@ void EntityHorse::makeHorseRearWithSound()
 {
 	makeHorseRear();
 	jstring sound = getAngrySoundName();
-	if (sound != nullptr)
+	if (!sound.empty())
 		worldObj->playSoundAtEntity(this, sound, getSoundVolume(), getSoundPitch());
 }
 
