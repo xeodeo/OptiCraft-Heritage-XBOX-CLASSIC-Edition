@@ -2117,6 +2117,47 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		}
 		return;
 	}
+	if (id == tbl.cbAbilities)
+	{
+		// Java 1.5.2 (proto 61, Packet202PlayerAbilities): flags(u8), flySpeed(i8), walkSpeed(i8).
+		const uint8_t flags = c.u8();
+		const float fly = c.f32();
+		const float walk = c.f32();
+		if (!c.ok) return;
+		auto clampSpeed = [](float v) -> int8_t {
+			const int scaled = static_cast<int>(v * 255.0f);
+			return static_cast<int8_t>(scaled < -128 ? -128 : (scaled > 127 ? 127 : scaled));
+		};
+		ByteWriter w;
+		w.u8(static_cast<uint8_t>(flags & 0x0F));
+		w.i8(clampSpeed(fly));
+		w.i8(clampSpeed(walk));
+		pushNative(202, w.buf);
+		return;
+	}
+	if (id == tbl.cbGameEvent)
+	{
+		// 1.9-1.12.2 ChangeGameState -> native Packet70Bed (rain / gamemode changes).
+		const uint8_t reason = c.u8();
+		const float value = c.f32();
+		if (!c.ok) return;
+		int8_t state = -1, mode = 0;
+		if (reason == 0) state = 0;
+		else if (reason == 1) state = 2; // end raining
+		else if (reason == 2) state = 1; // begin raining
+		else if (reason == 3)
+		{
+			state = 3;
+			const int m = static_cast<int>(value);
+			mode = static_cast<int8_t>((m == 1 || m == 3) ? 1 : 0);
+		}
+		if (state < 0) return;
+		ByteWriter w;
+		w.i8(state);
+		w.i8(mode);
+		pushNative(70, w.buf);
+		return;
+	}
 	if (id == tbl.cbDisconnect)
 	{
 		pushKick(chatJsonToLegacy(c.utf8String()));
@@ -2133,14 +2174,9 @@ void PreFlatteningAdapter::writePlay19(uint8_t nativeId, const uint8_t *payload,
 	switch (nativeId)
 	{
 	case 0:
-	{
-		const int32_t ka = c.i32();
-		ByteWriter w;
-		if (tbl.keepAliveIsLong) w.i64(ka);
-		else w.varint(ka);
-		(void)writeNettyFrame(os, thresh, tbl.sbKeepAlive, w.buf.data(), w.buf.size(), true);
+		// handlePlay19 already replies directly to server KeepAlive challenges; forwarding
+		// unsolicited native Packet0KeepAlive(0) makes 1.9-1.12.2 servers kick ("invalid keepalive").
 		break;
-	}
 	case 3:
 	{
 		ByteWriter w; w.utf8String(truncateUtf8Safe(c.str16BE(119), 256));
@@ -2303,6 +2339,20 @@ void PreFlatteningAdapter::writePlay19(uint8_t nativeId, const uint8_t *payload,
 		ByteWriter w; w.position18(x, y, z);
 		for (int i = 0; i < 4; ++i) w.utf8String(c.str16BE(15));
 		(void)writeNettyFrame(os, thresh, tbl.sbUpdateSign, w.buf.data(), w.buf.size());
+		break;
+	}
+	case 202:
+	{
+		// Java 1.5.2 (proto 61, Packet202): flags + fly/walk speed bytes (value * 255).
+		const uint8_t fl = static_cast<uint8_t>(c.u8() & 0x0F);
+		const int8_t fly = c.i8();
+		const int8_t walk = c.i8();
+		if (!c.ok) break;
+		ByteWriter w;
+		w.u8(fl);
+		w.f32(static_cast<float>(fly) / 255.0f);
+		w.f32(static_cast<float>(walk) / 255.0f);
+		(void)writeNettyFrame(os, thresh, tbl.sbAbilities, w.buf.data(), w.buf.size());
 		break;
 	}
 	case 205:
