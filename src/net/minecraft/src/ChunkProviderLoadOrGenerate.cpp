@@ -462,6 +462,9 @@ void ChunkProviderLoadOrGenerate::populate(IChunkProvider *ichunkprovider, int_t
 
 bool ChunkProviderLoadOrGenerate::saveChunks(bool flag, IProgressUpdate *iprogressupdate)
 {
+	// Structure data first: the chunk loop below may return early on autosaves.
+	if (chunkProvider != nullptr)
+		chunkProvider->saveStructureData(!flag);
 	// Chunk persistence is enabled on console now (region-file backed). This only
 	// runs on an explicit full save (flag = true) because runtime autosave is
 	// disabled (PLATFORM_DISABLE_RUNTIME_AUTOSAVE) -- it is not a per-frame cost.

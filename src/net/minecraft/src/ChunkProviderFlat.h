@@ -24,6 +24,7 @@ public:
 	bool chunkExists(int_t x, int_t z) override;
 	void populate(IChunkProvider *provider, int_t x, int_t z) override;
 	bool saveChunks(bool saveAll, IProgressUpdate *progress) override;
+	void saveStructureData(bool onlyIfLarge) override;
 	bool unload100OldestChunks() override;
 	bool canSave() override;
 	jstring makeString() override;

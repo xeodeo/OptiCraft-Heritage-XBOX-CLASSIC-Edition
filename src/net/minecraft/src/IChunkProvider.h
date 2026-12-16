@@ -34,6 +34,10 @@ public:
 		return true;
 	}
 	virtual bool saveChunks(bool flag, IProgressUpdate *iprogressupdate) = 0;
+	// Java 1.6.4 saves structure starts to data/<Structure>.dat with the world
+	// (MapGenStructureData). Generators override this; onlyIfLarge is set on
+	// autosaves so they only write once enough has piled up.
+	virtual void saveStructureData(bool onlyIfLarge) { (void)onlyIfLarge; }
 
 	// Not in Java: a mod world generator (ChocoCraft's Gysahl bushes, a Forge
 	// IWorldGenerator in the original) run once a surface chunk has had its vanilla

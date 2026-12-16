@@ -4,6 +4,8 @@
 class Random; class StructureBoundingBox;
 class ComponentStrongholdCorridor : public ComponentStronghold
 {
+	// Reads and writes the Java 1.6.4 structure NBT (data/<Structure>.dat).
+	friend class MapGenStructureIO;
 public:
 	ComponentStrongholdCorridor(int_t type, Random &random, std::unique_ptr<StructureBoundingBox> bounds, int_t direction);
 	void buildComponent(StructureComponent *, std::vector<StructureComponent *> &, Random &) override;

@@ -2003,6 +2003,9 @@ void ChunkProvider::drainPendingPopulate(int_t budget)
 
 bool ChunkProvider::saveChunks(bool flag, IProgressUpdate *iprogressupdate)
 {
+	// Structure data first: the chunk loop below may return early on autosaves.
+	if (chunkProvider != nullptr)
+		chunkProvider->saveStructureData(!flag);
 	// Chunk persistence is region-file backed. Runtime autosaves call this with
 	// flag=false from inside World::tick(), so keep that path deliberately small:
 	// compressing and writing a large dirty batch synchronously produces a visible

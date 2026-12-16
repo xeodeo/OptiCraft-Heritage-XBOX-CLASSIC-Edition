@@ -199,6 +199,49 @@ NBTTagCompound* CompressedStreamTools::readGzippedCompound(std::istream &is)
 #endif
 }
 
+bool CompressedStreamTools::gunzipBytes(const std::vector<char> &compressed, std::vector<char> &out, std::size_t maxOut)
+{
+    out.clear();
+    if (compressed.empty())
+        return false;
+    z_stream zs{};
+    if (inflateInit2(&zs, 16 + MAX_WBITS) != Z_OK)
+        return false;
+    zs.next_in = (Bytef*)compressed.data();
+    zs.avail_in = (uInt)compressed.size();
+    std::size_t capacity = compressed.size() * 4 + 4096;
+    if (capacity > maxOut)
+        capacity = maxOut;
+    out.resize(capacity);
+    for (;;)
+    {
+        zs.next_out = (Bytef*)(out.data() + zs.total_out);
+        zs.avail_out = (uInt)(out.size() - (size_t)zs.total_out);
+        const int ret = inflate(&zs, Z_NO_FLUSH);
+        if (ret == Z_STREAM_END)
+            break;
+        const bool outFull = (ret == Z_OK || ret == Z_BUF_ERROR) && zs.avail_out == 0;
+        if (!outFull || out.size() >= maxOut)
+        {
+            inflateEnd(&zs);
+            out.clear();
+            return false;
+        }
+        std::size_t next = out.size() * 2;
+        if (next > maxOut)
+            next = maxOut;
+        out.resize(next);
+    }
+    out.resize((size_t)zs.total_out);
+    inflateEnd(&zs);
+    return true;
+}
+
+std::vector<char> CompressedStreamTools::gzipBytes(const std::vector<char> &raw)
+{
+    return gzipCompress(raw);
+}
+
 NBTTagCompound* CompressedStreamTools::readCompressed(std::istream &is)
 {
     return readGzippedCompound(is);

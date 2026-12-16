@@ -11,6 +11,8 @@ class StructureBoundingBox;
 // net.minecraft.src.ComponentMineshaftRoom
 class ComponentMineshaftRoom : public StructureComponent
 {
+	// Reads and writes the Java 1.6.4 structure NBT (data/<Structure>.dat).
+	friend class MapGenStructureIO;
 public:
 	ComponentMineshaftRoom(int_t componentType, Random &random, int_t x, int_t z);
 

@@ -5,6 +5,8 @@
 
 #include "ChunkCoordIntPair.h"
 #include "ChunkPosition.h"
+#include "ISaveHandler.h"
+#include "MapGenStructureData.h"
 #include "StructureBoundingBox.h"
 #include "StructureComponent.h"
 #include "StructureStart.h"
@@ -19,9 +21,11 @@ namespace
 		const int_t dx = JavaArithmetic::intSub(position.x, x);
 		const int_t dy = JavaArithmetic::intSub(position.y, y);
 		const int_t dz = JavaArithmetic::intSub(position.z, z);
-		const int_t mixed = JavaArithmetic::intMul(JavaArithmetic::intMul(dx, dy), dy);
-		const int_t horizontal = JavaArithmetic::intMul(dz, dz);
-		return static_cast<double>(JavaArithmetic::intAdd(JavaArithmetic::intAdd(dx, mixed), horizontal));
+		// Java 1.6.4 fixed 1.5.2's "dx + dx*dy*dy + dz*dz" into a real squared
+		// distance, so eyes of ender and the nearest-structure lookup pick the
+		// truly closest stronghold.
+		return static_cast<double>(JavaArithmetic::intAdd(JavaArithmetic::intAdd(
+			JavaArithmetic::intMul(dx, dx), JavaArithmetic::intMul(dy, dy)), JavaArithmetic::intMul(dz, dz)));
 	}
 
 	struct IterationScope
@@ -115,8 +119,20 @@ void MapGenStructure::generateChunk(World *world, int_t sourceChunkX, int_t sour
 	rand.nextInt();
 	if (canSpawnStructureAtCoords(sourceChunkX, sourceChunkZ))
 	{
-		coordMap.emplace(key, getStructureStart(sourceChunkX, sourceChunkZ));
+		StructureStart *start = getStructureStart(sourceChunkX, sourceChunkZ);
+		coordMap.emplace(key, start);
 		coordOrder.add(key);
+		// Java 1.6.4 keeps loaded starts and saves new ones at once
+		// (func_143026_a). The start was rebuilt from the seed here, so take
+		// the saved per-piece state (chests placed, village ground levels...)
+		// if there is one, or save it as new.
+		if (MapGenStructureData *data = structureDataFor(world))
+		{
+			if (data->knows(key))
+				data->restore(key, start);
+			else
+				data->record(key, sourceChunkX, sourceChunkZ, start);
+		}
 	}
 	else
 	{
@@ -153,9 +169,42 @@ bool MapGenStructure::generateStructuresInChunk(World *world, Random &random,
 		{
 			start->generateStructure(world, random, chunkBounds);
 			generated = true;
+			// Java 1.6.4 saves the start again after each populate: pieces
+			// may have placed their chest or settled on a ground level.
+			if (MapGenStructureData *data = structureDataFor(world))
+			{
+				const int_t sourceChunkX = static_cast<int_t>(static_cast<std::uint32_t>(key));
+				const int_t sourceChunkZ = static_cast<int_t>(static_cast<std::uint32_t>(key >> 32));
+				data->record(key, sourceChunkX, sourceChunkZ, start);
+			}
 		}
 	}
 	return generated;
+}
+
+MapGenStructureData *MapGenStructure::structureDataFor(World *world)
+{
+	if (structureDataResolved)
+		return structureData.get();
+	if (world == nullptr)
+		return nullptr;
+	structureDataResolved = true;
+	const char *name = getStructureName();
+	ISaveHandler *saveHandler = world->getSaveHandler();
+	if (name == nullptr || saveHandler == nullptr)
+		return nullptr;
+	// SaveHandlerMP (a client of a server) has no data folder: nothing saved.
+	const std::string path = saveHandler->getMapFile(name);
+	if (path.empty())
+		return nullptr;
+	structureData = std::make_unique<MapGenStructureData>(name, path);
+	return structureData.get();
+}
+
+void MapGenStructure::saveStructureData(bool onlyIfLarge)
+{
+	if (structureData != nullptr)
+		structureData->flush(onlyIfLarge);
 }
 
 void MapGenStructure::trimStructureStarts(int_t minBlockX, int_t minBlockZ, int_t maxBlockX, int_t maxBlockZ)
@@ -216,6 +265,11 @@ void MapGenStructure::appendIntersectingComponentBounds(
 
 bool MapGenStructure::isInsideStructure(int_t x, int_t y, int_t z) const
 {
+	return getStructureStartAt(x, y, z) != nullptr;
+}
+
+StructureStart *MapGenStructure::getStructureStartAt(int_t x, int_t y, int_t z) const
+{
 	const std::vector<ulong_t> structureKeys = coordOrder.valuesInIterationOrder();
 	for (ulong_t key : structureKeys)
 	{
@@ -229,8 +283,20 @@ bool MapGenStructure::isInsideStructure(int_t x, int_t y, int_t z) const
 		{
 			if (component != nullptr && component->getBoundingBox() != nullptr &&
 			    component->getBoundingBox()->isVecInside(x, y, z))
-				return true;
+				return start;
 		}
+	}
+	return nullptr;
+}
+
+bool MapGenStructure::isInsideStructureColumn(int_t x, int_t z) const
+{
+	for (const auto &entry : coordMap)
+	{
+		StructureStart *start = entry.second;
+		if (start != nullptr && start->isSizeableStructure() && start->getBoundingBox() != nullptr &&
+		    start->getBoundingBox()->intersectsWith(x, z, x, z))
+			return true;
 	}
 	return false;
 }

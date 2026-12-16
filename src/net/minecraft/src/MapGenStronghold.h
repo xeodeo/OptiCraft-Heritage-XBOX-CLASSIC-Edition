@@ -15,6 +15,8 @@ class StructureStart;
 class MapGenStronghold : public MapGenStructure
 {
 public:
+	// Java 1.6.4 func_143025_a: saved to data/Stronghold.dat.
+	const char *getStructureName() const override { return "Stronghold"; }
 	MapGenStronghold();
 	explicit MapGenStronghold(const std::map<std::string, std::string> &options);
 	~MapGenStronghold() override;

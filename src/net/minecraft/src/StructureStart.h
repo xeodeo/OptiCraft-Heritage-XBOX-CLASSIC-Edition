@@ -13,6 +13,8 @@ class World;
 // net.minecraft.src.StructureStart
 class StructureStart
 {
+	// Reads and writes the Java 1.6.4 structure NBT (data/<Structure>.dat).
+	friend class MapGenStructureIO;
 public:
 	StructureStart();
 	virtual ~StructureStart();

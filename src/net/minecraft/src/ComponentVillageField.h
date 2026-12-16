@@ -9,6 +9,8 @@ class StructureBoundingBox;
 // net.minecraft.src.ComponentVillageField
 class ComponentVillageField : public ComponentVillage
 {
+	// Reads and writes the Java 1.6.4 structure NBT (data/<Structure>.dat).
+	friend class MapGenStructureIO;
 public:
 	ComponentVillageField(int_t type, Random &random,
 	                      std::unique_ptr<StructureBoundingBox> bounds, int_t direction);

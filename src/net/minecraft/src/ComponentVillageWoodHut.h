@@ -9,6 +9,8 @@ class StructureBoundingBox;
 // net.minecraft.src.ComponentVillageWoodHut
 class ComponentVillageWoodHut : public ComponentVillage
 {
+	// Reads and writes the Java 1.6.4 structure NBT (data/<Structure>.dat).
+	friend class MapGenStructureIO;
 public:
 	ComponentVillageWoodHut(int_t type, Random &random,
 	                       std::unique_ptr<StructureBoundingBox> bounds, int_t direction);
@@ -21,6 +23,6 @@ public:
 
 private:
 	int_t averageGroundLevel;
-	const bool isTallHouse;
-	const int_t tablePosition;
+	bool isTallHouse;
+	int_t tablePosition;
 };

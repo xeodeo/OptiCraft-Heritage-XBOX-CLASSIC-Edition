@@ -46,6 +46,7 @@ public:
 	std::vector<SpawnListEntry> *getPossibleCreatures(const EnumCreatureType &type, int_t x, int_t y, int_t z) override;
 	ChunkPosition *findClosestStructure(World *world, const jstring &name, int_t x, int_t y, int_t z) override;
 	void recreateStructures(int_t x, int_t z) override;
+	void saveStructureData(bool onlyIfLarge) override;
 
 	bool isModernNether() const { return modernGenerator != nullptr; }
 

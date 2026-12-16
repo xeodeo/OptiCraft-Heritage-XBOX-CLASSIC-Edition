@@ -66,6 +66,7 @@ public:
 
 	ChunkPosition *findClosestStructure(World *world, const jstring &name, int_t x, int_t y, int_t z) override;
 	void recreateStructures(int_t x, int_t z) override;
+	void saveStructureData(bool onlyIfLarge) override;
 
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
 	bool beginGenerationTask(int_t chunkX, int_t chunkZ);

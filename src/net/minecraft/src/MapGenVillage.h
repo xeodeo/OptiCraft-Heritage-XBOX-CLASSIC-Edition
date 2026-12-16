@@ -13,6 +13,8 @@ class ChunkPosition;
 class MapGenVillage : public MapGenStructure
 {
 public:
+	// Java 1.6.4 func_143025_a: saved to data/Village.dat.
+	const char *getStructureName() const override { return "Village"; }
 	explicit MapGenVillage(int_t terrainType);
 	explicit MapGenVillage(const std::map<std::string, std::string> &options);
 

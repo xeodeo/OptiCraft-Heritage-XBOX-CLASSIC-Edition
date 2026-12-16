@@ -122,7 +122,10 @@ bool ChunkProviderGenerate::advancePopulateTask()
         case PopulateStage::WaterLake:
             profilePhase = PlatformPopulatePhase::Lakes;
 #if PLATFORM_POPULATE_LAKES
-            if (!task.villageGenerated && random.nextInt(4) == 0)
+            // Java 1.6.4: no water lakes (and no nextInt(4) roll) in desert or
+            // desert hills; see ChunkProviderGenerate::populate.
+            if (task.biome != BiomeGenBase::desert && task.biome != BiomeGenBase::desertHills &&
+                !task.villageGenerated && random.nextInt(4) == 0)
             {
                 const int_t x = JavaArithmetic::intAdd(JavaArithmetic::intAdd(blockX, random.nextInt(16)), 8);
                 const int_t y = random.nextInt(128);

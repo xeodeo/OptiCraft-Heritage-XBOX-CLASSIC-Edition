@@ -203,6 +203,15 @@ void ChunkProviderFlat::populate(IChunkProvider *, int_t x, int_t z)
 		modPopulateHook(worldObj, x, z);
 }
 
+void ChunkProviderFlat::saveStructureData(bool onlyIfLarge)
+{
+	for (MapGenStructure *gen : structureGenerators)
+	{
+		if (gen != nullptr)
+			gen->saveStructureData(onlyIfLarge);
+	}
+}
+
 bool ChunkProviderFlat::saveChunks(bool, IProgressUpdate *)
 {
 	return true;

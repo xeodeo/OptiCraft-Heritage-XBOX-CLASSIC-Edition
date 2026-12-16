@@ -9,6 +9,8 @@
 class MapGenMineshaft : public MapGenStructure
 {
 public:
+	// Java 1.6.4 func_143025_a: saved to data/Mineshaft.dat.
+	const char *getStructureName() const override { return "Mineshaft"; }
 	MapGenMineshaft() = default;
 	explicit MapGenMineshaft(const std::map<std::string, std::string> &options);
 

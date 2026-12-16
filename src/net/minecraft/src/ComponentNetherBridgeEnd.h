@@ -5,6 +5,8 @@
 // net.minecraft.src.ComponentNetherBridgeEnd
 class ComponentNetherBridgeEnd : public ComponentNetherBridgePiece
 {
+	// Reads and writes the Java 1.6.4 structure NBT (data/<Structure>.dat).
+	friend class MapGenStructureIO;
 public:
 	ComponentNetherBridgeEnd(int_t componentType, Random &random, const StructureBoundingBox &bounds, int_t direction);
 

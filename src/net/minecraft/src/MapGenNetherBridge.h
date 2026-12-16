@@ -9,6 +9,8 @@
 class MapGenNetherBridge : public MapGenStructure
 {
 public:
+	// Java 1.6.4 func_143025_a: saved to data/Fortress.dat.
+	const char *getStructureName() const override { return "Fortress"; }
 	MapGenNetherBridge();
 
 	std::vector<SpawnListEntry> *getSpawnList();

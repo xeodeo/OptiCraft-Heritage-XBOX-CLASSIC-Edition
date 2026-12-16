@@ -1085,7 +1085,12 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 	}
 
 #if PLATFORM_POPULATE_LAKES
-	if (!villageGenerated && rand.nextInt(4) == 0)
+	// Java 1.6.4 ChunkProviderGenerate.populate: no water lakes in desert or
+	// desert hills. The biome test comes first, so the nextInt(4) roll is not
+	// drawn there either; that changes the rest of the chunk's population RNG
+	// and is what a 1.6.4 seed expects (1.5.2 rolled in every biome).
+	if (biome != BiomeGenBase::desert && biome != BiomeGenBase::desertHills &&
+	    !villageGenerated && rand.nextInt(4) == 0)
 	{
 		const int_t x = JavaArithmetic::intAdd(JavaArithmetic::intAdd(blockX, rand.nextInt(16)), 8);
 		const int_t y = rand.nextInt(128);
@@ -1200,13 +1205,23 @@ std::vector<SpawnListEntry> *ChunkProviderGenerate::getPossibleCreatures(const E
 	BiomeGenBase *biome = worldObj->getBiomeGenForCoords(x, z);
 	if (biome == nullptr)
 		return nullptr;
+	// Java 1.6.4: witches spawn inside a swamp hut piece (func_143030_a), no
+	// longer anywhere inside any temple that happens to sit in a swamp biome.
 	if (mapFeaturesEnabled && scatteredFeatureGenerator != nullptr &&
-	    biome == BiomeGenBase::swampland && type == EnumCreatureType::monster &&
-	    scatteredFeatureGenerator->hasStructureAt(x, y, z))
+	    type == EnumCreatureType::monster &&
+	    scatteredFeatureGenerator->isInsideSwampHut(x, y, z))
 	{
 		return &scatteredFeatureGenerator->getScatteredFeatureSpawnList();
 	}
 	return biome->getSpawnableList(type);
+}
+
+void ChunkProviderGenerate::saveStructureData(bool onlyIfLarge)
+{
+	if (mineshaftGenerator != nullptr) mineshaftGenerator->saveStructureData(onlyIfLarge);
+	if (villageGenerator != nullptr) villageGenerator->saveStructureData(onlyIfLarge);
+	if (strongholdGenerator != nullptr) strongholdGenerator->saveStructureData(onlyIfLarge);
+	if (scatteredFeatureGenerator != nullptr) scatteredFeatureGenerator->saveStructureData(onlyIfLarge);
 }
 
 void ChunkProviderGenerate::recreateStructures(int_t x, int_t z)

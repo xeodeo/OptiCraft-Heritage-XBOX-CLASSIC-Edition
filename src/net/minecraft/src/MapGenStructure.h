@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <unordered_map>
 #include <vector>
 
@@ -12,6 +13,7 @@
 #include "java/HashSet.h"
 
 class ChunkPosition;
+class MapGenStructureData;
 class StructureStart;
 class World;
 
@@ -29,6 +31,13 @@ public:
 	// inside a start's whole bounding box, pieces not checked (NaturalSpawner
 	// uses it for the fortress spawns on nether bricks).
 	bool isInsideStructureStart(int_t x, int_t y, int_t z) const;
+	// Java 1.6.4 MapGenStructure.func_142038_b: inside a sizeable start's whole
+	// box, in x/z only. Java returns after the first sizeable start of its
+	// HashMap (a quirk that depends on what is loaded); here any start counts.
+	bool isInsideStructureColumn(int_t x, int_t z) const;
+	// Java 1.6.4 MapGenStructure.func_143028_c: the start one of whose pieces
+	// holds the point, or null.
+	StructureStart *getStructureStartAt(int_t x, int_t y, int_t z) const;
 	void appendIntersectingComponentBounds(const StructureBoundingBox &area,
 	                                      std::vector<StructureBoundingBox> &out,
 	                                      int_t horizontalPadding = 0) const;
@@ -40,6 +49,13 @@ public:
 	// No-op while generateStructuresInChunk() is on the stack, because that loop
 	// holds raw pointers into coordMap (see the snapshot comment there).
 	void trimStructureStarts(int_t minBlockX, int_t minBlockZ, int_t maxBlockX, int_t maxBlockZ);
+
+	// Java 1.6.4 func_143025_a: the data/<name>.dat this structure saves to
+	// ("Mineshaft", "Village", "Fortress", "Stronghold", "Temple"). nullptr for
+	// the port's own structures, which Java does not know and does not save.
+	virtual const char *getStructureName() const { return nullptr; }
+	// Writes the starts touched since the last save into data/<name>.dat.
+	void saveStructureData(bool onlyIfLarge);
 
 protected:
 	void generateChunk(World *world, int_t sourceChunkX, int_t sourceChunkZ,
@@ -84,4 +100,8 @@ private:
 
 	// Depth of generateStructuresInChunk() calls in progress; guards trimStructureStarts().
 	int_t structureIterationDepth = 0;
+
+	MapGenStructureData *structureDataFor(World *world);
+	std::unique_ptr<MapGenStructureData> structureData;
+	bool structureDataResolved = false;
 };

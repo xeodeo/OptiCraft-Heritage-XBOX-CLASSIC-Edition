@@ -1,6 +1,7 @@
 #include "MapGenScatteredFeature.h"
 
 #include "BiomeGenBase.h"
+#include "ComponentScatteredFeatureSwampHut.h"
 #include "EntityWitch.h"
 #include "StructureScatteredFeatureStart.h"
 #include "World.h"
@@ -38,6 +39,14 @@ MapGenScatteredFeature::MapGenScatteredFeature(const std::map<std::string, std::
 std::vector<SpawnListEntry> &MapGenScatteredFeature::getScatteredFeatureSpawnList()
 {
 	return scatteredFeatureSpawnList;
+}
+
+bool MapGenScatteredFeature::isInsideSwampHut(int_t x, int_t y, int_t z) const
+{
+	StructureStart *start = getStructureStartAt(x, y, z);
+	if (dynamic_cast<StructureScatteredFeatureStart *>(start) == nullptr || start->getComponents().empty())
+		return false;
+	return dynamic_cast<ComponentScatteredFeatureSwampHut *>(start->getComponents().front()) != nullptr;
 }
 
 bool MapGenScatteredFeature::canSpawnStructureAtCoords(int_t chunkX, int_t chunkZ)

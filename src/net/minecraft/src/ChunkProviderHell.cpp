@@ -1047,12 +1047,27 @@ std::vector<SpawnListEntry> *ChunkProviderHell::getPossibleCreatures(const EnumC
 		BiomeGenBase *biome = worldObj->getBiomeGenForCoords(x, z);
 		return biome == nullptr ? nullptr : biome->getSpawnableList(type);
 	}
-	if (type.getCreatureTag() == EnumCreatureTypeTag::monster_tag && netherBridgeGenerator != nullptr &&
-		netherBridgeGenerator->isInsideStructure(x, y, z))
-		return netherBridgeGenerator->getSpawnList();
+	// Java 1.6.4 ChunkProviderHell.getPossibleCreatures: the fortress list
+	// inside a piece, as 1.5.2, and also on nether bricks anywhere inside a
+	// fortress's overall box (func_142038_b), so blazes and wither skeletons
+	// spawn on the bridges between pieces too.
+	if (type.getCreatureTag() == EnumCreatureTypeTag::monster_tag && netherBridgeGenerator != nullptr)
+	{
+		if (netherBridgeGenerator->isInsideStructure(x, y, z))
+			return netherBridgeGenerator->getSpawnList();
+		if (netherBridgeGenerator->isInsideStructureColumn(x, z) && Block::netherBrick != nullptr &&
+		    worldObj->getBlockId(x, y - 1, z) == Block::netherBrick->blockID)
+			return netherBridgeGenerator->getSpawnList();
+	}
 
 	BiomeGenBase *biome = worldObj->getBiomeGenForCoords(x, z);
 	return biome == nullptr ? nullptr : biome->getSpawnableList(type);
+}
+
+void ChunkProviderHell::saveStructureData(bool onlyIfLarge)
+{
+	if (netherBridgeGenerator != nullptr)
+		netherBridgeGenerator->saveStructureData(onlyIfLarge);
 }
 
 void ChunkProviderHell::recreateStructures(int_t x, int_t z)
