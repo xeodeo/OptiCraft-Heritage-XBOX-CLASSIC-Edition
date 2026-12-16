@@ -11,6 +11,12 @@
 #include "StatCollector.h"
 #include "World.h"
 #include "NewFeatures.h"
+#include "EntityHorse.h"
+
+// LCE TU19 SpawnEggItem: the low 12 bits of the damage are the entity id and
+// the high bits carry extra data (horse type + 1 for the donkey and mule eggs).
+static int eggEntityId(int damage) { return damage & 0xFFF; }
+static int eggExtra(int damage) { return (damage >> 12) & 0xF; }
 
 // The Mojang 1.16.5 Nether mobs (EntityList ids 107..111: Hoglin, Zoglin,
 // Piglin, PiglinBrute, Strider) exist only in NewFeatures worlds.
@@ -28,15 +34,26 @@ ItemMonsterPlacer::ItemMonsterPlacer(int id)
 std::string ItemMonsterPlacer::getItemDisplayName(ItemStack *stack)
 {
     std::string name = StatCollector::translateToLocal(getItemName() + ".name");
-    const std::string entityName = EntityList::getStringFromID(stack->getItemDamage());
-    if (!entityName.empty())
+    const int damage = stack->getItemDamage();
+    const std::string entityName = EntityList::getStringFromID(eggEntityId(damage));
+    if (eggEntityId(damage) == 100 && eggExtra(damage) == 2)
+        name += " " + StatCollector::translateToLocal("entity.donkey.name");
+    else if (eggEntityId(damage) == 100 && eggExtra(damage) == 3)
+        name += " " + StatCollector::translateToLocal("entity.mule.name");
+    else if (!entityName.empty())
         name += " " + StatCollector::translateToLocal("entity." + entityName + ".name");
     return name;
 }
 
 int ItemMonsterPlacer::getColorFromDamage(int damage, int renderPass)
 {
-    const EntityEggInfo *info = EntityList::getEggInfo(damage);
+    const int extra = eggExtra(damage);
+    // LCE colours for the donkey (type 1) and mule (type 2) eggs.
+    if (eggEntityId(damage) == 100 && extra == 2)
+        return renderPass == 0 ? 0x534539 : 0x867566;
+    if (eggEntityId(damage) == 100 && extra == 3)
+        return renderPass == 0 ? 0x1b0200 : 0x51331d;
+    const EntityEggInfo *info = EntityList::getEggInfo(eggEntityId(damage));
     return info != nullptr ? (renderPass == 0 ? info->primaryColor : info->secondaryColor) : 0xffffff;
 }
 
@@ -69,8 +86,11 @@ bool ItemMonsterPlacer::onItemUse(ItemStack *stack, EntityPlayer *player, World 
     if ((side == 1 && clickedBlock == Block::fence->blockID) || clickedBlock == Block::netherFence->blockID)
         yOffset = 0.5;
 
-    Entity *spawned = spawnCreatureEntity(world, stack->getItemDamage(), static_cast<double>(x) + 0.5,
+    const int damage = stack->getItemDamage();
+    EntityHorse::s_eggForcedType = (eggEntityId(damage) == 100 && eggExtra(damage) > 0) ? eggExtra(damage) - 1 : -1;
+    Entity *spawned = spawnCreatureEntity(world, eggEntityId(damage), static_cast<double>(x) + 0.5,
                                           static_cast<double>(y) + yOffset, static_cast<double>(z) + 0.5);
+    EntityHorse::s_eggForcedType = -1;
     if (spawned != nullptr)
     {
         // Java 1.5.2 ItemMonsterPlacer.java:61-63 - copy Anvil display name from spawn egg to mob.
@@ -118,7 +138,11 @@ Entity *ItemMonsterPlacer::spawnCreatureEntity(World *world, int_t entityId, dou
 
 bool ItemMonsterPlacer::spawnCreature(World *world, int_t entityId, double x, double y, double z)
 {
-    return spawnCreatureEntity(world, entityId, x, y, z) != nullptr;
+    // Callers (dispenser) pass the raw egg damage: honour the LCE donkey/mule bits.
+    EntityHorse::s_eggForcedType = (eggEntityId(entityId) == 100 && eggExtra(entityId) > 0) ? eggExtra(entityId) - 1 : -1;
+    const bool ok = spawnCreatureEntity(world, eggEntityId(entityId), x, y, z) != nullptr;
+    EntityHorse::s_eggForcedType = -1;
+    return ok;
 }
 
 void ItemMonsterPlacer::getSubItems(int id, CreativeTabs *tab, std::vector<ItemStack *> &list)
@@ -129,5 +153,11 @@ void ItemMonsterPlacer::getSubItems(int id, CreativeTabs *tab, std::vector<ItemS
         if (isNewFeaturesMob(pair.second.spawnedID) && !NewFeatures::enabledForCurrentWorld())
             continue;
         list.push_back(new ItemStack(id, 1, pair.second.spawnedID));
+        if (pair.second.spawnedID == 100)
+        {
+            // LCE TU19 creative menu: donkey and mule eggs right after the horse.
+            list.push_back(new ItemStack(id, 1, 100 | (2 << 12)));
+            list.push_back(new ItemStack(id, 1, 100 | (3 << 12)));
+        }
     }
 }

@@ -875,6 +875,8 @@ double EntityHorse::func_110203_cN()
 	return (0.44999998807907104 + rand.nextDouble() * 0.3 + rand.nextDouble() * 0.3 + rand.nextDouble() * 0.3) * 0.25;
 }
 
+int EntityHorse::s_eggForcedType = -1;
+
 void EntityHorse::initCreature()
 {
 	// Java 1.6.4 onSpawnWithEgg. The first horse of a natural pack picks type
@@ -904,6 +906,14 @@ void EntityHorse::initCreature()
 		s_lastHorsePack.pack = pack;
 		s_lastHorsePack.type = type;
 		s_lastHorsePack.variant = variant;
+	}
+	if (s_eggForcedType >= 0)
+	{
+		// LCE TU19 IUIScene_CreativeMenu: separate horse/donkey/mule eggs.
+		// Donkeys and mules have no coat variants.
+		type = s_eggForcedType;
+		if (type != 0)
+			variant = 0;
 	}
 
 	setHorseType(type);

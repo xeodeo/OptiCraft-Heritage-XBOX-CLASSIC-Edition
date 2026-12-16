@@ -99,6 +99,9 @@ public:
 	// opens nothing, as in Java). Single player only: protocol 61 has no
 	// Packet19 action 7, so in multiplayer the normal inventory opens instead.
 	static bool handleInventoryKeyWhileRiding(EntityPlayer *player);
+	// LCE TU19 donkey/mule spawn eggs (damage 100 | (type + 1) << 12): set by
+	// ItemMonsterPlacer around initCreature(); -1 = Java's random type.
+	static int s_eggForcedType;
 
 	// IInvBasic: Java onInventoryChanged(InventoryBasic).
 	void onInventoryChanged(IInventory *inventory) override;
