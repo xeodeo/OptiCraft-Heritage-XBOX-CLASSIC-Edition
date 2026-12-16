@@ -423,21 +423,11 @@ bool Translator189Connection::appendDecoded(translator189::ClientboundOut &bout)
 	}
 	for (const translator189::ConvertedChunk &chunk : bout.chunks)
 	{
-		const auto perfT0 = std::chrono::steady_clock::now();
 		// Java 1.5.2 (proto 61): Packet51MapChunk::setDecoded hands raw section bytes directly
 		// to NetClientHandler without an extra zlib compress/decompress round-trip or Packet50.
 		protocol::enqueueChunkColumn61(pending_, chunk.x, chunk.z, chunk.groundUp, chunk.primary,
 		                               chunk.add, chunk.raw,
 		                               chunk.biome.empty() ? nullptr : chunk.biome.data());
-		static unsigned s_perfN = 0;
-		static long long s_perfUs = 0;
-		s_perfUs += std::chrono::duration_cast<std::chrono::microseconds>(
-		                std::chrono::steady_clock::now() - perfT0)
-		                .count();
-		if (++s_perfN % 50 == 0)
-			MC_LOG_WARN("chunkperf", "emit-189 n=%u avg=%.3fms total=%.1fms\n", s_perfN,
-			            static_cast<double>(s_perfUs) / (1000.0 * s_perfN),
-			            static_cast<double>(s_perfUs) / 1000.0);
 	}
 	return !pending_.empty();
 }
