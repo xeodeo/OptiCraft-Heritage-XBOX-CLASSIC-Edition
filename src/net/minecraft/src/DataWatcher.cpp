@@ -112,6 +112,16 @@ int_t DataWatcher::getWatchableObjectInt(int_t id)
 #endif
 }
 
+float DataWatcher::getWatchableObjectFloat(int_t id)
+{
+#if PLATFORM_PS2
+    WatchableObject *wo = findFastSlot(id);
+    return std::any_cast<float>((wo != nullptr ? wo : watchedObjects.at(id))->getObject());
+#else
+    return std::any_cast<float>(watchedObjects.at(id)->getObject());
+#endif
+}
+
 std::string DataWatcher::getWatchableObjectString(int_t id)
 {
 #if PLATFORM_PS2
@@ -364,12 +374,25 @@ void DataWatcher::updateWatchedObjectsFromList(const std::vector<WatchableObject
         if (incoming == nullptr)
             continue;
         auto it = watchedObjects.find(incoming->getDataValueId());
-        if (it == watchedObjects.end() ||
-            it->second->getObjectType() != incoming->getObjectType())
+        if (it == watchedObjects.end())
             continue;
 
-        std::any value = cloneWatchableValue(incoming);
-        if (value.has_value())
-            it->second->setObject(std::move(value));
+        const int_t targetType = it->second->getObjectType();
+        const int_t incomingType = incoming->getObjectType();
+        if (targetType == incomingType)
+        {
+            std::any value = cloneWatchableValue(incoming);
+            if (value.has_value())
+                it->second->setObject(std::move(value));
+        }
+        else if (targetType == 3 && (incomingType == 2 || incomingType == 1))
+        {
+            // Proto 61 (1.5.2) compatibility: servers/translators send wolf/boss health as int/short
+            // while 1.6.4 entities watch health as float (type 3). Convert safely without crashing.
+            const float fval = (incomingType == 2)
+                ? static_cast<float>(std::any_cast<int_t>(incoming->getObject()))
+                : static_cast<float>(std::any_cast<short_t>(incoming->getObject()));
+            it->second->setObject(fval);
+        }
     }
 }

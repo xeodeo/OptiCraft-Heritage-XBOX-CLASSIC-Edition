@@ -14,7 +14,7 @@ public:
 	void startExecuting() override;
 
 private:
-	EntityLiving *resolveOwnerTarget() const;
+	EntityLivingBase *resolveOwnerTarget() const;
 
 	EntityTameable *tameable;
 	int_t ownerTargetEntityId;

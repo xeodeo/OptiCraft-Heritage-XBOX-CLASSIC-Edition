@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityChicken.h"
 
 #include "EntityAIFollowParent.h"
@@ -21,7 +23,7 @@ EntityChicken::EntityChicken(World *world)
 	ensureEntityInit();
 	texture = "/mob/chicken.png";
 	setSize(0.3f, 0.7f);
-	health = 4;
+	setHealth(getMaxHealth());
 	timeUntilNextEgg = rand.nextInt(6000) + 6000;
 	const float speed = 0.25f;
 	tasks.addTask(0, new EntityAISwimming(this));
@@ -39,9 +41,11 @@ bool EntityChicken::isAIEnabled()
 	return true;
 }
 
-int_t EntityChicken::getMaxHealth() const
+void EntityChicken::applyEntityAttributes()
 {
-	return 4;
+	EntityAnimal::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(4.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.25);
 }
 
 void EntityChicken::onLivingUpdate()

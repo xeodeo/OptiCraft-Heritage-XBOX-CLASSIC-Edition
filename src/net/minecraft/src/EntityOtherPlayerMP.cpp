@@ -32,12 +32,12 @@ void EntityOtherPlayerMP::resetHeight()
 	yOffset = 0.0f;
 }
 
-bool EntityOtherPlayerMP::attackEntityFrom(Entity *entity, int_t i)
+bool EntityOtherPlayerMP::attackEntityFrom(Entity *entity, float i)
 {
 	return true;
 }
 
-bool EntityOtherPlayerMP::attackEntityFrom(const DamageSource &, int_t)
+bool EntityOtherPlayerMP::attackEntityFrom(const DamageSource &, float)
 {
 	return true;
 }
@@ -119,11 +119,11 @@ void EntityOtherPlayerMP::onLivingUpdate()
 	{
 		f = 0.1f;
 	}
-	if (!onGround || health <= 0)
+	if (!onGround || getHealth() <= 0.0f)
 	{
 		f = 0.0f;
 	}
-	if (onGround || health <= 0)
+	if (onGround || getHealth() <= 0.0f)
 	{
 		f1 = 0.0f;
 	}

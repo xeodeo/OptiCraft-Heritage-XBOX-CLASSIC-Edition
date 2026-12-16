@@ -26,8 +26,8 @@ public:
 	AxisAlignedBB *getCollisionBox(Entity *entity) override;
 	AxisAlignedBB *getBoundingBox() override { return boundingBox; }
 	bool canBeCollidedWith() override;
-	bool attackEntityFrom(Entity *entity, int_t i) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float i) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	void performHurtAnimation() override;
 	bool canBePushed() override { return true; }
 	double getMountedYOffset() override;

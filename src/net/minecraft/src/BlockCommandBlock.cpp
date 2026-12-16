@@ -1,6 +1,6 @@
 #include "BlockCommandBlock.h"
 
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "ItemStack.h"
 #include "Material.h"
@@ -86,7 +86,7 @@ int_t BlockCommandBlock::getComparatorInputOverride(World *world, int_t x, int_t
 	return strength;
 }
 
-void BlockCommandBlock::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *entityliving)
+void BlockCommandBlock::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *entityliving)
 {
 	TileEntityCommandBlock *tile = dynamic_cast<TileEntityCommandBlock *>(world->getBlockTileEntity(x, y, z));
 	if (tile != nullptr && entityliving != nullptr)

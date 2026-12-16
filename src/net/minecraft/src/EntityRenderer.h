@@ -9,7 +9,7 @@
 // Forward declarations - mismos nombres que en Java
 class Minecraft;
 class ItemRenderer;
-class EntityLiving;
+class EntityLivingBase;
 class MouseFilter;
 class RenderGlobal;
 class EffectRenderer;

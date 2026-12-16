@@ -16,7 +16,7 @@ public:
 	bool renderAsNormalBlock() override { return false; }
 	bool isOpaqueCube() override { return false; }
 	int_t getBlockTextureFromSideAndMetadata(int_t side, int_t metadata) override;
-	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) override;
+	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving) override;
 	int_t getRenderType() override { return 35; }
 	int_t damageDropped(int_t metadata) override { return metadata >> 2; }
 	void setBlockBoundsBasedOnState(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k) override;

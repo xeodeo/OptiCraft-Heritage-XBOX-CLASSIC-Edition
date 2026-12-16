@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntitySquid.h"
 
 #include <cmath>
@@ -15,6 +17,9 @@
 EntitySquid::EntitySquid(World *world)
 	: EntityWaterMob(world)
 {
+	ensureEntityInit();
+	applyEntityAttributes();
+	setHealth(getMaxHealth());
 	field_21089_a = 0.0f;
 	field_21088_b = 0.0f;
 	field_21087_c = 0.0f;
@@ -167,9 +172,10 @@ void EntitySquid::updatePlayerActionState()
 	despawnEntity();
 }
 
-int_t EntitySquid::getMaxHealth() const
+void EntitySquid::applyEntityAttributes()
 {
-	return 10;
+	EntityWaterMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(10.0);
 }
 
 bool EntitySquid::getCanSpawnHere()

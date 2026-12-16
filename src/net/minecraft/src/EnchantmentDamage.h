@@ -7,7 +7,7 @@ public:
     int getMinEnchantability(int level) const override;
     int getMaxEnchantability(int level) const override;
     int getMaxLevel() const override;
-    int calcModifierLiving(int level, EntityLiving *living) const override;
+    int calcModifierLiving(int level, EntityLivingBase *living) const override;
     std::string getName() const override;
     bool canApplyTogether(const Enchantment *other) const override;
     bool canApply(ItemStack *stack) const override;

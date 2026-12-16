@@ -12,8 +12,8 @@ public:
     ~RenderStrider() override;
 
 protected:
-    void renderModel(EntityLiving *entity, float f, float f1, float f2, float f3, float f4, float f5) override;
-    int shouldRenderPass(EntityLiving *entity, int pass, float partialTick) override;
-    void preRenderCallback(EntityLiving *entity, float partialTick) override;
-    void rotateCorpse(EntityLiving *entity, float f, float f1, float f2) override;
+    void renderModel(EntityLivingBase *entity, float f, float f1, float f2, float f3, float f4, float f5) override;
+    int shouldRenderPass(EntityLivingBase *entity, int pass, float partialTick) override;
+    void preRenderCallback(EntityLivingBase *entity, float partialTick) override;
+    void rotateCorpse(EntityLivingBase *entity, float f, float f1, float f2) override;
 };

@@ -38,7 +38,7 @@ bool BlockBeacon::blockActivated(World *world, int_t i, int_t j, int_t k, Entity
 	return true;
 }
 
-void BlockBeacon::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockBeacon::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	BlockContainer::onBlockPlacedBy(world, i, j, k, entityliving);
 	// Java 1.5.2 BlockBeacon.java:67 - preserve custom Anvil name on placed beacon.

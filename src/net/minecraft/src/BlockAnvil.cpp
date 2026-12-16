@@ -2,7 +2,7 @@
 #include "Texture152Atlas.h"
 
 #include "EntityFallingSand.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "IBlockAccess.h"
 #include "ItemStack.h"
 #include "Material.h"
@@ -36,7 +36,7 @@ int_t BlockAnvil::getBlockTextureFromSideAndMetadata(int_t side, int_t metadata)
 	return TEX152_BLOCK_ICON("anvil_base.png"); // 1.5.2 icon: anvil_base.png
 }
 
-void BlockAnvil::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockAnvil::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	int_t dir = MathHelper::floor_double((double)(entityliving->rotationYaw * 4.0f / 360.0f) + 0.5) & 3;
 	const int_t dmg = world->getBlockMetadata(i, j, k) >> 2;

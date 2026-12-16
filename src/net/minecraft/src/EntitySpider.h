@@ -17,7 +17,7 @@ public:
 	int_t getEntityClassID() const override { return CLASS_ID; }
 
 	double getMountedYOffset() override;
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 	void onUpdate() override;
 
 	EnumCreatureAttribute getCreatureAttribute() const override;

@@ -1,7 +1,7 @@
 #include "RenderWitch.h"
 
 #include "Block.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Item.h"
 #include "ItemRenderer.h"
 #include "ItemStack.h"
@@ -17,20 +17,20 @@ RenderWitch::RenderWitch()
 {
 }
 
-void RenderWitch::doRenderLiving(EntityLiving *entityLiving, double d, double d1, double d2, float f, float f1)
+void RenderWitch::doRenderLiving(EntityLivingBase *entityLiving, double d, double d1, double d2, float f, float f1)
 {
 	ItemStack *heldItem = entityLiving->getHeldItem();
 	modelWitch->field_82900_g = (heldItem != nullptr);
 	RenderLiving::doRenderLiving(entityLiving, d, d1, d2, f, f1);
 }
 
-void RenderWitch::preRenderCallback(EntityLiving *, float)
+void RenderWitch::preRenderCallback(EntityLivingBase *, float)
 {
 	constexpr float scale = 0.9375f;
 	renderScale(scale, scale, scale);
 }
 
-void RenderWitch::renderEquippedItems(EntityLiving *entityLiving, float f)
+void RenderWitch::renderEquippedItems(EntityLivingBase *entityLiving, float f)
 {
 	renderColor3f(1.0f, 1.0f, 1.0f);
 	RenderLiving::renderEquippedItems(entityLiving, f);

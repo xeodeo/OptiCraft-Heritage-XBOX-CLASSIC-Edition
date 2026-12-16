@@ -14,7 +14,7 @@ public:
 	int_t idDropped(int_t metadata, Random &random) override;
 	int_t quantityDropped(Random &random) override { (void)random; return 8; }
 	bool func_50074_q() override { return true; }
-	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) override;
+	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving) override;
 	bool blockActivated(World *world, int_t i, int_t j, int_t k, EntityPlayer *entityplayer) override;
 	TileEntity *createNewTileEntity(World *world);
 	TileEntity *getBlockEntity() override { return createNewTileEntity(nullptr); }

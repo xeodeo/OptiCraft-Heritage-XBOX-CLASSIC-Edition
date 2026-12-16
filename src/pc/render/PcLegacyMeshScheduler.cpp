@@ -8,7 +8,7 @@
 #include <vector>
 
 #include "java/Arithmetic.h"
-#include "net/minecraft/src/EntityLiving.h"
+#include "net/minecraft/src/EntityLivingBase.h"
 #include "net/minecraft/src/World.h"
 #include "net/minecraft/src/WorldRenderer.h"
 #include "pc/tuning/PcLegacyTuning.h"
@@ -159,7 +159,7 @@ void pcLegacyTakeMeshSchedulerStats(long *calls, long *pending, long *steps, lon
 
 void pcLegacyRunMeshScheduler(
     const std::vector<WorldRenderer *> &pending,
-    EntityLiving *viewer,
+    EntityLivingBase *viewer,
     bool frustumOnly,
     int_t requestedUpdateLimit,
     float maxBuildDistanceSq,

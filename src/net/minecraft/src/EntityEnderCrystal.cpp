@@ -69,7 +69,7 @@ bool EntityEnderCrystal::canBeCollidedWith()
 	return true;
 }
 
-bool EntityEnderCrystal::attackEntityFrom(const DamageSource &, int_t)
+bool EntityEnderCrystal::attackEntityFrom(const DamageSource &, float)
 {
 	if (!isDead && !worldObj->multiplayerWorld)
 	{

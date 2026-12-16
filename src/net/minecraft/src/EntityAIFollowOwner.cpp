@@ -15,11 +15,11 @@ EntityAIFollowOwner::EntityAIFollowOwner(EntityTameable *entity, float moveSpeed
 	setMutexBits(3);
 }
 
-EntityLiving *EntityAIFollowOwner::resolveOwner() const
+EntityLivingBase *EntityAIFollowOwner::resolveOwner() const
 {
 	if (world == nullptr || ownerEntityId < 0)
 		return nullptr;
-	return dynamic_cast<EntityLiving *>(world->getEntityByID(ownerEntityId));
+	return EntityLivingBase::asLivingBase(world->getEntityByID(ownerEntityId));
 }
 
 bool EntityAIFollowOwner::shouldExecute()
@@ -27,7 +27,7 @@ bool EntityAIFollowOwner::shouldExecute()
 	ownerEntityId = -1;
 	if (pet == nullptr)
 		return false;
-	EntityLiving *owner = pet->getOwner();
+	EntityLivingBase *owner = pet->getOwner();
 	if (owner == nullptr || pet->isSitting() || pet->getDistanceSqToEntity(owner) < (double)(minDistance * minDistance))
 		return false;
 	ownerEntityId = owner->entityId;
@@ -36,7 +36,7 @@ bool EntityAIFollowOwner::shouldExecute()
 
 bool EntityAIFollowOwner::continueExecuting()
 {
-	EntityLiving *owner = resolveOwner();
+	EntityLivingBase *owner = resolveOwner();
 	return pet != nullptr && owner != nullptr && owner->isEntityAlive() && navigator != nullptr && !navigator->noPath() &&
 		pet->getDistanceSqToEntity(owner) > (double)(maxDistance * maxDistance) && !pet->isSitting();
 }
@@ -63,7 +63,7 @@ void EntityAIFollowOwner::resetTask()
 
 void EntityAIFollowOwner::updateTask()
 {
-	EntityLiving *owner = resolveOwner();
+	EntityLivingBase *owner = resolveOwner();
 	if (pet == nullptr || owner == nullptr)
 		return;
 	if (pet->getLookHelper() != nullptr)

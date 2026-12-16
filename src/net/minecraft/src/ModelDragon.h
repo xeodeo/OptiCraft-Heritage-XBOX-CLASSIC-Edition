@@ -3,7 +3,7 @@
 #include "ModelBase.h"
 
 class Entity;
-class EntityLiving;
+class EntityLivingBase;
 class ModelRenderer;
 
 // net.minecraft.src.ModelDragon
@@ -13,7 +13,7 @@ public:
     explicit ModelDragon(float scale);
     ~ModelDragon() override;
 
-    void setLivingAnimations(EntityLiving* entity, float limbSwing, float limbAmount, float partialTick) override;
+    void setLivingAnimations(EntityLivingBase* entity, float limbSwing, float limbAmount, float partialTick) override;
     void render(Entity* entity, float limbSwing, float limbAmount, float age, float headYaw, float headPitch, float scale) override;
     void setRotationAngles(float limbSwing, float limbAmount, float age, float headYaw, float headPitch, float scale) override;
 

@@ -34,8 +34,8 @@ public:
 	bool isMinecart() const override { return true; }
 	bool canBePushed() override { return true; }
 	double getMountedYOffset() override;
-	bool attackEntityFrom(Entity *entity, int_t i) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float i) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	void performHurtAnimation() override;
 	bool canBeCollidedWith() override;
 	void setEntityDead() override;

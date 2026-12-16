@@ -4,7 +4,7 @@
 #include "java/Type.h"
 
 class EntityCreature;
-class EntityLiving;
+class EntityLivingBase;
 
 // net.minecraft.src.EntityAIMoveTowardsTarget
 class EntityAIMoveTowardsTarget : public EntityAIBase
@@ -18,7 +18,7 @@ public:
 	void resetTask() override;
 
 private:
-	EntityLiving *resolveTarget() const;
+	EntityLivingBase *resolveTarget() const;
 
 	EntityCreature *theEntity;
 	int_t targetEntityId;

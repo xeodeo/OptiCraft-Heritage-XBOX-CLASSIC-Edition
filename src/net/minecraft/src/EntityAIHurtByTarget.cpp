@@ -22,7 +22,7 @@ void EntityAIHurtByTarget::startExecuting()
 {
 	if (taskOwner == nullptr)
 		return;
-	EntityLiving *revengeTarget = taskOwner->getAITarget();
+	EntityLivingBase *revengeTarget = taskOwner->getAITarget();
 	taskOwner->setAttackTarget(revengeTarget);
 	if (callsForHelp && revengeTarget != nullptr && taskOwner->worldObj != nullptr && taskOwner->boundingBox != nullptr)
 	{

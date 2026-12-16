@@ -6,7 +6,7 @@
 #include "RenderEngine.h"
 #include "ItemRenderer.h"
 #include "GameSettings.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityMob.h"
 #include "EntityAnimal.h"
 #include "EntityCreature.h"
@@ -230,7 +230,7 @@ void RenderManager::registerRenderers() {
     entityRenderMap[std::type_index(typeid(EntityGiantZombie))] = new RenderGiantZombie(new ModelZombie(), 0.5f, 6.0f);
     entityRenderMap[std::type_index(typeid(EntityGhast))] = new RenderGhast();
     entityRenderMap[std::type_index(typeid(EntitySquid))] = new RenderSquid(new ModelSquid(), 0.7f);
-    entityRenderMap[std::type_index(typeid(EntityLiving))] = new RenderLiving(new ModelBiped(), 0.5f);
+    entityRenderMap[std::type_index(typeid(EntityLivingBase))] = new RenderLiving(new ModelBiped(), 0.5f);
     entityRenderMap[std::type_index(typeid(Entity))] = new RenderEntity();
     entityRenderMap[std::type_index(typeid(EntityPainting))] = new RenderPainting();
     entityRenderMap[std::type_index(typeid(EntityItemFrame))] = new RenderItemFrame();
@@ -285,7 +285,7 @@ std::type_index parentEntityType(std::type_index type)
     PARENT_OF(EntityPigZombie, EntityZombie);
     PARENT_OF(EntityZombie, EntityMob);
     PARENT_OF(EntityBat, EntityAmbientCreature);
-    PARENT_OF(EntityAmbientCreature, EntityLiving);
+    PARENT_OF(EntityAmbientCreature, EntityLivingBase);
     PARENT_OF(EntityWitch, EntityMob);
     PARENT_OF(EntityWither, EntityMob);
     PARENT_OF(EntityWitherSkull, EntityFireball);
@@ -293,10 +293,10 @@ std::type_index parentEntityType(std::type_index type)
     PARENT_OF(EntityMob, EntityCreature);
     PARENT_OF(EntityAnimal, EntityCreature);
     PARENT_OF(EntityWaterMob, EntityCreature);
-    PARENT_OF(EntityCreature, EntityLiving);
+    PARENT_OF(EntityCreature, EntityLivingBase);
     PARENT_OF(EntityGhast, EntityFlying);
-    PARENT_OF(EntityFlying, EntityLiving);
-    PARENT_OF(EntitySlime, EntityLiving);
+    PARENT_OF(EntityFlying, EntityLivingBase);
+    PARENT_OF(EntitySlime, EntityLivingBase);
     PARENT_OF(EntityMagmaCube, EntitySlime);
     PARENT_OF(EntityBlaze, EntityMob);
     PARENT_OF(EntitySilverfish, EntityMob);
@@ -308,12 +308,12 @@ std::type_index parentEntityType(std::type_index type)
     PARENT_OF(EntityMooshroom, EntityCow);
     PARENT_OF(EntityEnderman, EntityMob);
     PARENT_OF(EntityDragon, EntityDragonBase);
-    PARENT_OF(EntityDragonBase, EntityLiving);
+    PARENT_OF(EntityDragonBase, EntityLivingBase);
     PARENT_OF(EntityXPOrb, Entity);
     PARENT_OF(EntityEnderCrystal, Entity);
-    PARENT_OF(EntityPlayer, EntityLiving);
+    PARENT_OF(EntityPlayer, EntityLivingBase);
     PARENT_OF(EntitySquid, EntityWaterMob);
-    PARENT_OF(EntityLiving, Entity);
+    PARENT_OF(EntityLivingBase, Entity);
     PARENT_OF(EntityHanging, Entity);
     PARENT_OF(EntityPainting, EntityHanging);
     PARENT_OF(EntityItemFrame, EntityHanging);
@@ -416,14 +416,14 @@ Render* RenderManager::getEntityRenderObject(Entity* entity) {
     RESOLVE_BASE(EntityBoat);
     RESOLVE_BASE(EntityFish);
     RESOLVE_BASE(EntityLightningBolt);
-    RESOLVE_BASE(EntityLiving);
+    RESOLVE_BASE(EntityLivingBase);
     RESOLVE_BASE(Entity);
 #undef RESOLVE_BASE
     entityRenderMap[type] = resolved;
     return resolved;
 }
 
-void RenderManager::cacheActiveRenderInfo(World* world, RenderEngine* renderengine, FontRenderer* fontrenderer, EntityLiving* entityliving, GameSettings* gamesettings, float f) {
+void RenderManager::cacheActiveRenderInfo(World* world, RenderEngine* renderengine, FontRenderer* fontrenderer, EntityLivingBase* entityliving, GameSettings* gamesettings, float f) {
     worldObj = world;
     renderEngine = renderengine;
     options = gamesettings;

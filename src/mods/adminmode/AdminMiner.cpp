@@ -1841,7 +1841,7 @@ void AdminMiner::renderOverlay(Minecraft *mc, float pt) const
 {
     if (mc == nullptr || mc->renderViewEntity == nullptr || m_path.size() < 2)
         return;
-    EntityLiving *view = mc->renderViewEntity;
+    EntityLivingBase *view = mc->renderViewEntity;
     const double vx = view->lastTickPosX + (view->posX - view->lastTickPosX) * (double)pt;
     const double vy = view->lastTickPosY + (view->posY - view->lastTickPosY) * (double)pt;
     const double vz = view->lastTickPosZ + (view->posZ - view->lastTickPosZ) * (double)pt;

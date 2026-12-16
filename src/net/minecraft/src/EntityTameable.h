@@ -3,7 +3,7 @@
 #include "EntityAnimal.h"
 
 class EntityAISit;
-class EntityLiving;
+class EntityLivingBase;
 class NBTTagCompound;
 
 // net.minecraft.src.EntityTameable
@@ -22,7 +22,7 @@ public:
 	void setSitting(bool value);
 	jstring getOwnerName() const;
 	void setOwner(const jstring &owner);
-	EntityLiving *getOwner() const;
+	EntityLivingBase *getOwner() const;
 	EntityAISit *getAISit() const;
 
 protected:

@@ -20,7 +20,7 @@ public:
 	void onUpdate() override;
 	bool handleWaterMovement() override;
 	void dealFireDamage(int_t damage) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	void writeEntityToNBT(NBTTagCompound *compound) override;
 	void readEntityFromNBT(NBTTagCompound *compound) override;
 	void onCollideWithPlayer(EntityPlayer *player) override;

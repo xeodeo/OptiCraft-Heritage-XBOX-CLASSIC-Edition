@@ -1,7 +1,7 @@
 #include "RenderSlime.h"
 #include "EntitySlime.h"
 #include "ModelBase.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Entity.h"
 #include "MathHelper.h"
 #include "platform/RenderAPI.h"
@@ -21,7 +21,7 @@ void RenderSlime::renderSlime(EntitySlime* entitySlime, double d, double d1, dou
     RenderLiving::doRenderLiving(entitySlime, d, d1, d2, f, f1);
 }
 
-void RenderSlime::doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) {
+void RenderSlime::doRenderLiving(EntityLivingBase* entityLiving, double d, double d1, double d2, float f, float f1) {
     renderSlime((EntitySlime*)entityLiving, d, d1, d2, f, f1);
 }
 
@@ -29,7 +29,7 @@ void RenderSlime::doRender(Entity* entity, double d, double d1, double d2, float
     renderSlime((EntitySlime*)entity, d, d1, d2, f, f1);
 }
 
-void RenderSlime::preRenderCallback(EntityLiving* entityLiving, float f) {
+void RenderSlime::preRenderCallback(EntityLivingBase* entityLiving, float f) {
     scaleSlime((EntitySlime*)entityLiving, f);
 }
 
@@ -45,7 +45,7 @@ void RenderSlime::scaleSlime(EntitySlime* entitySlime, float f) {
     renderScale(f3 * f1, 1.0f / f3 * f1, f3 * f1);
 }
 
-int RenderSlime::getColorMultiplier(EntityLiving* entityLiving, float f, float f1) {
+int RenderSlime::getColorMultiplier(EntityLivingBase* entityLiving, float f, float f1) {
     return getSlimeColorMultiplier((EntitySlime*)entityLiving, f, f1);
 }
 
@@ -72,7 +72,7 @@ int RenderSlime::renderSlimePassModel(EntitySlime* entitySlime, int i, float)
     return -1;
 }
 
-int RenderSlime::shouldRenderPass(EntityLiving* entityLiving, int i, float f)
+int RenderSlime::shouldRenderPass(EntityLivingBase* entityLiving, int i, float f)
 {
     return renderSlimePassModel(static_cast<EntitySlime*>(entityLiving), i, f);
 }

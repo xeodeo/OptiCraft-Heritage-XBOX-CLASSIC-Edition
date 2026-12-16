@@ -12,7 +12,7 @@ public:
 protected:
     void preRenderGhastScale(EntityGhast* entityghast, float f);
 
-    virtual void preRenderCallback(EntityLiving* entityliving, float f) override;
+    virtual void preRenderCallback(EntityLivingBase* entityliving, float f) override;
 };
 
 #endif

@@ -1,4 +1,6 @@
+#include "AttributeInstance.h"
 #include "EntityVillager.h"
+#include "SharedMonsterAttributes.h"
 
 #include <algorithm>
 #include <unordered_map>
@@ -198,8 +200,8 @@ EntityVillager::EntityVillager(World *world, int_t profession)
 	setProfession(profession);
 	texture = "/mob/villager/villager.png";
 	moveSpeed = 0.5f;
-	health = 20;
-	prevHealth = 20;
+	setHealth(getMaxHealth());
+	prevHealth = 20.0f;
 	setSize(0.6f, 1.8f);
 	if (getNavigator() != nullptr)
 	{
@@ -275,12 +277,12 @@ void EntityVillager::onLivingUpdate()
 	EntityAgeable::onLivingUpdate();
 }
 
-bool EntityVillager::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityVillager::attackEntityFrom(Entity *entity, float damage)
 {
 	return EntityAgeable::attackEntityFrom(entity, damage);
 }
 
-void EntityVillager::setRevengeTarget(EntityLiving *target)
+void EntityVillager::setRevengeTarget(EntityLivingBase *target)
 {
 	EntityAgeable::setRevengeTarget(target);
 	if (villageObj != nullptr && target != nullptr)
@@ -303,9 +305,10 @@ bool EntityVillager::isAIEnabled()
 	return true;
 }
 
-int_t EntityVillager::getMaxHealth() const
+void EntityVillager::applyEntityAttributes()
 {
-	return 20;
+	EntityAgeable::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.5);
 }
 
 void EntityVillager::updateAITick()
@@ -670,7 +673,7 @@ void EntityVillager::onDeath(Entity *entity)
 	else if (auto *thrown = dynamic_cast<EntityThrowable *>(entity))
 		responsible = thrown->getThrower();
 
-	if (auto *living = dynamic_cast<EntityLiving *>(responsible))
+	if (auto *living = EntityLivingBase::asLivingBase(responsible))
 		onDeath(DamageSource::causeMobDamage(living));
 	else
 		onDeath(DamageSource::generic);

@@ -4,7 +4,7 @@
 #include "net/minecraft/src/WorldRenderer.h"
 
 #include "java/Arithmetic.h"
-#include "net/minecraft/src/EntityLiving.h"
+#include "net/minecraft/src/EntityLivingBase.h"
 #include "net/minecraft/src/MathHelper.h"
 #include "platform/PlatformTuning.h"
 #include "platform/RenderTerrainStaging.h"
@@ -65,7 +65,7 @@ void RenderGlobal::terrainMeshRamBreakdown(RenderTerrainMeshRam &out) const
     }
 }
 
-bool RenderGlobal::trimPs2MeshCache(EntityLiving *viewer)
+bool RenderGlobal::trimPs2MeshCache(EntityLivingBase *viewer)
 {
     if (worldRenderers == nullptr || viewer == nullptr)
         return false;
@@ -172,7 +172,7 @@ int_t RenderGlobal::ps2RendererIndexAtSection(int_t sectionX, int_t sectionY, in
     return index;
 }
 
-void RenderGlobal::updatePs2SectionVisibility(EntityLiving *viewer)
+void RenderGlobal::updatePs2SectionVisibility(EntityLivingBase *viewer)
 {
 #if !PLATFORM_CPU_SECTION_OCCLUSION
     (void)viewer;
@@ -251,7 +251,7 @@ void RenderGlobal::updatePs2SectionVisibility(EntityLiving *viewer)
 
 #endif // PS2_PLATFORM
 
-bool RenderGlobal::evictStreamingBuildForUrgent(EntityLiving *viewer)
+bool RenderGlobal::evictStreamingBuildForUrgent(EntityLivingBase *viewer)
 {
     // Every staging lease is held by a streaming build. An edit next to the
     // player must not wait for one of those to finish (measured 2026-09-17:

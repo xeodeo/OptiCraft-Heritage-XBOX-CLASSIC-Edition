@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntitySpider.h"
 
 #include <cmath>
@@ -36,9 +38,11 @@ void EntitySpider::onUpdate()
 		setBesideClimbableBlock(isCollidedHorizontally);
 }
 
-int_t EntitySpider::getMaxHealth() const
+void EntitySpider::applyEntityAttributes()
 {
-	return 16;
+	EntityMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(16.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.8000000119209289);
 }
 
 double EntitySpider::getMountedYOffset()

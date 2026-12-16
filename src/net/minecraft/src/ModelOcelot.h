@@ -2,7 +2,7 @@
 
 #include "ModelBase.h"
 
-class EntityLiving;
+class EntityLivingBase;
 class ModelRenderer;
 
 // net.minecraft.src.ModelOcelot
@@ -14,7 +14,7 @@ public:
 
 	void render(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale) override;
 	void setRotationAngles(float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch, float scale) override;
-	void setLivingAnimations(EntityLiving *entity, float limbSwing, float limbSwingAmount, float partialTicks) override;
+	void setLivingAnimations(EntityLivingBase *entity, float limbSwing, float limbSwingAmount, float partialTicks) override;
 
 private:
 	ModelRenderer *backLeftLeg;

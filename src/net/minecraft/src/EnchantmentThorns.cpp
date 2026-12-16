@@ -3,7 +3,7 @@
 #include "DamageSource.h"
 #include "EnchantmentHelper.h"
 #include "Entity.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "InventoryPlayer.h"
 #include "ItemArmor.h"
@@ -38,7 +38,7 @@ int EnchantmentThorns::func_92095_b(int level, Random &random)
     return level > 10 ? level - 10 : 1 + random.nextInt(4);
 }
 
-void EnchantmentThorns::func_92096_a(Entity *attacker, EntityLiving *victim, Random &random)
+void EnchantmentThorns::func_92096_a(Entity *attacker, EntityLivingBase *victim, Random &random)
 {
     if (attacker == nullptr || victim == nullptr || Enchantment::thorns == nullptr)
         return;

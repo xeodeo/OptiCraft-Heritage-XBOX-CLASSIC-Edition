@@ -13,7 +13,7 @@ public:
 protected:
     void preRenderScale(EntityGiantZombie* entitygiantzombie, float f);
 
-    virtual void preRenderCallback(EntityLiving* entityliving, float f) override;
+    virtual void preRenderCallback(EntityLivingBase* entityliving, float f) override;
 
 private:
     float scale;

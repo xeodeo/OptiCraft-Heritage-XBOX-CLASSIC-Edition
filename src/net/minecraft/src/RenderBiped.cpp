@@ -1,6 +1,6 @@
 #include "RenderBiped.h"
 #include "ModelBiped.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "ItemStack.h"
 #include "ItemArmor.h"
 #include "EnumArmorMaterial.h"
@@ -61,7 +61,7 @@ RenderBiped::~RenderBiped()
     renderPassModel = nullptr;
 }
 
-void RenderBiped::doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1)
+void RenderBiped::doRenderLiving(EntityLivingBase* entityLiving, double d, double d1, double d2, float f, float f1)
 {
     // Java 1.5.2 RenderBiped.java:98-117 - sync held-item / sneak pose to main and armor models.
     const int heldFlag = (entityLiving != nullptr && entityLiving->getHeldItem() != nullptr) ? 1 : 0;
@@ -109,7 +109,7 @@ void RenderBiped::doRenderLiving(EntityLiving* entityLiving, double d, double d1
     }
 }
 
-int RenderBiped::shouldRenderPass(EntityLiving* entityLiving, int pass, float)
+int RenderBiped::shouldRenderPass(EntityLivingBase* entityLiving, int pass, float)
 {
     // Fast path: mobs with no armor skip all texture/model work immediately (zero overhead on unarmored crowds).
     if (entityLiving == nullptr || !entityLiving->hasAnyArmor() || pass < 0 || pass > 3)
@@ -169,7 +169,7 @@ int RenderBiped::shouldRenderPass(EntityLiving* entityLiving, int pass, float)
     return stack->isItemEnchanted() ? 15 : 1;
 }
 
-void RenderBiped::renderArmorOverlay(EntityLiving* entityLiving, int pass, float)
+void RenderBiped::renderArmorOverlay(EntityLivingBase* entityLiving, int pass, float)
 {
     if (entityLiving == nullptr || !entityLiving->hasAnyArmor() || pass < 0 || pass > 3)
         return;
@@ -187,7 +187,7 @@ void RenderBiped::renderEquippedItemTranslate() {
     renderTranslate(0.0f, 0.1875f, 0.0f);
 }
 
-void RenderBiped::renderEquippedItems(EntityLiving* entityLiving, float f) {
+void RenderBiped::renderEquippedItems(EntityLivingBase* entityLiving, float f) {
     // Java 1.5.2 RenderBiped.java:125-150 - render worn pumpkin/block or skull on head.
     ItemStack* headStack = entityLiving->getCurrentArmor(3);
     if (headStack != nullptr && headStack->isValid() && headStack->getItem() != nullptr &&

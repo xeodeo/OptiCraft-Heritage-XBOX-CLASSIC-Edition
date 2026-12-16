@@ -145,7 +145,7 @@ void EntityMinecartTNT::ignite()
     }
 }
 
-bool EntityMinecartTNT::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityMinecartTNT::attackEntityFrom(const DamageSource &source, float damage)
 {
     Entity *entity = source.getSourceOfDamage();
     EntityArrow *arrow = dynamic_cast<EntityArrow*>(entity);
@@ -178,7 +178,7 @@ bool EntityMinecartTNT::attackEntityFrom(const DamageSource &source, int_t damag
     return EntityMinecart::attackEntityFrom(source, damage);
 }
 
-bool EntityMinecartTNT::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityMinecartTNT::attackEntityFrom(Entity *entity, float damage)
 {
     EntityArrow *arrow = dynamic_cast<EntityArrow*>(entity);
     if (arrow != nullptr && arrow->isBurning())

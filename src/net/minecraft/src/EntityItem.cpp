@@ -162,7 +162,7 @@ void EntityItem::dealFireDamage(int_t i)
 	attackEntityFrom(DamageSource::inFire, i);
 }
 
-bool EntityItem::attackEntityFrom(Entity *entity, int_t i)
+bool EntityItem::attackEntityFrom(Entity *entity, float i)
 {
 	setBeenAttacked();
 	health -= i;
@@ -173,7 +173,7 @@ bool EntityItem::attackEntityFrom(Entity *entity, int_t i)
 	return false;
 }
 
-bool EntityItem::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityItem::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (getEntityItem() != nullptr && Item::netherStar != nullptr &&
 	    getEntityItem()->itemID == Item::netherStar->shiftedIndex && source.isExplosion())

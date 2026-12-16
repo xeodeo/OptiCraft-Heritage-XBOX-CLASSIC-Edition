@@ -7,7 +7,7 @@
 #include "Container.h"
 #include "TileEntity.h"
 #include "EntityPlayer.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MathHelper.h"
 #include "IInventory.h"
 #include "ItemStack.h"
@@ -143,7 +143,7 @@ TileEntity *BlockFurnace::getBlockEntity()
     return new TileEntityFurnace();
 }
 
-void BlockFurnace::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockFurnace::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
     int_t l = MathHelper::floor_double((double)((entityliving->rotationYaw * 4.0f) / 360.0f) + 0.5) & 3;
     if (l == 0) world->setBlockMetadataWithNotify(i, j, k, 2);

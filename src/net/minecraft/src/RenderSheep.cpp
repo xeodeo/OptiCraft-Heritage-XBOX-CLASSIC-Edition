@@ -1,7 +1,7 @@
 #include "RenderSheep.h"
 #include "EntitySheep.h"
 #include "ModelBase.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Entity.h"
 #include "RenderManager.h"
 #include "platform/PlatformTuning.h"
@@ -21,7 +21,7 @@ void RenderSheep::renderSheep(EntitySheep* entitySheep, double d, double d1, dou
     RenderLiving::doRenderLiving(entitySheep, d, d1, d2, f, f1);
 }
 
-void RenderSheep::doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) {
+void RenderSheep::doRenderLiving(EntityLivingBase* entityLiving, double d, double d1, double d2, float f, float f1) {
     renderSheep((EntitySheep*)entityLiving, d, d1, d2, f, f1);
 }
 
@@ -29,7 +29,7 @@ void RenderSheep::doRender(Entity* entity, double d, double d1, double d2, float
     renderSheep((EntitySheep*)entity, d, d1, d2, f, f1);
 }
 
-int RenderSheep::getColorMultiplier(EntityLiving* entityLiving, float f, float f1) {
+int RenderSheep::getColorMultiplier(EntityLivingBase* entityLiving, float f, float f1) {
     return getSheepColorMultiplier((EntitySheep*)entityLiving, f, f1);
 }
 
@@ -37,7 +37,7 @@ int RenderSheep::getSheepColorMultiplier(EntitySheep* entitySheep, float f, floa
     return entitySheep->getFleeceColor();
 }
 
-int RenderSheep::shouldRenderPass(EntityLiving* entityLiving, int i, float f) {
+int RenderSheep::shouldRenderPass(EntityLivingBase* entityLiving, int i, float f) {
     return renderSheepFurPass((EntitySheep*)entityLiving, i, f);
 }
 

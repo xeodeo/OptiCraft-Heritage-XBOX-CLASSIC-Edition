@@ -25,7 +25,7 @@ class World;
 class RenderBlocks;
 class WorldRenderer;
 class Entity;
-class EntityLiving;
+class EntityLivingBase;
 class EntityPlayer;
 class Vec3D;
 class ICamera;
@@ -83,12 +83,12 @@ public:
 	// can accumulate; see RenderTerrainMeshRam for what each bucket scales with.
 	void terrainMeshRamBreakdown(RenderTerrainMeshRam &out) const;
 #endif
-	int_t sortAndRender(EntityLiving *entityliving, int_t i, double d);
+	int_t sortAndRender(EntityLivingBase *entityliving, int_t i, double d);
 	void renderSky(float f);
 	void renderClouds(float f);
 	void renderCloudsFancy(float f);
 	bool hasCloudFog(double d, double d1, double d2, float f);
-	bool updateRenderers(EntityLiving *entityliving, bool flag);
+	bool updateRenderers(EntityLivingBase *entityliving, bool flag);
 	void drawBlockBreaking(EntityPlayer *entityplayer, MovingObjectPosition *movingobjectposition, int_t i, ItemStack *itemstack, float f);
 	void drawSelectionBox(EntityPlayer *entityplayer, MovingObjectPosition *movingobjectposition, int_t i, ItemStack *itemstack, float f);
 	void updateClouds();
@@ -123,7 +123,7 @@ private:
 #endif
 #endif
 #ifdef WII_PLATFORM
-	void evictWiiMeshCache(EntityLiving *entityliving);
+	void evictWiiMeshCache(EntityLivingBase *entityliving);
 #endif
 	void enqueueRendererUpdate(WorldRenderer *worldrenderer);
 #if defined(PS2_PLATFORM) || defined(WII_PLATFORM)
@@ -131,20 +131,20 @@ private:
 #endif
 	void dequeueRendererUpdate(WorldRenderer *worldrenderer);
 	void compactRendererUpdateQueue();
-	bool isRendererUpdateMoving(EntityLiving *entityliving);
-	bool isRendererUpdateActing(EntityLiving *entityliving) const;
+	bool isRendererUpdateMoving(EntityLivingBase *entityliving);
+	bool isRendererUpdateActing(EntityLivingBase *entityliving) const;
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
-	void updatePcLegacySectionVisibility(EntityLiving *viewer);
+	void updatePcLegacySectionVisibility(EntityLivingBase *viewer);
 	int_t pcLegacyRendererIndexAtSection(int_t sectionX, int_t sectionY, int_t sectionZ) const;
 #endif
 #if PLATFORM_PS2
-	void updatePs2SectionVisibility(EntityLiving *viewer);
+	void updatePs2SectionVisibility(EntityLivingBase *viewer);
 	int_t ps2RendererIndexAtSection(int_t sectionX, int_t sectionY, int_t sectionZ) const;
-	bool trimPs2MeshCache(EntityLiving *viewer);
-	bool evictStreamingBuildForUrgent(EntityLiving *viewer);
+	bool trimPs2MeshCache(EntityLivingBase *viewer);
+	bool evictStreamingBuildForUrgent(EntityLivingBase *viewer);
 #endif
 #if PLATFORM_XBOX
-	XboxMeshMemoryPolicy::PressureLevel trimXboxMeshCache(EntityLiving *viewer);
+	XboxMeshMemoryPolicy::PressureLevel trimXboxMeshCache(EntityLivingBase *viewer);
 #endif
 #if PLATFORM_PC || defined(XBOX_PLATFORM)
 	void checkOcclusionQueryResult(int_t i, int_t j, double playerX, double playerY, double playerZ);

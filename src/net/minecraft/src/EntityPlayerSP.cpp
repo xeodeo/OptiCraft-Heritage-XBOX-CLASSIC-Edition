@@ -1,4 +1,6 @@
+#include "AttributeInstance.h"
 #include "EntityPlayerSP.h"
+#include "SharedMonsterAttributes.h"
 #include "mods/adminmode/AdminHooks.h"
 
 #include "GameSettings.h"
@@ -283,7 +285,9 @@ float EntityPlayerSP::getFOVMultiplier()
 	float multiplier = 1.0f;
 	if (capabilities.isFlying)
 		multiplier *= 1.1f;
-	multiplier *= (landMovementFactor * getSpeedModifier() / speedOnGround + 1.0f) / 2.0f;
+	AttributeInstance *speedAttr = getEntityAttribute(SharedMonsterAttributes::movementSpeed);
+	const float moveVal = speedAttr != nullptr ? static_cast<float>(speedAttr->getAttributeValue()) : landMovementFactor;
+	multiplier *= (moveVal / speedOnGround + 1.0f) / 2.0f;
 	if (isUsingItem() && getItemInUse() != nullptr && Item::bow != nullptr && getItemInUse()->itemID == Item::bow->shiftedIndex)
 	{
 		float use = (float)getItemInUseDuration() / 20.0f;
@@ -591,21 +595,21 @@ bool EntityPlayerSP::isSneaking()
 	return movementInput != nullptr && movementInput->sneak && !sleeping;
 }
 
-void EntityPlayerSP::setHealth(int_t i)
+void EntityPlayerSP::setHealth(float hp)
 {
-	int_t j = health - i;
-	if (j <= 0)
+	const float delta = getHealth() - hp;
+	if (delta <= 0.0f)
 	{
-		setEntityHealth(i);
-		if (j < 0)
+		EntityLivingBase::setHealth(hp);
+		if (delta < 0.0f)
 			heartsLife = heartsHalvesLife / 2;
 	}
 	else
 	{
-		field_9346_af = j;
-		setEntityHealth(getHealth());
+		field_9346_af = delta;
+		prevHealth = getHealth();
 		heartsLife = heartsHalvesLife;
-		damageEntity(DamageSource::generic, j);
+		damageEntity(DamageSource::generic, delta);
 		hurtTime = maxHurtTime = 10;
 	}
 }

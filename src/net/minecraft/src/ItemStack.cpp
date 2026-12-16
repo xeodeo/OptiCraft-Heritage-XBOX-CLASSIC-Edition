@@ -2,7 +2,9 @@
 #include "Item.h"
 #include "Block.h"
 #include "EntityPlayer.h"
+#include "EntityLivingBase.h"
 #include "EntityLiving.h"
+#include "SharedMonsterAttributes.h"
 #include "World.h"
 #include "StatList.h"
 #include <sstream>
@@ -234,7 +236,7 @@ void ItemStack::damageItem(int i, Entity* entity) {
     if (!isItemStackDamageable() || entity == nullptr) {
         return;
     }
-    EntityLiving* living = dynamic_cast<EntityLiving*>(entity);
+    EntityLivingBase* living = EntityLivingBase::asLivingBase(entity);
     if (living == nullptr && entity->worldObj == nullptr) {
         return;
     }
@@ -249,7 +251,7 @@ void ItemStack::damageItem(int i, Entity* entity) {
     }
 }
 
-void ItemStack::hitEntity(EntityLiving* entityliving, EntityPlayer* entityplayer) {
+void ItemStack::hitEntity(EntityLivingBase* entityliving, EntityPlayer* entityplayer) {
     Item* item = getItem();
     if (!item) return;
     bool flag = item->hitEntity(this, entityliving, entityplayer);
@@ -272,6 +274,27 @@ int ItemStack::getDamageVsEntity(Entity* entity) {
     return item ? item->getDamageVsEntity(entity) : 1;
 }
 
+AttributeModifierList ItemStack::getAttributeModifiers() {
+    if (hasTagCompound() && stackTagCompound->hasKey("AttributeModifiers")) {
+        AttributeModifierList result;
+        NBTTagList* list = stackTagCompound->getTagList("AttributeModifiers");
+        if (list != nullptr) {
+            const int_t count = list->tagCount();
+            for (int_t i = 0; i < count; ++i) {
+                NBTTagCompound* compound = dynamic_cast<NBTTagCompound*>(list->tagAt(i));
+                if (compound == nullptr)
+                    continue;
+                AttributeModifier mod = SharedMonsterAttributes::readAttributeModifierFromNBT(compound);
+                if (mod.getID().least != 0 && mod.getID().most != 0)
+                    result.push_back(std::make_pair(compound->getString("AttributeName"), mod));
+            }
+        }
+        return result;
+    }
+    Item* item = getItem();
+    return item ? item->getItemAttributeModifiers() : AttributeModifierList();
+}
+
 bool ItemStack::canHarvestBlock(Block* block) {
     Item* item = getItem();
     return item && item->canHarvestBlock(block);
@@ -283,7 +306,7 @@ void ItemStack::onItemDestroyedByUse(EntityPlayer*) {
 void ItemStack::onItemUse(EntityPlayer* entityplayer) {
 }
 
-void ItemStack::useItemOnEntity(EntityLiving* entityliving) {
+void ItemStack::useItemOnEntity(EntityLivingBase* entityliving) {
     Item* item = getItem();
     if (item) item->useItemOnEntity(this, entityliving);
 }

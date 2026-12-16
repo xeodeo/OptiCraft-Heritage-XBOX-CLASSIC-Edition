@@ -3,7 +3,7 @@
 #include "EntityFireball.h"
 
 class World;
-class EntityLiving;
+class EntityLivingBase;
 class Explosion;
 class Block;
 class MovingObjectPosition;
@@ -14,15 +14,15 @@ class EntityWitherSkull : public EntityFireball
 {
 public:
 	explicit EntityWitherSkull(World *world);
-	EntityWitherSkull(World *world, EntityLiving *shooter, double xAcceleration, double yAcceleration, double zAcceleration);
+	EntityWitherSkull(World *world, EntityLivingBase *shooter, double xAcceleration, double yAcceleration, double zAcceleration);
 	EntityWitherSkull(World *world, double x, double y, double z, double xAcceleration, double yAcceleration, double zAcceleration);
 
 	void onUpdate() override;
 	bool isBurning() override;
 	float func_82146_a(Explosion *explosion, World *world, int_t x, int_t y, int_t z, Block *block) override;
 	bool canBeCollidedWith() override;
-	bool attackEntityFrom(Entity *entity, int_t damage) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 
 	bool isInvulnerable();
 	void setInvulnerable(bool value);

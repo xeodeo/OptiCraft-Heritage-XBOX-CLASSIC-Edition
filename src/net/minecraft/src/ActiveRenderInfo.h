@@ -1,6 +1,6 @@
 #pragma once
 
-class EntityLiving;
+class EntityLivingBase;
 class EntityPlayer;
 class Vec3D;
 class World;
@@ -10,8 +10,8 @@ class ActiveRenderInfo
 {
 public:
     static void updateRenderInfo(EntityPlayer* player, bool reverseView);
-    static Vec3D* projectViewFromEntity(EntityLiving* entity, double partialTick);
-    static int getBlockIdAtEntityViewpoint(World* world, EntityLiving* entity, float partialTick);
+    static Vec3D* projectViewFromEntity(EntityLivingBase* entity, double partialTick);
+    static int getBlockIdAtEntityViewpoint(World* world, EntityLivingBase* entity, float partialTick);
 
     static float objectX;
     static float objectY;

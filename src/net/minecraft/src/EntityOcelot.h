@@ -16,10 +16,10 @@ public:
 	int_t getEntityClassID() const override { return CLASS_ID; }
 
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 	bool attackEntityAsMob(Entity *target) override;
-	bool attackEntityFrom(Entity *source, int_t damage) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *source, float damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	bool interact(EntityPlayer *player) override;
 	EntityAnimal *spawnBabyAnimal(EntityAnimal *mate) override;
 	bool isWheat(ItemStack *itemstack) const override;

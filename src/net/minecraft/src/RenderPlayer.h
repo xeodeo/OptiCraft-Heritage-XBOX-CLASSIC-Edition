@@ -15,7 +15,7 @@ public:
 
     void renderPlayer(EntityPlayer* entityPlayer, double d, double d1, double d2, float f, float f1);
 
-    virtual void doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) override;
+    virtual void doRenderLiving(EntityLivingBase* entityLiving, double d, double d1, double d2, float f, float f1) override;
 
     virtual void doRender(Entity* entity, double d, double d1, double d2, float f, float f1) override;
 	// player: whose skin is bound (picks the 64x64/slim arm); null = classic arm.
@@ -24,22 +24,22 @@ public:
 protected:
     void renderName(EntityPlayer* entityPlayer, double d, double d1, double d2);
 
-    void passSpecialRender(EntityLiving* entityLiving, double d, double d1, double d2) override;
+    void passSpecialRender(EntityLivingBase* entityLiving, double d, double d1, double d2) override;
 
     int setArmorModel(EntityPlayer* entityPlayer, int i, float f);
 
-    int shouldRenderPass(EntityLiving* entityLiving, int i, float f) override;
-    void renderArmorOverlay(EntityLiving* entityLiving, int i, float f) override;
+    int shouldRenderPass(EntityLivingBase* entityLiving, int i, float f) override;
+    void renderArmorOverlay(EntityLivingBase* entityLiving, int i, float f) override;
 
     virtual void renderSpecials(EntityPlayer* entityPlayer, float f);
 
-    virtual void renderEquippedItems(EntityLiving* entityLiving, float f) override;
-    void renderModel(EntityLiving* entityliving, float f, float f1, float f2, float f3, float f4, float f5) override;
+    virtual void renderEquippedItems(EntityLivingBase* entityLiving, float f) override;
+    void renderModel(EntityLivingBase* entityliving, float f, float f1, float f2, float f3, float f4, float f5) override;
 
-    virtual void preRenderCallback(EntityLiving* entityLiving, float f) override;
+    virtual void preRenderCallback(EntityLivingBase* entityLiving, float f) override;
 
-    void translateEntity(EntityLiving* entityLiving, double d, double d1, double d2) override;
-    void rotateCorpse(EntityLiving* entityLiving, float f, float f1, float f2) override;
+    void translateEntity(EntityLivingBase* entityLiving, double d, double d1, double d2) override;
+    void rotateCorpse(EntityLivingBase* entityLiving, float f, float f1, float f2) override;
 
 private:
     // Model for the skin this player is drawn with: the classic 64x32

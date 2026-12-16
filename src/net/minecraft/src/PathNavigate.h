@@ -4,6 +4,7 @@
 #include "java/Type.h"
 #include "platform/PlatformTuning.h"
 
+class EntityLivingBase;
 class EntityLiving;
 class PathEntity;
 class World;
@@ -34,10 +35,11 @@ public:
 	PathEntity *getPathToXYZ(double x, double y, double z);
 	bool func_48666_a(double x, double y, double z, float speed);
 	bool tryMoveToXYZ(double x, double y, double z, float speed);
-	PathEntity *func_48679_a(EntityLiving *target);
-	PathEntity *getPathToEntityLiving(EntityLiving *target);
-	bool func_48667_a(EntityLiving *target, float speed);
-	bool tryMoveToEntityLiving(EntityLiving *target, float speed);
+	PathEntity *func_48679_a(EntityLivingBase *target);
+	PathEntity *getPathToEntityLiving(EntityLivingBase *target);
+	bool func_48667_a(EntityLivingBase *target, float speed);
+	bool tryMoveToEntityLiving(EntityLivingBase *target, float speed);
+	float getPathSearchRange() const;
 	bool setPath(PathEntity *path, float speed);
 	PathEntity *getPath() const;
 	void onUpdateNavigation();

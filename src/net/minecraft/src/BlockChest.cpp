@@ -4,7 +4,7 @@
 
 #include "AxisAlignedBB.h"
 #include "EntityItem.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityOcelot.h"
 #include "EntityPlayer.h"
 #include "IBlockAccess.h"
@@ -59,7 +59,7 @@ void BlockChest::onBlockAdded(World *world, int_t i, int_t j, int_t k)
 		unifyAdjacentChests(world, i + 1, j, k);
 }
 
-void BlockChest::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockChest::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	int_t north = world->getBlockId(i, j, k - 1);
 	int_t south = world->getBlockId(i, j, k + 1);

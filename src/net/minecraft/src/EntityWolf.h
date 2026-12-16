@@ -17,8 +17,8 @@ public:
 	int_t getEntityClassID() const override { return CLASS_ID; }
 
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const override;
-	void setAttackTarget(EntityLiving *target) override;
+	void applyEntityAttributes() override;
+	void setAttackTarget(EntityLivingBase *target) override;
 	bool attackEntityAsMob(Entity *target) override;
 	bool isWheat(ItemStack *itemstack) const override;
 	EntityAnimal *spawnBabyAnimal(EntityAnimal *mate) override;
@@ -63,8 +63,8 @@ protected:
 	bool isMovementCeased() override;
 
 public:
-	bool attackEntityFrom(Entity *entity, int_t i) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float i) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 
 protected:
 	Entity *findPlayerToAttack() override;

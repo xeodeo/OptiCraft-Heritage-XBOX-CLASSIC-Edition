@@ -5,11 +5,11 @@
 #include <algorithm>
 
 class WorldRenderer;
-class EntityLiving;
+class EntityLivingBase;
 
 class RenderSorter {
 public:
-    RenderSorter(EntityLiving* entityLiving);
+    RenderSorter(EntityLivingBase* entityLiving);
 
     int doCompare(WorldRenderer* worldrenderer, WorldRenderer* worldrenderer1);
 
@@ -18,7 +18,7 @@ public:
     bool operator()(WorldRenderer* worldrenderer, WorldRenderer* worldrenderer1);
 
 private:
-    EntityLiving* baseEntity;
+    EntityLivingBase* baseEntity;
 };
 
 #endif

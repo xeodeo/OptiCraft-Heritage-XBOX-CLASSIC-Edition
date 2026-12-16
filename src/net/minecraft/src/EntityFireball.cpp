@@ -6,7 +6,7 @@
 
 #include "AxisAlignedBB.h"
 #include "DamageSource.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MathHelper.h"
 #include "MovingObjectPosition.h"
 #include "NBTTagCompound.h"
@@ -40,7 +40,7 @@ EntityFireball::EntityFireball(World *world, double x, double y, double z,
 	}
 }
 
-EntityFireball::EntityFireball(World *world, EntityLiving *shooter,
+EntityFireball::EntityFireball(World *world, EntityLivingBase *shooter,
 	double xAcceleration, double yAcceleration, double zAcceleration)
 	: EntityFireball(world)
 {
@@ -73,13 +73,13 @@ float EntityFireball::getMotionFactor()
 	return 0.95f;
 }
 
-void EntityFireball::setShootingEntity(EntityLiving *shooter)
+void EntityFireball::setShootingEntity(EntityLivingBase *shooter)
 {
 	shootingEntity = shooter;
 	shootingEntityId = shooter != nullptr ? shooter->entityId : -1;
 }
 
-EntityLiving *EntityFireball::getShootingEntity()
+EntityLivingBase *EntityFireball::getShootingEntity()
 {
 	if (worldObj == nullptr || shootingEntityId < 0)
 	{
@@ -87,7 +87,7 @@ EntityLiving *EntityFireball::getShootingEntity()
 		return nullptr;
 	}
 	Entity *entity = worldObj->getEntityByID(shootingEntityId);
-	shootingEntity = entity != nullptr && entity->isLiving() ? static_cast<EntityLiving *>(entity) : nullptr;
+	shootingEntity = entity != nullptr && entity->isLiving() ? static_cast<EntityLivingBase *>(entity) : nullptr;
 	return shootingEntity;
 }
 
@@ -100,7 +100,7 @@ bool EntityFireball::isInRangeToRenderDist(double distance)
 
 void EntityFireball::onUpdate()
 {
-	EntityLiving *shooter = getShootingEntity();
+	EntityLivingBase *shooter = getShootingEntity();
 	if (!worldObj->multiplayerWorld && ((shootingEntityId >= 0 && (shooter == nullptr || shooter->isDead)) ||
 		!worldObj->blockExists(JavaArithmetic::doubleToInt(posX), JavaArithmetic::doubleToInt(posY), JavaArithmetic::doubleToInt(posZ))))
 	{
@@ -220,7 +220,7 @@ void EntityFireball::onImpact(MovingObjectPosition *hit)
 {
 	if (worldObj->multiplayerWorld || hit == nullptr)
 		return;
-	EntityLiving *shooter = getShootingEntity();
+	EntityLivingBase *shooter = getShootingEntity();
 	if (hit->entityHit != nullptr)
 	{
 		DamageSource source = DamageSource::causeFireballDamage(this, shooter);
@@ -259,7 +259,7 @@ float EntityFireball::getCollisionBorderSize()
 	return 1.0f;
 }
 
-bool EntityFireball::attackEntityFrom(Entity *entity, int_t)
+bool EntityFireball::attackEntityFrom(Entity *entity, float)
 {
 	setBeenAttacked();
 	if (entity == nullptr)
@@ -275,11 +275,11 @@ bool EntityFireball::attackEntityFrom(Entity *entity, int_t)
 		accelerationZ = motionZ * 0.1;
 	}
 	if (entity->isLiving())
-		setShootingEntity(static_cast<EntityLiving *>(entity));
+		setShootingEntity(static_cast<EntityLivingBase *>(entity));
 	return true;
 }
 
-bool EntityFireball::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityFireball::attackEntityFrom(const DamageSource &source, float damage)
 {
 	return attackEntityFrom(source.getEntity(), damage);
 }

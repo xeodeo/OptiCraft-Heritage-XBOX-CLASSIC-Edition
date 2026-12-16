@@ -23,7 +23,7 @@ class Entity;
 class WorldSettings;
 class RenderGlobal;
 class EntityPlayerSP;
-class EntityLiving;
+class EntityLivingBase;
 class EffectRenderer;
 class RenderEngine;
 class FontRenderer;
@@ -204,7 +204,7 @@ public:
     EntityPlayerSP *thePlayer;
     EntityPlayerSP *thePlayerOne;
     EntityPlayerSP *thePlayer2;
-    EntityLiving *renderViewEntity;
+    EntityLivingBase *renderViewEntity;
     EffectRenderer *effectRenderer;
     Session *session;
     std::string minecraftUri;

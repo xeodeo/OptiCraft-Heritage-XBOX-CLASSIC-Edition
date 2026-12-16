@@ -32,7 +32,7 @@ RenderPiglin::~RenderPiglin()
     delete armorInner;
 }
 
-void RenderPiglin::renderModel(EntityLiving *entity, float f, float f1, float f2, float f3, float f4, float f5)
+void RenderPiglin::renderModel(EntityLivingBase *entity, float f, float f1, float f2, float f3, float f4, float f5)
 {
     const int texture = NewFeatures::entityTextureId(brute ? NewFeatures::ENTITY_PIGLIN_BRUTE : NewFeatures::ENTITY_PIGLIN);
     if (texture <= 0)
@@ -44,7 +44,7 @@ void RenderPiglin::renderModel(EntityLiving *entity, float f, float f1, float f2
         mainModel->setRotationAngles(f, f1, f2, f3, f4, f5);
 }
 
-void RenderPiglin::rotateCorpse(EntityLiving *entity, float f, float f1, float f2)
+void RenderPiglin::rotateCorpse(EntityLivingBase *entity, float f, float f1, float f2)
 {
     // LivingEntityRenderer.setupRotations: isShaking adds
     // cos(tickCount * 3.25) * PI * 0.4 to the body rotation.
@@ -54,7 +54,7 @@ void RenderPiglin::rotateCorpse(EntityLiving *entity, float f, float f1, float f
     RenderLiving::rotateCorpse(entity, f, f1, f2);
 }
 
-int RenderPiglin::shouldRenderPass(EntityLiving *entity, int pass, float)
+int RenderPiglin::shouldRenderPass(EntityLivingBase *entity, int pass, float)
 {
     // HumanoidArmorLayer: pass 0 head, 1 chest, 2 legs (inner model), 3 feet,
     // with the same armour textures RenderPlayer.setArmorModel binds.
@@ -106,7 +106,7 @@ int RenderPiglin::shouldRenderPass(EntityLiving *entity, int pass, float)
     return stack->isItemEnchanted() ? 15 : 1;
 }
 
-void RenderPiglin::renderEquippedItems(EntityLiving *entity, float)
+void RenderPiglin::renderEquippedItems(EntityLivingBase *entity, float)
 {
     // ItemInHandLayer.render: right arm = main hand, left arm = off hand.
     EntityAbstractPiglin *p = dynamic_cast<EntityAbstractPiglin *>(entity);
@@ -127,7 +127,7 @@ void RenderPiglin::renderEquippedItems(EntityLiving *entity, float)
     renderPopMatrix();
 }
 
-void RenderPiglin::renderArmWithItem(EntityLiving *entity, ItemStack *stack, bool left)
+void RenderPiglin::renderArmWithItem(EntityLivingBase *entity, ItemStack *stack, bool left)
 {
     if (stack == nullptr || stack->stackSize <= 0 || !stack->isValid())
         return;

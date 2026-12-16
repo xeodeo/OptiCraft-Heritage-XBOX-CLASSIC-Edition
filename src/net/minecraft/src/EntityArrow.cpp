@@ -14,7 +14,7 @@
 #include "BlockFire.h"
 #include "DamageSource.h"
 #include "EntityEnderman.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "Material.h"
 #include "InventoryPlayer.h"
@@ -46,12 +46,12 @@ EntityArrow::EntityArrow(World *world, double x, double y, double z)
 	yOffset = 0.0f;
 }
 
-EntityArrow::EntityArrow(World *world, EntityLiving *shooter)
+EntityArrow::EntityArrow(World *world, EntityLivingBase *shooter)
 	: EntityArrow(world, shooter, 1.0f)
 {
 }
 
-EntityArrow::EntityArrow(World *world, EntityLiving *shooter, float velocity)
+EntityArrow::EntityArrow(World *world, EntityLivingBase *shooter, float velocity)
 	: EntityArrow(world)
 {
 	if (shooter == nullptr)
@@ -96,7 +96,7 @@ EntityArrow::EntityArrow(World *world, EntityLiving *shooter, float velocity)
 	setArrowHeading(motionX, motionY, motionZ, velocity * 1.5f, 1.0f);
 }
 
-EntityArrow::EntityArrow(World *world, EntityLiving *shooter, EntityLiving *target, float speed, float spread)
+EntityArrow::EntityArrow(World *world, EntityLivingBase *shooter, EntityLivingBase *target, float speed, float spread)
 	: EntityArrow(world)
 {
 	setSize(0.6f, 1.8f);
@@ -132,13 +132,13 @@ void EntityArrow::entityInit()
 {
 }
 
-void EntityArrow::setShootingEntity(EntityLiving *shooter)
+void EntityArrow::setShootingEntity(EntityLivingBase *shooter)
 {
 	owner = shooter;
 	shootingEntityId = shooter != nullptr ? shooter->entityId : -1;
 }
 
-EntityLiving *EntityArrow::getShootingEntity()
+EntityLivingBase *EntityArrow::getShootingEntity()
 {
 	// Never read the cached pointer: when the shooter dies or its chunk unloads
 	// it is freed, and owner->entityId read freed memory. Xbox 10-12-2026:
@@ -152,7 +152,7 @@ EntityLiving *EntityArrow::getShootingEntity()
 	}
 
 	Entity *entity = worldObj->getEntityByID(shootingEntityId);
-	owner = entity != nullptr && entity->isLiving() ? static_cast<EntityLiving *>(entity) : nullptr;
+	owner = entity != nullptr && entity->isLiving() ? static_cast<EntityLivingBase *>(entity) : nullptr;
 	return owner;
 }
 
@@ -215,7 +215,7 @@ void EntityArrow::setVelocity(double x, double y, double z)
 void EntityArrow::onUpdate()
 {
 	Entity::onUpdate();
-	EntityLiving *shooter = getShootingEntity();
+	EntityLivingBase *shooter = getShootingEntity();
 
 	if (prevRotationPitch == 0.0f && prevRotationYaw == 0.0f)
 	{
@@ -381,7 +381,7 @@ void EntityArrow::onUpdate()
 	doBlockCollisions();
 }
 
-Entity *EntityArrow::findHitEntity(Vec3D *start, Vec3D *end, EntityLiving *shooter)
+Entity *EntityArrow::findHitEntity(Vec3D *start, Vec3D *end, EntityLivingBase *shooter)
 {
 	Entity *closestEntity = nullptr;
 	double closestDistance = 0.0;
@@ -416,7 +416,7 @@ const char *EntityArrow::hitSoundName() const
 	return crossbowHitSound ? "item.crossbow.hit" : "random.bowhit";
 }
 
-void EntityArrow::onArrowHit(MovingObjectPosition *hit, EntityLiving *shooter)
+void EntityArrow::onArrowHit(MovingObjectPosition *hit, EntityLivingBase *shooter)
 {
 	if (hit->entityHit != nullptr)
 	{
@@ -448,7 +448,7 @@ void EntityArrow::onArrowHit(MovingObjectPosition *hit, EntityLiving *shooter)
 		{
 			if (hit->entityHit->isLiving())
 			{
-				EntityLiving *living = static_cast<EntityLiving *>(hit->entityHit);
+				EntityLivingBase *living = static_cast<EntityLivingBase *>(hit->entityHit);
 				++living->arrowHitTempCounter;
 				if (knockbackStrength > 0)
 				{
@@ -601,7 +601,7 @@ Item *EntityArrow::getArrowItem()
 	return Item::arrow;
 }
 
-void EntityArrow::doPostHurtEffects(EntityLiving *)
+void EntityArrow::doPostHurtEffects(EntityLivingBase *)
 {
 }
 

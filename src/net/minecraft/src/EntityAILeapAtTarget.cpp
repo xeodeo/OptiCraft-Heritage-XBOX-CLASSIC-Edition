@@ -11,11 +11,11 @@ EntityAILeapAtTarget::EntityAILeapAtTarget(EntityLiving *entity, float verticalM
 	setMutexBits(5);
 }
 
-EntityLiving *EntityAILeapAtTarget::resolveTarget() const
+EntityLivingBase *EntityAILeapAtTarget::resolveTarget() const
 {
 	if (leaper == nullptr || leaper->worldObj == nullptr || targetEntityId < 0)
 		return nullptr;
-	return dynamic_cast<EntityLiving *>(leaper->worldObj->getEntityByID(targetEntityId));
+	return EntityLivingBase::asLivingBase(leaper->worldObj->getEntityByID(targetEntityId));
 }
 
 bool EntityAILeapAtTarget::shouldExecute()
@@ -23,7 +23,7 @@ bool EntityAILeapAtTarget::shouldExecute()
 	targetEntityId = -1;
 	if (leaper == nullptr)
 		return false;
-	EntityLiving *target = leaper->getAttackTarget();
+	EntityLivingBase *target = leaper->getAttackTarget();
 	if (target == nullptr)
 		return false;
 	double distanceSq = leaper->getDistanceSqToEntity(target);
@@ -40,7 +40,7 @@ bool EntityAILeapAtTarget::continueExecuting()
 
 void EntityAILeapAtTarget::startExecuting()
 {
-	EntityLiving *target = resolveTarget();
+	EntityLivingBase *target = resolveTarget();
 	if (leaper == nullptr || target == nullptr)
 		return;
 #if PLATFORM_FLOAT_ENTITY_AI_MATH

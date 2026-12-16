@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityEnderman.h"
 #include "java/Arithmetic.h"
 #include "platform/Log.h"
@@ -39,9 +41,12 @@ EntityEnderman::EntityEnderman(World *world)
 	setHealth(getMaxHealth());
 }
 
-int_t EntityEnderman::getMaxHealth() const
+void EntityEnderman::applyEntityAttributes()
 {
-	return 40;
+	EntityMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(40.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.30000001192092896);
+	getEntityAttribute(SharedMonsterAttributes::attackDamage)->setAttribute(7.0);
 }
 
 void EntityEnderman::entityInit()
@@ -419,7 +424,7 @@ void EntityEnderman::setScreaming(bool screaming)
 	dataWatcher->updateObject(18, static_cast<byte_t>(screaming ? 1 : 0));
 }
 
-bool EntityEnderman::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityEnderman::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (isEntityInvulnerable())
 		return false;

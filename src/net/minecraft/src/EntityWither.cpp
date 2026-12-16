@@ -1,4 +1,6 @@
+#include "AttributeInstance.h"
 #include "EntityWither.h"
+#include "SharedMonsterAttributes.h"
 
 #include <cmath>
 #include <vector>
@@ -41,7 +43,7 @@ double randomInRange(Random &random, double min, double max)
 
 bool EntityWither::attackEntitySelector(Entity *entity)
 {
-	EntityLiving *living = dynamic_cast<EntityLiving *>(entity);
+	EntityLivingBase *living = EntityLivingBase::asLivingBase(entity);
 	return living != nullptr && living->getCreatureAttribute() != EnumCreatureAttribute::UNDEAD;
 }
 
@@ -67,7 +69,7 @@ EntityWither::EntityWither(World *world)
 	tasks.addTask(6, new EntityAIWatchClosest(this, typeid(EntityPlayer), 8.0f));
 	tasks.addTask(7, new EntityAILookIdle(this));
 	targetTasks.addTask(1, new EntityAIHurtByTarget(this, false));
-	targetTasks.addTask(2, new EntityAINearestAttackableTarget(this, typeid(EntityLiving), 30.0f, 0, false, false,
+	targetTasks.addTask(2, new EntityAINearestAttackableTarget(this, typeid(EntityLivingBase), 30.0f, 0, false, false,
 		&EntityWither::attackEntitySelector));
 	experienceValue = 50;
 }
@@ -92,7 +94,7 @@ void EntityWither::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 {
 	EntityMob::readEntityFromNBT(nbttagcompound);
 	func_82215_s(nbttagcompound->getInteger("Invul"));
-	dataWatcher->updateObject(16, health);
+	dataWatcher->updateObject(16, MathHelper::ceiling_float_int(getHealth()));
 }
 
 float EntityWither::getShadowSize()
@@ -116,7 +118,7 @@ void EntityWither::onLivingUpdate()
 	const uint64_t witherTickStartUs = PlatformCompat::getMonotonicMicros();
 #endif
 	if (!worldObj->multiplayerWorld)
-		dataWatcher->updateObject(16, health);
+		dataWatcher->updateObject(16, MathHelper::ceiling_float_int(getHealth()));
 
 	motionY *= static_cast<double>(0.6f);
 	if (!worldObj->multiplayerWorld && getWatchedTargetId(0) > 0)
@@ -258,7 +260,7 @@ void EntityWither::updateAITasks()
 	// share the filtered list within this tick so we never run the same chunk-entity
 	// scan twice on the same tick.
 	bool sideCandidatesQueried = false;
-	std::vector<EntityLiving *> sharedSideCandidates;
+	std::vector<EntityLivingBase *> sharedSideCandidates;
 
 	for (int_t head = 1; head < 3; ++head)
 	{
@@ -281,7 +283,7 @@ void EntityWither::updateAITasks()
 		if (targetId > 0)
 		{
 			Entity *target = worldObj->getEntityByID(targetId);
-			EntityLiving *living = dynamic_cast<EntityLiving *>(target);
+			EntityLivingBase *living = EntityLivingBase::asLivingBase(target);
 			if (living != nullptr && living->isEntityAlive() && !(getDistanceSqToEntity(living) > 900.0) &&
 				canEntityBeSeen(living))
 			{
@@ -302,21 +304,21 @@ void EntityWither::updateAITasks()
 #if MC_LOG_LEVEL > 0
 				++sideHeadQueries;
 #endif
-				const std::vector<Entity *> &rawCandidates = worldObj->getEntitiesWithinAABB(typeid(EntityLiving),
+				const std::vector<Entity *> &rawCandidates = worldObj->getEntitiesWithinAABB(typeid(EntityLivingBase),
 					boundingBox->expand(20.0, 8.0, 20.0));
 				sharedSideCandidates.reserve(rawCandidates.size());
 				for (Entity *candidate : rawCandidates)
 				{
 					if (attackEntitySelector(candidate))
-						sharedSideCandidates.push_back(static_cast<EntityLiving *>(candidate));
+						sharedSideCandidates.push_back(static_cast<EntityLivingBase *>(candidate));
 				}
 			}
 
-			std::vector<EntityLiving *> candidates = sharedSideCandidates;
+			std::vector<EntityLivingBase *> candidates = sharedSideCandidates;
 			for (int_t tries = 0; tries < 10 && !candidates.empty(); ++tries)
 			{
 				const int_t pick = rand.nextInt(static_cast<int_t>(candidates.size()));
-				EntityLiving *living = candidates[static_cast<std::size_t>(pick)];
+				EntityLivingBase *living = candidates[static_cast<std::size_t>(pick)];
 				if (living != this && living->isEntityAlive() && canEntityBeSeen(living))
 				{
 					EntityPlayer *player = dynamic_cast<EntityPlayer *>(living);
@@ -329,7 +331,7 @@ void EntityWither::updateAITasks()
 		}
 	}
 
-	EntityLiving *attackTarget = getAttackTarget();
+	EntityLivingBase *attackTarget = getAttackTarget();
 	func_82211_c(0, attackTarget != nullptr ? attackTarget->entityId : 0);
 
 	if (field_82222_j > 0)
@@ -479,7 +481,7 @@ float EntityWither::func_82204_b(float current, float target, float maxStep) con
 	return current + delta;
 }
 
-void EntityWither::func_82216_a(int_t head, EntityLiving *target)
+void EntityWither::func_82216_a(int_t head, EntityLivingBase *target)
 {
 	func_82209_a(head, target->posX, target->posY + static_cast<double>(target->getEyeHeight()) * 0.5, target->posZ,
 		head == 0 && rand.nextFloat() < 0.001f);
@@ -500,14 +502,14 @@ void EntityWither::func_82209_a(int_t head, double x, double y, double z, bool i
 	worldObj->spawnEntityInWorld(skull);
 }
 
-void EntityWither::attackEntityWithRangedAttack(EntityLiving *target, float distanceFactor)
+void EntityWither::attackEntityWithRangedAttack(EntityLivingBase *target, float distanceFactor)
 {
 	(void)distanceFactor;
 	if (target != nullptr)
 		func_82216_a(0, target);
 }
 
-bool EntityWither::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityWither::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (isEntityInvulnerable())
 		return false;
@@ -520,7 +522,7 @@ bool EntityWither::attackEntityFrom(const DamageSource &source, int_t damage)
 		return false;
 
 	Entity *attacker = source.getEntity();
-	EntityLiving *livingAttacker = dynamic_cast<EntityLiving *>(attacker);
+	EntityLivingBase *livingAttacker = EntityLivingBase::asLivingBase(attacker);
 	if (livingAttacker != nullptr && dynamic_cast<EntityPlayer *>(attacker) == nullptr &&
 		livingAttacker->getCreatureAttribute() == getCreatureAttribute())
 		return false;
@@ -577,9 +579,12 @@ bool EntityWither::isAIEnabled()
 	return true;
 }
 
-int_t EntityWither::getMaxHealth() const
+void EntityWither::applyEntityAttributes()
 {
-	return 300;
+	EntityMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(300.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.6000000238418579);
+	getEntityAttribute(SharedMonsterAttributes::followRange)->setAttribute(40.0);
 }
 
 float EntityWither::func_82207_a(int_t head) const

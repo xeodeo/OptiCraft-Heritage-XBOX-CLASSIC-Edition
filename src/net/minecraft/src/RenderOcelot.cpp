@@ -8,7 +8,7 @@ RenderOcelot::RenderOcelot(ModelBase *model, float size)
 {
 }
 
-void RenderOcelot::doRenderLiving(EntityLiving *entity, double x, double y, double z, float yaw, float partialTicks)
+void RenderOcelot::doRenderLiving(EntityLivingBase *entity, double x, double y, double z, float yaw, float partialTicks)
 {
 	RenderLiving::doRenderLiving(entity, x, y, z, yaw, partialTicks);
 }
@@ -18,7 +18,7 @@ void RenderOcelot::doRender(Entity *entity, double x, double y, double z, float 
 	doRenderLiving(static_cast<EntityOcelot *>(entity), x, y, z, yaw, partialTicks);
 }
 
-void RenderOcelot::preRenderCallback(EntityLiving *entity, float)
+void RenderOcelot::preRenderCallback(EntityLivingBase *entity, float)
 {
 	EntityOcelot *ocelot = dynamic_cast<EntityOcelot *>(entity);
 	if (ocelot != nullptr && ocelot->isTamed())

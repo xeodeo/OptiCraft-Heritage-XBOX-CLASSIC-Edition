@@ -2,7 +2,7 @@
 #include "EntityPiglin.h"
 
 #include "Block.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "InventoryEnderChest.h"
 #include "Material.h"
@@ -24,7 +24,7 @@ int_t BlockEnderChest::idDropped(int_t metadata, Random &random)
 	return Block::obsidian != nullptr ? Block::obsidian->blockID : 49;
 }
 
-void BlockEnderChest::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockEnderChest::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	byte_t side = 0;
 	const int_t rot = MathHelper::floor_double((double)(entityliving->rotationYaw * 4.0f / 360.0f) + 0.5) & 3;

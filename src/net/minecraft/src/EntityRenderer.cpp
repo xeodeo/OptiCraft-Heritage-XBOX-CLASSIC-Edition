@@ -14,7 +14,7 @@
 #include "Minecraft.h"
 #include "Gui.h"
 #include "ItemRenderer.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Potion.h"
 #include "PotionEffect.h"
 #include "MouseFilter.h"
@@ -795,7 +795,7 @@ float EntityRenderer::getFOVModifier(float partialTicks, bool applyFovModifiers)
     if (debugViewDirection > 0)
         return 90.0f;
 
-    EntityLiving *entityliving = mc->renderViewEntity;
+    EntityLivingBase *entityliving = mc->renderViewEntity;
     float fov = 70.0f;
     if (applyFovModifiers)
     {
@@ -837,7 +837,7 @@ float EntityRenderer::getFOVModifier(float partialTicks, bool applyFovModifiers)
         mouseFilterYAxis = new MouseFilter();
     }
 
-    if (entityliving->health <= 0)
+    if (entityliving->getHealth() <= 0.0f)
     {
         const float deathTime = (float)entityliving->deathTime + partialTicks;
         fov /= (1.0f - 500.0f / (deathTime + 500.0f)) * 2.0f + 1.0f;
@@ -855,10 +855,10 @@ float EntityRenderer::getFOVModifier(float partialTicks, bool applyFovModifiers)
 
 void EntityRenderer::hurtCameraEffect(float partialTicks)
 {
-    EntityLiving* entityliving = mc->renderViewEntity;
+    EntityLivingBase* entityliving = mc->renderViewEntity;
     float hurtTime = (float)entityliving->hurtTime - partialTicks;
     
-    if (entityliving->health <= 0)
+    if (entityliving->getHealth() <= 0.0f)
     {
         float deathTime = (float)entityliving->deathTime + partialTicks;
         renderRotate(40.0f - 8000.0f / (deathTime + 200.0f), 0.0f, 0.0f, 1.0f);
@@ -910,7 +910,7 @@ void EntityRenderer::setupViewBobbing(float partialTicks)
 
 void EntityRenderer::orientCamera(float partialTicks)
 {
-    EntityLiving* entityliving = mc->renderViewEntity;
+    EntityLivingBase* entityliving = mc->renderViewEntity;
     float eyeHeight = entityliving->yOffset - 1.62f;
     
 #if PLATFORM_FLOAT_VERTEX_MATH
@@ -1655,7 +1655,7 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
 void EntityRenderer::renderSplitScreen(float partialTicks, int64_t renderTimeLimitNano)
 {
     EntityPlayerSP *entryPlayer = mc->thePlayer;
-    EntityLiving *entryViewEntity = mc->renderViewEntity;
+    EntityLivingBase *entryViewEntity = mc->renderViewEntity;
     EntityPlayerSP *p1 = mc->thePlayerOne ? mc->thePlayerOne : mc->thePlayer;
     EntityPlayerSP *p2 = mc->thePlayer2;
     if (p1 == nullptr || p2 == nullptr)
@@ -1807,7 +1807,7 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
     mc->objectMouseOver = nullptr;
 #endif
     
-    EntityLiving* entityliving = mc->renderViewEntity;
+    EntityLivingBase* entityliving = mc->renderViewEntity;
     RenderGlobal* renderglobal = mc->renderGlobal;
     EffectRenderer* effectrenderer = mc->effectRenderer;
     
@@ -2350,7 +2350,7 @@ void EntityRenderer::addRainParticles()
 
     random.setSeed(static_cast<long_t>(rendererUpdateCount) * 312987231LL);
 
-    EntityLiving* entity = mc->renderViewEntity;
+    EntityLivingBase* entity = mc->renderViewEntity;
     World* world = mc->theWorld;
     const int_t centerX = MathHelper::floor_double(entity->posX);
     const int_t centerY = MathHelper::floor_double(entity->posY);
@@ -2550,7 +2550,7 @@ void EntityRenderer::renderRainSnow(float partialTicks)
         rainCoordsInitialized = true;
     }
 
-    EntityLiving* entity = mc->renderViewEntity;
+    EntityLivingBase* entity = mc->renderViewEntity;
     World* world = mc->theWorld;
     const int_t centerX = MathHelper::floor_double(entity->posX);
     const int_t centerY = MathHelper::floor_double(entity->posY);
@@ -2880,7 +2880,7 @@ void EntityRenderer::setupOverlayRendering()
 void EntityRenderer::updateFogColor(float partialTicks)
 {
     World *world = mc->theWorld;
-    EntityLiving *entityliving = mc->renderViewEntity;
+    EntityLivingBase *entityliving = mc->renderViewEntity;
 
     float fogDistanceFactor = 1.0f / (float)(4 - mc->gameSettings->renderDistance);
 #if PLATFORM_XBOX
@@ -3041,7 +3041,7 @@ void EntityRenderer::updateFogColor(float partialTicks)
 
 void EntityRenderer::setupFog(int fogMode, float partialTicks)
 {
-    EntityLiving *entityliving = mc->renderViewEntity;
+    EntityLivingBase *entityliving = mc->renderViewEntity;
     EntityPlayer *player = dynamic_cast<EntityPlayer *>(entityliving);
     const bool creativeMode = player != nullptr && player->capabilities.isCreativeMode;
 

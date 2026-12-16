@@ -2,7 +2,7 @@
 
 class Minecraft;
 class ItemStack;
-class EntityLiving;
+class EntityLivingBase;
 class EntityPlayerSP;
 class RenderBlocks;
 class MapItemRenderer;
@@ -25,10 +25,10 @@ public:
     ItemRenderer(Minecraft* minecraft);
     ~ItemRenderer();
 
-    void renderItem(EntityLiving* entityliving, ItemStack* itemstack);
-    void renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass);
+    void renderItem(EntityLivingBase* entityliving, ItemStack* itemstack);
+    void renderItem(EntityLivingBase* entityliving, ItemStack* itemstack, int renderPass);
     // A flat item with a 1.16.5 model transform instead of the 1.5.2 one (leftHand mirrors for offhand).
-    void renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass, const ItemTransform1165* display, bool leftHand = false);
+    void renderItem(EntityLivingBase* entityliving, ItemStack* itemstack, int renderPass, const ItemTransform1165* display, bool leftHand = false);
     void renderItemInFirstPerson(float f);
     void renderOverlays(float f);
     void updateEquippedItem();

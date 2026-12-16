@@ -9,7 +9,7 @@ class RenderBlaze : public RenderLiving
 {
 public:
     RenderBlaze();
-    void doRenderLiving(EntityLiving* entity, double x, double y, double z, float yaw, float partialTick) override;
+    void doRenderLiving(EntityLivingBase* entity, double x, double y, double z, float yaw, float partialTick) override;
     void doRender(Entity* entity, double x, double y, double z, float yaw, float partialTick) override;
 
 private:

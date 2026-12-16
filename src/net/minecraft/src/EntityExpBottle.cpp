@@ -12,7 +12,7 @@ EntityExpBottle::EntityExpBottle(World *world)
 {
 }
 
-EntityExpBottle::EntityExpBottle(World *world, EntityLiving *thrower)
+EntityExpBottle::EntityExpBottle(World *world, EntityLivingBase *thrower)
     : EntityThrowable(world, thrower)
 {
 }

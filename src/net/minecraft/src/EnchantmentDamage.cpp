@@ -1,5 +1,5 @@
 #include "EnchantmentDamage.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "ItemAxe.h"
 #include "ItemStack.h"
 #include "MathHelper.h"
@@ -16,7 +16,7 @@ EnchantmentDamage::EnchantmentDamage(int id, int weight, int typeValue) : Enchan
 int EnchantmentDamage::getMinEnchantability(int level) const { return kBaseEnchantability[damageType] + (level - 1) * kLevelEnchantability[damageType]; }
 int EnchantmentDamage::getMaxEnchantability(int level) const { return getMinEnchantability(level) + kThresholdEnchantability[damageType]; }
 int EnchantmentDamage::getMaxLevel() const { return 5; }
-int EnchantmentDamage::calcModifierLiving(int level, EntityLiving *living) const
+int EnchantmentDamage::calcModifierLiving(int level, EntityLivingBase *living) const
 {
     if (damageType == 0) return MathHelper::floor_float(static_cast<float>(level) * 2.75f);
     if (living == nullptr) return 0;

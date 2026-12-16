@@ -4,7 +4,7 @@
 #include "Block.h"
 #include "EntityTNTPrimed.h"
 #include "EntityArrow.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "ItemStack.h"
 #include "EntityPlayer.h"
 #include "Item.h"
@@ -56,7 +56,7 @@ void BlockTNT::onBlockDestroyedByPlayer(World *world, int_t i, int_t j, int_t k,
 	primeTnt(world, i, j, k, l, nullptr);
 }
 
-void BlockTNT::primeTnt(World *world, int_t i, int_t j, int_t k, int_t l, EntityLiving *igniter)
+void BlockTNT::primeTnt(World *world, int_t i, int_t j, int_t k, int_t l, EntityLivingBase *igniter)
 {
 	if (world->multiplayerWorld) return;
 	if ((l & 1) == 0)

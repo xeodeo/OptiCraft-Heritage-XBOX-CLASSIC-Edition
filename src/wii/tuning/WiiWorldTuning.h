@@ -287,7 +287,7 @@
 // physics, timers and rendering still run every tick, only
 // EntityCreature::updatePlayerActionState is staggered. NEAR is half the
 // entity render radius below; a mob further than that is small on screen and
-// its path work is not. Divisors are powers of two (EntityLiving masks them).
+// its path work is not. Divisors are powers of two (EntityLivingBase masks them).
 #undef  PLATFORM_ENTITY_AI_NEAR_RADIUS_BLOCKS
 #define PLATFORM_ENTITY_AI_NEAR_RADIUS_BLOCKS    24.0f
 #undef  PLATFORM_ENTITY_AI_FAR_RADIUS_BLOCKS

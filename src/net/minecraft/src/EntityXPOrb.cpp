@@ -135,7 +135,7 @@ void EntityXPOrb::dealFireDamage(int_t damage)
 	attackEntityFrom(DamageSource::inFire, damage);
 }
 
-bool EntityXPOrb::attackEntityFrom(const DamageSource &, int_t damage)
+bool EntityXPOrb::attackEntityFrom(const DamageSource &, float damage)
 {
 	setBeenAttacked();
 	xpOrbHealth -= damage;

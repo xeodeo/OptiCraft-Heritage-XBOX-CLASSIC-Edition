@@ -18,8 +18,8 @@ public:
     void fall(float dist) override;
     void onActivatorRailPass(int_t x, int_t y, int_t z, bool powered) override;
     void handleHealthUpdate(byte_t id) override;
-    bool attackEntityFrom(const DamageSource &source, int_t damage) override;
-    bool attackEntityFrom(Entity *entity, int_t damage) override;
+    bool attackEntityFrom(const DamageSource &source, float damage) override;
+    bool attackEntityFrom(Entity *entity, float damage) override;
 
     void ignite();
     int_t func_94104_d() const { return minecartTNTFuse; }

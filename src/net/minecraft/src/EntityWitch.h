@@ -5,7 +5,7 @@
 #include "ItemStack.h"
 
 class World;
-class EntityLiving;
+class EntityLivingBase;
 class DamageSource;
 
 // net.minecraft.src.EntityWitch
@@ -16,7 +16,7 @@ public:
 	~EntityWitch() override;
 
 	void entityInit() override;
-	int_t getMaxHealth() const override { return 26; }
+	void applyEntityAttributes() override;
 	bool isAIEnabled() override { return true; }
 	float getSpeedModifier() override;
 
@@ -26,7 +26,7 @@ public:
 	void onLivingUpdate() override;
 	void handleHealthUpdate(byte_t byte0) override;
 
-	void attackEntityWithRangedAttack(EntityLiving *target, float distanceFactor) override;
+	void attackEntityWithRangedAttack(EntityLivingBase *target, float distanceFactor) override;
 
 	ItemStack *getHeldItem() override;
 	const char *getEntityTexture() override { return "/mob/villager/witch.png"; }
@@ -36,7 +36,7 @@ protected:
 	jstring getHurtSound() override { return "mob.witch.hurt"; }
 	jstring getDeathSound() override { return "mob.witch.death"; }
 
-	int_t applyPotionDamageCalculations(const DamageSource &source, int_t damage) override;
+	float applyPotionDamageCalculations(const DamageSource &source, float damage) override;
 	void dropFewItems(bool recentlyHitByPlayer, int_t lootingLevel) override;
 
 private:

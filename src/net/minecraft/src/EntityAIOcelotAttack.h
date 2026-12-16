@@ -3,6 +3,7 @@
 #include "EntityAIBase.h"
 
 class EntityLiving;
+class EntityLivingBase;
 class World;
 
 // net.minecraft.src.EntityAIOcelotAttack
@@ -17,7 +18,7 @@ public:
 	void updateTask() override;
 
 private:
-	EntityLiving *resolveTarget() const;
+	EntityLivingBase *resolveTarget() const;
 
 	World *world;
 	EntityLiving *entity;

@@ -16,7 +16,7 @@ public:
 
 	void setBlockBoundsBasedOnState(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k) override;
 	AxisAlignedBB *getCollisionBoundingBoxFromPool(World *world, int_t i, int_t j, int_t k) override;
-	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) override;
+	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving) override;
 	TileEntity *createNewTileEntity(World *world);
 	TileEntity *getBlockEntity() override { return createNewTileEntity(nullptr); }
 	int_t idPicked(World *world, int_t i, int_t j, int_t k);

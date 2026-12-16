@@ -44,7 +44,7 @@
 #include "BlockBeacon.h"
 #include "Entity.h"
 #include "EntityArrow.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "EntityPlayerSP.h"
 #include "Potion.h"
@@ -609,7 +609,7 @@ void RenderGlobal::loadRenderers()
 
 	if (worldObj != nullptr)
 	{
-		EntityLiving *entityliving = mc->renderViewEntity;
+		EntityLivingBase *entityliving = mc->renderViewEntity;
 		if (entityliving != nullptr)
 		{
 			markRenderersForNewPosition(MathHelper::floor_double(entityliving->posX), MathHelper::floor_double(entityliving->posY), MathHelper::floor_double(entityliving->posZ));
@@ -663,7 +663,7 @@ void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 	countEntitiesRendered = 0;
 	countEntitiesHidden = 0;
 
-	EntityLiving *entityliving = mc->renderViewEntity;
+	EntityLivingBase *entityliving = mc->renderViewEntity;
 
 	RenderManager::renderPosX = entityliving->lastTickPosX + (entityliving->posX - entityliving->lastTickPosX) * (double)f;
 	RenderManager::renderPosY = entityliving->lastTickPosY + (entityliving->posY - entityliving->lastTickPosY) * (double)f;
@@ -769,7 +769,7 @@ void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 #endif
 		if ((PLATFORM_LIMIT_ENTITY_RENDER_DISTANCE || PocketOptimizations::enabled()) &&
 			entity1 != mc->renderViewEntity && !entity1->ignoreFrustumCheck &&
-			dynamic_cast<EntityLiving *>(entity1) != nullptr)
+			dynamic_cast<EntityLivingBase *>(entity1) != nullptr)
 		{
 			const float dx = static_cast<float>(entity1->posX - vec3d->xCoord);
 			const float dz = static_cast<float>(entity1->posZ - vec3d->zCoord);
@@ -1251,7 +1251,7 @@ void RenderGlobal::compactRendererUpdateQueue()
 	worldRenderersToUpdate.resize(writeIndex);
 }
 
-bool RenderGlobal::isRendererUpdateMoving(EntityLiving *entityliving)
+bool RenderGlobal::isRendererUpdateMoving(EntityLivingBase *entityliving)
 {
 	if (entityliving == nullptr)
 		return false;
@@ -1284,7 +1284,7 @@ bool RenderGlobal::isRendererUpdateMoving(EntityLiving *entityliving)
 	return nowMs - lastRendererMoveTimeMs < 2000ULL;
 }
 
-bool RenderGlobal::isRendererUpdateActing(EntityLiving *entityliving) const
+bool RenderGlobal::isRendererUpdateActing(EntityLivingBase *entityliving) const
 {
 	if (entityliving == nullptr || !entityliving->isPlayer())
 		return false;
@@ -1310,7 +1310,7 @@ struct XboxSlotTimer
 #define XBOX_TERRAIN_SLOT(n) ((void)0)
 #endif
 
-int_t RenderGlobal::sortAndRender(EntityLiving *entityliving, int_t i, double d)
+int_t RenderGlobal::sortAndRender(EntityLivingBase *entityliving, int_t i, double d)
 {
 	for (int_t j = 0; j < 10; j++)
 	{
@@ -1624,7 +1624,7 @@ int_t RenderGlobal::renderSortedRenderers(int_t i, int_t j, int_t k, double d)
 	const bool useOcclusion = false;
 #endif
 
-	EntityLiving *entityliving = mc->renderViewEntity;
+	EntityLivingBase *entityliving = mc->renderViewEntity;
 #if PLATFORM_PS2
 	bool ps2CullTerrainByFog = false;
 	float ps2TerrainCullDistance = 0.0f;
@@ -2531,7 +2531,7 @@ long ps2UpdateNoSlotBreaks = 0;
 #endif
 
 #if PLATFORM_XBOX
-XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving *viewer)
+XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLivingBase *viewer)
 {
 	if (worldRenderers == nullptr)
 	{
@@ -2683,7 +2683,7 @@ XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving
 }
 #endif
 
-bool RenderGlobal::updateRenderers(EntityLiving *entityliving, bool flag)
+bool RenderGlobal::updateRenderers(EntityLivingBase *entityliving, bool flag)
 {
 #if PLATFORM_XBOX
 	// Runs at the start of the frame (before sortAndRender / renderSortedRenderers)
@@ -3814,7 +3814,7 @@ void RenderGlobal::playAuxSFX(EntityPlayer *entityplayer, int_t i, int_t j, int_
 	case 1013:
 	{
 		// Java broadcasts the spawn roar to everyone: heard from the boss's direction, 2 blocks away.
-		EntityLiving *viewer = mc->renderViewEntity;
+		EntityLivingBase *viewer = mc->renderViewEntity;
 		if (viewer != nullptr)
 		{
 			const double dx = (double)j - viewer->posX;

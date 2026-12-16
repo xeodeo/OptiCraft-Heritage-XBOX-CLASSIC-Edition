@@ -13,7 +13,6 @@ class EntitySlime : public EntityLiving, public IMob
 public:
 	explicit EntitySlime(World *world);
 
-	int_t getMaxHealth() const override;
 	void setSlimeSize(int_t size);
 	int_t getSlimeSize();
 	void writeEntityToNBT(NBTTagCompound *tag) override;

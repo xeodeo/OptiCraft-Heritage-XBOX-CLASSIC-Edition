@@ -24,6 +24,7 @@ class ItemStack;
 class EntityItem;
 class EntityPlayer;
 class EntityLightningBolt;
+class EntityLivingBase;
 class EntityLiving;
 class DamageSource;
 
@@ -42,12 +43,16 @@ protected:
 	// entity constructor must call ensureEntityInit() as its FIRST statement instead. The guard
 	// makes it idempotent for delegating/multiple constructors (avoids DataWatcher duplicate-id).
 	bool entityInitialized = false; // not in Java
+	// Hook invoked after entityInit() once the concrete subclass vtable and DataWatcher slots exist
+	// (EntityLivingBase uses this to run applyEntityAttributes() and setHealth(getMaxHealth())).
+	virtual void postEntityInit() {}
 	void ensureEntityInit()
 	{
 		if (!entityInitialized)
 		{
 			entityInitialized = true;
 			entityInit();
+			postEntityInit();
 		}
 	}
 
@@ -130,11 +135,11 @@ public:
 	virtual void addVelocity(double d, double d1, double d2);
 
 protected:
-	void setBeenAttacked();
+	virtual void setBeenAttacked();
 
 public:
-	virtual bool attackEntityFrom(Entity *entity, int_t i);
-	virtual bool attackEntityFrom(const DamageSource &source, int_t damage);
+	virtual bool attackEntityFrom(Entity *entity, float i);
+	virtual bool attackEntityFrom(const DamageSource &source, float damage);
 	virtual bool canBeCollidedWith();
 	// 1.7.10 Entity.canRiderInteract: false keeps the rider from aiming at its mount.
 	virtual bool canRiderInteract() { return true; }
@@ -222,11 +227,12 @@ protected:
 
 public:
 	virtual void onStruckByLightning(EntityLightningBolt *entitylightningbolt);
-	virtual void onKillEntity(EntityLiving *entityliving);
+	virtual void onKillEntity(EntityLivingBase *entityliving);
 
 	// O(1) instanceof replacements – no RTTI needed
-	virtual bool isLiving()   const { return false; }
-	virtual bool isPlayer()   const { return false; }
+	virtual bool isLiving()    const { return false; }
+	virtual bool isLivingMob() const { return false; }
+	virtual bool isPlayer()    const { return false; }
 	virtual bool isMob()      const { return false; }
 	virtual bool isAnimal()   const { return false; }
 	virtual bool isWaterMob() const { return false; }

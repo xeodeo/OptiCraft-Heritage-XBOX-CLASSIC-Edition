@@ -56,7 +56,7 @@ public:
 	int_t getPlayerArmorValue() override;
 	virtual void sendChatMessage(const std::string &s);
 	bool isSneaking() override;
-	void setHealth(int_t i) override;
+	void setHealth(float hp) override;
 	void respawnPlayer() override;
 	void travelToTheEnd(int_t dimension) override;
 	void handleItemUseFinish() override;

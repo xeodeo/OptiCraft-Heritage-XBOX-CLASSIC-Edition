@@ -36,8 +36,8 @@ protected:
 	void dealFireDamage(int_t i) override;
 
 public:
-	bool attackEntityFrom(Entity *entity, int_t i) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float i) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	void writeEntityToNBT(NBTTagCompound *nbttagcompound) override;
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override;
 	void onCollideWithPlayer(EntityPlayer *entityplayer) override;

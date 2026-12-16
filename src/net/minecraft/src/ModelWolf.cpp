@@ -91,7 +91,7 @@ void ModelWolf::render(float f, float f1, float f2, float f3, float f4, float f5
 	}
 }
 
-void ModelWolf::setLivingAnimations(EntityLiving *entityliving, float f, float f1, float f2)
+void ModelWolf::setLivingAnimations(EntityLivingBase *entityliving, float f, float f1, float f2)
 {
 	EntityWolf *entitywolf = (EntityWolf *)entityliving;
 	if (entitywolf->isWolfAngry())

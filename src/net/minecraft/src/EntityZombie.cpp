@@ -1,4 +1,7 @@
+#include "AttributeInstance.h"
+#include "AttributeModifier.h"
 #include "EntityZombie.h"
+#include "SharedMonsterAttributes.h"
 
 #include <algorithm>
 #include "Item.h"
@@ -127,9 +130,12 @@ bool EntityZombie::isAIEnabled()
 	return true;
 }
 
-int_t EntityZombie::getMaxHealth() const
+void EntityZombie::applyEntityAttributes()
 {
-	return 20;
+	EntityMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::followRange)->setAttribute(40.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.23000000417232513);
+	getEntityAttribute(SharedMonsterAttributes::attackDamage)->setAttribute(3.0);
 }
 
 int_t EntityZombie::getTotalArmorValue() const
@@ -159,6 +165,15 @@ bool EntityZombie::isChild()
 void EntityZombie::setChild(bool child)
 {
 	dataWatcher->updateObject(12, static_cast<byte_t>(child ? 1 : 0));
+	// Java 1.6.4 EntityZombie.babySpeedBoostModifier (+50% op 1 on movementSpeed).
+	static const AttributeUuid kBabySpeedUuid = AttributeUuid::fromString("B9766B59-9566-4402-BC1F-2EE2A276D836");
+	static const AttributeModifier kBabySpeedMod = AttributeModifier(kBabySpeedUuid, "Baby speed boost", 0.5, 1).setSaved(false);
+	if (AttributeInstance *speed = getEntityAttribute(SharedMonsterAttributes::movementSpeed))
+	{
+		speed->removeModifier(kBabySpeedMod);
+		if (child)
+			speed->applyModifier(kBabySpeedMod);
+	}
 }
 
 bool EntityZombie::isVillager() const
@@ -285,7 +300,7 @@ bool EntityZombie::interact(EntityPlayer *entityPlayer)
 	return false;
 }
 
-void EntityZombie::onKillEntity(EntityLiving *entityLiving)
+void EntityZombie::onKillEntity(EntityLivingBase *entityLiving)
 {
 	EntityMob::onKillEntity(entityLiving);
 	if (worldObj->difficultySetting >= 2 && dynamic_cast<EntityVillager *>(entityLiving) != nullptr)

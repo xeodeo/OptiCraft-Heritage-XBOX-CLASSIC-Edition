@@ -3,7 +3,7 @@
 #include "java/String.h"
 
 class Entity;
-class EntityLiving;
+class EntityLivingBase;
 class EntityPlayer;
 class EntityArrow;
 class EntityFireball;
@@ -23,7 +23,7 @@ public:
 	explicit DamageSource(const jstring &type);
 	virtual ~DamageSource() = default;
 
-	static DamageSource causeMobDamage(EntityLiving *entity);
+	static DamageSource causeMobDamage(EntityLivingBase *entity);
 	static DamageSource causePlayerDamage(EntityPlayer *player);
 	static DamageSource causeArrowDamage(EntityArrow *arrow, Entity *shooter);
 	static DamageSource causeFireballDamage(EntityFireball *fireball, Entity *shooter);
@@ -54,7 +54,7 @@ public:
 	bool isMagicDamage() const;
 	DamageSource &setMagicDamage();
 	const jstring &getDamageType() const;
-	std::string getDeathMessage(EntityLiving *victim) const;
+	std::string getDeathMessage(EntityLivingBase *victim) const;
 
 	static DamageSource inFire;
 	static DamageSource onFire;

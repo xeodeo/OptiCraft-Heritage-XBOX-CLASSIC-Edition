@@ -15,7 +15,7 @@
 #include "EntitySheep.h"
 #include "BlockCloth.h"
 #include "EntityPlayer.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MathHelper.h"
 
 const std::string ItemDye::dyeColors[16] = {
@@ -177,7 +177,7 @@ bool ItemDye::applyBonemeal(ItemStack* itemstack, World* world, int i, int j, in
     return true;
 }
 
-void ItemDye::useItemOnEntity(ItemStack* itemstack, EntityLiving* entityliving) {
+void ItemDye::useItemOnEntity(ItemStack* itemstack, EntityLivingBase* entityliving) {
     EntitySheep* entitysheep = dynamic_cast<EntitySheep*>(entityliving);
     if (entitysheep) {
         int i = BlockCloth::getColorFromDamage(itemstack->getItemDamage());
@@ -188,7 +188,7 @@ void ItemDye::useItemOnEntity(ItemStack* itemstack, EntityLiving* entityliving) 
     }
 }
 
-void ItemDye::saddleEntity(ItemStack* itemstack, EntityLiving* entityliving) {
+void ItemDye::saddleEntity(ItemStack* itemstack, EntityLivingBase* entityliving) {
     useItemOnEntity(itemstack, entityliving);
 }
 

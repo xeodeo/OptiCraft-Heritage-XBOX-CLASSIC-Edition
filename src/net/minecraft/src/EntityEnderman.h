@@ -13,12 +13,12 @@ class EntityEnderman : public EntityMob
 public:
 	explicit EntityEnderman(World *world);
 
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 	void writeEntityToNBT(NBTTagCompound *tag) override;
 	void readEntityFromNBT(NBTTagCompound *tag) override;
 	void onLivingUpdate() override;
 	bool getCanSpawnHere() override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	void setCarried(int_t blockId);
 	int_t getCarried();
 	void setCarryingData(int_t metadata);

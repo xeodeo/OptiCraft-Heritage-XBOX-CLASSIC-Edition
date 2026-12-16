@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntitySnowman.h"
 
 #include <typeinfo>
@@ -21,6 +23,9 @@
 EntitySnowman::EntitySnowman(World *world)
 	: EntityGolem(world)
 {
+	ensureEntityInit();
+	applyEntityAttributes();
+	setHealth(getMaxHealth());
 	texture = "/mob/snowman.png";
 	setSize(0.4f, 1.8f);
 	if (getNavigator() != nullptr)
@@ -38,9 +43,11 @@ bool EntitySnowman::isAIEnabled()
 	return true;
 }
 
-int_t EntitySnowman::getMaxHealth() const
+void EntitySnowman::applyEntityAttributes()
 {
-	return 4;
+	EntityGolem::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(4.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.20000000298023224);
 }
 
 void EntitySnowman::onLivingUpdate()

@@ -15,7 +15,7 @@
 #include "RenderBlocks.h"
 #include "RenderManager.h"
 #include "ItemRenderer.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Entity.h"
 #include "EnumAction.h"
 #include "FontRenderer.h"
@@ -119,12 +119,12 @@ int RenderPlayer::setArmorModel(EntityPlayer* entityPlayer, int i, float)
     return stack->isItemEnchanted() ? 15 : 1;
 }
 
-int RenderPlayer::shouldRenderPass(EntityLiving* entityLiving, int i, float f)
+int RenderPlayer::shouldRenderPass(EntityLivingBase* entityLiving, int i, float f)
 {
     return setArmorModel(static_cast<EntityPlayer*>(entityLiving), i, f);
 }
 
-void RenderPlayer::renderArmorOverlay(EntityLiving* entityLiving, int i, float)
+void RenderPlayer::renderArmorOverlay(EntityLivingBase* entityLiving, int i, float)
 {
     EntityPlayer* entityPlayer = static_cast<EntityPlayer*>(entityLiving);
     if (entityPlayer == nullptr || entityPlayer->inventory == nullptr || i < 0 || i > 3)
@@ -293,7 +293,7 @@ void RenderPlayer::drawFirstPersonHand(EntityPlayer* player)
 	}
 }
 
-void RenderPlayer::doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) {
+void RenderPlayer::doRenderLiving(EntityLivingBase* entityLiving, double d, double d1, double d2, float f, float f1) {
     renderPlayer((EntityPlayer*)entityLiving, d, d1, d2, f, f1);
 }
 
@@ -366,7 +366,7 @@ void RenderPlayer::renderName(EntityPlayer* entityPlayer, double d, double d1, d
     renderPopMatrix();
 }
 
-void RenderPlayer::passSpecialRender(EntityLiving* entityLiving, double d, double d1, double d2) {
+void RenderPlayer::passSpecialRender(EntityLivingBase* entityLiving, double d, double d1, double d2) {
     renderName((EntityPlayer*)entityLiving, d, d1, d2);
 }
 
@@ -574,17 +574,17 @@ void RenderPlayer::renderHeldItem(EntityPlayer* entityPlayer, ItemStack* held, b
     renderPopMatrix();
 }
 
-void RenderPlayer::renderModel(EntityLiving* entityliving, float f, float f1, float f2, float f3, float f4, float f5) {
+void RenderPlayer::renderModel(EntityLivingBase* entityliving, float f, float f1, float f2, float f3, float f4, float f5) {
     RenderLiving::renderModel(entityliving, f, f1, f2, f3, f4, f5);
     if (entityliving != nullptr && !entityliving->isInvisible() && modelBipedMain != nullptr)
         SkinManager::renderLceSkinBoxes(skinPathScratch, modelBipedMain, f5, false);
 }
 
-void RenderPlayer::renderEquippedItems(EntityLiving* entityLiving, float f) {
+void RenderPlayer::renderEquippedItems(EntityLivingBase* entityLiving, float f) {
     renderSpecials((EntityPlayer*)entityLiving, f);
 }
 
-void RenderPlayer::translateEntity(EntityLiving* entityLiving, double d, double d1, double d2)
+void RenderPlayer::translateEntity(EntityLivingBase* entityLiving, double d, double d1, double d2)
 {
     EntityPlayer* player = static_cast<EntityPlayer*>(entityLiving);
     if (player->isEntityAlive() && player->isPlayerSleeping())
@@ -593,7 +593,7 @@ void RenderPlayer::translateEntity(EntityLiving* entityLiving, double d, double 
         RenderLiving::translateEntity(player, d, d1, d2);
 }
 
-void RenderPlayer::rotateCorpse(EntityLiving* entityLiving, float f, float f1, float f2)
+void RenderPlayer::rotateCorpse(EntityLivingBase* entityLiving, float f, float f1, float f2)
 {
     EntityPlayer* player = static_cast<EntityPlayer*>(entityLiving);
     if (player->isEntityAlive() && player->isPlayerSleeping())
@@ -608,6 +608,6 @@ void RenderPlayer::rotateCorpse(EntityLiving* entityLiving, float f, float f1, f
     }
 }
 
-void RenderPlayer::preRenderCallback(EntityLiving* entityLiving, float f) {
+void RenderPlayer::preRenderCallback(EntityLivingBase* entityLiving, float f) {
     renderScale(0.9375f, 0.9375f, 0.9375f);
 }

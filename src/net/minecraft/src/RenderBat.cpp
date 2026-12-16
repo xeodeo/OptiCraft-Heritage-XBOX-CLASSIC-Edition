@@ -10,12 +10,12 @@ RenderBat::RenderBat()
 {
 }
 
-void RenderBat::preRenderCallback(EntityLiving *, float)
+void RenderBat::preRenderCallback(EntityLivingBase *, float)
 {
 	renderScale(0.35f, 0.35f, 0.35f);
 }
 
-void RenderBat::rotateCorpse(EntityLiving *entityLiving, float f, float f1, float f2)
+void RenderBat::rotateCorpse(EntityLivingBase *entityLiving, float f, float f1, float f2)
 {
 	EntityBat *bat = dynamic_cast<EntityBat *>(entityLiving);
 	if (bat != nullptr)

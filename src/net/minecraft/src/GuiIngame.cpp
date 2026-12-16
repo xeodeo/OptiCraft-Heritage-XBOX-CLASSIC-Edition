@@ -108,8 +108,8 @@ namespace
 	PcLegacyHudStatusState makeHudStatusState(Minecraft *mc)
 	{
 		PcLegacyHudStatusState state{};
-		state.health = mc->thePlayer->health;
-		state.prevHealth = mc->thePlayer->prevHealth;
+		state.health = MathHelper::ceiling_float_int(mc->thePlayer->getHealth());
+		state.prevHealth = MathHelper::ceiling_float_int(mc->thePlayer->prevHealth);
 		state.armor = mc->thePlayer->getPlayerArmorValue();
 		FoodStats *foodStats = mc->thePlayer->getFoodStats();
 		state.foodLevel = foodStats != nullptr ? foodStats->getFoodLevel() : 20;
@@ -684,8 +684,8 @@ void GuiIngame::renderPlayerStatusHudGeometry(int_t sw, int_t sh, Tessellator *c
 	bool flashHearts = (mc->thePlayer->heartsLife / 3) % 2 == 1;
 	if (mc->thePlayer->heartsLife < 10)
 		flashHearts = false;
-	const int_t health = mc->thePlayer->health;
-	const int_t prevHealth = mc->thePlayer->prevHealth;
+	const int_t health = MathHelper::ceiling_float_int(mc->thePlayer->getHealth());
+	const int_t prevHealth = MathHelper::ceiling_float_int(mc->thePlayer->prevHealth);
 	const int_t seed = JavaArithmetic::intFromBits(static_cast<uint_t>(updateCounter) * 0x4c627u);
 	rand->setSeed(static_cast<long_t>(seed));
 	const int_t left = sw / 2 - 91;

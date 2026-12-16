@@ -10,7 +10,7 @@
 class Minecraft;
 class World;
 class Entity;
-class EntityLiving;
+class EntityLivingBase;
 class EntityPlayer;
 class EntityPlayerSP;
 class MovementInput;
@@ -92,7 +92,7 @@ private:
     void serverDupeNoPlugin(EntityPlayerSP *p, int mode);
 
     bool isTarget(EntityPlayerSP *p, Entity *e, int mode) const;
-    EntityLiving *nearestTarget(EntityPlayerSP *p, double range, int mode, bool needVisible) const;
+    EntityLivingBase *nearestTarget(EntityPlayerSP *p, double range, int mode, bool needVisible) const;
     void faceEntity(EntityPlayerSP *p, Entity *t, double extraY) const;
     void attack(EntityPlayerSP *p, Entity *t);
     void chat(const std::string &es, const std::string &en);

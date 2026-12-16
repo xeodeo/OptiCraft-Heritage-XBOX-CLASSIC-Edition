@@ -11,11 +11,11 @@ class RenderIronGolem : public RenderLiving
 public:
 	RenderIronGolem();
 	void doRender(Entity *entity, double x, double y, double z, float yaw, float partialTick) override;
-	void doRenderLiving(EntityLiving *entity, double x, double y, double z, float yaw, float partialTick) override;
+	void doRenderLiving(EntityLivingBase *entity, double x, double y, double z, float yaw, float partialTick) override;
 
 protected:
-	void rotateCorpse(EntityLiving *entity, float age, float yaw, float partialTick) override;
-	void renderEquippedItems(EntityLiving *entity, float partialTick) override;
+	void rotateCorpse(EntityLivingBase *entity, float age, float yaw, float partialTick) override;
+	void renderEquippedItems(EntityLivingBase *entity, float partialTick) override;
 
 private:
 	ModelIronGolem *ironGolemModel;

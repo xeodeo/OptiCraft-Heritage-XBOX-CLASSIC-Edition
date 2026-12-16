@@ -19,7 +19,7 @@ public:
 
     std::array<double, 3> func_40160_a(int_t offset, float partialTick) const;
     void onLivingUpdate() override;
-    bool attackEntityFromPart(EntityDragonPart *part, const DamageSource &source, int_t damage) override;
+    bool attackEntityFromPart(EntityDragonPart *part, const DamageSource &source, float damage) override;
     bool canBeCollidedWith() override;
     int_t func_41010_ax();
     int_t getChunkRetentionRadius() const override { return 1; }

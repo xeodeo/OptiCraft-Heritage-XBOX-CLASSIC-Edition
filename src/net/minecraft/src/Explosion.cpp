@@ -7,7 +7,7 @@
 #include "Chunk.h"
 #include "java/Math.h"
 #include "Entity.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityTNTPrimed.h"
 #include "Block.h"
 #include "MathHelper.h"
@@ -449,11 +449,11 @@ void Explosion::doExplosionB(bool flag)
 #endif
 }
 
-EntityLiving *Explosion::func_94613_c() const
+EntityLivingBase *Explosion::func_94613_c() const
 {
     if (exploder == nullptr)
         return nullptr;
     if (EntityTNTPrimed *tnt = dynamic_cast<EntityTNTPrimed *>(exploder))
         return tnt->getTntPlacedBy();
-    return exploder->isLiving() ? static_cast<EntityLiving *>(exploder) : nullptr;
+    return exploder->isLiving() ? static_cast<EntityLivingBase *>(exploder) : nullptr;
 }

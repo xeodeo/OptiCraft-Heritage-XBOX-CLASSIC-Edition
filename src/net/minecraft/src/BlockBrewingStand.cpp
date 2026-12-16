@@ -61,7 +61,7 @@ bool BlockBrewingStand::blockActivated(World *world, int_t x, int_t y, int_t z, 
     return true;
 }
 
-void BlockBrewingStand::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *entityliving)
+void BlockBrewingStand::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *entityliving)
 {
     BlockContainer::onBlockPlacedBy(world, x, y, z, entityliving);
     // Java 1.5.2 BlockBrewingStand.java:58 - preserve custom Anvil name on placed brewing stand.

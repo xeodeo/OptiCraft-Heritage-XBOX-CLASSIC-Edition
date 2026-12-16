@@ -18,7 +18,7 @@ public:
     bool onValidSurface();
     bool canBeCollidedWith() override;
     bool func_85031_j(Entity *entity) override;
-    bool attackEntityFrom(const DamageSource &source, int damage) override;
+    bool attackEntityFrom(const DamageSource &source, float damage) override;
     void moveEntity(double x, double y, double z) override;
     void addVelocity(double x, double y, double z) override;
     void writeEntityToNBT(NBTTagCompound *nbt) override;

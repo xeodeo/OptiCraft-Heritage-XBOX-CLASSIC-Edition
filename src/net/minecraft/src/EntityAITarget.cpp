@@ -26,7 +26,7 @@ bool EntityAITarget::continueExecuting()
 {
 	if (taskOwner == nullptr)
 		return false;
-	EntityLiving *target = taskOwner->getAttackTarget();
+	EntityLivingBase *target = taskOwner->getAttackTarget();
 	if (target == nullptr || !target->isEntityAlive())
 		return false;
 	if (taskOwner->getDistanceSqToEntity(target) > (double)(targetDistance * targetDistance))
@@ -60,7 +60,7 @@ void EntityAITarget::resetTask()
 		taskOwner->setAttackTarget(nullptr);
 }
 
-bool EntityAITarget::isSuitableTarget(EntityLiving *target, bool includeInvulnerablePlayers)
+bool EntityAITarget::isSuitableTarget(EntityLivingBase *target, bool includeInvulnerablePlayers)
 {
 	if (taskOwner == nullptr || target == nullptr || target == taskOwner || !target->isEntityAlive())
 		return false;
@@ -103,12 +103,12 @@ bool EntityAITarget::isSuitableTarget(EntityLiving *target, bool includeInvulner
 	return true;
 }
 
-bool EntityAITarget::func_48376_a(EntityLiving *target, bool includeInvulnerablePlayers)
+bool EntityAITarget::func_48376_a(EntityLivingBase *target, bool includeInvulnerablePlayers)
 {
 	return isSuitableTarget(target, includeInvulnerablePlayers);
 }
 
-bool EntityAITarget::canEasilyReach(EntityLiving *target)
+bool EntityAITarget::canEasilyReach(EntityLivingBase *target)
 {
 	if (taskOwner == nullptr || target == nullptr || taskOwner->getNavigator() == nullptr)
 		return false;

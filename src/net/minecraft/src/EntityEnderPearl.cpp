@@ -1,7 +1,7 @@
 #include "EntityEnderPearl.h"
 
 #include "DamageSource.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MovingObjectPosition.h"
 #include "World.h"
 
@@ -10,7 +10,7 @@ EntityEnderPearl::EntityEnderPearl(World *world)
 {
 }
 
-EntityEnderPearl::EntityEnderPearl(World *world, EntityLiving *thrower)
+EntityEnderPearl::EntityEnderPearl(World *world, EntityLivingBase *thrower)
     : EntityThrowable(world, thrower)
 {
 }
@@ -22,7 +22,7 @@ EntityEnderPearl::EntityEnderPearl(World *world, double x, double y, double z)
 
 void EntityEnderPearl::onImpact(MovingObjectPosition *hit)
 {
-    EntityLiving *thrower = getThrower();
+    EntityLivingBase *thrower = getThrower();
     if (hit != nullptr && hit->entityHit != nullptr)
     {
         DamageSource source = DamageSource::causeThrownDamage(this, thrower);

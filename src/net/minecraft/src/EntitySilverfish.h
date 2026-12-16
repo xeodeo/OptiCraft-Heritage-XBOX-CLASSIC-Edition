@@ -8,7 +8,7 @@ class EntitySilverfish : public EntityMob
 public:
 	explicit EntitySilverfish(World *world);
 
-	int_t getMaxHealth() const;
+	void applyEntityAttributes() override;
 	void onUpdate() override;
 	bool getCanSpawnHere() override;
 
@@ -28,8 +28,8 @@ protected:
 	bool isValidLightLevel() override;
 
 public:
-	bool attackEntityFrom(Entity *entity, int_t damage) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 
 private:
 	int_t allySummonCooldown;

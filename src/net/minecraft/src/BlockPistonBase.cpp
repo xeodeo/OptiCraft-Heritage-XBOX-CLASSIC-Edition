@@ -3,7 +3,7 @@
 #include "BlockContainer.h"
 #include "BlockPistonExtension.h"
 #include "BlockPistonMoving.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "IBlockAccess.h"
 #include "Material.h"
@@ -69,7 +69,7 @@ bool BlockPistonBase::blockActivated(World *world, int_t i, int_t j, int_t k, En
 	return false;
 }
 
-void BlockPistonBase::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockPistonBase::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	int_t l = getOrientationFromEntity(world, i, j, k, entityliving);
 	world->setBlockMetadataWithNotify(i, j, k, l);
@@ -273,7 +273,7 @@ bool BlockPistonBase::isExtended(int_t i)
 	return isPowered(i);
 }
 
-int_t BlockPistonBase::getOrientationFromEntity(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+int_t BlockPistonBase::getOrientationFromEntity(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	if (MathHelper::abs((float)entityliving->posX - (float)i) < 2.0f && MathHelper::abs((float)entityliving->posZ - (float)k) < 2.0f)
 	{

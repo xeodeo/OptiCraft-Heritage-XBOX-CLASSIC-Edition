@@ -4,7 +4,7 @@
 #include "IBlockAccess.h"
 #include "Direction.h"
 #include "MathHelper.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include <algorithm>
 
 BlockRedstoneLogic::BlockRedstoneLogic(int_t id, bool isPowered)
@@ -204,7 +204,7 @@ bool BlockRedstoneLogic::canProvidePower()
 	return true;
 }
 
-void BlockRedstoneLogic::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockRedstoneLogic::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	int_t dir = ((MathHelper::floor_double((double)(entityliving->rotationYaw * 4.0f / 360.0f) + 0.5) & 3) + 2) % 4;
 	world->setBlockMetadataWithNotify152(i, j, k, dir, 3);

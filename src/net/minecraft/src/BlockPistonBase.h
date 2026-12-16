@@ -3,7 +3,7 @@
 #include "Block.h"
 #include <vector>
 
-class EntityLiving;
+class EntityLivingBase;
 class EntityPlayer;
 
 // net.minecraft.src.BlockPistonBase
@@ -18,7 +18,7 @@ public:
 	int_t getRenderType() override;
 	bool isOpaqueCube() override;
 	bool blockActivated(World *world, int_t i, int_t j, int_t k, EntityPlayer *entityplayer) override;
-	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) override;
+	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving) override;
 	void onNeighborBlockChange(World *world, int_t i, int_t j, int_t k, int_t l) override;
 	void onBlockAdded(World *world, int_t i, int_t j, int_t k) override;
 	void playBlock(World *world, int_t i, int_t j, int_t k, int_t l, int_t i1) override;
@@ -31,7 +31,7 @@ public:
 	static int_t getPistonOrientation(int_t i);
 	static bool isPowered(int_t i);
 	static bool isExtended(int_t i);
-	static int_t getOrientationFromEntity(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving);
+	static int_t getOrientationFromEntity(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving);
 
 private:
 	void updatePistonState(World *world, int_t i, int_t j, int_t k);

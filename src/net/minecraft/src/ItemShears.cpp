@@ -1,6 +1,6 @@
 #include "ItemShears.h"
 #include "ItemStack.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Block.h"
 #include "BlockLeaves.h"
 
@@ -10,7 +10,7 @@ ItemShears::ItemShears(int i)
     setMaxDamage(238);
 }
 
-bool ItemShears::onBlockDestroyed(ItemStack* itemstack, int i, int j, int k, int l, EntityLiving* entityliving) {
+bool ItemShears::onBlockDestroyed(ItemStack* itemstack, int i, int j, int k, int l, EntityLivingBase* entityliving) {
     if (i == Block::leaves->blockID || i == Block::web->blockID) {
         itemstack->damageItem(1, entityliving);
     }

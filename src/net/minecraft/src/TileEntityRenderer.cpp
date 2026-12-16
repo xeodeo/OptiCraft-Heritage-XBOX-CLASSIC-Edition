@@ -25,7 +25,7 @@
 #include "RenderEngine.h"
 #include "OpenGlHelper.h"
 #include "World.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include <typeindex>
 
 #include "platform/PlatformConfig.h"
@@ -265,7 +265,7 @@ bool TileEntityRenderer::renderStaticPart(TileEntity *tileentity, double d, doub
     return false;
 }
 
-void TileEntityRenderer::cacheActiveRenderInfo(World *world, RenderEngine *renderengine, FontRenderer *fontrenderer, EntityLiving *entityliving, float f)
+void TileEntityRenderer::cacheActiveRenderInfo(World *world, RenderEngine *renderengine, FontRenderer *fontrenderer, EntityLivingBase *entityliving, float f)
 {
     if (worldObj != world)
         setWorld(world);

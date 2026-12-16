@@ -15,7 +15,7 @@ public:
 	bool renderAsNormalBlock() override;
 	bool getBlocksMovement(IBlockAccess *iblockaccess, int_t x, int_t y, int_t z) override;
 	int_t getRenderType() override;
-	void onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *entityliving) override;
+	void onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *entityliving) override;
 	bool blockActivated(World *world, int_t x, int_t y, int_t z, EntityPlayer *entityplayer) override;
 	void onNeighborBlockChange(World *world, int_t x, int_t y, int_t z, int_t neighborId) override;
 

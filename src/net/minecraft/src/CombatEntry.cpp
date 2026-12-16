@@ -3,11 +3,11 @@
 #include <cfloat>
 
 #include "Entity.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "ItemStack.h"
 
-CombatEntry::CombatEntry(const DamageSource &source, int_t time, int_t healthBefore, int_t damage,
+CombatEntry::CombatEntry(const DamageSource &source, int_t time, float healthBefore, float damage,
                          const std::string &fallSuffix, float fallDist)
 	: damageSrc(source)
 	, timeTicks(time)
@@ -28,7 +28,7 @@ CombatEntry::CombatEntry(const DamageSource &source, int_t time, int_t healthBef
 		playerAttacker = attacker->isPlayer();
 		if (livingAttacker)
 		{
-			EntityLiving *living = static_cast<EntityLiving *>(attacker);
+			EntityLivingBase *living = static_cast<EntityLivingBase *>(attacker);
 			ItemStack *held = living->getHeldItem();
 			if (held != nullptr && held->hasDisplayName())
 				attackerItemName = held->getDisplayName();

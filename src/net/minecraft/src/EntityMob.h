@@ -17,16 +17,17 @@ public:
 	bool isMob() const override { return true; }
 	void onLivingUpdate() override;
 	void onUpdate() override;
-	bool attackEntityFrom(Entity *entity, int_t damage) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	bool attackEntityAsMob(Entity *target) override;
-	// Java 1.5.2 EntityMob.java:133 - subclasses add held weapon damage (zombie, pigzombie, wither skeleton).
+	// Legacy helper kept for non-1.6.4 subclasses; vanilla mobs now configure SharedMonsterAttributes::attackDamage.
 	virtual int_t getAttackStrength(Entity *entity) { (void)entity; return attackStrength; }
 	void writeEntityToNBT(NBTTagCompound *tag) override { EntityCreature::writeEntityToNBT(tag); }
 	void readEntityFromNBT(NBTTagCompound *tag) override { EntityCreature::readEntityFromNBT(tag); }
 	bool getCanSpawnHere() override;
 
 protected:
+	void applyEntityAttributes() override;
 	Entity *findPlayerToAttack() override;
 	void attackEntity(Entity *entity, float distance) override;
 	float getBlockPathWeight(int_t x, int_t y, int_t z) override;

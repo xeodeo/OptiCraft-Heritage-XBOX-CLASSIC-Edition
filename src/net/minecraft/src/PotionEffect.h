@@ -2,7 +2,7 @@
 
 #include "java/String.h"
 
-class EntityLiving;
+class EntityLivingBase;
 class NBTTagCompound;
 
 // net.minecraft.src.PotionEffect
@@ -24,8 +24,8 @@ public:
 	void setPotionDurationMax(bool value);
 	NBTTagCompound *writeCustomPotionEffectToNBT(NBTTagCompound *tag) const;
 	static PotionEffect *readCustomPotionEffectFromNBT(NBTTagCompound *tag);
-	bool onUpdate(EntityLiving *entity);
-	void performEffect(EntityLiving *entity);
+	bool onUpdate(EntityLivingBase *entity);
+	void performEffect(EntityLivingBase *entity);
 	jstring getEffectName() const;
 	bool equals(const PotionEffect &other) const;
 

@@ -30,4 +30,7 @@ protected:
 	jstring getDeathSound() override;
 	jstring getSlimeSound() override;
 	bool makesSoundOnLand() override;
+protected:
+	void applyEntityAttributes() override;
+
 };

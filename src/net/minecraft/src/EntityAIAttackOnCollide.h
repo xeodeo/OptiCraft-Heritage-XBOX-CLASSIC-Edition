@@ -6,6 +6,7 @@
 #include "java/Type.h"
 
 class EntityLiving;
+class EntityLivingBase;
 class PathEntity;
 class World;
 
@@ -24,8 +25,8 @@ public:
 	void updateTask() override;
 
 private:
-	EntityLiving *resolveTarget() const;
-	bool matchesTargetType(EntityLiving *target) const;
+	EntityLivingBase *resolveTarget() const;
+	bool matchesTargetType(EntityLivingBase *target) const;
 
 	World *worldObj;
 	EntityLiving *attacker;

@@ -20,9 +20,9 @@ protected:
 	void entityInit() override;
 
 public:
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 	void onUpdate() override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	void updatePlayerActionState() override;
 
 private:

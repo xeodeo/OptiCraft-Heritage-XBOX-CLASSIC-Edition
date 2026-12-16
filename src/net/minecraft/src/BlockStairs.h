@@ -2,7 +2,7 @@
 #include "Block.h"
 #include <vector>
 
-class EntityLiving;
+class EntityLivingBase;
 class EntityPlayer;
 class Entity;
 class Vec3D;
@@ -42,7 +42,7 @@ public:
     void updateTick(World *world, int_t i, int_t j, int_t k, Random &random) override;
     bool blockActivated(World *world, int_t i, int_t j, int_t k, EntityPlayer *entityplayer) override;
     void onBlockDestroyedByExplosion(World *world, int_t i, int_t j, int_t k) override;
-    void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) override;
+    void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving) override;
     void onBlockPlaced(World *world, int_t i, int_t j, int_t k, int_t side) override;
 
 private:

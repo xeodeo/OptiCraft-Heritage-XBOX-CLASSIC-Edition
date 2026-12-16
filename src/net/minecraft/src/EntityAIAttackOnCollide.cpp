@@ -28,14 +28,14 @@ EntityAIAttackOnCollide::~EntityAIAttackOnCollide()
 	delete pendingPath;
 }
 
-EntityLiving *EntityAIAttackOnCollide::resolveTarget() const
+EntityLivingBase *EntityAIAttackOnCollide::resolveTarget() const
 {
 	if (worldObj == nullptr || targetEntityId < 0)
 		return nullptr;
-	return dynamic_cast<EntityLiving *>(worldObj->getEntityByID(targetEntityId));
+	return EntityLivingBase::asLivingBase(worldObj->getEntityByID(targetEntityId));
 }
 
-bool EntityAIAttackOnCollide::matchesTargetType(EntityLiving *target) const
+bool EntityAIAttackOnCollide::matchesTargetType(EntityLivingBase *target) const
 {
 	return target != nullptr && (classTarget == nullptr || target->isAssignableTo(*classTarget));
 }
@@ -47,7 +47,7 @@ bool EntityAIAttackOnCollide::shouldExecute()
 	targetEntityId = -1;
 	if (attacker == nullptr || attacker->getNavigator() == nullptr)
 		return false;
-	EntityLiving *target = attacker->getAttackTarget();
+	EntityLivingBase *target = attacker->getAttackTarget();
 	if (!matchesTargetType(target))
 		return false;
 	pendingPath = attacker->getNavigator()->getPathToEntityLiving(target);
@@ -61,7 +61,7 @@ bool EntityAIAttackOnCollide::continueExecuting()
 {
 	if (attacker == nullptr || attacker->getNavigator() == nullptr)
 		return false;
-	EntityLiving *target = resolveTarget();
+	EntityLivingBase *target = resolveTarget();
 	if (attacker->getAttackTarget() == nullptr || target == nullptr || !target->isEntityAlive())
 		return false;
 	if (!longMemory)
@@ -92,7 +92,7 @@ void EntityAIAttackOnCollide::resetTask()
 
 void EntityAIAttackOnCollide::updateTask()
 {
-	EntityLiving *target = resolveTarget();
+	EntityLivingBase *target = resolveTarget();
 	if (attacker == nullptr || target == nullptr)
 		return;
 	if (attacker->getLookHelper() != nullptr)

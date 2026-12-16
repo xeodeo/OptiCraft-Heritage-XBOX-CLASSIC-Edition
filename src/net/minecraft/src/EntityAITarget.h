@@ -4,6 +4,7 @@
 #include "java/Type.h"
 
 class EntityLiving;
+class EntityLivingBase;
 
 // net.minecraft.src.EntityAITarget
 class EntityAITarget : public EntityAIBase
@@ -17,15 +18,15 @@ public:
 	void resetTask() override;
 
 protected:
-	bool isSuitableTarget(EntityLiving *target, bool includeInvulnerablePlayers);
-	bool func_48376_a(EntityLiving *target, bool includeInvulnerablePlayers);
+	bool isSuitableTarget(EntityLivingBase *target, bool includeInvulnerablePlayers);
+	bool func_48376_a(EntityLivingBase *target, bool includeInvulnerablePlayers);
 
 	EntityLiving *taskOwner;
 	float targetDistance;
 	bool shouldCheckSight;
 
 private:
-	bool canEasilyReach(EntityLiving *target);
+	bool canEasilyReach(EntityLivingBase *target);
 
 	bool nearbyOnly;
 	int_t targetSearchStatus;

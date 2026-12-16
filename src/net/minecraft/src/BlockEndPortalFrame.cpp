@@ -1,6 +1,6 @@
 #include "BlockEndPortalFrame.h"
 
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Material.h"
 #include "MathHelper.h"
 #include "World.h"
@@ -52,7 +52,7 @@ int_t BlockEndPortalFrame::idDropped(int_t metadata, Random &random, int_t fortu
 	return 0;
 }
 
-void BlockEndPortalFrame::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *entityliving)
+void BlockEndPortalFrame::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *entityliving)
 {
 	const int_t metadata = ((MathHelper::floor_double((double)(entityliving->rotationYaw * 4.0f / 360.0f) + 0.5) & 3) + 2) % 4;
 	world->setBlockMetadataWithNotify(x, y, z, metadata);

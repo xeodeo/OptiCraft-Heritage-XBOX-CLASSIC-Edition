@@ -1,7 +1,7 @@
 #include "BlockFenceGate.h"
 
 #include "AxisAlignedBB.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "IBlockAccess.h"
 #include "Material.h"
@@ -67,7 +67,7 @@ int_t BlockFenceGate::getRenderType()
 	return 21;
 }
 
-void BlockFenceGate::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *entityliving)
+void BlockFenceGate::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *entityliving)
 {
 	const int_t direction = (MathHelper::floor_double((double)(entityliving->rotationYaw * 4.0f / 360.0f) + 0.5) & 3) % 4;
 	world->setBlockMetadataWithNotify(x, y, z, direction);

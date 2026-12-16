@@ -2,7 +2,7 @@
 
 #include "java/Type.h"
 
-class EntityLiving;
+class EntityLivingBase;
 class Village;
 class World;
 
@@ -10,10 +10,10 @@ class World;
 class VillageAgressor
 {
 public:
-    VillageAgressor(Village *village, EntityLiving *aggressor, int_t aggressionTime);
+    VillageAgressor(Village *village, EntityLivingBase *aggressor, int_t aggressionTime);
 
-    EntityLiving *resolve(World *world) const;
-    bool matches(const EntityLiving *entity) const;
+    EntityLivingBase *resolve(World *world) const;
+    bool matches(const EntityLivingBase *entity) const;
 
     int_t entityId;
     int_t agressionTime;

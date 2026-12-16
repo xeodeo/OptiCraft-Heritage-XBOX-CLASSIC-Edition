@@ -15,7 +15,7 @@ RenderIronGolem::RenderIronGolem()
 {
 }
 
-void RenderIronGolem::rotateCorpse(EntityLiving *entity, float age, float yaw, float partialTick)
+void RenderIronGolem::rotateCorpse(EntityLivingBase *entity, float age, float yaw, float partialTick)
 {
 	RenderLiving::rotateCorpse(entity, age, yaw, partialTick);
 	EntityIronGolem *golem = dynamic_cast<EntityIronGolem *>(entity);
@@ -28,7 +28,7 @@ void RenderIronGolem::rotateCorpse(EntityLiving *entity, float age, float yaw, f
 	renderRotate(6.5f * wave, 0.0f, 0.0f, 1.0f);
 }
 
-void RenderIronGolem::renderEquippedItems(EntityLiving *entity, float partialTick)
+void RenderIronGolem::renderEquippedItems(EntityLivingBase *entity, float partialTick)
 {
 	RenderLiving::renderEquippedItems(entity, partialTick);
 	EntityIronGolem *golem = dynamic_cast<EntityIronGolem *>(entity);
@@ -54,12 +54,12 @@ void RenderIronGolem::renderEquippedItems(EntityLiving *entity, float partialTic
 	renderDisable(RenderCapability::RescaleNormal);
 }
 
-void RenderIronGolem::doRenderLiving(EntityLiving *entity, double x, double y, double z, float yaw, float partialTick)
+void RenderIronGolem::doRenderLiving(EntityLivingBase *entity, double x, double y, double z, float yaw, float partialTick)
 {
 	RenderLiving::doRenderLiving(entity, x, y, z, yaw, partialTick);
 }
 
 void RenderIronGolem::doRender(Entity *entity, double x, double y, double z, float yaw, float partialTick)
 {
-	doRenderLiving(dynamic_cast<EntityLiving *>(entity), x, y, z, yaw, partialTick);
+	doRenderLiving(dynamic_cast<EntityLivingBase *>(entity), x, y, z, yaw, partialTick);
 }

@@ -17,7 +17,9 @@
 #include "EntityAITargetNonTamed.h"
 #include "EntityAIWander.h"
 #include "EntityAIWatchClosest.h"
-#include "EntityLiving.h"
+#include "AttributeInstance.h"
+#include "EntityLivingBase.h"
+#include "SharedMonsterAttributes.h"
 #include "EntitySheep.h"
 
 #include "EntityPlayer.h"
@@ -52,7 +54,7 @@ EntityWolf::EntityWolf(World *world)
 	setSize(0.6f, 0.8f);
 	moveSpeed = 0.3f;
 	setHealth(getMaxHealth());
-	dataWatcher->updateObject(18, (int_t)getHealth());
+	dataWatcher->updateObject(18, getHealth());
 	if (getNavigator() != nullptr)
 		getNavigator()->setAvoidsWater(true);
 	tasks.addTask(1, new EntityAISwimming(this));
@@ -76,12 +78,14 @@ bool EntityWolf::isAIEnabled()
 	return true;
 }
 
-int_t EntityWolf::getMaxHealth() const
+void EntityWolf::applyEntityAttributes()
 {
-	return isTamed() ? 20 : 8;
+	EntityTameable::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.30000001192092896);
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(isTamed() ? 20.0 : 8.0);
 }
 
-void EntityWolf::setAttackTarget(EntityLiving *target)
+void EntityWolf::setAttackTarget(EntityLivingBase *target)
 {
 	EntityTameable::setAttackTarget(target);
 	if (dynamic_cast<EntityPlayer *>(target) != nullptr)
@@ -90,7 +94,7 @@ void EntityWolf::setAttackTarget(EntityLiving *target)
 
 void EntityWolf::updateAITick()
 {
-	dataWatcher->updateObject(18, (int_t)health);
+	dataWatcher->updateObject(18, getHealth());
 }
 
 bool EntityWolf::attackEntityAsMob(Entity *target)
@@ -143,7 +147,8 @@ bool EntityWolf::func_70922_bv() const
 void EntityWolf::entityInit()
 {
 	EntityTameable::entityInit();
-	dataWatcher->addObject(18, (int_t)getHealth());
+	// Java 1.6.4 EntityWolf: slot 18 stores wolf health as float (DataWatcher accepts int from proto-61 servers).
+	dataWatcher->addObject(18, getHealth());
 	dataWatcher->addObject(19, (byte_t)0);
 	dataWatcher->addObject(20, (byte_t)BlockCloth::getBlockFromDye(1));
 }
@@ -184,6 +189,16 @@ void EntityWolf::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 	{
 		setWolfOwner(s);
 		setWolfTamed(true);
+		// Legacy 1.5.2 save compatibility: a tamed wolf's maxHealth is 20 (not 8); restore
+		// health after raising maxHealth so it is not clamped down to 8 on load.
+		if (!nbttagcompound->hasKey("Attributes"))
+		{
+			getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(20.0);
+			if (nbttagcompound->hasKey("HealF"))
+				setHealth(nbttagcompound->getFloat("HealF"));
+			else if (nbttagcompound->hasKey("Health"))
+				setHealth(static_cast<float>(nbttagcompound->getShort("Health")));
+		}
 	}
 	if (nbttagcompound->hasKey("CollarColor"))
 	{
@@ -202,7 +217,7 @@ jstring EntityWolf::getLivingSound()
 		return "mob.wolf.growl";
 	if (rand.nextInt(3) == 0)
 	{
-		if (isWolfTamed() && dataWatcher->getWatchableObjectInt(18) < 10)
+		if (isWolfTamed() && dataWatcher->getWatchableObjectFloat(18) < 10.0f)
 			return "mob.wolf.whine";
 		return "mob.wolf.panting";
 	}
@@ -257,7 +272,7 @@ void EntityWolf::updatePlayerActionState()
 	if (isInWater())
 		setWolfSitting(false);
 	if (!worldObj->multiplayerWorld)
-		dataWatcher->updateObject(18, (int_t)health);
+		dataWatcher->updateObject(18, getHealth());
 }
 
 void EntityWolf::onLivingUpdate()
@@ -297,7 +312,7 @@ void EntityWolf::onUpdate()
 {
 	EntityAnimal::onUpdate();
 	if (worldObj->multiplayerWorld)
-		health = dataWatcher->getWatchableObjectInt(18);
+		setHealth(dataWatcher->getWatchableObjectFloat(18));
 
 	field_25054_c = field_25048_b;
 	if (func_70922_bv())
@@ -419,22 +434,22 @@ bool EntityWolf::isMovementCeased()
 	return isWolfSitting() || field_25052_g;
 }
 
-bool EntityWolf::attackEntityFrom(Entity *entity, int_t i)
+bool EntityWolf::attackEntityFrom(Entity *entity, float i)
 {
 	if (aiSit != nullptr)
 		aiSit->setSitting(false);
 	if (entity != nullptr && !entity->isPlayer() && dynamic_cast<EntityArrow *>(entity) == nullptr)
-		i = (i + 1) / 2;
+		i = (i + 1.0f) / 2.0f;
 	return EntityTameable::attackEntityFrom(entity, i);
 }
 
-bool EntityWolf::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityWolf::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (aiSit != nullptr)
 		aiSit->setSitting(false);
 	Entity *attacker = source.getEntity();
 	if (attacker != nullptr && dynamic_cast<EntityPlayer *>(attacker) == nullptr && dynamic_cast<EntityArrow *>(attacker) == nullptr)
-		damage = (damage + 1) / 2;
+		damage = (damage + 1.0f) / 2.0f;
 	return EntityTameable::attackEntityFrom(source, damage);
 }
 
@@ -506,11 +521,12 @@ bool EntityWolf::interact(EntityPlayer *entityplayer)
 				if (rand.nextInt(3) == 0)
 				{
 					setTamed(true);
+					getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(20.0);
 					setPathToEntity(nullptr);
 					setAttackTarget(nullptr);
 					if (aiSit != nullptr)
 						aiSit->setSitting(true);
-					setHealth(20);
+					setHealth(20.0f);
 					setOwner(entityplayer->username);
 					worldObj->setEntityState(this, (byte_t)7);
 				}
@@ -529,7 +545,7 @@ bool EntityWolf::interact(EntityPlayer *entityplayer)
 			ItemFood *food = dynamic_cast<ItemFood *>(itemstack->getItem());
 			if (food != nullptr)
 			{
-				if (food->getIsWolfsFavoriteMeat() && dataWatcher->getWatchableObjectInt(18) < 20)
+				if (food->getIsWolfsFavoriteMeat() && dataWatcher->getWatchableObjectFloat(18) < 20.0f)
 				{
 					if (!entityplayer->capabilities.isCreativeMode)
 					{
@@ -612,7 +628,7 @@ float EntityWolf::setTailRotation()
 	}
 	if (isWolfTamed())
 	{
-		return (0.55f - (float)(20 - dataWatcher->getWatchableObjectInt(18)) * 0.02f) * 3.1415927f;
+		return (0.55f - (20.0f - dataWatcher->getWatchableObjectFloat(18)) * 0.02f) * 3.1415927f;
 	}
 	return 0.6283185f;
 }

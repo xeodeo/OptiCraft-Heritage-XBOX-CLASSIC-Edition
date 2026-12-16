@@ -8,11 +8,11 @@ class EntityBlaze : public EntityMob
 public:
 	explicit EntityBlaze(World *world);
 
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 	int_t getBrightnessForRender(float partialTick) override;
 	float getEntityBrightness(float partialTick) override;
 	void onLivingUpdate() override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	void writeEntityToNBT(NBTTagCompound *tag) override;
 	void readEntityFromNBT(NBTTagCompound *tag) override;
 	bool isBurning() override;

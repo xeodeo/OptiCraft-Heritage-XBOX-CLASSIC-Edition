@@ -2,7 +2,7 @@
 #include "EntityChicken.h"
 #include "MathHelper.h"
 #include "ModelBase.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Entity.h"
 
 RenderChicken::RenderChicken(ModelBase* modelBase, float f) : RenderLiving(modelBase, f) {
@@ -18,11 +18,11 @@ float RenderChicken::getWingRotation(EntityChicken* entityChicken, float f) {
     return (MathHelper::sin(f1) + 1.0f) * f2;
 }
 
-float RenderChicken::getTicksExisted(EntityLiving* entityLiving, float f) {
+float RenderChicken::getTicksExisted(EntityLivingBase* entityLiving, float f) {
     return getWingRotation((EntityChicken*)entityLiving, f);
 }
 
-void RenderChicken::doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) {
+void RenderChicken::doRenderLiving(EntityLivingBase* entityLiving, double d, double d1, double d2, float f, float f1) {
     renderChicken((EntityChicken*)entityLiving, d, d1, d2, f, f1);
 }
 

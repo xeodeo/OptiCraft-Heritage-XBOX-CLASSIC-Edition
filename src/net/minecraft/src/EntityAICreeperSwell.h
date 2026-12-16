@@ -3,7 +3,7 @@
 #include "EntityAIBase.h"
 
 class EntityCreeper;
-class EntityLiving;
+class EntityLivingBase;
 
 // net.minecraft.src.EntityAICreeperSwell
 class EntityAICreeperSwell : public EntityAIBase
@@ -17,7 +17,7 @@ public:
 	void updateTask() override;
 
 private:
-	EntityLiving *resolveTarget() const;
+	EntityLivingBase *resolveTarget() const;
 
 	EntityCreeper *creeper;
 	int_t targetEntityId;

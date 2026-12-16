@@ -14,7 +14,7 @@ void RenderVillager::renderVillager(EntityVillager* villager, double x, double y
     RenderLiving::doRenderLiving(villager, x, y, z, yaw, partialTick);
 }
 
-void RenderVillager::preRenderCallback(EntityLiving* entity, float partialTick)
+void RenderVillager::preRenderCallback(EntityLivingBase* entity, float partialTick)
 {
     EntityVillager* villager = static_cast<EntityVillager*>(entity);
     float scale = 15.0f / 16.0f;
@@ -30,21 +30,21 @@ void RenderVillager::preRenderCallback(EntityLiving* entity, float partialTick)
     renderScale(scale, scale, scale);
 }
 
-int RenderVillager::shouldRenderPass(EntityLiving* entity, int pass, float partialTick)
+int RenderVillager::shouldRenderPass(EntityLivingBase* entity, int pass, float partialTick)
 {
     return -1;
 }
 
-void RenderVillager::renderEquippedItems(EntityLiving* entity, float partialTick)
+void RenderVillager::renderEquippedItems(EntityLivingBase* entity, float partialTick)
 {
     RenderLiving::renderEquippedItems(entity, partialTick);
 }
 
-void RenderVillager::passSpecialRender(EntityLiving* entity, double x, double y, double z)
+void RenderVillager::passSpecialRender(EntityLivingBase* entity, double x, double y, double z)
 {
 }
 
-void RenderVillager::doRenderLiving(EntityLiving* entity, double x, double y, double z, float yaw, float partialTick)
+void RenderVillager::doRenderLiving(EntityLivingBase* entity, double x, double y, double z, float yaw, float partialTick)
 {
     renderVillager(static_cast<EntityVillager*>(entity), x, y, z, yaw, partialTick);
 }

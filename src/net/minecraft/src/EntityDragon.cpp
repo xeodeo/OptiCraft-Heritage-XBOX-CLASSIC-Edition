@@ -69,7 +69,7 @@ void EntityDragon::entityInit()
 
 std::array<double, 3> EntityDragon::func_40160_a(int_t offset, float partialTick) const
 {
-    if (health <= 0)
+    if (getHealth() <= 0.0f)
         partialTick = 0.0f;
 
     partialTick = 1.0f - partialTick;
@@ -145,9 +145,9 @@ void EntityDragon::updateDragon()
 {
     field_40173_aw = field_40172_ax;
     if (!worldObj->multiplayerWorld)
-        dataWatcher->updateObject(16, health);
+        dataWatcher->updateObject(16, MathHelper::ceiling_float_int(getHealth()));
 
-    if (health <= 0)
+    if (getHealth() <= 0.0f)
     {
         const float x = (rand.nextFloat() - 0.5f) * 8.0f;
         const float y = (rand.nextFloat() - 0.5f) * 4.0f;
@@ -379,9 +379,9 @@ void EntityDragon::updateDragonEnderCrystal()
             healingCrystalEntityId = -1;
             healingEnderCrystal = nullptr;
         }
-        else if (ticksExisted % 10 == 0 && health < dragonMaxHealth)
+        else if (ticksExisted % 10 == 0 && getHealth() < getMaxHealth())
         {
-            setHealth(health + 1);
+            setHealth(getHealth() + 1.0f);
         }
     }
 
@@ -519,10 +519,10 @@ bool EntityDragon::destroyBlocksInAABB(AxisAlignedBB *box)
     return hitProtectedBlock;
 }
 
-bool EntityDragon::attackEntityFromPart(EntityDragonPart *part, const DamageSource &source, int_t damage)
+bool EntityDragon::attackEntityFromPart(EntityDragonPart *part, const DamageSource &source, float damage)
 {
     if (part != dragonPartHead)
-        damage = damage / 4 + 1;
+        damage = damage / 4.0f + 1.0f;
 
     const float yaw = rotationYaw * PI_F / 180.0f;
     const float sinYaw = MathHelper::sin(yaw);

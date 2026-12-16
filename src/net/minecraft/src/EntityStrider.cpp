@@ -1,4 +1,6 @@
+#include "AttributeInstance.h"
 #include "EntityStrider.h"
+#include "SharedMonsterAttributes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -324,9 +326,15 @@ void EntityStrider::setSaddled(bool saddled)
     dataWatcher->updateObject(16, flags);
 }
 
+void EntityStrider::applyEntityAttributes()
+{
+    EntityAnimal::applyEntityAttributes();
+    getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(20.0);
+}
+
 bool EntityStrider::isSaddleable() const
 {
-    return !isDead && health > 0 && !const_cast<EntityStrider *>(this)->isChild();
+    return !isDead && getHealth() > 0.0f && !const_cast<EntityStrider *>(this)->isChild();
 }
 
 void EntityStrider::equipSaddle(bool playSound)

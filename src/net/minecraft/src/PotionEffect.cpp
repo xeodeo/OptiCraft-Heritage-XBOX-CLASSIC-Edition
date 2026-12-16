@@ -2,7 +2,7 @@
 
 #include <cstdio>
 
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Potion.h"
 #include "NBTTagCompound.h"
 
@@ -79,7 +79,7 @@ PotionEffect *PotionEffect::readCustomPotionEffectFromNBT(NBTTagCompound *tag)
 	                        static_cast<int>(tag->getByte("Amplifier")), tag->getBoolean("Ambient"));
 }
 
-bool PotionEffect::onUpdate(EntityLiving *entity)
+bool PotionEffect::onUpdate(EntityLivingBase *entity)
 {
 	if (duration > 0)
 	{
@@ -96,7 +96,7 @@ int PotionEffect::deincrementDuration()
 	return --duration;
 }
 
-void PotionEffect::performEffect(EntityLiving *entity)
+void PotionEffect::performEffect(EntityLivingBase *entity)
 {
 	if (duration <= 0)
 		return;

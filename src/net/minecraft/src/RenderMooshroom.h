@@ -11,5 +11,5 @@ public:
     RenderMooshroom(ModelBase* model, float shadowSize);
 
 protected:
-    void renderEquippedItems(EntityLiving* entity, float partialTick) override;
+    void renderEquippedItems(EntityLivingBase* entity, float partialTick) override;
 };

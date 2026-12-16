@@ -9,6 +9,6 @@ public:
 	RenderSkeleton();
 
 protected:
-	void preRenderCallback(EntityLiving *entityLiving, float f) override;
+	void preRenderCallback(EntityLivingBase *entityLiving, float f) override;
 	void renderEquippedItemTranslate() override;
 };

@@ -21,7 +21,7 @@ void RenderWolf::renderWolf(EntityWolf *wolf, double x, double y, double z, floa
 	RenderLiving::doRenderLiving(wolf, x, y, z, yaw, partialTicks);
 }
 
-void RenderWolf::doRenderLiving(EntityLiving *entity, double x, double y, double z, float yaw, float partialTicks)
+void RenderWolf::doRenderLiving(EntityLivingBase *entity, double x, double y, double z, float yaw, float partialTicks)
 {
 	renderWolf(static_cast<EntityWolf *>(entity), x, y, z, yaw, partialTicks);
 }
@@ -31,7 +31,7 @@ void RenderWolf::doRender(Entity *entity, double x, double y, double z, float ya
 	renderWolf(static_cast<EntityWolf *>(entity), x, y, z, yaw, partialTicks);
 }
 
-float RenderWolf::getTicksExisted(EntityLiving *entity, float)
+float RenderWolf::getTicksExisted(EntityLivingBase *entity, float)
 {
 	return static_cast<EntityWolf *>(entity)->setTailRotation();
 }
@@ -59,9 +59,9 @@ int RenderWolf::func_82447_a(EntityWolf *wolf, int pass, float partialTicks)
 	return -1;
 }
 
-int RenderWolf::shouldRenderPass(EntityLiving *entity, int pass, float partialTicks)
+int RenderWolf::shouldRenderPass(EntityLivingBase *entity, int pass, float partialTicks)
 {
 	return func_82447_a(static_cast<EntityWolf *>(entity), pass, partialTicks);
 }
 
-void RenderWolf::preRenderCallback(EntityLiving *, float) {}
+void RenderWolf::preRenderCallback(EntityLivingBase *, float) {}

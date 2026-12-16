@@ -2,6 +2,7 @@
 
 #include <string>
 #include <vector>
+#include "AttributeModifier.h"
 #include "EnumAction.h"
 #include "java/Type.h"
 
@@ -15,6 +16,7 @@ class NBTTagList;
 class Enchantment;
 class World;
 class EntityPlayer;
+class EntityLivingBase;
 class EntityLiving;
 class Entity;
 class EnumRarity;
@@ -56,13 +58,14 @@ public:
     int getMaxDamage();
     bool attemptDamageItem(int damage, Random& random);
     void damageItem(int damage, Entity* entity);
-    void hitEntity(EntityLiving* entityliving, EntityPlayer* entityplayer);
+    void hitEntity(EntityLivingBase* entityliving, EntityPlayer* entityplayer);
     void onDestroyBlock(int i, int j, int k, int l, EntityPlayer* entityplayer);
     int getDamageVsEntity(Entity* entity);
+    AttributeModifierList getAttributeModifiers();
     bool canHarvestBlock(Block* block);
     void onItemDestroyedByUse(EntityPlayer* entityplayer);
     void onItemUse(EntityPlayer* entityplayer);
-    void useItemOnEntity(EntityLiving* entityliving);
+    void useItemOnEntity(EntityLivingBase* entityliving);
     ItemStack* copy();
     bool isValid() const;
     static bool isValidItemID(int id);

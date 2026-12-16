@@ -2,6 +2,8 @@
 #include "HerobrineMod.h"
 #include "mods/ModManager.h"
 
+#include "net/minecraft/src/AttributeInstance.h"
+#include "net/minecraft/src/SharedMonsterAttributes.h"
 #include "net/minecraft/src/World.h"
 #include "net/minecraft/src/Block.h"
 #include "net/minecraft/src/Item.h"
@@ -34,6 +36,12 @@ EntityHerobrine::~EntityHerobrine()
 {
     delete m_heldStack;
     m_heldStack = nullptr;
+}
+
+void EntityHerobrine::applyEntityAttributes()
+{
+    EntityCreature::applyEntityAttributes();
+    getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(40.0);
 }
 
 void EntityHerobrine::setHeldTool(HeldTool tool)
@@ -189,7 +197,7 @@ void EntityHerobrine::onLivingUpdate()
     }
 }
 
-bool EntityHerobrine::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityHerobrine::attackEntityFrom(Entity *entity, float damage)
 {
     (void)entity;
     (void)damage;
@@ -197,7 +205,7 @@ bool EntityHerobrine::attackEntityFrom(Entity *entity, int_t damage)
     return false;
 }
 
-bool EntityHerobrine::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityHerobrine::attackEntityFrom(const DamageSource &source, float damage)
 {
     (void)source;
     (void)damage;

@@ -3,14 +3,14 @@
 #include "EntityThrowable.h"
 
 class MovingObjectPosition;
-class EntityLiving;
+class EntityLivingBase;
 
 // net.minecraft.src.EntityExpBottle
 class EntityExpBottle : public EntityThrowable
 {
 public:
     explicit EntityExpBottle(World *world);
-    EntityExpBottle(World *world, EntityLiving *thrower);
+    EntityExpBottle(World *world, EntityLivingBase *thrower);
     EntityExpBottle(World *world, double x, double y, double z);
 
 protected:

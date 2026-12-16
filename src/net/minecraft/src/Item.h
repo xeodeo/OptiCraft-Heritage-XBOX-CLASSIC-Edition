@@ -3,12 +3,14 @@
 #include <string>
 #include <vector>
 #include "java/Random.h"
+#include "AttributeModifier.h"
 #include "EnumAction.h"
 #include "EnumRarity.h"
 
 class ItemStack;
 class EntityPlayer;
 class World;
+class EntityLivingBase;
 class EntityLiving;
 class Entity;
 class Block;
@@ -48,12 +50,16 @@ public:
     Item* setMaxDamage(int damage);
     bool isDamageable();
     bool isDamagable();
-    virtual bool hitEntity(ItemStack* itemstack, EntityLiving* entityliving, EntityLiving* entityliving1);
-    virtual bool onBlockDestroyed(ItemStack* itemstack, int i, int j, int k, int l, EntityLiving* entityliving);
+    virtual bool hitEntity(ItemStack* itemstack, EntityLivingBase* entityliving, EntityLivingBase* entityliving1);
+    virtual bool onBlockDestroyed(ItemStack* itemstack, int i, int j, int k, int l, EntityLivingBase* entityliving);
     virtual int getDamageVsEntity(Entity* entity);
     virtual bool canHarvestBlock(Block* block);
-    virtual void useItemOnEntity(ItemStack* itemstack, EntityLiving* entityliving);
-    virtual void saddleEntity(ItemStack* itemstack, EntityLiving* entityliving);
+    virtual void useItemOnEntity(ItemStack* itemstack, EntityLivingBase* entityliving);
+    virtual void saddleEntity(ItemStack* itemstack, EntityLivingBase* entityliving);
+    // Java 1.6.4 Item.getItemAttributeModifiers: weapon/tool attackDamage modifiers.
+    virtual AttributeModifierList getItemAttributeModifiers() const;
+
+    static const AttributeUuid field_111210_e;
     Item* setFull3D();
     virtual bool isFull3D();
     virtual bool shouldRotateAroundWhenRendering();

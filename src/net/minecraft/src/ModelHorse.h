@@ -3,7 +3,7 @@
 #include "ModelBase.h"
 
 class Entity;
-class EntityLiving;
+class EntityLivingBase;
 class ModelRenderer;
 
 // net.minecraft.src.ModelHorse (Java 1.6.4): horse, donkey, mule, zombie and
@@ -18,7 +18,7 @@ public:
     ~ModelHorse() override;
 
     void render(Entity *entity, float f, float f1, float f2, float f3, float f4, float f5) override;
-    void setLivingAnimations(EntityLiving *entityliving, float f, float f1, float f2) override;
+    void setLivingAnimations(EntityLivingBase *entityliving, float f, float f1, float f2) override;
 
 private:
     static void func_110682_a(ModelRenderer *part, float x, float y, float z);

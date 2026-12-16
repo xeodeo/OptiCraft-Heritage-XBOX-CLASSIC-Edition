@@ -12,7 +12,7 @@ public:
 	explicit EntityChicken(World *world);
 
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const;
+	void applyEntityAttributes() override;
 	void onLivingUpdate() override;
 	void writeEntityToNBT(NBTTagCompound *nbttagcompound) override { EntityAnimal::writeEntityToNBT(nbttagcompound); }
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override { EntityAnimal::readEntityFromNBT(nbttagcompound); }

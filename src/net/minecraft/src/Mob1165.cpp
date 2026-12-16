@@ -70,7 +70,7 @@ int_t damageToInt(float damage)
     return static_cast<int_t>(std::floor(damage + 0.5f));
 }
 
-double knockbackResistance(EntityLiving *e)
+double knockbackResistance(EntityLivingBase *e)
 {
     if (B1165::BrainMob *m = B1165::asBrainMob(e))
         return m->knockbackResistance();
@@ -94,7 +94,7 @@ double knockbackResistance(EntityLiving *e)
     return r;
 }
 
-void knockback(EntityLiving *e, float strength, double x, double z)
+void knockback(EntityLivingBase *e, float strength, double x, double z)
 {
     // from Mojang 1.16.5 LivingEntity.knockback.
     strength = (float)((double)strength * (1.0 - knockbackResistance(e)));
@@ -111,7 +111,7 @@ void knockback(EntityLiving *e, float strength, double x, double z)
     e->motionZ = e->motionZ / 2.0 - nz;
 }
 
-bool hurtAndThrowTarget(EntityLiving *attacker, EntityLiving *target, float attackDamage, bool attackerIsBaby)
+bool hurtAndThrowTarget(EntityLiving *attacker, EntityLivingBase *target, float attackDamage, bool attackerIsBaby)
 {
     // from Mojang 1.16.5 HoglinBase.hurtAndThrowTarget (level.random).
     Random &r = attacker->worldObj->rand;
@@ -120,7 +120,7 @@ bool hurtAndThrowTarget(EntityLiving *attacker, EntityLiving *target, float atta
         damage = attackDamage / 2.0f + (float)r.nextInt((int)attackDamage);
     else
         damage = attackDamage;
-    const bool hurt = target->attackEntityFrom(DamageSource::causeMobDamage(attacker), damageToInt(damage));
+    const bool hurt = target->attackEntityFrom(DamageSource::causeMobDamage(attacker), damage);
     if (hurt)
     {
         // doEnchantDamageEffects: the target's Thorns (the attacker holds no
@@ -132,7 +132,7 @@ bool hurtAndThrowTarget(EntityLiving *attacker, EntityLiving *target, float atta
     return hurt;
 }
 
-void throwTarget(EntityLiving *attacker, EntityLiving *target)
+void throwTarget(EntityLiving *attacker, EntityLivingBase *target)
 {
     // from Mojang 1.16.5 HoglinBase.throwTarget: ATTACK_KNOCKBACK is 1.0.
     const double kb = 1.0 - knockbackResistance(target);

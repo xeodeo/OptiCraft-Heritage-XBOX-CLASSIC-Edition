@@ -12,13 +12,13 @@ public:
 
     void renderSquid(EntitySquid* entitySquid, double d, double d1, double d2, float f, float f1);
 
-    virtual void doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) override;
+    virtual void doRenderLiving(EntityLivingBase* entityLiving, double d, double d1, double d2, float f, float f1) override;
 
     virtual void doRender(Entity* entity, double d, double d1, double d2, float f, float f1) override;
 
 protected:
-    virtual void rotateCorpse(EntityLiving* entityLiving, float f, float f1, float f2) override;
-    virtual float getTicksExisted(EntityLiving* entityLiving, float partialTicks) override;
+    virtual void rotateCorpse(EntityLivingBase* entityLiving, float f, float f1, float f2) override;
+    virtual float getTicksExisted(EntityLivingBase* entityLiving, float partialTicks) override;
 
     void rotateSquidCorpse(EntitySquid* entitySquid, float f, float f1, float f2);
 };

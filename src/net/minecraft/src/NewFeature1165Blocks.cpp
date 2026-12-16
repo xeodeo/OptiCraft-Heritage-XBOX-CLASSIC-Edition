@@ -8,7 +8,7 @@
 #include "BlockPane.h"
 #include "BlockSign.h"
 #include "BlockWall.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "IBlockAccess.h"
 #include "Material.h"
 #include "MathHelper.h"
@@ -430,7 +430,7 @@ const ModelElement1165 kChain[2] = {
 };
 
 // Direction.orderedByNearest(entity): the first vertical direction it lists.
-bool looksUpFirst(EntityLiving *entity)
+bool looksUpFirst(EntityLivingBase *entity)
 {
     // sin(xRot) < 0, i.e. the player looks above the horizon.
     return entity != nullptr && MathHelper::sin(entity->rotationPitch * 3.14159265f / 180.0f) < 0.0f;
@@ -480,7 +480,7 @@ void NewFeatureLantern::onBlockPlaced(World *, int_t, int_t, int_t, int_t face)
     placedFace = face;
 }
 
-void NewFeatureLantern::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *placer)
+void NewFeatureLantern::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *placer)
 {
     // Lantern.getStateForPlacement walks BlockPlaceContext.getNearestLookingDirections:
     // the clicked face's opposite first, then Direction.orderedByNearest(player).

@@ -3,7 +3,9 @@
 #include "EnchantmentThorns.h"
 #include "java/Arithmetic.h"
 
+#include "AttributeInstance.h"
 #include "AxisAlignedBB.h"
+#include "BaseAttributeMap.h"
 #include "DamageSource.h"
 #include "EntityPlayer.h"
 #include "ItemAxe.h"
@@ -13,6 +15,7 @@
 #include "MathHelper.h"
 #include "Potion.h"
 #include "PotionEffect.h"
+#include "SharedMonsterAttributes.h"
 #include "World.h"
 #include "platform/PlatformConfig.h"
 
@@ -20,6 +23,13 @@ EntityMob::EntityMob(World *world)
 	: EntityCreature(world), attackStrength(2)
 {
 	experienceValue = 5;
+	EntityMob::applyEntityAttributes();
+}
+
+void EntityMob::applyEntityAttributes()
+{
+	EntityCreature::applyEntityAttributes();
+	getAttributeMap()->registerAttribute(SharedMonsterAttributes::attackDamage);
 }
 
 void EntityMob::onLivingUpdate()
@@ -42,7 +52,7 @@ Entity *EntityMob::findPlayerToAttack()
 	return player != nullptr && canEntityBeSeen(player) ? player : nullptr;
 }
 
-bool EntityMob::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityMob::attackEntityFrom(Entity *entity, float damage)
 {
 	if (!EntityCreature::attackEntityFrom(entity, damage))
 		return false;
@@ -51,7 +61,7 @@ bool EntityMob::attackEntityFrom(Entity *entity, int_t damage)
 	return true;
 }
 
-bool EntityMob::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityMob::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (!EntityCreature::attackEntityFrom(source, damage))
 		return false;
@@ -67,26 +77,16 @@ bool EntityMob::attackEntityAsMob(Entity *target)
 		return false;
 
 	Potion::initPotions();
-	int_t damage = getAttackStrength(target);
-	if (isPotionActive(Potion::damageBoost))
-	{
-		PotionEffect *effect = getActivePotionEffect(Potion::damageBoost);
-		if (effect != nullptr)
-			damage += JavaArithmetic::intShl(3, effect->getAmplifier());
-	}
-	if (isPotionActive(Potion::weakness))
-	{
-		PotionEffect *effect = getActivePotionEffect(Potion::weakness);
-		if (effect != nullptr)
-			damage -= JavaArithmetic::intShl(2, effect->getAmplifier());
-	}
+	// Java 1.6.4 EntityMob.attackEntityAsMob: read attackDamage attribute (which already includes
+	// held weapon modifiers and Strength/Weakness potion modifiers).
+	AttributeInstance *dmgAttr = getEntityAttribute(SharedMonsterAttributes::attackDamage);
+	float damage = dmgAttr != nullptr ? static_cast<float>(dmgAttr->getAttributeValue()) : static_cast<float>(getAttackStrength(target));
 
-	// Java 1.5.2 EntityMob.java:65-91 - apply mob weapon Sharpness/Smite/BoA, Knockback, and Fire Aspect.
 	int_t knockback = 0;
 	if (target->isLiving())
 	{
-		EntityLiving *livingTarget = static_cast<EntityLiving *>(target);
-		damage += EnchantmentHelper::getEnchantmentModifierLiving(this, livingTarget);
+		EntityLivingBase *livingTarget = static_cast<EntityLivingBase *>(target);
+		damage += static_cast<float>(EnchantmentHelper::getEnchantmentModifierLiving(this, livingTarget));
 		knockback += EnchantmentHelper::getKnockbackModifier(this, livingTarget);
 	}
 
@@ -109,7 +109,7 @@ bool EntityMob::attackEntityAsMob(Entity *target)
 		}
 		if (target->isLiving())
 		{
-			EnchantmentThorns::func_92096_a(this, static_cast<EntityLiving *>(target), rand);
+			EnchantmentThorns::func_92096_a(this, static_cast<EntityLivingBase *>(target), rand);
 			// from Mojang 1.16.5 Mob.maybeDisableShield: axe-wielding mob hitting a
 			// player who is raising a shield has a 25% chance to disable it.
 			if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(target))

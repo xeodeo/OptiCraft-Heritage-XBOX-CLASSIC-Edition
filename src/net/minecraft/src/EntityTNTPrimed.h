@@ -5,7 +5,7 @@
 
 class World;
 class NBTTagCompound;
-class EntityLiving;
+class EntityLivingBase;
 
 // net.minecraft.src.EntityTNTPrimed
 class EntityTNTPrimed : public Entity
@@ -13,7 +13,7 @@ class EntityTNTPrimed : public Entity
 public:
 	EntityTNTPrimed(World *world);
 	EntityTNTPrimed(World *world, double d, double d1, double d2);
-	EntityTNTPrimed(World *world, double d, double d1, double d2, EntityLiving *placedBy);
+	EntityTNTPrimed(World *world, double d, double d1, double d2, EntityLivingBase *placedBy);
 
 protected:
 	void entityInit() override;
@@ -25,7 +25,7 @@ public:
 	void writeEntityToNBT(NBTTagCompound *nbttagcompound) override;
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override;
 	float getShadowSize() override;
-	EntityLiving *getTntPlacedBy() const;
+	EntityLivingBase *getTntPlacedBy() const;
 
 private:
 	void explode();

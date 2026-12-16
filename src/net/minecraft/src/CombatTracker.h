@@ -7,18 +7,18 @@
 #include "java/Type.h"
 
 class DamageSource;
-class EntityLiving;
+class EntityLivingBase;
 
 // net.minecraft.src.CombatTracker (Java 1.5.2)
 class CombatTracker
 {
 public:
-	explicit CombatTracker(EntityLiving *fighter);
+	explicit CombatTracker(EntityLivingBase *fighter);
 
 	void updateFallState();
-	void recordDamage(const DamageSource &source, int_t healthBefore, int_t damage);
+	void recordDamage(const DamageSource &source, float healthBefore, float damage);
 	std::string getDeathMessage();
-	EntityLiving *getBestAttacker() const;
+	EntityLivingBase *getBestAttacker() const;
 	void reset();
 
 private:
@@ -28,7 +28,7 @@ private:
 	void resetCombatIfExpired();
 
 	std::vector<CombatEntry> combatEntries;
-	EntityLiving *fighter;
+	EntityLivingBase *fighter;
 	int_t lastDamageTime;
 	bool inCombat;
 	bool takingDamage;

@@ -41,7 +41,7 @@ int ModelMagmaCube::func_40343_a() const
     return 5;
 }
 
-void ModelMagmaCube::setLivingAnimations(EntityLiving* entity, float limbSwing, float limbAmount, float partialTick)
+void ModelMagmaCube::setLivingAnimations(EntityLivingBase* entity, float limbSwing, float limbAmount, float partialTick)
 {
     EntityMagmaCube* magmaCube = static_cast<EntityMagmaCube*>(entity);
     float squish = magmaCube->field_767_b + (magmaCube->field_768_a - magmaCube->field_767_b) * partialTick;

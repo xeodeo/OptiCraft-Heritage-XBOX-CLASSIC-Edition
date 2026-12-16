@@ -12,18 +12,18 @@ EntityAICreeperSwell::EntityAICreeperSwell(EntityCreeper *entity)
 	setMutexBits(1);
 }
 
-EntityLiving *EntityAICreeperSwell::resolveTarget() const
+EntityLivingBase *EntityAICreeperSwell::resolveTarget() const
 {
 	if (creeper == nullptr || creeper->worldObj == nullptr || targetEntityId < 0)
 		return nullptr;
-	return dynamic_cast<EntityLiving *>(creeper->worldObj->getEntityByID(targetEntityId));
+	return EntityLivingBase::asLivingBase(creeper->worldObj->getEntityByID(targetEntityId));
 }
 
 bool EntityAICreeperSwell::shouldExecute()
 {
 	if (creeper == nullptr)
 		return false;
-	EntityLiving *target = creeper->getAttackTarget();
+	EntityLivingBase *target = creeper->getAttackTarget();
 	return creeper->getCreeperState() > 0 || (target != nullptr && creeper->getDistanceSqToEntity(target) < 9.0);
 }
 
@@ -33,7 +33,7 @@ void EntityAICreeperSwell::startExecuting()
 		return;
 	if (creeper->getNavigator() != nullptr)
 		creeper->getNavigator()->clearPathEntity();
-	EntityLiving *target = creeper->getAttackTarget();
+	EntityLivingBase *target = creeper->getAttackTarget();
 	targetEntityId = target != nullptr ? target->entityId : -1;
 }
 
@@ -46,7 +46,7 @@ void EntityAICreeperSwell::updateTask()
 {
 	if (creeper == nullptr)
 		return;
-	EntityLiving *target = resolveTarget();
+	EntityLivingBase *target = resolveTarget();
 	if (target == nullptr || !target->isEntityAlive() || creeper->getDistanceSqToEntity(target) > 49.0)
 	{
 		creeper->setCreeperState(-1);

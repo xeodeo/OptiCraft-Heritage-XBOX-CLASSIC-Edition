@@ -1,6 +1,6 @@
 #include "EntitySpectralArrow.h"
 
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "NBTTagCompound.h"
 #include "NewFeature1165Items.h"
 #include "PotionEffect.h"
@@ -14,7 +14,7 @@ EntitySpectralArrow::EntitySpectralArrow(World *world, double x, double y, doubl
 {
 }
 
-EntitySpectralArrow::EntitySpectralArrow(World *world, EntityLiving *shooter, float velocity)
+EntitySpectralArrow::EntitySpectralArrow(World *world, EntityLivingBase *shooter, float velocity)
     : EntityArrow(world, shooter, velocity)
 {
 }
@@ -32,7 +32,7 @@ Item *EntitySpectralArrow::getArrowItem()
     return Mojang1165Items::spectralArrow;
 }
 
-void EntitySpectralArrow::doPostHurtEffects(EntityLiving *target)
+void EntitySpectralArrow::doPostHurtEffects(EntityLivingBase *target)
 {
     // SpectralArrow.doPostHurtEffects: MobEffectInstance(GLOWING, duration, 0).
     if (target != nullptr && Mojang1165Effects::glowing != nullptr)

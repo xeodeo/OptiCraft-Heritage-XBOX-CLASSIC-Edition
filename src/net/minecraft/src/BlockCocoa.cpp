@@ -7,7 +7,7 @@ extern int g_rtCocoaTicks, g_rtCocoaGrows;
 
 #include "AxisAlignedBB.h"
 #include "Block.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "IBlockAccess.h"
 #include "Item.h"
 #include "ItemStack.h"
@@ -123,7 +123,7 @@ AxisAlignedBB *BlockCocoa::getSelectedBoundingBoxFromPool(World *world, int_t i,
 	return BlockDirectional::getSelectedBoundingBoxFromPool(world, i, j, k);
 }
 
-void BlockCocoa::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockCocoa::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	const int_t dir = ((MathHelper::floor_double((double)(entityliving->rotationYaw * 4.0f / 360.0f) + 0.5) & 3) + 0) % 4;
 	world->setBlockMetadataWithNotify(i, j, k, dir);

@@ -9,11 +9,11 @@
 class CombatEntry
 {
 public:
-	CombatEntry(const DamageSource &source, int_t time, int_t healthBefore, int_t damage,
+	CombatEntry(const DamageSource &source, int_t time, float healthBefore, float damage,
 	            const std::string &fallSuffix, float fallDist);
 
 	const DamageSource &getDamageSrc() const { return damageSrc; }
-	int_t getDamage() const { return damageAmount; }
+	float getDamage() const { return damageAmount; }
 	bool isLivingDamageSrc() const { return livingAttacker; }
 	bool isPlayerDamageSrc() const { return playerAttacker; }
 	int_t getAttackerEntityId() const { return attackerEntityId; }
@@ -27,8 +27,8 @@ public:
 private:
 	DamageSource damageSrc;
 	int_t timeTicks;
-	int_t damageAmount;
-	int_t healthBeforeHit;
+	float damageAmount;
+	float healthBeforeHit;
 	std::string fallLocation;
 	float fallDistance;
 	bool livingAttacker;

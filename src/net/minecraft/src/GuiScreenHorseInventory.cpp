@@ -4,7 +4,7 @@
 
 #include "ContainerHorseInventory.h"
 #include "Entity.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "FontRenderer.h"
 #include "GameSettings.h"
 #include "IHorse.h"
@@ -120,7 +120,7 @@ void GuiScreenHorseInventory::drawGuiContainerBackgroundLayer(float_t partialTic
             drawTexturedModalRect(guiX + ARMOR_X, guiY + ARMOR_Y, 0, ySize + 54, 18, 18);
     }
 
-    EntityLiving *living = dynamic_cast<EntityLiving *>(horseEntity);
+    EntityLivingBase *living = dynamic_cast<EntityLivingBase *>(horseEntity);
     if (living != nullptr)
     {
         const int_t originX = guiX + PREVIEW_ORIGIN_X;
@@ -202,7 +202,7 @@ void GuiScreenHorseInventory::drawLegacyBackground(int_t guiX, int_t guiY)
 }
 
 void GuiScreenHorseInventory::drawEntityOnScreen(int_t x, int_t y, float_t scale, float_t lookX, float_t lookY,
-                                                 EntityLiving *entity)
+                                                 EntityLivingBase *entity)
 {
     if (entity == nullptr || RenderManager::instance == nullptr)
         return;

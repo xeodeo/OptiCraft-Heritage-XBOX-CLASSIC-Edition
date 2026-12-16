@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityCow.h"
 
 #include "EntityAIFollowParent.h"
@@ -39,9 +41,11 @@ bool EntityCow::isAIEnabled()
 	return true;
 }
 
-int_t EntityCow::getMaxHealth() const
+void EntityCow::applyEntityAttributes()
 {
-	return 10;
+	EntityAnimal::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(10.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.20000000298023224);
 }
 
 jstring EntityCow::getLivingSound() { return "mob.cow"; }

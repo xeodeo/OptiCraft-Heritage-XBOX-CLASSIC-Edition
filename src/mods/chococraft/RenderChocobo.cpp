@@ -21,7 +21,7 @@ RenderChocobo::~RenderChocobo()
     m_chicoboModel = nullptr;
 }
 
-float RenderChocobo::getTicksExisted(EntityLiving *entityliving, float partialTick)
+float RenderChocobo::getTicksExisted(EntityLivingBase *entityliving, float partialTick)
 {
     (void)partialTick;
     EntityChocobo *choco = dynamic_cast<EntityChocobo *>(entityliving);
@@ -30,7 +30,7 @@ float RenderChocobo::getTicksExisted(EntityLiving *entityliving, float partialTi
     return (MathHelper::sin(choco->getWingRotation()) + 1.0f) * choco->getDestPos();
 }
 
-void RenderChocobo::preRenderCallback(EntityLiving *entityliving, float partialTick)
+void RenderChocobo::preRenderCallback(EntityLivingBase *entityliving, float partialTick)
 {
     (void)partialTick;
     EntityChocobo *choco = dynamic_cast<EntityChocobo *>(entityliving);
@@ -48,7 +48,7 @@ void RenderChocobo::preRenderCallback(EntityLiving *entityliving, float partialT
     }
 }
 
-void RenderChocobo::renderModel(EntityLiving *entityliving, float f, float f1, float f2, float f3, float f4, float f5)
+void RenderChocobo::renderModel(EntityLivingBase *entityliving, float f, float f1, float f2, float f3, float f4, float f5)
 {
     if (renderManager == nullptr || renderManager->renderEngine == nullptr)
         return;
@@ -78,7 +78,7 @@ void RenderChocobo::renderModel(EntityLiving *entityliving, float f, float f1, f
     }
 }
 
-void RenderChocobo::passSpecialRender(EntityLiving *entityliving, double d, double d1, double d2)
+void RenderChocobo::passSpecialRender(EntityLivingBase *entityliving, double d, double d1, double d2)
 {
     RenderLiving::passSpecialRender(entityliving, d, d1, d2);
     EntityChocobo *choco = dynamic_cast<EntityChocobo *>(entityliving);

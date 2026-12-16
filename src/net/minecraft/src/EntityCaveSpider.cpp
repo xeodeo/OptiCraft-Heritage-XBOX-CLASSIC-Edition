@@ -1,8 +1,10 @@
 #include "EntityCaveSpider.h"
 
-#include "EntityLiving.h"
+#include "AttributeInstance.h"
+#include "EntityLivingBase.h"
 #include "Potion.h"
 #include "PotionEffect.h"
+#include "SharedMonsterAttributes.h"
 #include "World.h"
 
 EntityCaveSpider::EntityCaveSpider(World *world)
@@ -10,12 +12,14 @@ EntityCaveSpider::EntityCaveSpider(World *world)
 {
 	texture = "/mob/cavespider.png";
 	setSize(0.7f, 0.5f);
+	applyEntityAttributes();
 	setHealth(getMaxHealth());
 }
 
-int_t EntityCaveSpider::getMaxHealth() const
+void EntityCaveSpider::applyEntityAttributes()
 {
-	return 12;
+	EntitySpider::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(12.0);
 }
 
 float EntityCaveSpider::spiderScaleAmount()
@@ -28,7 +32,7 @@ bool EntityCaveSpider::attackEntityAsMob(Entity *target)
 	if (!EntitySpider::attackEntityAsMob(target))
 		return false;
 
-	EntityLiving *living = dynamic_cast<EntityLiving *>(target);
+	EntityLivingBase *living = EntityLivingBase::asLivingBase(target);
 	if (living == nullptr)
 		return true;
 

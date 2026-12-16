@@ -21,7 +21,7 @@ void RenderMagmaCube::renderMagmaCube(EntityMagmaCube* magmaCube, double x, doub
     RenderLiving::doRenderLiving(magmaCube, x, y, z, yaw, partialTick);
 }
 
-void RenderMagmaCube::preRenderCallback(EntityLiving* entity, float partialTick)
+void RenderMagmaCube::preRenderCallback(EntityLivingBase* entity, float partialTick)
 {
     EntityMagmaCube* magmaCube = static_cast<EntityMagmaCube*>(entity);
     const int size = magmaCube->getSlimeSize();
@@ -32,7 +32,7 @@ void RenderMagmaCube::preRenderCallback(EntityLiving* entity, float partialTick)
     renderScale(inverse * scale, scale / inverse, inverse * scale);
 }
 
-void RenderMagmaCube::doRenderLiving(EntityLiving* entity, double x, double y, double z, float yaw, float partialTick)
+void RenderMagmaCube::doRenderLiving(EntityLivingBase* entity, double x, double y, double z, float yaw, float partialTick)
 {
     renderMagmaCube(static_cast<EntityMagmaCube*>(entity), x, y, z, yaw, partialTick);
 }

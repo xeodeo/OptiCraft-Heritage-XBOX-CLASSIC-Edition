@@ -5,7 +5,7 @@
 #include "Block.h"
 #include "DamageSource.h"
 #include "DataWatcher.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MovingObjectPosition.h"
 #include "Potion.h"
 #include "PotionEffect.h"
@@ -22,7 +22,7 @@ EntityWitherSkull::EntityWitherSkull(World *world)
 	setSize(0.3125f, 0.3125f);
 }
 
-EntityWitherSkull::EntityWitherSkull(World *world, EntityLiving *shooter, double xAcceleration, double yAcceleration,
+EntityWitherSkull::EntityWitherSkull(World *world, EntityLivingBase *shooter, double xAcceleration, double yAcceleration,
 	double zAcceleration)
 	: EntityFireball(world, shooter, xAcceleration, yAcceleration, zAcceleration)
 {
@@ -71,7 +71,7 @@ void EntityWitherSkull::onImpact(MovingObjectPosition *hit)
 
 	if (hit->entityHit != nullptr)
 	{
-		EntityLiving *shooter = getShootingEntity();
+		EntityLivingBase *shooter = getShootingEntity();
 		if (shooter != nullptr)
 		{
 			if (hit->entityHit->attackEntityFrom(DamageSource::causeMobDamage(shooter), 8) && !hit->entityHit->isEntityAlive())
@@ -82,7 +82,7 @@ void EntityWitherSkull::onImpact(MovingObjectPosition *hit)
 			hit->entityHit->attackEntityFrom(DamageSource::magic, 5);
 		}
 
-		EntityLiving *living = dynamic_cast<EntityLiving *>(hit->entityHit);
+		EntityLivingBase *living = dynamic_cast<EntityLivingBase *>(hit->entityHit);
 		if (living != nullptr && Potion::wither != nullptr)
 		{
 			int_t seconds = 0;
@@ -113,14 +113,14 @@ bool EntityWitherSkull::canBeCollidedWith()
 	return false;
 }
 
-bool EntityWitherSkull::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityWitherSkull::attackEntityFrom(Entity *entity, float damage)
 {
 	(void)entity;
 	(void)damage;
 	return false;
 }
 
-bool EntityWitherSkull::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityWitherSkull::attackEntityFrom(const DamageSource &source, float damage)
 {
 	(void)source;
 	(void)damage;

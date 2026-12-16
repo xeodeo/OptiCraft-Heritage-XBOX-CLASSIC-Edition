@@ -20,7 +20,7 @@ void RenderBlaze::renderBlaze(EntityBlaze* blaze, double x, double y, double z, 
     RenderLiving::doRenderLiving(blaze, x, y, z, yaw, partialTick);
 }
 
-void RenderBlaze::doRenderLiving(EntityLiving* entity, double x, double y, double z, float yaw, float partialTick)
+void RenderBlaze::doRenderLiving(EntityLivingBase* entity, double x, double y, double z, float yaw, float partialTick)
 {
     renderBlaze(static_cast<EntityBlaze*>(entity), x, y, z, yaw, partialTick);
 }

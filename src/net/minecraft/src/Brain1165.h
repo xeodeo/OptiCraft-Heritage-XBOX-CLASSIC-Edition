@@ -8,6 +8,7 @@
 #include "java/Type.h"
 
 class Entity;
+class EntityLivingBase;
 class EntityLiving;
 class EntityPlayer;
 class Item;
@@ -245,7 +246,7 @@ public:
     int getEntityId(Mem m) const;
     // nullptr when absent or no longer in the world.
     Entity *getEntity(Mem m) const;
-    EntityLiving *getLiving(Mem m) const;
+    EntityLivingBase *getLiving(Mem m) const;
     void setPos(Mem m, const BlockPos &p, std::int64_t ttl = NO_EXPIRY);
     BlockPos getPos(Mem m) const;
     void setTracker(Mem m, const Tracker &t);
@@ -352,8 +353,8 @@ public:
     virtual bool startRidingEntity(Entity *vehicle);
     // Animal (AnimalMakeLove); unused by the others.
     virtual bool isInLoveMob() const { return false; }
-    virtual bool canMateWith(EntityLiving *) const { return false; }
-    virtual void spawnChildFromBreeding(EntityLiving *) {}
+    virtual bool canMateWith(EntityLivingBase *) const { return false; }
+    virtual void spawnChildFromBreeding(EntityLivingBase *) {}
     // Mob.wantsToPickUp (NearestItemSensor).
     virtual bool wantsToPickUp(ItemStack *) { return false; }
     // LivingEntity.getLastDamageSource() (HurtBySensor): present and its entity.
@@ -365,12 +366,12 @@ public:
     virtual void releaseUsingItem() {}
     virtual void stopUsingItem() {}
     virtual void setChargingCrossbow(bool) {}
-    virtual void performRangedAttack(EntityLiving *) {}
+    virtual void performRangedAttack(EntityLivingBase *) {}
     virtual void setCrossbowCharged(bool) {}
 };
 
 BrainMob *asBrainMob(Entity *e);
-Brain *brainOf(EntityLiving *e);
+Brain *brainOf(EntityLivingBase *e);
 
 // Entity id -> pointer for the memories; forgotten when World destroys the
 // entity, so a memory never holds a freed pointer.
@@ -390,11 +391,11 @@ inline int seconds(int s) { return s * 20; }
 
 // LivingEntity.isAlive / isDeadOrDying.
 bool isAlive(Entity *e);
-bool isDeadOrDying(EntityLiving *e);
+bool isDeadOrDying(EntityLivingBase *e);
 // EntitySelector.ATTACK_ALLOWED.
 bool attackAllowed(Entity *e);
 // Sensor.isEntityTargetable (TargetingConditions range 16).
-bool isEntityTargetable(EntityLiving *mob, EntityLiving *target);
+bool isEntityTargetable(EntityLiving *mob, EntityLivingBase *target);
 // Entity.position / blockPosition / closerThan / distanceToSqr.
 Vec3 position(Entity *e);
 double eyeY(Entity *e);
@@ -404,12 +405,12 @@ double distanceToSqr(Entity *a, const Vec3 &p);
 bool closerThan(Entity *a, Entity *b, double dist);
 
 // BehaviorUtils.
-bool canSee(EntityLiving *mob, EntityLiving *target);
-bool entityIsVisible(Brain &brain, EntityLiving *target);
-bool isWithinMeleeAttackRange(EntityLiving *mob, EntityLiving *target);
-bool isWithinAttackRange(EntityLiving *mob, EntityLiving *target, int margin);
-bool isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(EntityLiving *mob, EntityLiving *other, double margin);
-EntityLiving *getNearestTarget(EntityLiving *mob, EntityLiving *current, EntityLiving *other);
+bool canSee(EntityLiving *mob, EntityLivingBase *target);
+bool entityIsVisible(Brain &brain, EntityLivingBase *target);
+bool isWithinMeleeAttackRange(EntityLiving *mob, EntityLivingBase *target);
+bool isWithinAttackRange(EntityLiving *mob, EntityLivingBase *target, int margin);
+bool isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(EntityLiving *mob, EntityLivingBase *other, double margin);
+EntityLivingBase *getNearestTarget(EntityLiving *mob, EntityLivingBase *current, EntityLivingBase *other);
 void lookAtEntity(EntityLiving *mob, Entity *target);
 void setWalkAndLookTargetMemories(EntityLiving *mob, Entity *target, float speed, int closeEnough);
 void setWalkAndLookTargetMemories(EntityLiving *mob, const BlockPos &pos, float speed, int closeEnough);

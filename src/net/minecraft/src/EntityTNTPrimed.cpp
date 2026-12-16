@@ -5,7 +5,7 @@
 
 #include <cmath>
 
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MathHelper.h"
 #include "NBTTagCompound.h"
 #include "World.h"
@@ -27,7 +27,7 @@ EntityTNTPrimed::EntityTNTPrimed(World *world, double d, double d1, double d2)
 {
 }
 
-EntityTNTPrimed::EntityTNTPrimed(World *world, double d, double d1, double d2, EntityLiving *placedBy)
+EntityTNTPrimed::EntityTNTPrimed(World *world, double d, double d1, double d2, EntityLivingBase *placedBy)
 	: EntityTNTPrimed(world)
 {
 	setPosition(d, d1, d2);
@@ -99,12 +99,12 @@ void EntityTNTPrimed::explode()
 	delete worldObj->createExplosion(this, posX, posY, posZ, f);
 }
 
-EntityLiving *EntityTNTPrimed::getTntPlacedBy() const
+EntityLivingBase *EntityTNTPrimed::getTntPlacedBy() const
 {
 	if (worldObj == nullptr || tntPlacedByEntityId < 0)
 		return nullptr;
 	Entity *e = worldObj->getEntityByID(tntPlacedByEntityId);
-	return (e != nullptr && e->isLiving()) ? static_cast<EntityLiving *>(e) : nullptr;
+	return (e != nullptr && e->isLiving()) ? static_cast<EntityLivingBase *>(e) : nullptr;
 }
 
 void EntityTNTPrimed::writeEntityToNBT(NBTTagCompound *nbttagcompound)

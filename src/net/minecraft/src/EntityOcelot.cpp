@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityOcelot.h"
 #include <cmath>
 
@@ -67,9 +69,11 @@ bool EntityOcelot::isAIEnabled()
 	return true;
 }
 
-int_t EntityOcelot::getMaxHealth() const
+void EntityOcelot::applyEntityAttributes()
 {
-	return 10;
+	EntityTameable::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(10.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.30000001192092896);
 }
 
 void EntityOcelot::updateAITick()
@@ -173,14 +177,14 @@ bool EntityOcelot::attackEntityAsMob(Entity *target)
 	return target->attackEntityFrom(source, 3);
 }
 
-bool EntityOcelot::attackEntityFrom(Entity *source, int_t damage)
+bool EntityOcelot::attackEntityFrom(Entity *source, float damage)
 {
 	if (aiSit != nullptr)
 		aiSit->setSitting(false);
 	return EntityTameable::attackEntityFrom(source, damage);
 }
 
-bool EntityOcelot::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityOcelot::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (aiSit != nullptr)
 		aiSit->setSitting(false);

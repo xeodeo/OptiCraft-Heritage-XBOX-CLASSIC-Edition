@@ -5,7 +5,7 @@
 #include <memory>
 
 #include "Entity.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "IHorse.h"
 #include "Minecraft.h"
 #include "ModelBase.h"
@@ -177,7 +177,7 @@ const char *RenderHorse::plainTexture(int type)
     }
 }
 
-void RenderHorse::preRenderCallback(EntityLiving *entityliving, float partialTicks)
+void RenderHorse::preRenderCallback(EntityLivingBase *entityliving, float partialTicks)
 {
     IHorse *horse = IHorse::from(entityliving);
     float scale = 1.0f;
@@ -190,7 +190,7 @@ void RenderHorse::preRenderCallback(EntityLiving *entityliving, float partialTic
     RenderLiving::preRenderCallback(entityliving, partialTicks);
 }
 
-void RenderHorse::renderModel(EntityLiving *entityliving, float f, float f1, float f2, float f3, float f4, float f5)
+void RenderHorse::renderModel(EntityLivingBase *entityliving, float f, float f1, float f2, float f3, float f4, float f5)
 {
     if (entityliving->isInvisible())
     {

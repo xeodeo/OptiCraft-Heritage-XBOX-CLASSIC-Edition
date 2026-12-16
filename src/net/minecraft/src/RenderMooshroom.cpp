@@ -11,7 +11,7 @@ RenderMooshroom::RenderMooshroom(ModelBase* model, float shadow) : RenderLiving(
 {
 }
 
-void RenderMooshroom::renderEquippedItems(EntityLiving* entity, float partialTick)
+void RenderMooshroom::renderEquippedItems(EntityLivingBase* entity, float partialTick)
 {
     RenderLiving::renderEquippedItems(entity, partialTick);
     EntityMooshroom* mooshroom = static_cast<EntityMooshroom*>(entity);

@@ -3,7 +3,7 @@
 #include "BlockContainer.h"
 #include "java/Random.h"
 
-class EntityLiving;
+class EntityLivingBase;
 class EntityPlayer;
 class IInventory;
 class TileEntityChest;
@@ -18,7 +18,7 @@ public:
 	bool renderAsNormalBlock() override;
 	int_t getRenderType() override;
 	void onBlockAdded(World *world, int_t i, int_t j, int_t k) override;
-	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) override;
+	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving) override;
 	void unifyAdjacentChests(World *world, int_t i, int_t j, int_t k);
 	bool usesDefaultWorldTextureLookup() const override { return false; }
 	int_t getBlockTexture(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k, int_t l) override;

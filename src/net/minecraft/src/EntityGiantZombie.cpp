@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 ﻿#include "EntityGiantZombie.h"
 
 #include "World.h"
@@ -5,6 +7,9 @@
 EntityGiantZombie::EntityGiantZombie(World *world)
 	: EntityMob(world)
 {
+	ensureEntityInit();
+	applyEntityAttributes();
+	setHealth(getMaxHealth());
 	texture = "/mob/zombie.png";
 	moveSpeed = 0.5f;
 	attackStrength = 50;
@@ -13,9 +18,12 @@ EntityGiantZombie::EntityGiantZombie(World *world)
 	setSize(width * 6.0f, height * 6.0f);
 }
 
-int_t EntityGiantZombie::getMaxHealth() const
+void EntityGiantZombie::applyEntityAttributes()
 {
-	return 100;
+	EntityMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(100.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.5);
+	getEntityAttribute(SharedMonsterAttributes::attackDamage)->setAttribute(50.0);
 }
 
 float EntityGiantZombie::getBlockPathWeight(int_t i, int_t j, int_t k)

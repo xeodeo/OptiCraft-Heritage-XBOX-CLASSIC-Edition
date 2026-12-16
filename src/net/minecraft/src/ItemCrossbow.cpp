@@ -5,7 +5,7 @@
 #include "Enchantment.h"
 #include "EnchantmentHelper.h"
 #include "EntityArrow.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "EntitySpectralArrow.h"
 #include "InventoryPlayer.h"
@@ -339,7 +339,7 @@ void ItemCrossbow::addInformation(ItemStack *itemstack, std::vector<std::string>
     deleteAll(projectiles);
 }
 
-int ItemCrossbow::iconFor(ItemStack *itemstack, EntityLiving *holder)
+int ItemCrossbow::iconFor(ItemStack *itemstack, EntityLivingBase *holder)
 {
     using namespace Mojang1165Items;
     // ItemProperties "charged" (and "firework", never loaded here).
@@ -413,7 +413,7 @@ bool mobLoadProjectile(ItemStack *crossbow, ItemStack *ammo, bool extra)
 }
 }
 
-void ItemCrossbow::mobReleaseUsing(EntityLiving *mob, ItemStack *crossbow, int ticksUsed)
+void ItemCrossbow::mobReleaseUsing(EntityLivingBase *mob, ItemStack *crossbow, int ticksUsed)
 {
     // CrossbowItem.releaseUsing: getPowerForTime(useDuration - timeLeft).
     float power = (float)ticksUsed / (float)getChargeDuration(crossbow);
@@ -448,7 +448,7 @@ void ItemCrossbow::mobReleaseUsing(EntityLiving *mob, ItemStack *crossbow, int t
                                      1.0f / (mob->getRNG().nextFloat() * 0.5f + 1.0f) + 0.2f);
 }
 
-void ItemCrossbow::mobOnUseTick(EntityLiving *mob, ItemStack *crossbow, int ticksUsed)
+void ItemCrossbow::mobOnUseTick(EntityLivingBase *mob, ItemStack *crossbow, int ticksUsed)
 {
     // CrossbowItem.onUseTick on the server. The mob has no per-item sound
     // flags of its own in 1.16.5 either: they live on the (shared) Item.
@@ -482,7 +482,7 @@ void ItemCrossbow::mobOnUseTick(EntityLiving *mob, ItemStack *crossbow, int tick
     }
 }
 
-void ItemCrossbow::mobPerformShooting(EntityLiving *mob, EntityLiving *target, ItemStack *crossbow, float power,
+void ItemCrossbow::mobPerformShooting(EntityLivingBase *mob, EntityLivingBase *target, ItemStack *crossbow, float power,
                                       float inaccuracy)
 {
     World *world = mob->worldObj;

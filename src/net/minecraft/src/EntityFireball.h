@@ -4,7 +4,7 @@
 #include "java/Type.h"
 
 class World;
-class EntityLiving;
+class EntityLivingBase;
 class NBTTagCompound;
 class MovingObjectPosition;
 
@@ -13,7 +13,7 @@ class EntityFireball : public Entity
 {
 public:
 	EntityFireball(World *world);
-	EntityFireball(World *world, EntityLiving *shooter, double xAcceleration, double yAcceleration, double zAcceleration);
+	EntityFireball(World *world, EntityLivingBase *shooter, double xAcceleration, double yAcceleration, double zAcceleration);
 	EntityFireball(World *world, double x, double y, double z, double xAcceleration, double yAcceleration, double zAcceleration);
 
 	bool isInRangeToRenderDist(double distance) override;
@@ -29,20 +29,20 @@ public:
 	void readEntityFromNBT(NBTTagCompound *compound) override;
 	bool canBeCollidedWith() override;
 	float getCollisionBorderSize() override;
-	bool attackEntityFrom(Entity *entity, int_t damage) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	float getShadowSize() override;
 	float getBrightness(float partialTick) override;
 	int_t getBrightnessForRender(float partialTick) override;
 
-	EntityLiving *getShootingEntity();
-	void setShootingEntity(EntityLiving *shooter);
+	EntityLivingBase *getShootingEntity();
+	void setShootingEntity(EntityLivingBase *shooter);
 
 public:
 	bool hasShooterRecord() const { return shootingEntityId >= 0; }
 	int_t getTicksInAir() const { return ticksInAir; }
 	// Compatibility alias for older callers. Use getShootingEntity() for lifetime-safe access.
-	EntityLiving *shootingEntity;
+	EntityLivingBase *shootingEntity;
 	double accelerationX;
 	double accelerationY;
 	double accelerationZ;

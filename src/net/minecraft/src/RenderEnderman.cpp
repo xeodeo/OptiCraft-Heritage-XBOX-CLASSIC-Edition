@@ -66,17 +66,17 @@ int RenderEnderman::renderEyes(EntityEnderman *, int_t pass, float)
 	return 1;
 }
 
-int RenderEnderman::shouldRenderPass(EntityLiving *entity, int_t pass, float partialTick)
+int RenderEnderman::shouldRenderPass(EntityLivingBase *entity, int_t pass, float partialTick)
 {
 	return renderEyes(dynamic_cast<EntityEnderman *>(entity), pass, partialTick);
 }
 
-void RenderEnderman::renderEquippedItems(EntityLiving *entity, float partialTick)
+void RenderEnderman::renderEquippedItems(EntityLivingBase *entity, float partialTick)
 {
 	renderCarrying(dynamic_cast<EntityEnderman *>(entity), partialTick);
 }
 
-void RenderEnderman::doRenderLiving(EntityLiving *entity, double x, double y, double z, float yaw, float partialTick)
+void RenderEnderman::doRenderLiving(EntityLivingBase *entity, double x, double y, double z, float yaw, float partialTick)
 {
 	renderEnderman(dynamic_cast<EntityEnderman *>(entity), x, y, z, yaw, partialTick);
 }

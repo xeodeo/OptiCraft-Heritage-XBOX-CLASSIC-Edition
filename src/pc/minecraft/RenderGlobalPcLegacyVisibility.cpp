@@ -5,7 +5,7 @@
 #include "net/minecraft/src/RenderGlobal.h"
 
 #include "java/Arithmetic.h"
-#include "net/minecraft/src/EntityLiving.h"
+#include "net/minecraft/src/EntityLivingBase.h"
 #include "net/minecraft/src/MathHelper.h"
 #include "net/minecraft/src/WorldRenderer.h"
 #include "pc/tuning/PcLegacyTuning.h"
@@ -50,7 +50,7 @@ int_t RenderGlobal::pcLegacyRendererIndexAtSection(int_t sectionX, int_t section
     return index;
 }
 
-void RenderGlobal::updatePcLegacySectionVisibility(EntityLiving *viewer)
+void RenderGlobal::updatePcLegacySectionVisibility(EntityLivingBase *viewer)
 {
 #if !PC_LEGACY_CPU_SECTION_OCCLUSION
     (void)viewer;

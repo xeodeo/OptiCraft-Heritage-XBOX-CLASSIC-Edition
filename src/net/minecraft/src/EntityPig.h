@@ -21,7 +21,7 @@ public:
 	bool isAIEnabled() override;
 	bool canBeSteered() override;
 	EntityAIControlledByPlayer *getAIControlledByPlayer() { return aiControlledByPlayer; }
-	int_t getMaxHealth() const;
+	void applyEntityAttributes() override;
 	void writeEntityToNBT(NBTTagCompound *nbttagcompound) override;
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override;
 	bool interact(EntityPlayer *entityplayer) override;

@@ -12,7 +12,7 @@ public:
     RenderSnowMan();
 
 protected:
-    void renderEquippedItems(EntityLiving* entity, float partialTick) override;
+    void renderEquippedItems(EntityLivingBase* entity, float partialTick) override;
 
 private:
     ModelSnowMan* snowmanModel;

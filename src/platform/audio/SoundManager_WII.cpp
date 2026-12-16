@@ -21,7 +21,7 @@ void SoundManager::addStreaming(const jstring &s, const std::string &file) { sou
 void SoundManager::addMusic(const jstring &s, const std::string &file) { soundPoolMusic.addSound(s, file); }
 void SoundManager::playRandomMusicIfReady() {}
 bool SoundManager::playMusicFileNow(const std::string &) { return false; }
-void SoundManager::setListenerPosition(EntityLiving *, float) {}
+void SoundManager::setListenerPosition(EntityLivingBase *, float) {}
 void SoundManager::playStreaming(const jstring &, float, float, float, float, float) {}
 void SoundManager::playSound(const jstring &, float, float, float, float, float) {}
 void SoundManager::playSoundFX(const jstring &, float, float) {}
@@ -52,7 +52,7 @@ void SoundManager::tryToSetLibraryAndCodecs() {}
 #include "platform/audio/VorbisAssetOpen.h"
 
 #include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/EntityLiving.h"
+#include "net/minecraft/src/EntityLivingBase.h"
 #include "net/minecraft/src/SoundPoolEntry.h"
 #include "platform/audio/AudioAssetFormat.h"
 #include "platform/audio/AudioSpatialization.h"
@@ -797,7 +797,7 @@ void SoundManager::playRandomMusicIfReady()
     wiiStartStream(entry->soundUrl, options->musicVolume, WiiStreamKind::Music);
 }
 
-void SoundManager::setListenerPosition(EntityLiving *entityliving, float partialTick)
+void SoundManager::setListenerPosition(EntityLivingBase *entityliving, float partialTick)
 {
     if (!loaded || !options || options->soundVolume == 0.0f)
         return;

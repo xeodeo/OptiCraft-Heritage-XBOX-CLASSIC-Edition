@@ -20,7 +20,7 @@ RenderStrider::~RenderStrider()
     renderPassModel = nullptr;
 }
 
-void RenderStrider::renderModel(EntityLiving *entity, float f, float f1, float f2, float f3, float f4, float f5)
+void RenderStrider::renderModel(EntityLivingBase *entity, float f, float f1, float f2, float f3, float f4, float f5)
 {
     EntityStrider *strider = dynamic_cast<EntityStrider *>(entity);
     const bool cold = strider != nullptr && strider->isCold();
@@ -34,7 +34,7 @@ void RenderStrider::renderModel(EntityLiving *entity, float f, float f1, float f
         mainModel->setRotationAngles(f, f1, f2, f3, f4, f5);
 }
 
-int RenderStrider::shouldRenderPass(EntityLiving *entity, int pass, float)
+int RenderStrider::shouldRenderPass(EntityLivingBase *entity, int pass, float)
 {
     if (pass != 0)
         return -1;
@@ -48,7 +48,7 @@ int RenderStrider::shouldRenderPass(EntityLiving *entity, int pass, float)
     return 1;
 }
 
-void RenderStrider::preRenderCallback(EntityLiving *entity, float)
+void RenderStrider::preRenderCallback(EntityLivingBase *entity, float)
 {
     // Exact Mojang 1.16.5 StriderRenderer.scale().
     if (entity != nullptr && entity->isChild())
@@ -62,7 +62,7 @@ void RenderStrider::preRenderCallback(EntityLiving *entity, float)
     }
 }
 
-void RenderStrider::rotateCorpse(EntityLiving *entity, float f, float f1, float f2)
+void RenderStrider::rotateCorpse(EntityLivingBase *entity, float f, float f1, float f2)
 {
     // Exact Mojang 1.16.5 LivingEntityRenderer.setupRotations (isShaking == isSuffocating).
     EntityStrider *strider = dynamic_cast<EntityStrider *>(entity);

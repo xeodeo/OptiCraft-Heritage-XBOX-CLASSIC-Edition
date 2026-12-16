@@ -105,7 +105,7 @@ bool EntityBoat::canBeCollidedWith()
 	return !isDead;
 }
 
-bool EntityBoat::attackEntityFrom(Entity *entity, int_t i)
+bool EntityBoat::attackEntityFrom(Entity *entity, float i)
 {
 	if (!worldObj->multiplayerWorld && !isDead)
 	{
@@ -134,7 +134,7 @@ bool EntityBoat::attackEntityFrom(Entity *entity, int_t i)
 	return true;
 }
 
-bool EntityBoat::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityBoat::attackEntityFrom(const DamageSource &source, float damage)
 {
 	return attackEntityFrom(source.getEntity(), damage);
 }

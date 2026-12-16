@@ -13,11 +13,11 @@ EntityAIOcelotAttack::EntityAIOcelotAttack(EntityLiving *owner)
 	setMutexBits(3);
 }
 
-EntityLiving *EntityAIOcelotAttack::resolveTarget() const
+EntityLivingBase *EntityAIOcelotAttack::resolveTarget() const
 {
 	if (world == nullptr || targetEntityId < 0)
 		return nullptr;
-	return dynamic_cast<EntityLiving *>(world->getEntityByID(targetEntityId));
+	return EntityLivingBase::asLivingBase(world->getEntityByID(targetEntityId));
 }
 
 bool EntityAIOcelotAttack::shouldExecute()
@@ -25,7 +25,7 @@ bool EntityAIOcelotAttack::shouldExecute()
 	targetEntityId = -1;
 	if (entity == nullptr)
 		return false;
-	EntityLiving *target = entity->getAttackTarget();
+	EntityLivingBase *target = entity->getAttackTarget();
 	if (target == nullptr)
 		return false;
 	targetEntityId = target->entityId;
@@ -34,7 +34,7 @@ bool EntityAIOcelotAttack::shouldExecute()
 
 bool EntityAIOcelotAttack::continueExecuting()
 {
-	EntityLiving *target = resolveTarget();
+	EntityLivingBase *target = resolveTarget();
 	return entity != nullptr && target != nullptr && target->isEntityAlive() &&
 		entity->getDistanceSqToEntity(target) <= 225.0 &&
 		(entity->getNavigator() == nullptr || !entity->getNavigator()->noPath() || shouldExecute());
@@ -49,7 +49,7 @@ void EntityAIOcelotAttack::resetTask()
 
 void EntityAIOcelotAttack::updateTask()
 {
-	EntityLiving *target = resolveTarget();
+	EntityLivingBase *target = resolveTarget();
 	if (entity == nullptr || target == nullptr)
 		return;
 	if (entity->getLookHelper() != nullptr)

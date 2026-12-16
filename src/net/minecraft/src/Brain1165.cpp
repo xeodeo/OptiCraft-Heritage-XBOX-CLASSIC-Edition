@@ -75,7 +75,7 @@ int intRange(Random &random, int minInclusive, int maxInclusive)
 
 BrainMob *asBrainMob(Entity *e) { return dynamic_cast<BrainMob *>(e); }
 
-Brain *brainOf(EntityLiving *e)
+Brain *brainOf(EntityLivingBase *e)
 {
     BrainMob *m = asBrainMob(e);
     return m != nullptr ? &m->getBrain() : nullptr;
@@ -119,11 +119,11 @@ bool isAlive(Entity *e)
 {
     if (e == nullptr || e->isDead)
         return false;
-    EntityLiving *l = EntityLiving::asLiving(e);
-    return l == nullptr || l->getHealth() > 0;
+    EntityLivingBase *l = EntityLivingBase::asLivingBase(e);
+    return l == nullptr || l->getHealth() > 0.0f;
 }
 
-bool isDeadOrDying(EntityLiving *e) { return e == nullptr || e->getHealth() <= 0; }
+bool isDeadOrDying(EntityLivingBase *e) { return e == nullptr || e->getHealth() <= 0.0f; }
 
 bool attackAllowed(Entity *e)
 {
@@ -173,7 +173,7 @@ double distanceToSqr(Entity *a, Entity *b) { return distanceToSqr(a, position(b)
 
 bool closerThan(Entity *a, Entity *b, double dist) { return distanceToSqr(a, b) < dist * dist; }
 
-bool isEntityTargetable(EntityLiving *mob, EntityLiving *target)
+bool isEntityTargetable(EntityLiving *mob, EntityLivingBase *target)
 {
     // from Mojang 1.16.5 Sensor.isEntityTargetable: TargetingConditions range
     // 16, allowSameTeam, allowNonAttackable; invisibility ignored while it is
@@ -269,7 +269,7 @@ bool Tracker::isVisibleBy(EntityLiving *mob) const
     Entity *e = Refs::resolve(mob->worldObj, entityId);
     if (e == nullptr)
         return false;
-    if (EntityLiving::asLiving(e) == nullptr)
+    if (EntityLivingBase::asLivingBase(e) == nullptr)
         return true;
     Brain *b = brainOf(mob);
     return isAlive(e) && b != nullptr && b->hasMemoryValue(Mem::VISIBLE_LIVING_ENTITIES) &&
@@ -519,7 +519,7 @@ Entity *Brain::getEntity(Mem m) const
     return s.present ? Refs::resolve(owner->worldObj, s.entityId) : nullptr;
 }
 
-EntityLiving *Brain::getLiving(Mem m) const { return EntityLiving::asLiving(getEntity(m)); }
+EntityLivingBase *Brain::getLiving(Mem m) const { return EntityLivingBase::asLivingBase(getEntity(m)); }
 
 void Brain::setPos(Mem m, const BlockPos &p, std::int64_t ttl)
 {
@@ -701,15 +701,15 @@ void Brain::stopAll(std::int64_t time)
 
 // ---------------------------------------------------------------- BehaviorUtils
 
-bool canSee(EntityLiving *mob, EntityLiving *target)
+bool canSee(EntityLiving *mob, EntityLivingBase *target)
 {
     Brain *b = brainOf(mob);
     return b != nullptr && b->hasMemoryValue(Mem::VISIBLE_LIVING_ENTITIES) && b->listContains(Mem::VISIBLE_LIVING_ENTITIES, target);
 }
 
-bool entityIsVisible(Brain &brain, EntityLiving *target) { return brain.listContains(Mem::VISIBLE_LIVING_ENTITIES, target); }
+bool entityIsVisible(Brain &brain, EntityLivingBase *target) { return brain.listContains(Mem::VISIBLE_LIVING_ENTITIES, target); }
 
-bool isWithinMeleeAttackRange(EntityLiving *mob, EntityLiving *target)
+bool isWithinMeleeAttackRange(EntityLiving *mob, EntityLivingBase *target)
 {
     // from Mojang 1.16.5 BehaviorUtils: distanceToSqr(target feet) <= (2w)^2 + w(target).
     double d = distanceToSqr(mob, position(target));
@@ -718,7 +718,7 @@ bool isWithinMeleeAttackRange(EntityLiving *mob, EntityLiving *target)
     return d <= reach;
 }
 
-bool isWithinAttackRange(EntityLiving *mob, EntityLiving *target, int margin)
+bool isWithinAttackRange(EntityLiving *mob, EntityLivingBase *target, int margin)
 {
     BrainMob *m = asBrainMob(mob);
     ItemStack *held = m != nullptr ? m->mainHandItem() : nullptr;
@@ -731,12 +731,12 @@ bool isWithinAttackRange(EntityLiving *mob, EntityLiving *target, int margin)
     return isWithinMeleeAttackRange(mob, target);
 }
 
-bool isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(EntityLiving *mob, EntityLiving *other, double margin)
+bool isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(EntityLiving *mob, EntityLivingBase *other, double margin)
 {
     Brain *b = brainOf(mob);
     if (b == nullptr || !b->hasMemoryValue(Mem::ATTACK_TARGET))
         return false;
-    EntityLiving *cur = b->getLiving(Mem::ATTACK_TARGET);
+    EntityLivingBase *cur = b->getLiving(Mem::ATTACK_TARGET);
     if (cur == nullptr)
         return false;
     double dCur = distanceToSqr(mob, position(cur));
@@ -744,7 +744,7 @@ bool isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(EntityLiving *mob, Enti
     return dOther > dCur + margin * margin;
 }
 
-EntityLiving *getNearestTarget(EntityLiving *mob, EntityLiving *current, EntityLiving *other)
+EntityLivingBase *getNearestTarget(EntityLiving *mob, EntityLivingBase *current, EntityLivingBase *other)
 {
     if (current == nullptr)
         return other;

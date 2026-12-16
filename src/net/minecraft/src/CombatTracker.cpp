@@ -4,13 +4,13 @@
 #include "BlockVine.h"
 #include "DamageSource.h"
 #include "Entity.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "MathHelper.h"
 #include "StatCollector.h"
 #include "World.h"
 
-CombatTracker::CombatTracker(EntityLiving *entity)
+CombatTracker::CombatTracker(EntityLivingBase *entity)
 	: fighter(entity)
 	, lastDamageTime(0)
 	, inCombat(false)
@@ -41,7 +41,7 @@ void CombatTracker::updateFallState()
 	}
 }
 
-void CombatTracker::recordDamage(const DamageSource &source, int_t healthBefore, int_t damage)
+void CombatTracker::recordDamage(const DamageSource &source, float healthBefore, float damage)
 {
 	if (fighter == nullptr)
 		return;
@@ -100,7 +100,7 @@ std::string CombatTracker::getDeathMessage()
 	return lastEntry.getDamageSrc().getDeathMessage(fighter);
 }
 
-EntityLiving *CombatTracker::getBestAttacker() const
+EntityLivingBase *CombatTracker::getBestAttacker() const
 {
 	if (fighter == nullptr || fighter->worldObj == nullptr)
 		return nullptr;
@@ -131,7 +131,7 @@ EntityLiving *CombatTracker::getBestAttacker() const
 	if (chosenId < 0)
 		return nullptr;
 	Entity *e = fighter->worldObj->getEntityByID(chosenId);
-	return (e != nullptr && e->isLiving()) ? static_cast<EntityLiving *>(e) : nullptr;
+	return (e != nullptr && e->isLiving()) ? static_cast<EntityLivingBase *>(e) : nullptr;
 }
 
 void CombatTracker::reset()

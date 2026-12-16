@@ -33,7 +33,7 @@ ModelSheep1::ModelSheep1() : ModelQuadruped(12, 0.0f)
 	leg4->setRotationPoint(3.0f, 12.0f, -5.0f);
 }
 
-void ModelSheep1::setLivingAnimations(EntityLiving *entityliving, float f, float f1, float f2)
+void ModelSheep1::setLivingAnimations(EntityLivingBase *entityliving, float f, float f1, float f2)
 {
 	ModelQuadruped::setLivingAnimations(entityliving, f, f1, f2);
 	EntitySheep *sheep = static_cast<EntitySheep *>(entityliving);

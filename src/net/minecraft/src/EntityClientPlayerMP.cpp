@@ -48,17 +48,17 @@ EntityClientPlayerMP::EntityClientPlayerMP(Minecraft *minecraft, World *world, S
 {
 }
 
-bool EntityClientPlayerMP::attackEntityFrom(Entity *, int_t)
+bool EntityClientPlayerMP::attackEntityFrom(Entity *, float)
 {
 	return false;
 }
 
-bool EntityClientPlayerMP::attackEntityFrom(const DamageSource &, int_t)
+bool EntityClientPlayerMP::attackEntityFrom(const DamageSource &, float)
 {
 	return false;
 }
 
-void EntityClientPlayerMP::heal(int_t)
+void EntityClientPlayerMP::heal(float)
 {
 }
 
@@ -209,14 +209,14 @@ void EntityClientPlayerMP::respawnPlayer()
 	sendQueue->addToSendQueue(new Packet205ClientCommand(1));
 }
 
-void EntityClientPlayerMP::damageEntity(int_t i)
+void EntityClientPlayerMP::damageEntity(float i)
 {
 	damageEntity(DamageSource::generic, i);
 }
 
-void EntityClientPlayerMP::damageEntity(const DamageSource &, int_t damage)
+void EntityClientPlayerMP::damageEntity(const DamageSource &, float damage)
 {
-	health -= damage;
+	EntityLivingBase::setHealth(getHealth() - damage);
 }
 
 void EntityClientPlayerMP::closeScreen()
@@ -228,13 +228,13 @@ void EntityClientPlayerMP::closeScreen()
 	EntityPlayerSP::closeScreen();
 }
 
-void EntityClientPlayerMP::setHealth(int_t i)
+void EntityClientPlayerMP::setHealth(float hp)
 {
 	if (field_21093_bH)
-		EntityPlayerSP::setHealth(i);
+		EntityPlayerSP::setHealth(hp);
 	else
 	{
-		health = i;
+		EntityLivingBase::setHealth(hp);
 		field_21093_bH = true;
 	}
 }

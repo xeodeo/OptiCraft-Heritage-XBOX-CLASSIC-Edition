@@ -11,11 +11,11 @@ class EntitySpectralArrow : public EntityArrow
 public:
     explicit EntitySpectralArrow(World *world);
     EntitySpectralArrow(World *world, double x, double y, double z);
-    EntitySpectralArrow(World *world, EntityLiving *shooter, float velocity);
+    EntitySpectralArrow(World *world, EntityLivingBase *shooter, float velocity);
 
     void onUpdate() override;
     Item *getArrowItem() override;
-    void doPostHurtEffects(EntityLiving *target) override;
+    void doPostHurtEffects(EntityLivingBase *target) override;
     void writeEntityToNBT(NBTTagCompound *compound) override;
     void readEntityFromNBT(NBTTagCompound *compound) override;
 

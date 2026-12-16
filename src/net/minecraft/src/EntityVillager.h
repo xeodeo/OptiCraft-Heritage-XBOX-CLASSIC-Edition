@@ -26,10 +26,10 @@ public:
 	void writeEntityToNBT(NBTTagCompound *tag) override;
 	void readEntityFromNBT(NBTTagCompound *tag) override;
 	void onLivingUpdate() override;
-	bool attackEntityFrom(Entity *entity, int_t damage) override;
-	void setRevengeTarget(EntityLiving *target) override;
+	bool attackEntityFrom(Entity *entity, float damage) override;
+	void setRevengeTarget(EntityLivingBase *target) override;
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const;
+	void applyEntityAttributes() override;
 
 	void setProfession(int_t profession);
 	int_t getProfession();

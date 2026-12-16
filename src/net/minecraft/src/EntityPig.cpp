@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityPig.h"
 
 #include "AchievementList.h"
@@ -57,9 +59,11 @@ bool EntityPig::canBeSteered()
 	return false;
 }
 
-int_t EntityPig::getMaxHealth() const
+void EntityPig::applyEntityAttributes()
 {
-	return 10;
+	EntityAnimal::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(10.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.25);
 }
 
 void EntityPig::entityInit()

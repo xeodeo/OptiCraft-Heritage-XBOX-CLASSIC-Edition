@@ -158,7 +158,7 @@ ModelDragon::~ModelDragon()
     delete head;
 }
 
-void ModelDragon::setLivingAnimations(EntityLiving* entity, float limbSwing, float limbAmount, float tick)
+void ModelDragon::setLivingAnimations(EntityLivingBase* entity, float limbSwing, float limbAmount, float tick)
 {
     (void)entity;
     (void)limbSwing;

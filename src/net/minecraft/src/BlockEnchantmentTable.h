@@ -19,7 +19,7 @@ public:
 	int_t getBlockTextureFromSideAndMetadata(int_t side, int_t metadata) override;
 	int_t getBlockTextureFromSide(int_t side) override;
 	bool blockActivated(World *world, int_t x, int_t y, int_t z, EntityPlayer *player) override;
-	void onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *entityliving) override;
+	void onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *entityliving) override;
 
 protected:
 	TileEntity *getBlockEntity() override;

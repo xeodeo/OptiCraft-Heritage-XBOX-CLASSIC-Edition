@@ -53,7 +53,7 @@ void BlockHopper::onBlockPlaced(World *world, int_t i, int_t j, int_t k, int_t l
 	world->setBlockMetadataWithNotify152(i, j, k, dir, 2);
 }
 
-void BlockHopper::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockHopper::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	BlockContainer::onBlockPlacedBy(world, i, j, k, entityliving);
 	// Java 1.5.2 BlockHopper.java:63 - preserve custom Anvil name on placed hopper.

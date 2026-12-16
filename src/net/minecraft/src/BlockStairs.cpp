@@ -3,7 +3,7 @@
 #include "World.h"
 #include "IBlockAccess.h"
 #include "AxisAlignedBB.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "Entity.h"
 #include "Vec3D.h"
@@ -195,7 +195,7 @@ void BlockStairs::onBlockDestroyedByExplosion(World *world, int_t i, int_t j, in
     modelBlock->onBlockDestroyedByExplosion(world, i, j, k);
 }
 
-void BlockStairs::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockStairs::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
     int_t l = MathHelper::floor_double((double)((entityliving->rotationYaw * 4.0f) / 360.0f) + 0.5) & 3;
     int_t upsideDown = world->getBlockMetadata(i, j, k) & 4;

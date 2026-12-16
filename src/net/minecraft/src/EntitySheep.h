@@ -19,9 +19,9 @@ public:
 	int_t getEntityClassID() const override { return CLASS_ID; }
 
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const;
+	void applyEntityAttributes() override;
 	void onLivingUpdate() override;
-	bool attackEntityFrom(Entity *entity, int_t i) override { return EntityAnimal::attackEntityFrom(entity, i); }
+	bool attackEntityFrom(Entity *entity, float i) override { return EntityAnimal::attackEntityFrom(entity, i); }
 	bool interact(EntityPlayer *entityplayer) override;
 	void writeEntityToNBT(NBTTagCompound *nbttagcompound) override;
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override;

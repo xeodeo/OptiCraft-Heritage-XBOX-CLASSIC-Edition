@@ -203,7 +203,7 @@ Entity *EntityAnimal::findPlayerToAttack()
 	return nullptr;
 }
 
-bool EntityAnimal::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityAnimal::attackEntityFrom(Entity *entity, float damage)
 {
 	fleeingTick = 60;
 	playerToAttack = nullptr;
@@ -211,7 +211,7 @@ bool EntityAnimal::attackEntityFrom(Entity *entity, int_t damage)
 	return EntityAgeable::attackEntityFrom(entity, damage);
 }
 
-bool EntityAnimal::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityAnimal::attackEntityFrom(const DamageSource &source, float damage)
 {
 	fleeingTick = 60;
 	playerToAttack = nullptr;

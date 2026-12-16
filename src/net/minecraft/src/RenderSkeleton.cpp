@@ -9,7 +9,7 @@ RenderSkeleton::RenderSkeleton()
 {
 }
 
-void RenderSkeleton::preRenderCallback(EntityLiving *entityLiving, float f)
+void RenderSkeleton::preRenderCallback(EntityLivingBase *entityLiving, float f)
 {
 	EntitySkeleton *skeleton = dynamic_cast<EntitySkeleton *>(entityLiving);
 	if (skeleton != nullptr && skeleton->getSkeletonType() == 1)

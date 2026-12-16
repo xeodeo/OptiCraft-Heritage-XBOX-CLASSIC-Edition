@@ -15,8 +15,8 @@ public:
 
 	bool isAnimal() const override { return true; }
 	void onLivingUpdate() override;
-	bool attackEntityFrom(Entity *entity, int_t damage) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	void writeEntityToNBT(NBTTagCompound *nbttagcompound) override;
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override;
 	bool getCanSpawnHere() override;

@@ -4,7 +4,7 @@
 #include "Entity.h"
 #include "EntityCreeper.h"
 #include "EntityItem.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "EntityPlayerSP.h"
 #include "EnumSkyBlock.h"
@@ -99,7 +99,7 @@ int_t entityLight(Entity *entity)
         if (creeper->getCreeperState() == 1)
             light = 15;
     }
-    else if (EntityLiving *living = dynamic_cast<EntityLiving *>(entity))
+    else if (EntityLivingBase *living = dynamic_cast<EntityLivingBase *>(entity))
     {
         light = std::max(light, stackLight(living->getHeldItem(), living->isInWater()));
     }

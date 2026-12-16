@@ -3,7 +3,7 @@
 #include "Block.h"
 
 class AxisAlignedBB;
-class EntityLiving;
+class EntityLivingBase;
 class IBlockAccess;
 class World;
 
@@ -94,7 +94,7 @@ public:
     int_t getMobilityFlag() override { return 1; } // PushReaction.DESTROY
     bool canPlaceBlockAt(World *world, int_t x, int_t y, int_t z) override;
     void onBlockPlaced(World *world, int_t x, int_t y, int_t z, int_t face) override;
-    void onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *placer) override;
+    void onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *placer) override;
     void onNeighborBlockChange(World *world, int_t x, int_t y, int_t z, int_t neighborId) override;
     void setBlockBoundsBasedOnState(IBlockAccess *access, int_t x, int_t y, int_t z) override;
     void setBlockBoundsForItemRender() override;

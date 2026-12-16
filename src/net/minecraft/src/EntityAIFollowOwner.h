@@ -3,7 +3,7 @@
 #include "EntityAIBase.h"
 
 class EntityTameable;
-class EntityLiving;
+class EntityLivingBase;
 class PathNavigate;
 class World;
 
@@ -20,7 +20,7 @@ public:
 	void updateTask() override;
 
 private:
-	EntityLiving *resolveOwner() const;
+	EntityLivingBase *resolveOwner() const;
 
 	EntityTameable *pet;
 	World *world;

@@ -13,7 +13,7 @@ public:
     EntityDragonPart(EntityDragonBase *dragon, const jstring &partName, float width, float height);
 
     bool canBeCollidedWith() override;
-    bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+    bool attackEntityFrom(const DamageSource &source, float damage) override;
     bool isEntityEqual(Entity *entity) override;
 
     EntityDragonBase *const entityDragonObj;

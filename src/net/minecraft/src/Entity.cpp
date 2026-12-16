@@ -14,6 +14,7 @@
 #include "DamageSource.h"
 #include "Direction.h"
 #include "EntityItem.h"
+#include "EntityLivingBase.h"
 #include "EntityLiving.h"
 #include "EntityPlayer.h"
 #include "EntityMob.h"
@@ -247,8 +248,10 @@ bool Entity::isAssignableTo(const std::type_info &type) const
 {
 	if (type == typeid(Entity))
 		return true;
-	if (type == typeid(EntityLiving))
+	if (type == typeid(EntityLivingBase))
 		return isLiving();
+	if (type == typeid(EntityLiving))
+		return isLivingMob();
 	if (type == typeid(EntityPlayer))
 		return isPlayer();
 	if (type == typeid(EntityMob))
@@ -1390,13 +1393,13 @@ void Entity::setBeenAttacked()
 	velocityChanged = true;
 }
 
-bool Entity::attackEntityFrom(Entity *entity, int_t i)
+bool Entity::attackEntityFrom(Entity *entity, float i)
 {
 	setBeenAttacked();
 	return false;
 }
 
-bool Entity::attackEntityFrom(const DamageSource &source, int_t damage)
+bool Entity::attackEntityFrom(const DamageSource &source, float damage)
 {
 	return attackEntityFrom(source.getEntity(), damage);
 }
@@ -1894,7 +1897,7 @@ void Entity::onStruckByLightning(EntityLightningBolt *entitylightningbolt)
 	}
 }
 
-void Entity::onKillEntity(EntityLiving *entityliving)
+void Entity::onKillEntity(EntityLivingBase *entityliving)
 {
 }
 

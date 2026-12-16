@@ -3,7 +3,7 @@
 #include <algorithm>
 
 #include "Entity.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "IHorse.h"
 #include "MathHelper.h"
 #include "ModelRenderer.h"
@@ -299,13 +299,13 @@ float ModelHorse::func_110683_a(float from, float to, float partialTicks)
     return from + partialTicks * delta;
 }
 
-void ModelHorse::setLivingAnimations(EntityLiving *entityliving, float var2, float var3, float var4)
+void ModelHorse::setLivingAnimations(EntityLivingBase *entityliving, float var2, float var3, float var4)
 {
     ModelBase::setLivingAnimations(entityliving, var2, var3, var4);
     IHorse *horse = IHorse::from(entityliving);
     if (horse == nullptr)
         return;
-    EntityLiving *var1 = entityliving;
+    EntityLivingBase *var1 = entityliving;
 
     float var5 = func_110683_a(var1->prevRenderYawOffset, var1->renderYawOffset, var4);
     float var6 = func_110683_a(var1->prevRotationYawHead, var1->rotationYawHead, var4);

@@ -2,10 +2,12 @@
 
 #include <cmath>
 
+#include "AttributeInstance.h"
 #include "AxisAlignedBB.h"
 #include "EntityJumpHelper.h"
 #include "EntityLiving.h"
 #include "MathHelper.h"
+#include "SharedMonsterAttributes.h"
 #include "java/Math.h"
 
 EntityMoveHelper::EntityMoveHelper(EntityLiving *entity)
@@ -62,7 +64,16 @@ void EntityMoveHelper::onUpdateMoveHelper()
 	const float targetYaw = static_cast<float>(JavaMath::atan2(dz, dx) * 180.0 / 3.1415927410125732) - 90.0f;
 #endif
 	entity->rotationYaw = limitAngle(entity->rotationYaw, targetYaw, 30.0f);
-	entity->setAIMoveSpeed(speed);
+	// Scale AI movement speed by any active movementSpeed attribute modifiers (Speed/Slowness/baby/etc.)
+	// while keeping legacy absolute speed values passed by 1.5.2 AI tasks intact.
+	float effectiveSpeed = speed;
+	if (AttributeInstance *speedAttr = entity->getEntityAttribute(SharedMonsterAttributes::movementSpeed))
+	{
+		const double baseVal = speedAttr->getBaseValue();
+		if (baseVal > 0.0)
+			effectiveSpeed = speed * static_cast<float>(speedAttr->getAttributeValue() / baseVal);
+	}
+	entity->setAIMoveSpeed(effectiveSpeed);
 #if PLATFORM_FLOAT_ENTITY_AI_MATH
 	if (dy > 0.0f && dx * dx + dz * dz < 1.0f)
 #else

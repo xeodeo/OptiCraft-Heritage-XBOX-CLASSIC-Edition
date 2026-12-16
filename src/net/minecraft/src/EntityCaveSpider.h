@@ -8,7 +8,7 @@ class EntityCaveSpider : public EntitySpider
 public:
 	explicit EntityCaveSpider(World *world);
 
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 	float spiderScaleAmount() override;
 	bool attackEntityAsMob(Entity *target) override;
 };

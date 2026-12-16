@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityGhast.h"
 #include "java/Arithmetic.h"
 
@@ -38,12 +40,13 @@ void EntityGhast::entityInit()
 	dataWatcher->addObject(16, (byte_t)0);
 }
 
-int_t EntityGhast::getMaxHealth() const
+void EntityGhast::applyEntityAttributes()
 {
-	return 10;
+	EntityFlying::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(10.0);
 }
 
-bool EntityGhast::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityGhast::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (source.getDamageType() == "fireball")
 	{

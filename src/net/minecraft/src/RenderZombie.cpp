@@ -50,25 +50,25 @@ void RenderZombie::setupZombieModel(EntityZombie *zombie)
 	modelBipedMain = static_cast<ModelBiped *>(mainModel);
 }
 
-int RenderZombie::shouldRenderPass(EntityLiving *entityLiving, int pass, float partialTick)
+int RenderZombie::shouldRenderPass(EntityLivingBase *entityLiving, int pass, float partialTick)
 {
 	setupZombieModel(dynamic_cast<EntityZombie *>(entityLiving));
 	return RenderBiped::shouldRenderPass(entityLiving, pass, partialTick);
 }
 
-void RenderZombie::doRenderLiving(EntityLiving *entityLiving, double d, double d1, double d2, float f, float f1)
+void RenderZombie::doRenderLiving(EntityLivingBase *entityLiving, double d, double d1, double d2, float f, float f1)
 {
 	setupZombieModel(dynamic_cast<EntityZombie *>(entityLiving));
 	RenderBiped::doRenderLiving(entityLiving, d, d1, d2, f, f1);
 }
 
-void RenderZombie::renderEquippedItems(EntityLiving *entityLiving, float f)
+void RenderZombie::renderEquippedItems(EntityLivingBase *entityLiving, float f)
 {
 	setupZombieModel(dynamic_cast<EntityZombie *>(entityLiving));
 	RenderBiped::renderEquippedItems(entityLiving, f);
 }
 
-void RenderZombie::rotateCorpse(EntityLiving *entityLiving, float f, float f1, float f2)
+void RenderZombie::rotateCorpse(EntityLivingBase *entityLiving, float f, float f1, float f2)
 {
 	EntityZombie *zombie = dynamic_cast<EntityZombie *>(entityLiving);
 	if (zombie != nullptr && zombie->isConverting())

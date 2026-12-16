@@ -12,7 +12,7 @@ RenderHoglin::RenderHoglin(bool z)
 {
 }
 
-void RenderHoglin::renderModel(EntityLiving *entity, float f, float f1, float f2, float f3, float f4, float f5)
+void RenderHoglin::renderModel(EntityLivingBase *entity, float f, float f1, float f2, float f3, float f4, float f5)
 {
     const int texture = NewFeatures::entityTextureId(zoglin ? NewFeatures::ENTITY_ZOGLIN : NewFeatures::ENTITY_HOGLIN);
     if (texture <= 0)
@@ -24,7 +24,7 @@ void RenderHoglin::renderModel(EntityLiving *entity, float f, float f1, float f2
         mainModel->setRotationAngles(f, f1, f2, f3, f4, f5);
 }
 
-void RenderHoglin::rotateCorpse(EntityLiving *entity, float f, float f1, float f2)
+void RenderHoglin::rotateCorpse(EntityLivingBase *entity, float f, float f1, float f2)
 {
     // LivingEntityRenderer.setupRotations: isShaking adds
     // cos(tickCount * 3.25) * PI * 0.4 to the body rotation.

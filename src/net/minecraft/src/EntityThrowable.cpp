@@ -7,7 +7,7 @@
 #include "AxisAlignedBB.h"
 #include "Block.h"
 #include "BlockPortal.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "EnumMovingObjectType.h"
 #include "MathHelper.h"
@@ -24,7 +24,7 @@ EntityThrowable::EntityThrowable(World *world)
 	setSize(0.25f, 0.25f);
 }
 
-EntityThrowable::EntityThrowable(World *world, EntityLiving *thrower)
+EntityThrowable::EntityThrowable(World *world, EntityLivingBase *thrower)
 	: Entity(world)
 {
 	ensureEntityInit();
@@ -66,12 +66,12 @@ bool EntityThrowable::isInRangeToRenderDist(double distance)
 	return distance < range * range;
 }
 
-EntityLiving *EntityThrowable::getThrower() const
+EntityLivingBase *EntityThrowable::getThrower() const
 {
 	if (throwerEntityId < 0 || worldObj == nullptr)
 		return nullptr;
 	Entity *entity = worldObj->getEntityByID(throwerEntityId);
-	return entity != nullptr && entity->isLiving() ? static_cast<EntityLiving *>(entity) : nullptr;
+	return entity != nullptr && entity->isLiving() ? static_cast<EntityLivingBase *>(entity) : nullptr;
 }
 
 float EntityThrowable::getVelocity() const
@@ -189,7 +189,7 @@ void EntityThrowable::onUpdate()
 	{
 		const auto &entities = worldObj->getEntitiesWithinAABBExcludingEntity(this, boundingBox->addCoord(motionX, motionY, motionZ)->expand(1.0, 1.0, 1.0));
 		double nearestDistance = 0.0;
-		EntityLiving *thrower = getThrower();
+		EntityLivingBase *thrower = getThrower();
 		for (Entity *candidate : entities)
 		{
 			if (candidate == nullptr || !candidate->canBeCollidedWith() || (candidate == thrower && ticksInAir < 5))

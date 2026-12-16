@@ -8,7 +8,7 @@
 class DamageSource;
 class Enchantment;
 class Entity;
-class EntityLiving;
+class EntityLivingBase;
 class InventoryPlayer;
 class ItemStack;
 class Random;
@@ -21,13 +21,14 @@ public:
     static void setEnchantments(const std::map<int, int> &enchMap, ItemStack *stack);
     static int getEnchantmentModifierDamage(InventoryPlayer *inventory, const DamageSource &source);
     static int getEnchantmentModifierDamage(ItemStack *const *stacks, int count, const DamageSource &source);
-    static int getEnchantmentModifierLiving(InventoryPlayer *inventory, EntityLiving *living);
-    static int getEnchantmentModifierLiving(EntityLiving *attacker, EntityLiving *target);
-    static int getKnockbackModifier(InventoryPlayer *inventory, EntityLiving *living);
-    static int getKnockbackModifier(EntityLiving *attacker, EntityLiving *target);
-    static int getFireAspectModifier(InventoryPlayer *inventory, EntityLiving *living);
-    static int getFireAspectModifier(EntityLiving *attacker);
+    static int getEnchantmentModifierLiving(InventoryPlayer *inventory, EntityLivingBase *living);
+    static int getEnchantmentModifierLiving(EntityLivingBase *attacker, EntityLivingBase *target);
+    static int getKnockbackModifier(InventoryPlayer *inventory, EntityLivingBase *living);
+    static int getKnockbackModifier(EntityLivingBase *attacker, EntityLivingBase *target);
+    static int getFireAspectModifier(InventoryPlayer *inventory, EntityLivingBase *living);
+    static int getFireAspectModifier(EntityLivingBase *attacker);
     static int getRespiration(InventoryPlayer *inventory);
+    static int getRespiration(EntityLivingBase *living);
     static int getEfficiencyModifier(InventoryPlayer *inventory);
     static int getUnbreakingModifier(InventoryPlayer *inventory);
     static bool getSilkTouchModifier(InventoryPlayer *inventory);
@@ -35,8 +36,8 @@ public:
     static int getLootingModifier(InventoryPlayer *inventory);
     static bool getAquaAffinityModifier(InventoryPlayer *inventory);
     // Java 1.5.2: highest Thorns level on the entity's worn items, and the first worn item carrying it.
-    static int func_92098_i(EntityLiving *living);
-    static ItemStack *func_92099_a(Enchantment *enchantment, EntityLiving *living);
+    static int func_92098_i(EntityLivingBase *living);
+    static ItemStack *func_92099_a(Enchantment *enchantment, EntityLivingBase *living);
     // Java 1.5.2 getMaxEnchantmentLevel(id, entity.getLastActiveItems()).
     static int getMaxEnchantmentLevel(int effectId, Entity *entity);
 

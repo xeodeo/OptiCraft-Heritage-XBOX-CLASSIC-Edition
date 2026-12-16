@@ -4,6 +4,7 @@
 #include "java/Type.h"
 
 class EntityLiving;
+class EntityLivingBase;
 class IRangedAttackMob;
 class World;
 
@@ -24,8 +25,8 @@ public:
 	void updateTask() override;
 
 private:
-	EntityLiving *resolveTarget() const;
-	void doRangedAttack(EntityLiving *target, double distanceSq);
+	EntityLivingBase *resolveTarget() const;
+	void doRangedAttack(EntityLivingBase *target, double distanceSq);
 
 	World *worldObj;
 	EntityLiving *entityHost;

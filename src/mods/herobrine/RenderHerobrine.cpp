@@ -134,7 +134,7 @@ void RenderHerobrine::ensureTextures(RenderEngine *engine)
     m_eyesTexId = engine->allocateAndSetupTexture(&eyeImg);
 }
 
-void RenderHerobrine::renderModel(EntityLiving *entityliving, float f, float f1, float f2, float f3, float f4, float f5)
+void RenderHerobrine::renderModel(EntityLivingBase *entityliving, float f, float f1, float f2, float f3, float f4, float f5)
 {
     if (renderManager == nullptr || renderManager->renderEngine == nullptr)
         return;

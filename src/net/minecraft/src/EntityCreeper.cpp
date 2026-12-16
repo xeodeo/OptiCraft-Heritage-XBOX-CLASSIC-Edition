@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityCreeper.h"
 
 #include "EntityLightningBolt.h"
@@ -180,4 +182,10 @@ void EntityCreeper::onStruckByLightning(EntityLightningBolt *entitylightningbolt
 {
 	EntityMob::onStruckByLightning(entitylightningbolt);
 	dataWatcher->updateObject(17, (byte_t)1);
+}
+
+void EntityCreeper::applyEntityAttributes()
+{
+	EntityMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.25);
 }

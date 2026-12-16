@@ -13,12 +13,12 @@ public:
 
     void renderPig(EntityPig* entityPig, double d, double d1, double d2, float f, float f1);
 
-    virtual void doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) override;
+    virtual void doRenderLiving(EntityLivingBase* entityLiving, double d, double d1, double d2, float f, float f1) override;
 
     virtual void doRender(Entity* entity, double d, double d1, double d2, float f, float f1) override;
 
 protected:
-    int shouldRenderPass(EntityLiving* entityLiving, int i, float f) override;
+    int shouldRenderPass(EntityLivingBase* entityLiving, int i, float f) override;
     int renderSaddledPig(EntityPig* entityPig, int i, float f);
 };
 

@@ -58,6 +58,7 @@
 #include "ItemFireworkCharge.h"
 #include "Block.h"
 #include "EntityPlayer.h"
+#include "EntityLivingBase.h"
 #include "EntityLiving.h"
 #include "World.h"
 #include "StatCollector.h"
@@ -347,11 +348,14 @@ bool Item::isDamagable() {
     return isDamageable();
 }
 
-bool Item::hitEntity(ItemStack* itemstack, EntityLiving* entityliving, EntityLiving* entityliving1) {
+// Java 1.6.4 Item.field_111210_e: shared UUID for weapon/tool attackDamage attribute modifiers.
+const AttributeUuid Item::field_111210_e = AttributeUuid::fromString("CB3F55D3-645C-4F38-A497-9C13A33DB5CF");
+
+bool Item::hitEntity(ItemStack* itemstack, EntityLivingBase* entityliving, EntityLivingBase* entityliving1) {
     return false;
 }
 
-bool Item::onBlockDestroyed(ItemStack* itemstack, int i, int j, int k, int l, EntityLiving* entityliving) {
+bool Item::onBlockDestroyed(ItemStack* itemstack, int i, int j, int k, int l, EntityLivingBase* entityliving) {
     return false;
 }
 
@@ -363,11 +367,15 @@ bool Item::canHarvestBlock(Block* block) {
     return false;
 }
 
-void Item::useItemOnEntity(ItemStack*, EntityLiving*) {
+void Item::useItemOnEntity(ItemStack*, EntityLivingBase*) {
 }
 
-void Item::saddleEntity(ItemStack* itemstack, EntityLiving* entityliving) {
+void Item::saddleEntity(ItemStack* itemstack, EntityLivingBase* entityliving) {
     useItemOnEntity(itemstack, entityliving);
+}
+
+AttributeModifierList Item::getItemAttributeModifiers() const {
+    return AttributeModifierList();
 }
 
 Item* Item::setFull3D() {

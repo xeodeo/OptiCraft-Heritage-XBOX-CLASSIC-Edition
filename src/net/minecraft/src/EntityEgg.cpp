@@ -2,7 +2,7 @@
 
 #include "DamageSource.h"
 #include "EntityChicken.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MovingObjectPosition.h"
 #include "World.h"
 
@@ -11,7 +11,7 @@ EntityEgg::EntityEgg(World *world)
 {
 }
 
-EntityEgg::EntityEgg(World *world, EntityLiving *thrower)
+EntityEgg::EntityEgg(World *world, EntityLivingBase *thrower)
 	: EntityThrowable(world, thrower)
 {
 }

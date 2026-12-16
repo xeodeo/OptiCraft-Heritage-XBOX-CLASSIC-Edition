@@ -3,7 +3,7 @@
 #include "ModelBase.h"
 
 class ModelRenderer;
-class EntityLiving;
+class EntityLivingBase;
 
 // net.minecraft.src.ModelWither
 class ModelWither : public ModelBase
@@ -15,7 +15,7 @@ public:
 	int_t func_82903_a() const { return 32; }
 	void render(Entity *entity, float f, float f1, float f2, float f3, float f4, float f5) override;
 	void setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5) override;
-	void setLivingAnimations(EntityLiving *entityliving, float f, float f1, float f2) override;
+	void setLivingAnimations(EntityLivingBase *entityliving, float f, float f1, float f2) override;
 
 private:
 	ModelRenderer *field_82905_a[3];   // spine, ribs, tail

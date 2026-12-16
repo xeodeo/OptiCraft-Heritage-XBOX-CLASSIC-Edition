@@ -1,4 +1,6 @@
+#include "AttributeInstance.h"
 #include "EntityIronGolem.h"
+#include "SharedMonsterAttributes.h"
 #include "DamageSource.h"
 
 #include <string>
@@ -36,8 +38,8 @@ EntityIronGolem::EntityIronGolem(World *world)
 	ensureEntityInit();
 	texture = "/mob/villager_golem.png";
 	setSize(1.4f, 2.9f);
-	health = 100;
-	prevHealth = 100;
+	setHealth(getMaxHealth());
+	prevHealth = 100.0f;
 	if (getNavigator() != nullptr)
 		getNavigator()->setAvoidsWater(true);
 	tasks.addTask(1, new EntityAIAttackOnCollide(this, 0.25f, true));
@@ -73,7 +75,7 @@ void EntityIronGolem::collideWithEntity(Entity *entity)
 {
 	if (dynamic_cast<IMob *>(entity) != nullptr && getRNG().nextInt(20) == 0)
 	{
-		EntityLiving *living = dynamic_cast<EntityLiving *>(entity);
+		EntityLivingBase *living = EntityLivingBase::asLivingBase(entity);
 		if (living != nullptr)
 			setAttackTarget(living);
 	}
@@ -104,9 +106,11 @@ void EntityIronGolem::updateAITick()
 	EntityGolem::updateAITick();
 }
 
-int_t EntityIronGolem::getMaxHealth() const
+void EntityIronGolem::applyEntityAttributes()
 {
-	return 100;
+	EntityGolem::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(100.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.25);
 }
 
 void EntityIronGolem::onLivingUpdate()
@@ -146,7 +150,7 @@ void EntityIronGolem::readEntityFromNBT(NBTTagCompound *tag)
 	setPlayerCreated(tag->getBoolean("PlayerCreated"));
 }
 
-bool EntityIronGolem::canAttackEntity(EntityLiving *target)
+bool EntityIronGolem::canAttackEntity(EntityLivingBase *target)
 {
 	if (target != nullptr && target->isPlayer() && isPlayerCreated())
 		return false;

@@ -14,7 +14,7 @@ public:
 	explicit EntityBat(World *world);
 
 	void entityInit() override;
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 
 	bool canBePushed() override;
 	bool doesEntityNotTriggerPressurePlate() override;
@@ -23,7 +23,7 @@ public:
 	void onUpdate() override;
 	void updateAITasks() override;
 
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override;
 	void writeEntityToNBT(NBTTagCompound *nbttagcompound) override;
 	bool getCanSpawnHere() override;

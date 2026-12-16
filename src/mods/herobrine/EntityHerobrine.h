@@ -38,11 +38,11 @@ public:
     HeldTool getHeldTool() const { return m_heldTool; }
     ItemStack *getHeldItem() override { return m_heldStack; }
 
-    int_t getMaxHealth() const override { return 40; }
+    void applyEntityAttributes() override;
     bool canDespawn() override { return false; }
     void onLivingUpdate() override;
-    bool attackEntityFrom(Entity *entity, int_t damage) override;
-    bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+    bool attackEntityFrom(Entity *entity, float damage) override;
+    bool attackEntityFrom(const DamageSource &source, float damage) override;
     void writeEntityToNBT(NBTTagCompound *nbt) override;
     void readEntityFromNBT(NBTTagCompound *nbt) override;
 

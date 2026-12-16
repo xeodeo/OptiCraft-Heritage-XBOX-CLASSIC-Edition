@@ -36,6 +36,7 @@ public:
     byte_t getWatchableObjectByte(int_t id);
     short_t getWatchableObjectShort(int_t id);
     int_t getWatchableObjectInt(int_t id);
+    float getWatchableObjectFloat(int_t id);
     std::string getWatchableObjectString(int_t id);
     ItemStack *getWatchableObjectItemStack(int_t id);
 

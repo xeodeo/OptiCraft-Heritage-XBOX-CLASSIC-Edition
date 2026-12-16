@@ -10,11 +10,11 @@ EntityAIOwnerHurtByTarget::EntityAIOwnerHurtByTarget(EntityTameable *entity)
 	setMutexBits(1);
 }
 
-EntityLiving *EntityAIOwnerHurtByTarget::resolveOwnerTarget() const
+EntityLivingBase *EntityAIOwnerHurtByTarget::resolveOwnerTarget() const
 {
 	if (tameable == nullptr || tameable->worldObj == nullptr || ownerTargetEntityId < 0)
 		return nullptr;
-	return dynamic_cast<EntityLiving *>(tameable->worldObj->getEntityByID(ownerTargetEntityId));
+	return EntityLivingBase::asLivingBase(tameable->worldObj->getEntityByID(ownerTargetEntityId));
 }
 
 bool EntityAIOwnerHurtByTarget::shouldExecute()
@@ -22,8 +22,8 @@ bool EntityAIOwnerHurtByTarget::shouldExecute()
 	ownerTargetEntityId = -1;
 	if (tameable == nullptr || !tameable->isTamed())
 		return false;
-	EntityLiving *owner = tameable->getOwner();
-	EntityLiving *target = owner != nullptr ? owner->getAITarget() : nullptr;
+	EntityLivingBase *owner = tameable->getOwner();
+	EntityLivingBase *target = owner != nullptr ? owner->getAITarget() : nullptr;
 	if (!isSuitableTarget(target, false))
 		return false;
 	ownerTargetEntityId = target->entityId;

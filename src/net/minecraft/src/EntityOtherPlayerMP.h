@@ -16,8 +16,8 @@ protected:
 	void resetHeight() override;
 
 public:
-	bool attackEntityFrom(Entity *entity, int_t i) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float i) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	void setPositionAndRotation2(double d, double d1, double d2, float f, float f1, int_t i) override;
 	void onUpdate() override;
 	float getShadowSize() override;

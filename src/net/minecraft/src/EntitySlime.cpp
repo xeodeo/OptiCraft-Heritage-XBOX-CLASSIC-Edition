@@ -1,6 +1,8 @@
 #include "EntitySlime.h"
 
+#include "AttributeInstance.h"
 #include "BiomeGenBase.h"
+#include "SharedMonsterAttributes.h"
 #include "Chunk.h"
 #include "DamageSource.h"
 #include "DataWatcher.h"
@@ -42,14 +44,11 @@ void EntitySlime::setSlimeSize(int_t size)
 	dataWatcher->updateObject(16, static_cast<byte_t>(size));
 	setSize(0.6f * static_cast<float>(size), 0.6f * static_cast<float>(size));
 	setPosition(posX, posY, posZ);
+	// Java 1.6.4 EntitySlime.setSlimeSize: update maxHealth attribute to size*size.
+	if (AttributeInstance *hp = getEntityAttribute(SharedMonsterAttributes::maxHealth))
+		hp->setAttribute(static_cast<double>(size * size));
 	setHealth(getMaxHealth());
 	experienceValue = size;
-}
-
-int_t EntitySlime::getMaxHealth() const
-{
-	const int_t size = const_cast<EntitySlime *>(this)->getSlimeSize();
-	return size * size;
 }
 
 int_t EntitySlime::getSlimeSize()

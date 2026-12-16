@@ -82,7 +82,7 @@ bool BlockEnchantmentTable::blockActivated(World *world, int_t x, int_t y, int_t
 	return true;
 }
 
-void BlockEnchantmentTable::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *entityliving)
+void BlockEnchantmentTable::onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *entityliving)
 {
 	BlockContainer::onBlockPlacedBy(world, x, y, z, entityliving);
 	// Java 1.5.2 BlockEnchantmentTable.java:70 - preserve custom Anvil name on placed enchantment table.

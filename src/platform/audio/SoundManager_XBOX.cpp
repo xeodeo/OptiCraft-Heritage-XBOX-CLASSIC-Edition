@@ -42,7 +42,7 @@ void SoundManager::addStreaming(const jstring &s, const std::string &file) { sou
 void SoundManager::addMusic(const jstring &s, const std::string &file) { soundPoolMusic.addSound(s, file); }
 void SoundManager::playRandomMusicIfReady() {}
 bool SoundManager::playMusicFileNow(const std::string &) { return false; }
-void SoundManager::setListenerPosition(EntityLiving *, float) {}
+void SoundManager::setListenerPosition(EntityLivingBase *, float) {}
 void SoundManager::playStreaming(const jstring &, float, float, float, float, float) {}
 void SoundManager::playSound(const jstring &, float, float, float, float, float) {}
 void SoundManager::playSoundFX(const jstring &, float, float) {}
@@ -63,7 +63,7 @@ void SoundManager::tryToSetLibraryAndCodecs() {}
 #include "pc/external/stb_vorbis.h"
 #include "platform/audio/VorbisAssetOpen.h"
 
-#include "net/minecraft/src/EntityLiving.h"
+#include "net/minecraft/src/EntityLivingBase.h"
 #include "net/minecraft/src/GameSettings.h"
 #include "net/minecraft/src/SoundPoolEntry.h"
 #include "platform/Log.h"
@@ -746,7 +746,7 @@ void SoundManager::playRandomMusicIfReady()
     }
 }
 
-void SoundManager::setListenerPosition(EntityLiving *entityliving, float partialTick)
+void SoundManager::setListenerPosition(EntityLivingBase *entityliving, float partialTick)
 {
     if (!loaded)
         return;

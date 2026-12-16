@@ -3,7 +3,7 @@
 #include "Entity.h"
 #include "EntityArrow.h"
 #include "EntityFireball.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "Explosion.h"
 #include "ItemStack.h"
@@ -37,7 +37,7 @@ DamageSource::DamageSource(const jstring &type, Entity *direct, Entity *responsi
 {
 }
 
-DamageSource DamageSource::causeMobDamage(EntityLiving *entity)
+DamageSource DamageSource::causeMobDamage(EntityLivingBase *entity)
 {
 	return DamageSource("mob", entity, entity, SourceKind::EntityDirect);
 }
@@ -85,7 +85,7 @@ DamageSource DamageSource::causeThornsDamage(Entity *entity)
 
 DamageSource DamageSource::setExplosionSource(Explosion *explosionObj)
 {
-	EntityLiving *placedBy = (explosionObj != nullptr) ? explosionObj->func_94613_c() : nullptr;
+	EntityLivingBase *placedBy = (explosionObj != nullptr) ? explosionObj->func_94613_c() : nullptr;
 	DamageSource source = (placedBy != nullptr)
 		? DamageSource("explosion.player", placedBy, placedBy, SourceKind::EntityDirect)
 		: DamageSource("explosion");
@@ -225,7 +225,7 @@ const jstring &DamageSource::getDamageType() const
 	return damageType;
 }
 
-std::string DamageSource::getDeathMessage(EntityLiving *victim) const
+std::string DamageSource::getDeathMessage(EntityLivingBase *victim) const
 {
 	if (victim == nullptr)
 		return "";
@@ -238,7 +238,7 @@ std::string DamageSource::getDeathMessage(EntityLiving *victim) const
 		Entity *killer = (responsibleEntity != nullptr) ? responsibleEntity : directSource;
 		const std::string killerName = (killer != nullptr) ? killer->getTranslatedEntityName() : StatCollector::translateToLocal("entity.generic.name");
 		ItemStack *held = (responsibleEntity != nullptr && responsibleEntity->isLiving())
-			? static_cast<EntityLiving *>(responsibleEntity)->getHeldItem()
+			? static_cast<EntityLivingBase *>(responsibleEntity)->getHeldItem()
 			: nullptr;
 		const std::string itemKey = baseKey + ".item";
 		if (held != nullptr && held->hasDisplayName() && StatCollector::func_94522_b(itemKey))
@@ -251,7 +251,7 @@ std::string DamageSource::getDeathMessage(EntityLiving *victim) const
 		Entity *killer = (responsibleEntity != nullptr) ? responsibleEntity : directSource;
 		const std::string killerName = (killer != nullptr) ? killer->getTranslatedEntityName() : StatCollector::translateToLocal("entity.generic.name");
 		ItemStack *held = (killer != nullptr && killer->isLiving())
-			? static_cast<EntityLiving *>(killer)->getHeldItem()
+			? static_cast<EntityLivingBase *>(killer)->getHeldItem()
 			: nullptr;
 		const std::string itemKey = baseKey + ".item";
 		if (held != nullptr && held->hasDisplayName() && StatCollector::func_94522_b(itemKey))
@@ -259,7 +259,7 @@ std::string DamageSource::getDeathMessage(EntityLiving *victim) const
 		return StatCollector::translateToLocalFormatted(baseKey, victimName, killerName);
 	}
 
-	EntityLiving *attacker = victim->func_94060_bK();
+	EntityLivingBase *attacker = victim->func_94060_bK();
 	const std::string playerKey = baseKey + ".player";
 	if (attacker != nullptr && StatCollector::func_94522_b(playerKey))
 		return StatCollector::translateToLocalFormatted(playerKey, victimName, attacker->getTranslatedEntityName());

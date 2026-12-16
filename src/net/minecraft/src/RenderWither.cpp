@@ -12,7 +12,7 @@ RenderWither::RenderWither()
 {
 }
 
-void RenderWither::doRenderLiving(EntityLiving *entity, double x, double y, double z, float yaw, float partialTick)
+void RenderWither::doRenderLiving(EntityLivingBase *entity, double x, double y, double z, float yaw, float partialTick)
 {
 	EntityWither *wither = static_cast<EntityWither *>(entity);
 	BossStatus::func_82824_a(wither->getBossHealth(), wither->getMaxHealth(),
@@ -20,7 +20,7 @@ void RenderWither::doRenderLiving(EntityLiving *entity, double x, double y, doub
 	RenderLiving::doRenderLiving(entity, x, y, z, yaw, partialTick);
 }
 
-void RenderWither::preRenderCallback(EntityLiving *entity, float partialTick)
+void RenderWither::preRenderCallback(EntityLivingBase *entity, float partialTick)
 {
 	EntityWither *wither = static_cast<EntityWither *>(entity);
 	const int_t invul = wither->func_82212_n();
@@ -36,7 +36,7 @@ void RenderWither::preRenderCallback(EntityLiving *entity, float partialTick)
 }
 
 // Pass 1 draws the scrolling armour shell (below half health); pass 2 undoes its state.
-int RenderWither::shouldRenderPass(EntityLiving *entity, int pass, float partialTick)
+int RenderWither::shouldRenderPass(EntityLivingBase *entity, int pass, float partialTick)
 {
 	EntityWither *wither = static_cast<EntityWither *>(entity);
 	if (!wither->isArmored())
@@ -76,7 +76,7 @@ int RenderWither::shouldRenderPass(EntityLiving *entity, int pass, float partial
 	return -1;
 }
 
-int RenderWither::inheritRenderPass(EntityLiving *entity, int pass, float partialTick)
+int RenderWither::inheritRenderPass(EntityLivingBase *entity, int pass, float partialTick)
 {
 	(void)entity;
 	(void)pass;

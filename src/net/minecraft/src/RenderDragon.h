@@ -13,13 +13,13 @@ public:
     RenderDragon();
 
     void doRender(Entity* entity, double x, double y, double z, float yaw, float partialTick) override;
-    void doRenderLiving(EntityLiving* entity, double x, double y, double z, float yaw, float partialTick) override;
+    void doRenderLiving(EntityLivingBase* entity, double x, double y, double z, float yaw, float partialTick) override;
 
 protected:
-    void rotateCorpse(EntityLiving* entity, float age, float yaw, float partialTick) override;
-    void renderEquippedItems(EntityLiving* entity, float partialTick) override;
-    void renderModel(EntityLiving* entity, float limbSwing, float limbAmount, float age, float headYaw, float headPitch, float scale) override;
-    int shouldRenderPass(EntityLiving* entity, int pass, float partialTick) override;
+    void rotateCorpse(EntityLivingBase* entity, float age, float yaw, float partialTick) override;
+    void renderEquippedItems(EntityLivingBase* entity, float partialTick) override;
+    void renderModel(EntityLivingBase* entity, float limbSwing, float limbAmount, float age, float headYaw, float headPitch, float scale) override;
+    int shouldRenderPass(EntityLivingBase* entity, int pass, float partialTick) override;
 
 private:
     void renderDragon(EntityDragon* dragon, double x, double y, double z, float yaw, float partialTick);

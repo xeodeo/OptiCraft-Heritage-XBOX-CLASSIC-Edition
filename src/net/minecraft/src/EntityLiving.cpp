@@ -1,154 +1,49 @@
 #include "EntityLiving.h"
-#include "mods/adminmode/AdminHooks.h"
 
+#include <algorithm>
 #include <cmath>
-#include <cstdlib>
-#include <random>
 #include <vector>
 
-#include "AxisAlignedBB.h"
+#include "AttributeInstance.h"
+#include "BaseAttributeMap.h"
 #include "Block.h"
-#include "BlockVine.h"
-#include "DamageSource.h"
-#include "CombatTracker.h"
 #include "DataWatcher.h"
-#include "EntityPlayer.h"
-#include "EntityWolf.h"
 #include "EnchantmentHelper.h"
-#include "EntityGhast.h"
-#include "EntityCreeper.h"
-#include "EntityItem.h"
-#include "EntityXPOrb.h"
 #include "EntityBodyHelper.h"
+#include "EntityCreeper.h"
+#include "EntityGhast.h"
+#include "EntityItem.h"
 #include "EntityJumpHelper.h"
 #include "EntityLookHelper.h"
 #include "EntityMoveHelper.h"
+#include "EntityPlayer.h"
 #include "EntitySenses.h"
-#include "PathNavigate.h"
-#include "EnumCreatureAttribute.h"
-#include "NBTTagList.h"
-#include "NBTTagFloat.h"
-#include "PotionEffect.h"
-#include "Potion.h"
+#include "GameRules.h"
 #include "Item.h"
 #include "ItemArmor.h"
-#include "ItemSword.h"
 #include "ItemStack.h"
+#include "ItemSword.h"
 #include "MathHelper.h"
-#include "java/Math.h"
-#include "java/Arithmetic.h"
-#include "Material.h"
-#include "MovingObjectPosition.h"
-#include "platform/PlatformTuning.h"
-#if PLATFORM_PS2
-#include "ps2/diagnostics/Ps2OptimizationValidation.h"
-#endif
 #include "NBTTagCompound.h"
-#include "StepSound.h"
-#include "Vec3D.h"
+#include "NBTTagFloat.h"
+#include "NBTTagList.h"
+#include "PathNavigate.h"
+#include "SharedMonsterAttributes.h"
 #include "World.h"
-#include "GameRules.h"
+#include "java/Arithmetic.h"
+#include "java/Math.h"
+#include "platform/PlatformTuning.h"
 
-
-#if PLATFORM_LIMIT_ENTITY_PUSH_COLLISIONS
-namespace
-{
-bool isEntityPushCollisionRelevant(const EntityLiving *entity)
-{
-    if (entity == nullptr || entity->worldObj == nullptr || entity->worldObj->playerEntities.empty())
-    {
-        return true;
-    }
-
-    const float radius = PLATFORM_ENTITY_PUSH_COLLISION_RADIUS_BLOCKS;
-    const float radiusSq = radius * radius;
-    for (EntityPlayer *player : entity->worldObj->playerEntities)
-    {
-        if (player == nullptr)
-            continue;
-        const float dx = (float)(entity->posX - player->posX);
-        const float dz = (float)(entity->posZ - player->posZ);
-        if (dx * dx + dz * dz <= radiusSq)
-            return true;
-    }
-    return false;
-}
-}
-#endif
-
-#if PLATFORM_MULTIPLAYER_REMOTE_LIVING_PHYSICS_TICK_DIVISOR > 1
-namespace
-{
-constexpr unsigned kRemoteLivingPhysicsDivisor = PLATFORM_MULTIPLAYER_REMOTE_LIVING_PHYSICS_TICK_DIVISOR;
-static_assert((kRemoteLivingPhysicsDivisor & (kRemoteLivingPhysicsDivisor - 1U)) == 0U,
-	"Remote living physics divisor must be a power of two");
-
-bool isRemoteMultiplayerLiving(const EntityLiving *entity)
-{
-	return entity != nullptr && entity->worldObj != nullptr &&
-		entity->worldObj->multiplayerWorld && entity->isMultiplayerEntity;
-}
-
-bool isRemoteLivingPhysicsTick(const EntityLiving *entity, int_t tick)
-{
-	const unsigned phase = static_cast<unsigned>(tick) + static_cast<unsigned>(entity->entityId);
-	return (phase & (kRemoteLivingPhysicsDivisor - 1U)) == 0U;
-}
-}
-#endif
-
-// Java 1.5.2 EntityLiving.java:10-13 - difficulty-scaled probabilities [Peaceful, Easy, Normal, Hard].
+// Java 1.5.2/1.6.4 EntityLiving difficulty-scaled probabilities [Peaceful, Easy, Normal, Hard].
 const float EntityLiving::enchantmentProbability[4]      = { 0.0f, 0.0f, 0.1f,  0.2f  };
 const float EntityLiving::armorEnchantmentProbability[4] = { 0.0f, 0.0f, 0.25f, 0.5f  };
 const float EntityLiving::armorProbability[4]            = { 0.0f, 0.0f, 0.05f, 0.07f };
 const float EntityLiving::pickUpLootProbability[4]       = { 0.0f, 0.1f, 0.15f, 0.45f };
 
 EntityLiving::EntityLiving(World *world)
-	: Entity(world)
+	: EntityLivingBase(world)
 {
-	heartsHalvesLife = 20;
-	renderYawOffset = 0.0f;
-	prevRenderYawOffset = 0.0f;
-	rotationYawHead = 0.0f;
-	prevRotationYawHead = 0.0f;
-	field_9362_u = 0.0f;
-	field_9361_v = 0.0f;
-	field_9360_w = 0.0f;
-	field_9359_x = 0.0f;
-	texture = "/mob/char.png";
-	field_9353_B = 0.0f;
-	field_9351_C = jstring();
-	scoreValue = 0;
-	experienceValue = 0;
-	isMultiplayerEntity = false;
-	prevSwingProgress = 0.0f;
-	swingProgress = 0.0f;
 	livingSoundTime = 0;
-	insideBlockTicks = 0;
-	hurtTime = 0;
-	maxHurtTime = 0;
-	attackedAtYaw = 0.0f;
-	deathTime = 0;
-	attackTime = 0;
-	arrowHitTempCounter = 0;
-	arrowHitTimer = 0;
-	cameraPitch = 0.0f;
-	field_9328_R = 0.0f;
-	field_705_Q = 0.0f;
-	field_704_R = 0.0f;
-	field_703_S = 0.0f;
-	newPosRotationIncrements = 0;
-	newPosX = newPosY = newPosZ = 0.0;
-	newRotationYaw = newRotationPitch = 0.0;
-	field_9346_af = 0;
-	entityAge = 0;
-	isJumping = false;
-	jumpTicks = 0;
-	moveStrafing = 0.0f;
-	moveForward = 0.0f;
-	landMovementFactor = 0.1f;
-	jumpMovementFactor = 0.02f;
-	randomYawVelocity = 0.0f;
 	defaultPitch = 0.0f;
 	moveSpeed = 0.7f;
 	lookHelper = new EntityLookHelper(this);
@@ -157,17 +52,9 @@ EntityLiving::EntityLiving(World *world)
 	bodyHelper = new EntityBodyHelper(this);
 	navigator = new PathNavigate(this, world, 16.0f);
 	entitySenses = new EntitySenses(this);
-	aiMoveSpeed = 0.0f;
 	homePosition = ChunkCoordinates(0, 0, 0);
 	maximumHomeDistance = -1.0f;
 	attackTargetEntityId = -1;
-	lastAttackingEntityId = -1;
-	revengeTargetEntityId = -1;
-	revengeTimer = 0;
-	attackingPlayerEntityId = -1;
-	recentlyHit = 0;
-	combatTracker = new CombatTracker(this);
-	carryoverDamage = 0;
 	for (int_t i = 0; i < 5; ++i)
 	{
 		equipment[i] = nullptr;
@@ -175,7 +62,7 @@ EntityLiving::EntityLiving(World *world)
 	}
 	canPickUpLoot = false;
 	persistenceRequired = false;
-	potionsNeedUpdate = true;
+	customNameCached = false;
 	currentTarget = nullptr;
 	numTicksToChaseTarget = 0;
 #if PLATFORM_CACHE_NEAREST_PLAYER
@@ -183,21 +70,15 @@ EntityLiving::EntityLiving(World *world)
 	cachedNearestPlayerTick = -1;
 	cachedNearestPlayerDistanceSq = 0.0f;
 #endif
-	health = 20;
-	prevHealth = 0;
-	preventEntitySpawning = true;
-	if (!dataWatcher->hasObject(5))
-		dataWatcher->addObject(5, std::string());
-	if (!dataWatcher->hasObject(6))
-		dataWatcher->addObject(6, static_cast<byte_t>(0));
-	if (!dataWatcher->hasObject(8))
-		dataWatcher->addObject(8, (int_t)0);
-	if (!dataWatcher->hasObject(9))
-		dataWatcher->addObject(9, (byte_t)0);
-	setPosition(posX, posY, posZ);
-	rotationYaw = (float)(Math::random() * 3.1415927410125732 * 2.0);
-	rotationYawHead = rotationYaw;
-	stepHeight = 0.5f;
+
+	// Register mob followRange attribute immediately (Java 1.6.4 EntityLiving.applyEntityAttributes).
+	EntityLiving::applyEntityAttributes();
+
+	// Java 1.6.4 EntityLiving.entityInit(): slot 10 = CustomName (string), slot 11 = CustomNameVisible (byte).
+	if (!dataWatcher->hasObject(10))
+		dataWatcher->addObject(10, std::string());
+	if (!dataWatcher->hasObject(11))
+		dataWatcher->addObject(11, static_cast<byte_t>(0));
 }
 
 EntityLiving::~EntityLiving()
@@ -207,83 +88,34 @@ EntityLiving::~EntityLiving()
 		delete equipment[i];
 		equipment[i] = nullptr;
 	}
-	for (auto &entry : activePotionsMap)
-		delete entry.second;
-	activePotionsMap.clear();
-	activePotionOrder.clear();
 	delete lookHelper;
 	delete moveHelper;
 	delete jumpHelper;
 	delete bodyHelper;
 	delete navigator;
 	delete entitySenses;
-	delete combatTracker;
-	combatTracker = nullptr;
 }
 
-EntityLiving *EntityLiving::func_94060_bK() const
+EntityLiving *EntityLiving::asLiving(Entity *entity)
 {
-	if (combatTracker != nullptr)
-	{
-		EntityLiving *best = combatTracker->getBestAttacker();
-		if (best != nullptr)
-			return best;
-	}
-	if (worldObj != nullptr && attackingPlayerEntityId >= 0)
-	{
-		Entity *e = worldObj->getEntityByID(attackingPlayerEntityId);
-		if (e != nullptr && e->isLiving())
-			return static_cast<EntityLiving *>(e);
-	}
-	if (worldObj != nullptr && revengeTargetEntityId >= 0)
-	{
-		Entity *e = worldObj->getEntityByID(revengeTargetEntityId);
-		if (e != nullptr && e->isLiving())
-			return static_cast<EntityLiving *>(e);
-	}
-	return nullptr;
+	return entity != nullptr && entity->isLivingMob() ? static_cast<EntityLiving *>(entity) : nullptr;
 }
 
 void EntityLiving::entityInit()
 {
-	if (!dataWatcher->hasObject(5))
-		dataWatcher->addObject(5, std::string());
-	if (!dataWatcher->hasObject(6))
-		dataWatcher->addObject(6, static_cast<byte_t>(0));
-	if (!dataWatcher->hasObject(8))
-		dataWatcher->addObject(8, (int_t)0);
-	if (!dataWatcher->hasObject(9))
-		dataWatcher->addObject(9, (byte_t)0);
+	EntityLivingBase::entityInit();
+	if (!dataWatcher->hasObject(10))
+		dataWatcher->addObject(10, std::string());
+	if (!dataWatcher->hasObject(11))
+		dataWatcher->addObject(11, static_cast<byte_t>(0));
 }
 
-bool EntityLiving::canEntityBeSeen(Entity *entity)
+void EntityLiving::applyEntityAttributes()
 {
-	MovingObjectPosition *mop = worldObj->rayTraceBlocks(
-	    Vec3D::createVector(posX, posY + (double)getEyeHeight(), posZ),
-	    Vec3D::createVector(entity->posX, entity->posY + (double)entity->getEyeHeight(), entity->posZ));
-	bool clear = (mop == nullptr);
-	delete mop;
-	return clear;
-}
-
-const char *EntityLiving::getEntityTexture()
-{
-	return texture.c_str();
-}
-
-bool EntityLiving::canBeCollidedWith()
-{
-	return !isDead;
-}
-
-bool EntityLiving::canBePushed()
-{
-	return !isDead;
-}
-
-float EntityLiving::getEyeHeight()
-{
-	return height * 0.85f;
+	EntityLivingBase::applyEntityAttributes();
+	AttributeInstance *follow = getAttributeMap()->registerAttribute(SharedMonsterAttributes::followRange);
+	if (follow != nullptr)
+		follow->setAttribute(16.0);
 }
 
 EntityLookHelper *EntityLiving::getLookHelper()
@@ -313,67 +145,19 @@ EntitySenses *EntityLiving::getEntitySenses()
 
 EntitySenses *EntityLiving::func_48090_aM()
 {
-	return getEntitySenses();
+	return entitySenses;
 }
 
-Random &EntityLiving::getRNG()
-{
-	return rand;
-}
-
-// These run from the AI every tick. Entity::isLiving() answers the class test
-// without the __dynamic_cast library walk.
-EntityLiving *EntityLiving::asLiving(Entity *entity)
-{
-	return entity != nullptr && entity->isLiving() ? static_cast<EntityLiving *>(entity) : nullptr;
-}
-
-EntityLiving *EntityLiving::getAITarget()
-{
-	if (worldObj == nullptr || revengeTargetEntityId < 0)
-		return nullptr;
-	return asLiving(worldObj->getEntityByID(revengeTargetEntityId));
-}
-
-EntityLiving *EntityLiving::getLastAttackingEntity()
-{
-	if (worldObj == nullptr || lastAttackingEntityId < 0)
-		return nullptr;
-	return asLiving(worldObj->getEntityByID(lastAttackingEntityId));
-}
-
-void EntityLiving::setLastAttackingEntity(Entity *entity)
-{
-	EntityLiving *living = asLiving(entity);
-	lastAttackingEntityId = living != nullptr ? living->entityId : -1;
-}
-
-EntityLiving *EntityLiving::getAttackTarget()
+EntityLivingBase *EntityLiving::getAttackTarget()
 {
 	if (worldObj == nullptr || attackTargetEntityId < 0)
 		return nullptr;
-	return asLiving(worldObj->getEntityByID(attackTargetEntityId));
+	return asLivingBase(worldObj->getEntityByID(attackTargetEntityId));
 }
 
-void EntityLiving::setAttackTarget(EntityLiving *target)
+void EntityLiving::setAttackTarget(EntityLivingBase *target)
 {
 	attackTargetEntityId = target != nullptr ? target->entityId : -1;
-}
-
-void EntityLiving::setRevengeTarget(EntityLiving *target)
-{
-	revengeTargetEntityId = target != nullptr ? target->entityId : -1;
-	revengeTimer = target != nullptr ? 60 : 0;
-}
-
-int_t EntityLiving::getRevengeTimer() const
-{
-	return revengeTimer;
-}
-
-int_t EntityLiving::getAge() const
-{
-	return entityAge;
 }
 
 void EntityLiving::setMoveForward(float value)
@@ -381,20 +165,10 @@ void EntityLiving::setMoveForward(float value)
 	moveForward = value;
 }
 
-void EntityLiving::setJumping(bool value)
-{
-	isJumping = value;
-}
-
 void EntityLiving::setAIMoveSpeed(float value)
 {
-	aiMoveSpeed = value;
-	moveForward = value;
-}
-
-float EntityLiving::getAIMoveSpeed() const
-{
-	return aiMoveSpeed;
+	EntityLivingBase::setAIMoveSpeed(value);
+	setMoveForward(value);
 }
 
 void EntityLiving::func_48098_g(float value)
@@ -407,80 +181,13 @@ float EntityLiving::func_48101_aR() const
 	return getAIMoveSpeed();
 }
 
-bool EntityLiving::isAIEnabled()
-{
-	return false;
-}
-
-bool EntityLiving::isChild()
-{
-	return false;
-}
-
-bool EntityLiving::isBlocking()
-{
-	return false;
-}
-
-float EntityLiving::getRenderSizeModifier()
-{
-	return 1.0f;
-}
-
-std::vector<PotionEffect *> EntityLiving::getActivePotionEffects() const
-{
-	std::vector<PotionEffect *> effects;
-	effects.reserve(activePotionsMap.size());
-	const std::vector<int_t> potionIds = activePotionOrder.valuesInIterationOrder();
-	for (int_t potionId : potionIds)
-	{
-		auto it = activePotionsMap.find(potionId);
-		if (it != activePotionsMap.end() && it->second != nullptr)
-			effects.push_back(it->second);
-	}
-	return effects;
-}
-
-void EntityLiving::renderBrokenItemStack(ItemStack *itemstack)
-{
-	if (worldObj == nullptr || itemstack == nullptr || itemstack->getItem() == nullptr)
-		return;
-
-	worldObj->playSoundAtEntity(this, "random.break", 0.8f, 0.8f + worldObj->rand.nextFloat() * 0.4f);
-	for (int_t i = 0; i < 5; ++i)
-	{
-		Vec3D *motion = Vec3D::createVector(((double)rand.nextFloat() - 0.5) * 0.1,
-			Math::random() * 0.1 + 0.1, 0.0);
-		motion->rotateAroundX(-rotationPitch * 3.1415927410125732f / 180.0f);
-		motion->rotateAroundY(-rotationYaw * 3.1415927410125732f / 180.0f);
-
-		const float positionRandomX = rand.nextFloat();
-		const float positionRandomY = rand.nextFloat();
-		Vec3D *position = Vec3D::createVector(((double)positionRandomX - 0.5) * 0.3,
-			(double)(-positionRandomY) * 0.6 - 0.3, 0.6);
-		position->rotateAroundX(-rotationPitch * 3.1415927410125732f / 180.0f);
-		position->rotateAroundY(-rotationYaw * 3.1415927410125732f / 180.0f);
-		position = position->addVector(posX, posY + (double)getEyeHeight(), posZ);
-
-		worldObj->spawnParticle("iconcrack_" + String::toString(itemstack->getItem()->shiftedIndex),
-			position->xCoord, position->yCoord, position->zCoord,
-			motion->xCoord, motion->yCoord + 0.05, motion->zCoord);
-	}
-}
-
 void EntityLiving::eatGrassBonus()
 {
 }
 
-bool EntityLiving::attackEntityAsMob(Entity *target)
+bool EntityLiving::canAttackEntity(EntityLivingBase *target)
 {
-	setLastAttackingEntity(target);
-	return false;
-}
-
-bool EntityLiving::canAttackEntity(EntityLiving *target)
-{
-	return target != nullptr && dynamic_cast<EntityCreeper *>(target) == nullptr && dynamic_cast<EntityGhast *>(target) == nullptr;
+	return target != nullptr && func_48100_a(typeid(*target));
 }
 
 bool EntityLiving::func_48100_a(const std::type_info &type) const
@@ -503,12 +210,12 @@ bool EntityLiving::isWithinHomeDistance(int_t x, int_t y, int_t z) const
 void EntityLiving::setHomeArea(int_t x, int_t y, int_t z, int_t radius)
 {
 	homePosition.set(x, y, z);
-	maximumHomeDistance = (float)radius;
+	maximumHomeDistance = static_cast<float>(radius);
 }
 
 ChunkCoordinates EntityLiving::getHomePosition() const
 {
-	return ChunkCoordinates(&homePosition);
+	return homePosition;
 }
 
 float EntityLiving::getMaximumHomeDistance() const
@@ -526,137 +233,9 @@ bool EntityLiving::hasHome() const
 	return maximumHomeDistance != -1.0f;
 }
 
-int_t EntityLiving::getHealth() const
+int_t EntityLiving::getVerticalFaceSpeed()
 {
-	return health;
-}
-
-int_t EntityLiving::getMaxHealth() const
-{
-	return 20;
-}
-
-int_t EntityLiving::getTotalArmorValue() const
-{
-	// Java 1.5.2 EntityLiving.java:756-767 - sum damageReduceAmount across worn ItemArmor pieces.
-	int_t total = 0;
-	for (int_t i = 0; i < 5; ++i)
-	{
-		ItemStack *stack = equipment[i];
-		if (stack != nullptr)
-		{
-			if (ItemArmor *armor = dynamic_cast<ItemArmor *>(stack->getItem()))
-				total += armor->damageReduceAmount;
-		}
-	}
-	return total;
-}
-
-void EntityLiving::setHealth(int_t value)
-{
-	health = value;
-	if (health > getMaxHealth())
-		health = getMaxHealth();
-}
-
-void EntityLiving::setEntityHealth(int_t value)
-{
-	health = value;
-}
-
-EnumCreatureAttribute EntityLiving::getCreatureAttribute() const
-{
-	return EnumCreatureAttribute::UNDEFINED;
-}
-
-bool EntityLiving::isEntityUndead() const
-{
-	return getCreatureAttribute() == EnumCreatureAttribute::UNDEAD;
-}
-
-bool EntityLiving::isPotionActive(Potion *potion) const
-{
-	if (potion == nullptr)
-		return false;
-	return activePotionsMap.find(potion->id) != activePotionsMap.end();
-}
-
-PotionEffect *EntityLiving::getActivePotionEffect(Potion *potion) const
-{
-	if (potion == nullptr)
-		return nullptr;
-	auto it = activePotionsMap.find(potion->id);
-	return it != activePotionsMap.end() ? it->second : nullptr;
-}
-
-void EntityLiving::addPotionEffect(PotionEffect *effect)
-{
-	if (effect == nullptr)
-		return;
-	if (!isPotionApplicable(effect))
-	{
-		delete effect;
-		return;
-	}
-
-	int_t id = effect->getPotionID();
-	auto it = activePotionsMap.find(id);
-	if (it != activePotionsMap.end())
-	{
-		it->second->combine(*effect);
-		delete effect;
-		onChangedPotionEffect(it->second);
-	}
-	else
-	{
-		activePotionsMap[id] = effect;
-		activePotionOrder.add(id);
-		onNewPotionEffect(effect);
-	}
-}
-
-bool EntityLiving::isPotionApplicable(PotionEffect *effect) const
-{
-	if (effect == nullptr)
-		return false;
-	Potion::initPotions();
-	if (getCreatureAttribute() == EnumCreatureAttribute::UNDEAD)
-	{
-		int_t id = effect->getPotionID();
-		if ((Potion::regeneration != nullptr && id == Potion::regeneration->id) ||
-		    (Potion::poison != nullptr && id == Potion::poison->id))
-			return false;
-	}
-	return true;
-}
-
-void EntityLiving::removePotionEffect(int_t potionId)
-{
-	auto it = activePotionsMap.find(potionId);
-	if (it == activePotionsMap.end())
-		return;
-	PotionEffect *effect = it->second;
-	activePotionsMap.erase(it);
-	activePotionOrder.remove(potionId);
-	onFinishedPotionEffect(effect);
-	delete effect;
-}
-
-void EntityLiving::clearActivePotions()
-{
-	if (worldObj != nullptr && worldObj->multiplayerWorld)
-		return;
-	const std::vector<int_t> potionIds = activePotionOrder.valuesInIterationOrder();
-	for (int_t potionId : potionIds)
-	{
-		auto it = activePotionsMap.find(potionId);
-		if (it == activePotionsMap.end())
-			continue;
-		onFinishedPotionEffect(it->second);
-		delete it->second;
-	}
-	activePotionsMap.clear();
-	activePotionOrder.clear();
+	return 40;
 }
 
 int_t EntityLiving::getTalkInterval()
@@ -667,600 +246,43 @@ int_t EntityLiving::getTalkInterval()
 void EntityLiving::playLivingSound()
 {
 	jstring s = getLivingSound();
-	if (!s.empty())
-	{
+	if (s != nullptr)
 		worldObj->playSoundAtEntity(this, s, getSoundVolume(), getSoundPitch());
-	}
 }
 
 void EntityLiving::onEntityUpdate()
 {
-	prevSwingProgress = swingProgress;
-#if PLATFORM_MULTIPLAYER_REMOTE_LIVING_PHYSICS_TICK_DIVISOR > 1
-	const bool ps2RemoteLiving = isRemoteMultiplayerLiving(this);
-	const bool ps2FullRemotePhysics = !ps2RemoteLiving ||
-		isRemoteLivingPhysicsTick(this, JavaArithmetic::intAdd(ticksExisted, 1));
-#ifdef PS2_OPTIMIZATION_VALIDATION
-	if (ps2RemoteLiving)
-		Ps2OptimizationValidation::remoteLivingPhysics(ps2FullRemotePhysics);
-#endif
-	if (ps2RemoteLiving && !ps2FullRemotePhysics)
-	{
-		Entity::onRemoteMultiplayerEntityUpdateLite();
-	}
-	else
-#endif
-	{
-		Entity::onEntityUpdate();
-	}
+	EntityLivingBase::onEntityUpdate();
 	if (isEntityAlive() && rand.nextInt(1000) < livingSoundTime++)
 	{
 		livingSoundTime = -getTalkInterval();
 		playLivingSound();
 	}
-	if (combatTracker != nullptr && worldObj != nullptr && !worldObj->multiplayerWorld)
-	{
-		combatTracker->updateFallState();
-	}
-#if PLATFORM_MULTIPLAYER_REMOTE_LIVING_PHYSICS_TICK_DIVISOR > 1
-	if (ps2FullRemotePhysics && isEntityAlive() && isEntityInsideOpaqueBlock())
-#else
-	if (isEntityAlive() && isEntityInsideOpaqueBlock())
-#endif
-	{
-		attackEntityFrom(DamageSource::inWall, 1);
-#if PLATFORM_XBOX
-		// A mob (never the player) stuck in solid ground for two seconds was
-		// buried, e.g. placed while its chunk was still coming in. Lift it to
-		// the top of its column; stuck, each one also cost ~12 ms a tick.
-		if (!isPlayer() && !worldObj->multiplayerWorld && ++insideBlockTicks > 40)
-		{
-			insideBlockTicks = 0;
-			const int_t bx = MathHelper::floor_double(posX);
-			const int_t bz = MathHelper::floor_double(posZ);
-			const int_t top = worldObj->getTopSolidOrLiquidBlock(bx, bz);
-			if (top > 0)
-				setPosition(posX, static_cast<double>(top), posZ);
-		}
-	}
-	else
-	{
-		insideBlockTicks = 0;
-#endif
-	}
-	if (immuneToFire || worldObj->multiplayerWorld)
-	{
-		fire = 0;
-	}
-	Potion::initPotions();
-#if PLATFORM_MULTIPLAYER_REMOTE_LIVING_PHYSICS_TICK_DIVISOR > 1
-	if (!ps2RemoteLiving || ps2FullRemotePhysics)
-#endif
-	{
-		if (isEntityAlive() && isInsideOfMaterial(Material::water) && !canBreatheUnderwater() && !isPotionActive(Potion::waterBreathing))
-		{
-			int_t currentAir = decreaseAirSupply(getAir());
-			setAir(currentAir);
-			if (currentAir == -20)
-			{
-				setAir(0);
-				for (int_t i = 0; i < 8; i++)
-				{
-					float f  = rand.nextFloatDifference();
-					float f1 = rand.nextFloatDifference();
-					float f2 = rand.nextFloatDifference();
-					worldObj->spawnParticle("bubble", posX + (double)f, posY + (double)f1, posZ + (double)f2, motionX, motionY, motionZ);
-				}
-				attackEntityFrom(DamageSource::drown, 2);
-			}
-			fire = 0;
-		}
-		else
-		{
-			setAir(maxAir);
-		}
-	}
-	cameraPitch = field_9328_R;
-	if (attackTime > 0)
-	{
-		attackTime--;
-	}
-	if (hurtTime > 0)
-	{
-		hurtTime--;
-	}
-	if (heartsLife > 0)
-	{
-		heartsLife--;
-	}
-	if (health <= 0)
-		onDeathUpdate();
-	if (recentlyHit > 0)
-	{
-		--recentlyHit;
-	}
-	else
-	{
-		attackingPlayerEntityId = -1;
-	}
-
-	EntityLiving *lastAttacker = getLastAttackingEntity();
-	if (lastAttackingEntityId >= 0 && (lastAttacker == nullptr || !lastAttacker->isEntityAlive()))
-	{
-		lastAttackingEntityId = -1;
-	}
-
-	EntityLiving *revengeTarget = getAITarget();
-	if (revengeTarget != nullptr)
-	{
-		if (!revengeTarget->isEntityAlive())
-		{
-			setRevengeTarget(nullptr);
-		}
-		else if (revengeTimer > 0)
-		{
-			--revengeTimer;
-		}
-		else
-		{
-			setRevengeTarget(nullptr);
-		}
-	}
-	else if (revengeTargetEntityId >= 0 || revengeTimer > 0)
-	{
-		setRevengeTarget(nullptr);
-	}
-
-	updatePotionEffects();
-	field_9359_x = field_9360_w;
-	prevRenderYawOffset = renderYawOffset;
-	prevRotationYawHead = rotationYawHead;
-	prevRotationYaw = rotationYaw;
-	prevRotationPitch = rotationPitch;
-}
-
-void EntityLiving::onDeathUpdate()
-{
-	++deathTime;
-	if (deathTime == 20)
-	{
-		if (worldObj != nullptr && !worldObj->multiplayerWorld && (recentlyHit > 0 || isPlayer()) && shouldDropExperience() &&
-		    (isPlayer() || worldObj->getGameRules().getGameRuleBooleanValue("doMobLoot")))
-		{
-			EntityPlayer *attackingPlayer = nullptr;
-			if (attackingPlayerEntityId >= 0)
-				attackingPlayer = dynamic_cast<EntityPlayer *>(worldObj->getEntityByID(attackingPlayerEntityId));
-
-			int_t experience = getExperiencePoints(attackingPlayer);
-			while (experience > 0)
-			{
-				const int_t split = EntityXPOrb::getXPSplit(experience);
-				experience -= split;
-				EntityXPOrb *orb = new EntityXPOrb(worldObj, posX, posY, posZ, split);
-				if (!worldObj->spawnEntityInWorld(orb))
-					delete orb;
-			}
-		}
-
-		onEntityDeath();
-		setEntityDead();
-		for (int_t i = 0; i < 20; ++i)
-		{
-			const double motionX = rand.nextGaussian() * 0.02;
-			const double motionY = rand.nextGaussian() * 0.02;
-			const double motionZ = rand.nextGaussian() * 0.02;
-			const double particleX = posX + static_cast<double>(rand.nextFloat() * width * 2.0f) - static_cast<double>(width);
-			const double particleY = posY + static_cast<double>(rand.nextFloat() * height);
-			const double particleZ = posZ + static_cast<double>(rand.nextFloat() * width * 2.0f) - static_cast<double>(width);
-			worldObj->spawnParticle("explode", particleX, particleY, particleZ, motionX, motionY, motionZ);
-		}
-	}
-}
-
-int_t EntityLiving::getExperiencePoints(EntityPlayer *player)
-{
-	(void)player;
-	return experienceValue;
 }
 
 void EntityLiving::spawnExplosionParticle()
 {
 	for (int_t i = 0; i < 20; i++)
 	{
-		double d  = rand.nextGaussian() * 0.02;
+		double d = rand.nextGaussian() * 0.02;
 		double d1 = rand.nextGaussian() * 0.02;
 		double d2 = rand.nextGaussian() * 0.02;
 		double d3 = 10.0;
-		const double particleX = (posX + (double)(rand.nextFloat() * width * 2.0f)) - (double)width - d * d3;
-		const double particleY = (posY + (double)(rand.nextFloat() * height)) - d1 * d3;
-		const double particleZ = (posZ + (double)(rand.nextFloat() * width * 2.0f)) - (double)width - d2 * d3;
+		const double particleX = (posX + static_cast<double>(rand.nextFloat() * width * 2.0f)) - static_cast<double>(width) - d * d3;
+		const double particleY = (posY + static_cast<double>(rand.nextFloat() * height)) - d1 * d3;
+		const double particleZ = (posZ + static_cast<double>(rand.nextFloat() * width * 2.0f)) - static_cast<double>(width) - d2 * d3;
 		worldObj->spawnParticle("explode", particleX, particleY, particleZ, d, d1, d2);
 	}
 }
 
-void EntityLiving::updateRidden()
+float EntityLiving::updateBodyYaw(float targetYaw, float distanceMoved)
 {
-	Entity::updateRidden();
-	field_9362_u = field_9361_v;
-	field_9361_v = 0.0f;
-	fallDistance = 0.0f;
-}
-
-void EntityLiving::setPositionAndRotation2(double d, double d1, double d2, float f, float f1, int_t i)
-{
-	yOffset = 0.0f;
-	newPosX = d;
-	newPosY = d1;
-	newPosZ = d2;
-	newRotationYaw = f;
-	newRotationPitch = f1;
-	newPosRotationIncrements = i;
-}
-
-void EntityLiving::onUpdate()
-{
-	Entity::onUpdate();
-	if (arrowHitTempCounter > 0)
-	{
-		if (arrowHitTimer <= 0)
-			arrowHitTimer = 60;
-		--arrowHitTimer;
-		if (arrowHitTimer <= 0)
-			--arrowHitTempCounter;
-	}
-
-	onLivingUpdate();
-#if PLATFORM_FLOAT_ENTITY_AI_MATH
-	const float d = (float)(posX - prevPosX);
-	const float d1 = (float)(posZ - prevPosZ);
-	float f = MathHelper::sqrt_float(d * d + d1 * d1);
-#else
-	double d  = posX - prevPosX;
-	double d1 = posZ - prevPosZ;
-	float f  = MathHelper::sqrt_double(d * d + d1 * d1);
-#endif
-#if PLATFORM_MULTIPLAYER_REMOTE_LIVING_PHYSICS_TICK_DIVISOR > 1
-	// Remote multiplayer mobs still interpolate their server position every tick,
-	// but throttled ticks return from onLivingUpdate() before moveEntityWithHeading()
-	// can advance the limb animation. Reuse the movement magnitude already computed
-	// here so legs/arms remain visually smooth without restoring any expensive
-	// collision, water, lava, or local-physics work.
-	if (isRemoteMultiplayerLiving(this) && !isRemoteLivingPhysicsTick(this, ticksExisted))
-	{
-		field_705_Q = field_704_R;
-		float limbSpeed = f * 4.0f;
-		if (limbSpeed > 1.0f)
-			limbSpeed = 1.0f;
-		field_704_R += (limbSpeed - field_704_R) * 0.4f;
-		field_703_S += field_704_R;
-	}
-#endif
-	float f1 = renderYawOffset;
-	float f2 = 0.0f;
-	field_9362_u = field_9361_v;
-	float f3 = 0.0f;
-	if (f > 0.05f)
-	{
-		f3 = 1.0f;
-		f2 = f * 3.0f;
-#if PLATFORM_FLOAT_ENTITY_AI_MATH
-		f1 = (std::atan2(d1, d) * 180.0f) / 3.1415927f - 90.0f;
-#else
-		f1 = ((float)JavaMath::atan2(d1, d) * 180.0f) / 3.1415927f - 90.0f;
-#endif
-	}
-	if (swingProgress > 0.0f)
-	{
-		f1 = rotationYaw;
-	}
-	if (!onGround)
-	{
-		f3 = 0.0f;
-	}
-	field_9361_v = field_9361_v + (f3 - field_9361_v) * 0.3f;
-	if (isAIEnabled())
+	if (isAIEnabled() && bodyHelper != nullptr)
 	{
 		bodyHelper->updateRenderAngles();
+		return distanceMoved;
 	}
-	else
-	{
-		float f4;
-		for (f4 = f1 - renderYawOffset; f4 < -180.0f; f4 += 360.0f) {}
-		for (; f4 >= 180.0f; f4 -= 360.0f) {}
-		renderYawOffset += f4 * 0.3f;
-		float f5;
-		for (f5 = rotationYaw - renderYawOffset; f5 < -180.0f; f5 += 360.0f) {}
-		for (; f5 >= 180.0f; f5 -= 360.0f) {}
-		bool reverse = f5 < -90.0f || f5 >= 90.0f;
-		if (f5 < -75.0f) f5 = -75.0f;
-		if (f5 >= 75.0f) f5 = 75.0f;
-		renderYawOffset = rotationYaw - f5;
-		if (f5 * f5 > 2500.0f)
-			renderYawOffset += f5 * 0.2f;
-		if (reverse)
-			f2 *= -1.0f;
-	}
-	for (; rotationYaw   - prevRotationYaw   < -180.0f; prevRotationYaw   -= 360.0f) {}
-	for (; rotationYaw   - prevRotationYaw   >= 180.0f; prevRotationYaw   += 360.0f) {}
-	for (; renderYawOffset - prevRenderYawOffset < -180.0f; prevRenderYawOffset -= 360.0f) {}
-	for (; renderYawOffset - prevRenderYawOffset >= 180.0f; prevRenderYawOffset += 360.0f) {}
-	for (; rotationPitch - prevRotationPitch < -180.0f; prevRotationPitch -= 360.0f) {}
-	for (; rotationPitch - prevRotationPitch >= 180.0f; prevRotationPitch += 360.0f) {}
-	for (; rotationYawHead - prevRotationYawHead < -180.0f; prevRotationYawHead -= 360.0f) {}
-	for (; rotationYawHead - prevRotationYawHead >= 180.0f; prevRotationYawHead += 360.0f) {}
-	field_9360_w += f2;
-}
-
-void EntityLiving::setSize(float f, float f1)
-{
-	Entity::setSize(f, f1);
-}
-
-void EntityLiving::heal(int_t i)
-{
-	if (health <= 0)
-	{
-		return;
-	}
-	health = JavaArithmetic::intAdd(health, i);
-	if (health > getMaxHealth())
-		health = getMaxHealth();
-	heartsLife = heartsHalvesLife / 2;
-}
-
-bool EntityLiving::attackEntityFrom(Entity *entity, int_t i)
-{
-	if (worldObj->multiplayerWorld)
-	{
-		return false;
-	}
-	entityAge = 0;
-	if (health <= 0)
-	{
-		return false;
-	}
-	field_704_R = 1.5f;
-	bool flag = true;
-	if ((float)heartsLife > (float)heartsHalvesLife / 2.0f)
-	{
-		if (i <= field_9346_af)
-		{
-			return false;
-		}
-		damageEntity(i - field_9346_af);
-		field_9346_af = i;
-		flag = false;
-	}
-	else
-	{
-		field_9346_af = i;
-		prevHealth = health;
-		heartsLife = heartsHalvesLife;
-		damageEntity(i);
-		hurtTime = maxHurtTime = 10;
-	}
-	attackedAtYaw = 0.0f;
-	if (EntityLiving *livingAttacker = dynamic_cast<EntityLiving *>(entity))
-		setRevengeTarget(livingAttacker);
-	if (flag)
-	{
-		worldObj->setEntityState(this, (unsigned char)2);
-		setBeenAttacked();
-		if (entity != nullptr)
-		{
-			double d = entity->posX - posX;
-			double d1 = entity->posZ - posZ;
-			while (d * d + d1 * d1 < 0.0001)
-			{
-				const double dFirst = Math::random();
-				const double dSecond = Math::random();
-				d = (dFirst - dSecond) * 0.01;
-				const double d1First = Math::random();
-				const double d1Second = Math::random();
-				d1 = (d1First - d1Second) * 0.01;
-			}
-			#if PLATFORM_FLOAT_ENTITY_CORE_MATH
-			attackedAtYaw = (std::atan2(static_cast<float>(d1), static_cast<float>(d)) * 180.0f) / 3.14159274f - rotationYaw;
-#else
-			attackedAtYaw = (float)((JavaMath::atan2(d1, d) * 180.0) / 3.1415927410125732) - rotationYaw;
-#endif
-			knockBack(entity, i, d, d1);
-		}
-		else
-		{
-			attackedAtYaw = (float)((int_t)(Math::random() * 2.0) * 180);
-		}
-	}
-	if (health <= 0)
-	{
-		if (flag)
-		{
-			worldObj->playSoundAtEntity(this, getDeathSound(), getSoundVolume(), rand.nextFloatDifference() * 0.2f + 1.0f);
-		}
-		onDeath(entity);
-	}
-	else if (flag)
-	{
-		worldObj->playSoundAtEntity(this, getHurtSound(), getSoundVolume(), rand.nextFloatDifference() * 0.2f + 1.0f);
-	}
-	return true;
-}
-
-bool EntityLiving::attackEntityFrom(const DamageSource &source, int_t damage)
-{
-	Potion::initPotions();
-	if (worldObj->multiplayerWorld)
-		return false;
-	entityAge = 0;
-	if (health <= 0)
-		return false;
-	if (source.fireDamage() && isPotionActive(Potion::fireResistance))
-		return false;
-
-	field_704_R = 1.5f;
-	bool fullHurt = true;
-	if ((float)heartsLife > (float)heartsHalvesLife / 2.0f)
-	{
-		if (damage <= field_9346_af)
-			return false;
-		damageEntity(source, damage - field_9346_af);
-		field_9346_af = damage;
-		fullHurt = false;
-	}
-	else
-	{
-		field_9346_af = damage;
-		prevHealth = health;
-		heartsLife = heartsHalvesLife;
-		damageEntity(source, damage);
-		hurtTime = maxHurtTime = 10;
-	}
-
-	attackedAtYaw = 0.0f;
-	Entity *attacker = source.getEntity();
-	if (attacker != nullptr)
-	{
-		if (EntityLiving *living = dynamic_cast<EntityLiving *>(attacker))
-			setRevengeTarget(living);
-		if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(attacker))
-		{
-			recentlyHit = 60;
-			attackingPlayerEntityId = player->entityId;
-		}
-		else if (EntityWolf *wolf = dynamic_cast<EntityWolf *>(attacker))
-		{
-			if (wolf->isTamed())
-			{
-				recentlyHit = 60;
-				attackingPlayerEntityId = -1;
-			}
-		}
-	}
-
-	if (fullHurt)
-	{
-		worldObj->setEntityState(this, (unsigned char)2);
-		setBeenAttacked();
-		if (attacker != nullptr)
-		{
-			double dx = attacker->posX - posX;
-			double dz = attacker->posZ - posZ;
-			while (dx * dx + dz * dz < 0.0001)
-			{
-				const double dxFirst = Math::random();
-				const double dxSecond = Math::random();
-				const double dzFirst = Math::random();
-				const double dzSecond = Math::random();
-				dx = (dxFirst - dxSecond) * 0.01;
-				dz = (dzFirst - dzSecond) * 0.01;
-			}
-			#if PLATFORM_FLOAT_ENTITY_CORE_MATH
-			attackedAtYaw = (std::atan2(static_cast<float>(dz), static_cast<float>(dx)) * 180.0f) / 3.14159274f - rotationYaw;
-#else
-			attackedAtYaw = (float)((JavaMath::atan2(dz, dx) * 180.0) / 3.1415927410125732) - rotationYaw;
-#endif
-			knockBack(attacker, damage, dx, dz);
-		}
-		else
-		{
-			attackedAtYaw = (float)((int_t)(Math::random() * 2.0) * 180);
-		}
-	}
-
-	if (health <= 0)
-	{
-		if (fullHurt)
-			worldObj->playSoundAtEntity(this, getDeathSound(), getSoundVolume(), getSoundPitch());
-		onDeath(source);
-	}
-	else if (fullHurt)
-	{
-		worldObj->playSoundAtEntity(this, getHurtSound(), getSoundVolume(), getSoundPitch());
-	}
-	return true;
-}
-
-void EntityLiving::performHurtAnimation()
-{
-	hurtTime = maxHurtTime = 10;
-	attackedAtYaw = 0.0f;
-}
-
-void EntityLiving::damageEntity(int_t i)
-{
-	health = JavaArithmetic::intSub(health, i);
-}
-
-void EntityLiving::damageArmor(int_t)
-{
-}
-
-int_t EntityLiving::applyArmorCalculations(const DamageSource &source, int_t damage)
-{
-	if (!source.isUnblockable())
-	{
-		int_t armorFactor = JavaArithmetic::intSub(25, getTotalArmorValue());
-		int_t scaledDamage = JavaArithmetic::intAdd(JavaArithmetic::intMul(damage, armorFactor), carryoverDamage);
-		damageArmor(damage);
-		damage = scaledDamage / 25;
-		carryoverDamage = scaledDamage % 25;
-	}
-	return damage;
-}
-
-int_t EntityLiving::applyPotionDamageCalculations(const DamageSource &source, int_t damage)
-{
-	Potion::initPotions();
-	if (isPotionActive(Potion::resistance))
-	{
-		PotionEffect *effect = getActivePotionEffect(Potion::resistance);
-		if (effect != nullptr)
-		{
-			int_t reduction = JavaArithmetic::intMul(JavaArithmetic::intAdd(effect->getAmplifier(), 1), 5);
-			int_t scaledDamage = JavaArithmetic::intAdd(
-				JavaArithmetic::intMul(damage, JavaArithmetic::intSub(25, reduction)), carryoverDamage);
-			damage = scaledDamage / 25;
-			carryoverDamage = scaledDamage % 25;
-		}
-	}
-	// Java 1.5.2 EntityLiving.java:793-807 - apply armor enchantment protection for mobs
-	// (EntityPlayer applies its own InventoryPlayer armor enchantments in its override).
-	if (damage <= 0)
-		return 0;
-	if (!isPlayer())
-	{
-		int_t enchMod = EnchantmentHelper::getEnchantmentModifierDamage(equipment, 5, source);
-		if (enchMod > 20)
-			enchMod = 20;
-		if (enchMod > 0)
-		{
-			int_t factor = JavaArithmetic::intSub(25, enchMod);
-			int_t scaledDamage = JavaArithmetic::intAdd(JavaArithmetic::intMul(damage, factor), carryoverDamage);
-			damage = scaledDamage / 25;
-			carryoverDamage = scaledDamage % 25;
-		}
-	}
-	return damage;
-}
-
-void EntityLiving::damageEntity(const DamageSource &source, int_t damage)
-{
-	damage = applyArmorCalculations(source, damage);
-	damage = applyPotionDamageCalculations(source, damage);
-	const int_t oldHealth = health;
-	if (combatTracker != nullptr)
-		combatTracker->recordDamage(source, oldHealth, damage);
-	health = JavaArithmetic::intSub(health, damage);
-}
-
-float EntityLiving::getSoundVolume()
-{
-	return 1.0f;
-}
-
-float EntityLiving::getSoundPitch()
-{
-	return isChild() ? rand.nextFloatDifference() * 0.2f + 1.5f : rand.nextFloatDifference() * 0.2f + 1.0f;
+	return EntityLivingBase::updateBodyYaw(targetYaw, distanceMoved);
 }
 
 jstring EntityLiving::getLivingSound()
@@ -1268,92 +290,9 @@ jstring EntityLiving::getLivingSound()
 	return jstring(nullptr);
 }
 
-jstring EntityLiving::getHurtSound()
+int_t EntityLiving::getDropItemId()
 {
-	return "damage.hurtflesh";
-}
-
-jstring EntityLiving::getDeathSound()
-{
-	return "damage.hurtflesh";
-}
-
-void EntityLiving::knockBack(Entity *entity, int_t i, double d, double d1)
-{
-	if (AdminHooks::onFor(AdminHooks::NoFlinch, this))
-		return;
-	isAirBorne = true;
-#if PLATFORM_FLOAT_ENTITY_CORE_MATH
-	const float df = (float)d;
-	const float d1f = (float)d1;
-	const float f = MathHelper::sqrt_float(df * df + d1f * d1f);
-#else
-	float f = MathHelper::sqrt_double(d * d + d1 * d1);
-#endif
-	float f1 = 0.4f;
-	motionX /= 2.0;
-	motionY /= 2.0;
-	motionZ /= 2.0;
-#if PLATFORM_FLOAT_ENTITY_CORE_MATH
-	if (f > 0.0f)
-	{
-		motionX -= (double)((df / f) * f1);
-		motionZ -= (double)((d1f / f) * f1);
-	}
-#else
-	motionX -= (d  / (double)f) * (double)f1;
-	motionZ -= (d1 / (double)f) * (double)f1;
-#endif
-	motionY += 0.40000000596046448;
-	if (motionY > 0.40000000596046448)
-	{
-		motionY = 0.40000000596046448;
-	}
-}
-
-void EntityLiving::onDeath(Entity *entity)
-{
-	if (scoreValue >= 0 && entity != nullptr)
-	{
-		entity->addToPlayerScore(this, scoreValue);
-	}
-	if (entity != nullptr)
-	{
-		entity->onKillEntity(this);
-	}
-	if (!worldObj->multiplayerWorld && worldObj->getGameRules().getGameRuleBooleanValue("doMobLoot"))
-	{
-		dropFewItems();
-	}
-	worldObj->setEntityState(this, (unsigned char)3);
-}
-
-void EntityLiving::onDeath(const DamageSource &source)
-{
-	Entity *attacker = source.getEntity();
-	if (scoreValue >= 0 && attacker != nullptr)
-		attacker->addToPlayerScore(this, scoreValue);
-	if (attacker != nullptr)
-		attacker->onKillEntity(this);
-
-	if (!worldObj->multiplayerWorld && worldObj->getGameRules().getGameRuleBooleanValue("doMobLoot"))
-	{
-		int_t looting = 0;
-		if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(attacker))
-			looting = EnchantmentHelper::getLootingModifier(player->inventory);
-		if (!isChild())
-		{
-			dropFewItems(recentlyHit > 0, looting);
-			dropEquipment(recentlyHit > 0, looting);
-			if (recentlyHit > 0)
-			{
-				int_t rareRoll = rand.nextInt(200) - looting;
-				if (rareRoll < 5)
-					dropRareDrop(rareRoll <= 0 ? 1 : 0);
-			}
-		}
-	}
-	worldObj->setEntityState(this, (unsigned char)3);
+	return 0;
 }
 
 void EntityLiving::dropFewItems()
@@ -1363,198 +302,42 @@ void EntityLiving::dropFewItems()
 	{
 		int_t j = rand.nextInt(3);
 		for (int_t k = 0; k < j; k++)
-		{
 			dropItem(i, 1);
-		}
 	}
 }
 
 void EntityLiving::dropFewItems(bool, int_t lootingLevel)
 {
-	int_t itemId = getDropItemId();
-	if (itemId <= 0)
-		return;
-	int_t count = rand.nextInt(3);
-	if (lootingLevel > 0)
-		count += rand.nextInt(lootingLevel + 1);
-	for (int_t i = 0; i < count; ++i)
-		dropItem(itemId, 1);
-}
-
-void EntityLiving::dropRareDrop(int_t)
-{
-}
-
-int_t EntityLiving::getDropItemId()
-{
-	return 0;
-}
-
-void EntityLiving::fall(float f)
-{
-	Entity::fall(f);
-	int_t i = JavaArithmetic::doubleToInt(std::ceil(static_cast<double>(f - 3.0f)));
+	int_t i = getDropItemId();
 	if (i > 0)
 	{
-		if (i > 4)
-			worldObj->playSoundAtEntity(this, "damage.fallbig", 1.0f, 1.0f);
-		else
-			worldObj->playSoundAtEntity(this, "damage.fallsmall", 1.0f, 1.0f);
-		attackEntityFrom(DamageSource::fall, i);
-		int_t j = worldObj->getBlockId(MathHelper::floor_double(posX), MathHelper::floor_double(posY - 0.20000000298023224 - (double)yOffset), MathHelper::floor_double(posZ));
-		if (j > 0)
-		{
-			StepSound *stepsound = Block::blocksList[j]->stepSound;
-			// getFallSound: step sound for 1.5.2 blocks, SoundType fall event for 1.16.5 ones (LivingEntity.playBlockFallSound).
-			worldObj->playSoundAtEntity(this, stepsound->getFallSound(), stepsound->getVolume() * 0.5f, stepsound->getPitch() * 0.75f);
-		}
+		int_t j = rand.nextInt(3);
+		if (lootingLevel > 0)
+			j += rand.nextInt(lootingLevel + 1);
+		for (int_t k = 0; k < j; k++)
+			dropItem(i, 1);
 	}
 }
 
-void EntityLiving::moveEntityWithHeading(float f, float f1)
+int_t EntityLiving::getExperiencePoints(EntityPlayer *player)
 {
-	if (isInWater())
+	(void)player;
+	if (experienceValue > 0)
 	{
-		double d = posY;
-		// Admin mode Water: swim twice as fast (the 0.04 that AI mobs already use).
-		moveFlying(f, f1, (isAIEnabled() || AdminHooks::onFor(AdminHooks::Water, this)) ? 0.04f : 0.02f);
-		moveEntity(motionX, motionY, motionZ);
-		motionX *= 0.80000001192092896;
-		motionY *= 0.80000001192092896;
-		motionZ *= 0.80000001192092896;
-		motionY -= 0.02;
-		if (isCollidedHorizontally && isOffsetPositionInLiquid(motionX, ((motionY + 0.60000002384185791) - posY) + d, motionZ))
+		int_t xp = experienceValue;
+		for (int_t i = 0; i < 5; ++i)
 		{
-			motionY = 0.30000001192092896;
+			if (equipment[i] != nullptr && equipmentDropChances[i] <= 1.0f)
+				xp += 1 + rand.nextInt(3);
 		}
+		return xp;
 	}
-	else if (handleLavaMovement())
-	{
-		double d1 = posY;
-		moveFlying(f, f1, 0.02f);
-		moveEntity(motionX, motionY, motionZ);
-		motionX *= 0.5;
-		motionY *= 0.5;
-		motionZ *= 0.5;
-		motionY -= 0.02;
-		if (isCollidedHorizontally && isOffsetPositionInLiquid(motionX, ((motionY + 0.60000002384185791) - posY) + d1, motionZ))
-		{
-			motionY = 0.30000001192092896;
-		}
-	}
-	else
-	{
-		float f2 = 0.91f;
-		if (onGround)
-		{
-			f2 = 546.0f * 0.1f * 0.1f * 0.1f;
-			int_t i = worldObj->getBlockId(MathHelper::floor_double(posX), MathHelper::floor_double(boundingBox->minY) - 1, MathHelper::floor_double(posZ));
-			if (i > 0)
-			{
-				f2 = Block::blocksList[i]->slipperiness * 0.91f;
-			}
-		}
-		float f3 = 0.16277136f / (f2 * f2 * f2);
-		float movementFactor = onGround ? (isAIEnabled() ? aiMoveSpeed : landMovementFactor) * f3 : jumpMovementFactor;
-		moveFlying(f, f1, movementFactor);
-		f2 = 0.91f;
-		if (onGround)
-		{
-			f2 = 546.0f * 0.1f * 0.1f * 0.1f;
-			int_t j = worldObj->getBlockId(MathHelper::floor_double(posX), MathHelper::floor_double(boundingBox->minY) - 1, MathHelper::floor_double(posZ));
-			if (j > 0)
-			{
-				f2 = Block::blocksList[j]->slipperiness * 0.91f;
-			}
-		}
-		if (isOnLadder())
-		{
-			float f4 = 0.15f;
-			if (motionX < (double)(-f4)) { motionX = -f4; }
-			if (motionX >  (double)f4)   { motionX =  f4; }
-			if (motionZ < (double)(-f4)) { motionZ = -f4; }
-			if (motionZ >  (double)f4)   { motionZ =  f4; }
-			fallDistance = 0.0f;
-			if (motionY < -0.14999999999999999)
-			{
-				motionY = -0.14999999999999999;
-			}
-			const bool sneakingPlayer = isSneaking() && isPlayer();
-			if (sneakingPlayer && motionY < 0.0)
-			{
-				motionY = 0.0;
-			}
-		}
-		moveEntity(motionX, motionY, motionZ);
-		if ((isCollidedHorizontally || (isJumping && isOnNetherVine())) && isOnLadder())
-		{
-			motionY = 0.2;
-		}
-		motionY -= 0.08;
-		motionY *= 0.98000001907348633;
-		motionX *= f2;
-		motionZ *= f2;
-	}
-	field_705_Q = field_704_R;
-#if PLATFORM_FLOAT_ENTITY_AI_MATH
-	const float d2 = (float)(posX - prevPosX);
-	const float d3 = (float)(posZ - prevPosZ);
-	float f5 = MathHelper::sqrt_float(d2 * d2 + d3 * d3) * 4.0f;
-#else
-	double d2 = posX - prevPosX;
-	double d3 = posZ - prevPosZ;
-	float f5 = MathHelper::sqrt_double(d2 * d2 + d3 * d3) * 4.0f;
-#endif
-	if (f5 > 1.0f) { f5 = 1.0f; }
-	field_704_R += (f5 - field_704_R) * 0.4f;
-	field_703_S += field_704_R;
-}
-
-bool EntityLiving::isOnNetherVine()
-{
-	// Mojang 1.16.5 LivingEntity: a climbable is climbed when pushing into a
-	// wall OR holding jump. The 1.5.2 ladder only had the wall case, which a
-	// vine hanging in the air never gives (user 07-12: could not climb them).
-	// Kept to the Nether vines so the 1.5.2 ladder/vine behave as before.
-	const int_t blockId = worldObj->getBlockId(MathHelper::floor_double(posX),
-		MathHelper::floor_double(boundingBox->minY), MathHelper::floor_double(posZ));
-	Block *const vines[] = { Block::weepingVines, Block::twistingVines,
-	                         Block::weepingVinesPlant, Block::twistingVinesPlant };
-	for (Block *block : vines)
-	{
-		if (block != nullptr && blockId == block->blockID)
-			return true;
-	}
-	return false;
-}
-
-bool EntityLiving::isOnLadder()
-{
-	int_t i = MathHelper::floor_double(posX);
-	int_t j = MathHelper::floor_double(boundingBox->minY);
-	int_t k = MathHelper::floor_double(posZ);
-	int_t blockId = worldObj->getBlockId(i, j, k);
-	if (blockId == Block::ladder->blockID || (Block::vine != nullptr && blockId == Block::vine->blockID))
-		return true;
-	// Mojang 1.16.5 BlockTags.CLIMBABLE also has the Nether vines (user 07-12:
-	// they could not be climbed). The blocks only exist with NewFeatures.
-	Block *const climbable[] = { Block::weepingVines, Block::twistingVines,
-	                             Block::weepingVinesPlant, Block::twistingVinesPlant };
-	for (Block *block : climbable)
-	{
-		if (block != nullptr && blockId == block->blockID)
-			return true;
-	}
-	return false;
+	return experienceValue;
 }
 
 void EntityLiving::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 {
-	nbttagcompound->setShort("Health", JavaArithmetic::shortFromBits(static_cast<ushort_t>(health)));
-	nbttagcompound->setShort("HurtTime", JavaArithmetic::shortFromBits(static_cast<ushort_t>(hurtTime)));
-	nbttagcompound->setShort("DeathTime", JavaArithmetic::shortFromBits(static_cast<ushort_t>(deathTime)));
-	nbttagcompound->setShort("AttackTime", JavaArithmetic::shortFromBits(static_cast<ushort_t>(attackTime)));
-	// Java 1.5.2 EntityLiving.java:1074-1107 - persist mob equipment, drop chances, pickup, persistence and custom name.
+	EntityLivingBase::writeEntityToNBT(nbttagcompound);
 	nbttagcompound->setBoolean("CanPickUpLoot", canPickUpLoot);
 	nbttagcompound->setBoolean("PersistenceRequired", persistenceRequired);
 	{
@@ -1568,31 +351,10 @@ void EntityLiving::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 		}
 		nbttagcompound->setTag("Equipment", eqList);
 	}
-	if (!activePotionsMap.empty())
-	{
-		NBTTagList *effects = new NBTTagList();
-		const std::vector<int_t> potionIds = activePotionOrder.valuesInIterationOrder();
-		for (int_t potionId : potionIds)
-		{
-			auto it = activePotionsMap.find(potionId);
-			PotionEffect *effect = it != activePotionsMap.end() ? it->second : nullptr;
-			if (effect == nullptr)
-				continue;
-			NBTTagCompound *tag = new NBTTagCompound();
-			tag->setByte("Id", JavaArithmetic::byteFromBits(static_cast<ubyte_t>(effect->getPotionID())));
-			tag->setByte("Amplifier", JavaArithmetic::byteFromBits(static_cast<ubyte_t>(effect->getAmplifier())));
-			tag->setInteger("Duration", effect->getDuration());
-			tag->setBoolean("Ambient", effect->getIsAmbient());
-			effects->appendTag(tag);
-		}
-		nbttagcompound->setTag("ActiveEffects", effects);
-	}
 	{
 		NBTTagList *chancesList = new NBTTagList();
 		for (int_t i = 0; i < 5; ++i)
-		{
 			chancesList->appendTag(new NBTTagFloat(equipmentDropChances[i]));
-		}
 		nbttagcompound->setTag("DropChances", chancesList);
 	}
 	nbttagcompound->setString("CustomName", getCustomNameTag());
@@ -1601,13 +363,7 @@ void EntityLiving::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 
 void EntityLiving::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 {
-	health = nbttagcompound->getShort("Health");
-	if (!nbttagcompound->hasKey("Health"))
-		health = getMaxHealth();
-	hurtTime   = nbttagcompound->getShort("HurtTime");
-	deathTime  = nbttagcompound->getShort("DeathTime");
-	attackTime = nbttagcompound->getShort("AttackTime");
-	// Java 1.5.2 EntityLiving.java:1119-1150 - restore mob equipment, drop chances, pickup, persistence and custom name.
+	EntityLivingBase::readEntityFromNBT(nbttagcompound);
 	setCanPickUpLoot(nbttagcompound->getBoolean("CanPickUpLoot"));
 	persistenceRequired = nbttagcompound->getBoolean("PersistenceRequired");
 	if (nbttagcompound->hasKey("CustomName"))
@@ -1643,189 +399,14 @@ void EntityLiving::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 			}
 		}
 	}
-
-	for (auto &entry : activePotionsMap)
-		delete entry.second;
-	activePotionsMap.clear();
-	activePotionOrder.clear();
-	if (nbttagcompound->hasKey("ActiveEffects"))
-	{
-		NBTTagList *effects = nbttagcompound->getTagList("ActiveEffects");
-		if (effects != nullptr)
-		{
-			for (int_t i = 0; i < effects->tagCount(); ++i)
-			{
-				NBTTagCompound *tag = dynamic_cast<NBTTagCompound *>(effects->tagAt(i));
-				if (tag == nullptr)
-					continue;
-				int_t id = static_cast<int_t>(tag->getByte("Id"));
-				int_t amplifier = static_cast<int_t>(tag->getByte("Amplifier"));
-				int_t duration = tag->getInteger("Duration");
-				auto existing = activePotionsMap.find(id);
-				if (existing != activePotionsMap.end())
-				{
-					delete existing->second;
-					existing->second = new PotionEffect(id, duration, amplifier, tag->getBoolean("Ambient"));
-				}
-				else
-				{
-					activePotionsMap[id] = new PotionEffect(id, duration, amplifier, tag->getBoolean("Ambient"));
-					activePotionOrder.add(id);
-				}
-			}
-		}
-	}
-	potionsNeedUpdate = true;
-}
-
-bool EntityLiving::isEntityAlive()
-{
-	return !isDead && health > 0;
-}
-
-bool EntityLiving::canBreatheUnderwater()
-{
-	return false;
-}
-
-int_t EntityLiving::decreaseAirSupply(int_t airSupply)
-{
-	return airSupply - 1;
 }
 
 void EntityLiving::onLivingUpdate()
 {
-	if (jumpTicks > 0)
-		--jumpTicks;
+	EntityLivingBase::onLivingUpdate();
 
-	if (newPosRotationIncrements > 0)
-	{
-		double d  = posX + (newPosX - posX) / (double)newPosRotationIncrements;
-		double d1 = posY + (newPosY - posY) / (double)newPosRotationIncrements;
-		double d2 = posZ + (newPosZ - posZ) / (double)newPosRotationIncrements;
-		double d3;
-		for (d3 = newRotationYaw - (double)rotationYaw; d3 < -180.0; d3 += 360.0) {}
-		for (;                                          d3 >= 180.0; d3 -= 360.0) {}
-		rotationYaw += (float)(d3 / (double)newPosRotationIncrements);
-		rotationPitch += (float)((newRotationPitch - (double)rotationPitch) / (double)newPosRotationIncrements);
-		newPosRotationIncrements--;
-		setPosition(d, d1, d2);
-		setRotation(rotationYaw, rotationPitch);
-#if PLATFORM_MULTIPLAYER_REMOTE_LIVING_PHYSICS_TICK_DIVISOR > 1
-		// Network movement arrives with three interpolation steps. Resolving block
-		// penetration on every intermediate step is expensive for crowds and the
-		// server will correct the final position anyway. Keep the query on the
-		// periodic full-physics tick and always on the final interpolation step.
-		const bool ps2RemoteInterpolation = isRemoteMultiplayerLiving(this);
-		const bool ps2ResolveInterpolationCollision = !ps2RemoteInterpolation ||
-			isRemoteLivingPhysicsTick(this, ticksExisted) || newPosRotationIncrements == 0;
-#ifdef PS2_OPTIMIZATION_VALIDATION
-		if (ps2RemoteInterpolation)
-			Ps2OptimizationValidation::remoteInterpolationQuery(ps2ResolveInterpolationCollision);
-#endif
-		if (ps2ResolveInterpolationCollision)
-#endif
-		{
-			const std::vector<AxisAlignedBB *> &list1 = worldObj->getCollidingBoundingBoxes(this, boundingBox->contract(0.03125, 0.0, 0.03125));
-			if (list1.size() > 0)
-			{
-				double d4 = 0.0;
-				for (size_t j = 0; j < list1.size(); j++)
-				{
-					AxisAlignedBB *axisalignedbb = list1[j];
-					if (axisalignedbb->maxY > d4)
-					{
-						d4 = axisalignedbb->maxY;
-					}
-				}
-				d1 += d4 - boundingBox->minY;
-				setPosition(d, d1, d2);
-			}
-		}
-	}
-	if (isMovementBlocked())
-	{
-		isJumping = false;
-		moveStrafing = 0.0f;
-		moveForward = 0.0f;
-		randomYawVelocity = 0.0f;
-	}
-	else if (isClientWorld())
-	{
-		if (isAIEnabled())
-		{
-			updateAITasks();
-		}
-		else
-		{
-			updatePlayerActionState();
-			rotationYawHead = rotationYaw;
-		}
-	}
-#if PLATFORM_MULTIPLAYER_REMOTE_LIVING_PHYSICS_TICK_DIVISOR > 1
-	if (isRemoteMultiplayerLiving(this) && !isRemoteLivingPhysicsTick(this, ticksExisted))
-	{
-		// Network interpolation above remains per-tick. Only the redundant
-		// local physics is skipped; preserve vanilla input damping so a
-		// server velocity/action cannot accumulate between refresh ticks.
-		moveStrafing *= 0.98f;
-		moveForward *= 0.98f;
-		randomYawVelocity *= 0.9f;
-		if (!isJumping)
-			jumpTicks = 0;
-		return;
-	}
-#endif
-	bool flag  = isInWater();
-	bool flag1 = handleLavaMovement();
-	if (isJumping)
-	{
-		if (flag)
-		{
-			motionY += 0.039999999105930328;
-		}
-		else if (flag1)
-		{
-			motionY += 0.039999999105930328;
-		}
-		else if (onGround && jumpTicks == 0)
-		{
-			jump();
-			jumpTicks = 10;
-		}
-	}
-	else
-	{
-		jumpTicks = 0;
-	}
-	moveStrafing *= 0.98f;
-	moveForward *= 0.98f;
-	randomYawVelocity *= 0.9f;
-	const float previousLandMovementFactor = landMovementFactor;
-	landMovementFactor *= getSpeedModifier();
-	moveEntityWithHeading(moveStrafing, moveForward);
-	landMovementFactor = previousLandMovementFactor;
-#if PLATFORM_LIMIT_ENTITY_PUSH_COLLISIONS
-	if (!isEntityPushCollisionRelevant(this))
-	{
-		return;
-	}
-#endif
-	const auto& list = worldObj->getEntitiesWithinAABBExcludingEntity(this, boundingBox->expand(0.20000000298023224, 0.0, 0.20000000298023224));
-	if (list.size() > 0)
-	{
-		for (size_t i = 0; i < list.size(); i++)
-		{
-			Entity *entity = list[i];
-			if (entity->canBePushed())
-			{
-				collideWithEntity(entity);
-			}
-		}
-	}
-
-	// Java 1.5.2 EntityLiving.java:1252-1304 - pick up dropped weapons/armor when CanPickUpLoot is enabled.
-	if (!worldObj->multiplayerWorld && canPickUpLoot && !isDead && health > 0 &&
+	// Java 1.6.4 EntityLiving.onLivingUpdate - pick up dropped weapons/armor when CanPickUpLoot is enabled.
+	if (!worldObj->multiplayerWorld && canPickUpLoot && !isDead && getHealth() > 0.0f &&
 	    worldObj->getGameRules().getGameRuleBooleanValue("mobGriefing"))
 	{
 		std::vector<Entity *> items = worldObj->getEntitiesWithinAABB(typeid(EntityItem), boundingBox->expand(1.0, 0.0, 1.0));
@@ -1893,7 +474,6 @@ void EntityLiving::onLivingUpdate()
 			{
 				if (current != nullptr && rand.nextFloat() - 0.1f < equipmentDropChances[slot])
 				{
-					// Detach before setCurrentItemOrArmor so entityDropItem takes ownership cleanly.
 					equipment[slot] = nullptr;
 					entityDropItem(current, 0.0f);
 				}
@@ -1907,158 +487,6 @@ void EntityLiving::onLivingUpdate()
 	}
 }
 
-void EntityLiving::collideWithEntity(Entity *entity)
-{
-	if (entity != nullptr)
-		entity->applyEntityCollision(this);
-}
-
-void EntityLiving::updatePotionEffects()
-{
-	const std::vector<int_t> potionIds = activePotionOrder.valuesInIterationOrder();
-	for (int_t potionId : potionIds)
-	{
-		auto it = activePotionsMap.find(potionId);
-		if (it == activePotionsMap.end())
-			continue;
-		PotionEffect *effect = it->second;
-		if (effect == nullptr || (!effect->onUpdate(this) && !worldObj->multiplayerWorld))
-		{
-			if (effect != nullptr)
-				onFinishedPotionEffect(effect);
-			delete effect;
-			activePotionsMap.erase(it);
-			activePotionOrder.remove(potionId);
-		}
-	}
-
-	if (potionsNeedUpdate)
-	{
-		if (!worldObj->multiplayerWorld)
-		{
-			int_t color = 0;
-			bool ambient = false;
-			bool invisible = false;
-			Potion::initPotions();
-			invisible = isPotionActive(Potion::invisibility);
-			if (!activePotionsMap.empty())
-			{
-				float red = 0.0f;
-				float green = 0.0f;
-				float blue = 0.0f;
-				float weight = 0.0f;
-				const std::vector<int_t> colorPotionIds = activePotionOrder.valuesInIterationOrder();
-				for (int_t potionId : colorPotionIds)
-				{
-					auto it = activePotionsMap.find(potionId);
-					PotionEffect *effect = it != activePotionsMap.end() ? it->second : nullptr;
-					Potion *potion = effect != nullptr ? Potion::getPotion(effect->getPotionID()) : nullptr;
-					if (potion == nullptr)
-						continue;
-					ambient = ambient || effect->getIsAmbient();
-					int_t liquid = potion->getLiquidColor();
-					for (int_t i = 0; i <= effect->getAmplifier(); ++i)
-					{
-						red += (float)((liquid >> 16) & 255) / 255.0f;
-						green += (float)((liquid >> 8) & 255) / 255.0f;
-						blue += (float)(liquid & 255) / 255.0f;
-						weight += 1.0f;
-					}
-				}
-				if (weight > 0.0f)
-				{
-					int_t r = (int_t)(red / weight * 255.0f);
-					int_t g = (int_t)(green / weight * 255.0f);
-					int_t b = (int_t)(blue / weight * 255.0f);
-					color = (r << 16) | (g << 8) | b;
-				}
-			}
-			dataWatcher->updateObject(8, color);
-			dataWatcher->updateObject(9, (byte_t)(ambient ? 1 : 0));
-			setInvisible(invisible);
-		}
-		potionsNeedUpdate = false;
-	}
-
-	const bool invisible = isInvisible();
-	bool emitParticle = invisible ? rand.nextInt(15) == 0 : rand.nextBoolean();
-	const bool ambient = dataWatcher->getWatchableObjectByte(9) > 0;
-	if (ambient)
-		emitParticle = emitParticle && rand.nextInt(5) == 0;
-	if (emitParticle)
-	{
-		int_t color = dataWatcher->getWatchableObjectInt(8);
-		if (color > 0)
-		{
-			double red = (double)((color >> 16) & 255) / 255.0;
-			double green = (double)((color >> 8) & 255) / 255.0;
-			double blue = (double)(color & 255) / 255.0;
-			const double particleX = posX + (rand.nextDouble() - 0.5) * (double)width;
-			const double particleY = posY + rand.nextDouble() * (double)height - (double)yOffset;
-			const double particleZ = posZ + (rand.nextDouble() - 0.5) * (double)width;
-			worldObj->spawnParticle(ambient ? "mobSpellAmbient" : "mobSpell", particleX, particleY, particleZ, red, green, blue);
-		}
-	}
-}
-
-void EntityLiving::onNewPotionEffect(PotionEffect *)
-{
-	potionsNeedUpdate = true;
-}
-
-void EntityLiving::onChangedPotionEffect(PotionEffect *)
-{
-	potionsNeedUpdate = true;
-}
-
-void EntityLiving::onFinishedPotionEffect(PotionEffect *)
-{
-	potionsNeedUpdate = true;
-}
-
-float EntityLiving::getSpeedModifier()
-{
-	Potion::initPotions();
-	float modifier = 1.0f;
-	PotionEffect *speed = getActivePotionEffect(Potion::moveSpeed);
-	if (speed != nullptr)
-		modifier *= 1.0f + 0.2f * (float)(speed->getAmplifier() + 1);
-	PotionEffect *slow = getActivePotionEffect(Potion::moveSlowdown);
-	if (slow != nullptr)
-		modifier *= 1.0f - 0.15f * (float)(slow->getAmplifier() + 1);
-	return modifier;
-}
-
-bool EntityLiving::isMovementBlocked()
-{
-	return health <= 0;
-}
-
-bool EntityLiving::isClientWorld() const
-{
-	return worldObj != nullptr && !worldObj->multiplayerWorld;
-}
-
-void EntityLiving::jump()
-{
-	motionY = 0.41999998688697815;
-	if (AdminHooks::onFor(AdminHooks::HighJump, this))
-		motionY *= (double)AdminHooks::highJumpFactor();
-	Potion::initPotions();
-	PotionEffect *jumpEffect = getActivePotionEffect(Potion::jump);
-	if (jumpEffect != nullptr)
-		motionY += (double)((float)(jumpEffect->getAmplifier() + 1) * 0.1f);
-
-	if (isSprinting())
-	{
-		float yawRadians = rotationYaw * (3.1415927410125732f / 180.0f);
-		motionX -= (double)(MathHelper::sin(yawRadians) * 0.2f);
-		motionZ += (double)(MathHelper::cos(yawRadians) * 0.2f);
-	}
-
-	isAirBorne = true;
-}
-
 bool EntityLiving::canDespawn()
 {
 	return true;
@@ -2068,26 +496,22 @@ bool EntityLiving::canDespawn()
 void EntityLiving::refreshNearestPlayerCache()
 {
 	if (cachedNearestPlayerTick == ticksExisted)
-	{
 		return;
-	}
 
 	cachedNearestPlayerTick = ticksExisted;
 	cachedNearestPlayer = nullptr;
 	cachedNearestPlayerDistanceSq = 0.0f;
 	if (worldObj == nullptr || worldObj->playerEntities.empty())
-	{
 		return;
-	}
 
 	float nearestDistanceSq = 0.0f;
 	for (EntityPlayer *player : worldObj->playerEntities)
 	{
 		if (player == nullptr)
 			continue;
-		const float dx = (float)(player->posX - posX);
-		const float dy = (float)(player->posY - posY);
-		const float dz = (float)(player->posZ - posZ);
+		const float dx = static_cast<float>(player->posX - posX);
+		const float dy = static_cast<float>(player->posY - posY);
+		const float dz = static_cast<float>(player->posZ - posZ);
 		const float distanceSq = dx * dx + dy * dy + dz * dz;
 		if (cachedNearestPlayer == nullptr || distanceSq < nearestDistanceSq)
 		{
@@ -2134,7 +558,6 @@ bool EntityLiving::shouldRunEntityDecisionAI()
 
 void EntityLiving::despawnEntity()
 {
-	// Java 1.5.2 EntityLiving.java:1379 - persistent mobs (picked up loot or explicitly flagged) never despawn.
 	if (persistenceRequired)
 	{
 		entityAge = 0;
@@ -2151,29 +574,23 @@ void EntityLiving::despawnEntity()
 #if PLATFORM_CACHE_NEAREST_PLAYER
 		const float d3 = getCachedNearestPlayerDistanceSq();
 #else
-		const float d = (float)(((Entity *)entityplayer)->posX - posX);
-		const float d1 = (float)(((Entity *)entityplayer)->posY - posY);
-		const float d2 = (float)(((Entity *)entityplayer)->posZ - posZ);
+		const float d = static_cast<float>(entityplayer->posX - posX);
+		const float d1 = static_cast<float>(entityplayer->posY - posY);
+		const float d2 = static_cast<float>(entityplayer->posZ - posZ);
 		const float d3 = d * d + d1 * d1 + d2 * d2;
 #endif
 #else
-		double d  = ((Entity *)entityplayer)->posX - posX;
-		double d1 = ((Entity *)entityplayer)->posY - posY;
-		double d2 = ((Entity *)entityplayer)->posZ - posZ;
+		double d = entityplayer->posX - posX;
+		double d1 = entityplayer->posY - posY;
+		double d2 = entityplayer->posZ - posZ;
 		double d3 = d * d + d1 * d1 + d2 * d2;
 #endif
 		if (canDespawn() && d3 > 16384.0)
-		{
 			setEntityDead();
-		}
 		if (entityAge > 600 && rand.nextInt(800) == 0 && d3 > 1024.0 && canDespawn())
-		{
 			setEntityDead();
-		}
 		else if (d3 < 1024.0)
-		{
 			entityAge = 0;
-		}
 	}
 }
 
@@ -2199,10 +616,6 @@ void EntityLiving::updateAITasks()
 		lookHelper->onUpdateLook();
 	if (jumpHelper != nullptr)
 		jumpHelper->doJump();
-}
-
-void EntityLiving::updateAITick()
-{
 }
 
 void EntityLiving::updatePlayerActionState()
@@ -2234,15 +647,15 @@ void EntityLiving::updatePlayerActionState()
 	}
 	if (currentTarget != nullptr)
 	{
-		faceEntity(currentTarget, 10.0f, (float)getVerticalFaceSpeed());
+		faceEntity(currentTarget, 10.0f, static_cast<float>(getVerticalFaceSpeed()));
 #if PLATFORM_FLOAT_ENTITY_AI_MATH
-		const float targetDx = (float)(currentTarget->posX - posX);
-		const float targetDy = (float)(currentTarget->posY - posY);
-		const float targetDz = (float)(currentTarget->posZ - posZ);
+		const float targetDx = static_cast<float>(currentTarget->posX - posX);
+		const float targetDy = static_cast<float>(currentTarget->posY - posY);
+		const float targetDz = static_cast<float>(currentTarget->posZ - posZ);
 		const float targetDistanceSq = targetDx * targetDx + targetDy * targetDy + targetDz * targetDz;
 		if (numTicksToChaseTarget-- <= 0 || currentTarget->isDead || targetDistanceSq > f * f)
 #else
-		if (numTicksToChaseTarget-- <= 0 || currentTarget->isDead || currentTarget->getDistanceSqToEntity(this) > (double)(f * f))
+		if (numTicksToChaseTarget-- <= 0 || currentTarget->isDead || currentTarget->getDistanceSqToEntity(this) > static_cast<double>(f * f))
 #endif
 		{
 			currentTarget = nullptr;
@@ -2251,70 +664,53 @@ void EntityLiving::updatePlayerActionState()
 	else
 	{
 		if (rand.nextFloat() < 0.05f)
-		{
 			randomYawVelocity = (rand.nextFloat() - 0.5f) * 20.0f;
-		}
 		rotationYaw += randomYawVelocity;
 		rotationPitch = defaultPitch;
 	}
-	bool flag  = isInWater();
-	bool flag1 = handleLavaMovement();
-	if (flag || flag1)
-	{
+	if (isInWater() || handleLavaMovement())
 		isJumping = rand.nextFloat() < 0.8f;
-	}
-}
-
-void EntityLiving::updateEntityActionState()
-{
-	updatePlayerActionState();
-}
-
-
-int_t EntityLiving::getVerticalFaceSpeed()
-{
-	return 40;
 }
 
 void EntityLiving::faceEntity(Entity *entity, float f, float f1)
 {
 #if PLATFORM_FLOAT_ENTITY_AI_MATH
-	const float d = (float)(entity->posX - posX);
-	const float d2 = (float)(entity->posZ - posZ);
+	const float d = static_cast<float>(entity->posX - posX);
+	const float d2 = static_cast<float>(entity->posZ - posZ);
 	float d1;
 	if (entity->isLiving())
 	{
-		EntityLiving *entityliving = static_cast<EntityLiving *>(entity);
-		d1 = (float)((posY + (double)getEyeHeight()) -
-		             (entityliving->posY + (double)entityliving->getEyeHeight()));
+		EntityLivingBase *entityliving = static_cast<EntityLivingBase *>(entity);
+		d1 = static_cast<float>((posY + static_cast<double>(getEyeHeight())) -
+			(entityliving->posY + static_cast<double>(entityliving->getEyeHeight())));
 	}
 	else
 	{
-		d1 = (float)(((entity->boundingBox->minY + entity->boundingBox->maxY) * 0.5) -
-		             (posY + (double)getEyeHeight()));
+		d1 = static_cast<float>(((entity->boundingBox->minY + entity->boundingBox->maxY) * 0.5) -
+			(posY + static_cast<double>(getEyeHeight())));
 	}
 	const float d3 = MathHelper::sqrt_float(d * d + d2 * d2);
 	const float f2 = (std::atan2(d2, d) * 180.0f) / 3.14159274f - 90.0f;
 	const float f3 = -(std::atan2(d1, d3) * 180.0f) / 3.14159274f;
 #else
-	double d  = entity->posX - posX;
+	double d = entity->posX - posX;
 	double d2 = entity->posZ - posZ;
 	double d1;
 	if (entity->isLiving())
 	{
-		EntityLiving *entityliving = static_cast<EntityLiving *>(entity);
-		d1 = (posY + (double)getEyeHeight()) - (entityliving->posY + (double)entityliving->getEyeHeight());
+		EntityLivingBase *entityliving = static_cast<EntityLivingBase *>(entity);
+		d1 = (posY + static_cast<double>(getEyeHeight())) - (entityliving->posY + static_cast<double>(entityliving->getEyeHeight()));
 	}
 	else
 	{
-		d1 = (entity->boundingBox->minY + entity->boundingBox->maxY) / 2.0 - (posY + (double)getEyeHeight());
+		d1 = (entity->boundingBox->minY + entity->boundingBox->maxY) / 2.0 - (posY + static_cast<double>(getEyeHeight()));
 	}
 	double d3 = MathHelper::sqrt_double(d * d + d2 * d2);
-	float f2 = (float)((JavaMath::atan2(d2, d) * 180.0) / 3.1415927410125732) - 90.0f;
-	float f3 = (float)(-((JavaMath::atan2(d1, d3) * 180.0) / 3.1415927410125732));
+	float f2 = static_cast<float>((JavaMath::atan2(d2, d) * 180.0) / 3.1415927410125732) - 90.0f;
+	float f3 = static_cast<float>(-((JavaMath::atan2(d1, d3) * 180.0) / 3.1415927410125732));
 #endif
 	rotationPitch = -updateRotation(rotationPitch, f3, f1);
-	rotationYaw   =  updateRotation(rotationYaw,   f2, f);
+	rotationYaw = updateRotation(rotationYaw, f2, f);
 }
 
 bool EntityLiving::hasCurrentTarget()
@@ -2331,96 +727,17 @@ float EntityLiving::updateRotation(float f, float f1, float f2)
 {
 	float f3;
 	for (f3 = f1 - f; f3 < -180.0f; f3 += 360.0f) {}
-	for (;             f3 >= 180.0f; f3 -= 360.0f) {}
-	if (f3 >  f2) { f3 =  f2; }
-	if (f3 < -f2) { f3 = -f2; }
+	for (; f3 >= 180.0f; f3 -= 360.0f) {}
+	if (f3 > f2) f3 = f2;
+	if (f3 < -f2) f3 = -f2;
 	return f + f3;
-}
-
-void EntityLiving::onEntityDeath()
-{
 }
 
 bool EntityLiving::getCanSpawnHere()
 {
-	return worldObj->checkIfAABBIsClear(boundingBox) && worldObj->getCollidingBoundingBoxes(this, boundingBox).size() == 0 && !worldObj->getIsAnyLiquid(boundingBox);
-}
-
-void EntityLiving::kill()
-{
-	attackEntityFrom(DamageSource::outOfWorld, 4);
-}
-
-float EntityLiving::getSwingProgress(float f)
-{
-	float f1 = swingProgress - prevSwingProgress;
-	if (f1 < 0.0f)
-	{
-		f1++;
-	}
-	return prevSwingProgress + f1 * f;
-}
-
-Vec3D *EntityLiving::getPosition(float f)
-{
-	if (f == 1.0f)
-	{
-		return Vec3D::createVector(posX, posY, posZ);
-	}
-	double d  = prevPosX + (posX - prevPosX) * (double)f;
-	double d1 = prevPosY + (posY - prevPosY) * (double)f;
-	double d2 = prevPosZ + (posZ - prevPosZ) * (double)f;
-	return Vec3D::createVector(d, d1, d2);
-}
-
-Vec3D *EntityLiving::getLookVec()
-{
-	return getLook(1.0f);
-}
-
-Vec3D *EntityLiving::getLook(float f)
-{
-#if PLATFORM_PS2
-	// From erluza 1237fddf: this vector drives the crosshair ray, block
-	// selection and arrows. PS2's MathHelper sine table has 64 entries
-	// (5.625-degree steps), so use real trigonometry there.
-	{
-		float pitch = rotationPitch;
-		float yaw = rotationYaw;
-		if (f != 1.0f)
-		{
-			pitch = prevRotationPitch + (rotationPitch - prevRotationPitch) * f;
-			yaw   = prevRotationYaw   + (rotationYaw   - prevRotationYaw)   * f;
-		}
-		const float yawRad = yaw * 0.017453292f;
-		const float pitchRad = pitch * 0.017453292f;
-		const float cosPitch = std::cos(pitchRad);
-		return Vec3D::createVector(-std::sin(yawRad) * cosPitch, -std::sin(pitchRad), std::cos(yawRad) * cosPitch);
-	}
-#endif
-	if (f == 1.0f)
-	{
-		float f1 = MathHelper::cos(-rotationYaw   * 0.017453292f - 3.1415927f);
-		float f3 = MathHelper::sin(-rotationYaw   * 0.017453292f - 3.1415927f);
-		float f5 = -MathHelper::cos(-rotationPitch * 0.017453292f);
-		float f7 = MathHelper::sin(-rotationPitch * 0.017453292f);
-		return Vec3D::createVector(f3 * f5, f7, f1 * f5);
-	}
-	float f2 = prevRotationPitch + (rotationPitch - prevRotationPitch) * f;
-	float f4 = prevRotationYaw   + (rotationYaw   - prevRotationYaw)   * f;
-	float f6 = MathHelper::cos(-f4 * 0.017453292f - 3.1415927f);
-	float f8 = MathHelper::sin(-f4 * 0.017453292f - 3.1415927f);
-	float f9 = -MathHelper::cos(-f2 * 0.017453292f);
-	float f10 = MathHelper::sin(-f2 * 0.017453292f);
-	return Vec3D::createVector(f8 * f9, f10, f6 * f9);
-}
-
-MovingObjectPosition *EntityLiving::rayTrace(double d, float f)
-{
-	Vec3D *vec3d  = getPosition(f);
-	Vec3D *vec3d1 = getLook(f);
-	Vec3D *vec3d2 = vec3d->addVector(vec3d1->xCoord * d, vec3d1->yCoord * d, vec3d1->zCoord * d);
-	return worldObj->rayTraceBlocks(vec3d, vec3d2);
+	return worldObj->checkIfAABBIsClear(boundingBox) &&
+		worldObj->getCollidingBoundingBoxes(this, boundingBox).empty() &&
+		!worldObj->getIsAnyLiquid(boundingBox);
 }
 
 int_t EntityLiving::getMaxSpawnedInChunk()
@@ -2476,17 +793,18 @@ void EntityLiving::setCustomNameTag(const std::string &name)
 	if (dataWatcher == nullptr)
 		return;
 	customNameCached = !name.empty();
+	// Java 1.6.4 EntityLiving: CustomName moved from slot 5 (1.5.2) to slot 10 (1.6.4).
 	if (name.size() > 64)
-		dataWatcher->updateObject(5, name.substr(0, 64));
+		dataWatcher->updateObject(10, name.substr(0, 64));
 	else
-		dataWatcher->updateObject(5, name);
+		dataWatcher->updateObject(10, name);
 }
 
 std::string EntityLiving::getCustomNameTag() const
 {
 	if (!customNameCached && (worldObj == nullptr || !worldObj->multiplayerWorld))
 		return std::string();
-	return dataWatcher != nullptr ? dataWatcher->getWatchableObjectString(5) : std::string();
+	return dataWatcher != nullptr && dataWatcher->hasObject(10) ? dataWatcher->getWatchableObjectString(10) : std::string();
 }
 
 bool EntityLiving::hasCustomNameTag() const
@@ -2500,18 +818,23 @@ bool EntityLiving::hasCustomNameTag() const
 
 void EntityLiving::setAlwaysRenderNameTag(bool visible)
 {
-	if (dataWatcher != nullptr)
-		dataWatcher->updateObject(6, static_cast<byte_t>(visible ? 1 : 0));
+	if (dataWatcher != nullptr && dataWatcher->hasObject(11))
+		dataWatcher->updateObject(11, static_cast<byte_t>(visible ? 1 : 0));
 }
 
 bool EntityLiving::getAlwaysRenderNameTag() const
 {
-	return dataWatcher != nullptr && dataWatcher->getWatchableObjectByte(6) == 1;
+	return dataWatcher != nullptr && dataWatcher->hasObject(11) && dataWatcher->getWatchableObjectByte(11) == 1;
+}
+
+void EntityLiving::refreshCustomNameCache()
+{
+	customNameCached = dataWatcher != nullptr && dataWatcher->hasObject(10) &&
+		!dataWatcher->getWatchableObjectString(10).empty();
 }
 
 int_t EntityLiving::getArmorPosition(ItemStack *stack)
 {
-	// Java 1.5.2 EntityLiving.java:1910-1929 - 4=head, 3=chest, 2=legs, 1=boots, 0=hand.
 	if (stack == nullptr)
 		return 0;
 	if ((Block::pumpkin != nullptr && stack->itemID == Block::pumpkin->blockID) ||
@@ -2534,7 +857,6 @@ int_t EntityLiving::getArmorPosition(ItemStack *stack)
 
 Item *EntityLiving::getArmorItemForSlot(int_t slot, int_t tier)
 {
-	// Java 1.5.2 EntityLiving.java:1931-1984 - map (slot 4..1, tier 0..4) to armor Item.
 	switch (slot)
 	{
 	case 4:
@@ -2572,7 +894,6 @@ Item *EntityLiving::getArmorItemForSlot(int_t slot, int_t tier)
 
 void EntityLiving::addRandomArmor()
 {
-	// Java 1.5.2 EntityLiving.java:1861-1891 - difficulty-scaled random armor set.
 	const int_t diff = (worldObj != nullptr && worldObj->difficultySetting >= 0 && worldObj->difficultySetting < 4)
 		? worldObj->difficultySetting : 0;
 	if (rand.nextFloat() < armorProbability[diff])
@@ -2600,26 +921,20 @@ void EntityLiving::addRandomArmor()
 
 void EntityLiving::enchantEquipment()
 {
-	// Java 1.5.2 EntityLiving.java:1986-1997 (func_82162_bC) - enchant held weapon and armor pieces.
 	const int_t diff = (worldObj != nullptr && worldObj->difficultySetting >= 0 && worldObj->difficultySetting < 4)
 		? worldObj->difficultySetting : 0;
 	if (getHeldItem() != nullptr && rand.nextFloat() < enchantmentProbability[diff])
-	{
 		EnchantmentHelper::addRandomEnchantment(rand, getHeldItem(), 5 + diff * rand.nextInt(6));
-	}
 	for (int_t i = 0; i < 4; ++i)
 	{
 		ItemStack *piece = getCurrentArmor(i);
 		if (piece != nullptr && rand.nextFloat() < armorEnchantmentProbability[diff])
-		{
 			EnchantmentHelper::addRandomEnchantment(rand, piece, 5 + diff * rand.nextInt(6));
-		}
 	}
 }
 
 void EntityLiving::dropEquipment(bool recentlyHitByPlayer, int_t lootingLevel)
 {
-	// Java 1.5.2 EntityLiving.java:1837-1859 - drop worn/held equipment with drop-chance & durability roll.
 	for (int_t slot = 0; slot < 5; ++slot)
 	{
 		ItemStack *stack = equipment[slot];
@@ -2640,53 +955,4 @@ void EntityLiving::dropEquipment(bool recentlyHitByPlayer, int_t lootingLevel)
 			entityDropItem(stack, 0.0f);
 		}
 	}
-}
-
-void EntityLiving::handleHealthUpdate(byte_t byte0)
-{
-	if (byte0 == 2)
-	{
-		field_704_R = 1.5f;
-		heartsLife = heartsHalvesLife;
-		hurtTime = maxHurtTime = 10;
-		attackedAtYaw = 0.0f;
-		worldObj->playSoundAtEntity(this, getHurtSound(), getSoundVolume(), rand.nextFloatDifference() * 0.2f + 1.0f);
-		attackEntityFrom(DamageSource::generic, 0);
-	}
-	else if (byte0 == 3)
-	{
-		worldObj->playSoundAtEntity(this, getDeathSound(), getSoundVolume(), rand.nextFloatDifference() * 0.2f + 1.0f);
-		health = 0;
-		onDeath(DamageSource::generic);
-	}
-	else
-	{
-		Entity::handleHealthUpdate(byte0);
-	}
-}
-
-bool EntityLiving::isPlayerSleeping()
-{
-	return false;
-}
-
-int_t EntityLiving::getItemIcon(ItemStack *itemstack)
-{
-	return getItemIcon(itemstack, 0);
-}
-
-int_t EntityLiving::getItemIcon(ItemStack *itemstack, int_t renderPass)
-{
-	(void)renderPass;
-	return itemstack->getIconIndex();
-}
-
-void EntityLiving::func_48079_f(float yaw)
-{
-	rotationYawHead = yaw;
-}
-
-void EntityLiving::setPositionAndUpdate(double x, double y, double z)
-{
-	setLocationAndAngles(x, y, z, rotationYaw, rotationPitch);
 }

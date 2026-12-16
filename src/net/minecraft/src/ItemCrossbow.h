@@ -5,7 +5,7 @@
 
 #include "Item.h"
 
-class EntityLiving;
+class EntityLivingBase;
 
 // from Mojang 1.16.5 CrossbowItem: charged by holding use for
 // getChargeDuration ticks (25, Quick Charge -5 per level), loaded on release
@@ -36,16 +36,16 @@ public:
     static void setCharged(ItemStack *itemstack, bool charged);
     static int getChargeDuration(ItemStack *itemstack);
     // The item model override (crossbow.json): standby, pulling_0..2, arrow.
-    static int iconFor(ItemStack *itemstack, EntityLiving *holder);
+    static int iconFor(ItemStack *itemstack, EntityLivingBase *holder);
 
     // from Mojang 1.16.5 CrossbowItem for a CrossbowAttackMob (the piglin):
     // releaseUsing loads Monster.getProjectile (a fresh arrow, Multishot makes
     // three copies) and sets Charged; performShooting aims each projectile with
     // CrossbowAttackMob.shootCrossbowProjectile at `target`. The mob keeps its
     // own use-item state (1.5.2 mobs cannot use items).
-    static void mobReleaseUsing(EntityLiving *mob, ItemStack *crossbow, int ticksUsed);
-    static void mobOnUseTick(EntityLiving *mob, ItemStack *crossbow, int ticksUsed);
-    static void mobPerformShooting(EntityLiving *mob, EntityLiving *target, ItemStack *crossbow, float power,
+    static void mobReleaseUsing(EntityLivingBase *mob, ItemStack *crossbow, int ticksUsed);
+    static void mobOnUseTick(EntityLivingBase *mob, ItemStack *crossbow, int ticksUsed);
+    static void mobPerformShooting(EntityLivingBase *mob, EntityLivingBase *target, ItemStack *crossbow, float power,
                                    float inaccuracy);
 
 private:

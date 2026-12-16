@@ -24,7 +24,7 @@ public:
 	void onLivingUpdate() override;
 	void onDeath(const DamageSource &source) override;
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 
 	EnumCreatureAttribute getCreatureAttribute() const override;
 	const char *getEntityTexture() override;
@@ -34,7 +34,7 @@ public:
 
 	void initCreature() override;
 	void setCombatTask();
-	void attackEntityWithRangedAttack(EntityLiving *target, float distanceFactor) override;
+	void attackEntityWithRangedAttack(EntityLivingBase *target, float distanceFactor) override;
 	bool attackEntityAsMob(Entity *entity) override;
 	int_t getAttackStrength(Entity *entity) override;
 

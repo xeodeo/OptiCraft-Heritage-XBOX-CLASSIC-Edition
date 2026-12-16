@@ -22,13 +22,13 @@ public:
 	void onLivingUpdate() override;
 	void setInWeb() override;
 	int_t getTotalArmorValue() const override;
-	void attackEntityWithRangedAttack(EntityLiving *target, float distanceFactor) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	void attackEntityWithRangedAttack(EntityLivingBase *target, float distanceFactor) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	int_t getBrightnessForRender(float partialTick) override;
 	bool canBeCollidedWith() override;
 	void addPotionEffect(PotionEffect *effect) override;
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 	EnumCreatureAttribute getCreatureAttribute() const override;
 	void mountEntity(Entity *entity) override;
 
@@ -59,7 +59,7 @@ private:
 	double func_82208_v(int_t head) const;
 	double func_82213_w(int_t head) const;
 	float func_82204_b(float current, float target, float maxStep) const;
-	void func_82216_a(int_t head, EntityLiving *target);
+	void func_82216_a(int_t head, EntityLivingBase *target);
 	void func_82209_a(int_t head, double x, double y, double z, bool invulnerableSkull);
 	void destroyBlocksAround();
 

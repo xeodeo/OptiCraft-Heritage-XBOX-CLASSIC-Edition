@@ -175,7 +175,7 @@ bool EntityHanging::func_85031_j(Entity *entity)
     return false;
 }
 
-bool EntityHanging::attackEntityFrom(const DamageSource &source, int damage)
+bool EntityHanging::attackEntityFrom(const DamageSource &source, float damage)
 {
     (void)damage;
     if (isEntityInvulnerable())

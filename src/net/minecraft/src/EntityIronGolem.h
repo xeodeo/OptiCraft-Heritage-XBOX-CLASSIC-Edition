@@ -14,12 +14,12 @@ public:
 	int_t getEntityClassID() const override { return CLASS_ID; }
 
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const;
+	void applyEntityAttributes() override;
 	void onLivingUpdate() override;
 	void writeEntityToNBT(NBTTagCompound *tag) override;
 	void readEntityFromNBT(NBTTagCompound *tag) override;
 	bool attackEntityAsMob(Entity *target) override;
-	bool canAttackEntity(EntityLiving *target) override;
+	bool canAttackEntity(EntityLivingBase *target) override;
 	bool func_48100_a(const std::type_info &type) const override;
 	void handleHealthUpdate(byte_t state) override;
 	void onDeath(const DamageSource &source) override;

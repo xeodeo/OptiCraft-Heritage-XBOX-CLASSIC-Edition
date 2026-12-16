@@ -12,7 +12,7 @@ public:
     ~RenderHerobrine() override;
 
 protected:
-    void renderModel(EntityLiving *entityliving, float f, float f1, float f2, float f3, float f4, float f5) override;
+    void renderModel(EntityLivingBase *entityliving, float f, float f1, float f2, float f3, float f4, float f5) override;
 
 private:
     void ensureTextures(RenderEngine *engine);

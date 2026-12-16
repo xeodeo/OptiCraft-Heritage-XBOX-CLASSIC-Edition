@@ -15,9 +15,9 @@ public:
 protected:
     float getWingRotation(EntityChicken* entityChicken, float f);
 
-    float getTicksExisted(EntityLiving* entityLiving, float f) override;
+    float getTicksExisted(EntityLivingBase* entityLiving, float f) override;
 
-    virtual void doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) override;
+    virtual void doRenderLiving(EntityLivingBase* entityLiving, double d, double d1, double d2, float f, float f1) override;
 
     virtual void doRender(Entity* entity, double d, double d1, double d2, float f, float f1) override;
 };

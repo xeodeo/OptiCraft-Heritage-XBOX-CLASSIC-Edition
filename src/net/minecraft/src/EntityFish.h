@@ -5,7 +5,7 @@
 
 class World;
 class EntityPlayer;
-class EntityLiving;
+class EntityLivingBase;
 class NBTTagCompound;
 class ItemStack;
 

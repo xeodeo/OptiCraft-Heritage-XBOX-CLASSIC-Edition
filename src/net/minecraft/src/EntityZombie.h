@@ -5,7 +5,7 @@
 class World;
 class NBTTagCompound;
 class ItemStack;
-class EntityLiving;
+class EntityLivingBase;
 class EntityPlayer;
 class DamageSource;
 
@@ -19,7 +19,7 @@ public:
 	void onUpdate() override;
 	void onLivingUpdate() override;
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 	int_t getTotalArmorValue() const override;
 	float getSpeedModifier() override;
 	const char *getEntityTexture() override;
@@ -31,7 +31,7 @@ public:
 	void startConversion(int_t time);
 	void initCreature() override;
 	bool interact(EntityPlayer *entityPlayer) override;
-	void onKillEntity(EntityLiving *entityLiving) override;
+	void onKillEntity(EntityLivingBase *entityLiving) override;
 	void handleHealthUpdate(byte_t byte0) override;
 	bool attackEntityAsMob(Entity *entity) override;
 	int_t getAttackStrength(Entity *entity) override;

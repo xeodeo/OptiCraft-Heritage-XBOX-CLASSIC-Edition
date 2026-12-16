@@ -4,6 +4,7 @@
 #include "java/Type.h"
 
 class EntityLiving;
+class EntityLivingBase;
 
 // net.minecraft.src.EntityAILeapAtTarget
 class EntityAILeapAtTarget : public EntityAIBase
@@ -17,7 +18,7 @@ public:
 	void resetTask() override;
 
 private:
-	EntityLiving *resolveTarget() const;
+	EntityLivingBase *resolveTarget() const;
 
 	EntityLiving *leaper;
 	int_t targetEntityId;

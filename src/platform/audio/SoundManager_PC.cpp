@@ -21,7 +21,7 @@ void SoundManager::addStreaming(const jstring &s, const std::string &file) { sou
 void SoundManager::addMusic(const jstring &s, const std::string &file) { soundPoolMusic.addSound(s, file); }
 void SoundManager::playRandomMusicIfReady() {}
 bool SoundManager::playMusicFileNow(const std::string &) { return false; }
-void SoundManager::setListenerPosition(EntityLiving *, float) {}
+void SoundManager::setListenerPosition(EntityLivingBase *, float) {}
 void SoundManager::playStreaming(const jstring &, float, float, float, float, float) {}
 void SoundManager::playSound(const jstring &, float, float, float, float, float) {}
 void SoundManager::playSoundFX(const jstring &, float, float) {}
@@ -48,7 +48,7 @@ void SoundManager::tryToSetLibraryAndCodecs() {}
 #include "pc/audio/PcMusicStream.h"
 
 #include "net/minecraft/src/GameSettings.h"
-#include "net/minecraft/src/EntityLiving.h"
+#include "net/minecraft/src/EntityLivingBase.h"
 #include "net/minecraft/src/MathHelper.h"
 #include "net/minecraft/src/SoundPoolEntry.h"
 #include "platform/audio/AudioAssetFormat.h"
@@ -437,7 +437,7 @@ void SoundManager::playRandomMusicIfReady()
     s_musicChannel = playPCM(std::move(pcm), 1.0f, false, AudioBus::Music);
 }
 
-void SoundManager::setListenerPosition(EntityLiving *entityliving, float f)
+void SoundManager::setListenerPosition(EntityLivingBase *entityliving, float f)
 {
     if (!loaded || !options || options->soundVolume == 0.0f) return;
     updateAudioListener(s_listener, entityliving, f);

@@ -6,7 +6,7 @@
 #include "java/Type.h"
 
 class World;
-class EntityLiving;
+class EntityLivingBase;
 class EntityPlayer;
 class NBTTagCompound;
 class Item;
@@ -19,9 +19,9 @@ class EntityArrow : public Entity
 public:
 	EntityArrow(World *world);
 	EntityArrow(World *world, double x, double y, double z);
-	EntityArrow(World *world, EntityLiving *shooter);
-	EntityArrow(World *world, EntityLiving *shooter, float velocity);
-	EntityArrow(World *world, EntityLiving *shooter, EntityLiving *target, float speed, float spread);
+	EntityArrow(World *world, EntityLivingBase *shooter);
+	EntityArrow(World *world, EntityLivingBase *shooter, float velocity);
+	EntityArrow(World *world, EntityLivingBase *shooter, EntityLivingBase *target, float speed, float spread);
 
 	static constexpr int_t CLASS_ID = 8;
 	int_t getEntityClassID() const override { return CLASS_ID; }
@@ -43,7 +43,7 @@ public:
 	// the item picked up (getPickupItem) and what a hit does to the living
 	// target after the damage (doPostHurtEffects). 1.5.2 arrow: Item::arrow, nothing.
 	virtual Item *getArrowItem();
-	virtual void doPostHurtEffects(EntityLiving *target);
+	virtual void doPostHurtEffects(EntityLivingBase *target);
 
 	// from Mojang 1.16.5 Projectile.shoot (crossbow): normalize, add the
 	// gaussian spread, scale; no renormalizing as setArrowHeading does.
@@ -58,8 +58,8 @@ public:
 	void setDamage(double value);
 	double getDamage() const;
 	void setKnockbackStrength(int_t strength);
-	EntityLiving *getShootingEntity();
-	void setShootingEntity(EntityLiving *shooter);
+	EntityLivingBase *getShootingEntity();
+	void setShootingEntity(EntityLivingBase *shooter);
 
 public:
 	int_t xTile;
@@ -75,7 +75,7 @@ public:
 	// shots and creative shots): only a creative player takes it, with no item.
 	bool creativeOnlyPickup = false;
 	// Compatibility alias for older callers. Use getShootingEntity() for lifetime-safe access.
-	EntityLiving *owner;
+	EntityLivingBase *owner;
 
 private:
 	int_t ticksInGround;
@@ -90,6 +90,6 @@ private:
 	std::vector<int_t> piercingIgnoreEntityIds;
 
 	const char *hitSoundName() const;
-	void onArrowHit(MovingObjectPosition *hit, EntityLiving *shooter);
-	Entity *findHitEntity(Vec3D *start, Vec3D *end, EntityLiving *shooter);
+	void onArrowHit(MovingObjectPosition *hit, EntityLivingBase *shooter);
+	Entity *findHitEntity(Vec3D *start, Vec3D *end, EntityLivingBase *shooter);
 };

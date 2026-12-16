@@ -2,7 +2,7 @@
 
 #include "Block.h"
 #include "BlockFluid.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "MathHelper.h"
 #include "Material.h"
@@ -143,7 +143,7 @@ void ActiveRenderInfo::updateRenderInfo(EntityPlayer* player, bool reverseView)
     rotationXZ = MathHelper::cos(pitch);
 }
 
-Vec3D* ActiveRenderInfo::projectViewFromEntity(EntityLiving* entity, double partialTick)
+Vec3D* ActiveRenderInfo::projectViewFromEntity(EntityLivingBase* entity, double partialTick)
 {
     if (entity == nullptr)
         return Vec3D::createVector(0.0, 0.0, 0.0);
@@ -153,7 +153,7 @@ Vec3D* ActiveRenderInfo::projectViewFromEntity(EntityLiving* entity, double part
     return Vec3D::createVector(x + objectX, y + objectY, z + objectZ);
 }
 
-int ActiveRenderInfo::getBlockIdAtEntityViewpoint(World* world, EntityLiving* entity, float partialTick)
+int ActiveRenderInfo::getBlockIdAtEntityViewpoint(World* world, EntityLivingBase* entity, float partialTick)
 {
     if (world == nullptr || entity == nullptr)
         return 0;

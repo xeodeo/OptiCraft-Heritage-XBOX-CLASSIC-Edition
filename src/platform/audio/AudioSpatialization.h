@@ -3,7 +3,7 @@
 #include <algorithm>
 #include <cmath>
 
-#include "net/minecraft/src/EntityLiving.h"
+#include "net/minecraft/src/EntityLivingBase.h"
 
 struct AudioListenerState
 {
@@ -12,7 +12,7 @@ struct AudioListenerState
     float z = 0.0f;
 };
 
-inline void updateAudioListener(AudioListenerState &listener, const EntityLiving *entity, float partialTick)
+inline void updateAudioListener(AudioListenerState &listener, const EntityLivingBase *entity, float partialTick)
 {
     if (entity == nullptr)
         return;

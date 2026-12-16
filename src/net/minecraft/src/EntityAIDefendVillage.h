@@ -3,7 +3,7 @@
 #include "EntityAITarget.h"
 
 class EntityIronGolem;
-class EntityLiving;
+class EntityLivingBase;
 
 // net.minecraft.src.EntityAIDefendVillage
 class EntityAIDefendVillage : public EntityAITarget
@@ -15,7 +15,7 @@ public:
 	void startExecuting() override;
 
 private:
-	EntityLiving *resolveTarget() const;
+	EntityLivingBase *resolveTarget() const;
 
 	EntityIronGolem *ironGolem;
 	int_t villageAggressorEntityId;

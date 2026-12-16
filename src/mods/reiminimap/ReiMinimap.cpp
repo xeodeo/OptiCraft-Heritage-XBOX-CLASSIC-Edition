@@ -7,7 +7,7 @@
 #include "FontRenderer.h"
 #include "RenderEngine.h"
 #include "EntityPlayerSP.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityMob.h"
 #include "EntityAnimal.h"
 #include "EntityWaterMob.h"

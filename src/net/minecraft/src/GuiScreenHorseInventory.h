@@ -3,7 +3,7 @@
 #include "GuiContainer.h"
 
 class Entity;
-class EntityLiving;
+class EntityLivingBase;
 class IHorse;
 class IInventory;
 class InventoryPlayer;
@@ -32,7 +32,7 @@ public:
     // Java 1.6.4 GuiInventory.func_110423_a: draws a living entity at (x, y) of
     // the screen, turned towards the pointer. Shared with the Legacy look.
     static void drawEntityOnScreen(int_t x, int_t y, float_t scale, float_t lookX, float_t lookY,
-                                   EntityLiving *entity);
+                                   EntityLivingBase *entity);
 
 protected:
     void drawGuiContainerForegroundLayer() override;

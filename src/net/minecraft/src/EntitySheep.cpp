@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntitySheep.h"
 #include "java/Arithmetic.h"
 
@@ -92,7 +94,7 @@ EntitySheep::EntitySheep(World *world)
 	ensureEntityInit();
 	texture = "/mob/sheep.png";
 	setSize(0.9f, 1.3f);
-	health = 8;
+	setHealth(getMaxHealth());
 	const float speed = 0.23f;
 	if (getNavigator() != nullptr)
 		getNavigator()->setAvoidsWater(true);
@@ -113,9 +115,11 @@ bool EntitySheep::isAIEnabled()
 	return true;
 }
 
-int_t EntitySheep::getMaxHealth() const
+void EntitySheep::applyEntityAttributes()
 {
-	return 8;
+	EntityAnimal::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(8.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.23000000417232513);
 }
 
 void EntitySheep::entityInit()

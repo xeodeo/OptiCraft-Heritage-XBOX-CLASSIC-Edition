@@ -1,6 +1,6 @@
 #include "ItemSaddle.h"
 #include "ItemStack.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPig.h"
 #include "EntityStrider.h"
 
@@ -9,7 +9,7 @@ ItemSaddle::ItemSaddle(int i)
     maxStackSize = 1;
 }
 
-void ItemSaddle::useItemOnEntity(ItemStack* itemstack, EntityLiving* entityliving) {
+void ItemSaddle::useItemOnEntity(ItemStack* itemstack, EntityLivingBase* entityliving) {
     EntityPig* entitypig = dynamic_cast<EntityPig*>(entityliving);
     if (entitypig != nullptr) {
         if (!entitypig->getSaddled() && !entitypig->isChild()) {
@@ -25,11 +25,11 @@ void ItemSaddle::useItemOnEntity(ItemStack* itemstack, EntityLiving* entitylivin
     }
 }
 
-bool ItemSaddle::hitEntity(ItemStack* itemstack, EntityLiving* entityliving, EntityLiving* entityliving1) {
+bool ItemSaddle::hitEntity(ItemStack* itemstack, EntityLivingBase* entityliving, EntityLivingBase* entityliving1) {
     useItemOnEntity(itemstack, entityliving);
     return true;
 }
 
-void ItemSaddle::saddleEntity(ItemStack* itemstack, EntityLiving* entityliving) {
+void ItemSaddle::saddleEntity(ItemStack* itemstack, EntityLivingBase* entityliving) {
     useItemOnEntity(itemstack, entityliving);
 }

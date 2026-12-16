@@ -6,6 +6,7 @@
 
 class Entity;
 class EntityLiving;
+class EntityLivingBase;
 
 // net.minecraft.src.EntityAINearestAttackableTarget
 class EntityAINearestAttackableTarget : public EntityAITarget
@@ -25,7 +26,7 @@ public:
 	void resetTask() override;
 
 private:
-	EntityLiving *resolveTarget() const;
+	EntityLivingBase *resolveTarget() const;
 
 	const std::type_info *targetClass;
 	int_t targetChance;

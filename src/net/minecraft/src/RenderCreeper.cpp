@@ -4,7 +4,7 @@
 #include "EntityCreeper.h"
 #include "MathHelper.h"
 #include "ModelBase.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "platform/RenderAPI.h"
 
 RenderCreeper::RenderCreeper() : RenderLiving(new ModelCreeper(), 0.5f) {
@@ -86,18 +86,18 @@ int RenderCreeper::inheritCreeperRenderPass(EntityCreeper* entityCreeper, int i,
     return -1;
 }
 
-void RenderCreeper::preRenderCallback(EntityLiving* entityLiving, float f) {
+void RenderCreeper::preRenderCallback(EntityLivingBase* entityLiving, float f) {
     updateCreeperScale((EntityCreeper*)entityLiving, f);
 }
 
-int RenderCreeper::getColorMultiplier(EntityLiving* entityLiving, float f, float f1) {
+int RenderCreeper::getColorMultiplier(EntityLivingBase* entityLiving, float f, float f1) {
     return updateCreeperColorMultiplier((EntityCreeper*)entityLiving, f, f1);
 }
 
-int RenderCreeper::shouldRenderPass(EntityLiving* entityLiving, int i, float f) {
+int RenderCreeper::shouldRenderPass(EntityLivingBase* entityLiving, int i, float f) {
     return shouldRenderCreeperPass((EntityCreeper*)entityLiving, i, f);
 }
 
-int RenderCreeper::inheritRenderPass(EntityLiving* entityLiving, int i, float f) {
+int RenderCreeper::inheritRenderPass(EntityLivingBase* entityLiving, int i, float f) {
     return inheritCreeperRenderPass((EntityCreeper*)entityLiving, i, f);
 }

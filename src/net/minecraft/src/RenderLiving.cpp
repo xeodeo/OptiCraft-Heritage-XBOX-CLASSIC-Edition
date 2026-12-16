@@ -1,7 +1,7 @@
 #include "RenderLiving.h"
 #include "mods/adminmode/AdminHooks.h"
 #include "ModelBase.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MathHelper.h"
 #include "MovingObjectPosition.h"
 #include "OpenGlHelper.h"
@@ -55,7 +55,7 @@ void RenderLiving::setRenderPassModel(ModelBase* modelbase) {
     renderPassModel = modelbase;
 }
 
-void RenderLiving::doRenderLiving(EntityLiving* entityliving, double d, double d1, double d2, float f, float f1) {
+void RenderLiving::doRenderLiving(EntityLivingBase* entityliving, double d, double d1, double d2, float f, float f1) {
     const bool adminWallHack = AdminHooks::on(AdminHooks::WallHack) && !AdminHooks::isLocal(entityliving);
     if (adminWallHack)
         renderDisable(RenderCapability::DepthTest);
@@ -90,7 +90,7 @@ void RenderLiving::doRenderLiving(EntityLiving* entityliving, double d, double d
         float headYaw = interpolateRotation(entityliving->prevRotationYawHead, entityliving->rotationYawHead, f1);
         // 1.7.10 RendererLivingEntity: a rider's body follows its living mount and the
         // head turns at most 85 degrees from it, so the seated pose lines up with the mount.
-        if (EntityLiving *mount = dynamic_cast<EntityLiving *>(entityliving->ridingEntity)) {
+        if (EntityLivingBase *mount = dynamic_cast<EntityLivingBase *>(entityliving->ridingEntity)) {
             bodyYaw = interpolateRotation(mount->prevRenderYawOffset, mount->renderYawOffset, f1);
             float headOffset = headYaw - bodyYaw;
             while (headOffset < -180.0f) {
@@ -254,11 +254,11 @@ void RenderLiving::doRenderLiving(EntityLiving* entityliving, double d, double d
     resetLivingRenderGLState();
 }
 
-void RenderLiving::translateEntity(EntityLiving* entityliving, double d, double d1, double d2) {
+void RenderLiving::translateEntity(EntityLivingBase* entityliving, double d, double d1, double d2) {
     renderTranslate((float)d, (float)d1, (float)d2);
 }
 
-void RenderLiving::rotateCorpse(EntityLiving* entityliving, float f, float f1, float f2) {
+void RenderLiving::rotateCorpse(EntityLivingBase* entityliving, float f, float f1, float f2) {
     renderRotate(180.0f - f1, 0.0f, 1.0f, 0.0f);
     if (entityliving->deathTime > 0) {
         float f3 = ((((float)entityliving->deathTime + f2) - 1.0f) / 20.0f) * 1.6f;
@@ -270,18 +270,18 @@ void RenderLiving::rotateCorpse(EntityLiving* entityliving, float f, float f1, f
     }
 }
 
-float RenderLiving::getSwingProgress(EntityLiving* entityliving, float f) {
+float RenderLiving::getSwingProgress(EntityLivingBase* entityliving, float f) {
     return entityliving->getSwingProgress(f);
 }
 
-float RenderLiving::getTicksExisted(EntityLiving* entityliving, float f) {
+float RenderLiving::getTicksExisted(EntityLivingBase* entityliving, float f) {
     return (float)entityliving->ticksExisted + f;
 }
 
-void RenderLiving::renderEquippedItems(EntityLiving* entityliving, float f) {
+void RenderLiving::renderEquippedItems(EntityLivingBase* entityliving, float f) {
 }
 
-void RenderLiving::renderModel(EntityLiving* entityliving, float f, float f1, float f2, float f3, float f4, float f5)
+void RenderLiving::renderModel(EntityLivingBase* entityliving, float f, float f1, float f2, float f3, float f4, float f5)
 {
     const std::string baseTexture = entityliving->getEntityTexture();
 #if PLATFORM_OPTIFINE_RANDOM_MOBS
@@ -297,26 +297,26 @@ void RenderLiving::renderModel(EntityLiving* entityliving, float f, float f1, fl
         mainModel->setRotationAngles(f, f1, f2, f3, f4, f5);
 }
 
-int RenderLiving::inheritRenderPass(EntityLiving* entityliving, int i, float f) {
+int RenderLiving::inheritRenderPass(EntityLivingBase* entityliving, int i, float f) {
     return shouldRenderPass(entityliving, i, f);
 }
 
-int RenderLiving::shouldRenderPass(EntityLiving* entityliving, int i, float f) {
+int RenderLiving::shouldRenderPass(EntityLivingBase* entityliving, int i, float f) {
     return -1;
 }
 
-float RenderLiving::getDeathMaxRotation(EntityLiving* entityliving) {
+float RenderLiving::getDeathMaxRotation(EntityLivingBase* entityliving) {
     return 90.0f;
 }
 
-int RenderLiving::getColorMultiplier(EntityLiving* entityliving, float f, float f1) {
+int RenderLiving::getColorMultiplier(EntityLivingBase* entityliving, float f, float f1) {
     return 0;
 }
 
-void RenderLiving::preRenderCallback(EntityLiving* entityliving, float f) {
+void RenderLiving::preRenderCallback(EntityLivingBase* entityliving, float f) {
 }
 
-void RenderLiving::passSpecialRender(EntityLiving* entityliving, double d, double d1, double d2) {
+void RenderLiving::passSpecialRender(EntityLivingBase* entityliving, double d, double d1, double d2) {
     if (Minecraft::isDebugInfoEnabled()) {
         renderLivingLabel(entityliving, std::to_string(entityliving->entityId), d, d1, d2, 64);
     }
@@ -336,7 +336,7 @@ void RenderLiving::passSpecialRender(EntityLiving* entityliving, double d, doubl
     }
 }
 
-void RenderLiving::renderLivingLabel(EntityLiving* entityliving, std::string s, double d, double d1, double d2, int i) {
+void RenderLiving::renderLivingLabel(EntityLivingBase* entityliving, std::string s, double d, double d1, double d2, int i) {
     if (AdminHooks::on(AdminHooks::DisableNametags)) return;
     if (entityliving == nullptr || renderManager->livingPlayer == nullptr) return;
     float f = entityliving->getDistanceToEntity(renderManager->livingPlayer);
@@ -383,5 +383,5 @@ void RenderLiving::renderLivingLabel(EntityLiving* entityliving, std::string s, 
 }
 
 void RenderLiving::doRender(Entity* entity, double d, double d1, double d2, float f, float f1) {
-    doRenderLiving((EntityLiving*)entity, d, d1, d2, f, f1);
+    doRenderLiving((EntityLivingBase*)entity, d, d1, d2, f, f1);
 }

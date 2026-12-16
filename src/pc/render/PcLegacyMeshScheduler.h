@@ -8,12 +8,12 @@
 
 #include "java/Type.h"
 
-class EntityLiving;
+class EntityLivingBase;
 class WorldRenderer;
 
 void pcLegacyRunMeshScheduler(
     const std::vector<WorldRenderer *> &pending,
-    EntityLiving *viewer,
+    EntityLivingBase *viewer,
     bool frustumOnly,
     int_t requestedUpdateLimit,
     float maxBuildDistanceSq = 0.0f,

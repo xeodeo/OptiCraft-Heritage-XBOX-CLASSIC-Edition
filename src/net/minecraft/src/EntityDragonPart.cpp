@@ -27,7 +27,7 @@ bool EntityDragonPart::canBeCollidedWith()
     return true;
 }
 
-bool EntityDragonPart::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityDragonPart::attackEntityFrom(const DamageSource &source, float damage)
 {
     return entityDragonObj->attackEntityFromPart(this, source, damage);
 }

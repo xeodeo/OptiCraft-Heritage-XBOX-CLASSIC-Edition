@@ -7,7 +7,7 @@
 #include "TextureOffset.h"
 
 class Entity;
-class EntityLiving;
+class EntityLivingBase;
 class ModelRenderer;
 
 // net.minecraft.src.ModelBase
@@ -20,7 +20,7 @@ public:
     virtual void render(float f, float f1, float f2, float f3, float f4, float f5);
     virtual void render(Entity* entity, float f, float f1, float f2, float f3, float f4, float f5);
     virtual void setRotationAngles(float f, float f1, float f2, float f3, float f4, float f5);
-    virtual void setLivingAnimations(EntityLiving* entityliving, float f, float f1, float f2);
+    virtual void setLivingAnimations(EntityLivingBase* entityliving, float f, float f1, float f2);
 
     void setTextureOffset(const std::string& name, int x, int y);
     const TextureOffset* getTextureOffset(const std::string& name) const;

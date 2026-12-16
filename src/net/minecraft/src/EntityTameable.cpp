@@ -2,7 +2,7 @@
 
 #include "DataWatcher.h"
 #include "EntityAISit.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "NBTTagCompound.h"
 #include "World.h"
@@ -96,7 +96,7 @@ void EntityTameable::setOwner(const jstring &owner)
 	dataWatcher->updateObject(17, std::string(owner));
 }
 
-EntityLiving *EntityTameable::getOwner() const
+EntityLivingBase *EntityTameable::getOwner() const
 {
 	if (worldObj == nullptr)
 		return nullptr;

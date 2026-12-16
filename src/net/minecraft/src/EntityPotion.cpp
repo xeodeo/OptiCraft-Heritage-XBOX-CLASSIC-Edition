@@ -6,7 +6,7 @@
 #include <vector>
 
 #include "AxisAlignedBB.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Item.h"
 #include "ItemPotion.h"
 #include "ItemStack.h"
@@ -20,7 +20,7 @@ EntityPotion::EntityPotion(World *world) : EntityThrowable(world), potionStack(n
 {
 }
 
-EntityPotion::EntityPotion(World *world, EntityLiving *thrower, int damage)
+EntityPotion::EntityPotion(World *world, EntityLivingBase *thrower, int damage)
     : EntityThrowable(world, thrower), potionStack(new ItemStack(Item::potion, 1, damage))
 {
 }
@@ -30,7 +30,7 @@ EntityPotion::EntityPotion(World *world, double x, double y, double z, int damag
 {
 }
 
-EntityPotion::EntityPotion(World *world, EntityLiving *thrower, ItemStack *stack)
+EntityPotion::EntityPotion(World *world, EntityLivingBase *thrower, ItemStack *stack)
     : EntityThrowable(world, thrower), potionStack(stack ? stack->copy() : new ItemStack(Item::potion, 1, 0))
 {
 }
@@ -81,7 +81,7 @@ void EntityPotion::onImpact(MovingObjectPosition *hit)
         if (!effects.empty())
         {
             AxisAlignedBB *area = boundingBox->expand(4.0, 2.0, 4.0);
-            const auto &entities = worldObj->getEntitiesWithinAABB(typeid(EntityLiving), area);
+            const auto &entities = worldObj->getEntitiesWithinAABB(typeid(EntityLivingBase), area);
             std::vector<Entity *> affectedEntities(entities.begin(), entities.end());
             for (Entity *entity : affectedEntities)
             {
@@ -95,7 +95,7 @@ void EntityPotion::onImpact(MovingObjectPosition *hit)
                 if (hit != nullptr && entity == hit->entityHit)
                     strength = 1.0;
 
-                EntityLiving *living = static_cast<EntityLiving *>(entity);
+                EntityLivingBase *living = static_cast<EntityLivingBase *>(entity);
                 for (const PotionEffect &effect : effects)
                 {
                     Potion *potion = Potion::getPotion(effect.getPotionID());

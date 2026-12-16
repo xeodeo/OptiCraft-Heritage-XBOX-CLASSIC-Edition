@@ -8,7 +8,7 @@
 #include "Enchantment.h"
 #include "EnchantmentModifierDamage.h"
 #include "EnchantmentModifierLiving.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "EnumEnchantmentType.h"
 #include "InventoryPlayer.h"
@@ -159,7 +159,7 @@ int EnchantmentHelper::getEnchantmentModifierDamage(ItemStack *const *stacks, in
     return ((modifier.damageModifier + 1) >> 1) + gEnchantmentRand.nextInt((modifier.damageModifier >> 1) + 1);
 }
 
-int EnchantmentHelper::getEnchantmentModifierLiving(InventoryPlayer *inventory, EntityLiving *living)
+int EnchantmentHelper::getEnchantmentModifierLiving(InventoryPlayer *inventory, EntityLivingBase *living)
 {
     if (inventory == nullptr)
         return 0;
@@ -169,7 +169,7 @@ int EnchantmentHelper::getEnchantmentModifierLiving(InventoryPlayer *inventory, 
     return modifier.livingModifier > 0 ? 1 + gEnchantmentRand.nextInt(modifier.livingModifier) : 0;
 }
 
-int EnchantmentHelper::getEnchantmentModifierLiving(EntityLiving *attacker, EntityLiving *target)
+int EnchantmentHelper::getEnchantmentModifierLiving(EntityLivingBase *attacker, EntityLivingBase *target)
 {
     if (attacker == nullptr)
         return 0;
@@ -179,10 +179,10 @@ int EnchantmentHelper::getEnchantmentModifierLiving(EntityLiving *attacker, Enti
     return modifier.livingModifier > 0 ? 1 + gEnchantmentRand.nextInt(modifier.livingModifier) : 0;
 }
 
-int EnchantmentHelper::getKnockbackModifier(InventoryPlayer *inventory, EntityLiving *) { return inventory != nullptr && Enchantment::knockback != nullptr ? getEnchantmentLevel(Enchantment::knockback->effectId, inventory->getCurrentItem()) : 0; }
-int EnchantmentHelper::getKnockbackModifier(EntityLiving *attacker, EntityLiving *) { return attacker != nullptr && Enchantment::knockback != nullptr ? getEnchantmentLevel(Enchantment::knockback->effectId, attacker->getHeldItem()) : 0; }
-int EnchantmentHelper::getFireAspectModifier(InventoryPlayer *inventory, EntityLiving *) { return inventory != nullptr && Enchantment::fireAspect != nullptr ? getEnchantmentLevel(Enchantment::fireAspect->effectId, inventory->getCurrentItem()) : 0; }
-int EnchantmentHelper::getFireAspectModifier(EntityLiving *attacker) { return attacker != nullptr && Enchantment::fireAspect != nullptr ? getEnchantmentLevel(Enchantment::fireAspect->effectId, attacker->getHeldItem()) : 0; }
+int EnchantmentHelper::getKnockbackModifier(InventoryPlayer *inventory, EntityLivingBase *) { return inventory != nullptr && Enchantment::knockback != nullptr ? getEnchantmentLevel(Enchantment::knockback->effectId, inventory->getCurrentItem()) : 0; }
+int EnchantmentHelper::getKnockbackModifier(EntityLivingBase *attacker, EntityLivingBase *) { return attacker != nullptr && Enchantment::knockback != nullptr ? getEnchantmentLevel(Enchantment::knockback->effectId, attacker->getHeldItem()) : 0; }
+int EnchantmentHelper::getFireAspectModifier(InventoryPlayer *inventory, EntityLivingBase *) { return inventory != nullptr && Enchantment::fireAspect != nullptr ? getEnchantmentLevel(Enchantment::fireAspect->effectId, inventory->getCurrentItem()) : 0; }
+int EnchantmentHelper::getFireAspectModifier(EntityLivingBase *attacker) { return attacker != nullptr && Enchantment::fireAspect != nullptr ? getEnchantmentLevel(Enchantment::fireAspect->effectId, attacker->getHeldItem()) : 0; }
 int EnchantmentHelper::getRespiration(InventoryPlayer *inventory) { return inventory != nullptr && Enchantment::respiration != nullptr ? getMaxEnchantmentLevel(Enchantment::respiration->effectId, inventory->armorInventory, 4) : 0; }
 int EnchantmentHelper::getEfficiencyModifier(InventoryPlayer *inventory) { return inventory != nullptr && Enchantment::efficiency != nullptr ? getEnchantmentLevel(Enchantment::efficiency->effectId, inventory->getCurrentItem()) : 0; }
 int EnchantmentHelper::getUnbreakingModifier(InventoryPlayer *inventory) { return inventory != nullptr && Enchantment::unbreaking != nullptr ? getEnchantmentLevel(Enchantment::unbreaking->effectId, inventory->getCurrentItem()) : 0; }
@@ -201,9 +201,9 @@ int EnchantmentHelper::getLastActiveItems(Entity *entity, ItemStack **out)
             out[i] = player->inventory->armorInventory[i];
         return 4;
     }
-    if (EntityLiving *living = dynamic_cast<EntityLiving *>(entity))
+    if (EntityLivingBase *living = dynamic_cast<EntityLivingBase *>(entity))
     {
-        // Java 1.5.2 EntityLiving.getLastActiveItems(): all 5 equipment slots (0=hand, 1..4=armor).
+        // Java 1.5.2 EntityLivingBase.getLastActiveItems(): all 5 equipment slots (0=hand, 1..4=armor).
         for (int i = 0; i < 5; ++i)
             out[i] = living->getCurrentItemOrArmor(i);
         return 5;
@@ -218,12 +218,17 @@ int EnchantmentHelper::getMaxEnchantmentLevel(int effectId, Entity *entity)
     return getMaxEnchantmentLevel(effectId, items, count);
 }
 
-int EnchantmentHelper::func_92098_i(EntityLiving *living)
+int EnchantmentHelper::func_92098_i(EntityLivingBase *living)
 {
     return Enchantment::thorns != nullptr ? getMaxEnchantmentLevel(Enchantment::thorns->effectId, living) : 0;
 }
 
-ItemStack *EnchantmentHelper::func_92099_a(Enchantment *enchantment, EntityLiving *living)
+int EnchantmentHelper::getRespiration(EntityLivingBase *living)
+{
+    return Enchantment::respiration != nullptr ? getMaxEnchantmentLevel(Enchantment::respiration->effectId, living) : 0;
+}
+
+ItemStack *EnchantmentHelper::func_92099_a(Enchantment *enchantment, EntityLivingBase *living)
 {
     if (enchantment == nullptr)
         return nullptr;

@@ -16,7 +16,7 @@ public:
 	int_t getEntityClassID() const override { return CLASS_ID; }
 
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const;
+	void applyEntityAttributes() override;
 	void writeEntityToNBT(NBTTagCompound *nbttagcompound) override { EntityAnimal::writeEntityToNBT(nbttagcompound); }
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override { EntityAnimal::readEntityFromNBT(nbttagcompound); }
 	bool interact(EntityPlayer *entityplayer) override;

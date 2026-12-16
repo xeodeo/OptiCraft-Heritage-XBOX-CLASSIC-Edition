@@ -15,7 +15,7 @@ public:
 
     void render(float limbSwing, float limbAmount, float age, float headYaw, float headPitch, float scale) override;
     void setRotationAngles(float limbSwing, float limbAmount, float age, float headYaw, float headPitch, float scale) override;
-    void setLivingAnimations(EntityLiving* entity, float limbSwing, float limbAmount, float partialTick) override;
+    void setLivingAnimations(EntityLivingBase* entity, float limbSwing, float limbAmount, float partialTick) override;
 
     ModelRenderer* field_48234_a;
     ModelRenderer* field_48232_b;

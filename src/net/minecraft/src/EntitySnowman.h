@@ -9,7 +9,7 @@ public:
 	explicit EntitySnowman(World *world);
 
 	bool isAIEnabled() override;
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 	void onLivingUpdate() override;
 
 protected:

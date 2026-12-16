@@ -1,7 +1,9 @@
 #include "EntityPigZombie.h"
 #include "java/Arithmetic.h"
 
+#include "AttributeInstance.h"
 #include "EntityPlayer.h"
+#include "SharedMonsterAttributes.h"
 #include "Item.h"
 #include "ItemStack.h"
 #include "NBTTagCompound.h"
@@ -21,10 +23,19 @@ EntityPigZombie::EntityPigZombie(World *world)
 	moveSpeed = 0.5f;
 	attackStrength = 5;
 	immuneToFire = true;
+	applyEntityAttributes();
+	setHealth(getMaxHealth());
 	if (defaultHeldItem == nullptr)
 	{
 		defaultHeldItem = new ItemStack(Item::swordGold, 1);
 	}
+}
+
+void EntityPigZombie::applyEntityAttributes()
+{
+	EntityZombie::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.5);
+	getEntityAttribute(SharedMonsterAttributes::attackDamage)->setAttribute(5.0);
 }
 
 bool EntityPigZombie::isAIEnabled()
@@ -104,17 +115,17 @@ void EntityPigZombie::onLivingUpdate()
 	EntityZombie::onLivingUpdate();
 }
 
-bool EntityPigZombie::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityPigZombie::attackEntityFrom(Entity *entity, float damage)
 {
 	if (entity == nullptr)
 		return EntityZombie::attackEntityFrom(entity, damage);
 	DamageSource source = entity->isPlayer()
 		? DamageSource::causePlayerDamage(static_cast<EntityPlayer *>(entity))
-		: DamageSource::causeMobDamage(dynamic_cast<EntityLiving *>(entity));
+		: DamageSource::causeMobDamage(EntityLivingBase::asLivingBase(entity));
 	return attackEntityFrom(source, damage);
 }
 
-bool EntityPigZombie::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityPigZombie::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (isEntityInvulnerable())
 		return false;

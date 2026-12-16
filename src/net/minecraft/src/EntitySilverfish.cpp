@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntitySilverfish.h"
 #include "DamageSource.h"
 
@@ -12,16 +14,22 @@ EntitySilverfish::EntitySilverfish(World *world) :
 	EntityMob(world),
 	allySummonCooldown(0)
 {
+	ensureEntityInit();
+	applyEntityAttributes();
+	setHealth(getMaxHealth());
 	texture = "/mob/silverfish.png";
 	setSize(0.3f, 0.7f);
 	moveSpeed = 0.6f;
 	attackStrength = 1;
-	health = 8;
+	setHealth(getMaxHealth());
 }
 
-int_t EntitySilverfish::getMaxHealth() const
+void EntitySilverfish::applyEntityAttributes()
 {
-	return 8;
+	EntityMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(8.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.6000000238418579);
+	getEntityAttribute(SharedMonsterAttributes::attackDamage)->setAttribute(1.0);
 }
 
 bool EntitySilverfish::canTriggerWalking()
@@ -49,7 +57,7 @@ jstring EntitySilverfish::getDeathSound()
 	return "mob.silverfish.kill";
 }
 
-bool EntitySilverfish::attackEntityFrom(Entity *entity, int_t damage)
+bool EntitySilverfish::attackEntityFrom(Entity *entity, float damage)
 {
 	if (allySummonCooldown <= 0 && entity != nullptr)
 	{
@@ -58,7 +66,7 @@ bool EntitySilverfish::attackEntityFrom(Entity *entity, int_t damage)
 	return EntityMob::attackEntityFrom(entity, damage);
 }
 
-bool EntitySilverfish::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntitySilverfish::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (allySummonCooldown <= 0 && source.getEntity() != nullptr)
 		allySummonCooldown = 20;

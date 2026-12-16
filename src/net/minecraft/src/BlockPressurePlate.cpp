@@ -1,5 +1,5 @@
 #include "BlockPressurePlate.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "Material.h"
 #include "World.h"
@@ -29,7 +29,7 @@ int_t BlockPressurePlate::getPlateState(World *world, int_t x, int_t y, int_t z)
 	}
 	else if (triggerMobType == EnumMobType::mobs)
 	{
-		const auto& list = world->getEntitiesWithinAABB(typeid(EntityLiving), aabb);
+		const auto& list = world->getEntitiesWithinAABB(typeid(EntityLivingBase), aabb);
 		if (!list.empty()) return 15;
 	}
 	else if (triggerMobType == EnumMobType::players)

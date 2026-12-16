@@ -21,13 +21,13 @@ protected:
 
     int inheritCreeperRenderPass(EntityCreeper* entityCreeper, int i, float f);
 
-    virtual void preRenderCallback(EntityLiving* entityLiving, float f) override;
+    virtual void preRenderCallback(EntityLivingBase* entityLiving, float f) override;
 
-    virtual int getColorMultiplier(EntityLiving* entityLiving, float f, float f1) override;
+    virtual int getColorMultiplier(EntityLivingBase* entityLiving, float f, float f1) override;
 
-    virtual int shouldRenderPass(EntityLiving* entityLiving, int i, float f) override;
+    virtual int shouldRenderPass(EntityLivingBase* entityLiving, int i, float f) override;
 
-    virtual int inheritRenderPass(EntityLiving* entityLiving, int i, float f) override;
+    virtual int inheritRenderPass(EntityLivingBase* entityLiving, int i, float f) override;
 
 private:
     ModelBase* chargedCreeperModel;

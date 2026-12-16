@@ -18,7 +18,7 @@ public:
     explicit EntityStrider(World *world);
 
     bool isAIEnabled() override { return true; }
-    int_t getMaxHealth() const override { return 20; }
+    void applyEntityAttributes() override;
     bool isBurning() override { return false; }
     bool canBeSteered() override;
     bool getCanSpawnHere() override;

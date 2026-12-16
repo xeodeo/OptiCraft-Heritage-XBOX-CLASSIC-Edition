@@ -5,7 +5,9 @@
 #include "GuiChocopedia.h"
 #include "mods/ModManager.h"
 
+#include "net/minecraft/src/AttributeInstance.h"
 #include "net/minecraft/src/Minecraft.h"
+#include "net/minecraft/src/SharedMonsterAttributes.h"
 #include "net/minecraft/src/World.h"
 #include "net/minecraft/src/Block.h"
 #include "net/minecraft/src/Item.h"
@@ -295,6 +297,7 @@ void EntityChocobo::setColor(ChocoboColor color)
     m_color = color;
     immuneToFire = (m_color == ChocoboColor::Purple);
     applyMountedStepHeight(riddenByEntity != nullptr);
+    updateChocoboMaxHealth();
     if (getHealth() > getMaxHealth())
         setHealth(getMaxHealth());
 }
@@ -454,31 +457,43 @@ std::string EntityChocobo::getChocoboTexturePath()
     return path;
 }
 
-int_t EntityChocobo::getMaxHealth() const
+void EntityChocobo::applyEntityAttributes()
 {
+    EntityAnimal::applyEntityAttributes();
+    updateChocoboMaxHealth();
+}
+
+void EntityChocobo::updateChocoboMaxHealth()
+{
+    double hp = 30.0;
     if (m_wasChild)
     {
         switch (m_color)
         {
         case ChocoboColor::White:
-        case ChocoboColor::Black:  return 15;
+        case ChocoboColor::Black:  hp = 15.0; break;
         case ChocoboColor::Gold:
         case ChocoboColor::Pink:
         case ChocoboColor::Red:
-        case ChocoboColor::Purple: return 20;
-        default:                   return 10;
+        case ChocoboColor::Purple: hp = 20.0; break;
+        default:                   hp = 10.0; break;
         }
     }
-    switch (m_color)
+    else
     {
-    case ChocoboColor::Gold:
-    case ChocoboColor::Pink:
-    case ChocoboColor::Red:
-    case ChocoboColor::Purple: return 50;
-    case ChocoboColor::White:
-    case ChocoboColor::Black:  return 40;
-    default:                   return 30;
+        switch (m_color)
+        {
+        case ChocoboColor::Gold:
+        case ChocoboColor::Pink:
+        case ChocoboColor::Red:
+        case ChocoboColor::Purple: hp = 50.0; break;
+        case ChocoboColor::White:
+        case ChocoboColor::Black:  hp = 40.0; break;
+        default:                   hp = 30.0; break;
+        }
     }
+    if (AttributeInstance *attr = getEntityAttribute(SharedMonsterAttributes::maxHealth))
+        attr->setAttribute(hp);
 }
 
 // ChocoCraft 4.1.5 Constants.CHOCOBO_<COLOUR>_{LAND,WATER,AIR}SPEEDFACT / 100
@@ -746,6 +761,7 @@ void EntityChocobo::growUpToAdult()
     // setSize does not touch the bounding box (only setPosition rebuilds it): without this
     // the grown chocobo kept the chick's 0.5 box and could only be clicked on its legs.
     setPosition(posX, posY, posZ);
+    updateChocoboMaxHealth();
     setHealth(getMaxHealth());
     spawnParticles("explode", 10);
     if (worldObj != nullptr)

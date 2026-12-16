@@ -3,7 +3,7 @@
 #include "Block.h"
 
 class EntityTNTPrimed;
-class EntityLiving;
+class EntityLivingBase;
 class ItemStack;
 class EntityPlayer;
 
@@ -18,7 +18,7 @@ public:
 	int_t quantityDropped(Random &random) override;
 	void onBlockDestroyedByExplosion(World *world, int_t i, int_t j, int_t k) override;
 	void onBlockDestroyedByPlayer(World *world, int_t i, int_t j, int_t k, int_t l) override;
-	void primeTnt(World *world, int_t x, int_t y, int_t z, int_t meta, EntityLiving *igniter);
+	void primeTnt(World *world, int_t x, int_t y, int_t z, int_t meta, EntityLivingBase *igniter);
 	void onBlockClicked(World *world, int_t i, int_t j, int_t k, EntityPlayer *entityplayer) override;
 	bool blockActivated(World *world, int_t i, int_t j, int_t k, EntityPlayer *entityplayer) override;
 	void onEntityCollidedWithBlock(World *world, int_t x, int_t y, int_t z, Entity *entity) override;

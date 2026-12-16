@@ -24,7 +24,7 @@ void ModelBase::setRotationAngles(float f, float f1, float f2, float f3, float f
 {
 }
 
-void ModelBase::setLivingAnimations(EntityLiving* entityliving, float f, float f1, float f2)
+void ModelBase::setLivingAnimations(EntityLivingBase* entityliving, float f, float f1, float f2)
 {
 }
 

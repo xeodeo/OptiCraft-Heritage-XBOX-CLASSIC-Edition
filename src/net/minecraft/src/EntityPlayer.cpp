@@ -27,6 +27,10 @@
 #include "EntityFish.h"
 #include "EntityGhast.h"
 #include "EntityItem.h"
+#include "AttributeInstance.h"
+#include "BaseAttributeMap.h"
+#include "SharedMonsterAttributes.h"
+#include "EntityLivingBase.h"
 #include "EntityLiving.h"
 #include "EntityMinecart.h"
 #include "EntityMob.h"
@@ -88,7 +92,7 @@ namespace
 }
 
 EntityPlayer::EntityPlayer(World *world)
-	: EntityLiving(world)
+	: EntityLivingBase(world)
 {
 	inventory = new InventoryPlayer(this);
 	field_9371_f = 0;
@@ -127,7 +131,8 @@ EntityPlayer::EntityPlayer(World *world)
 	yOffset = 1.62f;
 	ChunkCoordinates chunkcoordinates = world->getSpawnPoint();
 	setLocationAndAngles((double)chunkcoordinates.x + 0.5, (double)(chunkcoordinates.y + 1), (double)chunkcoordinates.z + 0.5, 0.0f, 0.0f);
-	health = 20;
+	EntityPlayer::applyEntityAttributes();
+	setHealth(getMaxHealth());
 	field_9351_C = "humanoid";
 	field_9353_B = 180.0f;
 	fireResistance = 20;
@@ -148,11 +153,44 @@ EntityPlayer::~EntityPlayer()
 
 void EntityPlayer::entityInit()
 {
-	EntityLiving::entityInit();
+	EntityLivingBase::entityInit();
 	if (!dataWatcher->hasObject(16))
 		dataWatcher->addObject(16, (byte_t)0);
+	// Java 1.6.4 EntityPlayer.entityInit(): slot 17 = absorptionAmount (float), slot 18 = score (int).
 	if (!dataWatcher->hasObject(17))
-		dataWatcher->addObject(17, (byte_t)0);
+		dataWatcher->addObject(17, 0.0f);
+	if (!dataWatcher->hasObject(18))
+		dataWatcher->addObject(18, static_cast<int_t>(0));
+}
+
+void EntityPlayer::applyEntityAttributes()
+{
+	EntityLivingBase::applyEntityAttributes();
+	AttributeInstance *dmg = getAttributeMap()->registerAttribute(SharedMonsterAttributes::attackDamage);
+	if (dmg != nullptr)
+		dmg->setAttribute(1.0);
+}
+
+float EntityPlayer::getAbsorptionAmount() const
+{
+	return dataWatcher != nullptr && dataWatcher->hasObject(17)
+		? dataWatcher->getWatchableObjectFloat(17)
+		: EntityLivingBase::getAbsorptionAmount();
+}
+
+void EntityPlayer::setAbsorptionAmount(float value)
+{
+	if (value < 0.0f)
+		value = 0.0f;
+	if (dataWatcher != nullptr && dataWatcher->hasObject(17))
+		dataWatcher->updateObject(17, value);
+	EntityLivingBase::setAbsorptionAmount(value);
+}
+
+float EntityPlayer::getAIMoveSpeed() const
+{
+	AttributeInstance *speed = getEntityAttribute(SharedMonsterAttributes::movementSpeed);
+	return speed != nullptr ? static_cast<float>(speed->getAttributeValue()) : speedOnGround;
 }
 
 ItemStack *EntityPlayer::getItemInUse()
@@ -250,15 +288,15 @@ bool EntityPlayer::isDamageSourceBlocked(const DamageSource &source) const
 	return dot < 0.0;
 }
 
-void EntityPlayer::hurtCurrentlyUsedShield(int_t damage)
+void EntityPlayer::hurtCurrentlyUsedShield(float damage)
 {
 	// from Mojang 1.16.5 Player.hurtCurrentlyUsedShield: hits of 3+ damage cost
 	// 1 + floor(damage) durability; breaking clears whichever hand held it.
 	if (itemInUse == nullptr || !ItemShield::isShield(itemInUse))
 		return;
-	if (damage >= 3)
+	if (damage >= 3.0f)
 	{
-		const int_t shieldDamage = 1 + damage;
+		const int_t shieldDamage = 1 + MathHelper::floor_float(damage);
 		const bool wasOffhand = itemInUseOffhand;
 		ItemStack *used = itemInUse;
 		used->damageItem(shieldDamage, this);
@@ -275,7 +313,7 @@ void EntityPlayer::hurtCurrentlyUsedShield(int_t damage)
 	}
 }
 
-void EntityPlayer::blockUsingShield(EntityLiving *attacker)
+void EntityPlayer::blockUsingShield(EntityLivingBase *attacker)
 {
 	if (attacker == nullptr)
 		return;
@@ -361,7 +399,7 @@ void EntityPlayer::onUpdate()
 			sleepTimer = 0;
 		}
 	}
-	EntityLiving::onUpdate();
+	EntityLivingBase::onUpdate();
 	if (!worldObj->multiplayerWorld && craftingInventory != nullptr && !craftingInventory->isUsableByPlayer(this))
 	{
 		closeScreen();
@@ -395,10 +433,11 @@ void EntityPlayer::onUpdate()
 	if (!worldObj->multiplayerWorld)
 		foodStats.onUpdate(this);
 
-	// Update Java 1.5.2 scoreboard 'health' objectives when player health changes
-	if (worldObj != nullptr && !worldObj->multiplayerWorld && worldObj->getScoreboard() != nullptr && health != lastScoreboardHealth)
+	// Update Java 1.5.2/1.6.4 scoreboard 'health' objectives when player health changes
+	const int_t curScoreHealth = MathHelper::ceiling_float_int(getHealth());
+	if (worldObj != nullptr && !worldObj->multiplayerWorld && worldObj->getScoreboard() != nullptr && curScoreHealth != lastScoreboardHealth)
 	{
-		lastScoreboardHealth = health;
+		lastScoreboardHealth = curScoreHealth;
 		Scoreboard *board = worldObj->getScoreboard();
 		const auto healthObjs = board->getObjectivesByCriteria(ScoreObjectiveCriteria::HEALTH);
 		if (!healthObjs.empty())
@@ -456,7 +495,7 @@ void EntityPlayer::handleHealthUpdate(byte_t state)
 	if (state == 9)
 		handleItemUseFinish();
 	else
-		EntityLiving::handleHealthUpdate(state);
+		EntityLivingBase::handleHealthUpdate(state);
 }
 
 void EntityPlayer::onItemUseFinish()
@@ -532,7 +571,7 @@ void EntityPlayer::handleItemUseFinish()
 
 bool EntityPlayer::isMovementBlocked()
 {
-	return health <= 0 || isPlayerSleeping();
+	return getHealth() <= 0.0f || isPlayerSleeping();
 }
 
 void EntityPlayer::closeScreen()
@@ -551,7 +590,7 @@ void EntityPlayer::updateRidden()
 	double d  = posX;
 	double d1 = posY;
 	double d2 = posZ;
-	EntityLiving::updateRidden();
+	EntityLivingBase::updateRidden();
 	field_775_e = field_774_f;
 	field_774_f = 0.0f;
 	addMountedMovementStat(posX - d, posY - d1, posZ - d2);
@@ -561,8 +600,8 @@ void EntityPlayer::preparePlayerToSpawn()
 {
 	yOffset = 1.62f;
 	setSize(0.6f, 1.8f);
-	EntityLiving::preparePlayerToSpawn();
-	setEntityHealth(getMaxHealth());
+	EntityLivingBase::preparePlayerToSpawn();
+	setHealth(getMaxHealth());
 	deathTime = 0;
 }
 
@@ -610,24 +649,33 @@ void EntityPlayer::onLivingUpdate()
 	if (flyToggleTimer > 0)
 		--flyToggleTimer;
 
-	if (worldObj->difficultySetting == 0 && health < getMaxHealth() && (ticksExisted % 20) * 12 == 0)
+	if (worldObj->difficultySetting == 0 && getHealth() < getMaxHealth() && (ticksExisted % 20) * 12 == 0)
 	{
-		heal(1);
+		heal(1.0f);
 	}
 	inventory->decrementAnimations();
 	field_775_e = field_774_f;
 	Mojang1165SoulSpeed::tick(this);
-	EntityLiving::onLivingUpdate();
-	// from Mojang 1.16.5 LivingEntity.tryAddSoulSpeed: the soul speed boost is
-	// an ADDITION modifier, so it adds to the base before the sprint * 1.3.
+	EntityLivingBase::onLivingUpdate();
+	// Java 1.6.4 EntityPlayer.onLivingUpdate: drive movementSpeed attribute from capabilities/walk speed
+	// (+ Mojang 1.16.5 Soul Speed addition), then read modified value (which includes sprint & Speed/Slowness potions).
+	AttributeInstance *speedAttr = getEntityAttribute(SharedMonsterAttributes::movementSpeed);
 	const float baseSpeed = speedOnGround + Mojang1165SoulSpeed::speedBonus(this);
-	landMovementFactor = baseSpeed;
+	if (speedAttr != nullptr)
+	{
+		speedAttr->setAttribute(static_cast<double>(baseSpeed));
+		landMovementFactor = static_cast<float>(speedAttr->getAttributeValue());
+	}
+	else
+	{
+		landMovementFactor = baseSpeed;
+	}
 	jumpMovementFactor = speedInAir;
 	if (isSprinting())
 	{
-		landMovementFactor = (float)((double)landMovementFactor + (double)baseSpeed * 0.3);
-		jumpMovementFactor = (float)((double)jumpMovementFactor + (double)speedInAir * 0.3);
+		jumpMovementFactor = static_cast<float>(static_cast<double>(jumpMovementFactor) + static_cast<double>(speedInAir) * 0.3);
 	}
+	setAIMoveSpeed(landMovementFactor);
 #if PLATFORM_FLOAT_ENTITY_CORE_MATH
 	const float motionXf = static_cast<float>(motionX);
 	const float motionYf = static_cast<float>(motionY);
@@ -642,17 +690,17 @@ void EntityPlayer::onLivingUpdate()
 	{
 		f = 0.1f;
 	}
-	if (!onGround || health <= 0)
+	if (!onGround || getHealth() <= 0.0f)
 	{
 		f = 0.0f;
 	}
-	if (onGround || health <= 0)
+	if (onGround || getHealth() <= 0.0f)
 	{
 		f1 = 0.0f;
 	}
 	field_774_f += (f - field_774_f) * 0.4f;
 	field_9328_R += (f1 - field_9328_R) * 0.8f;
-	if (health > 0)
+	if (getHealth() > 0.0f)
 	{
 		const std::vector<Entity *> list = worldObj->getEntitiesWithinAABBExcludingEntity(this, boundingBox->expand(1.0, 0.0, 1.0));
 		for (size_t i = 0; i < list.size(); i++)
@@ -685,7 +733,7 @@ void EntityPlayer::onDeath(Entity *entity)
 	}
 	if (entity != nullptr && entity->isLiving())
 	{
-		onDeath(DamageSource::causeMobDamage(static_cast<EntityLiving *>(entity)));
+		onDeath(DamageSource::causeMobDamage(static_cast<EntityLivingBase *>(entity)));
 		return;
 	}
 	onDeath(DamageSource::generic);
@@ -693,7 +741,7 @@ void EntityPlayer::onDeath(Entity *entity)
 
 void EntityPlayer::onDeath(const DamageSource &source)
 {
-	EntityLiving::onDeath(source);
+	EntityLivingBase::onDeath(source);
 	setSize(0.2f, 0.2f);
 	setPosition(posX, posY, posZ);
 	motionY = 0.10000000149011612;
@@ -877,7 +925,7 @@ bool EntityPlayer::canHarvestBlock(Block *block)
 
 void EntityPlayer::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 {
-	EntityLiving::readEntityFromNBT(nbttagcompound);
+	EntityLivingBase::readEntityFromNBT(nbttagcompound);
 	NBTTagList *nbttaglist = nbttagcompound->getTagList("Inventory");
 	inventory->readFromNBT(nbttaglist);
 	dimension = nbttagcompound->getInteger("Dimension");
@@ -909,7 +957,7 @@ void EntityPlayer::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 
 void EntityPlayer::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 {
-	EntityLiving::writeEntityToNBT(nbttagcompound);
+	EntityLivingBase::writeEntityToNBT(nbttagcompound);
 	nbttagcompound->setTag("Inventory", inventory->writeToNBT(new NBTTagList()));
 	if (theInventoryEnderChest != nullptr)
 	{
@@ -960,7 +1008,7 @@ void EntityPlayer::resetHeight()
 	yOffset = 1.62f;
 }
 
-bool EntityPlayer::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityPlayer::attackEntityFrom(Entity *entity, float damage)
 {
 	if (EntityArrow *arrow = dynamic_cast<EntityArrow *>(entity))
 	{
@@ -972,20 +1020,20 @@ bool EntityPlayer::attackEntityFrom(Entity *entity, int_t damage)
 		DamageSource source = DamageSource::causePlayerDamage(player);
 		return attackEntityFrom(source, damage);
 	}
-	if (EntityLiving *living = dynamic_cast<EntityLiving *>(entity))
+	if (EntityLivingBase *living = EntityLivingBase::asLivingBase(entity))
 	{
 		DamageSource source = DamageSource::causeMobDamage(living);
 		return attackEntityFrom(source, damage);
 	}
-	return EntityLiving::attackEntityFrom(entity, damage);
+	return EntityLivingBase::attackEntityFrom(entity, damage);
 }
 
-bool EntityPlayer::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityPlayer::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (capabilities.disableDamage && !source.canHarmInCreative())
 		return false;
 	entityAge = 0;
-	if (getHealth() <= 0)
+	if (getHealth() <= 0.0f)
 		return false;
 	if (isPlayerSleeping() && !worldObj->multiplayerWorld)
 		wakeUpPlayer(true, true, false);
@@ -999,28 +1047,28 @@ bool EntityPlayer::attackEntityFrom(const DamageSource &source, int_t damage)
 	if (source.isDifficultyScaled() || dynamic_cast<EntityMob *>(attacker) != nullptr ||
 	    dynamic_cast<EntityArrow *>(attacker) != nullptr || dynamic_cast<EntityArrow *>(source.getSourceOfDamage()) != nullptr)
 	{
-		if (worldObj->difficultySetting == 0) damage = 0;
-		if (worldObj->difficultySetting == 1) damage = damage / 2 + 1;
-		if (worldObj->difficultySetting == 3) damage = damage * 3 / 2;
+		if (worldObj->difficultySetting == 0) damage = 0.0f;
+		if (worldObj->difficultySetting == 1) damage = damage / 2.0f + 1.0f;
+		if (worldObj->difficultySetting == 3) damage = damage * 3.0f / 2.0f;
 	}
-	if (damage == 0)
+	if (damage == 0.0f)
 		return false;
 
 	// from Mojang 1.16.5 LivingEntity.hurt: block frontal damage with a raised
 	// shield (after 5-tick warmup), wear it, knock back melee attackers and let
 	// axes disable it for 100 ticks. Returns false so arrows bounce off.
-	if (!worldObj->multiplayerWorld && damage > 0 && isDamageSourceBlocked(source))
+	if (!worldObj->multiplayerWorld && damage > 0.0f && isDamageSourceBlocked(source))
 	{
 		hurtCurrentlyUsedShield(damage);
 		if (!source.isProjectile())
 		{
-			EntityLiving *attackerLiving = dynamic_cast<EntityLiving *>(source.getSourceOfDamage());
+			EntityLivingBase *attackerLiving = EntityLivingBase::asLivingBase(source.getSourceOfDamage());
 			if (attackerLiving != nullptr)
 				blockUsingShield(attackerLiving);
 		}
 		if (static_cast<float>(heartsLife) <= static_cast<float>(heartsHalvesLife) / 2.0f)
 		{
-			field_9346_af = 0;
+			field_9346_af = 0.0f;
 			heartsLife = heartsHalvesLife;
 			worldObj->playSoundAtEntity(this, "item.shield.block", 1.0f, 0.8f + rand.nextFloat() * 0.4f);
 		}
@@ -1033,17 +1081,17 @@ bool EntityPlayer::attackEntityFrom(const DamageSource &source, int_t damage)
 		if (arrow->getShootingEntity() != nullptr)
 			responsible = arrow->getShootingEntity();
 	}
-	if (EntityLiving *living = dynamic_cast<EntityLiving *>(responsible))
+	if (EntityLivingBase *living = EntityLivingBase::asLivingBase(responsible))
 		alertWolves(living, false);
 
-	addStat(StatList::damageTakenStat, damage);
-	return EntityLiving::attackEntityFrom(source, damage);
+	addStat(StatList::damageTakenStat, MathHelper::ceiling_float_int(damage));
+	return EntityLivingBase::attackEntityFrom(source, damage);
 }
 
 int_t EntityPlayer::decreaseAirSupply(int_t airSupply)
 {
 	const int_t respiration = EnchantmentHelper::getRespiration(inventory);
-	return respiration > 0 && rand.nextInt(respiration + 1) > 0 ? airSupply : EntityLiving::decreaseAirSupply(airSupply);
+	return respiration > 0 && rand.nextInt(respiration + 1) > 0 ? airSupply : EntityLivingBase::decreaseAirSupply(airSupply);
 }
 
 bool EntityPlayer::isPVPEnabled()
@@ -1056,7 +1104,7 @@ bool EntityPlayer::shouldWolvesAttackPlayers()
 	return isPVPEnabled();
 }
 
-void EntityPlayer::alertWolves(EntityLiving *entityliving, bool flag)
+void EntityPlayer::alertWolves(EntityLivingBase *entityliving, bool flag)
 {
 	if (dynamic_cast<EntityCreeper*>(entityliving) != nullptr || dynamic_cast<EntityGhast*>(entityliving) != nullptr)
 	{
@@ -1087,9 +1135,9 @@ void EntityPlayer::alertWolves(EntityLiving *entityliving, bool flag)
 	}
 }
 
-void EntityPlayer::damageArmor(int_t damage)
+void EntityPlayer::damageArmor(float damage)
 {
-	inventory->damageArmor(damage);
+	inventory->damageArmor(MathHelper::ceiling_float_int(damage));
 }
 
 int_t EntityPlayer::getTotalArmorValue() const
@@ -1098,45 +1146,46 @@ int_t EntityPlayer::getTotalArmorValue() const
 }
 
 
-int_t EntityPlayer::applyPotionDamageCalculations(const DamageSource &source, int_t damage)
+float EntityPlayer::applyPotionDamageCalculations(const DamageSource &source, float damage)
 {
-	damage = EntityLiving::applyPotionDamageCalculations(source, damage);
-	if (damage <= 0)
-		return 0;
+	damage = EntityLivingBase::applyPotionDamageCalculations(source, damage);
+	if (damage <= 0.0f)
+		return 0.0f;
 	int_t enchantmentModifier = EnchantmentHelper::getEnchantmentModifierDamage(inventory, source);
 	if (enchantmentModifier > 20)
 		enchantmentModifier = 20;
 	if (enchantmentModifier > 0)
 	{
 		const int_t armorFactor = 25 - enchantmentModifier;
-		const int_t scaledDamage = damage * armorFactor + carryoverDamage;
-		damage = scaledDamage / 25;
-		carryoverDamage = scaledDamage % 25;
+		damage = (damage * static_cast<float>(armorFactor)) / 25.0f;
 	}
 	return damage;
 }
 
-void EntityPlayer::damageEntity(int_t damage)
+void EntityPlayer::damageEntity(float damage)
 {
-	int_t armorFactor = 25 - inventory->getTotalArmorValue();
-	int_t scaledDamage = damage * armorFactor + damageRemainder;
-	inventory->damageArmor(damage);
-	damage = scaledDamage / 25;
-	damageRemainder = scaledDamage % 25;
-	EntityLiving::damageEntity(damage);
+	damageEntity(DamageSource::generic, damage);
 }
 
-void EntityPlayer::damageEntity(const DamageSource &source, int_t damage)
+void EntityPlayer::damageEntity(const DamageSource &source, float damage)
 {
-	if (!source.isUnblockable() && isBlocking())
-		damage = (1 + damage) >> 1;
+	if (isEntityInvulnerable())
+		return;
+	if (!source.isUnblockable() && isBlocking() && damage > 0.0f)
+		damage = (1.0f + damage) * 0.5f;
 	damage = applyArmorCalculations(source, damage);
 	damage = applyPotionDamageCalculations(source, damage);
-	addExhaustion(source.getHungerDamage());
-	const int_t oldHealth = health;
-	if (combatTracker != nullptr)
-		combatTracker->recordDamage(source, oldHealth, damage);
-	health -= damage;
+	const float absBefore = getAbsorptionAmount();
+	const float remaining = std::max(damage - absBefore, 0.0f);
+	setAbsorptionAmount(absBefore - (damage - remaining));
+	if (remaining != 0.0f)
+	{
+		addExhaustion(source.getHungerDamage());
+		const float oldHealth = getHealth();
+		setHealth(oldHealth - remaining);
+		if (combatTracker != nullptr)
+			combatTracker->recordDamage(source, oldHealth, remaining);
+	}
 }
 
 void EntityPlayer::displayGUIFurnace(TileEntityFurnace *tileentityfurnace) {}
@@ -1164,7 +1213,7 @@ void EntityPlayer::useCurrentItemOnEntity(Entity *entity)
 		return;
 	}
 	ItemStack *itemstack = getCurrentEquippedItem();
-	EntityLiving *living = entity->isLiving() ? static_cast<EntityLiving*>(entity) : nullptr;
+	EntityLivingBase *living = EntityLivingBase::asLivingBase(entity);
 	if (itemstack != nullptr && living != nullptr)
 	{
 		itemstack->useItemOnEntity(living);
@@ -1184,6 +1233,24 @@ ItemStack *EntityPlayer::getCurrentEquippedItem()
 ItemStack *EntityPlayer::getHeldItem()
 {
 	return inventory != nullptr ? inventory->getCurrentItem() : nullptr;
+}
+
+ItemStack *EntityPlayer::getCurrentItemOrArmor(int_t slot) const
+{
+	if (inventory == nullptr)
+		return nullptr;
+	if (slot == 0)
+		return inventory->getCurrentItem();
+	if (slot >= 1 && slot <= 4)
+		return inventory->armorInventory[slot - 1];
+	return nullptr;
+}
+
+ItemStack *EntityPlayer::getCurrentArmor(int_t armorSlot) const
+{
+	if (inventory == nullptr || armorSlot < 0 || armorSlot >= 4)
+		return nullptr;
+	return inventory->armorInventory[armorSlot];
 }
 
 void EntityPlayer::destroyCurrentEquippedItem()
@@ -1213,63 +1280,65 @@ void EntityPlayer::attackTargetEntityWithCurrentItem(Entity *entity)
 		return;
 
 	Potion::initPotions();
-	int_t damage = inventory->getDamageVsEntity(entity);
-	if (isPotionActive(Potion::damageBoost))
-	{
-		PotionEffect *effect = getActivePotionEffect(Potion::damageBoost);
-		if (effect != nullptr)
-			damage = JavaArithmetic::intAdd(damage, JavaArithmetic::intShl(3, effect->getAmplifier()));
-	}
-	if (isPotionActive(Potion::weakness))
-	{
-		PotionEffect *effect = getActivePotionEffect(Potion::weakness);
-		if (effect != nullptr)
-			damage = JavaArithmetic::intSub(damage, JavaArithmetic::intShl(2, effect->getAmplifier()));
-	}
+	// Ensure hotbar item attribute modifiers are up to date even on the same tick a slot changed.
+	syncEquipmentAttributes(true);
 
-	EntityLiving *living = dynamic_cast<EntityLiving *>(entity);
+	// Java 1.6.4 EntityPlayer.attackTargetEntityWithCurrentItem: base 1.0 + weapon/tool + Strength/Weakness modifiers.
+	AttributeInstance *dmgAttr = getEntityAttribute(SharedMonsterAttributes::attackDamage);
+	float damage = dmgAttr != nullptr ? static_cast<float>(dmgAttr->getAttributeValue()) : 1.0f;
+
+	EntityLivingBase *living = EntityLivingBase::asLivingBase(entity);
 	int_t knockback = 0;
-	int_t enchantmentDamage = 0;
+	float enchantmentDamage = 0.0f;
 	if (living != nullptr)
 	{
-		enchantmentDamage = EnchantmentHelper::getEnchantmentModifierLiving(inventory, living);
+		enchantmentDamage = static_cast<float>(EnchantmentHelper::getEnchantmentModifierLiving(inventory, living));
 		knockback = EnchantmentHelper::getKnockbackModifier(inventory, living);
 	}
 	if (isSprinting())
 		knockback = JavaArithmetic::intAdd(knockback, 1);
 
-	if (damage <= 0 && enchantmentDamage <= 0)
+	if (damage <= 0.0f && enchantmentDamage <= 0.0f)
 		return;
 
 	bool critical = fallDistance > 0.0f && !onGround && !isOnLadder() && !isInWater() &&
 		!isPotionActive(Potion::blindness) && ridingEntity == nullptr && living != nullptr;
-	if (critical)
+	if (critical && damage > 0.0f)
+		damage *= 1.5f;
+	damage += enchantmentDamage;
+
+	bool setFireEarly = false;
+	const int_t fireAspect = living != nullptr ? EnchantmentHelper::getFireAspectModifier(inventory, living) : 0;
+	if (living != nullptr && fireAspect > 0 && !entity->isBurning())
 	{
-		const int_t criticalBound = JavaArithmetic::intAdd(JavaArithmetic::intDiv(damage, 2), 2);
-		damage = JavaArithmetic::intAdd(damage, rand.nextInt(criticalBound));
+		setFireEarly = true;
+		entity->setFire(1);
 	}
-	damage = JavaArithmetic::intAdd(damage, enchantmentDamage);
 
 	bool hit = entity->attackEntityFrom(DamageSource::causePlayerDamage(this), damage);
 	if (hit)
 	{
 		if (knockback > 0)
 		{
-			entity->addVelocity((double)(-MathHelper::sin(rotationYaw * 3.1415927f / 180.0f) * (float)knockback * 0.5f),
-				0.1, (double)(MathHelper::cos(rotationYaw * 3.1415927f / 180.0f) * (float)knockback * 0.5f));
+			entity->addVelocity(static_cast<double>(-MathHelper::sin(rotationYaw * 3.1415927f / 180.0f) * static_cast<float>(knockback) * 0.5f),
+				0.1, static_cast<double>(MathHelper::cos(rotationYaw * 3.1415927f / 180.0f) * static_cast<float>(knockback) * 0.5f));
 			motionX *= 0.6;
 			motionZ *= 0.6;
 			setSprinting(false);
 		}
 		if (critical)
 			onCriticalHit(entity);
-		if (enchantmentDamage > 0)
+		if (enchantmentDamage > 0.0f)
 			onEnchantmentCritical(entity);
-		if (damage >= 18)
+		if (damage >= 18.0f)
 			triggerAchievement(AchievementList::overkill);
 		setLastAttackingEntity(entity);
 		if (living != nullptr)
 			EnchantmentThorns::func_92096_a(this, living, rand);
+	}
+	else if (setFireEarly)
+	{
+		entity->extinguish();
 	}
 
 	ItemStack *itemstack = getCurrentEquippedItem();
@@ -1287,9 +1356,8 @@ void EntityPlayer::attackTargetEntityWithCurrentItem(Entity *entity)
 	{
 		if (entity->isEntityAlive())
 			alertWolves(living, true);
-		addStat(StatList::damageDealtStat, damage);
-		int_t fireAspect = EnchantmentHelper::getFireAspectModifier(inventory, living);
-		if (fireAspect > 0)
+		addStat(StatList::damageDealtStat, MathHelper::floor_float(damage * 10.0f + 0.5f));
+		if (fireAspect > 0 && hit)
 			entity->setFire(JavaArithmetic::intMul(fireAspect, 4));
 	}
 	addExhaustion(0.3f);
@@ -1313,7 +1381,7 @@ void EntityPlayer::onItemStackChanged(ItemStack *itemstack)
 
 void EntityPlayer::setEntityDead()
 {
-	EntityLiving::setEntityDead();
+	EntityLivingBase::setEntityDead();
 	if (inventorySlots != nullptr)
 		inventorySlots->onCraftGuiClosed(this);
 	if (craftingInventory != nullptr && craftingInventory != inventorySlots)
@@ -1534,7 +1602,7 @@ void EntityPlayer::addStat(StatBase *statbase, int_t i)
 
 void EntityPlayer::jump()
 {
-	EntityLiving::jump();
+	EntityLivingBase::jump();
 	addStat(StatList::jumpStat, 1);
 	addExhaustion(isSprinting() ? kSprintJumpExhaustion : 0.2f);
 }
@@ -1549,13 +1617,13 @@ void EntityPlayer::moveEntityWithHeading(float f, float f1)
 		const double previousMotionY = motionY;
 		const float previousJumpMovementFactor = jumpMovementFactor;
 		jumpMovementFactor = 0.05f;
-		EntityLiving::moveEntityWithHeading(f, f1);
+		EntityLivingBase::moveEntityWithHeading(f, f1);
 		motionY = previousMotionY * 0.6;
 		jumpMovementFactor = previousJumpMovementFactor;
 	}
 	else
 	{
-		EntityLiving::moveEntityWithHeading(f, f1);
+		EntityLivingBase::moveEntityWithHeading(f, f1);
 	}
 	addMovementStat(posX - d, posY - d1, posZ - d2);
 }
@@ -1657,7 +1725,7 @@ void EntityPlayer::fall(float f)
 	{
 		addStat(StatList::distanceFallenStat, JavaArithmetic::longToInt(JavaArithmetic::roundDouble((double)f * 100.0)));
 	}
-	EntityLiving::fall(f);
+	EntityLivingBase::fall(f);
 }
 
 int_t EntityPlayer::getExperiencePoints(EntityPlayer *player)
@@ -1669,7 +1737,7 @@ int_t EntityPlayer::getExperiencePoints(EntityPlayer *player)
 	return value > 100 ? 100 : value;
 }
 
-void EntityPlayer::onKillEntity(EntityLiving *entityliving)
+void EntityPlayer::onKillEntity(EntityLivingBase *entityliving)
 {
 	// EntityPlayer.onKillEntity: "if (par1EntityLiving instanceof IMob)".
 	if (entityliving != nullptr && (entityliving->isMob() || dynamic_cast<IMob *>(entityliving) != nullptr))
@@ -1685,7 +1753,7 @@ int_t EntityPlayer::getItemIcon(ItemStack *itemstack)
 
 int_t EntityPlayer::getItemIcon(ItemStack *itemstack, int_t renderPass)
 {
-	int_t icon = EntityLiving::getItemIcon(itemstack, renderPass);
+	int_t icon = EntityLivingBase::getItemIcon(itemstack, renderPass);
 	if (itemstack->itemID == Item::fishingRod->shiftedIndex && fishEntity != nullptr)
 	{
 		return itemstack->getIconIndex() + 16;
@@ -1784,7 +1852,7 @@ bool EntityPlayer::canEat(bool alwaysEdible)
 
 bool EntityPlayer::shouldHeal() const
 {
-	return health > 0 && health < getMaxHealth();
+	return getHealth() > 0.0f && getHealth() < getMaxHealth();
 }
 
 void EntityPlayer::setItemInUse(ItemStack *itemstack, int_t duration)
@@ -1835,7 +1903,7 @@ void EntityPlayer::copyPlayer(EntityPlayer *player)
 	if (player == nullptr)
 		return;
 	inventory->copyInventory(player->inventory);
-	health = player->health;
+	setHealth(player->getHealth());
 	foodStats = player->foodStats;
 	experienceLevel = player->experienceLevel;
 	experienceTotal = player->experienceTotal;

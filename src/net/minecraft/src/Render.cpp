@@ -4,7 +4,7 @@
 #include "Render.h"
 #include "Block.h"
 #include "BlockFire.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityAnimal.h"
 #include "Minecraft.h"
 #include "platform/PlatformTuning.h"
@@ -121,7 +121,7 @@ void Render::renderShadow(Entity* entity, double x, double y, double z, float op
     World* world = getWorldFromRenderManager();
     renderDepthMask(false);
     float f2 = shadowSize;
-    EntityLiving* living = dynamic_cast<EntityLiving*>(entity);
+    EntityLivingBase* living = dynamic_cast<EntityLivingBase*>(entity);
     if (living != nullptr) {
         f2 *= living->getRenderSizeModifier();
         EntityAnimal* animal = dynamic_cast<EntityAnimal*>(living);

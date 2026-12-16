@@ -30,8 +30,9 @@ protected:
 
 public:
 	void onLivingUpdate() override;
-	bool attackEntityFrom(Entity *entity, int_t i) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	void applyEntityAttributes() override;
+	bool attackEntityFrom(Entity *entity, float i) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 	int_t getAttackStrength(Entity *entity) override;
 
 protected:

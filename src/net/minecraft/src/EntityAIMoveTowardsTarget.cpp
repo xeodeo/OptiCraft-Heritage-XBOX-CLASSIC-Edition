@@ -14,11 +14,11 @@ EntityAIMoveTowardsTarget::EntityAIMoveTowardsTarget(EntityCreature *entity, flo
 	setMutexBits(1);
 }
 
-EntityLiving *EntityAIMoveTowardsTarget::resolveTarget() const
+EntityLivingBase *EntityAIMoveTowardsTarget::resolveTarget() const
 {
 	if (theEntity == nullptr || theEntity->worldObj == nullptr || targetEntityId < 0)
 		return nullptr;
-	return dynamic_cast<EntityLiving *>(theEntity->worldObj->getEntityByID(targetEntityId));
+	return EntityLivingBase::asLivingBase(theEntity->worldObj->getEntityByID(targetEntityId));
 }
 
 bool EntityAIMoveTowardsTarget::shouldExecute()
@@ -26,7 +26,7 @@ bool EntityAIMoveTowardsTarget::shouldExecute()
 	targetEntityId = -1;
 	if (theEntity == nullptr)
 		return false;
-	EntityLiving *target = theEntity->getAttackTarget();
+	EntityLivingBase *target = theEntity->getAttackTarget();
 	if (target == nullptr || target->getDistanceSqToEntity(theEntity) > (double)(maxTargetDistance * maxTargetDistance))
 		return false;
 	Vec3D *position = RandomPositionGenerator::findRandomTargetBlockTowards(theEntity, 16, 7,
@@ -42,7 +42,7 @@ bool EntityAIMoveTowardsTarget::shouldExecute()
 
 bool EntityAIMoveTowardsTarget::continueExecuting()
 {
-	EntityLiving *target = resolveTarget();
+	EntityLivingBase *target = resolveTarget();
 	return theEntity != nullptr && theEntity->getNavigator() != nullptr && !theEntity->getNavigator()->noPath() &&
 		target != nullptr && target->isEntityAlive() && target->getDistanceSqToEntity(theEntity) < (double)(maxTargetDistance * maxTargetDistance);
 }

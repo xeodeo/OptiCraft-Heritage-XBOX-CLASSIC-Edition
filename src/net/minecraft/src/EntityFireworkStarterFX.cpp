@@ -5,7 +5,7 @@
 #include "EffectRenderer.h"
 #include "EntityFireworkOverlayFX.h"
 #include "EntityFireworkSparkFX.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MathHelper.h"
 #include "Minecraft.h"
 #include "NBTTagCompound.h"

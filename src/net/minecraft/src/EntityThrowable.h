@@ -2,7 +2,7 @@
 
 #include "Entity.h"
 
-class EntityLiving;
+class EntityLivingBase;
 class MovingObjectPosition;
 class NBTTagCompound;
 
@@ -11,7 +11,7 @@ class EntityThrowable : public Entity
 {
 public:
 	explicit EntityThrowable(World *world);
-	EntityThrowable(World *world, EntityLiving *thrower);
+	EntityThrowable(World *world, EntityLivingBase *thrower);
 	EntityThrowable(World *world, double x, double y, double z);
 
 	bool isInRangeToRenderDist(double distance) override;
@@ -23,7 +23,7 @@ public:
 	void onCollideWithPlayer(EntityPlayer *player) override;
 	float getShadowSize() override;
 
-	EntityLiving *getThrower() const;
+	EntityLivingBase *getThrower() const;
 	int_t throwableShake = 0;
 
 protected:

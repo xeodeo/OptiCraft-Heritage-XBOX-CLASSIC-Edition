@@ -18,7 +18,7 @@ public:
                                    std::vector<AxisAlignedBB *> &boxes) override;
     void setBlockBoundsForItemRender() override;
     bool blockActivated(World *world, int_t x, int_t y, int_t z, EntityPlayer *player) override;
-    void onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLiving *entityliving) override;
+    void onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *entityliving) override;
     void randomDisplayTick(World *world, int_t x, int_t y, int_t z, Random &random) override;
     void onBlockRemoval(World *world, int_t x, int_t y, int_t z) override;
     bool hasComparatorInputOverride() override;

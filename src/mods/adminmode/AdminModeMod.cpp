@@ -9,7 +9,7 @@
 #include "net/minecraft/src/Container.h"
 #include "net/minecraft/src/ContainerEnchantment.h"
 #include "net/minecraft/src/EntityFish.h"
-#include "net/minecraft/src/EntityLiving.h"
+#include "net/minecraft/src/EntityLivingBase.h"
 #include "net/minecraft/src/EntityPlayerSP.h"
 #include "net/minecraft/src/EntityRenderer.h"
 #include "net/minecraft/src/EnumMovingObjectType.h"
@@ -1039,7 +1039,7 @@ bool AdminModeMod::isTarget(EntityPlayerSP *p, Entity *e, int mode) const
 {
     if (e == nullptr || e == p || isLocal(e) || e->isDead || !e->isLiving())
         return false;
-    EntityLiving *l = static_cast<EntityLiving *>(e);
+    EntityLivingBase *l = static_cast<EntityLivingBase *>(e);
     if (l->getHealth() <= 0)
         return false;
     const bool isPlayer = e->isPlayer();
@@ -1050,10 +1050,10 @@ bool AdminModeMod::isTarget(EntityPlayerSP *p, Entity *e, int mode) const
     return true;
 }
 
-EntityLiving *AdminModeMod::nearestTarget(EntityPlayerSP *p, double range, int mode, bool needVisible) const
+EntityLivingBase *AdminModeMod::nearestTarget(EntityPlayerSP *p, double range, int mode, bool needVisible) const
 {
     World *w = m_mc->theWorld;
-    EntityLiving *best = nullptr;
+    EntityLivingBase *best = nullptr;
     double bestD = range * range;
     for (Entity *e : w->loadedEntityList)
     {
@@ -1062,7 +1062,7 @@ EntityLiving *AdminModeMod::nearestTarget(EntityPlayerSP *p, double range, int m
         const double d = p->getDistanceSqToEntity(e);
         if (d > bestD)
             continue;
-        EntityLiving *l = static_cast<EntityLiving *>(e);
+        EntityLivingBase *l = static_cast<EntityLivingBase *>(e);
         if (needVisible && !p->canEntityBeSeen(l))
             continue;
         bestD = d;
@@ -1128,7 +1128,7 @@ void AdminModeMod::tickCombat(EntityPlayerSP *p)
         {
             if (!isTarget(p, e, mode) || p->getDistanceSqToEntity(e) > 16.0)
                 continue;
-            if (!p->canEntityBeSeen(static_cast<EntityLiving *>(e)))
+            if (!p->canEntityBeSeen(static_cast<EntityLivingBase *>(e)))
                 continue;
             faceEntity(p, e, 0.0);
             attack(p, e);
@@ -1140,7 +1140,7 @@ void AdminModeMod::tickCombat(EntityPlayerSP *p)
 
     if (g_on[Aimbot])
     {
-        if (EntityLiving *t = nearestTarget(p, 8.0, m_option[Aimbot], true))
+        if (EntityLivingBase *t = nearestTarget(p, 8.0, m_option[Aimbot], true))
         {
             faceEntity(p, t, 0.0);
             if (m_combatCooldown[idx] == 0 && p->getDistanceSqToEntity(t) < 4.5 * 4.5)
@@ -1156,7 +1156,7 @@ void AdminModeMod::tickCombat(EntityPlayerSP *p)
         ItemStack *s = p->getItemInUse();
         if (s != nullptr && s->itemID == 261)
         {
-            if (EntityLiving *t = nearestTarget(p, 80.0, m_option[BowAimbot], true))
+            if (EntityLivingBase *t = nearestTarget(p, 80.0, m_option[BowAimbot], true))
             {
                 const double dist = std::sqrt(p->getDistanceSqToEntity(t));
                 faceEntity(p, t, 0.12 * dist);
@@ -1244,7 +1244,7 @@ void AdminModeMod::tickPrimary(EntityPlayerSP *p)
     // ClickAimbot: a hit at the air turns to the nearest target within 6 and hits it.
     if (g_on[ClickAimbot] && inGame && attackEdge && !lookEntity && !lookTile)
     {
-        if (EntityLiving *t = nearestTarget(p, 6.0, 2, true))
+        if (EntityLivingBase *t = nearestTarget(p, 6.0, 2, true))
         {
             faceEntity(p, t, 0.0);
             attack(p, t);
@@ -1619,7 +1619,7 @@ void AdminModeMod::renderWorldOverlay(float pt)
     if (mc == nullptr || mc->theWorld == nullptr || mc->renderViewEntity == nullptr)
         return;
     World *w = mc->theWorld;
-    EntityLiving *view = mc->renderViewEntity;
+    EntityLivingBase *view = mc->renderViewEntity;
     const double vx = interp(view->lastTickPosX, view->posX, pt);
     const double vy = interp(view->lastTickPosY, view->posY, pt);
     const double vz = interp(view->lastTickPosZ, view->posZ, pt);

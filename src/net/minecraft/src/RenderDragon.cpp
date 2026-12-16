@@ -47,7 +47,7 @@ void RenderDragon::rotateDragonBody(EntityDragon* dragon, float age, float yaw, 
     }
 }
 
-void RenderDragon::renderModel(EntityLiving* entity, float limbSwing, float limbAmount, float age, float headYaw, float headPitch, float scale)
+void RenderDragon::renderModel(EntityLivingBase* entity, float limbSwing, float limbAmount, float age, float headYaw, float headPitch, float scale)
 {
     EntityDragon* dragon = static_cast<EntityDragon*>(entity);
     if (dragon->field_40178_aA > 0)
@@ -188,7 +188,7 @@ void RenderDragon::renderDragonDying(EntityDragon* dragon, float partialTick)
     RenderHelper::enableStandardItemLighting();
 }
 
-int RenderDragon::shouldRenderPass(EntityLiving* entity, int pass, float partialTick)
+int RenderDragon::shouldRenderPass(EntityLivingBase* entity, int pass, float partialTick)
 {
     (void)partialTick;
     EntityDragon* dragon = static_cast<EntityDragon*>(entity);
@@ -210,12 +210,12 @@ int RenderDragon::shouldRenderPass(EntityLiving* entity, int pass, float partial
     return 1;
 }
 
-void RenderDragon::rotateCorpse(EntityLiving* entity, float age, float yaw, float partialTick)
+void RenderDragon::rotateCorpse(EntityLivingBase* entity, float age, float yaw, float partialTick)
 {
     rotateDragonBody(static_cast<EntityDragon*>(entity), age, yaw, partialTick);
 }
 
-void RenderDragon::renderEquippedItems(EntityLiving* entity, float partialTick)
+void RenderDragon::renderEquippedItems(EntityLivingBase* entity, float partialTick)
 {
     RenderLiving::renderEquippedItems(entity, partialTick);
     renderDragonDying(static_cast<EntityDragon*>(entity), partialTick);
@@ -229,7 +229,7 @@ void RenderDragon::renderDragon(EntityDragon* dragon, double x, double y, double
     renderHealingBeam(dragon, x, y, z, partialTick);
 }
 
-void RenderDragon::doRenderLiving(EntityLiving* entity, double x, double y, double z, float yaw, float partialTick)
+void RenderDragon::doRenderLiving(EntityLivingBase* entity, double x, double y, double z, float yaw, float partialTick)
 {
     renderDragon(static_cast<EntityDragon*>(entity), x, y, z, yaw, partialTick);
 }

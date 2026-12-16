@@ -69,7 +69,7 @@ void ModelWither::setRotationAngles(float f, float f1, float f2, float f3, float
 	field_82904_b[0]->rotateAngleX = f4 * kDegToRad;
 }
 
-void ModelWither::setLivingAnimations(EntityLiving *entityliving, float f, float f1, float f2)
+void ModelWither::setLivingAnimations(EntityLivingBase *entityliving, float f, float f1, float f2)
 {
 	(void)f; (void)f1; (void)f2;
 	EntityWither *wither = dynamic_cast<EntityWither *>(entityliving);

@@ -2,12 +2,12 @@
 
 #include "net/minecraft/src/RenderGlobal.h"
 
-#include "net/minecraft/src/EntityLiving.h"
+#include "net/minecraft/src/EntityLivingBase.h"
 #include "net/minecraft/src/WorldRenderer.h"
 #include "platform/PlatformTuning.h"
 #include "platform/RenderTerrainAPI.h"
 
-void RenderGlobal::evictWiiMeshCache(EntityLiving *entityliving)
+void RenderGlobal::evictWiiMeshCache(EntityLivingBase *entityliving)
 {
     if (worldRenderers == nullptr || entityliving == nullptr)
         return;

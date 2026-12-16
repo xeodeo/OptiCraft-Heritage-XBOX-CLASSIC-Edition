@@ -9,7 +9,7 @@ class Render;
 class World;
 class RenderEngine;
 class FontRenderer;
-class EntityLiving;
+class EntityLivingBase;
 class GameSettings;
 class Entity;
 class ItemRenderer;
@@ -24,7 +24,7 @@ public:
     Render* getEntityClassRenderObject(std::type_index classType);
     Render* getEntityRenderObject(Entity* entity);
 
-    void cacheActiveRenderInfo(World* world, RenderEngine* renderengine, FontRenderer* fontrenderer, EntityLiving* entityliving, GameSettings* gamesettings, float f);
+    void cacheActiveRenderInfo(World* world, RenderEngine* renderengine, FontRenderer* fontrenderer, EntityLivingBase* entityliving, GameSettings* gamesettings, float f);
     void renderEntity(Entity* entity, float f);
     void renderEntityWithPosYaw(Entity* entity, double d, double d1, double d2, float f, float f1);
     void setWorld(World* world);
@@ -39,7 +39,7 @@ public:
     RenderEngine* renderEngine;
     ItemRenderer* itemRenderer;
     World* worldObj;
-    EntityLiving* livingPlayer;
+    EntityLivingBase* livingPlayer;
     float playerViewY;
     float playerViewX;
     GameSettings* options;

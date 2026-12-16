@@ -1459,7 +1459,7 @@ void Minecraft::displayGuiScreen(GuiScreen *guiscreen)
 
     if (guiscreen == nullptr && theWorld == nullptr)
         guiscreen = new GuiMainMenu();
-    else if (guiscreen == nullptr && thePlayer != nullptr && thePlayer->health <= 0)
+    else if (guiscreen == nullptr && thePlayer != nullptr && thePlayer->getHealth() <= 0.0f)
         guiscreen = new GuiGameOver();
 
     if (dynamic_cast<GuiMainMenu *>(guiscreen) != nullptr)
@@ -2222,7 +2222,7 @@ void Minecraft::runTick()
 
     if (currentScreen == nullptr && thePlayer != nullptr)
     {
-        if (thePlayer->health <= 0)
+        if (thePlayer->getHealth() <= 0.0f)
         {
             if (isPlayerScreenActive(0))
                 closePlayerScreen(0);

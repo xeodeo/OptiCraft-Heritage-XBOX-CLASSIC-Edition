@@ -11,6 +11,6 @@ void RenderGiantZombie::preRenderScale(EntityGiantZombie* entitygiantzombie, flo
     renderScale(scale, scale, scale);
 }
 
-void RenderGiantZombie::preRenderCallback(EntityLiving* entityliving, float f) {
+void RenderGiantZombie::preRenderCallback(EntityLivingBase* entityliving, float f) {
     preRenderScale((EntityGiantZombie*)entityliving, f);
 }

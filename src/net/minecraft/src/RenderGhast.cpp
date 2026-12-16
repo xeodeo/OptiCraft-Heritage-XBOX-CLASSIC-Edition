@@ -19,6 +19,6 @@ void RenderGhast::preRenderGhastScale(EntityGhast* entityghast, float f) {
     renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 }
 
-void RenderGhast::preRenderCallback(EntityLiving* entityliving, float f) {
+void RenderGhast::preRenderCallback(EntityLivingBase* entityliving, float f) {
     preRenderGhastScale((EntityGhast*)entityliving, f);
 }

@@ -4,7 +4,7 @@
 
 class TileEntityFurnace;
 class EntityPlayer;
-class EntityLiving;
+class EntityLivingBase;
 class TileEntity;
 
 // net.minecraft.src.BlockFurnace
@@ -20,7 +20,7 @@ public:
     int_t getBlockTextureFromSide(int_t i) override;
     bool blockActivated(World *world, int_t i, int_t j, int_t k, EntityPlayer *entityplayer) override;
     static void updateFurnaceBlockState(bool flag, World *world, int_t i, int_t j, int_t k);
-    void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) override;
+    void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving) override;
     void onBlockRemoval(World *world, int_t i, int_t j, int_t k) override;
     bool hasComparatorInputOverride() override;
     int_t getComparatorInputOverride(World *world, int_t i, int_t j, int_t k, int_t side) override;

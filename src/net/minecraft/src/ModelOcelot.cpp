@@ -131,7 +131,7 @@ void ModelOcelot::setRotationAngles(float limbSwing, float limbSwingAmount, floa
 	}
 }
 
-void ModelOcelot::setLivingAnimations(EntityLiving *entity, float, float, float)
+void ModelOcelot::setLivingAnimations(EntityLivingBase *entity, float, float, float)
 {
 	EntityOcelot *ocelot = dynamic_cast<EntityOcelot *>(entity);
 	if (ocelot == nullptr)

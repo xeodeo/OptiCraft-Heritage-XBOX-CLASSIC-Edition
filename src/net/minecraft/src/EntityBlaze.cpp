@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityBlaze.h"
 
 #include "java/Arithmetic.h"
@@ -25,9 +27,10 @@ EntityBlaze::EntityBlaze(World *world)
 	experienceValue = 10;
 }
 
-int_t EntityBlaze::getMaxHealth() const
+void EntityBlaze::applyEntityAttributes()
 {
-	return 20;
+	EntityMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::attackDamage)->setAttribute(6.0);
 }
 
 void EntityBlaze::entityInit()
@@ -62,7 +65,7 @@ float EntityBlaze::getEntityBrightness(float)
 	return 1.0f;
 }
 
-bool EntityBlaze::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityBlaze::attackEntityFrom(const DamageSource &source, float damage)
 {
 	return EntityMob::attackEntityFrom(source, damage);
 }

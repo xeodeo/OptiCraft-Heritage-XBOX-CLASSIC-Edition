@@ -1,4 +1,6 @@
+#include "AttributeInstance.h"
 #include "EntityWitch.h"
+#include "SharedMonsterAttributes.h"
 
 #include <vector>
 
@@ -104,7 +106,7 @@ void EntityWitch::onLivingUpdate()
 			{
 				potionDamage = 16307;
 			}
-			else if (rand.nextFloat() < 0.05f && health < getMaxHealth())
+			else if (rand.nextFloat() < 0.05f && getHealth() < getMaxHealth())
 			{
 				potionDamage = 16341;
 			}
@@ -155,13 +157,20 @@ void EntityWitch::handleHealthUpdate(byte_t byte0)
 	}
 }
 
-int_t EntityWitch::applyPotionDamageCalculations(const DamageSource &source, int_t damage)
+void EntityWitch::applyEntityAttributes()
+{
+	EntityMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(26.0);
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.25);
+}
+
+float EntityWitch::applyPotionDamageCalculations(const DamageSource &source, float damage)
 {
 	damage = EntityMob::applyPotionDamageCalculations(source, damage);
 	if (source.getEntity() == this)
-		damage = 0;
+		damage = 0.0f;
 	if (source.isMagicDamage())
-		damage = static_cast<int_t>(static_cast<double>(damage) * 0.15);
+		damage = static_cast<float>(static_cast<double>(damage) * 0.15);
 	return damage;
 }
 
@@ -193,7 +202,7 @@ void EntityWitch::dropFewItems(bool recentlyHitByPlayer, int_t lootingLevel)
 	}
 }
 
-void EntityWitch::attackEntityWithRangedAttack(EntityLiving *target, float)
+void EntityWitch::attackEntityWithRangedAttack(EntityLivingBase *target, float)
 {
 	if (!getAggressive() && target != nullptr)
 	{

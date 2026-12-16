@@ -183,7 +183,7 @@ void leavePlayer2(Minecraft *mc)
         {
             for (Entity *ent : mc->theWorld->loadedEntityList)
             {
-                if (auto *living = dynamic_cast<EntityLiving *>(ent))
+                if (auto *living = dynamic_cast<EntityLivingBase *>(ent))
                     living->clearEntityReferences(mc->thePlayer2);
             }
             mc->theWorld->detachEntityForWorldChange(mc->thePlayer2);

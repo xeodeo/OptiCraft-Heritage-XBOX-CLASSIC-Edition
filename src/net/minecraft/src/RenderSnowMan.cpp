@@ -17,7 +17,7 @@ RenderSnowMan::RenderSnowMan() : RenderLiving(new ModelSnowMan(), 0.5f)
     setRenderPassModel(snowmanModel);
 }
 
-void RenderSnowMan::renderEquippedItems(EntityLiving* entity, float partialTick)
+void RenderSnowMan::renderEquippedItems(EntityLivingBase* entity, float partialTick)
 {
     RenderLiving::renderEquippedItems(entity, partialTick);
     EntitySnowman* snowman = static_cast<EntitySnowman*>(entity);

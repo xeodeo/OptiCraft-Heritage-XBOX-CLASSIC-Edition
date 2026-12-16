@@ -75,7 +75,7 @@ void ModelIronGolem::setRotationAngles(float limbSwing, float limbAmount, float 
     field_48229_f->rotateAngleY = 0.0f;
 }
 
-void ModelIronGolem::setLivingAnimations(EntityLiving* entity, float limbSwing, float limbAmount, float partialTick)
+void ModelIronGolem::setLivingAnimations(EntityLivingBase* entity, float limbSwing, float limbAmount, float partialTick)
 {
     EntityIronGolem* golem = static_cast<EntityIronGolem*>(entity);
     const int attackTimer = golem->getAttackTimer();

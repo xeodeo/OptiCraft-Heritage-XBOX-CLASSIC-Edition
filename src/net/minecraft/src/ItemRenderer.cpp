@@ -14,7 +14,7 @@
 #include "RenderHelper.h"
 #include "RenderManager.h"
 #include "RenderPlayer.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "EntityPlayerSP.h"
 #include "MapData.h"
@@ -94,7 +94,7 @@ ItemRenderer::~ItemRenderer() {
     delete field_28131_f;
 }
 
-void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack) {
+void ItemRenderer::renderItem(EntityLivingBase* entityliving, ItemStack* itemstack) {
     renderItem(entityliving, itemstack, 0);
 }
 
@@ -103,11 +103,11 @@ const ItemTransform1165 ItemRenderer::kCrossbowFirstPersonRight = {
 const ItemTransform1165 ItemRenderer::kCrossbowThirdPersonRight = {
     -90.0f, 0.0f, -60.0f, 2.0f / 16.0f, 0.1f / 16.0f, -3.0f / 16.0f, 0.9f};
 
-void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass) {
+void ItemRenderer::renderItem(EntityLivingBase* entityliving, ItemStack* itemstack, int renderPass) {
     renderItem(entityliving, itemstack, renderPass, nullptr, false);
 }
 
-void ItemRenderer::renderItem(EntityLiving* entityliving, ItemStack* itemstack, int renderPass, const ItemTransform1165* display, bool leftHand) {
+void ItemRenderer::renderItem(EntityLivingBase* entityliving, ItemStack* itemstack, int renderPass, const ItemTransform1165* display, bool leftHand) {
     if (!isRenderableStack(itemstack)) {
         return;
     }

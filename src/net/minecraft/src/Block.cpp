@@ -917,7 +917,7 @@ bool Block::canBlockStay(World *world, int_t i, int_t j, int_t k)
 	return true;
 }
 
-void Block::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) {}
+void Block::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving) {}
 
 Block *Block::setBlockName(const char *s)
 {

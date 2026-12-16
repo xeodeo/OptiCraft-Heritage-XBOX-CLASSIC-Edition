@@ -140,7 +140,7 @@ public:
     bool teleportToOwner(EntityPlayer *owner);
 
     // EntityLiving / EntityAnimal overrides
-    int_t getMaxHealth() const override;
+    void applyEntityAttributes() override;
     // ModChocoCraft.wildCanDespawn = false: wild flocks stay (ChocoboSpawner keeps them scarce).
     bool canDespawn() override { return false; }
     bool isAIEnabled() override { return false; }
@@ -183,6 +183,7 @@ private:
     void applyMountedStepHeight(bool mounted);
     void applyRiderBuffs(EntityPlayer *rider);
     void doStrawHealing();
+    void updateChocoboMaxHealth();
     void dropAllGearAndBags();
     void spawnParticles(const char *name, int count);
     void growUpToAdult();

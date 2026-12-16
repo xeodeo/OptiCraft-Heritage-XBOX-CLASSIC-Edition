@@ -33,11 +33,11 @@ EntityAINearestAttackableTarget::EntityAINearestAttackableTarget(EntityLiving *o
 	entitySelector = selector;
 }
 
-EntityLiving *EntityAINearestAttackableTarget::resolveTarget() const
+EntityLivingBase *EntityAINearestAttackableTarget::resolveTarget() const
 {
 	if (taskOwner == nullptr || taskOwner->worldObj == nullptr || targetEntityId < 0)
 		return nullptr;
-	return dynamic_cast<EntityLiving *>(taskOwner->worldObj->getEntityByID(targetEntityId));
+	return EntityLivingBase::asLivingBase(taskOwner->worldObj->getEntityByID(targetEntityId));
 }
 
 bool EntityAINearestAttackableTarget::shouldExecute()
@@ -73,20 +73,20 @@ bool EntityAINearestAttackableTarget::shouldExecute()
 #endif
 	const std::vector<Entity *> &source = taskOwner->worldObj->getEntitiesWithinAABB(*targetClass,
 		taskOwner->boundingBox->expand((double)targetDistance, 4.0, (double)targetDistance));
-	std::vector<EntityLiving *> candidates;
+	std::vector<EntityLivingBase *> candidates;
 	candidates.reserve(source.size());
 	for (Entity *entity : source)
 	{
-		EntityLiving *living = dynamic_cast<EntityLiving *>(entity);
+		EntityLivingBase *living = EntityLivingBase::asLivingBase(entity);
 		if (living != nullptr && (entitySelector == nullptr || entitySelector(living)))
 			candidates.push_back(living);
 	}
-	std::stable_sort(candidates.begin(), candidates.end(), [this](EntityLiving *left, EntityLiving *right)
+	std::stable_sort(candidates.begin(), candidates.end(), [this](EntityLivingBase *left, EntityLivingBase *right)
 	{
 		return taskOwner->getDistanceSqToEntity(left) < taskOwner->getDistanceSqToEntity(right);
 	});
 	bool foundTarget = false;
-	for (EntityLiving *candidate : candidates)
+	for (EntityLivingBase *candidate : candidates)
 	{
 		if (isSuitableTarget(candidate, false))
 		{

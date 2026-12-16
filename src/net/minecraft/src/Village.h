@@ -11,7 +11,7 @@
 #include "java/Type.h"
 
 class Entity;
-class EntityLiving;
+class EntityLivingBase;
 class VillageDoorInfo;
 class NBTTagCompound;
 class EntityPlayer;
@@ -37,14 +37,14 @@ public:
 	VillageDoorInfo *getVillageDoorAt(int_t x, int_t y, int_t z) const;
 	void addVillageDoorInfo(VillageDoorInfo *door);
 	bool isAnnihilated() const;
-	void addOrRenewAgressor(EntityLiving *aggressor);
-	EntityLiving *findNearestVillageAggressor(EntityLiving *target) const;
+	void addOrRenewAgressor(EntityLivingBase *aggressor);
+	EntityLivingBase *findNearestVillageAggressor(EntityLivingBase *target) const;
 	void onEntityRemoved(Entity *entity);
 	int_t getReputationForPlayer(const jstring &name) const;
 	int_t setReputationForPlayer(const jstring &name, int_t delta);
 	bool isPlayerReputationTooLow(const jstring &name) const;
 	void modifyPlayerReputation(int_t delta);
-	EntityPlayer *findNearestPlayerWithNegativeReputation(EntityLiving *near) const;
+	EntityPlayer *findNearestPlayerWithNegativeReputation(EntityLivingBase *near) const;
 	void endMatingSeason();
 	bool isMatingSeason() const;
 	void readVillageDataFromNBT(NBTTagCompound *tag);

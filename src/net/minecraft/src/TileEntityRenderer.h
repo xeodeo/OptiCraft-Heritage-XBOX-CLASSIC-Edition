@@ -8,7 +8,7 @@ class TileEntitySpecialRenderer;
 class FontRenderer;
 class RenderEngine;
 class World;
-class EntityLiving;
+class EntityLivingBase;
 
 class TileEntityRenderer {
 public:
@@ -23,7 +23,7 @@ public:
     bool renderStaticPart(TileEntity *tileentity, double d, double d1, double d2);
     bool prepareStaticPart(TileEntity *tileentity);
     // func_217_a — caches camera/render context before a render pass
-    void cacheActiveRenderInfo(World* world, RenderEngine* renderengine, FontRenderer* fontrenderer, EntityLiving* entityliving, float f);
+    void cacheActiveRenderInfo(World* world, RenderEngine* renderengine, FontRenderer* fontrenderer, EntityLivingBase* entityliving, float f);
     void getPistonExtensionRender(World* world);
     void getPistonExtensionFacing();
     void getPistonExtensionBounds(FontRenderer* fontrenderer);
@@ -44,7 +44,7 @@ public:
     FontRenderer* fontRenderer;
     RenderEngine* renderEngine;
     World* worldObj;
-    EntityLiving* entityLivingPlayer;
+    EntityLivingBase* entityLivingPlayer;
     float playerYaw;
     float playerPitch;
     double playerX;

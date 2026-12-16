@@ -14,7 +14,7 @@ class World;
 class Vec3D;
 class MovingObjectPosition;
 class EntityPlayer;
-class EntityLiving;
+class EntityLivingBase;
 class Entity;
 class ItemStack;
 class StepSound;
@@ -169,7 +169,7 @@ public:
 	virtual float getAmbientOcclusionLightValue(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k);
 	virtual void harvestBlock(World *world, EntityPlayer *entityplayer, int_t i, int_t j, int_t k, int_t l);
 	virtual bool canBlockStay(World *world, int_t i, int_t j, int_t k);
-	virtual void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving);
+	virtual void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving);
 	virtual Block *setBlockName(const char *s);
 	virtual jstring translateBlockName();
 	virtual jstring getBlockName();

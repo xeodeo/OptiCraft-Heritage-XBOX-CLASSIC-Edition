@@ -3,7 +3,7 @@
 #include "Block.h"
 #include "BlockFire.h"
 #include "DamageSource.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MovingObjectPosition.h"
 #include "World.h"
 
@@ -13,7 +13,7 @@ EntitySmallFireball::EntitySmallFireball(World *world)
 	setSize(5.0f / 16.0f, 5.0f / 16.0f);
 }
 
-EntitySmallFireball::EntitySmallFireball(World *world, EntityLiving *shooter,
+EntitySmallFireball::EntitySmallFireball(World *world, EntityLivingBase *shooter,
 	double xAcceleration, double yAcceleration, double zAcceleration)
 	: EntityFireball(world, shooter, xAcceleration, yAcceleration, zAcceleration)
 {
@@ -66,12 +66,12 @@ bool EntitySmallFireball::canBeCollidedWith()
 	return false;
 }
 
-bool EntitySmallFireball::attackEntityFrom(Entity *, int_t)
+bool EntitySmallFireball::attackEntityFrom(Entity *, float)
 {
 	return false;
 }
 
-bool EntitySmallFireball::attackEntityFrom(const DamageSource &, int_t)
+bool EntitySmallFireball::attackEntityFrom(const DamageSource &, float)
 {
 	return false;
 }

@@ -24,7 +24,7 @@ public:
 	bool isIndirectlyPoweringTo(World *world, int_t i, int_t j, int_t k, int_t l) override;
 	void onNeighborBlockChange(World *world, int_t i, int_t j, int_t k, int_t l) override;
 	bool canProvidePower() override;
-	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving) override;
+	void onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving) override;
 	void onBlockAdded(World *world, int_t i, int_t j, int_t k) override;
 	void onBlockDestroyedByPlayer(World *world, int_t i, int_t j, int_t k, int_t metadata) override;
 	bool isOpaqueCube() override;

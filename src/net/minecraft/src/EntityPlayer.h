@@ -1,6 +1,6 @@
 #pragma once
 
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "java/Type.h"
 #include "java/String.h"
 #include "PlayerCapabilities.h"
@@ -14,6 +14,7 @@ class ChunkCoordinates;
 class Entity;
 class EntityItem;
 class EntityFish;
+class EntityLivingBase;
 class EntityLiving;
 class ItemStack;
 class Block;
@@ -34,7 +35,7 @@ class ScorePlayerTeam;
 enum class EnumStatus;
 
 // net.minecraft.src.EntityPlayer
-class EntityPlayer : public EntityLiving
+class EntityPlayer : public EntityLivingBase
 {
 public:
 	EntityPlayer(World *world);
@@ -49,6 +50,7 @@ public:
 
 protected:
 	void entityInit() override;
+	void applyEntityAttributes() override;
 
 public:
 	void onUpdate() override;
@@ -120,19 +122,19 @@ protected:
 	virtual void resetHeight();
 
 public:
-	bool attackEntityFrom(Entity *entity, int_t i) override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(Entity *entity, float i) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 
 protected:
 	int_t decreaseAirSupply(int_t airSupply) override;
 	virtual bool isPVPEnabled();
 	virtual bool shouldWolvesAttackPlayers();
-	virtual void alertWolves(EntityLiving *entityliving, bool flag);
-	void damageArmor(int_t damage) override;
+	virtual void alertWolves(EntityLivingBase *entityliving, bool flag);
+	void damageArmor(float damage) override;
 	int_t getTotalArmorValue() const override;
-	int_t applyPotionDamageCalculations(const DamageSource &source, int_t damage) override;
-	void damageEntity(int_t i) override;
-	void damageEntity(const DamageSource &source, int_t damage) override;
+	float applyPotionDamageCalculations(const DamageSource &source, float damage) override;
+	void damageEntity(float i) override;
+	void damageEntity(const DamageSource &source, float damage) override;
 
 public:
 	virtual void displayGUIFurnace(TileEntityFurnace *tileentityfurnace);
@@ -155,6 +157,8 @@ public:
 	ItemStack *getCurrentEquippedItem();
 	// Java EntityPlayer.getHeldItem: the hotbar item (EntityLiving's is for mobs).
 	ItemStack *getHeldItem() override;
+	ItemStack *getCurrentItemOrArmor(int_t slot) const override;
+	ItemStack *getCurrentArmor(int_t armorSlot) const override;
 	void destroyCurrentEquippedItem();
 	double getYOffset() override;
 	virtual void swingItem();
@@ -214,15 +218,15 @@ protected:
 	int_t getExperiencePoints(EntityPlayer *player) override;
 
 public:
-	void onKillEntity(EntityLiving *entityliving) override;
+	void onKillEntity(EntityLivingBase *entityliving) override;
 	int_t getItemIcon(ItemStack *itemstack) override;
 	int_t getItemIcon(ItemStack *itemstack, int_t renderPass) override;
 	void setInPortal() override;
 
 	virtual int_t getPlayerArmorValue() { return 0; }
-	int_t getHealth() const { return health; }
-	virtual int_t getMaxHealth() const { return 20; }
-	virtual void setHealth(int_t i) { health = i; }
+	float getAbsorptionAmount() const override;
+	void setAbsorptionAmount(float value) override;
+	float getAIMoveSpeed() const override;
 	void addExperience(int_t amount);
 	void removeExperience(int_t amount);
 	void increaseLevel();
@@ -310,8 +314,8 @@ private:
 	int_t shieldCooldown = 0;
 
 	bool isDamageSourceBlocked(const DamageSource &source) const;
-	void hurtCurrentlyUsedShield(int_t damage);
-	void blockUsingShield(EntityLiving *attacker);
+	void hurtCurrentlyUsedShield(float damage);
+	void blockUsingShield(EntityLivingBase *attacker);
 
 protected:
 	void updateItemUse(ItemStack *itemstack, int_t count);

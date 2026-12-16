@@ -29,7 +29,7 @@ public:
 	bool isInWater() override;
 	void onLivingUpdate() override;
 	void moveEntityWithHeading(float f, float f1) override;
-	int_t getMaxHealth() const override;
+	void applyEntityAttributes() override;
 	bool getCanSpawnHere() override;
 
 protected:

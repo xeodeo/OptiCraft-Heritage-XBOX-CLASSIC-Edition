@@ -17,13 +17,13 @@ public:
     ~RenderPiglin() override;
 
 protected:
-    void renderModel(EntityLiving *entity, float f, float f1, float f2, float f3, float f4, float f5) override;
-    void rotateCorpse(EntityLiving *entity, float f, float f1, float f2) override;
-    int shouldRenderPass(EntityLiving *entity, int pass, float f) override;
-    void renderEquippedItems(EntityLiving *entity, float f) override;
+    void renderModel(EntityLivingBase *entity, float f, float f1, float f2, float f3, float f4, float f5) override;
+    void rotateCorpse(EntityLivingBase *entity, float f, float f1, float f2) override;
+    int shouldRenderPass(EntityLivingBase *entity, int pass, float f) override;
+    void renderEquippedItems(EntityLivingBase *entity, float f) override;
 
 private:
-    void renderArmWithItem(EntityLiving *entity, ItemStack *stack, bool left);
+    void renderArmWithItem(EntityLivingBase *entity, ItemStack *stack, bool left);
 
     bool brute;
     ModelPiglin *model;

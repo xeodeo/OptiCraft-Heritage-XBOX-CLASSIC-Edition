@@ -4,7 +4,9 @@
 
 #include "AxisAlignedBB.h"
 #include "Block.h"
+#include "AttributeInstance.h"
 #include "EntityLiving.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityMoveHelper.h"
 #include "Material.h"
 #include "MathHelper.h"
@@ -98,12 +100,22 @@ void PathNavigate::setCanSwim(bool value)
 	canSwim = value;
 }
 
+float PathNavigate::getPathSearchRange() const
+{
+	if (theEntity != nullptr)
+	{
+		if (AttributeInstance *follow = theEntity->getEntityAttribute(SharedMonsterAttributes::followRange))
+			return static_cast<float>(follow->getAttributeValue());
+	}
+	return pathSearchRange;
+}
+
 PathEntity *PathNavigate::getPathToXYZ(double x, double y, double z)
 {
 	if (!canNavigate() || worldObj == nullptr || theEntity == nullptr)
 		return nullptr;
 	return worldObj->getEntityPathToXYZ(theEntity, MathHelper::floor_double(x), JavaArithmetic::doubleToInt(y), MathHelper::floor_double(z),
-		pathSearchRange, canPassOpenWoodenDoors, canPassClosedWoodenDoors, avoidsWater, canSwim);
+		getPathSearchRange(), canPassOpenWoodenDoors, canPassClosedWoodenDoors, avoidsWater, canSwim);
 }
 
 bool PathNavigate::func_48666_a(double x, double y, double z, float speedValue)
@@ -116,26 +128,27 @@ bool PathNavigate::tryMoveToXYZ(double x, double y, double z, float newSpeed)
 	return setPath(getPathToXYZ((double)MathHelper::floor_double(x), (double)JavaArithmetic::doubleToInt(y), (double)MathHelper::floor_double(z)), newSpeed);
 }
 
-PathEntity *PathNavigate::func_48679_a(EntityLiving *target)
+PathEntity *PathNavigate::func_48679_a(EntityLivingBase *target)
 {
 	return getPathToEntityLiving(target);
 }
 
-PathEntity *PathNavigate::getPathToEntityLiving(EntityLiving *target)
+PathEntity *PathNavigate::getPathToEntityLiving(EntityLivingBase *target)
 {
 	if (!canNavigate() || worldObj == nullptr || theEntity == nullptr || target == nullptr)
 		return nullptr;
+	const float range = getPathSearchRange();
 #if MC_LOG_LEVEL > 0
 	const uint64_t pathStartUs = PlatformCompat::getMonotonicMicros();
 #endif
-	PathEntity *path = worldObj->getPathToEntity(theEntity, target, pathSearchRange,
+	PathEntity *path = worldObj->getPathToEntity(theEntity, target, range,
 		canPassOpenWoodenDoors, canPassClosedWoodenDoors, avoidsWater, canSwim);
 #if MC_LOG_LEVEL > 0
 	const uint64_t pathUs = PlatformCompat::getMonotonicMicros() - pathStartUs;
 	if (pathUs >= 2000)
 	{
 		MC_LOG_WARN("wither", "pathfind us=%llu range=%.1f found=%d pos=(%d,%d,%d)\n",
-			static_cast<unsigned long long>(pathUs), static_cast<double>(pathSearchRange),
+			static_cast<unsigned long long>(pathUs), static_cast<double>(range),
 			path != nullptr ? 1 : 0,
 			MathHelper::floor_double(theEntity->posX), MathHelper::floor_double(theEntity->posY),
 			MathHelper::floor_double(theEntity->posZ));
@@ -144,12 +157,12 @@ PathEntity *PathNavigate::getPathToEntityLiving(EntityLiving *target)
 	return path;
 }
 
-bool PathNavigate::func_48667_a(EntityLiving *target, float speedValue)
+bool PathNavigate::func_48667_a(EntityLivingBase *target, float speedValue)
 {
 	return tryMoveToEntityLiving(target, speedValue);
 }
 
-bool PathNavigate::tryMoveToEntityLiving(EntityLiving *target, float newSpeed)
+bool PathNavigate::tryMoveToEntityLiving(EntityLivingBase *target, float newSpeed)
 {
 	PathEntity *path = getPathToEntityLiving(target);
 	return path != nullptr && setPath(path, newSpeed);

@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityMagmaCube.h"
 
 #include "AxisAlignedBB.h"
@@ -7,6 +9,9 @@
 EntityMagmaCube::EntityMagmaCube(World *world)
 	: EntitySlime(world)
 {
+	ensureEntityInit();
+	applyEntityAttributes();
+	setHealth(getMaxHealth());
 	texture = "/mob/lava.png";
 	immuneToFire = true;
 	landMovementFactor = 0.2f;
@@ -119,4 +124,10 @@ bool EntityMagmaCube::handleLavaMovement()
 bool EntityMagmaCube::makesSoundOnLand()
 {
 	return true;
+}
+
+void EntityMagmaCube::applyEntityAttributes()
+{
+	EntitySlime::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.20000000298023224);
 }

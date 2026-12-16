@@ -39,18 +39,18 @@ EntityAIArrowAttack::EntityAIArrowAttack(IRangedAttackMob *host, float speed, in
 	setMutexBits(3);
 }
 
-EntityLiving *EntityAIArrowAttack::resolveTarget() const
+EntityLivingBase *EntityAIArrowAttack::resolveTarget() const
 {
 	if (worldObj == nullptr || targetEntityId < 0)
 		return nullptr;
-	return dynamic_cast<EntityLiving *>(worldObj->getEntityByID(targetEntityId));
+	return EntityLivingBase::asLivingBase(worldObj->getEntityByID(targetEntityId));
 }
 
 bool EntityAIArrowAttack::shouldExecute()
 {
 	if (entityHost == nullptr)
 		return false;
-	EntityLiving *target = entityHost->getAttackTarget();
+	EntityLivingBase *target = entityHost->getAttackTarget();
 	if (target == nullptr)
 		return false;
 	targetEntityId = target->entityId;
@@ -74,7 +74,7 @@ void EntityAIArrowAttack::resetTask()
 
 void EntityAIArrowAttack::updateTask()
 {
-	EntityLiving *target = resolveTarget();
+	EntityLivingBase *target = resolveTarget();
 	if (entityHost == nullptr || target == nullptr || entityHost->getNavigator() == nullptr)
 		return;
 	double distanceSq = entityHost->getDistanceSq(target->posX, target->boundingBox->minY, target->posZ);
@@ -150,7 +150,7 @@ void EntityAIArrowAttack::updateTask()
 	}
 }
 
-void EntityAIArrowAttack::doRangedAttack(EntityLiving *target, double distanceSq)
+void EntityAIArrowAttack::doRangedAttack(EntityLivingBase *target, double distanceSq)
 {
 	(void)distanceSq;
 	if (worldObj == nullptr || entityHost == nullptr || target == nullptr)

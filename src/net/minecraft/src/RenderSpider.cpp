@@ -1,7 +1,7 @@
 #include "RenderSpider.h"
 #include "EntitySpider.h"
 #include "ModelSpider.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "Entity.h"
 #include "MathHelper.h"
 #include "OpenGlHelper.h"
@@ -21,7 +21,7 @@ void RenderSpider::renderSpider(EntitySpider* entitySpider, double d, double d1,
     RenderLiving::doRenderLiving(entitySpider, d, d1, d2, f, f1);
 }
 
-void RenderSpider::doRenderLiving(EntityLiving* entityLiving, double d, double d1, double d2, float f, float f1) {
+void RenderSpider::doRenderLiving(EntityLivingBase* entityLiving, double d, double d1, double d2, float f, float f1) {
     renderSpider((EntitySpider*)entityLiving, d, d1, d2, f, f1);
 }
 
@@ -29,7 +29,7 @@ void RenderSpider::doRender(Entity* entity, double d, double d1, double d2, floa
     renderSpider((EntitySpider*)entity, d, d1, d2, f, f1);
 }
 
-float RenderSpider::getDeathMaxRotation(EntityLiving* entityLiving) {
+float RenderSpider::getDeathMaxRotation(EntityLivingBase* entityLiving) {
     return getSpiderDeathMaxRotation((EntitySpider*)entityLiving);
 }
 
@@ -38,14 +38,14 @@ float RenderSpider::getSpiderDeathMaxRotation(EntitySpider* entitySpider) {
 }
 
 
-void RenderSpider::preRenderCallback(EntityLiving *entityLiving, float)
+void RenderSpider::preRenderCallback(EntityLivingBase *entityLiving, float)
 {
     EntitySpider *spider = static_cast<EntitySpider *>(entityLiving);
     float scale = spider->spiderScaleAmount();
     renderScale(scale, scale, scale);
 }
 
-int RenderSpider::getColorMultiplier(EntityLiving* entityLiving, float f, float f1) {
+int RenderSpider::getColorMultiplier(EntityLivingBase* entityLiving, float f, float f1) {
     return getSpiderColorMultiplier((EntitySpider*)entityLiving, f, f1);
 }
 
@@ -67,7 +67,7 @@ int RenderSpider::setSpiderEyeBrightness(EntitySpider* entitySpider, int i, floa
     return 1;
 }
 
-int RenderSpider::shouldRenderPass(EntityLiving* entityLiving, int i, float f)
+int RenderSpider::shouldRenderPass(EntityLivingBase* entityLiving, int i, float f)
 {
     return setSpiderEyeBrightness(static_cast<EntitySpider*>(entityLiving), i, f);
 }

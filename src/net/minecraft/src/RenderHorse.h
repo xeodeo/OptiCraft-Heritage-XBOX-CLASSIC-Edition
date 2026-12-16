@@ -6,7 +6,7 @@
 #include "RenderLiving.h"
 #include "java/Type.h"
 
-class EntityLiving;
+class EntityLivingBase;
 class IHorse;
 class ModelBase;
 class RenderEngine;
@@ -45,9 +45,9 @@ public:
 
 protected:
     // Java func_110847_a: donkeys are drawn at 0.87, mules at 0.92.
-    void preRenderCallback(EntityLiving *entityliving, float partialTicks) override;
+    void preRenderCallback(EntityLivingBase *entityliving, float partialTicks) override;
     // Java func_110846_a + func_110849_a: bind the horse texture, then draw.
-    void renderModel(EntityLiving *entityliving, float f, float f1, float f2, float f3, float f4, float f5) override;
+    void renderModel(EntityLivingBase *entityliving, float f, float f1, float f2, float f3, float f4, float f5) override;
 
 private:
     struct LayeredEntry

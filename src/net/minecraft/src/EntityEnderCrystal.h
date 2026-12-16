@@ -15,7 +15,7 @@ public:
 	void onUpdate() override;
 	float getShadowSize() override;
 	bool canBeCollidedWith() override;
-	bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
 
 	int_t innerRotation;
 	int_t health;

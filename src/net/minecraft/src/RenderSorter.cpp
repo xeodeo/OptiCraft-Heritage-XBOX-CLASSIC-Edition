@@ -1,8 +1,8 @@
 #include "RenderSorter.h"
 #include "WorldRenderer.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 
-RenderSorter::RenderSorter(EntityLiving* entityLiving) {
+RenderSorter::RenderSorter(EntityLivingBase* entityLiving) {
     baseEntity = entityLiving;
 }
 

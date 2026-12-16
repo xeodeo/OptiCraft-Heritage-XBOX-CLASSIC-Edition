@@ -7,7 +7,7 @@
 
 class World;
 class Entity;
-class EntityLiving;
+class EntityLivingBase;
 
 struct ChunkPosTuple
 {
@@ -33,7 +33,7 @@ public:
 
     void doExplosionA();
     void doExplosionB(bool flag);
-    EntityLiving *func_94613_c() const;
+    EntityLivingBase *func_94613_c() const;
 
     bool isFlaming;
     bool isSmoking;

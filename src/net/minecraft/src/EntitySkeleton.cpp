@@ -1,4 +1,6 @@
+#include "AttributeInstance.h"
 #include "EntitySkeleton.h"
+#include "SharedMonsterAttributes.h"
 
 #include <cmath>
 #include "java/Math.h"
@@ -163,7 +165,7 @@ void EntitySkeleton::initCreature()
 	setCombatTask();
 }
 
-void EntitySkeleton::attackEntityWithRangedAttack(EntityLiving *target, float distanceFactor)
+void EntitySkeleton::attackEntityWithRangedAttack(EntityLivingBase *target, float distanceFactor)
 {
 	EntityArrow *arrow = new EntityArrow(worldObj, this, target, 1.6f, static_cast<float>(14 - worldObj->difficultySetting * 4));
 	int_t power = EnchantmentHelper::getEnchantmentLevel(Enchantment::power->effectId, getHeldItem());
@@ -203,9 +205,9 @@ bool EntitySkeleton::attackEntityAsMob(Entity *entity)
 {
 	if (EntityMob::attackEntityAsMob(entity))
 	{
-		if (getSkeletonType() == 1 && dynamic_cast<EntityLiving *>(entity) != nullptr && Potion::wither != nullptr)
+		if (getSkeletonType() == 1 && entity != nullptr && entity->isLiving() && Potion::wither != nullptr)
 		{
-			static_cast<EntityLiving *>(entity)->addPotionEffect(new PotionEffect(Potion::wither->id, 200, 0));
+			static_cast<EntityLivingBase *>(entity)->addPotionEffect(new PotionEffect(Potion::wither->id, 200, 0));
 		}
 		return true;
 	}
@@ -270,9 +272,10 @@ bool EntitySkeleton::isAIEnabled()
 	return true;
 }
 
-int_t EntitySkeleton::getMaxHealth() const
+void EntitySkeleton::applyEntityAttributes()
 {
-	return 20;
+	EntityMob::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.25);
 }
 
 jstring EntitySkeleton::getLivingSound() { return "mob.skeleton"; }

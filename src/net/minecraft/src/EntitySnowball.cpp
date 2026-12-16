@@ -2,7 +2,7 @@
 
 #include "DamageSource.h"
 #include "EntityBlaze.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MovingObjectPosition.h"
 #include "World.h"
 
@@ -11,7 +11,7 @@ EntitySnowball::EntitySnowball(World *world)
 {
 }
 
-EntitySnowball::EntitySnowball(World *world, EntityLiving *thrower)
+EntitySnowball::EntitySnowball(World *world, EntityLivingBase *thrower)
 	: EntityThrowable(world, thrower)
 {
 }

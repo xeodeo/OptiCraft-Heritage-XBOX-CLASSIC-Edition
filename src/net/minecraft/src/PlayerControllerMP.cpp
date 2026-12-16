@@ -17,7 +17,7 @@
 #include "Vec3D.h"
 #include "Packet102WindowClick.h"
 #include "Packet11PlayerPosition.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "mods/adminmode/AdminHooks.h"
 #include "Packet107CreativeSetSlot.h"
 #include "Packet108EnchantItem.h"
@@ -275,7 +275,7 @@ void PlayerControllerMP::attackEntity(EntityPlayer *entityplayer, Entity *entity
 	// Admin Criticals (SalHack): the server counts a hit as critical when the player is falling,
 	// so right before the attack report a tiny hop (up 0.1, back down, both "not on ground").
 	if (AdminHooks::onFor(AdminHooks::Criticals, entityplayer) && entityplayer->onGround &&
-		!entityplayer->isInWater() && dynamic_cast<EntityLiving *>(entity) != nullptr)
+		!entityplayer->isInWater() && dynamic_cast<EntityLivingBase *>(entity) != nullptr)
 	{
 		if (AdminHooks::criticalsMode() == 1)
 			entityplayer->motionY = 0.42;

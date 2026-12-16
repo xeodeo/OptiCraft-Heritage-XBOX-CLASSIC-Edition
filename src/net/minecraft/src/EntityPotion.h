@@ -10,9 +10,9 @@ class EntityPotion : public EntityThrowable
 {
 public:
     explicit EntityPotion(World *world);
-    EntityPotion(World *world, EntityLiving *thrower, int damage);
+    EntityPotion(World *world, EntityLivingBase *thrower, int damage);
     EntityPotion(World *world, double x, double y, double z, int damage);
-    EntityPotion(World *world, EntityLiving *thrower, ItemStack *potionStack);
+    EntityPotion(World *world, EntityLivingBase *thrower, ItemStack *potionStack);
     EntityPotion(World *world, double x, double y, double z, ItemStack *potionStack);
     ~EntityPotion() override;
 

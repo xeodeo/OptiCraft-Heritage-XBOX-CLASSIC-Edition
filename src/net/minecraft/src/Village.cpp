@@ -8,7 +8,7 @@
 #include "Block.h"
 #include "Entity.h"
 #include "EntityList.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityIronGolem.h"
 #include "EntityVillager.h"
 #include "MathHelper.h"
@@ -128,7 +128,7 @@ bool Village::isAnnihilated() const
 	return villageDoorInfoList.empty();
 }
 
-void Village::addOrRenewAgressor(EntityLiving *aggressor)
+void Village::addOrRenewAgressor(EntityLivingBase *aggressor)
 {
 	if (aggressor == nullptr)
 		return;
@@ -143,15 +143,15 @@ void Village::addOrRenewAgressor(EntityLiving *aggressor)
 	villageAgressors.emplace_back(this, aggressor, tickCounter);
 }
 
-EntityLiving *Village::findNearestVillageAggressor(EntityLiving *target) const
+EntityLivingBase *Village::findNearestVillageAggressor(EntityLivingBase *target) const
 {
 	if (target == nullptr)
 		return nullptr;
 	double bestDistance = std::numeric_limits<double>::max();
-	EntityLiving *best = nullptr;
+	EntityLivingBase *best = nullptr;
 	for (const VillageAgressor &entry : villageAgressors)
 	{
-		EntityLiving *aggressor = entry.resolve(worldObj);
+		EntityLivingBase *aggressor = entry.resolve(worldObj);
 		if (aggressor == nullptr)
 			continue;
 		double distance = aggressor->getDistanceSqToEntity(target);
@@ -230,7 +230,7 @@ void Village::modifyPlayerReputation(int_t delta)
 		entry.second = std::max(-30, std::min(10, JavaArithmetic::intAdd(entry.second, delta)));
 }
 
-EntityPlayer *Village::findNearestPlayerWithNegativeReputation(EntityLiving *near) const
+EntityPlayer *Village::findNearestPlayerWithNegativeReputation(EntityLivingBase *near) const
 {
 	if (worldObj == nullptr || near == nullptr) return nullptr;
 	EntityPlayer *best = nullptr;
@@ -299,7 +299,7 @@ void Village::removeDeadAndOldAgressors()
 	villageAgressors.erase(std::remove_if(villageAgressors.begin(), villageAgressors.end(),
 		[this](const VillageAgressor &entry)
 		{
-			EntityLiving *aggressor = entry.resolve(worldObj);
+			EntityLivingBase *aggressor = entry.resolve(worldObj);
 			return aggressor == nullptr || !aggressor->isEntityAlive() ||
 				javaAbsInt(JavaArithmetic::intSub(tickCounter, entry.agressionTime)) > 300;
 		}), villageAgressors.end());

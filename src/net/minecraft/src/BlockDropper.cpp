@@ -2,7 +2,7 @@
 #include "Block.h"
 #include "BlockPistonBase.h"
 #include "EntityItem.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "Facing.h"
 #include "IBlockAccess.h"
@@ -59,7 +59,7 @@ TileEntity *BlockDropper::getBlockEntity()
 	return new TileEntityDropper();
 }
 
-void BlockDropper::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockDropper::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	int_t orientation = BlockPistonBase::getOrientationFromEntity(world, i, j, k, entityliving);
 	world->setBlockMetadataWithNotify152(i, j, k, orientation, 2);

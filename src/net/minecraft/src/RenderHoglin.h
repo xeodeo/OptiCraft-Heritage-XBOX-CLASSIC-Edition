@@ -11,8 +11,8 @@ public:
     explicit RenderHoglin(bool zoglin);
 
 protected:
-    void renderModel(EntityLiving *entity, float f, float f1, float f2, float f3, float f4, float f5) override;
-    void rotateCorpse(EntityLiving *entity, float f, float f1, float f2) override;
+    void renderModel(EntityLivingBase *entity, float f, float f1, float f2, float f3, float f4, float f5) override;
+    void rotateCorpse(EntityLivingBase *entity, float f, float f1, float f2) override;
 
 private:
     bool zoglin;

@@ -12,11 +12,11 @@ EntityAIDefendVillage::EntityAIDefendVillage(EntityIronGolem *golem)
 	setMutexBits(1);
 }
 
-EntityLiving *EntityAIDefendVillage::resolveTarget() const
+EntityLivingBase *EntityAIDefendVillage::resolveTarget() const
 {
 	if (ironGolem == nullptr || ironGolem->worldObj == nullptr || villageAggressorEntityId < 0)
 		return nullptr;
-	return dynamic_cast<EntityLiving *>(ironGolem->worldObj->getEntityByID(villageAggressorEntityId));
+	return EntityLivingBase::asLivingBase(ironGolem->worldObj->getEntityByID(villageAggressorEntityId));
 }
 
 bool EntityAIDefendVillage::shouldExecute()
@@ -27,7 +27,7 @@ bool EntityAIDefendVillage::shouldExecute()
 	Village *village = ironGolem->getVillage();
 	if (village == nullptr)
 		return false;
-	EntityLiving *target = village->findNearestVillageAggressor(ironGolem);
+	EntityLivingBase *target = village->findNearestVillageAggressor(ironGolem);
 	if (!isSuitableTarget(target, false))
 	{
 		// Java 1.5.2: now and then the golem also goes after a player the village dislikes.
@@ -43,7 +43,7 @@ bool EntityAIDefendVillage::shouldExecute()
 
 void EntityAIDefendVillage::startExecuting()
 {
-	EntityLiving *target = resolveTarget();
+	EntityLivingBase *target = resolveTarget();
 	if (ironGolem != nullptr)
 		ironGolem->setAttackTarget(target);
 	EntityAITarget::startExecuting();

@@ -2,7 +2,7 @@
 #include "Material.h"
 #include "World.h"
 #include "Block.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "MathHelper.h"
 #include "EntitySnowman.h"
 #include "EntityIronGolem.h"
@@ -128,7 +128,7 @@ bool BlockPumpkin::canPlaceBlockAt(World *world, int_t i, int_t j, int_t k)
 	       world->isBlockNormalCube(i, j - 1, k);
 }
 
-void BlockPumpkin::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockPumpkin::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	int_t l = MathHelper::floor_double((double)(entityliving->rotationYaw * 4.0f / 360.0f) + 2.5) & 3;
 	world->setBlockMetadataWithNotify(i, j, k, l);

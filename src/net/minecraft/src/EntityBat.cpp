@@ -1,3 +1,5 @@
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "EntityBat.h"
 
 #include <cmath>
@@ -39,9 +41,10 @@ void EntityBat::entityInit()
 	dataWatcher->addObject(16, static_cast<byte_t>(0));
 }
 
-int_t EntityBat::getMaxHealth() const
+void EntityBat::applyEntityAttributes()
 {
-	return 6;
+	EntityAmbientCreature::applyEntityAttributes();
+	getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(6.0);
 }
 
 float EntityBat::getSoundVolume()
@@ -197,7 +200,7 @@ void EntityBat::updateFallState(double, bool)
 {
 }
 
-bool EntityBat::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityBat::attackEntityFrom(const DamageSource &source, float damage)
 {
 	if (!worldObj->multiplayerWorld && getIsBatHanging())
 	{

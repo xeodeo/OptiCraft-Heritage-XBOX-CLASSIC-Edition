@@ -42,4 +42,7 @@ protected:
 	jstring getDeathSound() override;
 	int_t getDropItemId() override;
 
+protected:
+	void applyEntityAttributes() override;
+
 };

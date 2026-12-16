@@ -7,17 +7,17 @@ RenderSilverfish::RenderSilverfish() : RenderLiving(new ModelSilverfish(), 0.3f)
 {
 }
 
-float RenderSilverfish::getDeathMaxRotation(EntityLiving* entity)
+float RenderSilverfish::getDeathMaxRotation(EntityLivingBase* entity)
 {
     return 180.0f;
 }
 
-int RenderSilverfish::shouldRenderPass(EntityLiving* entity, int pass, float partialTick)
+int RenderSilverfish::shouldRenderPass(EntityLivingBase* entity, int pass, float partialTick)
 {
     return -1;
 }
 
-void RenderSilverfish::doRenderLiving(EntityLiving* entity, double x, double y, double z, float yaw, float partialTick)
+void RenderSilverfish::doRenderLiving(EntityLivingBase* entity, double x, double y, double z, float yaw, float partialTick)
 {
     RenderLiving::doRenderLiving(static_cast<EntitySilverfish*>(entity), x, y, z, yaw, partialTick);
 }

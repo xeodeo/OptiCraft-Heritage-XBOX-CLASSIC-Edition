@@ -1,7 +1,7 @@
 #include "BlockSkull.h"
 
 #include "AxisAlignedBB.h"
-#include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "IBlockAccess.h"
 #include "Item.h"
@@ -49,7 +49,7 @@ AxisAlignedBB *BlockSkull::getCollisionBoundingBoxFromPool(World *world, int_t i
 	return BlockContainer::getCollisionBoundingBoxFromPool(world, i, j, k);
 }
 
-void BlockSkull::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLiving *entityliving)
+void BlockSkull::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)
 {
 	const int_t rot = MathHelper::floor_double((double)(entityliving->rotationYaw * 4.0f / 360.0f) + 2.5) & 3;
 	world->setBlockMetadataWithNotify(i, j, k, rot);
