@@ -1417,6 +1417,26 @@ bool translateServerbound(Session189 &s, uint8_t nativeId,
 		emit189(0x16, w, framesOut);
 		return true;
 	}
+	case kNPlugin:
+	{
+		// Java 1.5.2 (proto 61): forward villager trade select, anvil rename, beacon effect to 1.8.9 (0x17).
+		const std::string channel = c.str125(20);
+		const int16_t dlen = c.i16();
+		if (!c.ok || dlen < 0 || static_cast<std::size_t>(dlen) > c.left)
+			return false;
+		const uint8_t *data = c.p;
+		c.skip(static_cast<std::size_t>(dlen));
+		if (channel != "MC|ItemName" && channel != "MC|Beacon" && channel != "MC|TrSel")
+			return true;
+		Writer w;
+		w.str189(channel);
+		if (channel == "MC|ItemName")
+			w.str189(std::string(reinterpret_cast<const char *>(data), static_cast<std::size_t>(dlen)));
+		else
+			w.raw(data, static_cast<std::size_t>(dlen));
+		emit189(0x17, w, framesOut);
+		return true;
+	}
 	case kNLogin:
 		return true; // swallowed above (the login exchange is ours)
 	case kNKick:
@@ -2850,7 +2870,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		}
 		int nativeType = -1;
 		Session189::WindowKind189 kind = Session189::WindowKind189::Other;
-		if (type == "minecraft:chest")
+		if (type == "minecraft:chest" || type == "minecraft:container")
 		{
 			nativeType = 0;
 			kind = Session189::WindowKind189::Chest;
@@ -2880,8 +2900,28 @@ void translateClientbound(Session189 &s, uint32_t id189,
 			nativeType = 5;
 			kind = Session189::WindowKind189::Brewing;
 		}
+		else if (type == "minecraft:villager")
+		{
+			// Java 1.5.2 (proto 61): villager (6), beacon (7), anvil (8), hopper (9) are native containers.
+			nativeType = 6;
+		}
+		else if (type == "minecraft:beacon")
+		{
+			nativeType = 7;
+		}
+		else if (type == "minecraft:anvil")
+		{
+			nativeType = 8;
+		}
+		else if (type == "minecraft:hopper")
+		{
+			nativeType = 9;
+		}
 		if (nativeType < 0)
 		{
+			Writer close;
+			close.u8(windowId);
+			emit189(0x0D, close, out.replyFrames);
 			Writer m;
 			m.str125("container.notSupported", 119);
 			pushNative(out, kNChat, m);
