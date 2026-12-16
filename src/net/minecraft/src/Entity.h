@@ -374,6 +374,19 @@ protected:
 	bool inPortal;
 	int_t timeInPortalTicks; // Java field_82153_h
 	int_t teleportDirection;
+
+public:
+	// Java 1.6.4 Entity.entityUniqueID (saved as UUIDMost/UUIDLeast). A lead tied to a
+	// player is saved by the player's UUID, so it must survive save/load like in Java.
+	// Generated on first use (0/0 = not yet), not in the constructor, so entities that
+	// are never saved or leashed pay nothing; it never touches the world Random.
+	std::int64_t getUniqueIDMost() { ensureUniqueID(); return uniqueIDMost; }
+	std::int64_t getUniqueIDLeast() { ensureUniqueID(); return uniqueIDLeast; }
+	bool hasUniqueID(std::int64_t most, std::int64_t least) { ensureUniqueID(); return uniqueIDMost == most && uniqueIDLeast == least; }
+private:
+	void ensureUniqueID();
+	std::int64_t uniqueIDMost = 0;
+	std::int64_t uniqueIDLeast = 0;
 #if PLATFORM_CACHE_ENTITY_CHUNK_EXISTENCE
 private:
 	int_t chunkExistenceCacheMinChunkX;

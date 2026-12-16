@@ -1210,6 +1210,18 @@ void EntityPlayer::useCurrentItemOnEntity(Entity *entity)
 	{
 		return;
 	}
+	// Java 1.6.4 EntityLiving.interactFirst (final): the lead is handled before the mob's own
+	// interact(), so a lead ties a cow instead of e.g. milking it.
+	if (EntityLiving *mob = EntityLiving::asLiving(entity))
+	{
+		if (mob->interactFirstLeash(this))
+		{
+			ItemStack *held = getCurrentEquippedItem();
+			if (held != nullptr && held->stackSize <= 0)
+				destroyCurrentEquippedItem();
+			return;
+		}
+	}
 	if (entity->interact(this))
 	{
 		return;
@@ -1218,6 +1230,15 @@ void EntityPlayer::useCurrentItemOnEntity(Entity *entity)
 	EntityLivingBase *living = EntityLivingBase::asLivingBase(entity);
 	if (itemstack != nullptr && living != nullptr)
 	{
+		// Java 1.6.4 EntityPlayer.interactWith: in creative the item is used on a copy, so a
+		// name tag (or saddle, dye...) is not used up.
+		if (capabilities.isCreativeMode)
+		{
+			ItemStack *copy = itemstack->copy();
+			copy->useItemOnEntity(living);
+			delete copy;
+			return;
+		}
 		itemstack->useItemOnEntity(living);
 		if (itemstack->stackSize <= 0)
 		{

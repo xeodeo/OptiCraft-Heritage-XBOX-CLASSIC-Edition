@@ -199,9 +199,20 @@ void ContainerRepair::updateRepairOutput()
         }
     }
 
-    if (!repairedItemName.empty() &&
-        !String::equalsIgnoreCaseJava(repairedItemName, StringTranslate::getInstance()->translateNamedKey(left->getItemName())) &&
-        repairedItemName != left->getDisplayName())
+    // Java 1.6.4 ContainerRepair: an empty name box takes the custom name off (paid like a
+    // rename); any other text that differs from the current name renames. 1.5.2 refused names
+    // equal to the item's own translated name and could not clear one. The name tag is
+    // renamed here before it can be used on a mob.
+    if (String::trimJava(repairedItemName).empty())
+    {
+        if (left->hasDisplayName())
+        {
+            renameCost = left->isItemStackDamageable() ? 7 : left->stackSize * 5;
+            costExtra += renameCost;
+            outputStack->func_135074_t();
+        }
+    }
+    else if (repairedItemName != left->getDisplayName())
     {
         renameCost = left->isItemStackDamageable() ? 7 : left->stackSize * 5;
         costExtra += renameCost;
@@ -389,7 +400,11 @@ void ContainerRepair::updateItemName(const std::string &name)
     Slot *output = getSlot(2);
     if (output != nullptr && output->getHasStack())
     {
-        output->getStack()->setItemName(repairedItemName);
+        // Java 1.6.4: a blank name clears the custom name instead of setting "".
+        if (String::trimJava(repairedItemName).empty())
+            output->getStack()->func_135074_t();
+        else
+            output->getStack()->setItemName(repairedItemName);
     }
     updateRepairOutput();
 }

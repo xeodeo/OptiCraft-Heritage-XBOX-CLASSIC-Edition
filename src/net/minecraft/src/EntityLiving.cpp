@@ -359,6 +359,7 @@ void EntityLiving::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 	}
 	nbttagcompound->setString("CustomName", getCustomNameTag());
 	nbttagcompound->setBoolean("CustomNameVisible", getAlwaysRenderNameTag());
+	writeLeashToNBT(nbttagcompound);
 }
 
 void EntityLiving::readEntityFromNBT(NBTTagCompound *nbttagcompound)
@@ -399,6 +400,7 @@ void EntityLiving::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 			}
 		}
 	}
+	readLeashFromNBT(nbttagcompound);
 }
 
 void EntityLiving::onLivingUpdate()

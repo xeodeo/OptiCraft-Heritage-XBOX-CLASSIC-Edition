@@ -596,6 +596,9 @@ void CreativeTabs::initTabsForBlocksAndItems()
         {  417,  4 }, // horseArmorIron -> tabMisc
         {  418,  4 }, // horseArmorGold -> tabMisc
         {  419,  4 }, // horseArmorDiamond -> tabMisc
+        // Java 1.6.4 ItemLeash / ItemNameTag: setCreativeTab(tabTools).
+        {  420,  7 }, // leash -> tabTools
+        {  421,  7 }, // nameTag -> tabTools
         { 2256,  4 }, // record13 -> tabMisc
         { 2257,  4 }, // recordCat -> tabMisc
         { 2258,  4 }, // recordBlocks -> tabMisc

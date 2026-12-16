@@ -7,6 +7,7 @@
 
 #include "AxisAlignedBB.h"
 #include "Entity.h"
+#include "EntityAIBase.h"
 #include "EntityPlayer.h"
 #include "MathHelper.h"
 #include "PathEntity.h"

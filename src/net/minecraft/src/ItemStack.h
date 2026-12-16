@@ -93,6 +93,8 @@ public:
     bool isItemEnchanted() const;
     std::string getDisplayName();
     void setItemName(const std::string& name);
+    // Java 1.6.4 ItemStack.func_135074_t: drop the custom name (anvil with an empty name box).
+    void func_135074_t();
     bool hasDisplayName() const;
     void setTagInfo(const std::string& key, NBTBase* tag);
     int getRepairCost() const;

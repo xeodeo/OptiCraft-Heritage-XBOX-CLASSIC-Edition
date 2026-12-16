@@ -69,6 +69,8 @@ CraftingManager::CraftingManager()
 	addRecipe(new ItemStack(Block::netherFence, 6),           { "###", "###", '#', Block::netherBrick });
 	addRecipe(new ItemStack(Block::fenceGate, 1),             { "#W#", "#W#", '#', Item::stick, 'W', Block::planks });
 	addRecipe(new ItemStack(Block::jukebox, 1),               { "###", "#X#", "###", '#', Block::planks, 'X', Item::diamond });
+	// Java 1.6.4 CraftingManager: 2 leads from 4 string and a slimeball (same place in the list).
+	addRecipe(new ItemStack(Item::leash, 2),                  { "~~ ", "~O ", "  ~", '~', Item::silk, 'O', Item::slimeBall });
 	addRecipe(new ItemStack(Block::musicBlock, 1),            { "###", "#X#", "###", '#', Block::planks, 'X', Item::redstone });
 	addRecipe(new ItemStack(Block::bookShelf, 1),             { "###", "XXX", "###", '#', Block::planks, 'X', Item::book });
 	addRecipe(new ItemStack(Block::blockSnow, 1),             { "##", "##", '#', Item::snowball });

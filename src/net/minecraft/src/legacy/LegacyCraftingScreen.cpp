@@ -623,7 +623,7 @@ void initStaticRecipes()
     cat1.name = "Tools & Weapons";
     cat1.iconItemId = ID_IRON_PICKAXE;
     cat1.iconDamage = 0;
-    cat1.groupCount = 13;
+    cat1.groupCount = 14;
 
     auto setup5TierTool = [&](RecipeGroup &g, const char *toolNames[5], const int_t resIds[5],
                               int_t s0, int_t s1, int_t s2, int_t s3, int_t s4, int_t s5, int_t s6, int_t s7, int_t s8,
@@ -814,6 +814,24 @@ void initStaticRecipes()
         v.ingredientCount = 2;
         v.ingredients[0] = {ID_STICK, 3, -1};
         v.ingredients[1] = {ID_STRING, 2, -1};
+    }
+
+    // G13: Lead (Java 1.6.4: "~~ ", "~O ", "  ~", string + slimeball -> 2)
+    {
+        RecipeGroup &g = cat1.groups[13];
+        g.variantCount = 1;
+        RecipeVariant &v = g.variants[0];
+        v.name = "Lead";
+        v.resultId = iId(Item::leash, 420);
+        v.resultCount = 2;
+        v.requiresWorkbench = true;
+        v.gridWidth = 3; v.gridHeight = 3;
+        v.gridItemIds[0] = ID_STRING; v.gridItemIds[1] = ID_STRING;
+        v.gridItemIds[3] = ID_STRING; v.gridItemIds[4] = ID_SLIMEBALL;
+        v.gridItemIds[8] = ID_STRING;
+        v.ingredientCount = 2;
+        v.ingredients[0] = {ID_STRING, 4, -1};
+        v.ingredients[1] = {ID_SLIMEBALL, 1, -1};
     }
 
     // ==========================================

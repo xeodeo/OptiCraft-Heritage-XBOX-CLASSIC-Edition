@@ -277,6 +277,10 @@ inline constexpr Cell kItemCells[] = {
     {"iron_horse_armor.png", 192},
     {"gold_horse_armor.png", 193},
     {"diamond_horse_armor.png", 194},
+    // Java 1.6.4 lead / name tag icons (Item::LEASH_ICON / NAME_TAG_ICON); 1.5 packs lack
+    // them and keep the game's own (the cells are in kNew152Items).
+    {"lead.png", 195},
+    {"name_tag.png", 196},
     {"string.png", 8},
     {"seeds.png", 9},
     {"apple.png", 10},
@@ -476,7 +480,7 @@ inline constexpr Cell kItemCells[] = {
 // Cells the 1.5.2 port reassigned (emerald, quartz, potatoes...): 1.2.5 uses them for something else.
 inline constexpr std::uint16_t kNew152Terrain[] = {25, 26, 27, 41, 42, 57, 58, 168, 169, 170, 171, 172, 173, 184, 185, 186, 187, 188, 189, 190, 191, 200, 201, 202, 203, 204, 215, 216, 217, 218, 219, 220, 221, 231, 232, 233, 234, 235, 236};
 // Cells the 1.5.2 port reassigned (emerald, quartz, potatoes...): 1.2.5 uses them for something else.
-inline constexpr std::uint16_t kNew152Items[] = {102, 118, 119, 120, 134, 144, 145, 146, 147, 148, 149, 150, 152, 160, 161, 162, 163, 164, 165, 166, 168, 170, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 192, 193, 194, 204, 205, 206, 207};
+inline constexpr std::uint16_t kNew152Items[] = {102, 118, 119, 120, 134, 144, 145, 146, 147, 148, 149, 150, 152, 160, 161, 162, 163, 164, 165, 166, 168, 170, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 192, 193, 194, 195, 196, 204, 205, 206, 207};
 // water_flow / lava_flow (1.5: one 2x2 texture) -> the four atlas cells 1.2.5 draws them with.
 inline constexpr Quadrant kFlowQuadrants[] = {
     {206, "water_flow.png", 0, 0},

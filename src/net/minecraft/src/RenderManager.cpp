@@ -79,6 +79,8 @@
 #include "EntityItemFrame.h"
 #include "RenderPainting.h"
 #include "RenderItemFrame.h"
+#include "EntityLeashKnot.h"
+#include "RenderLeashKnot.h"
 #include "EntityHanging.h"
 #include "EntityArrow.h"
 #include "RenderArrow.h"
@@ -236,6 +238,8 @@ void RenderManager::registerRenderers() {
     entityRenderMap[std::type_index(typeid(Entity))] = new RenderEntity();
     entityRenderMap[std::type_index(typeid(EntityPainting))] = new RenderPainting();
     entityRenderMap[std::type_index(typeid(EntityItemFrame))] = new RenderItemFrame();
+    // Java 1.6.4 RenderManager: new RenderLeashKnot().
+    entityRenderMap[std::type_index(typeid(EntityLeashKnot))] = new RenderLeashKnot();
     entityRenderMap[std::type_index(typeid(EntityArrow))] = new RenderArrow();
     entityRenderMap[std::type_index(typeid(EntitySpectralArrow))] = new RenderSpectralArrow();
     entityRenderMap[std::type_index(typeid(EntitySnowball))] = new RenderSnowball(Item::snowball->getIconFromDamage(0));
@@ -320,6 +324,7 @@ std::type_index parentEntityType(std::type_index type)
     PARENT_OF(EntityHanging, Entity);
     PARENT_OF(EntityPainting, EntityHanging);
     PARENT_OF(EntityItemFrame, EntityHanging);
+    PARENT_OF(EntityLeashKnot, EntityHanging);
     PARENT_OF(EntityArrow, Entity);
     PARENT_OF(EntitySpectralArrow, EntityArrow);
     PARENT_OF(EntitySnowball, Entity);
@@ -401,6 +406,7 @@ Render* RenderManager::getEntityRenderObject(Entity* entity) {
     RESOLVE_BASE(EntitySquid);
     RESOLVE_BASE(EntityPainting);
     RESOLVE_BASE(EntityItemFrame);
+    RESOLVE_BASE(EntityLeashKnot);
     RESOLVE_BASE(EntityHanging);
     // Subclass first: dynamic_cast to EntityArrow also matches it.
     RESOLVE_BASE(EntitySpectralArrow);

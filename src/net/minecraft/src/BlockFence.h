@@ -19,6 +19,8 @@ public:
 	bool renderAsNormalBlock() override;
 	bool getBlocksMovement(IBlockAccess *iblockaccess, int_t x, int_t y, int_t z) override;
 	int_t getRenderType() override;
+	// Java 1.6.4 BlockFence.onBlockActivated: ties the player's leashed mobs to the post.
+	bool blockActivated(World *world, int_t x, int_t y, int_t z, EntityPlayer *entityplayer) override;
 	bool canConnectFenceTo(IBlockAccess *iblockaccess, int_t x, int_t y, int_t z);
 	static bool isIdAFence(int_t blockId);
 };

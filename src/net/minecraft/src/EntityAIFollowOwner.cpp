@@ -75,6 +75,9 @@ void EntityAIFollowOwner::updateTask()
 	pathRecalcTimer = 10;
 	if (navigator->tryMoveToEntityLiving(owner, speed) || pet->getDistanceSqToEntity(owner) < 144.0)
 		return;
+	// Java 1.6.4: a leashed pet never teleports to its owner (the lead holds it).
+	if (pet->getLeashed())
+		return;
 
 	int_t baseX = MathHelper::floor_double(owner->posX) - 2;
 	int_t baseZ = MathHelper::floor_double(owner->posZ) - 2;

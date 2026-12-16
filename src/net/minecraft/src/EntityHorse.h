@@ -121,6 +121,17 @@ public:
 	void onUpdate() override;
 	void moveEntityWithHeading(float strafe, float forward) override;
 	void setAIMoveSpeed(float value) override;
+	// Java 1.6.4 leads: undead horses cannot be leashed; a stretched lead stops haystack eating.
+	bool allowLeashing() override { return !func_110256_cu() && EntityAnimal::allowLeashing(); }
+	// The horse tasks already take Java multipliers (setAIMoveSpeed scales them).
+	float taskSpeedForJavaMultiplier(float multiplier) override { return multiplier; }
+protected:
+	void func_142017_o(float distance) override
+	{
+		if (distance > 6.0f && isEatingHaystack())
+			setEatingHaystack(false);
+	}
+public:
 	void writeEntityToNBT(NBTTagCompound *tag) override;
 	void readEntityFromNBT(NBTTagCompound *tag) override;
 	// Java onSpawnWithEgg (natural spawning, world generation and spawn eggs).

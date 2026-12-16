@@ -15,7 +15,8 @@ public:
 
     void setDirection(int dir);
     void onUpdate() override;
-    bool onValidSurface();
+    // virtual: Java 1.6.4 EntityLeashKnot overrides it (fence post instead of a wall).
+    virtual bool onValidSurface();
     bool canBeCollidedWith() override;
     bool func_85031_j(Entity *entity) override;
     bool attackEntityFrom(const DamageSource &source, float damage) override;

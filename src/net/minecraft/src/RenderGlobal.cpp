@@ -62,6 +62,7 @@
 #include "EntityReddustFX.h"
 #include "EntitySnowShovelFX.h"
 #include "EntityHeartFX.h"
+#include "EntityLiving.h"
 #include "EntityAuraFX.h"
 #include "EntitySoulFX.h"
 #include "EntityBreakingFX.h"
@@ -644,6 +645,17 @@ void RenderGlobal::setAllRenderersVisible()
 	}
 }
 
+// Java 1.6.4 RenderGlobal.renderEntities: a leashed mob off screen is still drawn when its
+// holder is on screen, so the rope does not vanish. Only leashed mobs pay the lookup.
+static bool leashHolderInFrustum(Entity *entity, ICamera *icamera)
+{
+	EntityLiving *mob = EntityLiving::asLiving(entity);
+	if (mob == nullptr || !mob->getLeashed())
+		return false;
+	Entity *holder = mob->getLeashedToEntity();
+	return holder != nullptr && icamera->isBoundingBoxInFrustum(holder->boundingBox);
+}
+
 void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 {
 	if (renderEntitiesStartupCounter > 0)
@@ -800,7 +812,8 @@ void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 			reportEntity(entity1, "range");
 			continue;
 		}
-		if (!entity1->ignoreFrustumCheck && !icamera->isBoundingBoxInFrustum(entity1->boundingBox))
+		if (!entity1->ignoreFrustumCheck && !icamera->isBoundingBoxInFrustum(entity1->boundingBox) &&
+			!leashHolderInFrustum(entity1, icamera))
 		{
 #if PLATFORM_PS2 && MC_LOG_LEVEL > 2
 			platformProfileEntityCull(PlatformEntityCullReason::Frustum);

@@ -27,6 +27,8 @@
 #include "ItemBucket.h"
 #include "ItemMinecart.h"
 #include "ItemSaddle.h"
+#include "ItemLeash.h"
+#include "ItemNameTag.h"
 #include "ItemRedstone.h"
 #include "ItemSnowball.h"
 #include "ItemBoat.h"
@@ -242,6 +244,8 @@ Item* Item::recordWait = nullptr;
 Item* Item::horseArmorIron = nullptr;
 Item* Item::horseArmorGold = nullptr;
 Item* Item::horseArmorDiamond = nullptr;
+Item* Item::leash = nullptr;
+Item* Item::nameTag = nullptr;
 
 Item::Item(int i) {
     maxStackSize = 64;
@@ -713,6 +717,10 @@ void Item::initItems() {
     horseArmorIron = (new Item(161))->setIconIndex(HORSE_ARMOR_IRON_ICON)->setItemName("horsearmormetal")->setMaxStackSize(1);
     horseArmorGold = (new Item(162))->setIconIndex(HORSE_ARMOR_GOLD_ICON)->setItemName("horsearmorgold")->setMaxStackSize(1);
     horseArmorDiamond = (new Item(163))->setIconIndex(HORSE_ARMOR_DIAMOND_ICON)->setItemName("horsearmordiamond")->setMaxStackSize(1);
+    // Java 1.6.4 Item.java:324-325 (leash "Lead" and nameTag, stacks of 64; names from the
+    // 1.6.4 .lang files, item.leash.name / item.nameTag.name in every language).
+    leash = (new ItemLeash(164))->setIconIndex(LEASH_ICON)->setItemName("leash");
+    nameTag = (new ItemNameTag(165))->setIconIndex(NAME_TAG_ICON)->setItemName("nameTag");
     NewFeatures::registerItems();
     StatList::initItemStats(); // func_25151_b
 }

@@ -289,12 +289,17 @@ public:
     static Item* horseArmorIron;
     static Item* horseArmorGold;
     static Item* horseArmorDiamond;
+    static Item* leash;   // Java 1.6.4 id 420
+    static Item* nameTag; // Java 1.6.4 id 421
     // Cells of gui/items.png that 1.5.2 left empty, filled with the 1.6.4 icons
     // by scripts/port164/add_horse_assets.py (also kept by downloaded packs:
     // TexDlTables::kNew152Items).
     static constexpr int HORSE_ARMOR_IRON_ICON = 192;
     static constexpr int HORSE_ARMOR_GOLD_ICON = 193;
     static constexpr int HORSE_ARMOR_DIAMOND_ICON = 194;
+    // Java 1.6.4 lead / name_tag icons, in cells the 1.5.2 items.png left empty.
+    static constexpr int LEASH_ICON = 195;
+    static constexpr int NAME_TAG_ICON = 196;
 
     union
     {

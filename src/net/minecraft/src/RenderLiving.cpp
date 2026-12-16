@@ -12,6 +12,7 @@
 #if PLATFORM_OPTIFINE_RANDOM_MOBS
 #include "RandomMobs.h"
 #endif
+#include "RenderLeashKnot.h"
 #include "client/Minecraft.h"
 #include "platform/RenderAPI.h"
 
@@ -252,6 +253,8 @@ void RenderLiving::doRenderLiving(EntityLivingBase* entityliving, double d, doub
     resetLivingRenderGLState();
     passSpecialRender(entityliving, d, d1, d2);
     resetLivingRenderGLState();
+    // Java 1.6.4 RenderLiving.doRenderLiving: the lead rope after the mob (func_110827_b).
+    RenderLeashKnot::renderLeash(entityliving, d, d1, d2, f, f1);
 }
 
 void RenderLiving::translateEntity(EntityLivingBase* entityliving, double d, double d1, double d2) {
@@ -322,7 +325,8 @@ void RenderLiving::passSpecialRender(EntityLivingBase* entityliving, double d, d
     }
     // Java 1.5.2 RenderLiving.java:303-348 - render CustomName nameplate when always-visible or looked at.
     if (entityliving != nullptr && renderManager != nullptr && entityliving != renderManager->livingPlayer &&
-        !entityliving->isInvisible() && entityliving->hasCustomNameTag())
+        !entityliving->isInvisible() && entityliving->riddenByEntity == nullptr && // Java 1.6.4 func_110813_b
+        entityliving->hasCustomNameTag())
     {
         Minecraft* mc = Minecraft::getMinecraft();
         const bool lookedAt = (mc != nullptr &&

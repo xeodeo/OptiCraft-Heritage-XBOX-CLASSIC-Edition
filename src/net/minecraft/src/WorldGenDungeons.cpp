@@ -102,9 +102,9 @@ bool WorldGenDungeons::generate(World *world, Random &random, int_t i, int_t j, 
 
 const std::vector<WeightedRandomChestContent> &WorldGenDungeons::dungeonChestLoot()
 {
-	// Java 1.6.4 WorldGenDungeons.field_111189_a. The name tag entry
-	// (Item.nameTag, 1-1, weight 10) waits for the name tag phase of the 1.6.4
-	// port; until then these weights add up to 10 less than Java's.
+	// Java 1.6.4 WorldGenDungeons.field_111189_a, same order and weights (the
+	// order matters: the chest rolls walk this list). Dungeons are the only place
+	// name tags come from in 1.6.4.
 	static const std::vector<WeightedRandomChestContent> loot = {
 		WeightedRandomChestContent(Item::saddle->shiftedIndex, 0, 1, 1, 10),
 		WeightedRandomChestContent(Item::ingotIron->shiftedIndex, 0, 1, 4, 10),
@@ -117,6 +117,7 @@ const std::vector<WeightedRandomChestContent> &WorldGenDungeons::dungeonChestLoo
 		WeightedRandomChestContent(Item::redstone->shiftedIndex, 0, 1, 4, 10),
 		WeightedRandomChestContent(Item::record13->shiftedIndex, 0, 1, 1, 10),
 		WeightedRandomChestContent(Item::recordCat->shiftedIndex, 0, 1, 1, 10),
+		WeightedRandomChestContent(Item::nameTag->shiftedIndex, 0, 1, 1, 10),
 		WeightedRandomChestContent(Item::horseArmorGold->shiftedIndex, 0, 1, 1, 2),
 		WeightedRandomChestContent(Item::horseArmorIron->shiftedIndex, 0, 1, 1, 5),
 		WeightedRandomChestContent(Item::horseArmorDiamond->shiftedIndex, 0, 1, 1, 1)

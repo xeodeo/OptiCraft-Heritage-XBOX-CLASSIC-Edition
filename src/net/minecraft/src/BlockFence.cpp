@@ -1,4 +1,5 @@
 #include "BlockFence.h"
+#include "ItemLeash.h"
 
 #include "AxisAlignedBB.h"
 #include "IBlockAccess.h"
@@ -125,4 +126,14 @@ bool BlockFence::isIdAFence(int_t blockId)
 {
 	return (Block::fence != nullptr && blockId == Block::fence->blockID) ||
 	       (Block::netherFence != nullptr && blockId == Block::netherFence->blockID);
+}
+
+bool BlockFence::blockActivated(World *world, int_t x, int_t y, int_t z, EntityPlayer *entityplayer)
+{
+	// Java returns true on the client for every click, which in 1.6 also stopped blocks being
+	// placed against fences. Here a click only counts when it ties something, so placing on
+	// fences keeps working; in multiplayer the client just predicts it (the server ties).
+	if (world->multiplayerWorld)
+		return ItemLeash::hasLeashedMobsNear(entityplayer, world, x, y, z);
+	return ItemLeash::tieLeashedMobsToFence(entityplayer, world, x, y, z);
 }

@@ -2,6 +2,7 @@
 #include "mods/adminmode/AdminHooks.h"
 #include "EnchantmentProtection.h"
 #include "java/Arithmetic.h"
+#include "java/System.h"
 
 #include <cmath>
 #include <string>
@@ -1483,7 +1484,31 @@ void Entity::writeToNBT(NBTTagCompound *nbttagcompound)
 	nbttagcompound->setShort("Fire", JavaArithmetic::shortFromBits(static_cast<ushort_t>(fire)));
 	nbttagcompound->setShort("Air", JavaArithmetic::shortFromBits(static_cast<ushort_t>(getAir())));
 	nbttagcompound->setBoolean("OnGround", onGround);
+	// Java 1.6.4 Entity.writeToNBT; 1.5.2 ignores these keys when it opens the world.
+	nbttagcompound->setLong("UUIDMost", getUniqueIDMost());
+	nbttagcompound->setLong("UUIDLeast", getUniqueIDLeast());
 	writeEntityToNBT(nbttagcompound);
+}
+
+void Entity::ensureUniqueID()
+{
+	if (uniqueIDMost != 0 || uniqueIDLeast != 0)
+		return;
+	// java.util.UUID.randomUUID (version 4). Own splitmix64 stream seeded from the clock:
+	// using the entity/world Random would shift mob and terrain rolls.
+	static std::uint64_t state = 0;
+	if (state == 0)
+		state = static_cast<std::uint64_t>(System::nanoTime()) ^ 0x9E3779B97F4A7C15ULL;
+	auto next = []() {
+		std::uint64_t z = (state += 0x9E3779B97F4A7C15ULL);
+		z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ULL;
+		z = (z ^ (z >> 27)) * 0x94D049BB133111EBULL;
+		return z ^ (z >> 31);
+	};
+	const std::uint64_t most = (next() & ~0xF000ULL) | 0x4000ULL;
+	const std::uint64_t least = (next() & 0x3FFFFFFFFFFFFFFFULL) | 0x8000000000000000ULL;
+	uniqueIDMost = static_cast<std::int64_t>(most);
+	uniqueIDLeast = static_cast<std::int64_t>(least);
 }
 
 void Entity::readFromNBT(NBTTagCompound *nbttagcompound)
@@ -1506,6 +1531,11 @@ void Entity::readFromNBT(NBTTagCompound *nbttagcompound)
 	fire = nbttagcompound->getShort("Fire");
 	setAir(nbttagcompound->getShort("Air"));
 	onGround = nbttagcompound->getBoolean("OnGround");
+	if (nbttagcompound->hasKey("UUIDMost") && nbttagcompound->hasKey("UUIDLeast"))
+	{
+		uniqueIDMost = nbttagcompound->getLong("UUIDMost");
+		uniqueIDLeast = nbttagcompound->getLong("UUIDLeast");
+	}
 	setPosition(posX, posY, posZ);
 	setRotation(rotationYaw, rotationPitch);
 	readEntityFromNBT(nbttagcompound);

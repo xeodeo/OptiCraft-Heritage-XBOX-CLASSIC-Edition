@@ -502,6 +502,18 @@ void ItemStack::setItemName(const std::string& name) {
     stackTagCompound->getCompoundTag("display")->setString("Name", name);
 }
 
+void ItemStack::func_135074_t() {
+    if (stackTagCompound == nullptr || !stackTagCompound->hasKey("display"))
+        return;
+    NBTTagCompound* display = stackTagCompound->getCompoundTag("display");
+    display->removeTag("Name");
+    if (display->hasNoTags()) {
+        stackTagCompound->removeTag("display");
+        if (stackTagCompound->hasNoTags())
+            setTagCompound(nullptr);
+    }
+}
+
 bool ItemStack::hasDisplayName() const {
     if (stackTagCompound == nullptr)
         return false;

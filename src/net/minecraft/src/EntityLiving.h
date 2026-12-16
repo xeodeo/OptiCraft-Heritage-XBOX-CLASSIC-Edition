@@ -135,6 +135,19 @@ public:
 	bool getAlwaysRenderNameTag() const override;
 	void refreshCustomNameCache();
 
+	// Java 1.6.4 EntityLiving leads (bodies in EntityLivingLeash.cpp, phase 4).
+	void onUpdate() override;
+	// The lead half of Java's final EntityLiving.interactFirst; EntityPlayer calls it before
+	// interact(). True = the click was used by the lead.
+	bool interactFirstLeash(EntityPlayer *player);
+	virtual void updateLeashedState(); // func_110159_bB
+	void clearLeashed(bool sendPacket, bool dropLead);
+	virtual bool allowLeashing();
+	bool getLeashed() const { return isLeashed; }
+	Entity *getLeashedToEntity() const;
+	void setLeashedToEntity(Entity *holder, bool sendPacket);
+	void func_110163_bv() { persistenceRequired = true; }
+
 	static int_t getArmorPosition(ItemStack *stack);
 	static Item *getArmorItemForSlot(int_t slot, int_t tier);
 	static const float enchantmentProbability[4];
@@ -179,6 +192,17 @@ protected:
 
 private:
 	Entity *currentTarget;
+
+	// Lead holder by entity id, not pointer: entities are deleted when they leave the world
+	// (Java's GC kept them alive), so a raw pointer could dangle. Same idea as attackTargetEntityId.
+	bool isLeashed = false;
+	int_t leashedToEntityId = -1;
+	// Java field_110170_bx: the saved "Leash" tag, resolved on the first tick (recreateLeash).
+	struct PendingLeash { bool pending = false; bool hasUUID = false; std::int64_t most = 0, least = 0; bool hasXYZ = false; int_t x = 0, y = 0, z = 0; };
+	PendingLeash pendingLeash;
+	void recreateLeash();
+	void writeLeashToNBT(NBTTagCompound *nbttagcompound);
+	void readLeashFromNBT(NBTTagCompound *nbttagcompound);
 
 protected:
 	int_t numTicksToChaseTarget;
