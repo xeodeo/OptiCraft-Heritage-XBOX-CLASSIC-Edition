@@ -32,7 +32,7 @@
 namespace translator189
 {
 
-constexpr int kNativeProtocol = 29;
+constexpr int kNativeProtocol = 61;
 constexpr int kTargetProtocol = 47;
 
 // 1.8.9 play packet ids we translate (S->C).
@@ -168,7 +168,9 @@ enum Native125 : uint8_t
 	kNStatistic = 0xC8,
 	kNPlayerList = 0xC9,
 	kNAbilities = 0xCA,
+	kNClientCommand = 0xCD,
 	kNPlugin = 0xFA,
+	kNSharedKey = 0xFC,
 	kNKick = 0xFF,
 };
 

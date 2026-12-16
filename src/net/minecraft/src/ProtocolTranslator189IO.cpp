@@ -26,7 +26,9 @@
 #include "Item.h"
 #include "MicrosoftAccount.h"
 #include "Packet.h"
-#include "protocol/Legacy29Bridge.h"
+#include "Packet2ClientProtocol.h"
+#include "Packet205ClientCommand.h"
+#include "protocol/JavaNettyPipeline.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "java/JavaNetwork.h"
 #include "platform/Log.h"
@@ -417,46 +419,25 @@ bool Translator189Connection::appendDecoded(translator189::ClientboundOut &bout)
 {
 	for (const translator189::NativePacket &np : bout.packets)
 	{
-		protocol::decodeNative29ToPackets61(np.id, np.payload.data(), np.payload.size(), pending_);
+		protocol::decodeWire61Packet(np.id, np.payload.data(), np.payload.size(), pending_);
 	}
 	for (const translator189::ConvertedChunk &chunk : bout.chunks)
 	{
-		// Prechunk first, but only for ground-up columns: the native
-		// pre-chunk handler is what materializes the column
-		// (WorldClient::doPreChunk -> ChunkProviderClient::prepareChunk) and
-		// protocol 29 servers announce every full column that way.
-		//
-		// A delta column (groundUp=false: 1.8 sends section/light updates
-		// this way) must arrive WITHOUT one: prepareChunk discards the
-		// existing Chunk first, and the delta only carries the sections in
-		// its mask, so the rest of the terrain would vanish. The native
-		// Packet51 handler merges deltas into the loaded column on its own.
-		if (chunk.groundUp)
-		{
-			translator189::Writer pre;
-			pre.i32(chunk.x);
-			pre.i32(chunk.z);
-			pre.u8(1);
-			protocol::decodeNative29ToPackets61(translator189::kNPreChunk, pre.b.data(), pre.b.size(), pending_);
-		}
-		// ...then the map chunk with the zlib payload the native
-		// Packet51 decoder inflates itself (keeping every platform's
-		// deferred/import profile intact).
-		std::vector<uint8_t> raw = chunk.raw;
-		raw.insert(raw.end(), chunk.biome.begin(), chunk.biome.end());
-		std::vector<uint8_t> comp;
-		if (!zlibCompress(raw, comp))
-			throw std::runtime_error("1.8.9->1.2.5 chunk compress failed");
-		translator189::Writer map;
-		map.i32(chunk.x);
-		map.i32(chunk.z);
-		map.u8(chunk.groundUp ? 1 : 0);
-		map.i16(static_cast<int16_t>(chunk.primary));
-		map.i16(static_cast<int16_t>(chunk.add));
-		map.i32(static_cast<int32_t>(comp.size()));
-		map.i32(0); // field_48178_h: unused by the port, still on the wire
-		map.raw(comp);
-		protocol::decodeNative29ToPackets61(translator189::kNMapChunk, map.b.data(), map.b.size(), pending_);
+		const auto perfT0 = std::chrono::steady_clock::now();
+		// Java 1.5.2 (proto 61): Packet51MapChunk::setDecoded hands raw section bytes directly
+		// to NetClientHandler without an extra zlib compress/decompress round-trip or Packet50.
+		protocol::enqueueChunkColumn61(pending_, chunk.x, chunk.z, chunk.groundUp, chunk.primary,
+		                               chunk.add, chunk.raw,
+		                               chunk.biome.empty() ? nullptr : chunk.biome.data());
+		static unsigned s_perfN = 0;
+		static long long s_perfUs = 0;
+		s_perfUs += std::chrono::duration_cast<std::chrono::microseconds>(
+		                std::chrono::steady_clock::now() - perfT0)
+		                .count();
+		if (++s_perfN % 50 == 0)
+			MC_LOG_WARN("chunkperf", "emit-189 n=%u avg=%.3fms total=%.1fms\n", s_perfN,
+			            static_cast<double>(s_perfUs) / (1000.0 * s_perfN),
+			            static_cast<double>(s_perfUs) / 1000.0);
 	}
 	return !pending_.empty();
 }
@@ -465,22 +446,18 @@ bool Translator189Connection::writeTranslated(Packet *packet, std::ostream &os)
 {
 	if (packet == nullptr)
 		return false;
-	std::vector<uint8_t> bytes;
-	if (!protocol::encodePacket61ToWire29Bytes(packet, bytes) || bytes.empty())
-		return true; // 61-only packet ignored by legacy 1.8.9 adapter
-	const uint8_t nativeId = bytes[0];
-	const uint8_t *payload = bytes.data() + 1;
-	const std::size_t len = bytes.size() - 1;
+	const int pid = packet->getPacketId();
 
 	const int stage = session_.stage.load(std::memory_order_acquire);
 	if (stage == static_cast<int>(translator189::Session189::Stage::Idle) &&
-	    nativeId == translator189::kNHandshake)
+	    pid == 2)
 	{
-		// Open the 1.8.9 login: handshake + Login Start carry the
-		// username the native handshake packet holds.
-		translator189::Cursor c(payload, len);
-		const std::string username = c.str125(64);
-		if (!c.ok || c.left != 0 || username.empty())
+		// Java 1.5.2 (proto 61): read username directly from Packet2ClientProtocol.
+		std::string username = static_cast<Packet2ClientProtocol *>(packet)->username;
+		const std::size_t semi = username.find(';');
+		if (semi != std::string::npos)
+			username.resize(semi);
+		if (username.empty())
 			throw std::runtime_error("Bad native handshake packet");
 		session_.username = username;
 		const std::vector<uint8_t> hs =
@@ -499,6 +476,19 @@ bool Translator189Connection::writeTranslated(Packet *packet, std::ostream &os)
 		    std::memory_order_release);
 		return true;
 	}
+
+	// Proto-61 client packets unused by 1.8.9 (auto-complete, client info, shared key, login-ready 205(0)).
+	if (pid == 203 || pid == 204 || pid == 252)
+		return true;
+	if (pid == 205 && static_cast<Packet205ClientCommand *>(packet)->forceRespawn != 1)
+		return true;
+
+	std::vector<uint8_t> bytes;
+	if (!protocol::encodePacket61ToWire61Bytes(packet, bytes) || bytes.empty())
+		return true;
+	const uint8_t nativeId = bytes[0];
+	const uint8_t *payload = bytes.data() + 1;
+	const std::size_t len = bytes.size() - 1;
 
 	std::vector<std::vector<uint8_t>> frames;
 	// Note: translateServerbound owns the Idle/Login swallow rules; the
