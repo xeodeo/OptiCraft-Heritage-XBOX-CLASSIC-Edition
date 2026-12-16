@@ -60,7 +60,12 @@ void WeightedRandomChestContent::generateChestContents(
 
 		const int_t minCount = chosen->theMinimumChanceToGenerateItem;
 		const int_t maxCount = chosen->theMaximumChanceToGenerateItem;
-		const int_t count = minCount + (maxCount > minCount ? random.nextInt(maxCount - minCount + 1) : 0);
+		// Java 1.5.2 always draws nextInt(max - min + 1), also when it is
+		// nextInt(1) for a fixed count (saddles, records, armour...). Skipping
+		// that draw left the population RNG one step behind after every such
+		// roll, so everything placed later in the chunk (more dungeons, ores,
+		// trees) differed from the same seed in Java.
+		const int_t count = minCount + random.nextInt(maxCount - minCount + 1);
 		if (count <= 0)
 			continue;
 
