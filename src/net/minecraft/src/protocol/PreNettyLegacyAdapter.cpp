@@ -1,10 +1,14 @@
 #include "protocol/PreNettyLegacyAdapter.h"
 
 #include "EncryptionAdapter_189.h"
+#include "EntityList.h"
 #include "MicrosoftAccount.h"
+#include "NBTTagCompound.h"
 #include "Packet.h"
+#include "Packet205ClientCommand.h"
+#include "Packet2ClientProtocol.h"
 #include "protocol/JavaNettyPipeline.h"
-#include "protocol/Legacy29Bridge.h"
+#include "protocol/Legacy29Bridge.h" // encodePacket61ToWire29Bytes: pre-1.3 servers speak 28/29
 #include "protocol/PreFlatteningMappings.h"
 #include "protocol/ProtocolRegistry.h"
 #include "protocol/WireCodec.h"
@@ -18,6 +22,33 @@ namespace protocol
 {
 namespace
 {
+
+// Java 1.5.2 (proto 61, Packet29DestroyEntity): u8 count (max 127) + i32 ids.
+void appendDestroy61(const std::vector<int32_t> &ids, std::deque<std::unique_ptr<Packet>> &out)
+{
+	for (std::size_t off = 0; off < ids.size(); off += 127)
+	{
+		const std::size_t batch = (ids.size() - off) < 127 ? (ids.size() - off) : 127;
+		ByteWriter w;
+		w.u8(static_cast<uint8_t>(batch));
+		for (std::size_t j = 0; j < batch; j++)
+			w.i32(ids[off + j]);
+		decodeWire61Packet(29, w.buf.data(), w.buf.size(), out);
+	}
+}
+
+// Java 1.5.2 (proto 61, Packet53BlockChange): u16 block id, so ids >= 256 need no Packet52.
+void appendBlockChange61(int32_t x, uint8_t y, int32_t z, uint16_t id, uint8_t meta,
+                         std::deque<std::unique_ptr<Packet>> &out)
+{
+	ByteWriter w;
+	w.i32(x);
+	w.u8(y);
+	w.i32(z);
+	w.u16(static_cast<uint16_t>(id & 0xFFF));
+	w.u8(static_cast<uint8_t>(meta & 0xF));
+	decodeWire61Packet(53, w.buf.data(), w.buf.size(), out);
+}
 
 bool readBe16(std::istream &is, uint16_t &out)
 {
@@ -105,7 +136,9 @@ bool PreNettyLegacyAdapter::pollEncryptionActivated()
 
 void PreNettyLegacyAdapter::pushNative(uint8_t id, const std::vector<uint8_t> &payload)
 {
-	decodeNative29ToPackets61(id, payload.data(), payload.size(), pending_);
+	// Every emitter below writes Java 1.5.2 (protocol 61) wire layouts directly, whatever
+	// the source protocol (14..78) of the server.
+	decodeWire61Packet(id, payload.data(), payload.size(), pending_);
 }
 
 void PreNettyLegacyAdapter::pushKick(const std::string &msg)
@@ -201,17 +234,15 @@ bool PreNettyLegacyAdapter::readWireSlot(std::istream &is, ByteWriter &nativeSlo
 	nativeSlotOut.i16(m.id);
 	nativeSlotOut.u8(count);
 	nativeSlotOut.i16(m.damage);
-	if (nativeItemWantsNbtSafe(m.id))
+	// Java 1.5.2 (proto 61, Packet.readItemStack): the NBT length follows every stack.
+	if (!nbtBlob.empty())
 	{
-		if (!nbtBlob.empty())
-		{
-			nativeSlotOut.i16(static_cast<int16_t>(nbtBlob.size()));
-			nativeSlotOut.bytes(nbtBlob);
-		}
-		else
-		{
-			nativeSlotOut.i16(-1);
-		}
+		nativeSlotOut.i16(static_cast<int16_t>(nbtBlob.size()));
+		nativeSlotOut.bytes(nbtBlob);
+	}
+	else
+	{
+		nativeSlotOut.i16(-1);
 	}
 	return true;
 }
@@ -271,7 +302,22 @@ bool PreNettyLegacyAdapter::skipWireMetadata(std::istream &is, std::vector<uint8
 		}
 		case 5:
 		{
-			if (!readWireSlot(is, w)) return false;
+			if (targetProto_ >= 39)
+			{
+				if (!readWireSlot(is, w)) return false;
+				break;
+			}
+			// Up to 1.2.5 the watcher stack is a fixed id/count/damage triple (no -1, no
+			// NBT); Java 1.5.2 (proto 61) reads a full ItemStack there.
+			uint16_t sid = 0, sdmg = 0;
+			uint8_t scnt = 0;
+			if (!readBe16(is, sid) || !readByte(is, scnt) || !readBe16(is, sdmg)) return false;
+			if (static_cast<int16_t>(sid) <= 0)
+				w.i16(-1);
+			else
+			{
+				w.u16(sid); w.u8(scnt); w.u16(sdmg); w.i16(-1);
+			}
 			break;
 		}
 		case 6:
@@ -355,7 +401,7 @@ bool PreNettyLegacyAdapter::convertPreAnvilChunk(int32_t x, int16_t y, int32_t z
 				}
 			}
 		}
-		enqueueNativeChunkColumn(pending_, x >> 4, z >> 4, true, 0x00FF, 0, out, nullptr);
+		enqueueChunkColumn61(pending_, x >> 4, z >> 4, true, 0x00FF, 0, out, nullptr);
 		return true;
 	}
 
@@ -371,13 +417,9 @@ bool PreNettyLegacyAdapter::convertPreAnvilChunk(int32_t x, int16_t y, int32_t z
 				const std::size_t srcIdx = (lx * lZ + lz) * hY + ly;
 				const MappedBlock mb =
 				    mapPreFlatteningBlock(srcIds[srcIdx], readNibble(srcMeta, srcIdx));
-				ByteWriter w;
-				w.i32(x + static_cast<int32_t>(lx));
-				w.u8(static_cast<uint8_t>(y + static_cast<int32_t>(ly)));
-				w.i32(z + static_cast<int32_t>(lz));
-				w.u8(static_cast<uint8_t>(mb.id & 0xFF));
-				w.u8(mb.meta);
-				pushNative(53, w.buf);
+				appendBlockChange61(x + static_cast<int32_t>(lx),
+				                    static_cast<uint8_t>(y + static_cast<int32_t>(ly)),
+				                    z + static_cast<int32_t>(lz), mb.id, mb.meta, pending_);
 			}
 		}
 	}
@@ -390,9 +432,7 @@ bool PreNettyLegacyAdapter::convertAnvilChunk(int32_t cx, int32_t cz, bool groun
 {
 	if (groundUp && primary == 0)
 	{
-		ByteWriter pre;
-		pre.i32(cx); pre.i32(cz); pre.u8(0);
-		pushNative(50, pre.buf);
+		enqueueChunkUnload61(pending_, cx, cz); // Java 1.5.2 (proto 61): no Packet50
 		return true;
 	}
 	int secC = 0, addC = 0;
@@ -480,8 +520,8 @@ bool PreNettyLegacyAdapter::convertAnvilChunk(int32_t cx, int32_t cz, bool groun
 		for (int i = 0; i < 256; ++i)
 			biomes[i] = mapBiomeTo125(srcBiomes[i]);
 	}
-	enqueueNativeChunkColumn(pending_, cx, cz, groundUp, primary, outAddMask, col,
-	                         groundUp ? biomes : nullptr);
+	enqueueChunkColumn61(pending_, cx, cz, groundUp, primary, outAddMask, col,
+	                     groundUp ? biomes : nullptr);
 	return true;
 }
 
@@ -539,8 +579,10 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			}
 			else // 1.3.2..1.6.4 (39..78)
 			{
+				// 1.3+ Packet1Login has no username (Java 1.5.2 Packet1Login.readPacketData):
+				// reading one here misaligned every 1.3.2-1.6.4 login.
 				uint8_t mb = 0, db = 0, dfb = 0, hb = 0, mp = 0;
-				if (!readWireString16(is, user) || !readWireString16(is, level) ||
+				if (!readWireString16(is, level) ||
 				    !readByte(is, mb) || !readByte(is, db) || !readByte(is, dfb) ||
 				    !readByte(is, hb) || !readByte(is, mp))
 					return nullptr;
@@ -552,12 +594,12 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 
 			dimension_.store(dim, std::memory_order_release);
 			stage_.store(static_cast<int>(Stage::Play), std::memory_order_release);
+			// Java 1.5.2 (proto 61, Packet1Login): no username, byte mode and dimension.
 			ByteWriter w;
 			w.i32(eid);
-			w.str16BE(username_.empty() ? user : username_);
 			w.str16BE(level.empty() ? "default" : level);
-			w.i32(mode == 1 ? 1 : 0);
-			w.i32(dim);
+			w.u8(mode == 1 ? 1 : 0);
+			w.i8(static_cast<int8_t>(dim));
 			w.u8(diff);
 			w.u8(128);
 			w.u8(maxP);
@@ -568,8 +610,10 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 		{
 			std::string hash;
 			if (!readWireString16(is, hash)) return nullptr;
-			ByteWriter w; w.str16BE(hash);
-			pushNative(2, w.buf);
+			// Java 1.5.2 (proto 61): an empty Packet252SharedKey makes NetClientHandler send
+			// Packet205(0), which writeTranslated turns into this server's own Packet1Login.
+			ByteWriter w; w.i16(0); w.i16(0);
+			pushNative(252, w.buf);
 			break;
 		}
 		case 0xFD: // Encryption KeyRequest S->C (1.3.2..1.6.4)
@@ -620,8 +664,8 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			// Request NetworkManager::enableEncryption(); also enqueue synthetic Handshake("-")
 			// so NetClientHandler proceeds cleanly once AES-128-CFB8 is enabled.
 			encryptionActivated_ = true;
-			ByteWriter w; w.str16BE("-");
-			pushNative(2, w.buf);
+			ByteWriter w; w.i16(0); w.i16(0); // Java 1.5.2 (proto 61): empty Packet252
+			pushNative(252, w.buf);
 			// Send ClientStatuses (0xCD, payload 0 = initial login) in the writeTranslated
 			// path when native Packet1Login arrives (now running encrypted).
 			return nullptr;
@@ -643,7 +687,7 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			if (!readBe64(is, worldAge)) return nullptr;
 			if (targetProto_ >= 47) { if (!readBe64(is, dayTime)) return nullptr; }
 			else dayTime = worldAge;
-			ByteWriter w; w.i64(dayTime);
+			ByteWriter w; w.i64(worldAge); w.i64(dayTime); // Java 1.5.2 (proto 61, Packet4)
 			pushNative(4, w.buf);
 			break;
 		}
@@ -661,7 +705,13 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			{
 				uint16_t item = 0, dmg = 0;
 				if (!readBe16(is, item) || !readBe16(is, dmg)) return nullptr;
-				w.u16(item); w.u16(dmg);
+				// Java 1.5.2 (proto 61, Packet5): a full ItemStack instead of id + damage.
+				if (static_cast<int16_t>(item) < 0)
+					w.i16(-1);
+				else
+				{
+					w.u16(item); w.u8(1); w.u16(dmg); w.i16(-1);
+				}
 			}
 			pushNative(5, w.buf);
 			break;
@@ -769,14 +819,16 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			    !readBe32(is, x) || !readBe32(is, y) || !readBe32(is, z) ||
 			    !readByte(is, yaw) || !readByte(is, pitch) || !readBe16(is, item))
 				return nullptr;
+			std::vector<uint8_t> meta;
 			if (targetProto_ >= 39)
 			{
-				std::vector<uint8_t> skip;
-				if (!skipWireMetadata(is, &skip)) return nullptr;
+				if (!skipWireMetadata(is, &meta)) return nullptr;
 			}
 			ByteWriter w;
 			w.i32(eid); w.str16BE(truncateUtf8Safe(name, 16)); w.i32(x); w.i32(y); w.i32(z);
 			w.u8(yaw); w.u8(pitch); w.u16(item);
+			// Java 1.5.2 (proto 61, Packet20): trailing DataWatcher list.
+			if (meta.empty()) w.u8(0x7F); else w.bytes(meta);
 			pushNative(20, w.buf);
 			break;
 		}
@@ -789,10 +841,25 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			    !readBe32(is, x) || !readBe32(is, y) || !readBe32(is, z) ||
 			    !readByte(is, rot) || !readByte(is, pit) || !readByte(is, rol))
 				return nullptr;
+			// Java 1.5.2 (proto 61) has no Packet21: Packet23(type 2) + watcher slot 10.
 			ByteWriter w;
-			w.i32(eid); w.u16(id16); w.u8(cnt); w.u16(dmg);
-			w.i32(x); w.i32(y); w.i32(z); w.u8(rot); w.u8(pit); w.u8(rol);
-			pushNative(21, w.buf);
+			w.i32(eid); w.u8(2); w.i32(x); w.i32(y); w.i32(z);
+			w.i8(0); w.i8(0); w.i32(1);
+			w.i16(static_cast<int16_t>((static_cast<int32_t>(static_cast<int8_t>(rot)) * 8000) / 128));
+			w.i16(static_cast<int16_t>((static_cast<int32_t>(static_cast<int8_t>(pit)) * 8000) / 128));
+			w.i16(static_cast<int16_t>((static_cast<int32_t>(static_cast<int8_t>(rol)) * 8000) / 128));
+			pushNative(23, w.buf);
+			ByteWriter mw;
+			mw.i32(eid);
+			mw.u8(static_cast<uint8_t>((5u << 5) | 10u));
+			if (static_cast<int16_t>(id16) < 0)
+				mw.i16(-1);
+			else
+			{
+				mw.u16(id16); mw.u8(cnt); mw.u16(dmg); mw.i16(-1);
+			}
+			mw.u8(0x7F);
+			pushNative(40, mw.buf);
 			break;
 		}
 		case 0x16: // Collect
@@ -810,15 +877,27 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			if (!readBe32(is, eid) || !readByte(is, type) ||
 			    !readBe32(is, x) || !readBe32(is, y) || !readBe32(is, z))
 				return nullptr;
-			if (targetProto_ >= 61) { uint8_t pit = 0, yaw = 0; if (!readByte(is, pit) || !readByte(is, yaw)) return nullptr; }
+			uint8_t pit = 0, yaw = 0;
+			if (targetProto_ >= 61) { if (!readByte(is, pit) || !readByte(is, yaw)) return nullptr; }
 			if (!readBe32(is, data)) return nullptr;
-			ByteWriter w; w.i32(eid); w.u8(type); w.i32(x); w.i32(y); w.i32(z); w.i32(data);
+			uint16_t vx = 0, vy = 0, vz = 0;
 			if (data > 0)
 			{
-				uint16_t vx = 0, vy = 0, vz = 0;
 				if (!readBe16(is, vx) || !readBe16(is, vy) || !readBe16(is, vz)) return nullptr;
-				w.u16(vx); w.u16(vy); w.u16(vz);
 			}
+			// Java 1.5.2 (proto 61, Packet23): pitch/yaw before the thrower; one minecart type
+			// with the variant in the data (1.5), falling blocks as type 70 with id | meta << 16.
+			// Older servers number those differently (what Legacy29Bridge used to remap).
+			uint8_t type61 = type;
+			int32_t data61 = data;
+			if (targetProto_ < 60 && type == 11) { type61 = 10; data61 = 1; }
+			else if (targetProto_ < 60 && type == 12) { type61 = 10; data61 = 2; }
+			else if (targetProto_ < 47 && type == 70) data61 = data != 0 ? data : 12;
+			else if (targetProto_ < 47 && type == 71) { type61 = 70; data61 = 13; }
+			else if (targetProto_ < 47 && type == 74) { type61 = 70; data61 = 122; }
+			ByteWriter w; w.i32(eid); w.u8(type61); w.i32(x); w.i32(y); w.i32(z);
+			w.u8(pit); w.u8(yaw); w.i32(data61);
+			if (data61 > 0) { w.u16(vx); w.u16(vy); w.u16(vz); }
 			pushNative(23, w.buf);
 			break;
 		}
@@ -832,9 +911,9 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 				return nullptr;
 			if (targetProto_ >= 28) { if (!readByte(is, headYaw)) return nullptr; }
 			else headYaw = yaw;
+			uint16_t vx = 0, vy = 0, vz = 0;
 			if (targetProto_ >= 39)
 			{
-				uint16_t vx = 0, vy = 0, vz = 0;
 				if (!readBe16(is, vx) || !readBe16(is, vy) || !readBe16(is, vz)) return nullptr;
 			}
 			std::vector<uint8_t> meta;
@@ -842,6 +921,7 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			ByteWriter w;
 			w.i32(eid); w.u8(type); w.i32(x); w.i32(y); w.i32(z);
 			w.u8(yaw); w.u8(pitch); w.u8(headYaw);
+			w.u16(vx); w.u16(vy); w.u16(vz); // Java 1.5.2 (proto 61, Packet24): velocity
 			w.bytes(meta);
 			pushNative(24, w.buf);
 			break;
@@ -856,6 +936,7 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 		}
 		case 0x1D: // DestroyEntity
 		{
+			std::vector<int32_t> ids;
 			if (targetProto_ >= 39)
 			{
 				uint8_t cnt = 0;
@@ -864,17 +945,16 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 				{
 					int32_t eid = 0;
 					if (!readBe32(is, eid)) return nullptr;
-					ByteWriter w; w.i32(eid);
-					pushNative(29, w.buf);
+					ids.push_back(eid);
 				}
 			}
 			else
 			{
 				int32_t eid = 0;
 				if (!readBe32(is, eid)) return nullptr;
-				ByteWriter w; w.i32(eid);
-				pushNative(29, w.buf);
+				ids.push_back(eid);
 			}
+			appendDestroy61(ids, pending_);
 			break;
 		}
 		case 0x1E: case 0x1F: case 0x20: case 0x21:
@@ -928,8 +1008,10 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 		{
 			int32_t cx = 0, cz = 0; uint8_t mode = 0;
 			if (!readBe32(is, cx) || !readBe32(is, cz) || !readByte(is, mode)) return nullptr;
-			ByteWriter w; w.i32(cx); w.i32(cz); w.u8(mode);
-			pushNative(50, w.buf);
+			// Java 1.5.2 (proto 61) has no Packet50: Packet51 creates the column on load, and a
+			// groundUp Packet51 with an empty mask unloads it.
+			if (mode == 0)
+				enqueueChunkUnload61(pending_, cx, cz);
 			break;
 		}
 		case 0x33: // MapChunk
@@ -1031,19 +1113,7 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			const MappedBlock mb = (targetProto_ >= 39)
 			    ? mapPreFlatteningBlock(bid, meta)
 			    : MappedBlock{bid, meta};
-			if (mb.id >= 256)
-			{
-				ByteWriter w;
-				w.i32(x >> 4); w.i32(z >> 4); w.i16(1); w.i32(4);
-				w.u16(static_cast<uint16_t>(((x & 0xF) << 12) | ((z & 0xF) << 8) | y));
-				w.u16(static_cast<uint16_t>(((mb.id & 0xFFF) << 4) | (mb.meta & 0xF)));
-				pushNative(52, w.buf);
-			}
-			else
-			{
-				ByteWriter w; w.i32(x); w.u8(y); w.i32(z); w.u8(static_cast<uint8_t>(mb.id)); w.u8(mb.meta);
-				pushNative(53, w.buf);
-			}
+			appendBlockChange61(x, y, z, mb.id, mb.meta, pending_);
 			break;
 		}
 		case 0x38: // MapChunkBulk (1.3.2..1.6.4)
@@ -1091,6 +1161,9 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			if (type == 11) { int32_t eid = 0; if (!readBe32(is, eid)) return nullptr; }
 			if (type > 5) break;
 			ByteWriter w; w.u8(wid); w.u8(type); w.str16BE(title.size() > 32 ? title.substr(0, 32) : title); w.u8(slots);
+			// Java 1.5.2 (proto 61, Packet100): useProvidedWindowTitle (older servers: false,
+			// as the 29 bridge sent it).
+			w.u8(targetProto_ >= 61 && useTitle != 0 ? 1 : 0);
 			pushNative(100, w.buf);
 			break;
 		}
@@ -1155,22 +1228,35 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 		}
 		case 0xCA: // Abilities
 		{
-			if (targetProto_ >= 39)
+			// Java 1.5.2 (proto 61, Packet202): flags + fly/walk speed bytes (value * 255).
+			// 1.3.2-1.5.2 (39..61) send exactly that; floats only came with 1.6 (73+),
+			// and 1.2.x sends four booleans.
+			auto speedByte = [](float v) -> int8_t {
+				const int s = static_cast<int>(v * 255.0f);
+				return static_cast<int8_t>(s < -128 ? -128 : (s > 127 ? 127 : s));
+			};
+			ByteWriter w;
+			if (targetProto_ >= 73)
 			{
 				uint8_t fl = 0; float fs = 0, ws = 0;
 				if (!readByte(is, fl) || !readBeF32(is, fs) || !readBeF32(is, ws)) return nullptr;
-				ByteWriter w;
-				w.u8((fl & 1) ? 1 : 0); w.u8((fl & 2) ? 1 : 0);
-				w.u8((fl & 4) ? 1 : 0); w.u8((fl & 8) ? 1 : 0);
-				pushNative(202, w.buf);
+				w.u8(fl & 0x0F); w.i8(speedByte(fs)); w.i8(speedByte(ws));
+			}
+			else if (targetProto_ >= 39)
+			{
+				uint8_t fl = 0, fs = 0, ws = 0;
+				if (!readByte(is, fl) || !readByte(is, fs) || !readByte(is, ws)) return nullptr;
+				w.u8(fl & 0x0F); w.u8(fs); w.u8(ws);
 			}
 			else
 			{
 				uint8_t a = 0, b = 0, c = 0, d = 0;
 				if (!readByte(is, a) || !readByte(is, b) || !readByte(is, c) || !readByte(is, d)) return nullptr;
-				ByteWriter w; w.u8(a); w.u8(b); w.u8(c); w.u8(d);
-				pushNative(202, w.buf);
+				w.u8(static_cast<uint8_t>((a ? 1 : 0) | (b ? 2 : 0) | (c ? 4 : 0) | (d ? 8 : 0)));
+				w.i8(12); // 0.05 * 255
+				w.i8(25); // 0.1 * 255
 			}
+			pushNative(202, w.buf);
 			break;
 		}
 		case 0xFA: // PluginMessage
@@ -1193,7 +1279,9 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 			// Never call Packet::readPacket() directly on pre-61 streams: Packet wire formats
 			// are now protocol 61, so reading 1.2.3/1.2.5 (28/29) bytes with Packet::readPacket
 			// desyncs on Packet54/60/61/107/131/132. Parse every remaining S->C packet in its
-			// source protocol wire format and forward 28/29 packets through pushNative() -> Legacy29Bridge.
+			// source protocol wire format and re-encode them as protocol 61.
+			// Re-encoded as protocol 61 below; the 28/29-only gating is the set of packets
+			// the 29 bridge used to accept, kept as-is to not widen what older servers send.
 			const bool forward29 = (targetProto_ == 28 || targetProto_ == 29);
 			switch (id)
 			{
@@ -1302,7 +1390,8 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 				if (!readBe32(is, x) || !readBe16(is, y) || !readBe32(is, z) || !readByte(is, a) || !readByte(is, c))
 					return nullptr;
 				if (targetProto_ >= 39 && !readBe16(is, b)) return nullptr;
-				if (forward29) { ByteWriter w; w.i32(x); w.u16(y); w.i32(z); w.u8(a); w.u8(c); pushNative(54, w.buf); }
+				// Java 1.5.2 (proto 61, Packet54): trailing block id short.
+				if (forward29) { ByteWriter w; w.i32(x); w.u16(y); w.i32(z); w.u8(a); w.u8(c); w.u16(b); pushNative(54, w.buf); }
 				break;
 			}
 			case 0x37:
@@ -1320,14 +1409,15 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 					return nullptr;
 				std::vector<uint8_t> recs(static_cast<std::size_t>(cnt) * 3u);
 				if (!recs.empty() && !readExact(is, recs.data(), recs.size())) return nullptr;
+				float vx = 0, vy = 0, vz = 0;
 				if (targetProto_ >= 39)
 				{
-					float vx = 0, vy = 0, vz = 0;
 					if (!readBeF32(is, vx) || !readBeF32(is, vy) || !readBeF32(is, vz)) return nullptr;
 				}
 				ByteWriter w;
 				w.f64(ex); w.f64(ey); w.f64(ez); w.f32(rad); w.i32(cnt);
 				if (!recs.empty()) w.bytes(recs);
+				w.f32(vx); w.f32(vy); w.f32(vz); // Java 1.5.2 (proto 61, Packet60): knockback
 				pushNative(60, w.buf);
 				break;
 			}
@@ -1339,6 +1429,7 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 				if (targetProto_ >= 61 && !readByte(is, s)) return nullptr;
 				ByteWriter w;
 				w.i32(e); w.i32(x); w.u8(y); w.i32(z); w.i32(d);
+				w.u8(s); // Java 1.5.2 (proto 61, Packet61): disableRelativeVolume
 				pushNative(61, w.buf);
 				break;
 			}
@@ -1402,8 +1493,9 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 				if (dlen > 0 && !readExact(is, d.data(), d.size())) return nullptr;
 				if (forward29 && dlen <= 255)
 				{
+					// Java 1.5.2 (proto 61, Packet131): u16 data length.
 					ByteWriter w;
-					w.u16(t); w.u16(m); w.u8(static_cast<uint8_t>(dlen));
+					w.u16(t); w.u16(m); w.u16(dlen);
 					if (dlen > 0) w.bytes(d);
 					pushNative(131, w.buf);
 				}
@@ -1425,9 +1517,28 @@ std::unique_ptr<Packet> PreNettyLegacyAdapter::readTranslated(std::istream &is, 
 					if (!readBe32(is, c1) || !readBe32(is, c2) || !readBe32(is, c3)) return nullptr;
 					if (forward29)
 					{
+						// Java 1.5.2 (proto 61, Packet132): an NBT compound instead of three ints;
+						// for a mob spawner (action 1) c1 is the numeric entity id.
 						ByteWriter w;
 						w.i32(x); w.u16(y); w.i32(z); w.u8(act);
-						w.i32(c1); w.i32(c2); w.i32(c3);
+						const jstring mobName =
+						    act == 1 ? EntityList::getStringFromID(static_cast<int_t>(c1)) : jstring();
+						if (!mobName.empty())
+						{
+							NBTTagCompound tag;
+							tag.setString("EntityId", mobName);
+							tag.setInteger("x", x);
+							tag.setInteger("y", static_cast<int16_t>(y));
+							tag.setInteger("z", z);
+							std::ostringstream nbtOs(std::ios::binary);
+							Packet::writeNBTTagCompound(&tag, nbtOs);
+							const std::string nbt = nbtOs.str();
+							w.bytes(reinterpret_cast<const uint8_t *>(nbt.data()), nbt.size());
+						}
+						else
+						{
+							w.i16(-1);
+						}
 						pushNative(132, w.buf);
 					}
 				}
@@ -1480,18 +1591,11 @@ void PreNettyLegacyAdapter::writeTranslated(Packet *packet, std::ostream &os)
 {
 	if (packet == nullptr)
 		return;
-	std::vector<uint8_t> wire;
-	if (!encodePacket61ToWire29Bytes(packet, wire) || wire.empty())
-		return;
-
-	const uint8_t id = wire[0];
-	const uint8_t *payload = wire.data() + 1;
-	const std::size_t len = wire.size() - 1;
-	ByteCursor c(payload, len);
-
-	if (stage_.load(std::memory_order_acquire) == static_cast<int>(Stage::Idle) && id == 2)
+	const int pid = packet->getPacketId();
+	if (stage_.load(std::memory_order_acquire) == static_cast<int>(Stage::Idle) && pid == 2)
 	{
-		std::string nameHost = c.str16BE(64);
+		// Java 1.5.2 (proto 61): the username comes straight from Packet2ClientProtocol.
+		std::string nameHost = static_cast<Packet2ClientProtocol *>(packet)->username;
 		const std::size_t semi = nameHost.find(';');
 		username_ = (semi != std::string::npos) ? nameHost.substr(0, semi) : nameHost;
 		if (username_.empty())
@@ -1521,8 +1625,18 @@ void PreNettyLegacyAdapter::writeTranslated(Packet *packet, std::ostream &os)
 		return;
 	}
 
-	if (id == 1 && stage_.load(std::memory_order_acquire) != static_cast<int>(Stage::Play))
+	// Proto-61 only: tab-complete, client info, shared key (our login exchange is our own).
+	if (pid == 203 || pid == 204 || pid == 252)
+		return;
+	const int clientCommand =
+	    pid == 205 ? static_cast<Packet205ClientCommand *>(packet)->forceRespawn : -1;
+
+	// Packet205(0) is the 1.5.2 client's "login ready" after our synthetic Packet252: send
+	// this server's own login (1.3+ ClientStatuses(0) or the old Packet1Login).
+	if (clientCommand == 0)
 	{
+		if (stage_.load(std::memory_order_acquire) == static_cast<int>(Stage::Play))
+			return;
 		ByteWriter w;
 		if (targetProto_ >= 39)
 		{
@@ -1560,25 +1674,45 @@ void PreNettyLegacyAdapter::writeTranslated(Packet *packet, std::ostream &os)
 		return;
 	}
 
-	if (id == 202 && targetProto_ >= 39)
-	{
-		uint8_t fl = 0;
-		if (c.u8()) fl |= 1;
-		if (c.u8()) fl |= 2;
-		if (c.u8()) fl |= 4;
-		if (c.u8()) fl |= 8;
-		ByteWriter w; w.u8(0xCA); w.u8(fl); w.f32(0.05f); w.f32(0.1f);
-		os.write(reinterpret_cast<const char *>(w.buf.data()), static_cast<std::streamsize>(w.buf.size()));
-		return;
-	}
-
-	// Our client asks to respawn with Packet9Respawn (native protocol is 1.2.5's, 29); from 1.3 (39) on the
-	// server only understands Packet205ClientCommand(1), so a real 1.3-1.6.4 server never respawned us.
-	if ((id == 205 || id == 9) && targetProto_ >= 39)
+	// Packet205(1) respawns: 1.3+ servers take it as is; older ones only know Packet9.
+	if (clientCommand == 1 && targetProto_ >= 39)
 	{
 		ByteWriter w; w.u8(0xCD); w.u8(1);
 		os.write(reinterpret_cast<const char *>(w.buf.data()), static_cast<std::streamsize>(w.buf.size()));
 		return;
+	}
+	if (clientCommand >= 0 && clientCommand != 1)
+		return;
+
+	// 1.3.2+ (39..78) servers share 1.5.2's Packet15 cursor bytes and always-present item
+	// NBT, so they get the 61 bytes; pre-1.3 servers really speak 28/29, so their packets
+	// still go through the 29 encoder (Packet205(1) becomes Packet9 there).
+	std::vector<uint8_t> wire;
+	const bool encoded = targetProto_ >= 39 ? encodePacket61ToWire61Bytes(packet, wire)
+	                                        : encodePacket61ToWire29Bytes(packet, wire);
+	if (!encoded || wire.empty())
+		return;
+	const uint8_t id = wire[0];
+	const uint8_t *payload = wire.data() + 1;
+	const std::size_t len = wire.size() - 1;
+	ByteCursor c(payload, len);
+
+	if (id == 202 && targetProto_ >= 73)
+	{
+		// 1.6 took the speeds as floats; 1.3-1.5.2 use the same bytes as protocol 61.
+		const uint8_t fl = static_cast<uint8_t>(c.u8() & 0x0F);
+		const int8_t fly = c.i8();
+		const int8_t walk = c.i8();
+		ByteWriter w; w.u8(0xCA); w.u8(fl);
+		w.f32(static_cast<float>(fly) / 255.0f); w.f32(static_cast<float>(walk) / 255.0f);
+		os.write(reinterpret_cast<const char *>(w.buf.data()), static_cast<std::streamsize>(w.buf.size()));
+		return;
+	}
+
+	if (id == 102 && targetProto_ >= 39 && targetProto_ < 60 && wire.size() > 7)
+	{
+		// Before 1.5 (60) the byte after the action was a shift flag, not a click mode.
+		wire[7] = wire[7] == 1 ? 1 : 0;
 	}
 
 	if (id == 102 && targetProto_ < 22)
@@ -1594,9 +1728,10 @@ void PreNettyLegacyAdapter::writeTranslated(Packet *packet, std::ostream &os)
 		return;
 	}
 
-	// Nearly all Play C->S packets (KeepAlive 0, Chat 3, Interact 7, Respawn 9, Flying 10..13,
-	// Dig 14, Place 15, HeldItem 16, Swing 18, EntityAction 19, CloseWindow 101,
-	// Transaction 106, CreativeSlot 107, Enchant 108, Sign 130) match native wire directly!
+	// The remaining Play C->S packets (KeepAlive 0, Chat 3, Interact 7, Respawn 9, Flying
+	// 10..13, Dig 14, Place 15, HeldItem 16, Swing 18, EntityAction 19, CloseWindow 101,
+	// Transaction 106, CreativeSlot 107, Enchant 108, Sign 130) are already in the server's
+	// layout (29 bytes for pre-1.3, 61 bytes for 1.3+).
 	os.write(reinterpret_cast<const char *>(wire.data()), static_cast<std::streamsize>(wire.size()));
 }
 
