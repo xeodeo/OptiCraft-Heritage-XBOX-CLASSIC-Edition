@@ -10,6 +10,7 @@
 #include "net/minecraft/src/ContainerEnchantment.h"
 #include "net/minecraft/src/EntityFish.h"
 #include "net/minecraft/src/EntityLivingBase.h"
+#include "net/minecraft/src/IHorse.h"
 #include "net/minecraft/src/EntityPlayerSP.h"
 #include "net/minecraft/src/EntityRenderer.h"
 #include "net/minecraft/src/EnumMovingObjectType.h"
@@ -162,10 +163,13 @@ const char *const kTargetEs[] = {"Jugadores", "Criaturas", "Todos"};
 const char *const kTargetEn[] = {"Players", "Mobs", "All"};
 bool isServerHorse(const Entity *e)
 {
+    // 1.6.4 has real horses/donkeys/mules (EntityHorse); before this only the
+    // modern-server ones (drawn as cows by the 1.5.2 translators) counted.
+    if (e != nullptr && IHorse::from(const_cast<Entity *>(e)) != nullptr)
+        return true;
 #if ADMIN_HAS_OP_LEVEL
     return e != nullptr && translator340::horseKindOf(e->entityId) != 0;
 #else
-    (void)e;
     return false;
 #endif
 }
