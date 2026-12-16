@@ -135,6 +135,7 @@ EntityLivingBase::EntityLivingBase(World *world)
 	isJumping = false;
 	jumpTicks = 0;
 	absorptionAmount = 0.0f;
+	healthClampPending = false;
 	insideBlockTicks = 0;
 	moveStrafing = 0.0f;
 	moveForward = 0.0f;
@@ -276,9 +277,14 @@ bool EntityLivingBase::canEntityBeSeen(Entity *entity)
 {
 	if (entity == nullptr || worldObj == nullptr)
 		return false;
-	return worldObj->rayTraceBlocks(
-		Vec3D::createVector(posX, posY + static_cast<double>(getEyeHeight()), posZ),
-		Vec3D::createVector(entity->posX, entity->posY + static_cast<double>(entity->getEyeHeight()), entity->posZ)) == nullptr;
+	// rayTraceBlocks returns a heap MovingObjectPosition: free it, or every blocked line of
+	// sight leaks one on the 64 MB Xbox.
+	MovingObjectPosition *mop = worldObj->rayTraceBlocks(
+	    Vec3D::createVector(posX, posY + (double)getEyeHeight(), posZ),
+	    Vec3D::createVector(entity->posX, entity->posY + (double)entity->getEyeHeight(), entity->posZ));
+	bool clear = (mop == nullptr);
+	delete mop;
+	return clear;
 }
 
 const char *EntityLivingBase::getEntityTexture()
@@ -355,7 +361,9 @@ void EntityLivingBase::setAIMoveSpeed(float value)
 
 float EntityLivingBase::getAIMoveSpeed() const
 {
-	return isAIEnabled() ? aiMoveSpeed : 0.1f;
+	// Kept as the 1.5.2 getter (raw AI speed): moveEntityWithHeading picks the non-AI
+	// 0.1 path itself, and the pig/strider steering code saves and restores this value.
+	return aiMoveSpeed;
 }
 
 bool EntityLivingBase::isAIEnabled()
@@ -394,20 +402,27 @@ std::vector<PotionEffect *> EntityLivingBase::getActivePotionEffects() const
 
 void EntityLivingBase::renderBrokenItemStack(ItemStack *itemstack)
 {
-	if (itemstack == nullptr || worldObj == nullptr)
+	if (worldObj == nullptr || itemstack == nullptr || itemstack->getItem() == nullptr)
 		return;
+
 	worldObj->playSoundAtEntity(this, "random.break", 0.8f, 0.8f + worldObj->rand.nextFloat() * 0.4f);
 	for (int_t i = 0; i < 5; ++i)
 	{
-		Vec3D *motion = Vec3D::createVector(((double)rand.nextFloat() - 0.5) * 0.1, Math::random() * 0.1 + 0.1, 0.0);
-		motion->rotateAroundX((-rotationPitch * 3.1415927f) / 180.0f);
-		motion->rotateAroundY((-rotationYaw * 3.1415927f) / 180.0f);
-		Vec3D *pos = Vec3D::createVector(((double)rand.nextFloat() - 0.5) * 0.3, (double)(-rand.nextFloat()) * 0.6 - 0.3, 0.6);
-		pos->rotateAroundX((-rotationPitch * 3.1415927f) / 180.0f);
-		pos->rotateAroundY((-rotationYaw * 3.1415927f) / 180.0f);
-		pos = pos->addVector(posX, posY + static_cast<double>(getEyeHeight()), posZ);
-		worldObj->spawnParticle("iconcrack_" + std::to_string(itemstack->itemID),
-			pos->xCoord, pos->yCoord, pos->zCoord,
+		Vec3D *motion = Vec3D::createVector(((double)rand.nextFloat() - 0.5) * 0.1,
+			Math::random() * 0.1 + 0.1, 0.0);
+		motion->rotateAroundX(-rotationPitch * 3.1415927410125732f / 180.0f);
+		motion->rotateAroundY(-rotationYaw * 3.1415927410125732f / 180.0f);
+
+		const float positionRandomX = rand.nextFloat();
+		const float positionRandomY = rand.nextFloat();
+		Vec3D *position = Vec3D::createVector(((double)positionRandomX - 0.5) * 0.3,
+			(double)(-positionRandomY) * 0.6 - 0.3, 0.6);
+		position->rotateAroundX(-rotationPitch * 3.1415927410125732f / 180.0f);
+		position->rotateAroundY(-rotationYaw * 3.1415927410125732f / 180.0f);
+		position = position->addVector(posX, posY + (double)getEyeHeight(), posZ);
+
+		worldObj->spawnParticle("iconcrack_" + String::toString(itemstack->getItem()->shiftedIndex),
+			position->xCoord, position->yCoord, position->zCoord,
 			motion->xCoord, motion->yCoord + 0.05, motion->zCoord);
 	}
 }
@@ -459,6 +474,14 @@ void EntityLivingBase::setHealth(float value)
 void EntityLivingBase::setEntityHealth(float value)
 {
 	setHealth(value);
+}
+
+void EntityLivingBase::setHealthFromNBT(float value)
+{
+	if (dataWatcher == nullptr)
+		return;
+	dataWatcher->updateObject(6, value > 0.0f ? value : 0.0f);
+	healthClampPending = true;
 }
 
 float EntityLivingBase::getAbsorptionAmount() const
@@ -526,7 +549,7 @@ void EntityLivingBase::addPotionEffect(PotionEffect *effect)
 	auto it = activePotionsMap.find(id);
 	if (it != activePotionsMap.end())
 	{
-		it->second->combine(effect);
+		it->second->combine(*effect);
 		delete effect;
 		onChangedPotionEffect(it->second, true);
 	}
@@ -542,11 +565,12 @@ bool EntityLivingBase::isPotionApplicable(PotionEffect *effect) const
 {
 	if (effect == nullptr)
 		return false;
+	Potion::initPotions();
 	if (getCreatureAttribute() == EnumCreatureAttribute::UNDEAD)
 	{
-		Potion::initPotions();
-		const int_t id = effect->getPotionID();
-		if (id == Potion::regeneration->getId() || id == Potion::poison->getId())
+		int_t id = effect->getPotionID();
+		if ((Potion::regeneration != nullptr && id == Potion::regeneration->id) ||
+		    (Potion::poison != nullptr && id == Potion::poison->id))
 			return false;
 	}
 	return true;
@@ -567,6 +591,10 @@ void EntityLivingBase::removePotionEffect(int_t potionId)
 
 void EntityLivingBase::clearActivePotions()
 {
+	// Java 1.6.4 EntityLivingBase.clearActivePotions: only the server removes effects; a
+	// multiplayer client waits for Packet42RemoveEntityEffect.
+	if (worldObj != nullptr && worldObj->multiplayerWorld)
+		return;
 	const std::vector<int_t> potionIds = activePotionOrder.valuesInIterationOrder();
 	for (int_t potionId : potionIds)
 	{
@@ -682,7 +710,10 @@ void EntityLivingBase::onEntityUpdate()
 				}
 			}
 			fire = 0;
-			if (!worldObj->multiplayerWorld && isRiding() && ridingEntity != nullptr && ridingEntity->isLiving())
+			// Java 1.6.4: a rider leaves a living mount (horse, pig) in water. ChocoCraft
+			// chocobos swim with their rider in our 1.5.2 port, so they opt out.
+			if (!worldObj->multiplayerWorld && isRiding() && ridingEntity != nullptr && ridingEntity->isLiving() &&
+				!static_cast<EntityLivingBase *>(ridingEntity)->canBeRiddenInWater())
 			{
 				mountEntity(nullptr);
 			}
@@ -823,6 +854,11 @@ void EntityLivingBase::syncEquipmentAttributes(bool allowOnRemote)
 void EntityLivingBase::onUpdate()
 {
 	Entity::onUpdate();
+	if (healthClampPending)
+	{
+		healthClampPending = false;
+		setHealth(getHealth());
+	}
 	if (worldObj != nullptr && !worldObj->multiplayerWorld)
 	{
 		const int_t arrows = getArrowCountInEntity();
@@ -1247,6 +1283,7 @@ void EntityLivingBase::dropEquipment(bool, int_t)
 void EntityLivingBase::fall(float f)
 {
 	Entity::fall(f);
+	// Java 1.6.4 EntityLivingBase.fall: Jump Boost lowers the fall threshold by (amplifier + 1).
 	Potion::initPotions();
 	PotionEffect *jumpEffect = getActivePotionEffect(Potion::jump);
 	const float jumpBonus = jumpEffect != nullptr ? static_cast<float>(jumpEffect->getAmplifier() + 1) : 0.0f;
@@ -1264,8 +1301,9 @@ void EntityLivingBase::fall(float f)
 			MathHelper::floor_double(posZ));
 		if (j > 0)
 		{
-			const StepSound &stepsound = Block::blocksList[j]->stepSound;
-			worldObj->playSoundAtEntity(this, stepsound.getStepSound(), stepsound.getVolume() * 0.5f, stepsound.getPitch() * 0.75f);
+			StepSound *stepsound = Block::blocksList[j]->stepSound;
+			// getFallSound: step sound for 1.5.2 blocks, SoundType fall event for 1.16.5 ones (LivingEntity.playBlockFallSound).
+			worldObj->playSoundAtEntity(this, stepsound->getFallSound(), stepsound->getVolume() * 0.5f, stepsound->getPitch() * 0.75f);
 		}
 	}
 }
@@ -1319,12 +1357,9 @@ void EntityLivingBase::moveEntityWithHeading(float f, float f1)
 		}
 		else
 		{
-			// Non-AI mobs (slime, spider, old AI): reflect movementSpeed attribute modifiers (Speed/Slowness).
-			AttributeInstance *speedAttr = getEntityAttribute(SharedMonsterAttributes::movementSpeed);
-			if (speedAttr != nullptr && speedAttr->getBaseValue() > 0.0)
-				groundSpeed = landMovementFactor * static_cast<float>(speedAttr->getAttributeValue() / speedAttr->getBaseValue());
-			else
-				groundSpeed = landMovementFactor;
+			// Non-AI mobs (slime, spider, old AI): getSpeedModifier() is the movementSpeed attribute
+			// ratio (Speed/Slowness) and EntityCreature doubles it while fleeing, as 1.5.2 did.
+			groundSpeed = landMovementFactor * getSpeedModifier();
 		}
 		float movementFactor = onGround ? groundSpeed * f3 : jumpMovementFactor;
 		moveFlying(f, f1, movementFactor);
@@ -1375,14 +1410,20 @@ void EntityLivingBase::moveEntityWithHeading(float f, float f1)
 
 bool EntityLivingBase::isOnNetherVine()
 {
-	int_t i = MathHelper::floor_double(posX);
-	int_t j = MathHelper::floor_double(boundingBox->minY);
-	int_t k = MathHelper::floor_double(posZ);
-	int_t id = worldObj->getBlockId(i, j, k);
-	if (id == 0)
-		id = worldObj->getBlockId(i, j + 1, k);
-	return id == Block::WEEPING_VINES_ID || id == Block::WEEPING_VINES_PLANT_ID ||
-		id == Block::TWISTING_VINES_ID || id == Block::TWISTING_VINES_PLANT_ID;
+	// Mojang 1.16.5 LivingEntity: a climbable is climbed when pushing into a
+	// wall OR holding jump. The 1.5.2 ladder only had the wall case, which a
+	// vine hanging in the air never gives (user 07-12: could not climb them).
+	// Kept to the Nether vines so the 1.5.2 ladder/vine behave as before.
+	const int_t blockId = worldObj->getBlockId(MathHelper::floor_double(posX),
+		MathHelper::floor_double(boundingBox->minY), MathHelper::floor_double(posZ));
+	Block *const vines[] = { Block::weepingVines, Block::twistingVines,
+	                         Block::weepingVinesPlant, Block::twistingVinesPlant };
+	for (Block *block : vines)
+	{
+		if (block != nullptr && blockId == block->blockID)
+			return true;
+	}
+	return false;
 }
 
 bool EntityLivingBase::isOnLadder()
@@ -1390,16 +1431,19 @@ bool EntityLivingBase::isOnLadder()
 	int_t i = MathHelper::floor_double(posX);
 	int_t j = MathHelper::floor_double(boundingBox->minY);
 	int_t k = MathHelper::floor_double(posZ);
-	int_t id = worldObj->getBlockId(i, j, k);
-	if (id == Block::ladder->blockID || id == Block::vine->blockID ||
-		id == Block::WEEPING_VINES_ID || id == Block::WEEPING_VINES_PLANT_ID ||
-		id == Block::TWISTING_VINES_ID || id == Block::TWISTING_VINES_PLANT_ID)
+	int_t blockId = worldObj->getBlockId(i, j, k);
+	if (blockId == Block::ladder->blockID || (Block::vine != nullptr && blockId == Block::vine->blockID))
 		return true;
-	int_t headId = worldObj->getBlockId(i, j + 1, k);
-	if (headId == Block::WEEPING_VINES_ID || headId == Block::WEEPING_VINES_PLANT_ID ||
-		headId == Block::TWISTING_VINES_ID || headId == Block::TWISTING_VINES_PLANT_ID)
-		return true;
-	return BlockVine::canClimbTrapdoor(worldObj, i, j, k);
+	// Mojang 1.16.5 BlockTags.CLIMBABLE also has the Nether vines (user 07-12:
+	// they could not be climbed). The blocks only exist with NewFeatures.
+	Block *const climbable[] = { Block::weepingVines, Block::twistingVines,
+	                             Block::weepingVinesPlant, Block::twistingVinesPlant };
+	for (Block *block : climbable)
+	{
+		if (block != nullptr && blockId == block->blockID)
+			return true;
+	}
+	return false;
 }
 
 void EntityLivingBase::writeEntityToNBT(NBTTagCompound *nbttagcompound)
@@ -1503,9 +1547,12 @@ void EntityLivingBase::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 	}
 
 	// Java 1.6.4 EntityLivingBase.readEntityFromNBT: read HealF if present, else fall back to 1.5.2 short Health.
+	// Unlike Java the value is stored unclamped and clamped on the first tick: subclasses raise
+	// maxHealth later in their own readEntityFromNBT (tamed wolf 8 -> 20, chocobo colour), and a
+	// 1.5.2 save has no "Attributes" to restore it first (Java 1.6.4 cut such wolves to 8 hearts).
 	if (nbttagcompound->hasKey("HealF"))
 	{
-		setHealth(nbttagcompound->getFloat("HealF"));
+		setHealthFromNBT(nbttagcompound->getFloat("HealF"));
 	}
 	else
 	{
@@ -1516,15 +1563,15 @@ void EntityLivingBase::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 		}
 		else if (healthTag->getType() == 5)
 		{
-			setHealth(static_cast<NBTTagFloat *>(healthTag)->floatValue);
+			setHealthFromNBT(static_cast<NBTTagFloat *>(healthTag)->floatValue);
 		}
 		else if (healthTag->getType() == 2)
 		{
-			setHealth(static_cast<float>(static_cast<NBTTagShort *>(healthTag)->shortValue));
+			setHealthFromNBT(static_cast<float>(static_cast<NBTTagShort *>(healthTag)->shortValue));
 		}
 		else
 		{
-			setHealth(static_cast<float>(nbttagcompound->getShort("Health")));
+			setHealthFromNBT(static_cast<float>(nbttagcompound->getShort("Health")));
 		}
 	}
 

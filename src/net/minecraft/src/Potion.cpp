@@ -14,6 +14,7 @@
 #include "PotionEffect.h"
 #include "PotionHealth.h"
 #include "SharedMonsterAttributes.h"
+#include "World.h"
 
 namespace
 {

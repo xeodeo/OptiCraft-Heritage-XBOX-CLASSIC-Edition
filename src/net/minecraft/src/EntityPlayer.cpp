@@ -1137,7 +1137,9 @@ void EntityPlayer::alertWolves(EntityLivingBase *entityliving, bool flag)
 
 void EntityPlayer::damageArmor(float damage)
 {
-	inventory->damageArmor(MathHelper::ceiling_float_int(damage));
+	// Java 1.6.4 InventoryPlayer.damageArmor(float): (int)max(damage / 4, 1); flooring first
+	// gives the same integer as the int overload divides it.
+	inventory->damageArmor(MathHelper::floor_float(damage));
 }
 
 int_t EntityPlayer::getTotalArmorValue() const

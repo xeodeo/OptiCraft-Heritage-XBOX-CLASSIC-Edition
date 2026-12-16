@@ -75,6 +75,9 @@ public:
 	virtual float getAIMoveSpeed() const;
 	virtual bool isAIEnabled();
 	virtual bool canBeSteered() { return false; }
+	// Mojang 1.16.5 Entity.canBeRiddenInWater: false keeps the Java 1.6.4 rule (rider is
+	// dismounted in water); ChocoCraft chocobos return true.
+	virtual bool canBeRiddenInWater() const { return false; }
 	void setPositionAndUpdate(double x, double y, double z);
 	virtual bool isChild();
 	// from Mojang 1.16.5 LivingEntity.shouldDropExperience (!isBaby); the hoglin
@@ -92,6 +95,8 @@ public:
 	virtual int_t getTotalArmorValue() const;
 	virtual void setHealth(float value);
 	void setEntityHealth(float value);
+	// NBT load: store without clamping to maxHealth; clamped on the next onUpdate.
+	void setHealthFromNBT(float value);
 	virtual float getAbsorptionAmount() const;
 	virtual void setAbsorptionAmount(float value);
 
@@ -275,6 +280,7 @@ public:
 private:
 	int_t jumpTicks;
 	float absorptionAmount;
+	bool healthClampPending;
 	// Xbox: ticks spent inside a solid block (a mob buried by a chunk that
 	// came in late is lifted to the surface after a while; see onEntityUpdate).
 	int_t insideBlockTicks;

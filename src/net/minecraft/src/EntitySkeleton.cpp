@@ -90,6 +90,11 @@ void EntitySkeleton::setSkeletonType(int_t type)
 	if (type == 1)
 	{
 		setSize(0.72f, 2.34f);
+		// Java 1.6.4 EntitySkeleton.onSpawnWithEgg gives wither skeletons attackDamage 4.0
+		// (then the stone sword adds 5). Set here too so 1.5.2 saves, which carry no
+		// "Attributes" tag, and spawn eggs/commands get the same 4 + weapon as Java.
+		if (AttributeInstance *dmg = getEntityAttribute(SharedMonsterAttributes::attackDamage))
+			dmg->setAttribute(4.0);
 	}
 	else
 	{

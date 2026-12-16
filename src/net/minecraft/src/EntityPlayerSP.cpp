@@ -595,7 +595,7 @@ bool EntityPlayerSP::isSneaking()
 	return movementInput != nullptr && movementInput->sneak && !sleeping;
 }
 
-void EntityPlayerSP::setHealth(float hp)
+void EntityPlayerSP::setPlayerSPHealth(float hp)
 {
 	const float delta = getHealth() - hp;
 	if (delta <= 0.0f)

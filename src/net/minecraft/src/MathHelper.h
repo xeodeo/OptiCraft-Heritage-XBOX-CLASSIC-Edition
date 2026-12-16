@@ -17,6 +17,9 @@ public:
 	static float sqrt_float(float f);
 	static float sqrt_double(double d);
 	static int_t floor_float(float f);
+	// Java 1.6.4 MathHelper.ceiling_float_int: used for the legacy short "Health" NBT and the
+	// heart HUD now that health is a float.
+	static int_t ceiling_float_int(float f);
 	static int_t func_40346_b(double d);
 	static int_t floor_double(double d);
 	static long_t floor_double_long(double d);

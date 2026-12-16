@@ -14,6 +14,7 @@
 #include "EntityFireworkRocket.h"
 #include "EntityItem.h"
 #include "EntityLivingBase.h"
+#include "EntityLiving.h"
 #include "EntityMinecart.h"
 #include "EntityPlayer.h"
 #include "EntityPotion.h"
@@ -508,7 +509,7 @@ void BlockDispenser::dispenseItem(World *world, int_t i, int_t j, int_t k, Rando
 
     // 16. Armor, pumpkin, or skull -> equip onto player or eligible mob standing in front.
     // Java 1.5.2 BehaviorDispenseArmor.java:13-27 + EntitySelectorArmoredMob.java:11-22.
-    const int_t armorPos = EntityLivingBase::getArmorPosition(stack);
+    const int_t armorPos = EntityLiving::getArmorPosition(stack);
     if (armorPos >= 1 && armorPos <= 4)
     {
         AxisAlignedBB *box = AxisAlignedBB::getBoundingBoxFromPool(
@@ -550,7 +551,7 @@ void BlockDispenser::dispenseItem(World *world, int_t i, int_t j, int_t k, Rando
                 if (tryEquipPlayer(player))
                     return;
             }
-            else if (EntityLivingBase *living = dynamic_cast<EntityLivingBase *>(e))
+            else if (EntityLiving *living = EntityLiving::asLiving(e))
             {
                 if (living->isEntityAlive() && living->canPickUpLootEnabled() &&
                     living->getCurrentItemOrArmor(armorPos) == nullptr)

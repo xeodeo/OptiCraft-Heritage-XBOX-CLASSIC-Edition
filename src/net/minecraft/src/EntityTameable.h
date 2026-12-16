@@ -17,7 +17,8 @@ public:
 	void handleHealthUpdate(byte_t state) override;
 
 	bool isTamed() const;
-	void setTamed(bool value);
+	// Virtual since Java 1.6.4: EntityWolf.setTamed also switches its maxHealth (8 / 20).
+	virtual void setTamed(bool value);
 	bool isSitting() const;
 	void setSitting(bool value);
 	jstring getOwnerName() const;

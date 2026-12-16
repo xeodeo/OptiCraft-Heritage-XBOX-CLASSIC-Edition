@@ -1,15 +1,15 @@
+#include "EntityGiantZombie.h"
+
 #include "AttributeInstance.h"
 #include "SharedMonsterAttributes.h"
-﻿#include "EntityGiantZombie.h"
 
 #include "World.h"
 
 EntityGiantZombie::EntityGiantZombie(World *world)
 	: EntityMob(world)
 {
+	// ensureEntityInit() runs EntityGiantZombie::applyEntityAttributes() and setHealth(getMaxHealth()).
 	ensureEntityInit();
-	applyEntityAttributes();
-	setHealth(getMaxHealth());
 	texture = "/mob/zombie.png";
 	moveSpeed = 0.5f;
 	attackStrength = 50;

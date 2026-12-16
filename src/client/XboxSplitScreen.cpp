@@ -15,6 +15,7 @@
 // Lives in src/client, not src/xbox: sources there get the XDK include path
 // and its old STL, which must not mix with the game's (see JavaNetworkXbox).
 #include "client/XboxSplitScreen.h"
+#include "EntityLiving.h"
 
 #ifdef XBOX_PLATFORM
 
@@ -183,7 +184,7 @@ void leavePlayer2(Minecraft *mc)
         {
             for (Entity *ent : mc->theWorld->loadedEntityList)
             {
-                if (auto *living = dynamic_cast<EntityLivingBase *>(ent))
+                if (EntityLiving *living = EntityLiving::asLiving(ent))
                     living->clearEntityReferences(mc->thePlayer2);
             }
             mc->theWorld->detachEntityForWorldChange(mc->thePlayer2);

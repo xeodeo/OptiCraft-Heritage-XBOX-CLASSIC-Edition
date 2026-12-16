@@ -1639,6 +1639,9 @@ void EntityChocobo::readEntityFromNBT(NBTTagCompound *nbt)
         m_timeUntilHunger = nbt->getInteger("timeUntilHunger");
     m_inventory.readFromNBT(nbt);
     m_wasChild = isChild();
+    // Max health depends on colour and age (was a getMaxHealth() override in 1.5.2): refresh it
+    // now that both are loaded; the saved health is clamped against it on the next tick.
+    updateChocoboMaxHealth();
     setScaleForAge(m_wasChild); // base size stays the ctor's 0.95x1.85
     setPosition(posX, posY, posZ);
 }

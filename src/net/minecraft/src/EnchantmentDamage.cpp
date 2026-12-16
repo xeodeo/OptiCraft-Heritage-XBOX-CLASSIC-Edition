@@ -16,13 +16,15 @@ EnchantmentDamage::EnchantmentDamage(int id, int weight, int typeValue) : Enchan
 int EnchantmentDamage::getMinEnchantability(int level) const { return kBaseEnchantability[damageType] + (level - 1) * kLevelEnchantability[damageType]; }
 int EnchantmentDamage::getMaxEnchantability(int level) const { return getMinEnchantability(level) + kThresholdEnchantability[damageType]; }
 int EnchantmentDamage::getMaxLevel() const { return 5; }
-int EnchantmentDamage::calcModifierLiving(int level, EntityLivingBase *living) const
+float EnchantmentDamage::calcModifierLiving(int level, EntityLivingBase *living) const
 {
-    if (damageType == 0) return MathHelper::floor_float(static_cast<float>(level) * 2.75f);
-    if (living == nullptr) return 0;
-    if (damageType == 1 && living->getCreatureAttribute() == EnumCreatureAttribute::UNDEAD) return MathHelper::floor_float(static_cast<float>(level) * 4.5f);
-    if (damageType == 2 && living->getCreatureAttribute() == EnumCreatureAttribute::ARTHROPOD) return MathHelper::floor_float(static_cast<float>(level) * 4.5f);
-    return 0;
+    // Java 1.6.4 EnchantmentDamage.calcModifierLiving: Sharpness 1.25/level, Smite and
+    // Bane of Arthropods 2.5/level (1.5.2 was floor(2.75/4.5 * level) plus a random roll).
+    if (damageType == 0) return static_cast<float>(level) * 1.25f;
+    if (living == nullptr) return 0.0f;
+    if (damageType == 1 && living->getCreatureAttribute() == EnumCreatureAttribute::UNDEAD) return static_cast<float>(level) * 2.5f;
+    if (damageType == 2 && living->getCreatureAttribute() == EnumCreatureAttribute::ARTHROPOD) return static_cast<float>(level) * 2.5f;
+    return 0.0f;
 }
 std::string EnchantmentDamage::getName() const { return std::string("enchantment.damage.") + kDamageNames[damageType]; }
 bool EnchantmentDamage::canApplyTogether(const Enchantment *other) const { return dynamic_cast<const EnchantmentDamage *>(other) == nullptr; }

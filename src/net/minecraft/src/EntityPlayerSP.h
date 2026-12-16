@@ -56,7 +56,10 @@ public:
 	int_t getPlayerArmorValue() override;
 	virtual void sendChatMessage(const std::string &s);
 	bool isSneaking() override;
-	void setHealth(float hp) override;
+	// Java 1.6.4 EntityPlayerSP.setPlayerSPHealth: server health update (Packet8) with the
+	// hurt flash. Kept apart from setHealth, which is now the plain setter every damage path
+	// uses (overriding setHealth would recurse through damageEntity).
+	virtual void setPlayerSPHealth(float hp);
 	void respawnPlayer() override;
 	void travelToTheEnd(int_t dimension) override;
 	void handleItemUseFinish() override;

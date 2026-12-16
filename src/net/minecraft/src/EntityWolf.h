@@ -88,6 +88,7 @@ public:
 	void setWolfAngry(bool flag);
 	bool isWolfTamed();
 	void setWolfTamed(bool flag);
+	void setTamed(bool value) override;
 	int_t getCollarColor() const;
 	void setCollarColor(int_t color);
 	bool func_70922_bv() const;

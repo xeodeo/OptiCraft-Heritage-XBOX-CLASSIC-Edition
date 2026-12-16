@@ -62,7 +62,7 @@ int Enchantment::getMaxLevel() const { return 1; }
 int Enchantment::getMinEnchantability(int level) const { return 1 + level * 10; }
 int Enchantment::getMaxEnchantability(int level) const { return getMinEnchantability(level) + 5; }
 int Enchantment::calcModifierDamage(int, const DamageSource &) const { return 0; }
-int Enchantment::calcModifierLiving(int, EntityLivingBase *) const { return 0; }
+float Enchantment::calcModifierLiving(int, EntityLivingBase *) const { return 0.0f; }
 bool Enchantment::canApplyTogether(const Enchantment *other) const { return this != other; }
 bool Enchantment::canApply(ItemStack *stack) const { return stack != nullptr && EnumEnchantmentTypeHelper::canEnchantItem(type, stack->getItem()); }
 Enchantment *Enchantment::setName(const std::string &value) { name = value; return this; }

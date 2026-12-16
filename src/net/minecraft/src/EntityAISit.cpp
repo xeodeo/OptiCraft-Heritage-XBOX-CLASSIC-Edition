@@ -14,7 +14,7 @@ bool EntityAISit::shouldExecute()
 {
 	if (theEntity == nullptr || !theEntity->isTamed() || theEntity->isInWater() || !theEntity->onGround)
 		return false;
-	EntityLiving *owner = theEntity->getOwner();
+	EntityLivingBase *owner = theEntity->getOwner();
 	if (owner == nullptr)
 		return true;
 	if (theEntity->getDistanceSqToEntity(owner) < 144.0 && owner->getAITarget() != nullptr)

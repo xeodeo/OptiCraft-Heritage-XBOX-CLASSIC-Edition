@@ -159,24 +159,24 @@ int EnchantmentHelper::getEnchantmentModifierDamage(ItemStack *const *stacks, in
     return ((modifier.damageModifier + 1) >> 1) + gEnchantmentRand.nextInt((modifier.damageModifier >> 1) + 1);
 }
 
-int EnchantmentHelper::getEnchantmentModifierLiving(InventoryPlayer *inventory, EntityLivingBase *living)
+float EnchantmentHelper::getEnchantmentModifierLiving(InventoryPlayer *inventory, EntityLivingBase *living)
 {
     if (inventory == nullptr)
-        return 0;
+        return 0.0f;
     EnchantmentModifierLiving modifier;
     modifier.entityLiving = living;
     applyEnchantmentModifier(modifier, inventory->getCurrentItem());
-    return modifier.livingModifier > 0 ? 1 + gEnchantmentRand.nextInt(modifier.livingModifier) : 0;
+    return modifier.livingModifier;
 }
 
-int EnchantmentHelper::getEnchantmentModifierLiving(EntityLivingBase *attacker, EntityLivingBase *target)
+float EnchantmentHelper::getEnchantmentModifierLiving(EntityLivingBase *attacker, EntityLivingBase *target)
 {
     if (attacker == nullptr)
-        return 0;
+        return 0.0f;
     EnchantmentModifierLiving modifier;
     modifier.entityLiving = target;
     applyEnchantmentModifier(modifier, attacker->getHeldItem());
-    return modifier.livingModifier > 0 ? 1 + gEnchantmentRand.nextInt(modifier.livingModifier) : 0;
+    return modifier.livingModifier;
 }
 
 int EnchantmentHelper::getKnockbackModifier(InventoryPlayer *inventory, EntityLivingBase *) { return inventory != nullptr && Enchantment::knockback != nullptr ? getEnchantmentLevel(Enchantment::knockback->effectId, inventory->getCurrentItem()) : 0; }

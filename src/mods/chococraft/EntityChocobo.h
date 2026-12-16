@@ -145,6 +145,8 @@ public:
     bool canDespawn() override { return false; }
     bool isAIEnabled() override { return false; }
     bool canBreatheUnderwater() override;
+    // Chocobos keep their rider in water (1.5.2 port behaviour), unlike Java 1.6.4 horses.
+    bool canBeRiddenInWater() const override { return true; }
     void updatePlayerActionState() override;
     void onLivingUpdate() override;
     void moveEntityWithHeading(float strafe, float forward) override;

@@ -188,17 +188,9 @@ void EntityWolf::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 	if (s.length() > 0)
 	{
 		setWolfOwner(s);
+		// setTamed raises maxHealth to 20; the saved health was stored unclamped by
+		// EntityLivingBase::readEntityFromNBT, so a 1.5.2 tamed wolf keeps its 20.
 		setWolfTamed(true);
-		// Legacy 1.5.2 save compatibility: a tamed wolf's maxHealth is 20 (not 8); restore
-		// health after raising maxHealth so it is not clamped down to 8 on load.
-		if (!nbttagcompound->hasKey("Attributes"))
-		{
-			getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(20.0);
-			if (nbttagcompound->hasKey("HealF"))
-				setHealth(nbttagcompound->getFloat("HealF"));
-			else if (nbttagcompound->hasKey("Health"))
-				setHealth(static_cast<float>(nbttagcompound->getShort("Health")));
-		}
 	}
 	if (nbttagcompound->hasKey("CollarColor"))
 	{
@@ -312,7 +304,13 @@ void EntityWolf::onUpdate()
 {
 	EntityAnimal::onUpdate();
 	if (worldObj->multiplayerWorld)
+	{
+		// Proto 61 has no Packet44UpdateAttributes, so the client derives maxHealth from the
+		// tamed flag before taking the server's slot-18 health (else it clamps to 8).
+		if (AttributeInstance *hp = getEntityAttribute(SharedMonsterAttributes::maxHealth))
+			hp->setAttribute(isTamed() ? 20.0 : 8.0);
 		setHealth(dataWatcher->getWatchableObjectFloat(18));
+	}
 
 	field_25054_c = field_25048_b;
 	if (func_70922_bv())
@@ -521,7 +519,6 @@ bool EntityWolf::interact(EntityPlayer *entityplayer)
 				if (rand.nextInt(3) == 0)
 				{
 					setTamed(true);
-					getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(20.0);
 					setPathToEntity(nullptr);
 					setAttackTarget(nullptr);
 					if (aiSit != nullptr)
@@ -686,6 +683,15 @@ bool EntityWolf::isWolfTamed()
 void EntityWolf::setWolfTamed(bool flag)
 {
 	setTamed(flag);
+}
+
+void EntityWolf::setTamed(bool value)
+{
+	EntityTameable::setTamed(value);
+	// Java 1.6.4 EntityWolf.setTamed: tamed wolves (and bred puppies) get 20 max health,
+	// wild ones 8 -- what the 1.5.2 getMaxHealth() override returned.
+	if (AttributeInstance *hp = getEntityAttribute(SharedMonsterAttributes::maxHealth))
+		hp->setAttribute(value ? 20.0 : 8.0);
 }
 
 int_t EntityWolf::getCollarColor() const

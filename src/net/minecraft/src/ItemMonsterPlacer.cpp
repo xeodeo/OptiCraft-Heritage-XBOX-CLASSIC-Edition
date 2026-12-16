@@ -74,9 +74,11 @@ bool ItemMonsterPlacer::onItemUse(ItemStack *stack, EntityPlayer *player, World 
     if (spawned != nullptr)
     {
         // Java 1.5.2 ItemMonsterPlacer.java:61-63 - copy Anvil display name from spawn egg to mob.
-        if (spawned->isLiving() && stack->hasDisplayName())
+        // Name tags live on EntityLiving in Java 1.6.4 (not on EntityLivingBase).
+        EntityLiving *namedMob = EntityLiving::asLiving(spawned);
+        if (namedMob != nullptr && stack->hasDisplayName())
         {
-            static_cast<EntityLiving *>(spawned)->setCustomNameTag(stack->getDisplayName());
+            namedMob->setCustomNameTag(stack->getDisplayName());
         }
         if (!player->capabilities.isCreativeMode)
         {
@@ -94,7 +96,8 @@ Entity *ItemMonsterPlacer::spawnCreatureEntity(World *world, int_t entityId, dou
         return nullptr;
 
     Entity *entity = EntityList::createEntity(entityId, world);
-    if (entity == nullptr || !entity->isLiving())
+    // Java 1.6.4 ItemMonsterPlacer only spawns EntityLiving mobs (never a player-like EntityLivingBase).
+    if (entity == nullptr || !entity->isLivingMob())
     {
         delete entity;
         return nullptr;

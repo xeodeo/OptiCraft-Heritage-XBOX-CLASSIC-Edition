@@ -21,8 +21,9 @@ public:
     static void setEnchantments(const std::map<int, int> &enchMap, ItemStack *stack);
     static int getEnchantmentModifierDamage(InventoryPlayer *inventory, const DamageSource &source);
     static int getEnchantmentModifierDamage(ItemStack *const *stacks, int count, const DamageSource &source);
-    static int getEnchantmentModifierLiving(InventoryPlayer *inventory, EntityLivingBase *living);
-    static int getEnchantmentModifierLiving(EntityLivingBase *attacker, EntityLivingBase *target);
+    // Java 1.6.4: float sum of the weapon's damage enchantments, no random roll.
+    static float getEnchantmentModifierLiving(InventoryPlayer *inventory, EntityLivingBase *living);
+    static float getEnchantmentModifierLiving(EntityLivingBase *attacker, EntityLivingBase *target);
     static int getKnockbackModifier(InventoryPlayer *inventory, EntityLivingBase *living);
     static int getKnockbackModifier(EntityLivingBase *attacker, EntityLivingBase *target);
     static int getFireAspectModifier(InventoryPlayer *inventory, EntityLivingBase *living);

@@ -21,7 +21,8 @@ public:
     virtual int getMinEnchantability(int level) const;
     virtual int getMaxEnchantability(int level) const;
     virtual int calcModifierDamage(int level, const DamageSource &source) const;
-    virtual int calcModifierLiving(int level, EntityLivingBase *living) const;
+    // Java 1.6.4 Enchantment.calcModifierLiving returns float.
+    virtual float calcModifierLiving(int level, EntityLivingBase *living) const;
     virtual bool canApplyTogether(const Enchantment *other) const;
     virtual bool canApply(ItemStack *stack) const;
     Enchantment *setName(const std::string &name);

@@ -228,10 +228,10 @@ void EntityClientPlayerMP::closeScreen()
 	EntityPlayerSP::closeScreen();
 }
 
-void EntityClientPlayerMP::setHealth(float hp)
+void EntityClientPlayerMP::setPlayerSPHealth(float hp)
 {
 	if (field_21093_bH)
-		EntityPlayerSP::setHealth(hp);
+		EntityPlayerSP::setPlayerSPHealth(hp);
 	else
 	{
 		EntityLivingBase::setHealth(hp);

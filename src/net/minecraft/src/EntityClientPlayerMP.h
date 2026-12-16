@@ -29,7 +29,7 @@ public:
 	void damageEntity(float i) override;
 	void damageEntity(const DamageSource &source, float damage) override;
 	void closeScreen() override;
-	void setHealth(float hp) override;
+	void setPlayerSPHealth(float hp) override;
 	void addStat(StatBase *statbase, int_t i) override;
 	void incrementStat(StatBase *statbase, int_t i);
 	void addServerStatistic(StatBase *statbase, int_t i);

@@ -75,6 +75,12 @@ int_t MathHelper::floor_float(float f)
 	return f < (float)i ? JavaArithmetic::intSub(i, 1) : i;
 }
 
+int_t MathHelper::ceiling_float_int(float f)
+{
+	int_t i = JavaArithmetic::floatToInt(f);
+	return f > (float)i ? JavaArithmetic::intAdd(i, 1) : i;
+}
+
 int_t MathHelper::func_40346_b(double d)
 {
 	const int_t shifted = JavaArithmetic::doubleToInt(d + 1024.0);
