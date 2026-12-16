@@ -36,10 +36,11 @@ std::string ItemMonsterPlacer::getItemDisplayName(ItemStack *stack)
     std::string name = StatCollector::translateToLocal(getItemName() + ".name");
     const int damage = stack->getItemDamage();
     const std::string entityName = EntityList::getStringFromID(eggEntityId(damage));
-    if (eggEntityId(damage) == 100 && eggExtra(damage) == 2)
-        name += " " + StatCollector::translateToLocal("entity.donkey.name");
-    else if (eggEntityId(damage) == 100 && eggExtra(damage) == 3)
-        name += " " + StatCollector::translateToLocal("entity.mule.name");
+    // Horse-type eggs (extra = type + 1): 2 donkey, 3 mule, 4 zombie horse, 5 skeleton horse.
+    static const char *const kHorseEggNames[] = {"entity.donkey.name", "entity.mule.name",
+                                                 "entity.zombiehorse.name", "entity.skeletonhorse.name"};
+    if (eggEntityId(damage) == 100 && eggExtra(damage) >= 2 && eggExtra(damage) <= 5)
+        name += " " + StatCollector::translateToLocal(kHorseEggNames[eggExtra(damage) - 2]);
     else if (!entityName.empty())
         name += " " + StatCollector::translateToLocal("entity." + entityName + ".name");
     return name;
@@ -53,6 +54,12 @@ int ItemMonsterPlacer::getColorFromDamage(int damage, int renderPass)
         return renderPass == 0 ? 0x534539 : 0x867566;
     if (eggEntityId(damage) == 100 && extra == 3)
         return renderPass == 0 ? 0x1b0200 : 0x51331d;
+    // Zombie and skeleton horse eggs: not in Java 1.6.4 or LCE TU19 (there they only come
+    // from /summon); added at the user's request with the Java 1.11 egg colours.
+    if (eggEntityId(damage) == 100 && extra == 4)
+        return renderPass == 0 ? 0x315234 : 0x97c284;
+    if (eggEntityId(damage) == 100 && extra == 5)
+        return renderPass == 0 ? 0xc1c1c1 : 0xffffff;
     const EntityEggInfo *info = EntityList::getEggInfo(eggEntityId(damage));
     return info != nullptr ? (renderPass == 0 ? info->primaryColor : info->secondaryColor) : 0xffffff;
 }
@@ -158,6 +165,9 @@ void ItemMonsterPlacer::getSubItems(int id, CreativeTabs *tab, std::vector<ItemS
             // LCE TU19 creative menu: donkey and mule eggs right after the horse.
             list.push_back(new ItemStack(id, 1, 100 | (2 << 12)));
             list.push_back(new ItemStack(id, 1, 100 | (3 << 12)));
+            // Zombie and skeleton horse eggs after them (user request, see getColorFromDamage).
+            list.push_back(new ItemStack(id, 1, 100 | (4 << 12)));
+            list.push_back(new ItemStack(id, 1, 100 | (5 << 12)));
         }
     }
 }
