@@ -269,6 +269,9 @@ inline constexpr Cell kItemCells[] = {
     {"flintandsteel.png", 5},
     {"flint.png", 6},
     {"coal.png", 7},
+    // Java 1.6.4 charcoal icon (ItemCoal::CHARCOAL_ICON); 1.5 packs lack it and
+    // keep the game's own (the cell is in kNew152Items).
+    {"charcoal.png", 189},
     {"string.png", 8},
     {"seeds.png", 9},
     {"apple.png", 10},

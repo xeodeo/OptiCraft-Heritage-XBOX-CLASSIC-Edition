@@ -15,6 +15,10 @@ std::string ItemCoal::getItemNameIS(ItemStack* itemstack) {
     }
 }
 
+int ItemCoal::getIconFromDamage(int damage) {
+    return damage == 1 ? CHARCOAL_ICON : Item::getIconFromDamage(damage);
+}
+
 void ItemCoal::getSubItems(int id, CreativeTabs *tab, std::vector<ItemStack *> &list) {
     (void)tab;
     list.push_back(new ItemStack(id, 1, 0));

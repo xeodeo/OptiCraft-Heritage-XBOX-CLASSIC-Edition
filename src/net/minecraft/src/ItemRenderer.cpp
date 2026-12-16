@@ -686,6 +686,16 @@ void ItemRenderer::renderHandItemInFirstPerson(EntityPlayerSP* player, ItemStack
         }
     }
 
+    // Carpet (user 15-12: "en la mano no se ve, esta muy abajo"). Java 1.6.4
+    // draws it as its item bounds, the bottom 1/16 of the held cube, and with
+    // the first-person transform above that slab sits below the bottom edge of
+    // the screen (Java 1.6.4 and LCE TU19 show the same empty hand). Lift it,
+    // in first person only, to where a held block's top face is drawn so it can
+    // be seen; inventory, dropped item and third person keep Java's bounds.
+    if (Block::carpet != nullptr && itemstack->itemID == Block::carpet->blockID) {
+        renderTranslate(0.0f, 1.0f - 0.0625f, 0.0f);
+    }
+
     if (heldItem->shouldRotateAroundWhenRendering()) {
         renderRotate(180.0f, 0.0f, 1.0f, 0.0f);
     }

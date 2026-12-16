@@ -2,7 +2,6 @@
 
 #include "GameResources.h"
 #include "NewFeatures.h"
-#include "Blocks164.h"
 #include "NewFeature1165Items.h"
 #include "platform/Log.h"
 #include <algorithm>
@@ -603,9 +602,6 @@ std::string StringTranslate::translateKey(const std::string &s)
     {
         const std::string key = s.substr(tilePrefix.size(),
             s.size() - tilePrefix.size() - nameSuffix.size());
-        // Java 1.6.4 blocks (carpet, stained clay...): the 1.5.2 .lang files lack them.
-        if (const char *translated = Blocks164::translatedName(key, isEs))
-            return translated;
         if (const char *translated = NewFeatures::translatedName(key, isEs))
             return translated;
     }
@@ -736,8 +732,6 @@ std::string StringTranslate::translateNamedKey(const std::string &s)
     const std::string tilePrefix = "tile.";
     if (s.size() > tilePrefix.size() && s.compare(0, tilePrefix.size(), tilePrefix) == 0)
     {
-        if (const char *translated = Blocks164::translatedName(s.substr(tilePrefix.size()), isEs))
-            return translated;
         if (const char *translated = NewFeatures::translatedName(s.substr(tilePrefix.size()), isEs))
             return translated;
     }

@@ -64,8 +64,7 @@ void loadTexture(RenderEngine *engine);
 int textureId();
 
 bool usesAtlas(const Block *block);
-
-// English / Spanish names for the new tile.* keys, used when the .lang file
-// in the data dir or pak does not carry them (the 1.5.2 ones do not).
-const char *translatedName(const std::string &key, bool spanish);
+// Names: the tile.* keys of these blocks come from the Java 1.6.4 .lang files
+// of every language, merged into the 1.6.4 data dir and assets.pak by
+// scripts/port164/merge_lang_164.py (buzon-xbox 203); en_US is the fallback.
 }
