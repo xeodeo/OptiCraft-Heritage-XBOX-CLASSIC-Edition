@@ -126,9 +126,14 @@ int_t ComponentVillage::getVillagerType(int_t) const
     return 0;
 }
 
+bool ComponentVillage::isDesertVillage() const
+{
+    return startPiece != nullptr && static_cast<const ComponentVillage *>(startPiece) != this && startPiece->inDesert;
+}
+
 int_t ComponentVillage::getBiomeSpecificBlock(int_t blockId, int_t) const
 {
-    if (startPiece != nullptr && startPiece->inDesert)
+    if (isDesertVillage())
     {
         if (blockId == Block::wood->blockID) return Block::sandStone->blockID;
         if (blockId == Block::cobblestone->blockID) return Block::sandStone->blockID;
@@ -142,7 +147,7 @@ int_t ComponentVillage::getBiomeSpecificBlock(int_t blockId, int_t) const
 
 int_t ComponentVillage::getBiomeSpecificBlockMetadata(int_t blockId, int_t metadata) const
 {
-    if (startPiece != nullptr && startPiece->inDesert)
+    if (isDesertVillage())
     {
         if (blockId == Block::wood->blockID) return 0;
         if (blockId == Block::cobblestone->blockID) return 0;

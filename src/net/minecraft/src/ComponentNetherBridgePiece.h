@@ -29,6 +29,13 @@ protected:
 	                                      bool secondary);
 
 	static bool isAboveGround(const StructureBoundingBox *bounds);
+	// Java 1.6.4 ComponentNetherBridgePiece.field_111019_a: the loot of the
+	// corridor chests fortresses gained in 1.6 (with saddles and horse armour).
+	static const std::vector<WeightedRandomChestContent> &fortressChestLoot();
+	// Java 1.6.4 ComponentNetherBridgeCorridor/Corridor2: one shared body for the
+	// chest both side corridors may hold; x/z are the piece-local chest cell.
+	void placeFortressChest(World *world, Random &random, const StructureBoundingBox &chunkBounds,
+	                        bool &hasChest, int_t x, int_t z) const;
 
 private:
 	static int_t getTotalWeight(const std::vector<StructureNetherBridgePieceWeight *> &weights);

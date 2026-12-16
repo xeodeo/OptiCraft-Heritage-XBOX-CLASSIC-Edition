@@ -44,6 +44,14 @@ public:
 	// Java passes it to every piece's constructor; here StructureVillagePieces sets it.
 	ComponentVillageStartPiece *startPiece = nullptr;
 
+	// Java 1.6.4 ComponentVillage.field_143014_b ("Desert" in the structure NBT):
+	// copied from the start piece when a piece is built. The start piece itself
+	// is built with a null start, so its own flag stays false and the central
+	// well of a desert village is cobblestone in 1.6.4 (1.5.2 made it sandstone
+	// through startPiece == this).
+	bool isDesertVillage() const;
+
 private:
+	friend class MapGenStructureIO;
 	int_t villagersSpawned;
 };

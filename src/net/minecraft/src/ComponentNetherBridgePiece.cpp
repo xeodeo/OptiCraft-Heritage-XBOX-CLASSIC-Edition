@@ -8,12 +8,51 @@
 #include "StructureBoundingBox.h"
 #include "StructureNetherBridgePieceWeight.h"
 #include "StructureNetherBridgePieces.h"
+#include "Item.h"
+#include "WeightedRandomChestContent.h"
 #include "java/Arithmetic.h"
 #include "java/Random.h"
 
 ComponentNetherBridgePiece::ComponentNetherBridgePiece(int_t type)
 	: StructureComponent(type)
 {
+}
+
+const std::vector<WeightedRandomChestContent> &ComponentNetherBridgePiece::fortressChestLoot()
+{
+	// Same order and weights as Java 1.6.4 (the weighted roll walks the list).
+	static const std::vector<WeightedRandomChestContent> loot = {
+		WeightedRandomChestContent(Item::diamond->shiftedIndex, 0, 1, 3, 5),
+		WeightedRandomChestContent(Item::ingotIron->shiftedIndex, 0, 1, 5, 5),
+		WeightedRandomChestContent(Item::ingotGold->shiftedIndex, 0, 1, 3, 15),
+		WeightedRandomChestContent(Item::swordGold->shiftedIndex, 0, 1, 1, 5),
+		WeightedRandomChestContent(Item::plateGold->shiftedIndex, 0, 1, 1, 5),
+		WeightedRandomChestContent(Item::flintAndSteel->shiftedIndex, 0, 1, 1, 5),
+		WeightedRandomChestContent(Item::netherStalkSeeds->shiftedIndex, 0, 3, 7, 5),
+		WeightedRandomChestContent(Item::saddle->shiftedIndex, 0, 1, 1, 10),
+		WeightedRandomChestContent(Item::horseArmorGold->shiftedIndex, 0, 1, 1, 8),
+		WeightedRandomChestContent(Item::horseArmorIron->shiftedIndex, 0, 1, 1, 5),
+		WeightedRandomChestContent(Item::horseArmorDiamond->shiftedIndex, 0, 1, 1, 3)
+	};
+	return loot;
+}
+
+void ComponentNetherBridgePiece::placeFortressChest(
+	World *world, Random &random, const StructureBoundingBox &chunkBounds, bool &hasChest, int_t x, int_t z) const
+{
+	if (!hasChest)
+		return;
+	const int_t worldY = getYWithOffset(2);
+	const int_t worldX = getXWithOffset(x, z);
+	const int_t worldZ = getZWithOffset(x, z);
+	if (!chunkBounds.isVecInside(worldX, worldY, worldZ))
+		return;
+	hasChest = false;
+	// Java evaluates "2 + rand.nextInt(4)" as an argument, before the chest
+	// itself is placed and filled; keep that draw order.
+	const int_t rolls = 2 + random.nextInt(4);
+	const std::vector<WeightedRandomChestContent> &loot = fortressChestLoot();
+	generateStructureChestContents(world, chunkBounds, random, x, 2, z, loot.data(), loot.size(), rolls);
 }
 
 int_t ComponentNetherBridgePiece::getTotalWeight(
@@ -58,8 +97,12 @@ ComponentNetherBridgePiece *ComponentNetherBridgePiece::getNextWeightedComponent
 
 			ComponentNetherBridgePiece *piece = StructureNetherBridgePieces::createNextComponent(
 				*weight, components, random, x, y, z, direction, depth);
+			// Java (1.5.2 and 1.6.4) does not leave the loop when the piece does
+			// not fit: it goes on to the next weight, whose running total is
+			// still negative, and tries that type at the same spot. Stopping here
+			// made fortresses differ from Java's for the same seed (207 check).
 			if (piece == nullptr)
-				break;
+				continue;
 
 			++weight->spawnedCount;
 			start->previousPiece = weight;
