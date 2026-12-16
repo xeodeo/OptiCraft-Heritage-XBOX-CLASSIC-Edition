@@ -49,9 +49,10 @@ set(OPTICRAFT_MSA_CLIENT_ID "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb" CACHE STRING
     "Microsoft identity platform client id for the login flow (empty = login unavailable)")
 set_property(CACHE MC_LOG_LEVEL PROPERTY STRINGS 0 1 2 3)
 set(XBOX_TITLE_NAME "OptiCraft by xeodeo" CACHE STRING "Title name embedded in the XBE")
-# 1.6.4 gets its own title id, so its own E:\\TDATA folder: opening a 1.5.2 world converts it
-# (float health, attributes) and it must never be handed back to 1.5.2 (plan 196, risks).
-set(XBOX_TITLE_ID "0xFFFF4F46" CACHE STRING "Test title ID embedded in the XBE (1.6.4)")
+# 1.6.4 shares the title id (so E:\\TDATA\\FFFF4F43: worlds, options, servers, skins, packs) with
+# 1.2.5 and 1.5.2 (user 15-12: "incluso la config y todo"). Like Java, a world stays openable both
+# ways: 1.6.4 also writes the old short "Health"; a 1.5.2 client sees 1.6.4-only blocks as unknown ids.
+set(XBOX_TITLE_ID "0xFFFF4F43" CACHE STRING "Test title ID embedded in the XBE ('OC')")
 set(XBOX_STACK_SIZE "0x40000" CACHE STRING "Main thread stack size")
 set(XBOX_NETLOG_HOST "" CACHE STRING
     "Debug: also send every log line over UDP (port 9999) to this PC IPv4 address; empty = off")
