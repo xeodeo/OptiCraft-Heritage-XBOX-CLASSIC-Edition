@@ -83,7 +83,7 @@ void GuiTexturePacks::initGui()
 		// No folder to open on the console: the left button downloads packs instead.
 		controlList.push_back(new GuiSmallButton(5, width / 2 - 154, height - 48, downloadLabel()));
 #else
-		controlList.push_back(new GuiSmallButton(5, width / 2 - 154, height - 48, stringtranslate->translateKey("texturePack.openFolder")));
+		controlList.push_back(new GuiSmallButton(5, width / 2 - 154, height - 48, stringtranslate->translateKey("resourcePack.openFolder")));
 #endif
 		controlList.push_back(new GuiSmallButton(6, width / 2 + 4,   height - 48, stringtranslate->translateKey("gui.done")));
 	}
@@ -273,7 +273,9 @@ void GuiTexturePacks::drawLegacyScreen(float_t partialTick)
 	legacyDrawMenuBackdrop(mc, width, height, partialTick);
 	legacyDrawMenuPanel(l.panelX, l.panelY, l.panelW, l.panelH);
 	++headerDraws;
-	legacyDrawPanelTitle(fontRenderer, StringTranslate::getInstance()->translateKey("texturePack.title"),
+	// Java 1.6.4 GuiScreenTemporaryResourcePackSelect: "resourcePack.*" keys
+	// replace 1.5.2's "texturePack.*" (titles here and in the Java layout).
+	legacyDrawPanelTitle(fontRenderer, StringTranslate::getInstance()->translateKey("resourcePack.title"),
 		l.panelX + l.panelW / 2, l.titleY);
 	++headerDraws;
 	static const GuiTexturePacks *s_loggedScreen = nullptr;
@@ -383,7 +385,7 @@ void GuiTexturePacks::drawScreen(int_t i, int_t j, float_t f)
 	}
 	guiTexturePackSlot->drawScreen(i, j, f);
 	StringTranslate *stringtranslate = StringTranslate::getInstance();
-	drawCenteredString(fontRenderer, stringtranslate->translateKey("texturePack.title"),      width / 2,      16,            0xffffff);
+	drawCenteredString(fontRenderer, stringtranslate->translateKey("resourcePack.title"),      width / 2,      16,            0xffffff);
 #if TEXDL_CONSOLE_DOWNLOADER
 	drawCenteredString(fontRenderer,
 		PLATFORM_PS2
@@ -391,7 +393,7 @@ void GuiTexturePacks::drawScreen(int_t i, int_t j, float_t f)
 			: (packsSpanish() ? "X: descargar packs de internet" : "X: download packs from the internet"),
 		width / 2 - 77, height - 26, 0x808080);
 #else
-	drawCenteredString(fontRenderer, stringtranslate->translateKey("texturePack.folderInfo"), width / 2 - 77, height - 26,   0x808080);
+	drawCenteredString(fontRenderer, stringtranslate->translateKey("resourcePack.folderInfo"), width / 2 - 77, height - 26,   0x808080);
 #endif
 	GuiScreen::drawScreen(i, j, f);
 }

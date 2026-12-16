@@ -66,7 +66,11 @@ void GuiVideoSettings::initGui()
 	controlList.push_back(new GuiSmallButton(105, width / 2 - 155,       y, uiText("Quality...")));
 	controlList.push_back(new GuiSmallButton(104, width / 2 - 155 + 160, y, uiText("Performance...")));
 	y += 21;
-	controlList.push_back(new GuiSmallButton(102, width / 2 - 155,       y, uiText("Texture Packs...")));
+	// Java 1.6.4 renamed texture packs to resource packs ("options.resourcepack",
+	// translated in every 1.6.4 .lang); the packs the console reads are 1.6
+	// resource packs now. OptiFine 1.6.4 dropped this button from Video
+	// Settings, but it stays here: on the pad it is the short way to the packs.
+	controlList.push_back(new GuiSmallButton(102, width / 2 - 155,       y, tr->translateKey("options.resourcepack")));
 	controlList.push_back(new GuiSmallButton(103, width / 2 - 155 + 160, y, uiText("Other...")));
 	controlList.push_back(new GuiButton(200, width / 2 - 100, height / 6 + 168 + 11, tr->translateKey("gui.done")));
 }
