@@ -28,16 +28,17 @@ public:
     void swingMainHand() override {}
     void setAggressive(bool a) override { aggressive = a; }
     bool isInLoveMob() const override { return isInLove(); }
-    bool canMateWith(EntityLiving *other) const override;
-    void spawnChildFromBreeding(EntityLiving *partner) override;
+    bool canMateWith(EntityLivingBase *other) const override;
+    void spawnChildFromBreeding(EntityLivingBase *partner) override;
 
     bool isAIEnabled() override { return true; }
     bool getCanSpawnHere() override;
     void initCreature() override;
-    int_t getMaxHealth() const override { return 40; }
-    bool attackEntityFrom(Entity *entity, int_t damage) override;
-    bool attackEntityFrom(const DamageSource &source, int_t damage) override;
-    void knockBack(Entity *entity, int_t damage, double dx, double dz) override;
+    // Java 1.6.4 / Mojang 1.16.5: max health is the generic.maxHealth attribute.
+    void applyEntityAttributes() override;
+    bool attackEntityFrom(Entity *entity, float damage) override;
+    bool attackEntityFrom(const DamageSource &source, float damage) override;
+    void knockBack(Entity *entity, float damage, double dx, double dz) override;
     bool interact(EntityPlayer *player) override;
     void onLivingUpdate() override;
     void handleHealthUpdate(byte_t id) override;
@@ -59,7 +60,7 @@ public:
     void setPersistenceRequired() { persistenceRequired = true; }
     bool isPacified() const;
     // HoglinAi.onHitTarget / wasHurtBy, used by the piglins too.
-    void onHitTarget(EntityLiving *target);
+    void onHitTarget(EntityLivingBase *target);
 
 protected:
     void entityInit() override;
@@ -82,7 +83,7 @@ private:
     bool canFallInLove() const;
     void ageUp(int seconds, bool forced);
     void finishConversion();
-    void wasHurtBy(EntityLiving *attacker);
+    void wasHurtBy(EntityLivingBase *attacker);
 
     std::unique_ptr<B1165::Brain> brain;
     int attackAnimationRemainingTicks = 0;

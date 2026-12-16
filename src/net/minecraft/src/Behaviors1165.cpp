@@ -26,12 +26,12 @@ using MS = MemStatus;
 static Brain &brain(EntityLiving *mob) { return *brainOf(mob); }
 static BrainMob &bm(EntityLiving *mob) { return *asBrainMob(mob); }
 
-static std::vector<EntityLiving *> livingList(EntityLiving *mob, Mem m)
+static std::vector<EntityLivingBase *> livingList(EntityLiving *mob, Mem m)
 {
-    std::vector<EntityLiving *> out;
+    std::vector<EntityLivingBase *> out;
     for (int id : brain(mob).getList(m))
     {
-        EntityLiving *e = EntityLiving::asLiving(Refs::resolve(mob->worldObj, id));
+        EntityLivingBase *e = EntityLivingBase::asLivingBase(Refs::resolve(mob->worldObj, id));
         if (e != nullptr)
             out.push_back(e);
     }
@@ -249,13 +249,14 @@ bool InteractWithDoor::checkExtraStartConditions(EntityLiving *mob)
     return remainingCooldown == 0;
 }
 
-static bool mobComingThroughDoor(EntityLiving *other, const BlockPos &door)
+static bool mobComingThroughDoor(EntityLivingBase *other, const BlockPos &door)
 {
     Brain *b = brainOf(other);
     if (b == nullptr || !b->hasMemoryValue(Mem::PATH))
         return false;
     PathEntity *p = b->getPathMemory();
-    if (p == nullptr || other->getNavigator()->getPath() != p)
+    EntityLiving *otherMob = EntityLiving::asLiving(other);
+    if (p == nullptr || otherMob == nullptr || otherMob->getNavigator()->getPath() != p)
         return false;
     int idx = p->getCurrentPathIndex();
     if (idx >= p->getCurrentPathLength())
@@ -289,7 +290,7 @@ static void closeDoorsThatIHaveOpenedOrPassedThrough(EntityLiving *mob, const Bl
         if (dx * dx + dy * dy + dz * dz < 4.0 && isWoodenDoor(w, d) && doorOpen(w, d))
         {
             bool others = false;
-            for (EntityLiving *o : livingList(mob, Mem::LIVING_ENTITIES))
+            for (EntityLivingBase *o : livingList(mob, Mem::LIVING_ENTITIES))
             {
                 if (typeid(*o) != typeid(*mob))
                     continue;
@@ -359,7 +360,7 @@ void CopyMemoryWithExpiry::start(EntityLiving *mob, std::int64_t)
 
 StartAttacking::StartAttacking(Pred c, Finder f)
     : Behavior({{Mem::ATTACK_TARGET, MS::VALUE_ABSENT}, {Mem::CANT_REACH_WALK_TARGET_SINCE, MS::REGISTERED}}),
-      canAttack(c ? std::move(c) : Pred([](EntityLiving *) { return true; })), finder(std::move(f))
+      canAttack(c ? std::move(c) : Pred([](EntityLivingBase *) { return true; })), finder(std::move(f))
 {
 }
 
@@ -367,13 +368,13 @@ bool StartAttacking::checkExtraStartConditions(EntityLiving *mob)
 {
     if (!canAttack(mob))
         return false;
-    EntityLiving *t = finder(mob);
+    EntityLivingBase *t = finder(mob);
     return t != nullptr && isAlive(t);
 }
 
 void StartAttacking::start(EntityLiving *mob, std::int64_t)
 {
-    EntityLiving *t = finder(mob);
+    EntityLivingBase *t = finder(mob);
     if (t != nullptr)
     {
         brain(mob).setEntity(Mem::ATTACK_TARGET, t);
@@ -381,7 +382,7 @@ void StartAttacking::start(EntityLiving *mob, std::int64_t)
     }
 }
 
-StopAttackingIfTargetInvalid::StopAttackingIfTargetInvalid(std::function<bool(EntityLiving *, EntityLiving *)> when)
+StopAttackingIfTargetInvalid::StopAttackingIfTargetInvalid(std::function<bool(EntityLiving *, EntityLivingBase *)> when)
     : Behavior({{Mem::ATTACK_TARGET, MS::VALUE_PRESENT}, {Mem::CANT_REACH_WALK_TARGET_SINCE, MS::REGISTERED}}),
       stopWhen(std::move(when))
 {
@@ -390,7 +391,7 @@ StopAttackingIfTargetInvalid::StopAttackingIfTargetInvalid(std::function<bool(En
 void StopAttackingIfTargetInvalid::start(EntityLiving *mob, std::int64_t)
 {
     Brain &b = brain(mob);
-    EntityLiving *t = b.getLiving(Mem::ATTACK_TARGET);
+    EntityLivingBase *t = b.getLiving(Mem::ATTACK_TARGET);
     bool tired = b.hasMemoryValue(Mem::CANT_REACH_WALK_TARGET_SINCE) &&
                  gameTime(mob->worldObj) - b.getLong(Mem::CANT_REACH_WALK_TARGET_SINCE) > 200;
     if (tired || t == nullptr || !isAlive(t) || t->worldObj != mob->worldObj || !attackAllowed(t) ||
@@ -407,7 +408,7 @@ MeleeAttack::MeleeAttack(int c)
 
 bool MeleeAttack::checkExtraStartConditions(EntityLiving *mob)
 {
-    EntityLiving *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
+    EntityLivingBase *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
     if (t == nullptr)
         return false;
     ItemStack *held = bm(mob).mainHandItem();
@@ -417,7 +418,7 @@ bool MeleeAttack::checkExtraStartConditions(EntityLiving *mob)
 
 void MeleeAttack::start(EntityLiving *mob, std::int64_t)
 {
-    EntityLiving *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
+    EntityLivingBase *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
     lookAtEntity(mob, t);
     bm(mob).swingMainHand();
     bm(mob).doHurtTarget(t);
@@ -433,7 +434,7 @@ BackUpIfTooClose::BackUpIfTooClose(int d, float s)
 
 bool BackUpIfTooClose::checkExtraStartConditions(EntityLiving *mob)
 {
-    EntityLiving *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
+    EntityLivingBase *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
     return t != nullptr && brain(mob).listContains(Mem::VISIBLE_LIVING_ENTITIES, t) &&
            closerThan(t, mob, (double)tooCloseDistance);
 }
@@ -455,7 +456,7 @@ SetWalkTargetFromAttackTargetIfTargetOutOfReach::SetWalkTargetFromAttackTargetIf
 
 void SetWalkTargetFromAttackTargetIfTargetOutOfReach::start(EntityLiving *mob, std::int64_t)
 {
-    EntityLiving *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
+    EntityLivingBase *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
     if (t == nullptr)
         return;
     if (canSee(mob, t) && isWithinAttackRange(mob, t, 1))
@@ -538,13 +539,13 @@ void SetWalkTargetAwayFrom::start(EntityLiving *mob, std::int64_t)
 
 SetEntityLookTarget::SetEntityLookTarget(Pred p, float d)
     : Behavior({{Mem::LOOK_TARGET, MS::VALUE_ABSENT}, {Mem::VISIBLE_LIVING_ENTITIES, MS::VALUE_PRESENT}}),
-      predicate(p ? std::move(p) : Pred([](EntityLiving *) { return true; })), maxDistSqr(d * d)
+      predicate(p ? std::move(p) : Pred([](EntityLivingBase *) { return true; })), maxDistSqr(d * d)
 {
 }
 
 bool SetEntityLookTarget::checkExtraStartConditions(EntityLiving *mob)
 {
-    for (EntityLiving *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
+    for (EntityLivingBase *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
         if (predicate(e))
             return true;
     return false;
@@ -552,7 +553,7 @@ bool SetEntityLookTarget::checkExtraStartConditions(EntityLiving *mob)
 
 void SetEntityLookTarget::start(EntityLiving *mob, std::int64_t)
 {
-    for (EntityLiving *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
+    for (EntityLivingBase *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
         if (predicate(e) && distanceToSqr(e, mob) <= (double)maxDistSqr)
         {
             brain(mob).setTracker(Mem::LOOK_TARGET, Tracker::entity(e, true));
@@ -569,7 +570,7 @@ SetLookAndInteract::SetLookAndInteract(Pred t, int range)
 
 bool SetLookAndInteract::checkExtraStartConditions(EntityLiving *mob)
 {
-    for (EntityLiving *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
+    for (EntityLivingBase *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
         if (isType(e))
             return true;
     return false;
@@ -577,7 +578,7 @@ bool SetLookAndInteract::checkExtraStartConditions(EntityLiving *mob)
 
 void SetLookAndInteract::start(EntityLiving *mob, std::int64_t)
 {
-    for (EntityLiving *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
+    for (EntityLivingBase *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
         if (distanceToSqr(e, mob) <= (double)rangeSqr && isType(e))
         {
             brain(mob).setEntity(Mem::INTERACTION_TARGET, e);
@@ -610,7 +611,7 @@ InteractWith::InteractWith(Pred t, int md, Mem m, float s, int range)
 
 bool InteractWith::checkExtraStartConditions(EntityLiving *mob)
 {
-    for (EntityLiving *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
+    for (EntityLivingBase *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
         if (isType(e))
             return true;
     return false;
@@ -618,7 +619,7 @@ bool InteractWith::checkExtraStartConditions(EntityLiving *mob)
 
 void InteractWith::start(EntityLiving *mob, std::int64_t)
 {
-    for (EntityLiving *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
+    for (EntityLivingBase *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
         if (isType(e) && distanceToSqr(e, mob) <= (double)rangeSqr)
         {
             Brain &b = brain(mob);
@@ -742,7 +743,7 @@ void GoToCelebrateLocation::start(EntityLiving *mob, std::int64_t)
     }
 }
 
-StartCelebratingIfTargetDead::StartCelebratingIfTargetDead(int d, std::function<bool(EntityLiving *, EntityLiving *)> p)
+StartCelebratingIfTargetDead::StartCelebratingIfTargetDead(int d, std::function<bool(EntityLiving *, EntityLivingBase *)> p)
     : Behavior({{Mem::ATTACK_TARGET, MS::VALUE_PRESENT}, {Mem::ANGRY_AT, MS::REGISTERED},
                 {Mem::CELEBRATE_LOCATION, MS::VALUE_ABSENT}, {Mem::DANCING, MS::REGISTERED}}),
       celebrateDuration(d), dancePredicate(std::move(p))
@@ -751,14 +752,14 @@ StartCelebratingIfTargetDead::StartCelebratingIfTargetDead(int d, std::function<
 
 bool StartCelebratingIfTargetDead::checkExtraStartConditions(EntityLiving *mob)
 {
-    EntityLiving *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
+    EntityLivingBase *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
     return t != nullptr && isDeadOrDying(t);
 }
 
 void StartCelebratingIfTargetDead::start(EntityLiving *mob, std::int64_t)
 {
     Brain &b = brain(mob);
-    EntityLiving *t = b.getLiving(Mem::ATTACK_TARGET);
+    EntityLivingBase *t = b.getLiving(Mem::ATTACK_TARGET);
     if (dancePredicate(mob, t))
         b.setFlag(Mem::DANCING, celebrateDuration);
     b.setPos(Mem::CELEBRATE_LOCATION, blockPosition(t), celebrateDuration);
@@ -771,7 +772,7 @@ StopBeingAngryIfTargetDead::StopBeingAngryIfTargetDead() : Behavior({{Mem::ANGRY
 
 void StopBeingAngryIfTargetDead::start(EntityLiving *mob, std::int64_t)
 {
-    EntityLiving *t = brain(mob).getLiving(Mem::ANGRY_AT);
+    EntityLivingBase *t = brain(mob).getLiving(Mem::ANGRY_AT);
     // forgiveDeadPlayers defaults to true in 1.16.5.
     if (t != nullptr && isDeadOrDying(t))
         brain(mob).eraseMemory(Mem::ANGRY_AT);
@@ -826,7 +827,7 @@ CrossbowAttack::CrossbowAttack()
 
 bool CrossbowAttack::checkExtraStartConditions(EntityLiving *mob)
 {
-    EntityLiving *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
+    EntityLivingBase *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
     ItemStack *held = bm(mob).mainHandItem();
     return t != nullptr && held != nullptr && bm(mob).canFireProjectileWeapon(held->getItem()) && canSee(mob, t) &&
            isWithinAttackRange(mob, t, 0);
@@ -839,7 +840,7 @@ bool CrossbowAttack::canStillUse(EntityLiving *mob, std::int64_t)
 
 void CrossbowAttack::tick(EntityLiving *mob, std::int64_t)
 {
-    EntityLiving *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
+    EntityLivingBase *t = brain(mob).getLiving(Mem::ATTACK_TARGET);
     if (t == nullptr)
         return;
     brain(mob).setTracker(Mem::LOOK_TARGET, Tracker::entity(t, true));
@@ -893,9 +894,9 @@ AnimalMakeLove::AnimalMakeLove(Pred p, float s)
 {
 }
 
-EntityLiving *AnimalMakeLove::findValidBreedPartner(EntityLiving *mob)
+EntityLivingBase *AnimalMakeLove::findValidBreedPartner(EntityLiving *mob)
 {
-    for (EntityLiving *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
+    for (EntityLivingBase *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
         if (isPartnerType(e) && bm(mob).canMateWith(e))
             return e;
     return nullptr;
@@ -908,7 +909,7 @@ bool AnimalMakeLove::checkExtraStartConditions(EntityLiving *mob)
 
 void AnimalMakeLove::start(EntityLiving *mob, std::int64_t time)
 {
-    EntityLiving *p = findValidBreedPartner(mob);
+    EntityLivingBase *p = findValidBreedPartner(mob);
     brain(mob).setEntity(Mem::BREED_TARGET, p);
     brainOf(p)->setEntity(Mem::BREED_TARGET, mob);
     lockGazeAndWalkToEachOther(mob, p, speedModifier);
@@ -917,7 +918,7 @@ void AnimalMakeLove::start(EntityLiving *mob, std::int64_t time)
 
 bool AnimalMakeLove::canStillUse(EntityLiving *mob, std::int64_t time)
 {
-    EntityLiving *p = brain(mob).getLiving(Mem::BREED_TARGET);
+    EntityLivingBase *p = brain(mob).getLiving(Mem::BREED_TARGET);
     if (p == nullptr || !isPartnerType(p))
         return false;
     return isAlive(p) && bm(mob).canMateWith(p) && entityIsVisible(brain(mob), p) && time <= spawnChildAtTime;
@@ -925,7 +926,7 @@ bool AnimalMakeLove::canStillUse(EntityLiving *mob, std::int64_t time)
 
 void AnimalMakeLove::tick(EntityLiving *mob, std::int64_t time)
 {
-    EntityLiving *p = brain(mob).getLiving(Mem::BREED_TARGET);
+    EntityLivingBase *p = brain(mob).getLiving(Mem::BREED_TARGET);
     if (p == nullptr)
         return;
     lockGazeAndWalkToEachOther(mob, p, speedModifier);
@@ -1058,18 +1059,18 @@ void NearestLivingEntitySensor::requires(std::vector<Mem> &out) const
 
 void NearestLivingEntitySensor::doTick(EntityLiving *mob)
 {
-    std::vector<EntityLiving *> found;
+    std::vector<EntityLivingBase *> found;
     for (Entity *e : entitiesAround(mob, 16.0, 16.0))
     {
-        EntityLiving *l = EntityLiving::asLiving(e);
+        EntityLivingBase *l = EntityLivingBase::asLivingBase(e);
         if (l != nullptr && isAlive(l))
             found.push_back(l);
     }
-    std::stable_sort(found.begin(), found.end(), [mob](EntityLiving *a, EntityLiving *b) {
+    std::stable_sort(found.begin(), found.end(), [mob](EntityLivingBase *a, EntityLivingBase *b) {
         return distanceToSqr(mob, a) < distanceToSqr(mob, b);
     });
     std::vector<int> all, visible;
-    for (EntityLiving *l : found)
+    for (EntityLivingBase *l : found)
     {
         all.push_back(l->entityId);
         if (isEntityTargetable(mob, l))
@@ -1156,7 +1157,7 @@ void HurtBySensor::doTick(EntityLiving *mob)
     if (bm(mob).lastDamage(attacker))
     {
         b.setFlag(Mem::HURT_BY);
-        if (EntityLiving::asLiving(attacker) != nullptr)
+        if (EntityLivingBase::asLivingBase(attacker) != nullptr)
             b.setEntity(Mem::HURT_BY_ENTITY, attacker);
     }
     else
@@ -1180,8 +1181,8 @@ void AdultSensor::doTick(EntityLiving *mob)
     Brain &b = brain(mob);
     if (!b.hasMemoryValue(Mem::VISIBLE_LIVING_ENTITIES))
         return;
-    EntityLiving *found = nullptr;
-    for (EntityLiving *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
+    EntityLivingBase *found = nullptr;
+    for (EntityLivingBase *e : livingList(mob, Mem::VISIBLE_LIVING_ENTITIES))
     {
         BrainMob *o = asBrainMob(e);
         if (isSameType(e) && o != nullptr && !o->isBabyMob())

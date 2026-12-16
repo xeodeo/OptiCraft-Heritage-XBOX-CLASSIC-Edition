@@ -1,4 +1,6 @@
 #include "EntityPiglin.h"
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 
 #include <algorithm>
 #include <cmath>
@@ -230,7 +232,7 @@ static bool isRepellentItem(ItemStack *s)
 static bool isBarterCurrency(ItemStack *s) { return stackIs(s, Item::ingotGold); }
 static bool isFood(ItemStack *s) { return stackIs(s, Item::porkRaw) || stackIs(s, Item::porkCooked); }
 
-bool isWearingGold(EntityLiving *e)
+bool isWearingGold(EntityLivingBase *e)
 {
     // ArmorItem with ArmorMaterials.GOLD in an armour slot.
     if (EntityPlayer *p = dynamic_cast<EntityPlayer *>(e))
@@ -265,7 +267,7 @@ static bool isZombified(Entity *e)
     return dynamic_cast<EntityPigZombie *>(e) != nullptr || dynamic_cast<EntityZoglin *>(e) != nullptr;
 }
 
-static bool isPlayerHoldingLovedItem(EntityLiving *e)
+static bool isPlayerHoldingLovedItem(EntityLivingBase *e)
 {
     // The port's player has only the main hand.
     EntityPlayer *p = dynamic_cast<EntityPlayer *>(e);
@@ -290,22 +292,22 @@ static std::vector<EntityAbstractPiglin *> getAdultPiglins(EntityAbstractPiglin 
 }
 
 static bool isIdle(EntityAbstractPiglin *p) { return p->getBrain().isActive(Activity::IDLE); }
-static bool hasCrossbow(EntityLiving *e)
+static bool hasCrossbow(EntityLivingBase *e)
 {
     BrainMob *m = asBrainMob(e);
     return m != nullptr && m->isHoldingItem(Mojang1165Items::crossbow);
 }
-static void admireGoldItem(EntityLiving *e) { brainOf(e)->setFlag(Mem::ADMIRING_ITEM, 120); }
+static void admireGoldItem(EntityLivingBase *e) { brainOf(e)->setFlag(Mem::ADMIRING_ITEM, 120); }
 static bool isAdmiringItem(EntityPiglin *p) { return p->getBrain().hasMemoryValue(Mem::ADMIRING_ITEM); }
 static bool isAdmiringDisabled(EntityPiglin *p) { return p->getBrain().hasMemoryValue(Mem::ADMIRING_DISABLED); }
 static bool hasEatenRecently(EntityPiglin *p) { return p->getBrain().hasMemoryValue(Mem::ATE_RECENTLY); }
 static void eat(EntityPiglin *p) { p->getBrain().setFlag(Mem::ATE_RECENTLY, 200); }
 static bool isNearRepellent(EntityPiglin *p) { return p->getBrain().hasMemoryValue(Mem::NEAREST_REPELLENT); }
-static bool seesPlayerHoldingLovedItem(EntityLiving *e)
+static bool seesPlayerHoldingLovedItem(EntityLivingBase *e)
 {
     return brainOf(e)->hasMemoryValue(Mem::NEAREST_PLAYER_HOLDING_WANTED_ITEM);
 }
-static bool wasHurtRecently(EntityLiving *e)
+static bool wasHurtRecently(EntityLivingBase *e)
 {
     Brain *b = brainOf(e);
     return b != nullptr && b->hasMemoryValue(Mem::HURT_BY);
@@ -315,7 +317,7 @@ static bool isNotHoldingLovedItemInOffHand(EntityPiglin *p)
 {
     return isEmpty(p->offhandItem()) || !isLoved(p->offhandItem());
 }
-static bool isAttackAllowed(EntityLiving *e) { return attackAllowed(e); }
+static bool isAttackAllowed(EntityLivingBase *e) { return attackAllowed(e); }
 
 static void stopWalking(EntityPiglin *p)
 {
@@ -329,7 +331,7 @@ static void dontKillAnyMoreHoglinsForAWhile(EntityAbstractPiglin *p)
     p->getBrain().setFlag(Mem::HUNTED_RECENTLY, intRange(p->worldObj->rand, HUNTS_MIN, HUNTS_MAX));
 }
 
-static void setAngerTarget(EntityAbstractPiglin *p, EntityLiving *target)
+static void setAngerTarget(EntityAbstractPiglin *p, EntityLivingBase *target)
 {
     if (!isAttackAllowed(target))
         return;
@@ -341,17 +343,17 @@ static void setAngerTarget(EntityAbstractPiglin *p, EntityLiving *target)
     // gamerule universalAnger: 1.5.2 has none; 1.16.5 default false.
 }
 
-static EntityLiving *getAngerTarget(EntityAbstractPiglin *p) { return p->getBrain().getLiving(Mem::ANGRY_AT); }
+static EntityLivingBase *getAngerTarget(EntityAbstractPiglin *p) { return p->getBrain().getLiving(Mem::ANGRY_AT); }
 
-static void setAngerTargetIfCloserThanCurrent(EntityAbstractPiglin *p, EntityLiving *target)
+static void setAngerTargetIfCloserThanCurrent(EntityAbstractPiglin *p, EntityLivingBase *target)
 {
-    EntityLiving *current = getAngerTarget(p);
-    EntityLiving *t = getNearestTarget(p, current, target);
+    EntityLivingBase *current = getAngerTarget(p);
+    EntityLivingBase *t = getNearestTarget(p, current, target);
     if (current == nullptr || current != t)
         setAngerTarget(p, t);
 }
 
-static void broadcastAngerTarget(EntityAbstractPiglin *p, EntityLiving *target)
+static void broadcastAngerTarget(EntityAbstractPiglin *p, EntityLivingBase *target)
 {
     EntityHoglin *h = asHoglin(target);
     for (EntityAbstractPiglin *o : getAdultPiglins(p))
@@ -375,7 +377,7 @@ static bool hasAnyoneNearbyHuntedRecently(EntityPiglin *p)
     return false;
 }
 
-static bool isNearZombified(EntityLiving *e)
+static bool isNearZombified(EntityLivingBase *e)
 {
     Brain &b = *brainOf(e);
     if (!b.hasMemoryValue(Mem::NEAREST_VISIBLE_ZOMBIFIED))
@@ -384,25 +386,25 @@ static bool isNearZombified(EntityLiving *e)
     return z != nullptr && closerThan(e, z, 6.0);
 }
 
-static EntityLiving *findNearestValidAttackTarget(EntityLiving *e)
+static EntityLivingBase *findNearestValidAttackTarget(EntityLivingBase *e)
 {
     EntityPiglin *p = static_cast<EntityPiglin *>(e);
     Brain &b = p->getBrain();
     if (isNearZombified(p))
         return nullptr;
-    EntityLiving *angry = b.getLiving(Mem::ANGRY_AT);
+    EntityLivingBase *angry = b.getLiving(Mem::ANGRY_AT);
     if (angry != nullptr && isAttackAllowed(angry))
         return angry;
     // UNIVERSAL_ANGER is never set (universalAnger false).
-    if (EntityLiving *nemesis = b.getLiving(Mem::NEAREST_VISIBLE_NEMESIS))
+    if (EntityLivingBase *nemesis = b.getLiving(Mem::NEAREST_VISIBLE_NEMESIS))
         return nemesis;
-    EntityLiving *player = b.getLiving(Mem::NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD);
+    EntityLivingBase *player = b.getLiving(Mem::NEAREST_TARGETABLE_PLAYER_NOT_WEARING_GOLD);
     return player != nullptr && isAttackAllowed(player) ? player : nullptr;
 }
 
-static bool isNearestValidAttackTarget(EntityPiglin *p, EntityLiving *target)
+static bool isNearestValidAttackTarget(EntityPiglin *p, EntityLivingBase *target)
 {
-    EntityLiving *t = findNearestValidAttackTarget(p);
+    EntityLivingBase *t = findNearestValidAttackTarget(p);
     return t != nullptr && t == target;
 }
 
@@ -413,7 +415,7 @@ static bool hoglinsOutnumberPiglins(EntityPiglin *p)
     return hoglinCount(p) > piglins;
 }
 
-static void setAvoidTargetAndDontHuntForAWhile(EntityPiglin *p, EntityLiving *target)
+static void setAvoidTargetAndDontHuntForAWhile(EntityPiglin *p, EntityLivingBase *target)
 {
     Brain &b = p->getBrain();
     b.eraseMemory(Mem::ANGRY_AT);
@@ -423,22 +425,22 @@ static void setAvoidTargetAndDontHuntForAWhile(EntityPiglin *p, EntityLiving *ta
     dontKillAnyMoreHoglinsForAWhile(p);
 }
 
-static void retreatFromNearestTarget(EntityPiglin *p, EntityLiving *target)
+static void retreatFromNearestTarget(EntityPiglin *p, EntityLivingBase *target)
 {
     Brain &b = p->getBrain();
-    EntityLiving *t = getNearestTarget(p, b.getLiving(Mem::AVOID_TARGET), target);
+    EntityLivingBase *t = getNearestTarget(p, b.getLiving(Mem::AVOID_TARGET), target);
     t = getNearestTarget(p, b.getLiving(Mem::ATTACK_TARGET), t);
     setAvoidTargetAndDontHuntForAWhile(p, t);
 }
 
-static void broadcastRetreat(EntityPiglin *p, EntityLiving *target)
+static void broadcastRetreat(EntityPiglin *p, EntityLivingBase *target)
 {
     for (EntityAbstractPiglin *o : getVisibleAdultPiglins(p))
         if (EntityPiglin *op = asPiglin(o))
             retreatFromNearestTarget(op, target);
 }
 
-static bool wantsToStopFleeing(EntityLiving *e)
+static bool wantsToStopFleeing(EntityLivingBase *e)
 {
     EntityPiglin *p = static_cast<EntityPiglin *>(e);
     Brain &b = p->getBrain();
@@ -454,7 +456,7 @@ static bool wantsToStopFleeing(EntityLiving *e)
     return false;
 }
 
-static bool wantsToDance(EntityLiving *mob, EntityLiving *target)
+static bool wantsToDance(EntityLiving *mob, EntityLivingBase *target)
 {
     // new Random(level.getGameTime()).nextFloat() < 0.1 when a hoglin was killed.
     if (asHoglin(target) == nullptr)
@@ -465,7 +467,7 @@ static bool wantsToDance(EntityLiving *mob, EntityLiving *target)
 
 static bool wantsToStopRiding(EntityLiving *mob, Entity *vehicle)
 {
-    EntityLiving *v = EntityLiving::asLiving(vehicle);
+    EntityLivingBase *v = EntityLivingBase::asLivingBase(vehicle);
     if (v == nullptr)
         return false;
     // `!isBaby()`: Mob.isBaby of the vehicle.
@@ -478,7 +480,7 @@ static bool isBabyRidingBaby(EntityPiglin *p)
     if (!p->isChild())
         return false;
     Entity *v = p->ridingEntity;
-    EntityLiving *lv = EntityLiving::asLiving(v);
+    EntityLivingBase *lv = EntityLivingBase::asLivingBase(v);
     return lv != nullptr && (asPiglin(v) != nullptr || asHoglin(v) != nullptr) && lv->isChild();
 }
 
@@ -754,7 +756,7 @@ bool mobInteract(EntityPiglin *p, EntityPlayer *player)
     return true;
 }
 
-void maybeRetaliate(EntityAbstractPiglin *p, EntityLiving *attacker)
+void maybeRetaliate(EntityAbstractPiglin *p, EntityLivingBase *attacker)
 {
     if (p->getBrain().isActive(Activity::AVOID))
         return;
@@ -767,7 +769,7 @@ void maybeRetaliate(EntityAbstractPiglin *p, EntityLiving *attacker)
     broadcastAngerTarget(p, attacker);
 }
 
-void wasHurtBy(EntityPiglin *p, EntityLiving *attacker)
+void wasHurtBy(EntityPiglin *p, EntityLivingBase *attacker)
 {
     if (asPiglin(attacker) != nullptr)
         return;
@@ -996,7 +998,7 @@ public:
     void start(EntityLiving *mob, std::int64_t) override
     {
         EntityPiglin *p = static_cast<EntityPiglin *>(mob);
-        EntityLiving *h = p->getBrain().getLiving(Mem::NEAREST_VISIBLE_HUNTABLE_HOGLIN);
+        EntityLivingBase *h = p->getBrain().getLiving(Mem::NEAREST_VISIBLE_HUNTABLE_HOGLIN);
         if (h == nullptr)
             return;
         setAngerTarget(p, h);
@@ -1016,7 +1018,7 @@ public:
     }
     void start(EntityLiving *mob, std::int64_t) override
     {
-        EntityLiving *t = brainOf(mob)->getLiving(Mem::ATTACK_TARGET);
+        EntityLivingBase *t = brainOf(mob)->getLiving(Mem::ATTACK_TARGET);
         if (asHoglin(t) != nullptr && isDeadOrDying(t))
             dontKillAnyMoreHoglinsForAWhile(static_cast<EntityPiglin *>(mob));
     }
@@ -1066,7 +1068,7 @@ public:
         std::vector<int> visibleAdultPiglins, nearbyAdultPiglins;
         for (int id : b.getList(Mem::VISIBLE_LIVING_ENTITIES))
         {
-            EntityLiving *e = EntityLiving::asLiving(Refs::resolve(w, id));
+            EntityLivingBase *e = EntityLivingBase::asLivingBase(Refs::resolve(w, id));
             if (e == nullptr)
                 continue;
             if (EntityHoglin *h = asHoglin(e))
@@ -1140,8 +1142,8 @@ public:
 
 static RunOne *createIdleLookBehaviors()
 {
-    return new RunOne({{new SetEntityLookTarget([](EntityLiving *e) { return dynamic_cast<EntityPlayer *>(e) != nullptr; }, 8.0f), 1},
-                       {new SetEntityLookTarget([](EntityLiving *e) { return Mob1165::kindOf(e) == Mob1165::PIGLIN; }, 8.0f), 1},
+    return new RunOne({{new SetEntityLookTarget([](EntityLivingBase *e) { return dynamic_cast<EntityPlayer *>(e) != nullptr; }, 8.0f), 1},
+                       {new SetEntityLookTarget([](EntityLivingBase *e) { return Mob1165::kindOf(e) == Mob1165::PIGLIN; }, 8.0f), 1},
                        {new SetEntityLookTarget(nullptr, 8.0f), 1},
                        {new DoNothing(30, 60), 1}});
 }
@@ -1149,10 +1151,10 @@ static RunOne *createIdleLookBehaviors()
 static RunOne *createIdleMovementBehaviors()
 {
     return new RunOne({{new RandomStroll(0.6f), 2},
-                       {new InteractWith([](EntityLiving *e) { return Mob1165::kindOf(e) == Mob1165::PIGLIN; }, 8,
+                       {new InteractWith([](EntityLivingBase *e) { return Mob1165::kindOf(e) == Mob1165::PIGLIN; }, 8,
                                          Mem::INTERACTION_TARGET, 0.6f, 2),
                         2},
-                       {new RunIf([](EntityLiving *e) { return !seesPlayerHoldingLovedItem(e); },
+                       {new RunIf([](EntityLivingBase *e) { return !seesPlayerHoldingLovedItem(e); },
                                   new SetWalkTargetFromLookTarget(0.6f, 3)),
                         2},
                        {new DoNothing(30, 60), 1}});
@@ -1162,9 +1164,9 @@ static Behavior *avoidRepellent() { return new SetWalkTargetAwayFrom(Mem::NEARES
 
 void makeBrain(EntityPiglin *p, Brain &b)
 {
-    Pred isBaby = [](EntityLiving *e) { return e->isChild(); };
-    Pred isAdult = [](EntityLiving *e) { return !e->isChild(); };
-    Pred playerHoldingLoved = [](EntityLiving *e) { return isPlayerHoldingLovedItem(e); };
+    Pred isBaby = [](EntityLivingBase *e) { return e->isChild(); };
+    Pred isAdult = [](EntityLivingBase *e) { return !e->isChild(); };
+    Pred playerHoldingLoved = [](EntityLivingBase *e) { return isPlayerHoldingLovedItem(e); };
 
     // initCoreActivity.
     b.addActivity(Activity::CORE, 0,
@@ -1178,24 +1180,24 @@ void makeBrain(EntityPiglin *p, Brain &b)
     // initIdleActivity.
     b.addActivity(Activity::IDLE, 10,
                   {new SetEntityLookTarget(playerHoldingLoved, 14.0f), new StartAttacking(isAdult, findNearestValidAttackTarget),
-                   new RunIf([](EntityLiving *e) { return static_cast<EntityPiglin *>(e)->canHunt(); }, new StartHuntingHoglin()),
+                   new RunIf([](EntityLivingBase *e) { return static_cast<EntityPiglin *>(e)->canHunt(); }, new StartHuntingHoglin()),
                    avoidRepellent(),
                    new RunSometimes(new CopyMemoryWithExpiry(isBaby, Mem::NEAREST_VISIBLE_BABY_HOGLIN, Mem::RIDE_TARGET,
                                                              RIDE_DURATION_MIN, RIDE_DURATION_MAX),
                                     RIDE_START_MIN, RIDE_START_MAX),
                    createIdleLookBehaviors(), createIdleMovementBehaviors(),
-                   new SetLookAndInteract([](EntityLiving *e) { return dynamic_cast<EntityPlayer *>(e) != nullptr; }, 4)});
+                   new SetLookAndInteract([](EntityLivingBase *e) { return dynamic_cast<EntityPlayer *>(e) != nullptr; }, 4)});
     // initAdmireItemActivity.
     b.addActivityAndRemoveMemoryWhenStopped(
         Activity::ADMIRE_ITEM, 10,
-        {new GoToWantedItem([](EntityLiving *e) { return isNotHoldingLovedItemInOffHand(static_cast<EntityPiglin *>(e)); },
+        {new GoToWantedItem([](EntityLivingBase *e) { return isNotHoldingLovedItemInOffHand(static_cast<EntityPiglin *>(e)); },
                             1.0f, true, 9),
          new StopAdmiringIfItemTooFarAway(9), new StopAdmiringIfTiredOfTryingToReachItem(200, 200)},
         Mem::ADMIRING_ITEM);
     // initFightActivity.
     b.addActivityAndRemoveMemoryWhenStopped(
         Activity::FIGHT, 10,
-        {new StopAttackingIfTargetInvalid([p](EntityLiving *, EntityLiving *t) { return !isNearestValidAttackTarget(p, t); }),
+        {new StopAttackingIfTargetInvalid([p](EntityLivingBase *, EntityLivingBase *t) { return !isNearestValidAttackTarget(p, t); }),
          new RunIf(hasCrossbow, new BackUpIfTooClose(5, 0.75f)), new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0f),
          new MeleeAttack(20), new CrossbowAttack(), new RememberIfHoglinWasKilled(),
          new EraseMemoryIf(isNearZombified, Mem::ATTACK_TARGET)},
@@ -1205,9 +1207,9 @@ void makeBrain(EntityPiglin *p, Brain &b)
         Activity::CELEBRATE, 10,
         {avoidRepellent(), new SetEntityLookTarget(playerHoldingLoved, 14.0f),
          new StartAttacking(isAdult, findNearestValidAttackTarget),
-         new RunIf([](EntityLiving *e) { return !static_cast<EntityPiglin *>(e)->isDancing(); }, new GoToCelebrateLocation(2, 1.0f)),
-         new RunIf([](EntityLiving *e) { return static_cast<EntityPiglin *>(e)->isDancing(); }, new GoToCelebrateLocation(4, 0.6f)),
-         new RunOne({{new SetEntityLookTarget([](EntityLiving *e) { return Mob1165::kindOf(e) == Mob1165::PIGLIN; }, 8.0f), 1},
+         new RunIf([](EntityLivingBase *e) { return !static_cast<EntityPiglin *>(e)->isDancing(); }, new GoToCelebrateLocation(2, 1.0f)),
+         new RunIf([](EntityLivingBase *e) { return static_cast<EntityPiglin *>(e)->isDancing(); }, new GoToCelebrateLocation(4, 0.6f)),
+         new RunOne({{new SetEntityLookTarget([](EntityLivingBase *e) { return Mob1165::kindOf(e) == Mob1165::PIGLIN; }, 8.0f), 1},
                      {new RandomStroll(0.6f, 2, 1), 1},
                      {new DoNothing(10, 20), 1}})},
         Mem::CELEBRATE_LOCATION);
@@ -1221,7 +1223,7 @@ void makeBrain(EntityPiglin *p, Brain &b)
     b.addActivityAndRemoveMemoryWhenStopped(
         Activity::RIDE, 10,
         {new Mount(0.8f), new SetEntityLookTarget(playerHoldingLoved, 8.0f),
-         new RunIf([](EntityLiving *e) { return e->ridingEntity != nullptr; }, createIdleLookBehaviors()),
+         new RunIf([](EntityLivingBase *e) { return e->ridingEntity != nullptr; }, createIdleLookBehaviors()),
          new DismountOrSkipMounting(8, wantsToStopRiding)},
         Mem::RIDE_TARGET);
     b.setCoreActivity(Activity::CORE);
@@ -1360,7 +1362,7 @@ bool EntityAbstractPiglin::getCanSpawnHere()
            !worldObj->getIsAnyLiquid(boundingBox);
 }
 
-void EntityAbstractPiglin::knockBack(Entity *, int_t, double dx, double dz)
+void EntityAbstractPiglin::knockBack(Entity *, float, double dx, double dz)
 {
     Mob1165::knockback(this, 0.4f, dx, dz);
 }
@@ -1398,7 +1400,7 @@ bool EntityAbstractPiglin::doHurtTarget(Entity *target)
     // from Mojang 1.16.5 Mob.doHurtTarget: ATTACK_DAMAGE (base + the weapon's
     // modifier) + DamageEnchantment bonus, ATTACK_KNOCKBACK 0 + Knockback,
     // Fire Aspect * 4 s.
-    EntityLiving *t = EntityLiving::asLiving(target);
+    EntityLivingBase *t = EntityLivingBase::asLivingBase(target);
     ItemStack *weapon = equipment[MAINHAND];
     float damage = attackDamage + itemAttackDamage(weapon);
     float knock = 0.0f;
@@ -1419,7 +1421,7 @@ bool EntityAbstractPiglin::doHurtTarget(Entity *target)
     const int fire = !isEmpty(weapon) ? EnchantmentHelper::getEnchantmentLevel(Enchantment::fireAspect->effectId, weapon) : 0;
     if (fire > 0)
         target->setFire(fire * 4);
-    const bool hurt = target->attackEntityFrom(DamageSource::causeMobDamage(this), Mob1165::damageToInt(damage));
+    const bool hurt = target->attackEntityFrom(DamageSource::causeMobDamage(this), damage);
     if (hurt)
     {
         if (knock > 0.0f && t != nullptr)
@@ -1527,7 +1529,7 @@ void EntityAbstractPiglin::onLivingUpdate()
     updateSwingTime();
     EntityMob::onLivingUpdate();
     // from Mojang 1.16.5 Mob.aiStep looting.
-    if (worldObj->multiplayerWorld || isDead || health <= 0 || !mobGriefing(worldObj))
+    if (worldObj->multiplayerWorld || isDead || getHealth() <= 0.0f || !mobGriefing(worldObj))
         return;
     AxisAlignedBB *box = boundingBox->expand(1.0, 0.0, 1.0);
     std::vector<Entity *> items = worldObj->getEntitiesWithinAABB(typeid(EntityItem), box);
@@ -1807,7 +1809,7 @@ EntityPiglin::EntityPiglin(World *world)
     ensureEntityInit();
     texture = "/mob/piglin.png";
     // Piglin.createAttributes: MAX_HEALTH 16, MOVEMENT_SPEED 0.35, ATTACK_DAMAGE 5; xpReward 5.
-    health = 16;
+    // health = max health (16) is set by ensureEntityInit() via applyEntityAttributes().
     experienceValue = 5;
     baseSpeed = 0.35f;
     attackDamage = 5.0f;
@@ -1831,6 +1833,13 @@ EntityPiglin::EntityPiglin(World *world)
     brain->addSensor(new HurtBySensor());
     brain->addSensor(new PiglinAi::PiglinSpecificSensor());
     PiglinAi::makeBrain(this, *brain);
+}
+
+void EntityPiglin::applyEntityAttributes()
+{
+    EntityAbstractPiglin::applyEntityAttributes();
+    // Mojang 1.16.5 Piglin attributes: same max health the 1.5.2 port used.
+    getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(16.0);
 }
 
 EntityPiglin::~EntityPiglin()
@@ -1923,16 +1932,16 @@ bool EntityPiglin::interact(EntityPlayer *player)
     return PiglinAi::mobInteract(this, player);
 }
 
-bool EntityPiglin::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityPiglin::attackEntityFrom(Entity *entity, float damage)
 {
     if (entity == nullptr)
         return EntityAbstractPiglin::attackEntityFrom(entity, damage);
     DamageSource source = entity->isPlayer() ? DamageSource::causePlayerDamage(static_cast<EntityPlayer *>(entity))
-                                             : DamageSource::causeMobDamage(EntityLiving::asLiving(entity));
+                                             : DamageSource::causeMobDamage(EntityLivingBase::asLivingBase(entity));
     return attackEntityFrom(source, damage);
 }
 
-bool EntityPiglin::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityPiglin::attackEntityFrom(const DamageSource &source, float damage)
 {
     // from Mojang 1.16.5 Piglin.hurt.
     const bool hurt = EntityAbstractPiglin::attackEntityFrom(source, damage);
@@ -1943,7 +1952,7 @@ bool EntityPiglin::attackEntityFrom(const DamageSource &source, int_t damage)
         lastHurtStamp = ticksExisted;
         lastHurtById = source.getEntity() != nullptr ? source.getEntity()->entityId : -1;
     }
-    EntityLiving *attacker = EntityLiving::asLiving(source.getEntity());
+    EntityLivingBase *attacker = EntityLivingBase::asLivingBase(source.getEntity());
     if (hurt && attacker != nullptr)
         PiglinAi::wasHurtBy(this, attacker);
     return hurt;
@@ -2093,7 +2102,7 @@ void EntityPiglin::updateUsingItem()
         stopUsingItem();
 }
 
-void EntityPiglin::performRangedAttack(EntityLiving *target)
+void EntityPiglin::performRangedAttack(EntityLivingBase *target)
 {
     // Piglin.performRangedAttack -> CrossbowAttackMob.performCrossbowAttack(this, 1.6F),
     // inaccuracy 14 - difficulty * 4; onCrossbowAttackPerformed resets noActionTime.

@@ -1,4 +1,6 @@
 #include "EntityHoglin.h"
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 #include "Block.h"
 #include "BlockPortal.h"
 
@@ -66,7 +68,7 @@ public:
         {
             for (int id : b.getList(Mem::VISIBLE_LIVING_ENTITIES))
             {
-                EntityLiving *e = EntityLiving::asLiving(Refs::resolve(w, id));
+                EntityLivingBase *e = EntityLivingBase::asLivingBase(Refs::resolve(w, id));
                 if (e == nullptr)
                     continue;
                 // `instanceof Piglin`: a piglin brute is not a Piglin.
@@ -114,7 +116,7 @@ std::vector<EntityHoglin *> visibleAdultHoglins(EntityHoglin *h)
     return out;
 }
 
-void setAvoidTarget(EntityHoglin *h, EntityLiving *target)
+void setAvoidTarget(EntityHoglin *h, EntityLivingBase *target)
 {
     Brain &b = h->getBrain();
     b.eraseMemory(Mem::ATTACK_TARGET);
@@ -122,21 +124,21 @@ void setAvoidTarget(EntityHoglin *h, EntityLiving *target)
     b.setEntity(Mem::AVOID_TARGET, target, intRange(h->worldObj->rand, RETREAT_MIN, RETREAT_MAX));
 }
 
-void retreatFromNearestTarget(EntityHoglin *h, EntityLiving *target)
+void retreatFromNearestTarget(EntityHoglin *h, EntityLivingBase *target)
 {
     Brain &b = h->getBrain();
-    EntityLiving *t = getNearestTarget(h, b.getLiving(Mem::AVOID_TARGET), target);
+    EntityLivingBase *t = getNearestTarget(h, b.getLiving(Mem::AVOID_TARGET), target);
     t = getNearestTarget(h, b.getLiving(Mem::ATTACK_TARGET), t);
     setAvoidTarget(h, t);
 }
 
-void broadcastRetreat(EntityHoglin *h, EntityLiving *target)
+void broadcastRetreat(EntityHoglin *h, EntityLivingBase *target)
 {
     for (EntityHoglin *o : visibleAdultHoglins(h))
         retreatFromNearestTarget(o, target);
 }
 
-void brainSetAttackTarget(EntityHoglin *h, EntityLiving *target)
+void brainSetAttackTarget(EntityHoglin *h, EntityLivingBase *target)
 {
     Brain &b = h->getBrain();
     b.eraseMemory(Mem::CANT_REACH_WALK_TARGET_SINCE);
@@ -144,27 +146,27 @@ void brainSetAttackTarget(EntityHoglin *h, EntityLiving *target)
     b.setEntity(Mem::ATTACK_TARGET, target, 200);
 }
 
-void setAttackTargetIfCloserThanCurrent(EntityHoglin *h, EntityLiving *target)
+void setAttackTargetIfCloserThanCurrent(EntityHoglin *h, EntityLivingBase *target)
 {
     if (h->isPacified())
         return;
-    EntityLiving *t = getNearestTarget(h, h->getBrain().getLiving(Mem::ATTACK_TARGET), target);
+    EntityLivingBase *t = getNearestTarget(h, h->getBrain().getLiving(Mem::ATTACK_TARGET), target);
     brainSetAttackTarget(h, t);
 }
 
-void broadcastAttackTarget(EntityHoglin *h, EntityLiving *target)
+void broadcastAttackTarget(EntityHoglin *h, EntityLivingBase *target)
 {
     for (EntityHoglin *o : visibleAdultHoglins(h))
         setAttackTargetIfCloserThanCurrent(o, target);
 }
 
-bool wantsToStopFleeing(EntityLiving *mob)
+bool wantsToStopFleeing(EntityLivingBase *mob)
 {
     EntityHoglin *h = asHoglin(mob);
     return h->isAdult() && !piglinsOutnumberHoglins(h);
 }
 
-EntityLiving *findNearestValidAttackTarget(EntityLiving *mob)
+EntityLivingBase *findNearestValidAttackTarget(EntityLiving *mob)
 {
     EntityHoglin *h = asHoglin(mob);
     if (h->isPacified() || isBreeding(h))
@@ -177,9 +179,9 @@ RunOne *createIdleMovementBehaviors()
     return new RunOne({{new RandomStroll(0.4f), 2}, {new SetWalkTargetFromLookTarget(0.4f, 3), 2}, {new DoNothing(30, 60), 1}});
 }
 
-Pred always() { return [](EntityLiving *) { return true; }; }
-Pred hoglinIsAdult() { return [](EntityLiving *e) { return !e->isChild(); }; }
-Pred hoglinIsBaby() { return [](EntityLiving *e) { return e->isChild(); }; }
+Pred always() { return [](EntityLivingBase *) { return true; }; }
+Pred hoglinIsAdult() { return [](EntityLivingBase *e) { return !e->isChild(); }; }
+Pred hoglinIsBaby() { return [](EntityLivingBase *e) { return e->isChild(); }; }
 }
 
 EntityHoglin::EntityHoglin(World *world)
@@ -192,7 +194,7 @@ EntityHoglin::EntityHoglin(World *world)
     texture = "/mob/hoglin.png";
     // from Mojang 1.16.5 EntityType.HOGLIN: sized(1.3964844F, 1.4F); MAX_HEALTH 40.
     setSize(1.3964844f, 1.4f);
-    health = 40;
+    // health = max health (40) is set by ensureEntityInit() via applyEntityAttributes().
     experienceValue = 5;
 
     // from Mojang 1.16.5 Hoglin.MEMORY_TYPES / SENSOR_TYPES and HoglinAi.makeBrain.
@@ -224,7 +226,7 @@ EntityHoglin::EntityHoglin(World *world)
         {new BecomePassiveIfMemoryPresent(Mem::NEAREST_REPELLENT, 200), new AnimalMakeLove(isType<EntityHoglin>(), 0.6f),
          new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0f), new RunIf(hoglinIsAdult(), new MeleeAttack(40)),
          new RunIf(hoglinIsBaby(), new MeleeAttack(15)), new StopAttackingIfTargetInvalid(),
-         new EraseMemoryIf([](EntityLiving *e) { return isBreeding(asHoglin(e)); }, Mem::ATTACK_TARGET)},
+         new EraseMemoryIf([](EntityLivingBase *e) { return isBreeding(asHoglin(e)); }, Mem::ATTACK_TARGET)},
         Mem::ATTACK_TARGET);
     brain->addActivityAndRemoveMemoryWhenStopped(
         Activity::AVOID, 10,
@@ -235,6 +237,13 @@ EntityHoglin::EntityHoglin(World *world)
     brain->setCoreActivity(Activity::CORE);
     brain->setDefaultActivity(Activity::IDLE);
     brain->useDefaultActivity();
+}
+
+void EntityHoglin::applyEntityAttributes()
+{
+    EntityAnimal::applyEntityAttributes();
+    // Mojang 1.16.5 Hoglin attributes: same max health the 1.5.2 port used.
+    getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(40.0);
 }
 
 EntityHoglin::~EntityHoglin() = default;
@@ -273,7 +282,7 @@ float EntityHoglin::getWalkTargetValue(int x, int y, int z)
 
 bool EntityHoglin::doHurtTarget(Entity *target)
 {
-    EntityLiving *t = EntityLiving::asLiving(target);
+    EntityLivingBase *t = EntityLivingBase::asLivingBase(target);
     if (t == nullptr)
         return false;
     attackAnimationRemainingTicks = 10;
@@ -285,7 +294,7 @@ bool EntityHoglin::doHurtTarget(Entity *target)
     return Mob1165::hurtAndThrowTarget(this, t, isChild() ? 0.5f : 6.0f, isChild());
 }
 
-void EntityHoglin::onHitTarget(EntityLiving *target)
+void EntityHoglin::onHitTarget(EntityLivingBase *target)
 {
     // from Mojang 1.16.5 HoglinAi.onHitTarget.
     if (isChild())
@@ -301,7 +310,7 @@ void EntityHoglin::onHitTarget(EntityLiving *target)
     }
 }
 
-void EntityHoglin::wasHurtBy(EntityLiving *attacker)
+void EntityHoglin::wasHurtBy(EntityLivingBase *attacker)
 {
     // from Mojang 1.16.5 HoglinAi.wasHurtBy / maybeRetaliate.
     brain->eraseMemory(Mem::PACIFIED);
@@ -323,27 +332,27 @@ void EntityHoglin::wasHurtBy(EntityLiving *attacker)
     broadcastAttackTarget(this, attacker);
 }
 
-bool EntityHoglin::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityHoglin::attackEntityFrom(Entity *entity, float damage)
 {
     if (entity == nullptr)
         return EntityAnimal::attackEntityFrom(entity, damage);
     DamageSource source = entity->isPlayer() ? DamageSource::causePlayerDamage(static_cast<EntityPlayer *>(entity))
-                                             : DamageSource::causeMobDamage(EntityLiving::asLiving(entity));
+                                             : DamageSource::causeMobDamage(EntityLivingBase::asLivingBase(entity));
     return attackEntityFrom(source, damage);
 }
 
-bool EntityHoglin::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityHoglin::attackEntityFrom(const DamageSource &source, float damage)
 {
     const bool hurt = EntityAnimal::attackEntityFrom(source, damage);
     if (worldObj->multiplayerWorld)
         return false;
-    EntityLiving *attacker = EntityLiving::asLiving(source.getEntity());
+    EntityLivingBase *attacker = EntityLivingBase::asLivingBase(source.getEntity());
     if (hurt && attacker != nullptr)
         wasHurtBy(attacker);
     return hurt;
 }
 
-void EntityHoglin::knockBack(Entity *, int_t, double dx, double dz)
+void EntityHoglin::knockBack(Entity *, float, double dx, double dz)
 {
     // LivingEntity.hurt -> knockback(0.4F, dx, dz) with KNOCKBACK_RESISTANCE 0.6.
     Mob1165::knockback(this, 0.4f, dx, dz);
@@ -499,14 +508,14 @@ bool EntityHoglin::canFallInLove() const
     return !isPacified() && getInLove() <= 0;
 }
 
-bool EntityHoglin::canMateWith(EntityLiving *other) const
+bool EntityHoglin::canMateWith(EntityLivingBase *other) const
 {
     // from Mojang 1.16.5 Animal.canMate.
     EntityHoglin *h = asHoglin(other);
     return h != nullptr && h != this && isInLove() && h->isInLove();
 }
 
-void EntityHoglin::spawnChildFromBreeding(EntityLiving *partner)
+void EntityHoglin::spawnChildFromBreeding(EntityLivingBase *partner)
 {
     // from Mojang 1.16.5 Animal.spawnChildFromBreeding.
     EntityHoglin *mate = asHoglin(partner);

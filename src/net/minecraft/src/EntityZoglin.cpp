@@ -1,4 +1,6 @@
 #include "EntityZoglin.h"
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 
 #include "AxisAlignedBB.h"
 #include "Behaviors1165.h"
@@ -17,18 +19,18 @@ using namespace B1165;
 
 namespace
 {
-Pred always() { return [](EntityLiving *) { return true; }; }
+Pred always() { return [](EntityLivingBase *) { return true; }; }
 
 // from Mojang 1.16.5 Zoglin.findNearestValidAttackTarget / isTargetable: the
 // first visible living entity that is not a zoglin or a creeper.
-EntityLiving *findNearestValidAttackTarget(EntityLiving *mob)
+EntityLivingBase *findNearestValidAttackTarget(EntityLiving *mob)
 {
     Brain &b = *brainOf(mob);
     if (!b.hasMemoryValue(Mem::VISIBLE_LIVING_ENTITIES))
         return nullptr;
     for (int id : b.getList(Mem::VISIBLE_LIVING_ENTITIES))
     {
-        EntityLiving *e = EntityLiving::asLiving(Refs::resolve(mob->worldObj, id));
+        EntityLivingBase *e = EntityLivingBase::asLivingBase(Refs::resolve(mob->worldObj, id));
         if (e == nullptr)
             continue;
         if (Mob1165::kindOf(e) != Mob1165::ZOGLIN && dynamic_cast<EntityCreeper *>(e) == nullptr && attackAllowed(e))
@@ -50,7 +52,7 @@ EntityZoglin::EntityZoglin(World *world)
     // MAX_HEALTH 40, xpReward 5.
     setSize(1.3964844f, 1.4f);
     immuneToFire = true;
-    health = 40;
+    // health = max health (40) is set by ensureEntityInit() via applyEntityAttributes().
     experienceValue = 5;
 
     // from Mojang 1.16.5 Zoglin.MEMORY_TYPES / SENSOR_TYPES / makeBrain.
@@ -71,13 +73,20 @@ EntityZoglin::EntityZoglin(World *world)
     brain->addActivityAndRemoveMemoryWhenStopped(
         Activity::FIGHT, 10,
         {new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0f),
-         new RunIf([](EntityLiving *e) { return !e->isChild(); }, new MeleeAttack(40)),
-         new RunIf([](EntityLiving *e) { return e->isChild(); }, new MeleeAttack(15)),
+         new RunIf([](EntityLivingBase *e) { return !e->isChild(); }, new MeleeAttack(40)),
+         new RunIf([](EntityLivingBase *e) { return e->isChild(); }, new MeleeAttack(15)),
          new StopAttackingIfTargetInvalid()},
         Mem::ATTACK_TARGET);
     brain->setCoreActivity(Activity::CORE);
     brain->setDefaultActivity(Activity::IDLE);
     brain->useDefaultActivity();
+}
+
+void EntityZoglin::applyEntityAttributes()
+{
+    EntityMob::applyEntityAttributes();
+    // Mojang 1.16.5 Zoglin attributes: same max health the 1.5.2 port used.
+    getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(40.0);
 }
 
 EntityZoglin::~EntityZoglin() = default;
@@ -114,7 +123,7 @@ EnumCreatureAttribute EntityZoglin::getCreatureAttribute() const { return EnumCr
 
 bool EntityZoglin::doHurtTarget(Entity *target)
 {
-    EntityLiving *t = EntityLiving::asLiving(target);
+    EntityLivingBase *t = EntityLivingBase::asLivingBase(target);
     if (t == nullptr)
         return false;
     attackAnimationRemainingTicks = 10;
@@ -122,22 +131,22 @@ bool EntityZoglin::doHurtTarget(Entity *target)
     return Mob1165::hurtAndThrowTarget(this, t, baby() ? 0.5f : 6.0f, baby());
 }
 
-bool EntityZoglin::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityZoglin::attackEntityFrom(Entity *entity, float damage)
 {
     if (entity == nullptr)
         return EntityMob::attackEntityFrom(entity, damage);
     DamageSource source = entity->isPlayer() ? DamageSource::causePlayerDamage(static_cast<EntityPlayer *>(entity))
-                                             : DamageSource::causeMobDamage(EntityLiving::asLiving(entity));
+                                             : DamageSource::causeMobDamage(EntityLivingBase::asLivingBase(entity));
     return attackEntityFrom(source, damage);
 }
 
-bool EntityZoglin::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityZoglin::attackEntityFrom(const DamageSource &source, float damage)
 {
     // from Mojang 1.16.5 Zoglin.hurt.
     const bool hurt = EntityMob::attackEntityFrom(source, damage);
     if (worldObj->multiplayerWorld)
         return false;
-    EntityLiving *attacker = EntityLiving::asLiving(source.getEntity());
+    EntityLivingBase *attacker = EntityLivingBase::asLivingBase(source.getEntity());
     if (hurt && attacker != nullptr && attackAllowed(attacker) &&
         !isOtherTargetMuchFurtherAwayThanCurrentAttackTarget(this, attacker, 4.0))
     {
@@ -147,7 +156,7 @@ bool EntityZoglin::attackEntityFrom(const DamageSource &source, int_t damage)
     return hurt;
 }
 
-void EntityZoglin::knockBack(Entity *, int_t, double dx, double dz)
+void EntityZoglin::knockBack(Entity *, float, double dx, double dz)
 {
     Mob1165::knockback(this, 0.4f, dx, dz);
 }

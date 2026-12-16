@@ -6,6 +6,9 @@
 #include <vector>
 
 #include "java/Type.h"
+// Mob = EntityLiving and LivingEntity = EntityLivingBase (Java 1.6.4 split); the full type
+// lets mob pointers convert to the EntityLivingBase predicates below.
+#include "EntityLiving.h"
 
 class Entity;
 class EntityLivingBase;
@@ -414,7 +417,7 @@ EntityLivingBase *getNearestTarget(EntityLiving *mob, EntityLivingBase *current,
 void lookAtEntity(EntityLiving *mob, Entity *target);
 void setWalkAndLookTargetMemories(EntityLiving *mob, Entity *target, float speed, int closeEnough);
 void setWalkAndLookTargetMemories(EntityLiving *mob, const BlockPos &pos, float speed, int closeEnough);
-void lockGazeAndWalkToEachOther(EntityLiving *a, EntityLiving *b, float speed);
+void lockGazeAndWalkToEachOther(EntityLivingBase *a, EntityLivingBase *b, float speed);
 void throwItem(EntityLiving *mob, ItemStack *stack, const Vec3 &towards);
 
 // BlockPos.findClosestMatch(center, horizontal, vertical, predicate): the

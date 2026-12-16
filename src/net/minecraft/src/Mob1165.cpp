@@ -183,7 +183,7 @@ void playSound(Entity *e, const char *event, float volume, float pitch)
         e->worldObj->playSoundAtEntity(e, event, volume, pitch);
 }
 
-void loveHearts(EntityLiving *e)
+void loveHearts(EntityLivingBase *e)
 {
     Random &r = e->getRNG();
     for (int i = 0; i < 7; ++i)
@@ -225,7 +225,7 @@ int lootLooting(Random &random, int count, int looting)
     return count + (int)std::floor(f + 0.5f);
 }
 
-void spawnAtLocation(EntityLiving *e, int itemId, int count, int damage)
+void spawnAtLocation(EntityLivingBase *e, int itemId, int count, int damage)
 {
     Item *item = (itemId >= 0 && itemId < Item::ITEM_LIST_SIZE) ? Item::itemsList[itemId] : nullptr;
     if (item == nullptr || count <= 0)

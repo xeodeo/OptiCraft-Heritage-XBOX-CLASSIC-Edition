@@ -47,7 +47,7 @@ public:
     double getYOffset() override;
     double getMountedYOffset() override;
     bool getCanSpawnHere() override;
-    void knockBack(Entity *entity, int_t damage, double dx, double dz) override;
+    void knockBack(Entity *entity, float damage, double dx, double dz) override;
     void onUpdate() override;
     void playLivingSound() override;
     void writeEntityToNBT(NBTTagCompound *tag) override;
@@ -138,12 +138,13 @@ public:
     void releaseUsingItem() override;
     void stopUsingItem() override;
     void setChargingCrossbow(bool c) override;
-    void performRangedAttack(EntityLiving *target) override;
+    void performRangedAttack(EntityLivingBase *target) override;
     void setCrossbowCharged(bool charged) override;
 
     bool isChild() override { return baby(); }
     void setBaby(bool baby);
-    int_t getMaxHealth() const override { return 16; }
+    // Java 1.6.4 / Mojang 1.16.5: max health is the generic.maxHealth attribute.
+    void applyEntityAttributes() override;
     bool canHunt() const override { return !cannotHunt; }
     ArmPose getArmPose() override;
     bool isDancing();
@@ -152,8 +153,8 @@ public:
     int crossbowUseTicks() const { return ticksUsingItem(); }
     void initCreature() override;
     bool interact(EntityPlayer *player) override;
-    bool attackEntityFrom(Entity *entity, int_t damage) override;
-    bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+    bool attackEntityFrom(Entity *entity, float damage) override;
+    bool attackEntityFrom(const DamageSource &source, float damage) override;
     void onUpdate() override;
     bool startRidingEntity(Entity *vehicle) override;
     void writeEntityToNBT(NBTTagCompound *tag) override;
@@ -206,12 +207,13 @@ public:
     bool isBabyMob() const override { return false; }
     bool wantsToPickUp(ItemStack *stack) override;
 
-    int_t getMaxHealth() const override { return 50; }
+    // Java 1.6.4 / Mojang 1.16.5: max health is the generic.maxHealth attribute.
+    void applyEntityAttributes() override;
     bool canHunt() const override { return false; }
     ArmPose getArmPose() override;
     void initCreature() override;
-    bool attackEntityFrom(Entity *entity, int_t damage) override;
-    bool attackEntityFrom(const DamageSource &source, int_t damage) override;
+    bool attackEntityFrom(Entity *entity, float damage) override;
+    bool attackEntityFrom(const DamageSource &source, float damage) override;
     const char *getEntityTexture() override { return "/mob/piglin_brute.png"; }
 
 protected:
@@ -228,12 +230,12 @@ protected:
 namespace PiglinAi
 {
 bool isLovedItem(int itemId);
-bool isWearingGold(EntityLiving *e);
+bool isWearingGold(EntityLivingBase *e);
 // Piglins within 16 blocks get angry at a player who opens a chest, an ender
 // chest or a chest minecart (requireLineOfSight) or breaks a guarded block.
 void angerNearbyPiglins(EntityPlayer *player, bool requireLineOfSight);
 // Block.playerWillDestroy: BlockTags.GUARDED_BY_PIGLINS.
 void onPlayerWillDestroy(World *world, EntityPlayer *player, int blockId);
 // PiglinAi.maybeRetaliate (PiglinBruteAi.wasHurtBy uses it too).
-void maybeRetaliate(EntityAbstractPiglin *piglin, EntityLiving *attacker);
+void maybeRetaliate(EntityAbstractPiglin *piglin, EntityLivingBase *attacker);
 }

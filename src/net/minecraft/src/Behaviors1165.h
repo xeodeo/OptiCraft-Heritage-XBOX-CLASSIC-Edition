@@ -7,8 +7,8 @@
 // same entry conditions, durations and random draws.
 namespace B1165
 {
-using Pred = std::function<bool(EntityLiving *)>;
-using Finder = std::function<EntityLiving *(EntityLiving *)>;
+using Pred = std::function<bool(EntityLivingBase *)>;
+using Finder = std::function<EntityLivingBase *(EntityLiving *)>;
 
 class LookAtTargetSink : public Behavior
 {
@@ -80,11 +80,11 @@ private:
 class StopAttackingIfTargetInvalid : public Behavior
 {
 public:
-    explicit StopAttackingIfTargetInvalid(std::function<bool(EntityLiving *mob, EntityLiving *target)> when = nullptr);
+    explicit StopAttackingIfTargetInvalid(std::function<bool(EntityLiving *mob, EntityLivingBase *target)> when = nullptr);
     void start(EntityLiving *mob, std::int64_t) override;
 
 private:
-    std::function<bool(EntityLiving *, EntityLiving *)> stopWhen;
+    std::function<bool(EntityLiving *, EntityLivingBase *)> stopWhen;
 };
 
 class MeleeAttack : public Behavior
@@ -278,13 +278,13 @@ private:
 class StartCelebratingIfTargetDead : public Behavior
 {
 public:
-    StartCelebratingIfTargetDead(int duration, std::function<bool(EntityLiving *, EntityLiving *)> dance);
+    StartCelebratingIfTargetDead(int duration, std::function<bool(EntityLiving *, EntityLivingBase *)> dance);
     bool checkExtraStartConditions(EntityLiving *mob) override;
     void start(EntityLiving *mob, std::int64_t) override;
 
 private:
     int celebrateDuration;
-    std::function<bool(EntityLiving *, EntityLiving *)> dancePredicate;
+    std::function<bool(EntityLiving *, EntityLivingBase *)> dancePredicate;
 };
 
 class StopBeingAngryIfTargetDead : public Behavior
@@ -343,7 +343,7 @@ public:
     void stop(EntityLiving *mob, std::int64_t) override;
 
 private:
-    EntityLiving *findValidBreedPartner(EntityLiving *mob);
+    EntityLivingBase *findValidBreedPartner(EntityLiving *mob);
     Pred isPartnerType;
     float speedModifier;
     std::int64_t spawnChildAtTime = 0;
@@ -445,6 +445,6 @@ private:
 // Pred helpers for EntityType checks.
 template <class T> Pred isType()
 {
-    return [](EntityLiving *e) { return dynamic_cast<T *>(e) != nullptr; };
+    return [](EntityLivingBase *e) { return dynamic_cast<T *>(e) != nullptr; };
 }
 }

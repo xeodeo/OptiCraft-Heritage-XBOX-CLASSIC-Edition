@@ -7,6 +7,7 @@
 class Entity;
 class EntityAnimal;
 class EntityLiving;
+class EntityLivingBase;
 class EntityPlayer;
 class ItemStack;
 class Random;
@@ -37,14 +38,14 @@ int_t damageToInt(float damage);
 
 // Attributes.KNOCKBACK_RESISTANCE: the mob's own value, 0.1 per netherite
 // armour piece on a player (ArmorItem modifiers), else 0.
-double knockbackResistance(EntityLiving *e);
+double knockbackResistance(EntityLivingBase *e);
 // LivingEntity.knockback(strength, x, z) (1.16.5), resistance included.
-void knockback(EntityLiving *e, float strength, double x, double z);
+void knockback(EntityLivingBase *e, float strength, double x, double z);
 
 // HoglinBase.hurtAndThrowTarget / throwTarget. attackDamage is the mob's
 // ATTACK_DAMAGE value; attack knockback is 1.0 for both hoglin and zoglin.
-bool hurtAndThrowTarget(EntityLiving *attacker, EntityLiving *target, float attackDamage, bool attackerIsBaby);
-void throwTarget(EntityLiving *attacker, EntityLiving *target);
+bool hurtAndThrowTarget(EntityLiving *attacker, EntityLivingBase *target, float attackDamage, bool attackerIsBaby);
+void throwTarget(EntityLiving *attacker, EntityLivingBase *target);
 
 // DimensionType.piglinSafe(): true only in the Nether.
 bool piglinSafe(World *world);
@@ -57,7 +58,7 @@ void serverAiStep(EntityLiving *mob, const std::function<void()> &customServerAi
 void playSound(Entity *e, const char *event, float volume, float pitch);
 
 // Animal.handleEntityEvent(18): seven hearts (getRandomX(1), getRandomY()+0.5).
-void loveHearts(EntityLiving *e);
+void loveHearts(EntityLivingBase *e);
 
 // Player.usePlayerItem-like: shrink the held stack unless creative.
 void usePlayerItem(EntityPlayer *player, ItemStack *stack);
@@ -71,7 +72,7 @@ int lootUniformCount(Random &random, int min, int max);
 // looting_enchant count uniform(0, 1): count + round(looting * nextFloat).
 int lootLooting(Random &random, int count, int looting);
 // Drops count items (stack-split by max size), Entity.spawnAtLocation(stack, 0).
-void spawnAtLocation(EntityLiving *e, int itemId, int count, int damage = 0);
+void spawnAtLocation(EntityLivingBase *e, int itemId, int count, int damage = 0);
 
 // Mob.convertTo(type, keepEquipment) for the parts the 1.5.2 entities have:
 // position and angles, baby flag (setBaby), persistence; the caller has

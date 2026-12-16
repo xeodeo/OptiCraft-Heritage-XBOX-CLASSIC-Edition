@@ -778,12 +778,17 @@ void setWalkAndLookTargetMemories(EntityLiving *mob, const BlockPos &pos, float 
     b->setWalkTarget(w);
 }
 
-void lockGazeAndWalkToEachOther(EntityLiving *a, EntityLiving *b, float speed)
+void lockGazeAndWalkToEachOther(EntityLivingBase *a, EntityLivingBase *b, float speed)
 {
-    lookAtEntity(a, b);
-    lookAtEntity(b, a);
-    setWalkAndLookTargetMemories(a, b, speed, 2);
-    setWalkAndLookTargetMemories(b, a, speed, 2);
+    // Breeding partners are always mobs (EntityLiving since the Java 1.6.4 split).
+    EntityLiving *mobA = EntityLiving::asLiving(a);
+    EntityLiving *mobB = EntityLiving::asLiving(b);
+    if (mobA == nullptr || mobB == nullptr)
+        return;
+    lookAtEntity(mobA, mobB);
+    lookAtEntity(mobB, mobA);
+    setWalkAndLookTargetMemories(mobA, mobB, speed, 2);
+    setWalkAndLookTargetMemories(mobB, mobA, speed, 2);
 }
 
 void throwItem(EntityLiving *mob, ItemStack *stack, const Vec3 &towards)

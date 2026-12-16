@@ -27,14 +27,15 @@ public:
     void setAggressive(bool a) override { aggressive = a; }
 
     bool isAIEnabled() override { return true; }
-    int_t getMaxHealth() const override { return 40; }
+    // Java 1.6.4 / Mojang 1.16.5: max health is the generic.maxHealth attribute.
+    void applyEntityAttributes() override;
     bool isChild() override { return baby(); }
     void setBaby(bool baby);
     void setPersistenceRequired() { persistenceRequired = true; }
     EnumCreatureAttribute getCreatureAttribute() const override;
-    bool attackEntityFrom(Entity *entity, int_t damage) override;
-    bool attackEntityFrom(const DamageSource &source, int_t damage) override;
-    void knockBack(Entity *entity, int_t damage, double dx, double dz) override;
+    bool attackEntityFrom(Entity *entity, float damage) override;
+    bool attackEntityFrom(const DamageSource &source, float damage) override;
+    void knockBack(Entity *entity, float damage, double dx, double dz) override;
     void onLivingUpdate() override;
     void onUpdate() override;
     void handleHealthUpdate(byte_t id) override;

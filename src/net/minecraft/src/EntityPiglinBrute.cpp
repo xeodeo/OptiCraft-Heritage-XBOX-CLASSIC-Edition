@@ -1,4 +1,6 @@
 #include "EntityPiglin.h"
+#include "AttributeInstance.h"
+#include "SharedMonsterAttributes.h"
 
 #include "Behaviors1165.h"
 #include "DamageSource.h"
@@ -58,28 +60,28 @@ public:
     }
 };
 
-EntityLiving *findNearestValidAttackTarget(EntityLiving *mob)
+EntityLivingBase *findNearestValidAttackTarget(EntityLiving *mob)
 {
     Brain &b = *brainOf(mob);
-    EntityLiving *angry = b.getLiving(Mem::ANGRY_AT);
+    EntityLivingBase *angry = b.getLiving(Mem::ANGRY_AT);
     if (angry != nullptr && attackAllowed(angry))
         return angry;
     // getTargetIfWithinRange(NEAREST_VISIBLE_TARGETABLE_PLAYER, 12).
-    EntityLiving *player = b.getLiving(Mem::NEAREST_VISIBLE_TARGETABLE_PLAYER);
+    EntityLivingBase *player = b.getLiving(Mem::NEAREST_VISIBLE_TARGETABLE_PLAYER);
     if (player != nullptr && closerThan(player, mob, 12.0))
         return player;
     return b.getLiving(Mem::NEAREST_VISIBLE_NEMESIS);
 }
 
-bool isNearestValidAttackTarget(EntityLiving *mob, EntityLiving *target)
+bool isNearestValidAttackTarget(EntityLiving *mob, EntityLivingBase *target)
 {
-    EntityLiving *t = findNearestValidAttackTarget(mob);
+    EntityLivingBase *t = findNearestValidAttackTarget(mob);
     return t != nullptr && t == target;
 }
 
-bool isPlayer(EntityLiving *e) { return dynamic_cast<EntityPlayer *>(e) != nullptr; }
-bool isPiglin(EntityLiving *e) { return Mob1165::kindOf(e) == Mob1165::PIGLIN; }
-bool isBrute(EntityLiving *e) { return Mob1165::kindOf(e) == Mob1165::PIGLIN_BRUTE; }
+bool isPlayer(EntityLivingBase *e) { return dynamic_cast<EntityPlayer *>(e) != nullptr; }
+bool isPiglin(EntityLivingBase *e) { return Mob1165::kindOf(e) == Mob1165::PIGLIN; }
+bool isBrute(EntityLivingBase *e) { return Mob1165::kindOf(e) == Mob1165::PIGLIN_BRUTE; }
 
 void makeBrain(Brain &b)
 {
@@ -102,7 +104,7 @@ void makeBrain(Brain &b)
          new SetLookAndInteract(isPlayer, 4)});
     b.addActivityAndRemoveMemoryWhenStopped(
         Activity::FIGHT, 10,
-        {new StopAttackingIfTargetInvalid([](EntityLiving *m, EntityLiving *t) { return !isNearestValidAttackTarget(m, t); }),
+        {new StopAttackingIfTargetInvalid([](EntityLiving *m, EntityLivingBase *t) { return !isNearestValidAttackTarget(m, t); }),
          new SetWalkTargetFromAttackTargetIfTargetOutOfReach(1.0f), new MeleeAttack(20)},
         Mem::ATTACK_TARGET);
     b.setCoreActivity(Activity::CORE);
@@ -137,7 +139,7 @@ EntityPiglinBrute::EntityPiglinBrute(World *world)
     ensureEntityInit();
     texture = "/mob/piglin_brute.png";
     // PiglinBrute.createAttributes: MAX_HEALTH 50, MOVEMENT_SPEED 0.35, ATTACK_DAMAGE 7; xpReward 20.
-    health = 50;
+    // health = max health (50) is set by ensureEntityInit() via applyEntityAttributes().
     experienceValue = 20;
     baseSpeed = 0.35f;
     attackDamage = 7.0f;
@@ -153,6 +155,13 @@ EntityPiglinBrute::EntityPiglinBrute(World *world)
     brain->addSensor(new HurtBySensor());
     brain->addSensor(new PiglinBruteAi::PiglinBruteSpecificSensor());
     PiglinBruteAi::makeBrain(*brain);
+}
+
+void EntityPiglinBrute::applyEntityAttributes()
+{
+    EntityAbstractPiglin::applyEntityAttributes();
+    // Mojang 1.16.5 PiglinBrute attributes: same max health the 1.5.2 port used.
+    getEntityAttribute(SharedMonsterAttributes::maxHealth)->setAttribute(50.0);
 }
 
 int EntityPiglinBrute::mobKind() const { return Mob1165::PIGLIN_BRUTE; }
@@ -201,16 +210,16 @@ void EntityPiglinBrute::initCreature()
     setItemSlot(MAINHAND, new ItemStack(Item::axeGold));
 }
 
-bool EntityPiglinBrute::attackEntityFrom(Entity *entity, int_t damage)
+bool EntityPiglinBrute::attackEntityFrom(Entity *entity, float damage)
 {
     if (entity == nullptr)
         return EntityAbstractPiglin::attackEntityFrom(entity, damage);
     DamageSource source = entity->isPlayer() ? DamageSource::causePlayerDamage(static_cast<EntityPlayer *>(entity))
-                                             : DamageSource::causeMobDamage(EntityLiving::asLiving(entity));
+                                             : DamageSource::causeMobDamage(EntityLivingBase::asLivingBase(entity));
     return attackEntityFrom(source, damage);
 }
 
-bool EntityPiglinBrute::attackEntityFrom(const DamageSource &source, int_t damage)
+bool EntityPiglinBrute::attackEntityFrom(const DamageSource &source, float damage)
 {
     // from Mojang 1.16.5 PiglinBrute.hurt / PiglinBruteAi.wasHurtBy.
     const bool hurt = EntityAbstractPiglin::attackEntityFrom(source, damage);
@@ -221,7 +230,7 @@ bool EntityPiglinBrute::attackEntityFrom(const DamageSource &source, int_t damag
         lastHurtStamp = ticksExisted;
         lastHurtById = source.getEntity() != nullptr ? source.getEntity()->entityId : -1;
     }
-    EntityLiving *attacker = EntityLiving::asLiving(source.getEntity());
+    EntityLivingBase *attacker = EntityLivingBase::asLivingBase(source.getEntity());
     if (hurt && attacker != nullptr && dynamic_cast<EntityAbstractPiglin *>(attacker) == nullptr)
         PiglinAi::maybeRetaliate(this, attacker);
     return hurt;
