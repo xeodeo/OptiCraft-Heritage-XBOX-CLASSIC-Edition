@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 
+#include "Block.h"
 #include "ChunkCoordinates.h"
 #include "CommandBase.h"
 #include "CommandExceptions.h"
@@ -23,6 +24,7 @@
 #include "InventoryPlayer.h"
 #include "Item.h"
 #include "ItemStack.h"
+#include "Material.h"
 #include "MathHelper.h"
 #include "Minecraft.h"
 #include "NBTTagCompound.h"
@@ -30,6 +32,7 @@
 #include "PlayerSelector.h"
 #include "Potion.h"
 #include "PotionEffect.h"
+#include "SoundManager.h"
 #include "StatCollector.h"
 #include "TileEntityCommandBlock.h"
 #include "World.h"
@@ -256,6 +259,281 @@ public:
 		EntityPlayer *player = getCommandSenderAsPlayer(sender);
 		player->attackEntityFrom(DamageSource::outOfWorld, 1000);
 		sender->sendChatToPlayer("Ouch. That looks like it hurt.");
+	}
+};
+
+// ─── Java 1.6.4 command helpers (CommandBase.func_110661_a / func_110662_c / func_110665_a) ───
+namespace cmd164
+{
+double parseDoubleBounded(ICommandSender *sender, const std::string &token, double minVal, double maxVal)
+{
+	const double v = CommandBase::parseDouble(sender, token);
+	if (v < minVal)
+		throw NumberInvalidException("commands.generic.double.tooSmall", {CommandBase::formatDouble2(v), CommandBase::formatDouble2(minVal)});
+	if (v > maxVal)
+		throw NumberInvalidException("commands.generic.double.tooBig", {CommandBase::formatDouble2(v), CommandBase::formatDouble2(maxVal)});
+	return v;
+}
+
+bool parseBoolean(const std::string &token)
+{
+	if (token == "true" || token == "1")
+		return true;
+	if (token == "false" || token == "0")
+		return false;
+	throw CommandException("commands.generic.boolean.invalid", {token});
+}
+
+// "~" relative to base (NaN base = relative not allowed); whole numbers get +0.5 (block centre).
+double parseCoordinate(ICommandSender *sender, double base, const std::string &token, int minBound, int maxBound)
+{
+	const bool relative = !token.empty() && token[0] == '~';
+	if (relative && std::isnan(base))
+		throw NumberInvalidException("commands.generic.num.invalid", {token});
+	double result = relative ? base : 0.0;
+	if (!relative || token.size() > 1)
+	{
+		const bool hasDecimal = token.find('.') != std::string::npos;
+		result += CommandBase::parseDouble(sender, relative ? token.substr(1) : token);
+		if (!hasDecimal && !relative)
+			result += 0.5;
+	}
+	if (minBound != 0 || maxBound != 0)
+	{
+		if (result < minBound)
+			throw NumberInvalidException("commands.generic.double.tooSmall", {CommandBase::formatDouble2(result), std::to_string(minBound)});
+		if (result > maxBound)
+			throw NumberInvalidException("commands.generic.double.tooBig", {CommandBase::formatDouble2(result), std::to_string(maxBound)});
+	}
+	return result;
+}
+} // namespace cmd164
+
+// ─── /playsound (new in Java 1.6.4, CommandPlaySound) ────────────────────────
+// /playsound <sound> <player> [x] [y] [z] [volume] [pitch] [minimumVolume]
+// Single player: the sound is played straight through the sound manager instead
+// of a Packet62LevelSound to the target's connection.
+class CommandPlaySound : public CommandBase
+{
+public:
+	std::string getCommandName() const override { return "playsound"; }
+	int getRequiredPermissionLevel() const override { return 2; }
+	std::string getCommandUsage(ICommandSender *sender) const override { return sender->translateString("commands.playsound.usage"); }
+	bool isUsernameIndex(const std::vector<std::string> &args, int index) const override { (void)args; return index == 1; }
+
+	void processCommand(ICommandSender *sender, const std::vector<std::string> &args) override
+	{
+		if (args.size() < 2)
+			throw WrongUsageException("commands.playsound.usage");
+		size_t i = 0;
+		const std::string sound = args[i++];
+		EntityPlayer *player = getPlayer(sender, args[i++]);
+		double x = player->posX, y = player->posY, z = player->posZ;
+		double volume = 1.0, pitch = 1.0, minVolume = 0.0;
+		if (args.size() > i) x = cmd164::parseCoordinate(sender, x, args[i++], -30000000, 30000000);
+		if (args.size() > i) y = cmd164::parseCoordinate(sender, y, args[i++], 0, 0);
+		if (args.size() > i) z = cmd164::parseCoordinate(sender, z, args[i++], -30000000, 30000000);
+		if (args.size() > i) volume = cmd164::parseDoubleBounded(sender, args[i++], 0.0, 3.4028234663852886e38);
+		if (args.size() > i) pitch = cmd164::parseDoubleBounded(sender, args[i++], 0.0, 2.0);
+		if (args.size() > i) minVolume = cmd164::parseDoubleBounded(sender, args[i++], 0.0, 1.0);
+
+		// Java: audible range is 16 blocks, or volume * 16 when volume > 1.
+		const double range = volume > 1.0 ? volume * 16.0 : 16.0;
+		const double dx = x - player->posX, dy = y - player->posY, dz = z - player->posZ;
+		const double dist = std::sqrt(dx * dx + dy * dy + dz * dz);
+		Minecraft *mc = sender->getMinecraft();
+		if (mc == nullptr || mc->sndManager == nullptr)
+			return;
+		if (dist > range)
+		{
+			if (!(minVolume > 0.0))
+				throw CommandException("commands.playsound.playerTooFar", {player->username});
+			// Too far: play it 2 blocks from the player, in its direction, at minimumVolume.
+			double px = player->posX, py = player->posY, pz = player->posZ;
+			if (dist > 0.0)
+			{
+				px += dx / dist * 2.0;
+				py += dy / dist * 2.0;
+				pz += dz / dist * 2.0;
+			}
+			mc->sndManager->playSound(sound, static_cast<float>(px), static_cast<float>(py), static_cast<float>(pz),
+			                          static_cast<float>(minVolume), static_cast<float>(pitch));
+		}
+		else
+		{
+			mc->sndManager->playSound(sound, static_cast<float>(x), static_cast<float>(y), static_cast<float>(z),
+			                          static_cast<float>(volume), static_cast<float>(pitch));
+		}
+		notifyAdmins(sender, "commands.playsound.success", {sound, player->username});
+	}
+};
+
+// ─── /spreadplayers (new in Java 1.6.4, CommandSpreadPlayers + ...Position) ──
+// /spreadplayers <x> <z> <spreadDistance> <maxRange> <respectTeams> <player ...>
+class CommandSpreadPlayers : public CommandBase
+{
+	struct Pos
+	{
+		double x = 0.0, z = 0.0;
+		double dist(const Pos &o) const { const double a = x - o.x, b = z - o.z; return std::sqrt(a * a + b * b); }
+		float length() const { return static_cast<float>(std::sqrt(x * x + z * z)); }
+		void normalize() { const double l = length(); x /= l; z /= l; }
+		void subtract(const Pos &o) { x -= o.x; z -= o.z; }
+		bool clamp(double minX, double minZ, double maxX, double maxZ)
+		{
+			bool moved = false;
+			if (x < minX) { x = minX; moved = true; } else if (x > maxX) { x = maxX; moved = true; }
+			if (z < minZ) { z = minZ; moved = true; } else if (z > maxZ) { z = maxZ; moved = true; }
+			return moved;
+		}
+		static double rangeRand(Random &r, double a, double b) { return a >= b ? a : r.nextDouble() * (b - a) + a; }
+		void randomize(Random &r, double minX, double minZ, double maxX, double maxZ)
+		{
+			x = rangeRand(r, minX, maxX);
+			z = rangeRand(r, minZ, maxZ);
+		}
+		int topY(World *w) const
+		{
+			const int bx = MathHelper::floor_double(x), bz = MathHelper::floor_double(z);
+			for (int y = 256; y > 0; --y)
+				if (w->getBlockId(bx, y, bz) != 0)
+					return y + 1;
+			return 257;
+		}
+		// Java: the top block must not be liquid or fire.
+		bool safe(World *w) const
+		{
+			const int bx = MathHelper::floor_double(x), bz = MathHelper::floor_double(z);
+			for (int y = 256; y > 0; --y)
+			{
+				const int id = w->getBlockId(bx, y, bz);
+				if (id != 0)
+				{
+					Block *b = Block::blocksList[id];
+					if (b == nullptr) return false;
+					Material *m = b->blockMaterial;
+					return !m->isLiquid() && m != Material::fire;
+				}
+			}
+			return false;
+		}
+	};
+
+public:
+	std::string getCommandName() const override { return "spreadplayers"; }
+	int getRequiredPermissionLevel() const override { return 2; }
+	std::string getCommandUsage(ICommandSender *sender) const override { return sender->translateString("commands.spreadplayers.usage"); }
+
+	void processCommand(ICommandSender *sender, const std::vector<std::string> &args) override
+	{
+		if (args.size() < 6)
+			throw WrongUsageException("commands.spreadplayers.usage");
+		size_t i = 0;
+		const double cx = cmd164::parseCoordinate(sender, NAN, args[i++], -30000000, 30000000);
+		const double cz = cmd164::parseCoordinate(sender, NAN, args[i++], -30000000, 30000000);
+		const double spread = cmd164::parseDoubleBounded(sender, args[i++], 0.0, 1.7976931348623157e308);
+		const double maxRange = cmd164::parseDoubleBounded(sender, args[i++], spread + 1.0, 1.7976931348623157e308);
+		const bool teams = cmd164::parseBoolean(args[i++]);
+		std::vector<EntityPlayer *> players;
+		while (i < args.size())
+		{
+			const std::string &tok = args[i++];
+			if (PlayerSelector::hasArguments(tok))
+			{
+				std::vector<EntityPlayer *> m = PlayerSelector::matchPlayers(sender, tok);
+				if (m.empty()) throw CommandException("commands.generic.player.notFound");
+				players.insert(players.end(), m.begin(), m.end());
+			}
+			else
+				players.push_back(getPlayer(sender, tok)); // throws when unknown
+		}
+		if (players.empty())
+			throw CommandException("commands.generic.player.notFound");
+		World *world = players[0]->worldObj;
+		const char *kind = teams ? "teams" : "players";
+
+		// One spread point per team (or per player).
+		std::vector<ScorePlayerTeam *> teamList;
+		if (teams)
+			for (EntityPlayer *p : players)
+				if (std::find(teamList.begin(), teamList.end(), p->getTeam()) == teamList.end())
+					teamList.push_back(p->getTeam());
+		const size_t count = teams ? teamList.size() : players.size();
+
+		Random rnd;
+		const double minX = cx - maxRange, minZ = cz - maxRange, maxX = cx + maxRange, maxZ = cz + maxRange;
+		std::vector<Pos> pts(count);
+		for (Pos &p : pts) p.randomize(rnd, minX, minZ, maxX, maxZ);
+
+		// Java func_110668_a: push points apart until none is closer than spreadDistance and all are on safe ground.
+		bool moved = true;
+		double minDist = 3.4028234663852886e38;
+		int iter = 0;
+		for (; iter < 10000 && moved; ++iter)
+		{
+			moved = false;
+			minDist = 3.4028234663852886e38;
+			for (size_t a = 0; a < pts.size(); ++a)
+			{
+				int close = 0;
+				Pos push;
+				for (size_t b = 0; b < pts.size(); ++b)
+				{
+					if (a == b) continue;
+					const double d = pts[a].dist(pts[b]);
+					minDist = std::min(d, minDist);
+					if (d < spread) { ++close; push.x += pts[b].x - pts[a].x; push.z += pts[b].z - pts[a].z; }
+				}
+				if (close > 0)
+				{
+					push.x /= close; push.z /= close;
+					if (push.length() > 0.0) { push.normalize(); pts[a].subtract(push); }
+					else pts[a].randomize(rnd, minX, minZ, maxX, maxZ);
+					moved = true;
+				}
+				if (pts[a].clamp(minX, minZ, maxX, maxZ)) moved = true;
+			}
+			if (!moved)
+				for (Pos &p : pts)
+					if (!p.safe(world)) { p.randomize(rnd, minX, minZ, maxX, maxZ); moved = true; }
+		}
+		if (iter >= 10000)
+		{
+			char md[32]; std::snprintf(md, sizeof(md), "%.2f", minDist);
+			throw CommandException(std::string("commands.spreadplayers.failure.") + kind,
+			                       {std::to_string(pts.size()), formatDouble2(cx), formatDouble2(cz), md});
+		}
+
+		double total = 0.0;
+		size_t next = 0;
+		std::vector<std::pair<ScorePlayerTeam *, size_t>> teamPos;
+		for (EntityPlayer *p : players)
+		{
+			size_t idx;
+			if (teams)
+			{
+				auto it = std::find_if(teamPos.begin(), teamPos.end(), [&](const std::pair<ScorePlayerTeam *, size_t> &e) { return e.first == p->getTeam(); });
+				if (it == teamPos.end()) { teamPos.push_back({p->getTeam(), next}); idx = next++; }
+				else idx = it->second;
+			}
+			else
+				idx = next++;
+			const Pos &q = pts[idx];
+			p->setPositionAndUpdate(static_cast<double>(static_cast<float>(MathHelper::floor_double(q.x)) + 0.5f),
+			                        static_cast<double>(q.topY(world)),
+			                        static_cast<double>(MathHelper::floor_double(q.z)) + 0.5);
+			double nearest = 1.7976931348623157e308;
+			for (size_t k = 0; k < pts.size(); ++k)
+				if (k != idx) nearest = std::min(nearest, q.dist(pts[k]));
+			total += nearest;
+		}
+		notifyAdmins(sender, std::string("commands.spreadplayers.success.") + kind,
+		             {std::to_string(pts.size()), formatDouble2(cx), formatDouble2(cz)});
+		if (pts.size() > 1)
+		{
+			char avg[32]; std::snprintf(avg, sizeof(avg), "%.2f", total / static_cast<double>(players.size()));
+			sender->sendChatToPlayer(sender->translateString(std::string("commands.spreadplayers.info.") + kind, {avg, std::to_string(iter)}));
+		}
 	}
 };
 
@@ -1627,6 +1905,9 @@ ServerCommandManager::ServerCommandManager()
 	registerCommand(std::make_unique<CommandScoreboard>());
 	registerCommand(std::make_unique<CommandEffect>());
 	registerCommand(std::make_unique<ServerCommandTestFor>());
+	// Java 1.6.4 additions (/setidletimeout is dedicated-server only in Java: not here).
+	registerCommand(std::make_unique<CommandSpreadPlayers>());
+	registerCommand(std::make_unique<CommandPlaySound>());
 	CommandBase::setAdminCommander(this);
 }
 
