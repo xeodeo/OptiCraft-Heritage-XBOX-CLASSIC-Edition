@@ -108,7 +108,7 @@ ItemStack *ContainerFurnace::getStackInSlot(int_t slotIndex)
 	else if(slotIndex != 1 && slotIndex != 0)
 	{
 		Item *item = source->getItem();
-		if(item != nullptr && FurnaceRecipes::smelting()->getSmeltingResult(item->shiftedIndex) != nullptr)
+		if(item != nullptr && FurnaceRecipes::smelting()->getSmeltingResult(item->shiftedIndex, source->getItemDamage()) != nullptr)
 			moved = mergeItemStack(source, 0, 1, false);
 		else if(TileEntityFurnace::isItemFuel(source))
 			moved = mergeItemStack(source, 1, 2, false);

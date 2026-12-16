@@ -56,6 +56,7 @@
 #include "java/BufferedImage.h"
 #include "java/File.h"
 #include "platform/Log.h"
+#include "protocol/PreFlatteningMappings.h"
 #include "platform/PlatformTuning.h"
 #include "platform/Storage.h"
 #include "platform/storage/PakArchive.h"
@@ -109,6 +110,48 @@ const char *const kSignKeys[12] = {
     "jungle", "mangrove", "pale_oak", "poplar", "spruce", "warped",
 };
 const char *const kArmorKeys[4] = {"copper_1", "copper_2", "netherite_1", "netherite_2"};
+
+// 1.6.4 (buzon-xbox 203): (javaId << 4 | meta) + 1 for each def that Java
+// 1.6.4 now provides, 0 for the rest. Filled once by registerBlocks() on the
+// main thread, read-only afterwards (chunk loader threads read it).
+std::int16_t s_java164[kNewFeatureDefCount] = {};
+int s_skippedFor164 = 0;
+
+// Java 1.6.4 block that replaces a NewFeatures key, as (id << 4 | meta), or -1.
+// Stained clay metadata is the wool colour order (BlockColored, 0 = white).
+int java164ForKey(const char *key)
+{
+    if (std::strcmp(key, "hay_block") == 0)
+        return 170 << 4; // Java BlockHay; NewFeatures hay had no axis, so meta 0 (upright)
+    if (std::strcmp(key, "coal_block") == 0)
+        return 173 << 4;
+    if (std::strcmp(key, "terracotta") == 0)
+        return 172 << 4;
+    static const char *const kColours[16] = {
+        "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
+        "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black",
+    };
+    static const char kSuffix[] = "_terracotta";
+    const std::size_t len = std::strlen(key);
+    const std::size_t suffixLen = sizeof(kSuffix) - 1;
+    if (len <= suffixLen || std::strcmp(key + len - suffixLen, kSuffix) != 0)
+        return -1;
+    for (int m = 0; m < 16; ++m)
+    {
+        const std::size_t colourLen = std::strlen(kColours[m]);
+        if (colourLen == len - suffixLen && std::strncmp(key, kColours[m], colourLen) == 0)
+            return 159 << 4 | m;
+    }
+    return -1; // glazed terracotta and the rest stay NewFeatures
+}
+
+// protocol::g_remapNativePacked hook: server tables (.ocproto, pre-Flattening)
+// still name the NewFeatures ids; send them to the Java block instead.
+std::uint16_t remapPackedToJava164(std::uint16_t packed)
+{
+    const int java = NewFeatures::java164Replacement(packed >> 4);
+    return java >= 0 ? static_cast<std::uint16_t>(java) : packed;
+}
 
 inline int defIndexToBlockId(int defIndex)
 {
@@ -414,10 +457,21 @@ void registerBlocks()
     for (int i = 0; i < STAIR_DISPLAY_COUNT; ++i)
         new NewFeatureStairDisplay(STAIR_DISPLAY_FIRST_ID + i, kStairDisplayNames[i]);
 
+    s_skippedFor164 = 0;
     for (int i = 0; i < kNewFeatureDefCount; ++i)
     {
         const NewFeatureDef &def = kNewFeatureDefs[i];
         const int blockId = defIndexToBlockId(i);
+        // 1.6.4: Java has this block now (Blocks164); do not register a second
+        // copy. blocksList[blockId] stays null, so creative tabs, the item pass
+        // and findBlockByKey() skip it, and saved ids are converted on load.
+        const int java164 = java164ForKey(def.key);
+        s_java164[i] = static_cast<std::int16_t>(java164 >= 0 ? java164 + 1 : 0);
+        if (java164 >= 0)
+        {
+            ++s_skippedFor164;
+            continue;
+        }
         // Materials 4 (plants) and 5 (vine/fire) come from erluza 8087fd86.
         Material *mat = def.material == 1 ? Material::leaves
                       : def.material == 2 ? Material::glass
@@ -583,6 +637,36 @@ void registerBlocks()
 
     s_xrayTableBuilt = false;
     buildXrayTable();
+    protocol::g_remapNativePacked = &remapPackedToJava164;
+}
+
+int java164Replacement(int blockId)
+{
+    const int idx = blockId - DEF_FIRST_BLOCK_ID;
+    if (idx < 0 || idx >= kNewFeatureDefCount)
+        return -1;
+    return s_java164[idx] - 1;
+}
+
+void remapSectionToJava164(std::vector<byte_t> &blocks, std::vector<byte_t> &add, std::vector<byte_t> &meta)
+{
+    const std::size_t count = std::min(blocks.size(), std::min(add.size(), meta.size()) * 2);
+    for (std::size_t i = 0; i < count; ++i)
+    {
+        const int shift = (i & 1) ? 4 : 0;
+        const std::size_t half = i >> 1;
+        const int high = (static_cast<std::uint8_t>(add[half]) >> shift) & 0xf;
+        if (high < (DEF_FIRST_BLOCK_ID >> 8))
+            continue; // below 512: vanilla, never a NewFeatures id
+        const int id = high << 8 | static_cast<std::uint8_t>(blocks[i]);
+        const int java = java164Replacement(id);
+        if (java < 0)
+            continue;
+        blocks[i] = static_cast<byte_t>(java >> 4);
+        add[half] = static_cast<byte_t>(static_cast<std::uint8_t>(add[half]) & (0xf0 >> shift));
+        meta[half] = static_cast<byte_t>((static_cast<std::uint8_t>(meta[half]) & (0xf0 >> shift)) |
+                                         ((java & 0xf) << shift));
+    }
 }
 
 void registerFlammableBlocks(BlockFire *fire)
@@ -818,6 +902,13 @@ ItemStack *nfStack(const char *key, int count, bool ingredient)
         // Stairs are carried as a StairDisplay item + variant damage.
         return new ItemStack(mapErluzaStairDisplayId(def.itemId), count, def.variant);
     }
+    // 1.6.4: a key Java now owns. As an ingredient it is the Java block with
+    // its colour (stained clay -> glazed terracotta in the furnace still
+    // works); as a result it is dropped, because the Java recipe already makes
+    // it (Blocks164: 9 wheat, 9 coal, clay in the furnace, clay + dye).
+    const int java164 = java164ForKey(key);
+    if (java164 >= 0)
+        return ingredient ? new ItemStack(java164 >> 4, count, java164 & 0xf) : nullptr;
     Block *block = findBlockByKey(key);
     if (block == nullptr)
         return nullptr;
@@ -854,7 +945,14 @@ void nfShapeless(CraftingManager *manager, ItemStack *out, std::initializer_list
 void nfSmelt(ItemStack *in, ItemStack *out, float xp)
 {
     if (in != nullptr && out != nullptr)
-        FurnaceRecipes::smelting()->addSmelting(in->itemID, out, xp);
+    {
+        // Java stained clay is one id for 16 colours: key the glazed terracotta
+        // recipes by colour too, or the last colour would win for all of them.
+        if (Block::stainedClay != nullptr && in->itemID == Block::stainedClay->blockID)
+            FurnaceRecipes::smelting()->addSmelting(in->itemID, in->getItemDamage(), out, xp);
+        else
+            FurnaceRecipes::smelting()->addSmelting(in->itemID, out, xp);
+    }
     delete in;
 }
 }
@@ -865,7 +963,8 @@ void addRecipes(CraftingManager *manager)
         return;
     registerBlocks();
     registerItems();
-    if (s_blocks.size() < kNewFeatureDefCount)
+    // Blocks skipped for 1.6.4 (Java has them) count as present.
+    if (s_blocks.size() + static_cast<std::size_t>(s_skippedFor164) < kNewFeatureDefCount)
         return;
 
     // Every crafting/smelting recipe of Minecraft 26.3 whose result is one of

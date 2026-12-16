@@ -70,6 +70,30 @@ ItemStack* FurnaceRecipes::getSmeltingResult(int_t itemId)
     return nullptr;
 }
 
+void FurnaceRecipes::addSmelting(int_t itemId, int_t metadata, ItemStack *output, float experience)
+{
+    metaSmeltingList[itemId << 4 | (metadata & 0xf)] = output;
+    if (output != nullptr)
+        experienceList[output->itemID] = experience;
+}
+
+ItemStack* FurnaceRecipes::getSmeltingResult(int_t itemId, int_t metadata)
+{
+    if (!metaSmeltingList.empty() && metadata >= 0 && metadata < 16 && ModManager::isItemAllowed(itemId))
+    {
+        auto it = metaSmeltingList.find(itemId << 4 | metadata);
+        if (it != metaSmeltingList.end())
+        {
+            if (it->second != nullptr && !ModManager::isItemAllowed(it->second->itemID))
+                return nullptr;
+            if (!NewFeatures::isSmeltingAllowedInCurrentWorld(itemId, it->second))
+                return nullptr;
+            return it->second;
+        }
+    }
+    return getSmeltingResult(itemId);
+}
+
 std::map<int_t, ItemStack*>& FurnaceRecipes::getSmeltingList()
 {
     return smeltingList;

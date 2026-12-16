@@ -1,6 +1,7 @@
 #include "platform/WorkProfiler.h"
 #include "platform/ExtendedProfiler.h"
 #include "AnvilChunkLoader.h"
+#include "NewFeatures.h"
 
 #include <algorithm>
 #include <memory>
@@ -584,6 +585,11 @@ Chunk *AnvilChunkLoader::readChunkFromLevel(World *world, NBTTagCompound *level)
             add.reset(new NibbleArray(readSectionArray("Add"), 4));
 
         NibbleArray metadata(readSectionArray("Data"), 4);
+        // 1.6.4: worlds shared with the 1.5.2 build may hold NewFeatures
+        // terracotta / hay / coal block ids; turn them into the Java 1.6.4
+        // blocks. Ids above 255 need the Add array, so plain sections skip this.
+        if (add && add->data.size() * 2 >= blocks.size() && metadata.data.size() * 2 >= blocks.size())
+            NewFeatures::remapSectionToJava164(blocks, add->data, metadata.data);
         NibbleArray blockLight(readSectionArray("BlockLight"), 4);
         NibbleArray skyLight(readSectionArray("SkyLight"), 4);
 

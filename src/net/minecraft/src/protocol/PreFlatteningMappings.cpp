@@ -723,6 +723,7 @@ uint8_t mapBiomeRaw(int32_t b)
 } // namespace
 
 bool (*g_nativeBlockExists)(int blockId) = nullptr;
+uint16_t (*g_remapNativePacked)(uint16_t packed) = nullptr;
 
 namespace
 {
@@ -732,6 +733,14 @@ namespace
 // material exists).
 MappedBlock nfOr(uint16_t nfId, uint8_t nfMeta, uint16_t fbId, uint8_t fbMeta)
 {
+	// 1.6.4 build: NewFeatures ids that Java 1.6.4 owns (terracotta...) go to
+	// the Java block, since the NewFeatures one is not registered there.
+	if (g_remapNativePacked != nullptr)
+	{
+		const uint16_t packed = g_remapNativePacked(static_cast<uint16_t>(nfId << 4 | (nfMeta & 0xF)));
+		if ((packed >> 4) != nfId)
+			return {static_cast<uint16_t>(packed >> 4), static_cast<uint8_t>(packed & 0xF)};
+	}
 	if (g_nativeBlockExists != nullptr && g_nativeBlockExists(nfId))
 		return {nfId, nfMeta};
 	return {fbId, fbMeta};
@@ -804,7 +813,9 @@ MappedBlock mapPreFlatteningBlock152(uint16_t srcId, uint8_t m)
 		if ((m & 7) == 0 || (m & 7) == 5)
 			return {0, 0};
 		return {143, m};
-	case 159: // stained terracotta 0..15 -> NewFeatures white..black_terracotta (715..730)
+	case 159: // stained terracotta 0..15 -> Java 159 (1.6.4 build), else NewFeatures white..black_terracotta (715..730)
+		if (g_nativeBlockExists != nullptr && g_nativeBlockExists(159))
+			return {159, m};
 		return nfOr(static_cast<uint16_t>(715 + m), 0, 35, m);
 	case 160: // stained glass pane -> thin glass pane (102) to preserve pane collision
 		return {102, 0};
@@ -828,13 +839,23 @@ MappedBlock mapPreFlatteningBlock152(uint16_t srcId, uint8_t m)
 		return nfOr(563, 0, 98, 1);
 	case 169: // sea lantern -> 566 (emits full light)
 		return nfOr(566, 0, 89, 0);
-	case 170: // hay bale -> 781
+	// 170..173: the 1.6.4 build has the Java blocks with the same ids and
+	// metadata (hay axis bits 4/8, carpet colour), so they pass through.
+	case 170: // hay bale -> Java 170, else NewFeatures 781
+		if (g_nativeBlockExists != nullptr && g_nativeBlockExists(170))
+			return {170, static_cast<uint8_t>(m & 12)};
 		return nfOr(781, 0, 35, 4);
-	case 171: // carpet -> snow layer bit 8 (1/16 height & collision, prevents SMP pull-up)
+	case 171: // carpet -> Java 171, else snow layer bit 8 (1/16 height & collision, prevents SMP pull-up)
+		if (g_nativeBlockExists != nullptr && g_nativeBlockExists(171))
+			return {171, m};
 		return {78, 8};
-	case 172: // hardened clay / terracotta -> 714
+	case 172: // hardened clay / terracotta -> Java 172, else NewFeatures 714
+		if (g_nativeBlockExists != nullptr && g_nativeBlockExists(172))
+			return {172, 0};
 		return nfOr(714, 0, 82, 0);
-	case 173: // coal block -> 803
+	case 173: // coal block -> Java 173, else NewFeatures 803
+		if (g_nativeBlockExists != nullptr && g_nativeBlockExists(173))
+			return {173, 0};
 		return nfOr(803, 0, 35, 15);
 	case 174: // packed ice -> ice
 	case 212: // frosted ice -> ice
@@ -988,6 +1009,13 @@ MappedBlock mapPreFlatteningBlock(uint16_t srcId, uint8_t srcMeta)
 	{
 		if (srcId >= 512 && srcId < 1024 && g_nativeBlockExists(srcId))
 			return {srcId, m};
+		// A NewFeatures id this build moved to a Java block (1.6.4).
+		if (srcId >= 512 && srcId < 1024 && g_remapNativePacked != nullptr)
+		{
+			const uint16_t packed = g_remapNativePacked(static_cast<uint16_t>(srcId << 4 | m));
+			if ((packed >> 4) != srcId)
+				return {static_cast<uint16_t>(packed >> 4), static_cast<uint8_t>(packed & 0xF)};
+		}
 		if (srcId >= 256)
 			return {0, 0};
 		return mapPreFlatteningBlock152(srcId, m);

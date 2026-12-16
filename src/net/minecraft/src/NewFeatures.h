@@ -3,6 +3,8 @@
 #include <string>
 #include <vector>
 
+#include "java/Type.h"
+
 class Block;
 class BlockFire;
 class CraftingManager;
@@ -124,6 +126,23 @@ int textureForBlock(RenderEngine *engine, Block *block);
 int textureForItem(RenderEngine *engine, Item *item);
 const std::vector<Block *> &blocks();
 Block *findBlockByKey(const char *key);
+
+// 1.6.4 build (buzon-xbox 203): NewFeatures blocks that Java 1.6.4 already has
+// under its own id are no longer registered here; the Java block is the only
+// one (user: "lo que vayamos metiendo de Java y este en NewFeatures, irlo
+// sacando de NewFeatures"). Worlds shared with the 1.5.2 build still carry the
+// NewFeatures ids, so they are converted where they enter the game (chunk
+// load, item NBT, network tables). Table of what has moved: buzon-xbox
+// 203-INFORME.md.
+//   hay_block 781 -> 170, coal_block 803 -> 173, terracotta 714 -> 172,
+//   <colour>_terracotta 715..730 -> 159:<colour>.
+// Returns (javaId << 4) | javaMeta, or -1 when the id stays as it is. Valid
+// after registerBlocks() (it fills the table on the main thread at startup).
+int java164Replacement(int blockId);
+// In place on one Anvil section (Blocks / Add / Data arrays, 4096 entries).
+// Only sections with an Add array can hold ids above 255, so callers skip the
+// rest and the common case costs nothing.
+void remapSectionToJava164(std::vector<byte_t> &blocks, std::vector<byte_t> &add, std::vector<byte_t> &meta);
 
 bool isPlainFeatureBlock(int blockID);
 bool isXrayBlock(int blockID);

@@ -222,6 +222,34 @@ bool OcProtoTable::loadFromMemory(const uint8_t *data, std::size_t size, uint32_
 		off += 6u;
 	}
 
+	// 1.6.4 build: the tables are shared data files that still name the
+	// NewFeatures ids for blocks Java 1.6.4 has (terracotta, hay, coal block).
+	// Those are not registered there, so rewrite them once here instead of
+	// keeping a second set of tables (buzon-xbox 203).
+	if (g_remapNativePacked != nullptr)
+	{
+		auto remap = [](uint16_t packed) -> uint16_t
+		{
+			const uint16_t id = static_cast<uint16_t>(packed >> 4);
+			return (id >= 512 && id < 1024) ? g_remapNativePacked(packed) : packed;
+		};
+		for (uint16_t &state : blockStates_)
+			state = remap(state);
+		for (OcProtoHashEntry &entry : hashes_)
+			entry.packed = remap(entry.packed);
+		for (OcProtoItem &item : items_)
+		{
+			if (item.id < 512 || item.id >= 1024)
+				continue;
+			const uint16_t packed = remap(static_cast<uint16_t>(item.id << 4 | (item.damage & 0xF)));
+			if ((packed >> 4) != static_cast<uint16_t>(item.id))
+			{
+				item.id = static_cast<int16_t>(packed >> 4);
+				item.damage = static_cast<int16_t>(packed & 0xF);
+			}
+		}
+	}
+
 	protoId_ = pid;
 	loaded_ = true;
 	return true;

@@ -1229,8 +1229,9 @@ void Block::initialize()
 	// Java 1.6.4 Block.java, same ids, hardness, resistance, sounds and names, so
 	// 1.6.4 worlds and servers line up. Registered before the ItemBlock loop below:
 	// that loop runs BlockFire::initializeBlock, which sets the hay/coal burn rates.
-	// The NewFeatures hay_block/coal_block/terracotta (ids 781/803/714..730) stay
-	// where they are: saved NewFeatures worlds use those ids.
+	// The NewFeatures hay_block/coal_block/terracotta (ids 781/803/714..730) are
+	// no longer registered in this build: they are converted to these on chunk
+	// load, item NBT and server tables (NewFeatures::java164Replacement, buzon 203).
 	stainedClay = (new BlockStainedClay(159))->setHardness(1.25f)->setResistance(7.0f)->setStepSound(soundStoneFootstep)->setBlockName("clayHardenedStained")->setRequiresSelfNotify();
 	hay = (new BlockHay(170))->setHardness(0.5f)->setStepSound(soundGrassFootstep)->setBlockName("hayBlock")->setRequiresSelfNotify();
 	carpet = (new BlockCarpet(171))->setHardness(0.1f)->setStepSound(soundClothFootstep)->setBlockName("woolCarpet")->setLightOpacity(0)->setRequiresSelfNotify();

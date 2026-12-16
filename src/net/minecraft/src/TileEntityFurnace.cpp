@@ -201,7 +201,7 @@ bool TileEntityFurnace::canSmelt() {
     if (inputItem == nullptr) {
         return false;
     }
-    ItemStack* itemstack = FurnaceRecipes::smelting()->getSmeltingResult(inputItem->shiftedIndex);
+    ItemStack* itemstack = FurnaceRecipes::smelting()->getSmeltingResult(inputItem->shiftedIndex, furnaceItemStacks[0]->getItemDamage());
     if (itemstack == nullptr) {
         return false;
     }
@@ -225,7 +225,7 @@ void TileEntityFurnace::smeltItem() {
     if (inputItem == nullptr) {
         return;
     }
-    ItemStack* itemstack = FurnaceRecipes::smelting()->getSmeltingResult(inputItem->shiftedIndex);
+    ItemStack* itemstack = FurnaceRecipes::smelting()->getSmeltingResult(inputItem->shiftedIndex, furnaceItemStacks[0]->getItemDamage());
     if (furnaceItemStacks[2] == nullptr) {
         furnaceItemStacks[2] = itemstack->copy();
     } else if (furnaceItemStacks[2]->itemID == itemstack->itemID) {

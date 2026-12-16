@@ -8,6 +8,7 @@
 #include <sstream>
 #include "NBTTagCompound.h"
 #include "NBTTagList.h"
+#include "NewFeatures.h"
 #include "Enchantment.h"
 #include "EnchantmentHelper.h"
 #include "EnchantmentDurability.h"
@@ -150,6 +151,13 @@ void ItemStack::readFromNBT(NBTTagCompound* nbttagcompound) {
     itemID = nbttagcompound->getShort("id");
     stackSize = nbttagcompound->getByte("Count");
     itemDamage = nbttagcompound->getShort("Damage");
+    // 1.6.4: chests and inventories saved by the 1.5.2 build may hold the
+    // NewFeatures terracotta / hay / coal block items; give the Java ones.
+    const int java164 = NewFeatures::java164Replacement(itemID);
+    if (java164 >= 0) {
+        itemID = java164 >> 4;
+        itemDamage = java164 & 0xf;
+    }
     delete stackTagCompound;
     stackTagCompound = nullptr;
     if (nbttagcompound->hasKey("tag")) {
