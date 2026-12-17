@@ -54,6 +54,10 @@ public:
 
 	EncryptionAdapter_189 *encryption() override { return conn_.encryption(); }
 
+	// 1.8.9 has horses, leads and the horse inventory, and its server still moves the
+	// mount it is steered (encargo 214, see Packet::hasHorseWire).
+	int horseWire() const override { return 1; }
+
 private:
 	std::string host_;
 	int port_ = 25565;

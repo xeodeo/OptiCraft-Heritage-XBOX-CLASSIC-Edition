@@ -10,6 +10,7 @@
 
 #include "AuthJson.h"
 #include "platform/Log.h"
+#include "protocol/HorseWire.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "protocol/WireCodec.h"
 
@@ -1242,16 +1243,48 @@ bool translateServerbound(Session189 &s, uint8_t nativeId,
 	{
 		c.i32(); // own entity id comes from the login state instead
 		const uint8_t action = c.u8();
+		// The 1.6.4 engine sends the horse jump power after the action: NetworkManager turns
+		// on Packet::hasHorseWire for this translator (encargo 214).
+		const int32_t aux = c.left >= 4 ? c.i32() : 0;
 		if (!c.ok || c.left != 0)
 			return false;
-		uint32_t mapped = 0;
-		if (!mapEntityAction(action, mapped))
-			return true; // unknown action: drop, not an error
 		Writer w;
 		w.varint(static_cast<uint32_t>(s.entityId.load(std::memory_order_acquire)));
-		w.varint(mapped);
-		w.varint(0); // horse jump boost: the native client never rides-jumps
+		if (action == 6)
+		{
+			// Java 1.6.4 charged horse jump -> 1.8 "jump with horse" (5) with the boost 0..100.
+			w.varint(5);
+			w.varint(static_cast<uint32_t>(aux < 0 ? 0 : (aux > 100 ? 100 : aux)));
+		}
+		else
+		{
+			uint32_t mapped = 0;
+			if (action == 7)
+				mapped = 6; // horse inventory -> 1.8 "open inventory" (the ridden horse's)
+			else if (!mapEntityAction(action, mapped))
+				return true; // unknown action: drop, not an error
+			w.varint(mapped);
+			w.varint(0);
+		}
 		emit189(0x0B, w, framesOut);
+		return true;
+	}
+	case kNPlayerInput:
+	{
+		// Java 1.6.4 Packet27 while riding -> 1.8 Steer Vehicle (flags 1 jump, 2 dismount).
+		// A 1.8 server still moves the mount itself from these inputs, like the 1.6.4 one, so
+		// the translator tail (vehicle position, only for 1.9+ servers) is ignored.
+		const float strafe = c.f32();
+		const float forward = c.f32();
+		const bool jump = c.u8() != 0;
+		const bool sneak = c.u8() != 0;
+		if (!c.ok)
+			return false;
+		Writer w;
+		w.f32(strafe);
+		w.f32(forward);
+		w.u8(static_cast<uint8_t>((jump ? 1 : 0) | (sneak ? 2 : 0)));
+		emit189(0x0C, w, framesOut);
 		return true;
 	}
 	case kNUpdateSign:
@@ -1677,8 +1710,34 @@ bool convertEntityMetadata189To125(Cursor &c, EntityKind kind, Writer &w,
 			continue;
 		}
 
+		uint8_t dstIndex = index;
+		uint8_t dstType = type;
+		if (kind == EntityKind::Horse)
+		{
+			// 1.8 EntityHorse keeps Java 1.6.4's watcher (health float 6, potion 7-9, flags
+			// 16, type 19, variant 20, owner 21, armor 22); only the custom name moved
+			// (2/3 -> 1.6.4's 10/11) and the age became a byte. The client reads it as is:
+			// it skips the 61 remap for horses (Packet::hasHorseWire), encargo 214.
+			bool keep = true;
+			if (index == 2 && type == kMeta189String)
+				dstIndex = 10;
+			else if (index == 3 && type == kMeta189Byte)
+				dstIndex = 11;
+			else if (index == 12 && type == kMeta189Byte)
+				dstType = kMeta189Int; // sign-extended below
+			else if (index == 19 && type == kMeta189Byte)
+				harvest.horseType = vByte;
+			else if (!((index == 0 && type == kMeta189Byte) || (index == 1 && type == kMeta189Short) ||
+			           (index == 6 && type == kMeta189Float) || (index == 7 && type == kMeta189Int) ||
+			           (index == 8 && type == kMeta189Byte) || (index == 9 && type == kMeta189Byte) ||
+			           (index == 16 && type == kMeta189Int) || (index == 20 && type == kMeta189Int) ||
+			           (index == 21 && type == kMeta189String) || (index == 22 && type == kMeta189Int)))
+				keep = false;
+			if (!keep)
+				continue;
+		}
 		const MetaMap *map = nullptr;
-		for (int t = 0; t < meta.count && map == nullptr; t++)
+		for (int t = 0; t < meta.count && map == nullptr && kind != EntityKind::Horse; t++)
 		{
 			for (std::size_t i = 0; i < meta.tables[t].count; i++)
 			{
@@ -1690,9 +1749,11 @@ bool convertEntityMetadata189To125(Cursor &c, EntityKind kind, Writer &w,
 				}
 			}
 		}
-		uint8_t dstIndex = index;
-		uint8_t dstType = type;
-		if (map != nullptr)
+		if (kind == EntityKind::Horse)
+		{
+			// mapped above
+		}
+		else if (map != nullptr)
 		{
 			dstIndex = map->dstIndex;
 			dstType = map->dstType;
@@ -1804,7 +1865,10 @@ ObjectPlan planObject189(uint8_t type189, int32_t data)
 		p.defer = true;
 		p.potion = true;
 		return p;
-	default: // item frame, leash knot, ...
+	case 77: // lead knot on a fence: Java 1.6.4 Packet23 type 77 (encargo 214)
+		p.nativeType = 77;
+		return p;
+	default: // item frame, armor stand, ...
 		p.drop = true;
 		return p;
 	}
@@ -1812,10 +1876,9 @@ ObjectPlan planObject189(uint8_t type189, int32_t data)
 
 MobPlan planMob189(uint32_t type189)
 {
-	// Unsupported mobs degrade to the closest native counterpart (witch
-	// -> villager, endermite -> silverfish, guardian -> squid, horse ->
-	// pig, rabbit -> chicken); mobs with no plausible counterpart (armor
-	// stand, wither, bat) are dropped whole.
+	// Unsupported mobs degrade to the closest native counterpart
+	// (endermite -> silverfish, guardian -> squid, rabbit -> chicken); mobs
+	// with no plausible counterpart (armor stand) are dropped whole.
 	MobPlan p;
 	switch (type189)
 	{
@@ -1848,7 +1911,12 @@ MobPlan planMob189(uint32_t type189)
 	case 97: p.nativeType = 97; p.kind = EntityKind::Living; return p;   // snow golem
 	case 98: p.nativeType = 98; p.kind = EntityKind::Ocelot; return p;
 	case 99: p.nativeType = 99; p.kind = EntityKind::Simple16; return p; // iron golem
-	case 100: p.nativeType = 90; p.kind = EntityKind::Ageable; return p; // horse
+	case 100:
+		// The 1.6.4 engine has EntityHorse: horse, donkey, mule, zombie and skeleton horse
+		// (1.8 keeps the type in metadata 19 too). It used to be a pig (encargo 214).
+		p.nativeType = protocol::horsewire::kNativeHorseMobId;
+		p.kind = EntityKind::Horse;
+		return p;
 	case 101: p.nativeType = 93; p.kind = EntityKind::Ageable; return p; // rabbit
 	case 120: p.nativeType = 120; p.kind = EntityKind::Villager; return p;
 	default: // 30 armor stand, 64 wither, 65 bat, ...
@@ -2148,6 +2216,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		s.entityId.store(eid, std::memory_order_release);
 		s.dimension.store(dim, std::memory_order_release);
 		s.entityKinds.clear();
+		s.horseTypes.clear();
 		s.pendingObjects.clear();
 		s.openWindows.clear();
 		// Java 1.5.2 (proto 61, Packet1Login): eid, levelType, modeByte, dim(i8), diff, height, maxPlayers.
@@ -2250,6 +2319,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		// A respawn re-tracks every entity server-side and the native
 		// client rebuilds its world; drop our bookkeeping with it.
 		s.entityKinds.clear();
+		s.horseTypes.clear();
 		s.pendingObjects.clear();
 		s.openWindows.clear();
 		Writer w;
@@ -2463,6 +2533,8 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		int32_t thrower = data;
 		if (plan.nativeType == 10)
 			thrower = (data >= 0 && data <= 5) ? data : 0;
+		else if (plan.nativeType == 77)
+			thrower = 0; // the knot has no velocity; the client floors x/y/z/32 to the fence
 		else if (plan.nativeType == 70)
 		{
 			const protocol::MappedBlock mb =
@@ -2518,6 +2590,8 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		MetaHarvest harvest;
 		if (!convertEntityMetadata189To125(c, plan.kind, w, harvest))
 			return;
+		if (plan.kind == EntityKind::Horse)
+			s.horseTypes[eid] = harvest.horseType >= 0 ? static_cast<uint8_t>(harvest.horseType) : 0;
 		pushNative(out, kNMobSpawn, w);
 		return;
 	}
@@ -2584,6 +2658,7 @@ void translateClientbound(Session189 &s, uint32_t id189,
 				return;
 			s.entityKinds.erase(eid);
 			s.pendingObjects.erase(eid);
+			s.horseTypes.erase(eid);
 			ids.push_back(eid);
 		}
 		// Java 1.5.2 (proto 61, Packet29DestroyEntity): u8 count (max 127) + i32[] entity IDs.
@@ -2691,12 +2766,15 @@ void translateClientbound(Session189 &s, uint32_t id189,
 	{
 		const int32_t eid = c.i32(); // fixed-width in 1.8.9
 		const int32_t vehicle = c.i32();
-		c.u8(); // leash: native Packet39 has no such field
+		const bool leash = c.u8() != 0;
 		if (!c.ok)
 			return;
 		Writer w;
 		w.i32(eid);
 		w.i32(vehicle);
+		// Java 1.6.4 Packet39 attachState (0 ride, 1 lead), the same field as 1.8's leash:
+		// NetworkManager turns on Packet::hasHorseWire for this translator (encargo 214).
+		w.u8(leash ? 1 : 0);
 		pushNative(out, kNAttachEntity, w);
 		return;
 	}
@@ -2712,6 +2790,8 @@ void translateClientbound(Session189 &s, uint32_t id189,
 		w.i32(eid);
 		if (!convertEntityMetadata189To125(c, kind, w, harvest))
 			return;
+		if (kind == EntityKind::Horse && harvest.horseType >= 0)
+			s.horseTypes[eid] = static_cast<uint8_t>(harvest.horseType);
 		// Resolve a deferred spawn now that the payload arrived.
 		const auto pending = s.pendingObjects.find(eid);
 		if (pending != s.pendingObjects.end())
@@ -2783,6 +2863,54 @@ void translateClientbound(Session189 &s, uint32_t id189,
 			s.pendingObjects.erase(pending);
 		}
 		pushNative(out, kNEntityMetadata, w);
+		return;
+	}
+	case kEntityProperties:
+	{
+		// Horses only: speed, jump strength and max health (Java 1.6.4 Packet44, encargo
+		// 214). The player's own attributes stay as they were in the 61 dialect.
+		const int32_t eid = static_cast<int32_t>(c.varint());
+		const int32_t count = c.i32();
+		if (!c.ok || count < 0 || count > 64)
+			return;
+		const auto known = s.entityKinds.find(eid);
+		if (known == s.entityKinds.end() || known->second != EntityKind::Horse)
+			return;
+		Writer body;
+		int32_t kept = 0;
+		for (int32_t i = 0; i < count; i++)
+		{
+			const std::string key = c.str189();
+			const double base = c.f64();
+			const uint32_t mods = c.varint();
+			if (!c.ok || mods > 64)
+				return;
+			const std::string name = protocol::horsewire::attributeName164(key);
+			Writer one;
+			one.str125(name, 64);
+			one.f64(base);
+			one.i16(static_cast<int16_t>(mods));
+			for (uint32_t m = 0; m < mods; m++)
+			{
+				one.i64(c.i64());
+				one.i64(c.i64());
+				one.f64(c.f64());
+				one.u8(c.u8());
+			}
+			if (!c.ok)
+				return;
+			if (name.empty())
+				continue;
+			body.raw(one.b);
+			kept++;
+		}
+		if (kept == 0)
+			return;
+		Writer w;
+		w.i32(eid);
+		w.i32(kept);
+		w.raw(body.b);
+		pushNative(out, kNAttributes, w);
 		return;
 	}
 	case kEntityEffect:
@@ -2864,9 +2992,30 @@ void translateClientbound(Session189 &s, uint32_t id189,
 			return;
 		if (type == "EntityHorse" || type == "minecraft:horse")
 		{
-			c.i32(); // entityId
+			// Horse/donkey/mule inventory: Java 1.6.4 Packet100 type 11 + the horse id, same
+			// slot order (saddle, armor, then the chest). Titled with the entity.*.name key
+			// of its type, which the client translates (encargo 214).
+			const int32_t horseId = c.i32();
 			if (!c.ok)
 				return;
+			const auto known = s.horseTypes.find(horseId);
+			if (known == s.horseTypes.end())
+			{
+				Writer close;
+				close.u8(windowId);
+				emit189(0x0D, close, out.replyFrames);
+				return;
+			}
+			s.openWindows[windowId] = Session189::WindowKind189::Other;
+			Writer w;
+			w.u8(windowId);
+			w.i8(11);
+			w.str125(protocol::horsewire::windowTitleKey(known->second), 32);
+			w.u8(slots);
+			w.u8(0); // not provided: the client translates the key
+			w.i32(horseId);
+			pushNative(out, kNOpenWindow, w);
+			return;
 		}
 		int nativeType = -1;
 		Session189::WindowKind189 kind = Session189::WindowKind189::Other;

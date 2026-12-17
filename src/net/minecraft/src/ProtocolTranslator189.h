@@ -64,6 +64,7 @@ enum ServerPlay : uint32_t
 	kEntityStatus = 0x1A,
 	kAttachEntity = 0x1B,
 	kEntityMetadata = 0x1C,
+	kEntityProperties = 0x20, // horses only (encargo 214)
 	kEntityEffect = 0x1D,
 	kRemoveEntityEffect = 0x1E,
 	kSetExperience = 0x1F,
@@ -148,6 +149,8 @@ enum Native125 : uint8_t
 	kNEntityEffect = 0x29,
 	kNRemoveEntityEffect = 0x2A,
 	kNExperience = 0x2B,
+	kNAttributes = 0x2C,  // Java 1.6.4 Packet44UpdateAttributes (horses, encargo 214)
+	kNPlayerInput = 0x1B, // Java 1.6.4 Packet27PlayerInput (riding, encargo 214)
 	kNPlayNoteBlock = 0x36,
 	kNDoorChange = 0x3D,
 	kNExplosion = 0x3C,
@@ -318,6 +321,10 @@ enum class EntityKind : uint8_t
 	Crystal,
 	Item,
 	Potion,
+	// Java 1.6.4 EntityHorse (native mob 100): horse, donkey, mule, zombie and skeleton
+	// horse. Its metadata is written in the 1.6.4 layout (the client skips the 61 remap
+	// for horses, see Packet::hasHorseWire), encargo 214.
+	Horse,
 };
 
 // A 1.8 spawn whose native form needs the follow-up metadata payload:
@@ -343,6 +350,7 @@ struct MetaHarvest
 	int16_t id189 = -1;
 	uint8_t count = 0;
 	int16_t damage = 0;
+	int horseType = -1; // EntityHorse type seen in metadata 19 (EntityKind::Horse)
 };
 bool convertEntityMetadata189To125(Cursor &c, EntityKind kind, Writer &w,
                                    MetaHarvest &harvest);
@@ -406,6 +414,9 @@ struct Session189
 	std::map<int32_t, PendingObject> pendingObjects;
 	std::map<std::string, std::string> playerNames;
 	std::map<uint8_t, WindowKind189> openWindows;
+	// Horse type (Java 1.6.4 EntityHorse type, metadata 19) per horse entity: the horse
+	// inventory window is titled from it (encargo 214).
+	std::map<int32_t, uint8_t> horseTypes;
 	std::mutex posMutex;
 	double posX = 0.0;
 	double posY = 0.0;
