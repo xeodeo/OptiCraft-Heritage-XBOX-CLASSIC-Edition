@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <vector>
 
+#include "AxisAlignedBB.h"
 #include "Entity.h"
 #include "EntityLiving.h"
 #include "EntityPlayer.h"
@@ -57,13 +58,36 @@ bool EntityAINearestAttackableTarget::shouldExecute()
 		return false;
 	}
 #endif
+	// Java 1.6.4: the search box is the owner's followRange (zombie 40 + spawn bonus), not the
+	// 16 of the 1.5.2 constructor.
+	const double range = getTargetDistance();
 	if (*targetClass == typeid(EntityPlayer))
 	{
-		EntityPlayer *player = taskOwner->worldObj->getClosestVulnerablePlayerToEntity(taskOwner, (double)targetDistance);
-		if ((entitySelector == nullptr || entitySelector(player)) && isSuitableTarget(player, false))
+		// Java 1.6.4 selectEntitiesWithinAABB(EntityPlayer, bb.expand(range, 4, range)) + sort by
+		// distance + isSuitableTarget. Walking playerEntities (1-4 players) gives the same answer
+		// without scanning the ~25-170 chunks of an 80-200 block box every tick per idle mob,
+		// which is what kept zombies cheap on the Xbox. 1.5.2's getClosestVulnerablePlayer was a
+		// sphere (no +-4 vertical limit, sneak/invisibility scaling); 1.6.4 dropped that here.
+		AxisAlignedBB *box = taskOwner->boundingBox->expand(range, 4.0, range);
+		std::vector<EntityPlayer *> players;
+		for (EntityPlayer *player : taskOwner->worldObj->playerEntities)
 		{
-			targetEntityId = player->entityId;
-			return true;
+			if (player == nullptr || player->boundingBox == nullptr || !player->boundingBox->intersectsWith(box))
+				continue;
+			if (entitySelector == nullptr || entitySelector(player))
+				players.push_back(player);
+		}
+		std::stable_sort(players.begin(), players.end(), [this](EntityPlayer *left, EntityPlayer *right)
+		{
+			return taskOwner->getDistanceSqToEntity(left) < taskOwner->getDistanceSqToEntity(right);
+		});
+		for (EntityPlayer *player : players)
+		{
+			if (isSuitableTarget(player, false))
+			{
+				targetEntityId = player->entityId;
+				return true;
+			}
 		}
 		return false;
 	}
@@ -72,7 +96,7 @@ bool EntityAINearestAttackableTarget::shouldExecute()
 	const uint64_t scanStartUs = PlatformCompat::getMonotonicMicros();
 #endif
 	const std::vector<Entity *> &source = taskOwner->worldObj->getEntitiesWithinAABB(*targetClass,
-		taskOwner->boundingBox->expand((double)targetDistance, 4.0, (double)targetDistance));
+		taskOwner->boundingBox->expand(range, 4.0, range));
 	std::vector<EntityLivingBase *> candidates;
 	candidates.reserve(source.size());
 	for (Entity *entity : source)
@@ -100,7 +124,7 @@ bool EntityAINearestAttackableTarget::shouldExecute()
 	if (scanUs >= 2000)
 	{
 		MC_LOG_WARN("wither", "targetScan us=%llu dist=%.1f src=%zu cand=%zu found=%d\n",
-			static_cast<unsigned long long>(scanUs), static_cast<double>(targetDistance),
+			static_cast<unsigned long long>(scanUs), range,
 			source.size(), candidates.size(), foundTarget ? 1 : 0);
 	}
 #endif

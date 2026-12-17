@@ -68,6 +68,10 @@ public:
 	EntityLivingBase *func_94060_bK() const;
 	virtual void setRevengeTarget(EntityLivingBase *target);
 	int_t getRevengeTimer() const;
+	// Java 1.6.4 func_142015_aE / getLastAttackerTime: tick of the last setRevengeTarget /
+	// setLastAttacker; the target tasks compare it to fire once per new hit.
+	int_t getRevengeSetTick() const { return revengeSetTick; }
+	int_t getLastAttackerTime() const { return lastAttackerTime; }
 	Random &getRNG();
 	int_t getAge() const;
 	void setJumping(bool value);
@@ -290,6 +294,8 @@ protected:
 	int_t lastAttackingEntityId;
 	int_t revengeTargetEntityId;
 	int_t revengeTimer;
+	int_t revengeSetTick;
+	int_t lastAttackerTime;
 	int_t attackingPlayerEntityId;
 	int_t recentlyHit;
 	CombatTracker *combatTracker;

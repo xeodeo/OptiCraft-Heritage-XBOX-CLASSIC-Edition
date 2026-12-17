@@ -156,6 +156,8 @@ EntityLivingBase::EntityLivingBase(World *world)
 	lastAttackingEntityId = -1;
 	revengeTargetEntityId = -1;
 	revengeTimer = 0;
+	revengeSetTick = 0;
+	lastAttackerTime = 0;
 	attackingPlayerEntityId = -1;
 	recentlyHit = 0;
 	combatTracker = new CombatTracker(this);
@@ -340,12 +342,18 @@ void EntityLivingBase::setLastAttackingEntity(Entity *entity)
 {
 	EntityLivingBase *living = asLivingBase(entity);
 	lastAttackingEntityId = living != nullptr ? living->entityId : -1;
+	// Java 1.6.4 EntityLivingBase.setLastAttacker: stamps the tick so EntityAIOwnerHurtTarget
+	// only reacts once per new hit of the owner (getLastAttackerTime).
+	lastAttackerTime = ticksExisted;
 }
 
 void EntityLivingBase::setRevengeTarget(EntityLivingBase *target)
 {
 	revengeTargetEntityId = target != nullptr ? target->entityId : -1;
 	revengeTimer = target != nullptr ? 60 : 0;
+	// Java 1.6.4 keeps revengeTimer = ticksExisted (func_142015_aE). Our revengeTimer is still the
+	// 1.5.2 countdown that expires the target, so the 1.6.4 stamp lives in its own field.
+	revengeSetTick = ticksExisted;
 }
 
 int_t EntityLivingBase::getRevengeTimer() const

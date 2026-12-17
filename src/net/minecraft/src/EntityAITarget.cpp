@@ -9,6 +9,8 @@
 #include "PathNavigate.h"
 #include "PathPoint.h"
 #include "PlayerCapabilities.h"
+#include "SharedMonsterAttributes.h"
+#include "AttributeInstance.h"
 #include "java/Arithmetic.h"
 
 EntityAITarget::EntityAITarget(EntityLiving *owner, float distance, bool checkSight)
@@ -29,7 +31,8 @@ bool EntityAITarget::continueExecuting()
 	EntityLivingBase *target = taskOwner->getAttackTarget();
 	if (target == nullptr || !target->isEntityAlive())
 		return false;
-	if (taskOwner->getDistanceSqToEntity(target) > (double)(targetDistance * targetDistance))
+	const double range = getTargetDistance();
+	if (taskOwner->getDistanceSqToEntity(target) > range * range)
 		return false;
 	if (shouldCheckSight)
 	{
@@ -45,6 +48,13 @@ bool EntityAITarget::continueExecuting()
 		}
 	}
 	return true;
+}
+
+double EntityAITarget::getTargetDistance() const
+{
+	// Java 1.6.4 EntityAITarget.java:45-48.
+	AttributeInstance *range = taskOwner != nullptr ? taskOwner->getEntityAttribute(SharedMonsterAttributes::followRange) : nullptr;
+	return range == nullptr ? 16.0 : range->getAttributeValue();
 }
 
 void EntityAITarget::startExecuting()
@@ -69,10 +79,11 @@ bool EntityAITarget::isSuitableTarget(EntityLivingBase *target, bool includeInvu
 	if (!taskOwner->canAttackEntity(target))
 		return false;
 	EntityTameable *tameableOwner = dynamic_cast<EntityTameable *>(taskOwner);
-	if (tameableOwner != nullptr && tameableOwner->isTamed())
+	if (tameableOwner != nullptr && !tameableOwner->getOwnerName().empty())
 	{
+		// Java 1.6.4 (EntityOwnable): only pets of the SAME owner are spared; 1.5.2 spared any tamed pet.
 		EntityTameable *tameableTarget = dynamic_cast<EntityTameable *>(target);
-		if (tameableTarget != nullptr && tameableTarget->isTamed())
+		if (tameableTarget != nullptr && tameableOwner->getOwnerName() == tameableTarget->getOwnerName())
 			return false;
 		if (target == tameableOwner->getOwner())
 			return false;

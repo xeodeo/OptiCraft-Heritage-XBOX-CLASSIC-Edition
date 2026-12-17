@@ -20,8 +20,13 @@ public:
 protected:
 	bool isSuitableTarget(EntityLivingBase *target, bool includeInvulnerablePlayers);
 	bool func_48376_a(EntityLivingBase *target, bool includeInvulnerablePlayers);
+	// Java 1.6.4 EntityAITarget.getTargetDistance: the owner's followRange attribute (zombie 40,
+	// others 16-32, plus the "Random spawn bonus"), 16 if it has none.
+	double getTargetDistance() const;
 
 	EntityLiving *taskOwner;
+	// 1.5.2 constructor distance. Since 1.6.4 the search/keep range is getTargetDistance();
+	// kept only so the 1.5.2-style constructors still compile unchanged.
 	float targetDistance;
 	bool shouldCheckSight;
 
