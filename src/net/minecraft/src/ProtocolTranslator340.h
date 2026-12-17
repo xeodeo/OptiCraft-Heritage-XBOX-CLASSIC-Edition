@@ -223,6 +223,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 // Op permission level the server gave the local player (Entity Status 24..28),
 // -1 until it says; reset on every login. The admin mode mod reads it.
 int localOpLevel();
+int horseKindOf(int entityId);
 void resetLocalOpLevel();
 
 bool statusToNative(const std::string &statusJson, std::string &motdOut, int &onlineOut, int &maxOut,

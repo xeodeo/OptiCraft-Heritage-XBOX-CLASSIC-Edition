@@ -1,6 +1,9 @@
 #include "ReiMinimapMod.h"
 #include "ReiMinimap.h"
 #include "GuiMinimapMenu.h"
+#if XBOX_AUTOPILOT
+#include <cstdio>
+#endif
 
 ReiMinimapMod::ReiMinimapMod()
     : m_enabled(false)
@@ -40,5 +43,18 @@ void ReiMinimapMod::onRenderGameOverlay(GuiIngame *gui, int_t screenWidth, int_t
 {
     if (!m_enabled)
         return;
+#if XBOX_AUTOPILOT
+    // Test builds: D:/nominimap.txt hides the map (clean screenshots).
+    static int hidden = -1;
+    if (hidden < 0)
+    {
+        FILE *f = std::fopen("D:\\nominimap.txt", "r");
+        hidden = f != nullptr ? 1 : 0;
+        if (f != nullptr)
+            std::fclose(f);
+    }
+    if (hidden == 1)
+        return;
+#endif
     ReiMinimap::getInstance().render(gui, screenWidth, screenHeight, partialTick);
 }

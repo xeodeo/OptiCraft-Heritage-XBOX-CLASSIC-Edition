@@ -729,6 +729,9 @@ void EntityChocobo::growUpToAdult()
     setGrowingAge(0);
     m_wasChild = false;
     setSize(0.95f, 1.85f);
+    // setSize does not touch the bounding box (only setPosition rebuilds it): without this
+    // the grown chocobo kept the chick's 0.5 box and could only be clicked on its legs.
+    setPosition(posX, posY, posZ);
     setHealth(getMaxHealth());
     spawnParticles("explode", 10);
     if (worldObj != nullptr)
@@ -873,7 +876,10 @@ void EntityChocobo::onLivingUpdate()
     {
         m_wasChild = childNow;
         if (childNow)
+        {
             setSize(0.5f, 0.5f);
+            setPosition(posX, posY, posZ);
+        }
         else
             growUpToAdult();
     }
@@ -1593,4 +1599,5 @@ void EntityChocobo::readEntityFromNBT(NBTTagCompound *nbt)
     m_inventory.readFromNBT(nbt);
     m_wasChild = isChild();
     setSize(m_wasChild ? 0.5f : 0.95f, m_wasChild ? 0.5f : 1.85f);
+    setPosition(posX, posY, posZ);
 }

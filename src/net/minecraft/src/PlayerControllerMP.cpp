@@ -1,4 +1,5 @@
 #include "PlayerControllerMP.h"
+#include "platform/Log.h"
 
 #include <cmath>
 
@@ -277,6 +278,7 @@ ItemStack *PlayerControllerMP::handleWindowClick(int_t i, int_t j, int_t k, bool
 	short_t word0 = entityplayer->craftingInventory->getNextTransactionID(entityplayer->inventory);
 	ItemStack *itemstack = PlayerController::handleWindowClick(i, j, k, flag, entityplayer);
 	netClientHandler->addToSendQueue(new Packet102WindowClick(i, j, k, flag, itemstack, word0));
+	MC_LOG_WARN("dupe", "TX WindowClick win=%d slot=%d button=%d shift=%d action=%d\n", i, j, k, (int)flag, (int)word0);
 	return itemstack;
 }
 

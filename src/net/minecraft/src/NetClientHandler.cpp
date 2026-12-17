@@ -1268,6 +1268,8 @@ void NetClientHandler::handleSetSlot(Packet103SetSlot* packet)
     if (packet == nullptr)
         return;
 
+    MC_LOG_WARN("dupe", "RX SetSlot win=%d slot=%d\n", packet->windowId, packet->itemSlot);
+
     if (packet->windowId == -1)
     {
         ItemStack *oldStack = mc->thePlayer->inventory->getItemStack();
@@ -1303,6 +1305,7 @@ void NetClientHandler::handleSetSlot(Packet103SetSlot* packet)
 
 void NetClientHandler::handleTransaction(Packet106Transaction* packet)
 {
+    MC_LOG_WARN("dupe", "RX Transaction win=%d action=%d accepted=%d\n", packet->windowId, (int)packet->action, (int)packet->accepted);
     Container* container = nullptr;
     
     if (packet->windowId == 0)
