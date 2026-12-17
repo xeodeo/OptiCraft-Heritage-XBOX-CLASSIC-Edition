@@ -10,6 +10,7 @@
 #include "EntityPlayerSP.h"
 #include "InventoryPlayer.h"
 #include "ItemStack.h"
+#include "ItemSword.h"
 #include "Minecraft.h"
 #include "Session.h"
 #include "World.h"
@@ -39,6 +40,19 @@ bool PlayerController::sendBlockRemoved(int_t i, int_t j, int_t k, int_t)
 	if (mc->thePlayer != nullptr && !mc->thePlayer->capabilities.allowEdit &&
 	    !mc->thePlayer->isCurrentToolAdventureModeExempt(i, j, k))
 		return false;
+	// Java 1.6.4 forbids breaking blocks in creative while holding a sword: the
+	// client (PlayerControllerMP.onPlayerDestroyBlock) and the server
+	// (ItemInWorldManager.tryHarvestBlock) both refuse. Without it a 1.6.4
+	// server answered our local break by putting the block back, so blocks
+	// "came back" (user 17-12). This tree has no separate server class: this
+	// base method is both the MP client break and the single-player world
+	// edit, so one check covers both sides. 1.5.2/1.2.5 Java have no such rule.
+	if (mc->thePlayer != nullptr && mc->thePlayer->capabilities.isCreativeMode)
+	{
+		ItemStack *held = mc->thePlayer->getCurrentEquippedItem();
+		if (held != nullptr && dynamic_cast<ItemSword *>(held->getItem()) != nullptr)
+			return false;
+	}
 	int_t id = world->getBlockId(i, j, k);
 	if (id <= 0 || id >= Block::BLOCK_REGISTRY_SIZE)
 		return false;

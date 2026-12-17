@@ -54,6 +54,15 @@ void Container::updateCraftingResults()
 	}
 }
 
+void Container::markSlotSynced(int_t i)
+{
+	if (i < 0 || (size_t)i >= slots.size() || (size_t)i >= inventoryItemStacks.size())
+		return;
+	ItemStack *current = slots[(size_t)i]->getStack();
+	delete inventoryItemStacks[(size_t)i];
+	inventoryItemStacks[(size_t)i] = current != nullptr ? current->copy() : nullptr;
+}
+
 void Container::addCraftingToCrafters(ICrafting *icrafting)
 {
 	if (icrafting != nullptr)

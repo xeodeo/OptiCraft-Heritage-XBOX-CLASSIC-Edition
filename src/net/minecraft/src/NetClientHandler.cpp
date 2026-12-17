@@ -1690,6 +1690,27 @@ void NetClientHandler::handleSetSlot(Packet103SetSlot* packet)
             newStack->animationsToGo = 5;
         }
         slot->putStack(newStack);
+        // Server value is now the known value (see Container::markSlotSynced).
+        mc->thePlayer->inventorySlots->markSlotSynced(packet->itemSlot);
+    }
+    else if (packet->windowId == 0)
+    {
+        // Window 0 is always the player's own inventory (ContainerPlayer). While the creative
+        // screen is open craftingInventory is the ContainerCreative, which also has windowId 0,
+        // so the branch below wrote these slots into the creative item list: a server echo for
+        // slot 0 (crafting result) wiped the stone at the top-left of the list, and slots 9-35
+        // (picked-up mob drops) replaced and freed list stacks the GUI still pointed at. Java
+        // 1.6.4 skips window 0 when the creative list is open; sending it to the real player
+        // inventory keeps the main inventory in sync as well (17-12, 1.20.1 server).
+        Container *own = mc->thePlayer->inventorySlots;
+        ItemStack *newStack = packet->releaseItemStack();
+        if (own != nullptr && packet->itemSlot >= 0 && (size_t)packet->itemSlot < own->slots.size())
+        {
+            own->getSlot(packet->itemSlot)->putStack(newStack);
+            own->markSlotSynced(packet->itemSlot);
+        }
+        else
+            delete newStack;
     }
     else if (packet->windowId == mc->thePlayer->craftingInventory->windowId)
     {
