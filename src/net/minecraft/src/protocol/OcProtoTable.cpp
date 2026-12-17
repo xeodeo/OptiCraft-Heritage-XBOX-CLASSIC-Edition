@@ -346,6 +346,38 @@ OcProtoItem OcProtoTable::mapItem(int32_t wireItemId) const
 	return {-1, 0};
 }
 
+int32_t OcProtoTable::findWireItem(int16_t nativeId, int16_t damage) const
+{
+	// Several wire items fold into one native item (e.g. all logs of a kind); the first one in
+	// registry order is the plain vanilla item (stone before polished stones, oak_log before
+	// stripped_oak_log), which is the one the server should get back.
+	if (!loaded_ || items_.empty() || nativeId < 0)
+		return -1;
+	int64_t idOnly = -1, idDamage0 = -1;
+	for (std::size_t i = 0; i < items_.size(); ++i)
+	{
+		const OcProtoItem &it = items_[i];
+		if (it.id != nativeId)
+			continue;
+		if (it.damage == damage)
+		{
+			idOnly = static_cast<int64_t>(i);
+			idDamage0 = -2; // exact hit, stop
+			break;
+		}
+		if (it.damage == 0 && idDamage0 == -1)
+			idDamage0 = static_cast<int64_t>(i);
+		if (idOnly == -1)
+			idOnly = static_cast<int64_t>(i);
+	}
+	int64_t idx = (idDamage0 >= 0) ? idDamage0 : idOnly;
+	if (idx < 0)
+		return -1;
+	if (protoId_ == kBedrockOcProtoId)
+		idx -= 2048;
+	return static_cast<int32_t>(idx);
+}
+
 bool OcProtoTable::mapHash(uint32_t hash, uint16_t &outPacked) const
 {
 	if (!loaded_ || hashes_.empty())

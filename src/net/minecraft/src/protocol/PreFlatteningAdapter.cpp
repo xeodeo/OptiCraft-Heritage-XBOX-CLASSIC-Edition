@@ -1449,7 +1449,9 @@ void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
 	case 107:
 	{
 		const int16_t slot = c.i16();
-		if (slot < 0 || slot > 44) break;
+		// Slot -1 is the creative drop (GuiContainerCreative, outside the window); 1.7-1.12 servers
+		// read a negative slot as "drop this stack", so it must not be filtered out (17-12).
+		if (slot < -1 || slot > 44) break;
 		ByteWriter w; w.i16(slot);
 		if (writeNativeSlotToPreFlat(c, targetProto_, true, w))
 			(void)writeNettyFrame(os, -1, 0x10, w.buf.data(), w.buf.size());
@@ -2252,7 +2254,9 @@ void PreFlatteningAdapter::writePlay19(uint8_t nativeId, const uint8_t *payload,
 	case 107:
 	{
 		const int16_t slot = c.i16();
-		if (slot < 0 || slot > 44) break;
+		// Slot -1 is the creative drop (GuiContainerCreative, outside the window); 1.7-1.12 servers
+		// read a negative slot as "drop this stack", so it must not be filtered out (17-12).
+		if (slot < -1 || slot > 44) break;
 		ByteWriter w; w.i16(slot);
 		if (writeNativeSlotToPreFlat(c, targetProto_, false, w))
 			(void)writeNettyFrame(os, thresh, tbl.sbCreativeSlot, w.buf.data(), w.buf.size());

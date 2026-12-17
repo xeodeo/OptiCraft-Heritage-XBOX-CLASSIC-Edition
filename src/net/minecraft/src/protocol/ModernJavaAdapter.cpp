@@ -785,8 +785,14 @@ bool ModernJavaAdapter::writeNativeSlotToWire(ByteCursor &c, ByteWriter &out) co
 			c.left -= static_cast<std::size_t>(nbtLen);
 		}
 	}
-	// Best-effort reverse lookup of native item: stick/stone safe or direct pass if id matches
-	int32_t wireId = (nid < 256) ? static_cast<int32_t>(nid) : 1;
+	// Best-effort reverse lookup of native item through the reverse of the .ocproto item table,
+	// the same table the server's stacks come in through. Before, any id >= 256 went out as wire
+	// id 1 (stone) and ids < 256 went out raw (a native block id is not a 1.13+ registry id): a
+	// creative drop of apples landed on a 1.20.1 server as 3 stone (17-12), and every creative
+	// set-slot was replaced by the server's echo with the wrong item.
+	int32_t wireId = table_.findWireItem(nid, dmg);
+	if (wireId < 0)
+		wireId = (nid < 256) ? static_cast<int32_t>(nid) : 1;
 	if (targetProto_ >= 766)
 	{
 		out.varint(cnt);
@@ -1939,9 +1945,18 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 	}
 	if (tbl.cbHeldItem >= 0 && wid == tbl.cbHeldItem)
 	{
-		// Packet16BlockItemSwitch is serverbound-only in Heritage 1.2.5 (clientPacket=false);
-		// consume the wire slot cleanly without emitting native Packet16.
-		(void)((targetProto_ >= 768) ? c.varint() : static_cast<int32_t>(c.i8()));
+		// The server keeps the selected hotbar slot in the player's save and sends it on join.
+		// It used to be swallowed, so after a reconnect the client showed slot 0 while the server
+		// still had, e.g., slot 3: the drop key dropped from an empty slot on the server and
+		// nothing fell (17-12, 1.20.1). Packet16 is now also clientbound (Packet.cpp) and handled
+		// by NetClientHandler::handleBlockItemSwitch, like Java 1.3+.
+		const int32_t held = (targetProto_ >= 768) ? c.varint() : static_cast<int32_t>(c.i8());
+		if (c.ok && held >= 0 && held < 9)
+		{
+			ByteWriter w;
+			w.i16(static_cast<int16_t>(held));
+			pushNative(16, w.buf);
+		}
 		return;
 	}
 	if (tbl.cbPlayerInfoUpdate >= 0 && wid == tbl.cbPlayerInfoUpdate)
@@ -2256,7 +2271,10 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 	case 107:
 	{
 		const int16_t slot = c.i16();
-		if (slot < 0 || slot > 44) break;
+		// Slot -1 is the creative "throw this stack" request (GuiContainerCreative drop outside the
+		// window). 1.13+ servers read any negative slot as a drop (handleSetCreativeModeSlot), so it
+		// must pass; it used to be filtered out and creative drops never reached the server (17-12).
+		if (slot < -1 || slot > 44) break;
 		ByteWriter w; w.i16(slot);
 		if (writeNativeSlotToWire(c, w))
 			(void)writeNettyFrame(os, thresh, tbl.sbCreativeSlot, w.buf.data(), w.buf.size());
