@@ -1,9 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "falta",
+ "estado": "por_probar",
  "area": "Mobs",
  "nombre": "Zombis con refuerzos y aldeanos zombi en grupo, arañas con efectos, bruja; pociones Absorción y Mejora de salud",
- "nota": "EntityZombieGroupData, SpiderEffectsGroupData, PotionAbsoption, PotionHealthBoost.",
- "ref": "buzon 196",
- "orden": 15
+ "nota": "Probar: manzana dorada da corazones amarillos (absorción) y la encantada se gasta; poción de mejora de salud = más filas de corazones; zombis en difícil llaman refuerzos, bebés y aldeanos zombi; arañas con efectos y jinete esqueleto (raros); bruja; Wither con barra decimal. Mirar fps con muchos mobs.",
+ "ref": "buzon 205",
+ "orden": 15,
+ "estado_164": "por_probar"
 }

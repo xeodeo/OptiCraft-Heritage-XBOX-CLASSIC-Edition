@@ -183,3 +183,53 @@ Al arrancar suena un tema de inicio, y eso reiniciaba el temporizador de la mús
 | 16 | PS2 experimental (hilo único de E/S con el IOP; memory card y USB) | — | sin empezar; medir tirones antes | — |
 
 - **15-12 barras negras 4:3 en 720p (pillarbox720):** Xbox 1.5.2 y 1.2.5 escrito. PS2 no aplica (no tiene 720p). 1.6.4 lo hereda al rebasar.
+- **15-12 agy 200 bichos que se mueven en 1.13+ (d5d78895, igualada c6f537e2):** PS2 1.5.2 cherry-pick (4 ficheros, 200-INFORME §3). 1.2.5 wt-opti30: portar con Packet5 formato 29. 1.6.4 ya lo tiene (58d92768).
+- **15-12 red 61 fase B+C (agy 199, igualada 9c355566):** PS2 1.5.2: cherry-pick de b057e7c0..9c355566 (9 commits) DESPUÉS de la fase A (lista del punto 1). 1.2.5: no aplica (sigue en 29). 1.6.4: ya lo tiene (c8f3e85d).
+- **16-12 1.6.4 (solo Xbox, port164):** PS2 y 1.2.5 no tienen 1.6.4: TODO lo de la 1.6.4 queda pendiente para PS2 (fases 0-8: bloques 159/170-173, atributos/EntityLivingBase, caballos, correas/etiquetas, comandos, packs 1.6, idiomas). Si algún día hay PS2 1.6.4: base port164 + Ps2IopLock + pak USB.
+- **16-12 aplicable a PS2 1.5.2 / 1.2.5:** huevos de burro/mula NO (no hay caballos). ESP admin: nada (los caballos de servidores ya iban). Arreglo jstring != nullptr: buscar el patrón en PS2 1.5.2 (`jstring x = ...; if (x != nullptr)` llama strlen(NULL)); revisado 16-12: no aparece en PS2 1.5.2, Xbox 1.5.2 ni 1.2.5 (nada que portar).
+- **16-12 red 61 B+C (agy 199) PS2 1.5.2:** sigue pendiente el cherry-pick (ver línea del 15-12).
+- **16-12 semillas (207, port164 54fdeb9f) [HECHO en 1.5.2 y 1.2.5, PS2 pendiente: ver sección de abajo]:** 3 fallos viejos que también están en 1.5.2 Xbox/PS2 y seguramente 1.2.5 (el terreno nuevo no coincide con Java): WeightedRandomChestContent (falta nextInt(1) con cantidad fija), ComponentNetherBridgePiece (sale del bucle de pesos si la pieza no cabe), StructureStrongholdPieces (giro a la derecha que Java hace a la izquierda). Portar esos 3 ficheros a igualada, wt-152-ps2 y opti30 (solo afecta a chunks nuevos).
+
+## Semillas iguales a Java: cofres, fortaleza del Nether y stronghold (16-12, de 207 / port164 54fdeb9f)
+
+Tres fallos de generación que hacían que una semilla saliera distinta de Java (comprobados contra mcp-diff\src152 y src125):
+1. Cofres: Java siempre tira nextInt(max-min+1), también nextInt(1).
+2. Fortaleza del Nether: si la pieza no cabe, Java sigue con el siguiente tipo (continue, no break).
+3. Stronghold: el peso de giro a la derecha construye un giro a la IZQUIERDA en Java.
+
+- Xbox 1.5.2 (wt-xbox-igualada, xbox-igualada-0612): HECHO los 3, commit 5f3acfe7. exp+normal compilan.
+- Xbox 1.2.5 (wt-opti30, opti30-erluza): HECHO 2 y 3, commit 0ce8cd6c. El 1 no aplica (StructureComponent ya tira nextInt sin condición, como Java 1.2.5). exp+normal compilan.
+- PS2 1.5.2 (wt-152-ps2): FALTA. `git cherry-pick 5f3acfe7` (aplica limpio, apply --check OK).
+
+## Espacio duro U+00A0 sin ancho en la fuente (16-12, de 209 / port164)
+
+`FontRenderer::getCharIndex` no conoce U+00A0 (ni U+202F, que usa el francés), así que lo dibuja y lo mide con ancho 0:
+es_ES `commands.time.set` sale "Tiempoajustadoa". En 1.6.4 se arregla tratándolos como ' ' (commit de 209, mismo
+trozo de código en las tres ramas, se copia tal cual).
+- Xbox 1.5.2 (wt-xbox-igualada): **pasa**. Mismo código. El pak 1.5.2 trae espacios duros en es_ES (commands.time.set),
+  fr_FR (3 claves: selectWorld.gameMode...) y **ro_RO (76 claves, nombres de bloques e ítems)**. Portar.
+- Xbox 1.2.5 (wt-opti30): **pasa**. Mismo código. El pak 1.2.5 los trae en fr_FR (3 claves) y ko_KR (1). Portar.
+- PS2 1.5.2 (wt-152-ps2): **pasa** (mismo código y mismos .lang que la 1.5.2; ro_RO/fr_FR/es_ES son latinos y salen en
+  el selector de la PS2). Portar.
+
+- 16-12 Espacios duros (U+00A0/U+202F) con ancho 0 en la fuente: hecho en 1.6.4 706307b3, 1.5.2 9d8243e8, 1.2.5 48fcf8ce. PS2: cherry-pick 9d8243e8.
+- 16-12 Manzana dorada encantada no se gastaba: arreglado en 1.6.4 (730bfa20) y 1.5.2 (171a5f0d). 1.2.5 no tiene manzana encantada. PS2: cherry-pick 171a5f0d.
+
+## fps con lluvia/nieve e inventarios, nubes negras a la sombra (16-12, de 211)
+
+Hecho en Xbox: 1.6.4 598c3d9b (port164), 1.5.2 8075d652 (xbox-igualada-0612), 1.2.5 1b8cb940 (opti30-erluza).
+- Contadores nuevos en el informe Xbox (`xbox.frame`, `xbox.gpu`, `screen{bg items fg}` en `xbox.spike`): solo Xbox.
+- Detrás de un contenedor abierto no se construyen chunks ni se dibujan partículas ni lluvia (código común, con guarda
+  PLATFORM_XBOX). PS2: FALTA. Le iría bien (la PS2 va más justa): quitar la guarda o añadir PLATFORM_PS2.
+- Columna de lluvia de la cámara fuera (Java la tiene en NaN y nunca se ve): PS2 tiene el mismo guard anti-NaN que la
+  convierte en una lámina; FALTA (cambiar `#if PLATFORM_XBOX` por `PLATFORM_PS2 || PLATFORM_XBOX` en renderRainSnow).
+- Radio 4 a 720p: solo Xbox (la PS2 tiene su PS2_RAIN_SNOW_RENDER_RANGE).
+- Nubes que se funden con el color de cielo/tiempo y no con la niebla oscurecida por la luz de la cámara: el bloque
+  de niebla de nubes es solo Xbox; mirar si la PS2 dibuja nubes a distancia corta con niebla (si sí, mismo arreglo).
+
+## 16-12 noche: resumen PS2 pendiente de hoy (cherry-picks desde xbox-igualada-0612 sobre la rama PS2 1.5.2)
+- 5f3acfe7 semillas (cofres, fortaleza Nether, stronghold) — FALTA.
+- 9d8243e8 espacios duros en la fuente — FALTA.
+- 171a5f0d manzana dorada encantada se gasta — FALTA.
+- 8075d652 fps lluvia/inventario + nubes: solo partes con guarda; ver bloque de arriba (cambiar guardas a PS2) — FALTA.
+- 1.6.4 en PS2: no existe todavía; todo lo de la 1.6.4 queda pendiente para cuando se empiece.

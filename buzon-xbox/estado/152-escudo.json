@@ -1,1 +1,9 @@
-{"version": "1.5.2", "estado": "probado", "area": "Contenido", "nombre": "Escudo 1.16.5 + dibujar la secundaria", "nota": "Probado por el usuario 10-12. | a189f830 (merge agy 773ffa87) + b8de2608 sonido item.shield.block/break. Subido 09-12. Falta PS2 (sonidos en .adp).", "ref": "174", "orden": 5}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Contenido",
+ "nombre": "Escudo 1.16.5 + dibujar la secundaria",
+ "nota": "",
+ "ref": "174",
+ "orden": 5
+}

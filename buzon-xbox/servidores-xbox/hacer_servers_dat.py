@@ -5,6 +5,7 @@ import gzip, struct, sys
 
 PC = "192.168.0.18"
 SERVERS = [
+    ("1.6.4 pruebas",  f"{PC}:25574", 78),
     ("1.5.2 normal",   f"{PC}:25571", 61),
     ("1.5.2 vitrina",  f"{PC}:25570", 61),
     ("1.20.1",         f"{PC}:25569", 763),

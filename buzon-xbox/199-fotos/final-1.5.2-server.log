@@ -1,0 +1,60 @@
+229 recipes
+27 achievements
+2026-12-15 20:19:06 [INFO] Starting minecraft server version 1.5.2
+2026-12-15 20:19:06 [INFO] Loading properties
+2026-12-15 20:19:06 [INFO] Default game type: CREATIVE
+2026-12-15 20:19:06 [INFO] Generating keypair
+2026-12-15 20:19:07 [INFO] Starting Minecraft server on *:25573
+2026-12-15 20:19:07 [WARNING] **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+2026-12-15 20:19:07 [WARNING] The server will make no attempt to authenticate usernames. Beware.
+2026-12-15 20:19:07 [WARNING] While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+2026-12-15 20:19:07 [WARNING] To change this, set "online-mode" to "true" in the server.properties file.
+2026-12-15 20:19:07 [WARNING] Failed to load operators list: java.io.FileNotFoundException: .\ops.txt (El sistema no puede encontrar el archivo especificado)
+2026-12-15 20:19:07 [WARNING] Failed to load white-list: java.io.FileNotFoundException: .\white-list.txt (El sistema no puede encontrar el archivo especificado)
+2026-12-15 20:19:07 [INFO] Preparing level "world"
+2026-12-15 20:19:08 [INFO] Preparing start region for level 0
+2026-12-15 20:19:08 [INFO] Done (1,471s)! For help, type "help" or "?"
+2026-12-15 20:19:08 [INFO] Starting remote control listener
+2026-12-15 20:19:08 [INFO] RCON running on 0.0.0.0:25583
+2026-12-15 20:19:09 [INFO] Rcon connection from: /127.0.0.1
+2026-12-15 20:19:29 [INFO] Player[/127.0.0.1:61664] logged in with entity id 16 at (364.5, 4.0, -272.5)
+2026-12-15 20:19:34 [INFO] Rcon connection from: /127.0.0.1
+2026-12-15 20:19:34 [INFO] [Rcon: Opped Player]
+2026-12-15 20:19:34 [INFO] [Rcon: Set Player's game mode to Creative Mode]
+2026-12-15 20:19:35 [INFO] [Rcon: Set the time to 6000]
+2026-12-15 20:19:35 [INFO] [Rcon: Given Stone Slab (ID 44) * 16 to Player]
+2026-12-15 20:19:35 [INFO] [Rcon: Given Chest (ID 54) * 1 to Player]
+2026-12-15 20:19:35 [INFO] [Rcon] Encargo199-chat-ok
+2026-12-15 20:19:48 [INFO] Rcon connection from: /127.0.0.1
+2026-12-15 20:19:48 [INFO] [Rcon: Set Player's game mode to Survival Mode]
+2026-12-15 20:19:48 [INFO] [Rcon: Teleported Player to 0,50,60,50,0,50]
+2026-12-15 20:19:50 [INFO] Player fell from a high place
+java.net.SocketException: Connection reset
+	at java.net.SocketInputStream.read(SocketInputStream.java:210)
+	at java.net.SocketInputStream.read(SocketInputStream.java:141)
+	at java.io.FilterInputStream.read(FilterInputStream.java:133)
+	at asg.a(Unknown Source)
+	at asg.read(Unknown Source)
+	at java.io.FilterInputStream.read(FilterInputStream.java:83)
+	at ei.a(SourceFile:185)
+	at ci.i(SourceFile:250)
+	at ci.c(SourceFile:16)
+	at cj.run(SourceFile:94)
+2026-12-15 20:20:01 [INFO] Player lost connection: disconnect.genericReason
+2026-12-15 20:20:01 [INFO] Stopping the server
+2026-12-15 20:20:01 [INFO] Stopping server
+2026-12-15 20:20:01 [INFO] Saving players
+2026-12-15 20:20:01 [INFO] Saving worlds
+2026-12-15 20:20:01 [INFO] Saving chunks for level 'world'/Overworld
+java.net.SocketException: socket closed
+	at java.net.DualStackPlainSocketImpl.accept0(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketAccept(DualStackPlainSocketImpl.java:131)
+	at java.net.AbstractPlainSocketImpl.accept(AbstractPlainSocketImpl.java:409)
+	at java.net.PlainSocketImpl.accept(PlainSocketImpl.java:199)
+	at java.net.ServerSocket.implAccept(ServerSocket.java:560)
+	at java.net.ServerSocket.accept(ServerSocket.java:528)
+	at if.run(SourceFile:61)
+2026-12-15 20:20:01 [INFO] Closing listening thread
+2026-12-15 20:20:01 [INFO] Saving chunks for level 'world'/Nether
+2026-12-15 20:20:01 [INFO] Saving chunks for level 'world'/The End
+2026-12-15 20:20:02 [INFO] Stopping server

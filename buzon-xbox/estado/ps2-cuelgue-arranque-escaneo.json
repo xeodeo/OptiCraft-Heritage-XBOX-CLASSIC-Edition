@@ -1,1 +1,10 @@
-{"version": "1.5.2", "estado": "probado", "area": "Plataformas", "nombre": "PS2: se cuelga al arrancar leyendo data/resources/newsound (con la música de la intro sonando)", "nota": "05-12 PS2 real OK (usuario). Arranque OK (cc65f496 + assets.pak, sin escaneo). | 04-12: intermitente (con intro completa y también saltándola). cc65f496: la música no lee la USB durante el escaneo (ps2MusicIoQuiet). Buzon 162.", "ref": "162", "orden": 1, "estado_PS2": "probado"}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Plataformas",
+ "nombre": "PS2: se cuelga al arrancar leyendo data/resources/newsound (con la música de la intro sonando)",
+ "nota": "",
+ "ref": "162",
+ "orden": 1,
+ "estado_PS2": "probado"
+}

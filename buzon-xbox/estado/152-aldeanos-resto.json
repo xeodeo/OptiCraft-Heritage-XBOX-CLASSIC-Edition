@@ -1,1 +1,9 @@
-{"version": "1.5.2", "estado": "probado", "area": "Aldeanos", "nombre": "Aldeanos: corazones al aparearse, gólem que defiende, asedio (zombi curado ya BIEN)", "nota": "14-12: usuario: corazones al aparearse, gólem que defiende y asedio BIEN (1.5.2). | 11-12: curar al aldeano zombi BIEN (1.5.2). Falta: corazones al aparearse, gólem que defiende, asedio. | ", "ref": "", "orden": 41}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Aldeanos",
+ "nombre": "Aldeanos: corazones al aparearse, gólem que defiende, asedio (zombi curado ya BIEN)",
+ "nota": "",
+ "ref": "",
+ "orden": 41
+}

@@ -1,1 +1,12 @@
-{"version": "ambas", "estado": "probado", "area": "Skins", "nombre": "Skins como la 1.8: relieve 3D en todo el cuerpo, brazo/pierna izquierdos propios, brazos finos", "nota": "05-12 PS2 real OK (usuario). Skins 1.8 OK en PS2. | Hecho (informe 107): ModelPlayer 1.8 con capas 3D, izquierdos propios, brazos finos; juntado en 1.5.2 ad160f2 y 1.2.5 83278cd. Sin probar en xemu ni consola. Usuario 26-11 (1.5.2): bien. PS2 03-12: usuario: \"no se\" (sin confirmar).", "ref": "107", "orden": 42, "estado_125": "probado", "estado_152": "probado", "estado_PS2": "probado"}
+{
+ "version": "ambas",
+ "estado": "probado",
+ "area": "Skins",
+ "nombre": "Skins como la 1.8: relieve 3D en todo el cuerpo, brazo/pierna izquierdos propios, brazos finos",
+ "nota": "",
+ "ref": "107",
+ "orden": 42,
+ "estado_125": "probado",
+ "estado_152": "probado",
+ "estado_PS2": "probado"
+}

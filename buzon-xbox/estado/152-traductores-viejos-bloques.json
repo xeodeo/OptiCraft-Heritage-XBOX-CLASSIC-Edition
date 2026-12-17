@@ -3,7 +3,7 @@
  "estado": "probado",
  "area": "Multijugador",
  "nombre": "Traductores 1.8.9 y 1.12.2: usar nuestros bloques (hormigón, terracota, vidrio de colores, prismarina, maderas) + vitrina de bloques en los servidores de prueba",
- "nota": "15-12 usuario 1.5.2: BIEN. Falta crafteo de bloques nuevos (p. ej. bloque de kelp): se deja así, se mejora versión a versión. | Usuario 15-12. agy 195 (rama agy-traductores-viejos): mapBlock de 340 sale a 8 bits -> ensanchar a 12 para NewFeatures 516..923. Vitrina por RCON en servidores 1.8.9, 1.12.2, 1.20.1 y 26.2 con arrancar-<ver>.bat. 1.2.5 no se toca. PS2: pendiente. | 15-12 agy 195 ACEPTADO (297d025b+3770675e, integrado f7fec999): 1.8.9 y 1.12.2 a 12 bits con bloques 1.5.2 + NewFeatures, vitrina en los 4 servidores. Subido. Pendiente menor: cielo de noche con ciclo parado en 1.8.9/1.20.1/26.2 (tiempo negativo sin abs).",
+ "nota": "",
  "ref": "buzon 195",
  "orden": 5,
  "estado_152": "probado"

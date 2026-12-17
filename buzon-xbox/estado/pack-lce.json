@@ -1,1 +1,11 @@
-{"version": "ambas", "estado": "probado", "area": "Texturas", "nombre": "Pack de texturas LCE: partículas del cofre de madera y fuego/portal/agua/lava bien", "nota": "05-12 usuario OK. Partículas del cofre y fuego/portal/agua/lava OK. | 1.2.5: todo bien, también la lava (arreglada fdd2911). En 1.5.2 falta probar. Usuario 26-11 (1.5.2): bien.", "ref": "90", "orden": 14, "estado_125": "probado", "estado_152": "probado"}
+{
+ "version": "ambas",
+ "estado": "probado",
+ "area": "Texturas",
+ "nombre": "Pack de texturas LCE: partículas del cofre de madera y fuego/portal/agua/lava bien",
+ "nota": "",
+ "ref": "90",
+ "orden": 14,
+ "estado_125": "probado",
+ "estado_152": "probado"
+}

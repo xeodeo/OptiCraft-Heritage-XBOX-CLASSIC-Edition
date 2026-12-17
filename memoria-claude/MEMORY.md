@@ -72,3 +72,5 @@
 - [ChocoCraft en el pak 1.5.2](chococraft-en-pak-152.md) — todo pak lleva texturas+kweh de mods; comprobar claves 'chococraft' tras regenerar
 - [No cambiar servidor sin preguntar](no-cambiar-servidor-sin-preguntar.md) — el servidor de prueba abierto no se apaga ni se cambia sin permiso
 - [Op y creativo a xeobox](op-xeobox-servidores.md) — en todo servidor de prueba xeobox es op y entra en creativo
+- [Reglas 1.6.4](port164-reglas.md) — sacar de NewFeatures lo de Java, traducciones todos los idiomas, partidas compartidas, caché de packs en PC
+- [Tarjetas: solo lo pendiente](tarjetas-solo-lo-pendiente.md) — la nota se reescribe con lo que falta probar; nada de historial ni lo ya confirmado

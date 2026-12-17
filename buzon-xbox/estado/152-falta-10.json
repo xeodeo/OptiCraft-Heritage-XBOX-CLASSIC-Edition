@@ -1,1 +1,9 @@
-{"version": "1.5.2", "estado": "probado", "area": "Plan 69", "nombre": "Bloques: puertas, cama en el Nether, troncos tumbados, nieve en capas, vallas, cacao", "nota": "14-12: usuario: puertas, cama en el Nether, troncos tumbados, nieve en capas, vallas y cacao BIEN (1.5.2). | Bloques: commit f1618c8 encargo 108 (puertas, cama, troncos tumbados, nieve en capas, vallas, cacao, hojas). Confirmar.", "ref": "", "orden": 59}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Plan 69",
+ "nombre": "Bloques: puertas, cama en el Nether, troncos tumbados, nieve en capas, vallas, cacao",
+ "nota": "",
+ "ref": "",
+ "orden": 59
+}

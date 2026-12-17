@@ -1,1 +1,12 @@
-{"version": "ambas", "estado": "probado", "area": "Red", "nombre": "HTTPS en OptiCraft reutilizando el de nuestra Classic Xbox Store (mbedTLS)", "nota": "05-12 PS2 real OK (usuario). HTTPS mbedTLS OK también en PS2. | Probado en 1.2.5 (23-11): abre Modrinth. Pendiente: sección XBE a demanda (111) y pruebas de servidor 1.2.5. Usuario 26-11 (1.5.2): bien.", "ref": "110", "orden": 25, "estado_125": "probado", "estado_152": "probado", "estado_PS2": "probado"}
+{
+ "version": "ambas",
+ "estado": "probado",
+ "area": "Red",
+ "nombre": "HTTPS en OptiCraft reutilizando el de nuestra Classic Xbox Store (mbedTLS)",
+ "nota": "",
+ "ref": "110",
+ "orden": 25,
+ "estado_125": "probado",
+ "estado_152": "probado",
+ "estado_PS2": "probado"
+}

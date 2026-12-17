@@ -1,0 +1,11 @@
+{
+ "version": "1.5.2",
+ "estado": "por_probar",
+ "area": "Objetos",
+ "nombre": "Manzana dorada encantada se gasta y alimenta",
+ "nota": "Probar en 1.5.2: comer la manzana encantada la gasta y llena comida (sigue dando regeneración, resistencia y resistencia al fuego). Probar también /time set en español con espacios (antes salía pegado). 1.2.5: solo lo de los espacios (francés).",
+ "ref": "171a5f0d 9d8243e8",
+ "orden": 5,
+ "estado_152": "por_probar",
+ "estado_125": "por_probar"
+}

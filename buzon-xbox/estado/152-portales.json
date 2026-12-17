@@ -1,1 +1,9 @@
-{"version": "1.5.2", "estado": "probado", "area": "Portales", "nombre": "Mobs y objetos cruzan los portales", "nota": "14-12: usuario BIEN (1.5.2). | 14-12: HECHO 5b50e659 (agy 185, revisado). SUBIDO. Probar: cerdo/oveja teñida/lobo/chocobo con cofre/objeto/carro con cofre cruzando ida y vuelta, y guardar/salir. Los mobs salen junto al portal del otro lado cuando llegas tú. Log \"portal queued/spawned\". | 14-12: misma tarea que 152-mobs-portal (encargo 185 en marcha). | Hecho por agy (86), sin auditar: escribe en regiones de la otra dimensión.", "ref": "86", "orden": 46}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Portales",
+ "nombre": "Mobs y objetos cruzan los portales",
+ "nota": "",
+ "ref": "86",
+ "orden": 46
+}

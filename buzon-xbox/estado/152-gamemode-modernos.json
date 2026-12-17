@@ -4,7 +4,7 @@
  "estado_152": "probado",
  "area": "Multijugador",
  "nombre": "Servidores 1.13+: /gamemode creative no ponía el creativo en la Xbox (sin inventario creativo ni volar)",
- "nota": "15-12 usuario: creativo BIEN. | e6df4bfa: el traductor no pasaba game_event ni player_abilities; ids por versión 393-777. También la lluvia iba al revés. Columnas aparcadas ahora desde el radio dibujado + 2.",
+ "nota": "",
  "ref": "e6df4bfa",
  "orden": 4
 }

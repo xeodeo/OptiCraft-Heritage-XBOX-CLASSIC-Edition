@@ -1,0 +1,10 @@
+{
+ "version": "1.6.4",
+ "estado": "falta",
+ "area": "Multijugador",
+ "nombre": "Superplano en multijugador: cielo negro y partículas de vacío",
+ "nota": "Visto en 211 con servidor 1.6.4 plano: el cliente no sabe que el mundo es plano. Falta arreglar.",
+ "ref": "buzon 211",
+ "orden": 30,
+ "estado_164": "falta"
+}

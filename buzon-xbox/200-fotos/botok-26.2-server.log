@@ -1,0 +1,96 @@
+Starting net.minecraft.server.Main
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidor-26.2/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidor-26.2/libraries/org/joml/joml/1.10.8/joml-1.10.8.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[17:29:54] [ServerMain/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[17:29:55] [ServerMain/INFO]: Loaded 1585 recipes
+[17:29:55] [ServerMain/INFO]: Loaded 1688 advancements
+[17:29:55] [Server thread/INFO]: Starting minecraft server version 26.2
+[17:29:55] [Server thread/INFO]: Loading properties
+[17:29:55] [Server thread/INFO]: Default game type: SURVIVAL
+[17:29:55] [Server thread/INFO]: Generating keypair
+[17:29:56] [Server thread/INFO]: Starting Minecraft server on *:25568
+[17:29:56] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[17:29:56] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[17:29:56] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[17:29:56] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[17:29:56] [Server thread/INFO]: Preparing level "world"
+[17:29:56] [Server thread/INFO]: Loading 77 persistent chunks...
+[17:29:56] [Server thread/INFO]: Preparing spawn area: 11%
+[17:29:56] [Server thread/INFO]: Preparing spawn area: 11%
+[17:29:57] [Server thread/INFO]: Time elapsed: 873 ms
+[17:29:57] [Server thread/INFO]: Done (1.126s)! For help, type "help"
+[17:29:57] [Server thread/INFO]: Starting remote control listener
+[17:29:57] [Server thread/INFO]: Thread RCON Listener started
+[17:29:57] [Server thread/INFO]: RCON running on 0.0.0.0:25578
+[17:29:57] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[17:29:57] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:29:57] [RCON Client /127.0.0.1 #2/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:29:57] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[17:29:57] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[17:29:57] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[17:29:57] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:29:57] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:29:57] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[17:30:25] [Server thread/INFO]: Player[/127.0.0.1:62391] logged in with entity id 162 at (0.1975996101019627, 120.0, 0.19130281745622363)
+[17:30:25] [Server thread/INFO]: Player joined the game
+[17:30:30] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:30:30] [Server thread/INFO]: BotLive[/127.0.0.1:62430] logged in with entity id 219 at (18.5, 101.0, 5.5)
+[17:30:30] [Server thread/INFO]: BotLive joined the game
+[17:30:30] [Server thread/INFO]: [Rcon: The difficulty has been set to Normal]
+[17:30:31] [Server thread/INFO]: [Rcon: Set minecraft:overworld to 6000 tick(s)]
+[17:30:31] [Server thread/INFO]: [Rcon: Set the weather to clear]
+[17:30:31] [Server thread/INFO]: [Rcon: Set BotLive's game mode to Creative Mode]
+[17:30:31] [Server thread/INFO]: Named entity Pig['"TargetPig"'/115, l='ServerLevel[world]', x=5.80, y=120.00, z=-0.11] died: "TargetPig" was killed
+[17:30:31] [Server thread/INFO]: [Rcon: Killed 26 entities]
+[17:30:32] [Server thread/INFO]: [Rcon: Successfully filled 70 block(s)]
+[17:30:32] [Server thread/INFO]: [Rcon: Successfully filled 26 block(s)]
+[17:30:32] [Server thread/INFO]: [Rcon: Successfully filled 22 block(s)]
+[17:30:32] [Server thread/INFO]: [Rcon: Successfully filled 22 block(s)]
+[17:30:32] [Server thread/INFO]: [Rcon: Teleported Player to 0.500000, 120.000000, 0.500000]
+[17:30:32] [Server thread/INFO]: [Rcon: Teleported BotLive to -2.000000, 120.000000, 4.500000]
+[17:30:32] [Server thread/INFO]: [Rcon: Replaced a slot on BotLive with [Diamond Sword]]
+[17:30:33] [Server thread/INFO]: [Rcon: Replaced a slot on BotLive with [Golden Helmet]]
+[17:30:33] [Server thread/INFO]: BotLive has made the advancement [Suit Up]
+[17:30:33] [Server thread/INFO]: [Rcon: Replaced a slot on BotLive with [Iron Chestplate]]
+[17:30:33] [Server thread/INFO]: [Rcon: Summoned new Pig]
+[17:30:33] [Server thread/INFO]: [Rcon: Summoned new Cow]
+[17:30:33] [Server thread/INFO]: [Rcon: Summoned new Zombie]
+[17:30:33] [Server thread/INFO]: [Rcon: Removed 5 item(s) from player Player]
+[17:30:33] [Server thread/INFO]: [Rcon: Replaced a slot on Player with [Diamond Sword]]
+[17:30:34] [RCON Client /127.0.0.1 #3/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:30:38] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:30:38] [Server thread/INFO]: [Rcon: Summoned new Diamond]
+[17:30:38] [RCON Client /127.0.0.1 #4/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:30:41] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:30:41] [Server thread/INFO]: [Rcon: Summoned new Pig]
+[17:30:41] [Server thread/INFO]: [Rcon: Teleported Player to 0.500000, 120.000000, 0.500000]
+[17:30:41] [RCON Client /127.0.0.1 #5/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:30:45] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:30:45] [Server thread/INFO]: [Rcon: Teleported Pig to 0.500000, 120.000000, 2.000000]
+[17:30:45] [Server thread/INFO]: [Rcon: Teleported Player to 0.500000, 120.000000, 0.500000]
+[17:30:45] [RCON Client /127.0.0.1 #6/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:30:49] [RCON Listener #1/INFO]: Thread RCON Client /127.0.0.1 started
+[17:30:49] [RCON Client /127.0.0.1 #7/INFO]: Thread RCON Client /127.0.0.1 shutting down
+[17:30:51] [Server thread/INFO]: Player lost connection: Disconnected
+[17:30:51] [Server thread/INFO]: Player left the game
+[17:30:51] [Server thread/INFO]: BotLive lost connection: Disconnected
+[17:30:51] [Server thread/INFO]: BotLive left the game
+[17:30:51] [Server thread/INFO]: Stopping the server
+[17:30:51] [Server thread/INFO]: Stopping server
+[17:30:51] [Server thread/INFO]: Saving players
+[17:30:51] [Server thread/INFO]: Saving worlds
+[17:30:51] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[17:30:51] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[17:30:51] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[17:30:51] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[17:30:51] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[17:30:51] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[17:30:51] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[17:30:51] [Server thread/INFO]: Thread RCON Listener stopped

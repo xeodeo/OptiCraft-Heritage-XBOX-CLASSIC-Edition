@@ -1,1 +1,9 @@
-{"version": "1.5.2", "estado": "probado", "area": "Plan 69", "nombre": "Nether: cuevas como la semilla de la 1.5.2", "nota": "11-12: el usuario lo da por bueno sin prueba específica (\"yo confío\"). | Nether cuevas como semilla 1.5.2. Confirmar visualmente contra Java 1.5.2.", "ref": "", "orden": 62}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Plan 69",
+ "nombre": "Nether: cuevas como la semilla de la 1.5.2",
+ "nota": "",
+ "ref": "",
+ "orden": 62
+}

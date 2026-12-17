@@ -1,10 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "en_marcha",
+ "estado": "probado",
  "area": "Preparación",
  "nombre": "Rama port164 + worktree wt-164, carpeta OptiCraft\\1.6.4 en lanzador y consola, pak de la 1.6.4, título 1.6.4",
- "nota": "15-12 Claude: rama port164 + wt-164 (0ce5114c), title id propio 0xFFFF4F46 (partidas aparte), textos 1.6.4, carpeta OptiCraft\\1.6.4 en el lanzador (datos de la 1.5.2 por ahora). Compilando. | Desde xbox-igualada-0612 (1.5.2 completa). Compilar normal + exp.",
+ "nota": "",
  "ref": "buzon 196",
  "orden": 10,
- "estado_164": "en_marcha"
+ "estado_164": "probado"
 }

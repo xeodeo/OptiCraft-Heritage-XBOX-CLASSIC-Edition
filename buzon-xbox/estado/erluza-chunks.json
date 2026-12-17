@@ -1,1 +1,11 @@
-{"version": "ambas", "estado": "probado", "area": "Arreglos", "nombre": "Cofres y hornos se guardan al descargar el chunk", "nota": "05-12 usuario OK. Cofres y hornos se guardan al descargar el chunk. | Cambiar un cofre, alejarse y volver. Usuario 26-11 (1.5.2): bien.", "ref": "87", "orden": 3, "estado_125": "probado", "estado_152": "probado"}
+{
+ "version": "ambas",
+ "estado": "probado",
+ "area": "Arreglos",
+ "nombre": "Cofres y hornos se guardan al descargar el chunk",
+ "nota": "",
+ "ref": "87",
+ "orden": 3,
+ "estado_125": "probado",
+ "estado_152": "probado"
+}

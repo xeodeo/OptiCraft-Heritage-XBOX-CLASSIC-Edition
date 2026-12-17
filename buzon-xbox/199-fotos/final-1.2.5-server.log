@@ -1,0 +1,36 @@
+182 recipes
+27 achievements
+2026-12-15 20:17:43 [INFO] Starting minecraft server version 1.2.5
+2026-12-15 20:17:43 [INFO] Loading properties
+2026-12-15 20:17:43 [INFO] Starting Minecraft server on *:25565
+2026-12-15 20:17:43 [WARNING] **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+2026-12-15 20:17:43 [WARNING] The server will make no attempt to authenticate usernames. Beware.
+2026-12-15 20:17:43 [WARNING] While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+2026-12-15 20:17:43 [WARNING] To change this, set "online-mode" to "true" in the server.settings file.
+2026-12-15 20:17:44 [INFO] Preparing level "world"
+2026-12-15 20:17:44 [INFO] Default game type: 0
+2026-12-15 20:17:44 [INFO] Preparing start region for level 0
+2026-12-15 20:17:44 [INFO] Done (0,296s)! For help, type "help" or "?"
+2026-12-15 20:17:44 [INFO] /127.0.0.1:61090 lost connection
+2026-12-15 20:18:09 [INFO] Player [/127.0.0.1:61209] logged in with entity id 353 at (3.5, 92.0, -3.5)
+2026-12-15 20:18:14 [INFO] CONSOLE: Opping Player
+2026-12-15 20:18:14 [INFO] CONSOLE: Player already has game mode 1
+2026-12-15 20:18:14 [INFO] CONSOLE: Set time to 6000
+2026-12-15 20:18:14 [INFO] CONSOLE: Giving Player some 4
+2026-12-15 20:18:15 [INFO] [CONSOLE] Encargo199-chat-ok
+2026-12-15 20:18:27 [INFO] CONSOLE: Setting Player to game mode 0
+java.net.SocketException: Connection reset
+	at java.net.SocketInputStream.read(SocketInputStream.java:210)
+	at java.net.SocketInputStream.read(SocketInputStream.java:141)
+	at java.net.SocketInputStream.read(SocketInputStream.java:224)
+	at java.io.FilterInputStream.read(FilterInputStream.java:83)
+	at lx.a(SourceFile:145)
+	at qq.h(SourceFile:189)
+	at qq.c(SourceFile:9)
+	at zt.run(SourceFile:76)
+2026-12-15 20:18:37 [INFO] Player lost connection: disconnect.genericReason
+2026-12-15 20:18:37 [INFO] CONSOLE: Stopping the server..
+2026-12-15 20:18:37 [INFO] Stopping server
+2026-12-15 20:18:37 [INFO] Saving chunks
+2026-12-15 20:18:37 [INFO] Saving chunks
+2026-12-15 20:18:37 [INFO] Saving chunks

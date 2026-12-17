@@ -1,1 +1,12 @@
-{"version": "ambas", "estado": "probado", "area": "Interfaz", "nombre": "Descargar packs de Modrinth desde la consola (≈244 para 1.2.5, ≈266 para 1.5.2)", "nota": "11-12: probado por el usuario en 1.5.2, BIEN. | Probado 1.2.5: pestaña «Para 1.2.5» lenta (revisaba ~230 packs uno a uno). Arreglado (61c98c7): 3 a la vez, respuestas guardadas en texturepacks\\.modrinth-<ver>.txt (la 2ª vez sale al instante) y «buscando más X/Y» junto a la página. Sin probar. PS2 03-12: pendiente: en PS2 aun no hay red/descarga.", "ref": "111", "orden": 1, "estado_125": "probado", "estado_PS2": "aparcado", "estado_152": "probado"}
+{
+ "version": "ambas",
+ "estado": "probado",
+ "area": "Interfaz",
+ "nombre": "Descargar packs de Modrinth desde la consola (≈244 para 1.2.5, ≈266 para 1.5.2)",
+ "nota": "",
+ "ref": "111",
+ "orden": 1,
+ "estado_125": "probado",
+ "estado_PS2": "aparcado",
+ "estado_152": "probado"
+}

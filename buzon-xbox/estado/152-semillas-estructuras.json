@@ -1,0 +1,11 @@
+{
+ "version": "1.5.2",
+ "estado": "por_probar",
+ "estado_152": "por_probar",
+ "estado_125": "por_probar",
+ "area": "Mundo",
+ "nombre": "Semillas iguales a Java: cofres, fortaleza del Nether y del End",
+ "nota": "Probar en mundo NUEVO (1.5.2 y 1.2.5): fortalezas del Nether y del End se generan normales y el ojo de ender las encuentra. Lo ya generado no cambia. PS2: falta.",
+ "ref": "5f3acfe7 / 0ce8cd6c",
+ "orden": 4
+}

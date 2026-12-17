@@ -1,2 +1,8 @@
 /c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/assets-ps2-04-12.pak
+/c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/respaldo-paks/20261215-164/assets-164-antes.pak
+/c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/respaldo-paks/20261215-164-203/assets-164-antes-203.pak
+/c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/respaldo-paks/20261215-164-204/assets-164-antes-204.pak
+/c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/respaldo-paks/20261215-164-204B/assets-164-antes-204B.pak
+/c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/respaldo-paks/20261216-164-205/assets-164-antes-205.pak
+/c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/respaldo-paks/20261216-164-206/assets-164-antes-206.pak
 /c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/SLUS_420.69.Minecraft PS2 Edition.iso

@@ -1,9 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "falta",
+ "estado": "por_probar",
  "area": "Mundo",
  "nombre": "Generación 1.6.4: casa de bruja/templos, mazmorras, caballos; guardado de estructuras",
- "nota": "Comprobar que una semilla da el mismo terreno que Java 1.6.4 (nunca /fp:fast).",
+ "nota": "Probar en mundo NUEVO: desiertos sin lagos de agua y pozo de piedra en aldea del desierto; cofres en pasillos laterales de fortalezas del Nether; bruja en la cabaña del pantano; el ojo de ender lleva a la fortaleza; guardar y recargar (aparecen data/*.dat) y abrir ese mundo en la 1.5.2.",
  "ref": "buzon 196",
- "orden": 16
+ "orden": 16,
+ "estado_164": "por_probar"
 }

@@ -1,10 +1,10 @@
 {
  "version": "1.5.2",
- "estado": "en_marcha",
- "estado_152": "en_marcha",
+ "estado": "por_probar",
+ "estado_152": "por_probar",
  "area": "Multijugador",
  "nombre": "Servidores 1.13+: las criaturas no se mueven ni se ve el daño (golpe tarda en notarse)",
- "nota": "15-12 usuario: no les hace daño o tarda. Causa: el traductor moderno no traduce ningún paquete de movimiento/estado de entidades (moverse, cabeza, teletransporte, empujón, destello de daño, muerte, brazo, equipo). agy 200 (prioridad).",
- "ref": "buzon 200",
+ "nota": "Probar en el 1.20.1: que los bichos se muevan y al pegarles se pongan rojos, salgan empujados y mueran.",
+ "ref": "c6f537e2 (agy d5d78895)",
  "orden": 3
 }

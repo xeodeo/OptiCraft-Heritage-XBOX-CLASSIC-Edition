@@ -1,0 +1,10 @@
+{
+ "version": "todas",
+ "estado": "falta",
+ "area": "Rendimiento",
+ "nombre": "Cola de chunks por construir nunca baja (100-228)",
+ "nota": "Visto en 211: construir chunks cuesta ~4 ms en todos los frames y la cola no se vacía. Falta: encargo propio.",
+ "ref": "buzon 211",
+ "orden": 30,
+ "estado_164": "falta"
+}

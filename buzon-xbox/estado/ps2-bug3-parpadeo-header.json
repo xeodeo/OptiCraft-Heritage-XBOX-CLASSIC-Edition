@@ -1,1 +1,10 @@
-{"version": "PS2", "estado": "probado", "area": "UI PS2", "nombre": "Parpadeo de cabeceras en Mods, Texturas y TooManyItems", "nota": "05-12 PS2 real OK (usuario). Volvió el 04-12 (barra de Mods sobre la panorámica): 24d3cebb, frames a medio pintar en el flip. | 01-12-2026: header de los menús Mods y Texturas parpadea en algunas filas al moverse con stick. TMI parpadea al seleccionar item. Mismo síntoma que en xemu — no exclusivo de consola. Doble draw por frame o scissor mal. Bug 3 del encargo 148 a agy. PS2 03-12: ya casi no parpadean, solo muy de vez en cuando.", "ref": "147", "orden": 12, "estado_PS2": "probado"}
+{
+ "version": "PS2",
+ "estado": "probado",
+ "area": "UI PS2",
+ "nombre": "Parpadeo de cabeceras en Mods, Texturas y TooManyItems",
+ "nota": "",
+ "ref": "147",
+ "orden": 12,
+ "estado_PS2": "probado"
+}

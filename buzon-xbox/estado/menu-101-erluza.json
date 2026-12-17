@@ -1,1 +1,10 @@
-{"version": "ambas", "estado": "probado", "area": "Plataformas", "nombre": "Menú principal nuevo «101» de erluza como opción (Legacy por defecto)", "nota": "05-12 PS2 real OK (usuario). Parpadeo con el muñeco arreglado por 24d3cebb (esperar FINISH del GS antes del flip). | 04-12: port152-ps2 d9c8b04a (subagente, revisado por Claude). Opciones > Herencia (o Vídeo) > Menú principal. Bienvenida una vez. Sin GuiPlayerSettings (tarjeta abre skins). Informe buzon 161-INFORME.md. Sin probar en PCSX2/consola; Xbox sin compilar. | 04-12 PS2 real: funciona pero parpadea una franja horizontal arriba cerca del logo. | 35c4290c: prueba de profundidad apagada en las capas 2D (arreglo probable del parpadeo). | Sigue parpadeando en consola (no en PCSX2). Logo reducido a 512 px, por probar.", "ref": "161", "orden": 1, "estado_PS2": "probado"}
+{
+ "version": "ambas",
+ "estado": "probado",
+ "area": "Plataformas",
+ "nombre": "Menú principal nuevo «101» de erluza como opción (Legacy por defecto)",
+ "nota": "",
+ "ref": "161",
+ "orden": 1,
+ "estado_PS2": "probado"
+}

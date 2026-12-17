@@ -1,1 +1,11 @@
-{"version": "ambas", "estado": "probado", "area": "Interfaz", "nombre": "Frase «I love weed smoke everyday» en el menú", "nota": "14-12 usuario BIEN. | 11-12: probado por el usuario en 1.5.2, BIEN. | Sale al azar en el menú principal.", "ref": "", "orden": 19, "estado_152": "probado", "estado_125": "por_probar"}
+{
+ "version": "ambas",
+ "estado": "probado",
+ "area": "Interfaz",
+ "nombre": "Frase «I love weed smoke everyday» en el menú",
+ "nota": "",
+ "ref": "",
+ "orden": 19,
+ "estado_152": "probado",
+ "estado_125": "por_probar"
+}

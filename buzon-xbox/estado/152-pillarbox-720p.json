@@ -4,7 +4,7 @@
  "estado_152": "por_probar",
  "area": "Vídeo",
  "nombre": "720p en tele 4:3 (componentes): opción 4:3 con barras negras",
- "nota": "Compilado y subiendo (1.5.2 dbbde674, 1.2.5 0a8198ae). Probar: Opciones > relación de aspecto en 720p -> 4:3 (barras negras). | También en 1.2.5 (wt-opti30, mismo cambio, sin commit). Compilando las dos tras la 1.6.4. | 15-12 usuario: hay teles de tubo con componentes que aceptan 720p y lo aplastan. En 720p la opción Relación de aspecto ahora alterna 16:9 / 4:3 (barras negras): imagen 960x720 centrada. Guardado como pillarbox720 en options.txt. Por AV (480) no cambia nada: 4:3 de serie. Claude, sin compilar aún.",
+ "nota": "Probar en 720p: Opciones > Relación de aspecto > 4:3 (barras negras), en 1.5.2 y 1.2.5.",
  "ref": "1.5.2 dbbde674 / 1.2.5 0a8198ae",
  "orden": 2,
  "estado_125": "por_probar"

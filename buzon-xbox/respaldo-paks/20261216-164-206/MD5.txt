@@ -1,0 +1,2 @@
+e1d65e19a92974074c5f69a55d597583 *assets-164-antes-206.pak
+4191d397c013a77e48f53009f608e5d6 *assets.pak (nuevo 206 correas/etiquetas, en el lanzador 1.6.4)

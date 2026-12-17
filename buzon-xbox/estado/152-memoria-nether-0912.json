@@ -1,1 +1,9 @@
-{"version": "1.5.2", "estado": "probado", "area": "Rendimiento", "nombre": "Memoria en el Nether (212 KB libres)", "nota": "Probado por el usuario 10-12. Log: mínimo ~4 MB libres, el alivio de memoria actúa (4 -> 6,6 MB). | Probado por el usuario 10-12. | aa74addf caché sonido 3,5->1 MB con <4 MB libres (medido: 2 MB -> 6 MB libres). 1cb54b09 sin logo en opciones dentro del mundo. 4b873c3f pantalla de carga en mundo sin panorama/logo (3,2 MB) + logo con cuadros reintenta. Queda: mallas de chunks 8,5-9,6 MB (soltar lejanas si vuelve a faltar).", "ref": "AHORA 09-12", "orden": 3}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Rendimiento",
+ "nombre": "Memoria en el Nether (212 KB libres)",
+ "nota": "",
+ "ref": "AHORA 09-12",
+ "orden": 3
+}

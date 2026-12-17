@@ -3,7 +3,7 @@
  "estado": "probado",
  "area": "Render",
  "nombre": "Cristales de colores salían como bloque sólido",
- "nota": "15-12 usuario 1.5.2: BIEN. | Pasada 0 (recorte por alfa) con textura semitransparente -> opaco. Ahora pasada translúcida 1. Coste: solo esas caras van a la pasada de agua/hielo, poco.",
+ "nota": "",
  "ref": "efa57d56",
  "orden": 4,
  "estado_152": "probado"

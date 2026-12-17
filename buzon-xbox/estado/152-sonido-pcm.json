@@ -1,1 +1,9 @@
-{"version": "1.5.2", "estado": "probado", "area": "Rendimiento", "nombre": "Efectos de sonido en PCM (sin tirón al sonar)", "nota": "Probado por el usuario 10-12. Log 1.5.2 (24 min): 7 sonidos lentos de 30-61 ms (antes decenas); es leer el PCM del disco (lava.ogg ~350 KB). | 837335bd: 989 efectos guardados ya decodificados en assets.pak (79,6 -> 154 MB, sin pérdida); el .ogg sigue valiendo. Pak viejo respaldado en respaldo-paks/2026-12-10. Subido 18:05. Solo 1.5.2 Xbox (decisión del usuario).", "ref": "139 §10.5", "orden": 1}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Rendimiento",
+ "nombre": "Efectos de sonido en PCM (sin tirón al sonar)",
+ "nota": "",
+ "ref": "139 §10.5",
+ "orden": 1
+}

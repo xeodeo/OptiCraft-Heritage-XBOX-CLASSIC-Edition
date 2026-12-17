@@ -1,0 +1,3 @@
+0c9366c6f47d4315bf8b4116d8e87f6b *C:/Users/xeodeo/Downloads/ClassicXboxLoader/downloads/OptiCraft_extracted/OptiCraft/1.6.4/assets.pak
+0c9366c6f47d4315bf8b4116d8e87f6b *C:/Users/xeodeo/Downloads/ClassicXboxLoader/downloads/OptiCraft_extracted/OptiCraft/1.5.2/assets.pak
+9819c804272a8522ad376d05093aa372 *C:/Users/xeodeo/Downloads/ClassicXboxLoader/downloads/OptiCraft_extracted/OptiCraft/1.6.4/assets.pak

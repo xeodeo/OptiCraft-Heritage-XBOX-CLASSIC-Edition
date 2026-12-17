@@ -1,9 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "falta",
+ "estado": "probado",
  "area": "Base",
  "nombre": "EntityLivingBase + atributos (vida float, daño, velocidad, SharedMonsterAttributes)",
- "nota": "Cimiento de todo lo demás. EntityLiving cambia 1843 líneas. Referencia C++: lce-tu19 Attribute*.cpp. Convertir mundos 1.5.2 al abrirlos.",
+ "nota": "",
  "ref": "buzon 196",
- "orden": 11
+ "orden": 11,
+ "estado_164": "probado"
 }

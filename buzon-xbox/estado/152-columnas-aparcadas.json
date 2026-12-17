@@ -4,7 +4,7 @@
  "estado_152": "probado",
  "area": "Rendimiento",
  "nombre": "Servidores: la Xbox suelta (comprime) las columnas lejanas que no dibuja",
- "nota": "15-12 usuario: BIEN. | 15-12 usuario: bien (sin agujeros). Log: no aparcaba nada (radio 6 = borde del servidor); e6df4bfa aparca desde la 5. | 5e19ff79: en un servidor con distancia 6 la Xbox guardaba 169 columnas (~5 MB). Ahora las que quedan más allá de lo dibujado + 3 se guardan comprimidas (5-10 KB) y vuelven al acercarte o si el servidor las cambia. Probar: memoria libre en servidor (log 'net.park' cada 30 s), que no salgan agujeros al volver a una zona, TNT lejos y volver.",
+ "nota": "",
  "ref": "5e19ff79",
  "orden": 4
 }

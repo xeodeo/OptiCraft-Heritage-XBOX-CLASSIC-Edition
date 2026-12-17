@@ -1,1 +1,9 @@
-{"version": "1.2.5", "estado": "probado", "area": "Rendimiento", "nombre": "Nether 1.2.5 generado por partes (Xbox)", "nota": "14-12 usuario BIEN. | agy 180 aceptado: a289bd74 + b03e6860 en opti30-erluza (test de identidad 48 chunks: 0 diferencias en generación, reentrada y poblado). Compilado limpio y subiéndose 18:25. Falta: jugar en el Nether 1.2.5 y leer el log. PS2 1.2.5 después.", "ref": "180", "orden": 1}
+{
+ "version": "1.2.5",
+ "estado": "probado",
+ "area": "Rendimiento",
+ "nombre": "Nether 1.2.5 generado por partes (Xbox)",
+ "nota": "",
+ "ref": "180",
+ "orden": 1
+}

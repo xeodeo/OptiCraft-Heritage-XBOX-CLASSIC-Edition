@@ -4,7 +4,7 @@
  "estado_152": "probado",
  "area": "Sonido",
  "nombre": "Abrir un cofre en un servidor sonaba doble",
- "nota": "15-12 usuario: BIEN. | 5e19ff79: la tapa suena en la Xbox y el servidor mandaba otra copia que llegaba tarde (eco). Se descarta la copia del servidor en cofres.",
+ "nota": "",
  "ref": "5e19ff79",
  "orden": 4
 }

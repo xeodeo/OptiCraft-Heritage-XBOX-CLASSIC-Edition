@@ -1,1 +1,9 @@
-{"version": "1.5.2", "estado": "probado", "area": "render", "nombre": "Nubes negras vistas desde el suelo (bien al volar)", "nota": "14-12 usuario BIEN. | 14-12 a876ed09: la luz de entidades quedaba encendida y oscurecía la cara de abajo de las nubes; se apaga antes de dibujarlas (Java nunca las ilumina). Subiendo.", "ref": "a876ed09", "orden": 5}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "render",
+ "nombre": "Nubes negras vistas desde el suelo (bien al volar)",
+ "nota": "",
+ "ref": "a876ed09",
+ "orden": 5
+}

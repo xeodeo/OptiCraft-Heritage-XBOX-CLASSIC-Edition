@@ -1,0 +1,12 @@
+{
+ "version": "todas",
+ "estado": "por_probar",
+ "area": "Render",
+ "nombre": "Nubes negras en algunos ángulos de cámara",
+ "nota": "Probar a la sombra (bajo un árbol, junto a una pared, en un hoyo), con y sin lluvia: las nubes lejanas deben verse grises/azuladas, no negras. Commits 1.6.4 598c3d9b, 1.5.2 8075d652, 1.2.5 1b8cb940.",
+ "ref": "buzon 211",
+ "orden": 2,
+ "estado_164": "por_probar",
+ "estado_152": "por_probar",
+ "estado_125": "por_probar"
+}

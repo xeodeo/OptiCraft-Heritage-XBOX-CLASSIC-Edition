@@ -1,0 +1,2 @@
+4191d397c013a77e48f53009f608e5d6 *assets-164-antes-205.pak
+82f5216225d1526187babba8941743af *assets.pak (nuevo 205 corazones de absorcion, en el lanzador 1.6.4)

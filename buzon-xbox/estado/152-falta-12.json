@@ -1,1 +1,9 @@
-{"version": "1.5.2", "estado": "probado", "area": "Plan 69", "nombre": "Inventario: Mayús+clic a armadura y horno, repartir pila, XP del horno", "nota": "11-12: probado por el usuario en 1.5.2, BIEN. | Inventario: commit f1618c8 encargo 108 (Mayus+clic armadura/horno, repartir pila, XP del horno). Confirmar.", "ref": "", "orden": 61}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Plan 69",
+ "nombre": "Inventario: Mayús+clic a armadura y horno, repartir pila, XP del horno",
+ "nota": "",
+ "ref": "",
+ "orden": 61
+}

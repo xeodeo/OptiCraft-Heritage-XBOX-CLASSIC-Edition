@@ -1,0 +1,10 @@
+{
+ "version": "1.5.2",
+ "estado": "por_probar",
+ "estado_152": "por_probar",
+ "area": "Multijugador",
+ "nombre": "Red 1.5.2 fase B+C: todos los traductores hablan 1.5.2 directo",
+ "nota": "Probar en la consola: entrar a servidores 1.8.9 (aldeano: comerciar), 1.12.2, 1.2.5, 1.5.2, 1.20.1 y 26.2; los chunks deberían cargar bastante más rápido.",
+ "ref": "9c355566",
+ "orden": 3
+}

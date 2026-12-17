@@ -3,7 +3,8 @@
  "estado": "falta",
  "area": "Base",
  "nombre": "Auditoría 1.6.4 contra Java, clase por clase (como la 187 de la 1.5.2)",
- "nota": "Al final. Luego PS2 1.6.4.",
- "ref": "buzon 196",
- "orden": 21
+ "nota": "Auditoría hecha (informe 210): 0 graves, 9 visibles, 14 menores. Falta arreglar: reglas naturalRegeneration/doDaylightCycle; curarse gasta hambre; tooltip de daño; alcance de los mobs (followRange); lobo domado no ataca creepers/caballos; barca y vagoneta; /effect clear; sonidos del aldeano con servidor 1.6.4; y menores.",
+ "ref": "buzon 210",
+ "orden": 21,
+ "estado_164": "falta"
 }

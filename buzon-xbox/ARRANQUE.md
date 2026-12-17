@@ -1,8 +1,32 @@
-# ARRANQUE OptiCraft (generado 15-12-2026 16:59 por scripts-claude/contexto_arranque.py)
+# ARRANQUE OptiCraft (generado 16-12-2026 19:39 por scripts-claude/contexto_arranque.py)
 
 Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `opticraft` si vas a tocar código. Al cambiar de tarea o antes de cerrar, ACTUALIZA buzon-xbox/AHORA.md (3-8 líneas).
 
-## AHORA (a mano, 15-12 16:48)
+## AHORA (a mano, 16-12 17:39)
+- 16-12 15:00 208 red nativa 78 ACEPTADO (port164 37a13481, push), compilado, en el lanzador, subiendo XBE 1.6.4 (espera FTP). Subagente con 209 fase 7 HUD/interfaz en wt-164. agy: temporizador bz9mmkq29 (~16:15) -> merge port164 y seguir 205.
+- 16-12 14:00 207 fase 6 mundo (54fdeb9f, bef268ec) subida. Semillas 1.5.2 5f3acfe7 + 1.2.5 0ce8cd6c (subiendo b38zx1a2z; PS2: cherry-pick 5f3acfe7). Subagente con 208 red 78 en wt-164 (servidor 1.6.4 de prueba :25574). agy ~16:15 -> 205.
+- 16-12 12:50 Usuario 1.6.4 BIEN: preparación, caballos, bloques, packs (lento), correa con jugador, etiqueta. Mal: correa a valla (sigue al jugador) y etiqueta no va en caballo/burro -> a663412c compilando (bp3jdjnav) y subir.
+- 16-12 12:30 1.6.4 port164=54db2483 SUBIDO: arreglos arranque (0ab8fa29 ItemBlock NF), cuelgue zombi (f143c438 jstring!=nullptr), correas/etiquetas 15321552, huevos burro/mula LCE c3163c7e, ESP admin caballos 54db2483. agy: Opus límite 5 h, temporizador bz9mmkq29 (~16:15) para seguir con 205.
+- 16-12 11:20 Caballos parte B 2fa54385 (port164, push), subiendo 1.6.4 (bmqf5kggx). agy reiniciado CON bandera en wt-agy-164 (conversación 5e27fabd) pero Opus: límite 5 h ya gastado (vuelve ~16:15; temporizador bz9mmkq29 -> decirle que siga con 205 y armar escuchador). Subagente con 206 correas/etiquetas en wt-164.
+- 16-12 11:15 agy en Claude Opus 5.5 medio (terminal term_96007fdc): encargo 205 = 1.6.4 fase 5 mobs/pociones en wt-agy-164 (señal MOBS164 LISTO). Subagente 204 parte B caballos reanudado en wt-164. Subiendo 1.6.4 + 1.5.2 (b2ucbo24m).
+- 15-12 PC sin memoria: Claude Code paró la subida 1.6.4 (buy6qczft). La 1.5.2 (bt8eh38bt) ya se había rendido (Xbox sin FTP 1 h). Todo compilado y en el lanzador. Relanzar subir164.sh y subir152.sh SOLO si el usuario lo pide.
+- 15-12 23:10 Subagente 204 parte B caballos CORTADO por límite de 5 h (vuelve 00:40): trabajo SIN COMMIT en wt-164 (iba por cofres de mazmorra). Al volver el límite: SendMessage al mismo agente para que siga. 1.6.4 fase 1 compilada y en el lanzador; subida buy6qczft esperando a la Xbox.
+- 15-12 22:45 202 fase 1 atributos TERMINADA por subagente (f064350e), revisada, port164 = f064350e (ff), compilando (b0iw8769p) -> copiar al lanzador y subir XBE 1.6.4. Subagente con 204 parte B caballos en wt-164.
+- 15-12 22:10 agy SIN CUOTA ~135 h (vuelve ~21-12) a mitad del 202. Su trabajo guardado: wt-agy-164 5ecc4646 + WIP f5a7b7d2 (sin compilar). Lo termina un subagente de Claude allí mismo. Subidas 1.6.4 (bzirefw7r) y 1.5.2 (bt8eh38bt) esperando a la Xbox.
+- 15-12 21:45 agy 199 PROBADO y aceptado: igualada = 9c355566 (ff), port164 c8f3e85d. Compilando 1.5.2+1.6.4 (cadena-199.ps1). agy con 202 (1.6.4 fase 1) en wt-agy-164, escuchador armado.
+- 15-12 21:20 204 parte A caballos 3c2cb6e9 (modelo, render con caché por combinación, inventario Java+Legacy, armaduras 417-419, sonidos, pak 03c47170). Subida 1.6.4 esperando a la Xbox (bzirefw7r coge pak y XBE nuevos). Parte B tras 202.
+- 15-12 20:50 203 aceptado (61096d8e NF->Java, d30f9202 packs, 1b0e9103 alfombra/carbón vegetal/idiomas); 1.6.4 subiendo (bzirefw7r). Subagente con 204 parte A caballos. agy acabando pruebas 199.
+- 15-12 20:35 1.6.4: b0fe1768 fase 8 comandos (/playsound /spreadplayers). Subagente con 203 (arreglos del usuario en 1.6.4: NewFeatures fuera, packs, alfombra en mano, carbón vegetal, idiomas). agy probando 199 en xemu (señal RED61 B PROBADA), luego 202.
+- 15-12 20:05 199 TERMINADO por subagente (agy-red61-faseB 7feb0d22, compila, SIN PROBAR, NO integrado). 1.6.4 comparte partidas/opciones (4e80ac8c), recompilando y subiendo XBE (b5ht00goe). Al volver agy: probar 199 en xemu (señal RED61 B PROBADA) y luego 202.
+- 15-12 19:52 SUBIDO todo, md5 OK: 1.6.4 carpeta entera (fase 0+2, pak propio), 1.5.2 c6f537e2 (bichos se mueven + barras), 1.2.5 0a8198ae (barras).
+- 15-12 18:50 199 lo termina un subagente de Claude en wt-agy-escudo (agy sin cuota). Pak propio 1.6.4 hecho (9819c804). Subidas 1.6.4+1.5.2+1.2.5 relanzadas (bqso0ekzz). Al volver agy (~20:20): encargo 202 = 1.6.4 fase 1 atributos, en worktree nuevo.
+- 15-12 18:40 agy SIN CUOTA (~20:20) en el 199: b057e7c0 + acbac6f7 commiteados; 189 a medias sin commit (traspaso al final del 199). Al volver: decirle que siga.
+- 15-12 PC sin memoria: Claude Code paró los 3 servidores del usuario (1.20.1 :25569, 1.5.2 vitrina :25570, 1.5.2 normal :25571) y las subidas a la Xbox (subir152.sh+subir125.sh, subir164.sh). Todo ya compilado y en el lanzador. Relanzar SOLO si el usuario lo pide.
+- 15-12 18:00 agy 200 ACEPTADO -> igualada c6f537e2; port164 58d92768 (merge igualada). Compilando 1.5.2+1.6.4 (cadena-200.ps1). agy de vuelta al 199 (rebase sobre c6f537e2), escuchador armado. Subidas a la Xbox pendientes (esperan dashboard).
+- 15-12 17:45 1.6.4 fase 2 bloques 953571a4 (revisado), en el lanzador, sube con la carpeta 1.6.4 (bnfv6w3ov espera a la Xbox; lleva data/assets/blocks164.png). Ramas en GitHub (xbox): igualada, port164, opti30-erluza; contexto subido (sin ficheros >90 MB). agy acabando 200.
+- 15-12 17:15 Barras negras 4:3 en 720p: 1.5.2 dbbde674 + 1.2.5 0a8198ae, compiladas, subiendo (bpp2rssga). 1.6.4 fase 0 subiendo carpeta entera (bnfv6w3ov); af3c46d6 = buscador de packs 1.6.4 (sin compilar). Subagente con 201 bloques 1.6.4. agy acabando 200.
+- 15-12 17:20 1.6.4 EMPEZADA: wt-164 rama port164 (0ce5114c fase 0, title id 0xFFFF4F46), compilando (bx164.ps1), carpeta 1.6.4 en el lanzador lista (subir164.sh, primera vez sube todo). Fase 2 bloques = subagente de Claude (encargo 201). Barras negras 4:3 en 720p escritas en igualada SIN compilar (pillarbox720). agy con 200 (bichos congelados).
+- 15-12 16:50 Creativo 1.13+ BIEN. Bichos congelados en servidores modernos (ModernJavaAdapter sin paquetes de movimiento/estado de entidades): agy 200 PRIORIDAD (rama agy-movimiento desde e6df4bfa), 199 en pausa. Escuchador armado.
 - 15-12 16:37 SUBIDO 1.5.2 e6df4bfa (gamemode/abilities 1.13+, columnas desde radio 5). servers.dat de la Xbox (E:/TDATA/FFFF4F43/.minecraft, NBT SIN comprimir) con los 7 servidores de prueba + los 2 del usuario: buzon-xbox/servidores-xbox (hacer_servers_dat.py, respaldo). agy con 199.
 - 15-12 16:24 SUBIDO 1.5.2 9061cf2c (198 + columnas aparcadas + cofre + 16:9), md5 OK. agy con 199 (red 61 fase B), escuchador armado.
 - 15-12 17:10 agy 198 REVISADO e integrado (merge 9061cf2c sobre 5e19ff79): criaturas por protocolo + no preloadWorld al reaparecer en MP. Prueba 1.2.5 del 197 hecha por agy (OK). Compilado, en el lanzador, subiendo cuando la Xbox tenga FTP. agy SIN encargo: siguiente = 197 Fase B.
@@ -18,32 +42,8 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 - 15-12 PS2 sin exp: NO es que no sirva, nunca se intentó; adaptar con un único hilo de E/S que hable con el IOP. Medir antes tirones de carga/guardado en PS2 (tarjeta ps2-sin-build-exp, falta).
 - 15-12 PC sin memoria: Claude Code paró el servidor 1.20.1 del usuario (:25569). Relanzarlo SOLO si el usuario lo pide. agy sigue con 197 fase A (probando en xemu).
 - 15-12 11:00 agy 197 análisis ACEPTADO (buzon 197-ANALISIS.md). agy con Fase A (paquetes 61 + puente Legacy29Bridge + cifrado nativo + servidor-1.5.2 :25570), rama agy-red-nativa-61, señal RED61 A LISTA. Escuchador armado.
-- 15-12 11:15 agy 195 ACEPTADO e integrado (f7fec999 = merge sobre 585a73aa), compilado, subiendo. agy con 197 fase 1 (análisis red nativa 61) en wt-agy-escudo rama agy-red-nativa-61, escuchador armado. Pendiente: cielo nocturno con ciclo parado (timeOfDay negativo) en 189/PostFlattening.
-- 15-12 Usuario: cada versión con su red REAL (1.2.5=29, 1.5.2=61, 1.6.4=78). Encargo 197 escrito (red nativa 61, fase 1 = análisis), mandar a agy al recibir VIEJOS LISTOS (crear rama agy-red-nativa-61 desde igualada tras integrar 195). Servidor 1.20.1 del usuario relanzado (agy lo apagó 10:40; avisado).
-- 15-12 Usuario: la 1.5.2 debe tener red NATIVA 1.5.2 (61). Siguiente encargo de agy tras 195 = 197 análisis protocolo 29->61 (luego fases). Tarjeta 152-red-protocolo-nativo-29.
-- 15-12 11:00 Reaparecer: también roto en servidores 1.3-1.6.4 (PreNetty) -> 585a73aa, subiendo. Hallazgo: el cliente 1.5.2 habla por dentro el protocolo 29 (1.2.5); todo servidor pasa por traductor. Tarjeta 152-red-protocolo-nativo-29: auditar paquetes cliente->servidor contra el 61 (agy tras 195).
-- 15-12 10:50 Servidor 1.20.1 ABIERTO para el usuario (:25569, vitrina de agy). Usuario murió al entrar (caída) y no podía reaparecer: ModernJavaAdapter no traducía Packet9 (nuestro cliente pide respawn con 9) -> 59d8a67e, subiendo. No cambiar el servidor sin preguntar. agy 195 sigue; su rama sale de 25a63a18 (merge, no ff).
-- 15-12 10:20 Lanzador con casillas Exp (X) y 720p (BLACK), una entrada por versión: wt-wifi 496f1f1d, compilado, en el cargador, subiendo (viejo en respaldo-paks/default-lanzador-24-11.xbe). PS2: no hay build exp (solo ps2-release).
-- 15-12 10:30 SUBIDO 1.5.2 25a63a18 + todas las tablas (10:14). Análisis 1.6.4 hecho: buzon 196-PLAN-1.6.4.md (151 nuevas, 864 cambiadas, 25k líneas; 12 fases) + pestaña 1.6.4 en el HTML. agy con 195. Siguiente tras 195: fase 0/1 de la 1.6.4.
-- 15-12 agy con 195 (traductores 1.8.9/1.12.2 con nuestros bloques + vitrina de bloques por RCON en los 4 servidores de prueba), rama agy-traductores-viejos, escuchador armado. Subiendo 1.5.2 25a63a18 + tablas (subir192.sh). Receptor UDP vivo (pid 34860).
-- 15-12 agy 194: ítems del suelo reales integrado en 1.5.2 (25a63a18), compilado y en el lanzador, SIN SUBIR (subir192.sh cuando el usuario diga). 1.2.5 se queda como está (port aparcado en agy-125-paquetes). agy SIN encargo: el usuario decide. PLATAFORMAS: resumen traductores por consola (PS2 nada).
-- 10-12 1000c23c: lava que fluye miraba chunks sin cargar (150-350 ms) -> se para en ellos; 1 descarga-con-guardado por tick (eran 2 x 13-22 ms); log "slow mesh step" movido al planificador real (PcLegacyMeshScheduler; el de RenderGlobal era código muerto en Xbox). Pendiente: build= 200-340 ms (malla) sin explicar, gen 20-46 ms; 820 ms de entidades una vez. Subiendo bo1xisydq. Portar a PS2 y 1.2.5 si funciona.
-- 15-12 PC sin memoria: Claude Code paró la subida subir192.sh (1.5.2 ccdd6aae + 26 tablas 1.5.2 + 6 tablas 1.2.5, todo ya en el lanzador). Relanzar scratchpad/subir192.sh solo si el usuario lo pide.
-- 14-12 23:20 agy 193 ACEPTADO (ccdd6aae ff en igualada): 26.2 pegar/cofres sin kick, limpieza memoria al salir, tabla 777. Compilado y en el lanzador; subir192.sh (bgqjff91c) esperando a la Xbox, sube XBE+tablas. agy con 194 = portar 193 a 1.2.5 (wt-agy-125 rama agy-125-paquetes desde db53bceb) + ítems tirados con su ítem real. Ítems tirados salen como piedra en servers 1.13+ (antes cerdos).
-- 14-12 22:50 agy 192 ACEPTADO (3fa23eb1, ff en xbox-igualada-0612): tablas propias 1.5.2 (bloques 1.5.2 + NewFeatures), Packet52 12 bits, texturas NewFeatures en MP. Compilado, subiendo XBE + 25 tablas 1.5.2 + 6 tablas 1.2.5 (subir192.sh). agy con 193.
-- 14-12 22:15 SUBIDA 1.2.5 d7acc139 (huevo, colores, log texturas). Tablas 770-775 sin arbustos secos (a3098582 en 1.5.2, db53bceb en 1.2.5), copiadas al lanzador, SIN subir por FTP. agy con 192 = tablas de protocolo propias de la 1.5.2 (usar bloques 1.5.2 + los 408 NewFeatures 516..923 en vez de piedra/sustitutos 1.2.5), wt-agy-escudo rama agy-tablas-152, escuchador armado. 1.2.5 se queda con las de erluza.
-- 14-12 20:45 1.2.5 d7acc139 (huevo dragón creativo, colores § 2ª línea, log búsqueda texturas) commiteado y en el lanzador, SIN SUBIR: Claude Code paró la subida por falta de memoria. Relanzar scratchpad/subir125.sh solo si el usuario lo pide.
-- 14-12 19:50 Usuario: Nether 1.2.5, SMP alfombras, letra borrosa 1.2.5, frase menú BIEN. 1.2.5: huevo de dragón al creativo + colores § en 2ª línea + log tiempo búsqueda texturas -> subiendo. Pedir que abra Descargar texturas y leer "search attempt".
-- 14-12 19:35 La 1.2.5 de las 14:45 venía de wt-agy-125 (MC_LOG_LEVEL=0, sin IP de log) -> no mandaba log. Recompilada desde wt-opti30 (05cc83ba = traductores + nubes + arreglos 26.2, log a 192.168.0.18), subiendo. NUNCA subir 1.2.5 desde wt-agy-125.
-- 14-12 19:25 Usuario: nubes, auditoría y traductores (entrar a cada versión) BIEN en 1.5.2. Servidores de prueba apagados. Pendiente 26.2: attack invalid entity + container_click; ir mejorando la traducción por versión. Llevar 1d0f719c a 1.2.5.
-- 14-12 19:15 1d0f719c (26.2: cuelgue en Auto, golpear, arbustos) compilado, subiendo con java_776. Servidores abiertos: 26.2 :25568 y 1.20.1 :25569. Falta: llevar 1d0f719c a 1.2.5; tablas 770-777 con fix_ocproto_plants.py.
-- 14-12 19:10 Wither BIEN. Auditoría: solo falta XP. Nubes negras desde el suelo -> a876ed09 apaga la luz antes de dibujarlas, subiendo. Servidor 26.2 en servidor-26.2 puerto 25568 (Java 25 de Adoptium) para probar traductor moderno.
-- 14-12 18:51 SUBIDO 1.5.2 5a1fa524 (Wither menos tirones, agy 191). Probar Wither; si luz rara tras explosiones -> revertir 2c572ba8. Servidor 1.8.9 apagado (relanzar si lo pide).
-- 14-12 PC sin memoria: Claude Code paró el servidor 1.8.9 y la subida del Wither (5a1fa524, solo en el lanzador, SIN SUBIR). Relanzar solo si el usuario lo pide: scratchpad/subir152.sh y servidor-1.8.9 (jre8 de servidor-1.2.5).
-- 14-12 15:40 1.5.2 5a1fa524 Wither (agy 191, sin informe: agy SIN CUOTA ~2h45) compilado por Claude, subiendo (espera al dashboard). Servidor de prueba 1.8.9 en servidor-1.8.9 puerto 25567 (allow-flight): la Xbox ENTRÓ con el traductor (log del servidor), la echó "Flying is not enabled". Si 2c572ba8 da luz rara tras explosiones, revertirlo.
-- 14-12 15:05 SUBIDO 1.5.2 2827de0b: traductores de erluza (17fcf639, agy 190) + ChestFinder marca vagonetas con cofre. agy LIBRE. Siguiente: 1.6.4 (plan) o Wither tirones.
 
-## Chat anterior (15-12 16:36): últimos pedidos del usuario
+## Chat anterior (16-12 17:08): últimos pedidos del usuario
 - eso del mando ya lo teniamos en miencargy creo mria biuen no rcuero bien y en re4
 - ya aprendiste entocnes ve daejando como aghecrlo asmrapidoo
 - y entonces?
@@ -56,30 +56,30 @@ El xemu de las pruebas ya está cerrado. No queda nada mío corriendo.
 Aviso: Claude Code ha parado el receptor del log de la consola (el que recoge lo que manda la Xbox) porque el PC se estaba quedando sin memoria. Si vas a jugar en la consola y quieres que lea el log, dime "enciende el log" y lo vuelvo a lanzar.
 
 ## Encargos recientes (agy)
-- 197-ENCARGO-agy-red-nativa-61.md: informe entregado (¿revisado por Claude?)
-- 198-ENCARGO-agy-mobs-respawn-modernos.md: informe entregado (¿revisado por Claude?)
-- 199-ENCARGO-agy-red61-faseB.md: SIN INFORME (agy trabajando o parado)
-- 200-ENCARGO-agy-movimiento-entidades.md: SIN INFORME (agy trabajando o parado)
+- 206-ENCARGO-164-fase4-correas-etiquetas.md: informe entregado (¿revisado por Claude?)
+- 207-ENCARGO-164-fase6-mundo.md: informe entregado (¿revisado por Claude?)
+- 208-ENCARGO-164-fase9-red78.md: informe entregado (¿revisado por Claude?)
+- 209-ENCARGO-164-fase7-hud-interfaz.md: informe entregado (¿revisado por Claude?)
 
 ## Tareas abiertas más recientes (104 abiertas; detalle en buzon-xbox/estado/)
-- [falta] 1.5.2: Opción 16:9 no cambia nada en 720p
-- [en_marcha] 1.5.2: Servidores 1.13+: las criaturas no se mueven ni se ve el daño (golpe tarda en notarse)
-- [por_probar] 1.5.2: Servidores 1.13+: criaturas mal (creeper como cerdo, zombis invisibles) y congelón 25-56 s al reapar
-- [por_probar] ambas: Lanzador: una entrada por versión + casillas Exp (X) y 720p (BLACK) que eligen la XBE
-- [por_probar] 1.5.2: Chat y /comandos en servidores 1.19+ echaban (p. ej. /gamemode en 1.20.1)
-- [por_probar] 1.5.2: Servidor 1.20.1 echaba con 'bad allocation' y lag
-- [falta] PS2: PS2: adaptar la experimental (hilo de E/S de chunks único, respetando el IOP)
-- [falta] 1.6.4: Red nativa 1.6.4 (protocolo 78): montar, atributos, carteles, correas
-- [falta] 1.6.4: Packs de recursos con estructura 1.6 (assets/minecraft, .mcmeta, animaciones)
-- [falta] 1.6.4: Auditoría 1.6.4 contra Java, clase por clase (como la 187 de la 1.5.2)
-- [falta] 1.5.2: Después de la 1.5.2: port a 1.6.4 y luego 1.7.10 (techo realista; 1.8+ no cabe)
-- [falta] 1.6.4: Zombis con refuerzos y aldeanos zombi en grupo, arañas con efectos, bruja; pociones Absorción y Mejo
+- [en_marcha] 1.6.4: Zombis con refuerzos y aldeanos zombi en grupo, arañas con efectos, bruja; pociones Absorción y Mejo
+- [por_probar] 1.6.4: HUD: barra de salto, vida de la montura, corazones de absorción; selector de idioma; creativo con lo
+- [por_probar] 1.6.4: /playsound, /spreadplayers, /setidletimeout, equipos/marcador, chat JSON
+- [por_probar] 1.6.4: Caballos, burros y mulas: montar, saltar, silla, armaduras, cofre en burros, cría
+- [falta] 1.6.4: Caballos/burros/mulas en servidores modernos por traductor (1.8-1.21)
+- [por_probar] 1.6.4: Red nativa 1.6.4 (protocolo 78): montar, atributos, carteles, correas
+- [por_probar] 1.5.2: Semillas iguales a Java: cofres, fortaleza del Nether y del End
+- [por_probar] 1.6.4: Generación 1.6.4: casa de bruja/templos, mazmorras, caballos; guardado de estructuras
+- [por_probar] 1.6.4: EntityLivingBase + atributos (vida float, daño, velocidad, SharedMonsterAttributes)
+- [por_probar] 1.5.2: Red 1.5.2 fase B+C: todos los traductores hablan 1.5.2 directo
+- [por_probar] 1.5.2: Servidores 1.13+: las criaturas no se mueven ni se ve el daño (golpe tarda en notarse)
+- [por_probar] 1.5.2: 720p en tele 4:3 (componentes): opción 4:3 con barras negras
 
 ## Entorno ahora
-- BUILD.lock: PUESTO (﻿claude build 1.6.4 fase 0)
+- BUILD.lock: PUESTO (subagente Claude 205: xemu propio (prueba 1.6.4) Wed, Dec 16, 2026  7:20:42 PM)
 - USB PS2: no conectada
 - Escuchador log UDP 9999: abierto
-- Buzón, lo último tocado: 200-fotos (15-12 16:58), BUILD.lock (15-12 16:57), ESTADO-OPTICRAFT.html (15-12 16:56), 200-datos (15-12 16:51), PLATAFORMAS-QUE-HACER.md (15-12 16:51), AHORA.md (15-12 16:48)
+- Buzón, lo último tocado: BUILD.lock (16-12 19:20), respaldo-paks (16-12 19:11), ESTADO-OPTICRAFT.html (16-12 18:54), PLATAFORMAS-QUE-HACER.md (16-12 18:54), 209-INFORME.md (16-12 18:53), 209-fotos (16-12 18:52)
 
 ## Ramas y árboles
 - PS2 1.5.2 (port152-ps2) `wt-152-ps2` rama `port152-erluza-0612`
@@ -91,9 +91,9 @@ Aviso: Claude Code ha parado el receptor del log de la consola (el que recoge lo
     3e7fcd6c 04-12 10:31 Server list: store the latency of the old 0xFE ping (signal bars for 1.2.5-1.5.2 servers)
     eccd52fd 03-12 11:51 Create world: don't reopen the name keyboard when coming back from Game Options
 - Xbox 1.2.5 (opti30-erluza) `wt-opti30` rama `opti30-erluza`
-    db53bceb 14-12 22:04 Protocol tables 1.21.5 to 26.1: real plants instead of dead bushes (from 1.5.2 a3098582)
-    d7acc139 14-12 19:46 1.2.5: dragon egg in creative, colour codes carry across wrapped lines, time texture sear
-    05cc83ba 14-12 19:26 26.2 servers: no crash on first frame, attack packet, and real plants instead of dead bus
+    48fcf8ce 16-12 18:53 Font: draw no-break spaces as normal spaces
+    0ce8cd6c 16-12 13:38 1.2.5 world gen: fortress and stronghold match Java seeds
+    0a8198ae 15-12 17:11 1.5.2/1.2.5 Xbox: 4:3 with black bars in 720p (pillarbox720)
 - ELF de prueba USB `wt-ps2-usb` rama `HEAD`, 16 ficheros SIN COMMIT
     87374100 03-12 15:04 ps2: enable Modrinth texture pack downloader and skin HTTPS TLS cleanup
     a76749ad 03-12 14:59 net: share ConsoleHttp across Xbox/PS2 and enable PS2 DNS + HTTPS

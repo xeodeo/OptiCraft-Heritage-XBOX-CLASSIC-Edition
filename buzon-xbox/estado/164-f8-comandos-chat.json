@@ -1,9 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "falta",
+ "estado": "por_probar",
  "area": "Comandos",
  "nombre": "/playsound, /spreadplayers, /setidletimeout, equipos/marcador, chat JSON",
- "nota": "",
+ "nota": "Cómo probar (en un mundo 1.6.4 con trucos, o en el servidor \"1.6.4 pruebas\"; abre el chat y escribe): 1) /playsound mob.horse.idle xeobox → suena un caballo. 2) /spreadplayers 0 0 10 50 false xeobox → te teletransporta a un sitio al azar a menos de 50 bloques de 0,0. 3) /time set 1000 → en español sale \"Tiempo ajustado a 1000\" con espacios. 4) En el servidor \"1.6.4 pruebas\": cualquier mensaje del servidor (p. ej. /time set 1000 o morir) sale en español, no como texto raro con llaves. 5) /setidletimeout 5 (solo en servidor, con op) → responde que cambió el tiempo de inactividad. 6) /scoreboard objectives add muertes deathCount y /scoreboard objectives setdisplay sidebar muertes → sale el marcador a la derecha. Falta: en servidores modernos vía traductor algunos mensajes salen como clave sin traducir (p. ej. commands.op.success).",
  "ref": "buzon 196",
- "orden": 18
+ "orden": 18,
+ "estado_164": "por_probar"
 }

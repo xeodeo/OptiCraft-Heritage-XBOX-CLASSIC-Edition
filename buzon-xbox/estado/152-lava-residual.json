@@ -1,1 +1,9 @@
-{"version": "1.5.2", "estado": "probado", "area": "Mundo", "nombre": "Lava que queda al quitar la fuente (mano o dispensador)", "nota": "11-12 log: ticks aleatorios funcionan (225 chunks, 25572 aciertos/min); la lava recibe ~2 ticks/min y cada uno tiene 75 % de no bajar = como Java 1.5.2, solo es lento (~4-5 min por nivel y bloque). Cacao 5 ticks/min, crece 1 de cada 5 = como Java. | 11-12: el usuario dice que tras más de 10 min la lava residual no baja nada y el cacao tampoco crece. El código es igual que Java (75 % no decae, espera tick aleatorio ~1 min por bloque). 6c32d689 cuenta por minuto ticks aleatorios, lava (ticks/saltos/decae) y cacao (ticks/crece) -> leer \"random ticks/min\" en el log. | 10-12: el usuario pone lava, la quita y la lava que fluye se queda. El código es igual que Java 1.5.2: con lava el primer paso tiene un 75 % de no desaparecer y luego solo la deshace un tick aleatorio (de media cada ~1 min por bloque), así que puede tardar varios minutos. Si sigue después de 5 min, es un fallo.", "ref": "BlockFlowing.cpp updateTick", "orden": 5}
+{
+ "version": "1.5.2",
+ "estado": "probado",
+ "area": "Mundo",
+ "nombre": "Lava que queda al quitar la fuente (mano o dispensador)",
+ "nota": "",
+ "ref": "BlockFlowing.cpp updateTick",
+ "orden": 5
+}
