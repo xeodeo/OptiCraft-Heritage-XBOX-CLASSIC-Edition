@@ -175,7 +175,10 @@ void create() {
     d3dpp.EnableAutoDepthStencil = TRUE;
     d3dpp.AutoDepthStencilFormat = D3DFMT_D24S8;
     d3dpp.SwapEffect             = D3DSWAPEFFECT_DISCARD;
-    d3dpp.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_ONE;
+    // ONE_OR_IMMEDIATE (Xbox only): an on-time frame still waits for vblank, a late one flips at
+    // once. With plain ONE a 17-18 ms frame (rain + chunk meshing, log 17-12) waited for the next
+    // vblank and the game sat locked at 30.0 fps; now it shows at ~55 with a possible tear line.
+    d3dpp.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_ONE_OR_IMMEDIATE;
 
     const HRESULT hr = pD3D->CreateDevice(0, D3DDEVTYPE_HAL, NULL,
                        D3DCREATE_HARDWARE_VERTEXPROCESSING,
