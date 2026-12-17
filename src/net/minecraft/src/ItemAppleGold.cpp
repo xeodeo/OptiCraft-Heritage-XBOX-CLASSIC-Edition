@@ -39,7 +39,9 @@ ItemStack *ItemAppleGold::onFoodEaten(ItemStack *stack, World *world, EntityPlay
 			player->addPotionEffect(new PotionEffect(Potion::resistance->id, 6000, 0));
 			player->addPotionEffect(new PotionEffect(Potion::fireResistance->id, 6000, 0));
 		}
-		return stack;
+		// WHY no early return: our ItemFood::onFoodEaten also does Java's ItemFood.onEaten (shrink the
+		// stack, food, burp). Returning here left the enchanted apple unconsumed and gave no food.
+		// Its Regeneration II is weaker than the IV above, so the IV is kept.
 	}
 	return ItemFood::onFoodEaten(stack, world, player);
 }
