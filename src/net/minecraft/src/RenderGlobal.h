@@ -142,6 +142,12 @@ private:
 #endif
 #if PLATFORM_XBOX
 	XboxMeshMemoryPolicy::PressureLevel trimXboxMeshCache(EntityLiving *viewer);
+#if MC_LOG_LEVEL > 0
+	void xboxLogTerrainProbe(EntityLiving *viewer, XboxMeshMemoryPolicy::PressureLevel pressure);
+	uint64_t xboxProbeLastUs = 0;
+	double xboxProbeLastX = 0.0, xboxProbeLastZ = 0.0;
+	int xboxProbeFast = 0;
+#endif
 #endif
 #if PLATFORM_PC || defined(XBOX_PLATFORM)
 	void checkOcclusionQueryResult(int_t i, int_t j, double playerX, double playerY, double playerZ);

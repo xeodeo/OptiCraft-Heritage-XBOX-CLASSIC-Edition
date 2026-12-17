@@ -33,6 +33,15 @@ namespace
     static long s_statPublished = 0;
     static long s_statStepUs = 0;
     static long s_statCalls = 0;
+    // Why queued sections were not even offered to the builder (220: the
+    // console log showed queue=321 steps=0 for minutes, and a queue of 100-228
+    // that never drained). clean = already built, frustum = frustum-only pass,
+    // far / offFrustum = memory-pressure gates, populate = population defer.
+    static long s_skipClean = 0;
+    static long s_skipFrustum = 0;
+    static long s_skipFar = 0;
+    static long s_skipOffFrustum = 0;
+    static long s_skipPopulate = 0;
     // Which sections keep getting rebuilt: publishes per renderer since the
     // last take (diagnostics for sections that never settle). Off by default.
 #ifndef XBOX_MESH_DIAGNOSTICS
@@ -129,6 +138,16 @@ void pcLegacyTakeMeshSchedulerStats(long *calls, long *pending, long *steps, lon
     s_hotCount = 0;
 }
 
+void pcLegacyTakeMeshSkipStats(long out[5])
+{
+    out[0] = s_skipClean;
+    out[1] = s_skipFrustum;
+    out[2] = s_skipFar;
+    out[3] = s_skipOffFrustum;
+    out[4] = s_skipPopulate;
+    s_skipClean = s_skipFrustum = s_skipFar = s_skipOffFrustum = s_skipPopulate = 0;
+}
+
 void pcLegacyRunMeshScheduler(
     const std::vector<WorldRenderer *> &pending,
     EntityLiving *viewer,
@@ -150,12 +169,18 @@ void pcLegacyRunMeshScheduler(
     for (WorldRenderer *candidate : pending)
     {
         if (candidate == nullptr || !candidate->needsUpdate)
+        {
+            ++s_skipClean;
             continue;
+        }
 
         const bool active = candidate->isTerrainBuildInProgress();
         const bool inFrustum = candidate->isInFrustum;
         if (frustumOnly && !inFrustum && !active)
+        {
+            ++s_skipFrustum;
             continue;
+        }
 
         const float distance = viewer != nullptr
             ? candidate->distanceToEntitySquared(viewer)
@@ -168,9 +193,15 @@ void pcLegacyRunMeshScheduler(
         if (viewer != nullptr && !active)
         {
             if (maxBuildDistanceSq > 0.0f && distance > maxBuildDistanceSq)
+            {
+                ++s_skipFar;
                 continue;
+            }
             if (!inFrustum && offFrustumMaxDistanceSq > 0.0f && distance > offFrustumMaxDistanceSq)
+            {
+                ++s_skipOffFrustum;
                 continue;
+            }
         }
 
 #if PC_LEGACY_DEFER_MESH_DURING_POPULATE
@@ -185,7 +216,10 @@ void pcLegacyRunMeshScheduler(
             const int_t chunkX = JavaArithmetic::intShr(candidate->posX, 4);
             const int_t chunkZ = JavaArithmetic::intShr(candidate->posZ, 4);
             if (candidate->worldObj->isChunkPopulationPendingForRendering(chunkX, chunkZ))
+            {
+                ++s_skipPopulate;
                 continue;
+            }
         }
 #endif
         s_candidates.push_back({candidate, distance, active, inFrustum});
