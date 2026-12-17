@@ -169,7 +169,10 @@ extern "C" bool xboxGpuProbeArm(bool wanted)
 {
 #if MC_LOG_LEVEL > 0
     s_gpuProbeArmed = false;
-    if (!wanted || s_gpuProbesTotal >= 40)
+    // User 17-12: each probe drains the GPU (30-64 ms backlog on the console) and was felt
+    // as a stutter every 10 s. Off by default; set kGpuProbeMax > 0 to measure again.
+    constexpr int kGpuProbeMax = 0;
+    if (!wanted || s_gpuProbesTotal >= kGpuProbeMax)
         return false;
     const unsigned long long now = __rdtsc();
     if (s_lastProbeCycles != 0 && now - s_lastProbeCycles < static_cast<unsigned long long>(kCyclesPerMs * 10000.0))
