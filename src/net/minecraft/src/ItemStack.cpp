@@ -7,6 +7,8 @@
 #include "SharedMonsterAttributes.h"
 #include "World.h"
 #include "StatList.h"
+#include "StatCollector.h"
+#include <cstdio>
 #include <sstream>
 #include "NBTTagCompound.h"
 #include "NBTTagList.h"
@@ -386,6 +388,39 @@ std::vector<std::string> ItemStack::getItemNameandInformation()
             int_t level = tag->getShort("lvl");
             if (enchantmentId >= 0 && enchantmentId < 256 && Enchantment::enchantmentsList[enchantmentId] != nullptr)
                 information.push_back(Enchantment::enchantmentsList[enchantmentId]->getTranslatedName(level));
+        }
+    }
+
+    // Java 1.6.4 ItemStack.getTooltip (ItemStack.java:446-480): a blank line, then one line per
+    // attribute modifier -- "+7 Attack Damage" on a diamond sword, plus any NBT AttributeModifiers.
+    // Shared by the Java and Legacy screens (both read this list).
+    const AttributeModifierList modifiers = getAttributeModifiers();
+    if (!modifiers.empty())
+    {
+        information.push_back("");
+        for (const auto &entry : modifiers)
+        {
+            const AttributeModifier &mod = entry.second;
+            const double amount = mod.getAmount();
+            // Operations 1 and 2 are multipliers, shown as percentages.
+            double shown = (mod.getOperation() != 1 && mod.getOperation() != 2) ? amount : amount * 100.0;
+            if (amount == 0.0)
+                continue;
+            const bool plus = amount > 0.0;
+            if (!plus)
+                shown = -shown;
+            // Java field_111284_a = new DecimalFormat("#.###"): up to 3 decimals, no trailing zeros.
+            char buffer[48];
+            std::snprintf(buffer, sizeof(buffer), "%.3f", shown);
+            std::string number(buffer);
+            while (!number.empty() && number.back() == '0')
+                number.pop_back();
+            if (!number.empty() && number.back() == '.')
+                number.pop_back();
+            const std::string attrName = StatCollector::translateToLocal("attribute.name." + entry.first);
+            information.push_back(std::string(plus ? "\xc2\xa7" "9" : "\xc2\xa7" "c") + StatCollector::translateToLocalFormatted(
+                std::string(plus ? "attribute.modifier.plus." : "attribute.modifier.take.") + std::to_string(mod.getOperation()),
+                number, attrName));
         }
     }
 
