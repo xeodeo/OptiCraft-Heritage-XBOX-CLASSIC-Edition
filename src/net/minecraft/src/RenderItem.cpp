@@ -184,6 +184,12 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
             f4 = 0.5f;
         }
         renderScale(f4, f4, f4);
+        // Stained glass and ice dropped on the ground: blend like in the inventory below.
+        const bool translucent = block->getRenderBlockPass() == 1;
+        if (translucent) {
+            renderEnable(RenderCapability::Blend);
+            renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
+        }
         for (int j = 0; j < byte0; j++) {
             renderPushMatrix();
             if (j > 0) {
@@ -195,6 +201,8 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
             renderBlocks->renderBlockOnInventory(block, itemstack->getItemDamage(), 1.0f);
             renderPopMatrix();
         }
+        if (translucent)
+            renderDisable(RenderCapability::Blend);
     } else {
         if (renderInFrame) {
             renderScale(0.5128205f, 0.5128205f, 0.5128205f);
@@ -319,7 +327,18 @@ void RenderItem::drawItemIntoGui(FontRenderer* fontrenderer, RenderEngine* rende
         }
         renderRotate(-90.0f, 0.0f, 1.0f, 0.0f);
         renderBlocks->field_31088_b = field_27004_a;
+        // Java 1.7 RenderItem/ItemRenderer blend blocks drawn as items. Without it the
+        // half-transparent texels of pass-1 blocks (stained glass, ice) were written opaque, so
+        // stained glass looked like a solid coloured cube in the inventory and in the hand
+        // (user 17-12) while it was see-through once placed.
+        const bool translucent = block->getRenderBlockPass() == 1;
+        if (translucent) {
+            renderEnable(RenderCapability::Blend);
+            renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
+        }
         renderBlocks->renderBlockOnInventory(block, j, 1.0f);
+        if (translucent)
+            renderDisable(RenderCapability::Blend);
         renderBlocks->field_31088_b = true;
         renderPopMatrix();
         renderengine->bindTexture(renderengine->getTexture("/terrain.png"));
