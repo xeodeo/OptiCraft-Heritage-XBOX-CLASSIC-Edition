@@ -1,12 +1,12 @@
 {
  "version": "todas",
- "estado": "por_probar",
+ "estado": "probado",
  "area": "Rendimiento",
  "nombre": "Lluvia/nieve e inventario bajan fps",
- "nota": "Probar con la build nueva (vsync adaptativo): con lluvia el juego se quedaba clavado en 30 fps porque el frame tardaba 17-18 ms (un pelín más de 16,7) y esperaba al siguiente refresco; ahora se muestra al momento (~55 fps). Mirar si se notan cortes horizontales (tearing) con lluvia. Inventario ya va bien.",
+ "nota": "",
  "ref": "buzon 211",
  "orden": 1,
- "estado_152": "por_probar",
- "estado_125": "por_probar",
- "estado_164": "por_probar"
+ "estado_152": "probado",
+ "estado_125": "probado",
+ "estado_164": "probado"
 }

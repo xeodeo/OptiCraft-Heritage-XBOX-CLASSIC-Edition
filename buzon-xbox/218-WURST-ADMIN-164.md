@@ -1,6 +1,6 @@
 # 218 — Modo admin 1.6.4 estilo Wurst 7.58 (17-12)
 
-Pedido del usuario: el anticheat del servidor de 3DS detecta el ForceField. Mejorarlo copiando lo que hace Wurst.
+Pedido del usuario: el anticheat del servidor de 3DS (servidor PROPIO del usuario) detecta el ForceField. Mejorarlo copiando lo que hace Wurst.
 Wurst descompilado: `mcp-diff\wurst-758\src` (jar `Downloads\Wurst-Client-v7.58-MC26.4.1.jar`, 689 ficheros).
 
 ## Por qué se detecta nuestro ForceField (Nodus)

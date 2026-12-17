@@ -1,10 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "fallo",
+ "estado": "por_probar",
  "area": "Multijugador",
  "nombre": "Caballos/burros/mulas en servidores modernos por traductor (1.8-1.21)",
- "nota": "Servidor 1.20.1 en creativo: al soltar objetos se quedan en el inventario, y al volver a soltarlos desde el inventario creativo se cuelga (objeto ya borrado por el servidor). Ayudante con ello (217). Después: caballos junto al spawn (216, 101, -462).",
+ "nota": "Servidor 1.20.1 (:25569), en creativo: soltar objetos (B y desde el inventario creativo) cae al suelo, sin cuelgue; recoger lo que sueltan los bichos. Caballos junto al spawn (216, 101, -462): montar, salto, inventario con Y, cofre del burro, correa a valla, armadura. Sin probar: 1.9.x, 1.12, 1.12.1.",
  "ref": "buzon 212",
  "orden": 20,
- "estado_164": "fallo"
+ "estado_164": "por_probar"
 }

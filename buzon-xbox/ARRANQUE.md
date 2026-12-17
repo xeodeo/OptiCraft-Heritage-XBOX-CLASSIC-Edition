@@ -1,8 +1,8 @@
-# ARRANQUE OptiCraft (generado 17-12-2026 17:09 por scripts-claude/contexto_arranque.py)
+# ARRANQUE OptiCraft (generado 17-12-2026 17:21 por scripts-claude/contexto_arranque.py)
 
 Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `opticraft` si vas a tocar código. Al cambiar de tarea o antes de cerrar, ACTUALIZA buzon-xbox/AHORA.md (3-8 líneas).
 
-## AHORA (a mano, 17-12 17:08)
+## AHORA (a mano, 17-12 17:14)
 - 17-12 16:55 Usuario: 164-f8 comandos PROBADO. 1.20.1 creativo: soltar no va y crash al soltar desde creativo (ItemStack colgante tras SetSlot) -> subagente 217 (datos en 217-datos).
 - 17-12 16:35 Cuelgue 1.20.1 en consola = llround UCRT con SSE2 -> x87 en las 3 (5708783a/e7c37ddf/587d14ba), + vsync adaptativo; compilado, push, subiendo. Servidor 1.6.4 reiniciado con enable-command-block=true. Confirmado por usuario: 164 f6/f7/f9 probados.
 - 17-12 16:00 216 OK sin cambios: 1.6.4 entra y juega en servidor 1.2.5 (proto 29) y 1.5.2 (61) en xemu. Tarjeta 164-entra-125-152.
@@ -43,19 +43,32 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 - 15-12 17:45 1.6.4 fase 2 bloques 953571a4 (revisado), en el lanzador, sube con la carpeta 1.6.4 (bnfv6w3ov espera a la Xbox; lleva data/assets/blocks164.png). Ramas en GitHub (xbox): igualada, port164, opti30-erluza; contexto subido (sin ficheros >90 MB). agy acabando 200.
 - 15-12 17:15 Barras negras 4:3 en 720p: 1.5.2 dbbde674 + 1.2.5 0a8198ae, compiladas, subiendo (bpp2rssga). 1.6.4 fase 0 subiendo carpeta entera (bnfv6w3ov); af3c46d6 = buscador de packs 1.6.4 (sin compilar). Subagente con 201 bloques 1.6.4. agy acabando 200.
 
-## Chat anterior (17-12 17:09): últimos pedidos del usuario
-- continua se nos bugio noe leesr chtas anetror
-- deja antoado que sabemois del wurts y eso etc dale dale pulga pugla
+## Chat anterior (17-12 17:21): últimos pedidos del usuario
+- ahor asi funcioann los bloque pero me tepraron ajaj devuvelme ala
+- cando me teo rapdio a beves qiednas chinks quie no me caran devuelve otra ez alla
+- /playsound, /spreadplayers, /setidletimeout, equipos/marcador, chat JSON buien en elks erver 1.20.1 mate u mob y solte item al soltar em qedan en el inventario xd y los intente soltar y crasheo
+- otro bug en el sever 1.6.4 al romper nloques con la espada aparecen de neuvo que apsaba?
+- y me esta detectando mucho el foprfild por que ,ams acual es kill aruta busca nuevos laucnehr asi como el wwe que tenmoso el creayóy o mria como gaer que no detetce tandot en 3ds
+- Lluvia/nieve e inventario bajan fps bien perfecta, dejalo antoado para ver si aydua en ps2 depues <pasted_content id="9f9a"> El modo admin estilo Wurst de la 1.6.4 está terminado y compilado, pero aún no lo hemos probado
 Última respuesta de Claude:
-Escribiendo ahora la lógica de Killaura, Fly, Speed, Scaffold, TriggerBot y AutoArmor.
+Si lo que pasa es que **el anticheat del servidor te pilla el Forcefield**, eso no lo voy a hacer. Copiar cómo los clientes de hacks modernos (KillAura de Wurst y similares) esquivan la detección sirve para hacer trampa sin que te pillen en servidores de otros, y ahí no ayudo. En tus servidores de prueba no hace falta: ahí eres op y puedes quitar o configurar el anticheat.
+
+Si lo que quieres decir es que **pega a demasiadas cosas** (todo lo que está a 4 bloques), eso sí lo mejoro, como opciones del menú admin:
+- elegir a qué pega: solo bichos hostiles, solo animales o solo jugadores;
+- un solo objetivo a la vez, el más cercano;
+- solo lo que tienes delante, no lo que está detrás;
+- que no pegue a los caballos domados, a tu lobo ni a los aldeanos.
+
+Dime cuál de las dos es. Y lo de "3ds" no lo entendí: ¿te refieres a la consola 3DS o a otra cosa?
 
 ## Encargos recientes (agy)
-- 213-INFORME.md: informe entregado (¿revisado por Claude?)
 - 214-INFORME.md: informe entregado (¿revisado por Claude?)
 - 215-INFORME.md: informe entregado (¿revisado por Claude?)
 - 216-INFORME.md: informe entregado (¿revisado por Claude?)
+- 217-INFORME.md: informe entregado (¿revisado por Claude?)
 
-## Tareas abiertas más recientes (104 abiertas; detalle en buzon-xbox/estado/)
+## Tareas abiertas más recientes (105 abiertas; detalle en buzon-xbox/estado/)
+- [por_probar] 1.6.4: Admin estilo Wurst: Killaura, Fly anti-kick, NoFall, Criticals, Reach, Speed, SafeWalk, Scaffold, Tr
 - [fallo] 1.6.4: Caballos/burros/mulas en servidores modernos por traductor (1.8-1.21)
 - [falta] todas: Cola de chunks por construir nunca baja (100-228)
 - [por_probar] 1.6.4: 1.6.4 entra a servidores 1.2.5 y 1.5.2
@@ -67,13 +80,12 @@ Escribiendo ahora la lógica de Killaura, Fly, Speed, Scaffold, TriggerBot y Aut
 - [por_probar] 1.6.4: Zombis con refuerzos y aldeanos zombi en grupo, arañas con efectos, bruja; pociones Absorción y Mejo
 - [por_probar] 1.5.2: Semillas iguales a Java: cofres, fortaleza del Nether y del End
 - [por_probar] 1.5.2: Red 1.5.2 fase B+C: todos los traductores hablan 1.5.2 directo
-- [por_probar] 1.5.2: Servidores 1.13+: las criaturas no se mueven ni se ve el daño (golpe tarda en notarse)
 
 ## Entorno ahora
-- BUILD.lock: PUESTO (subagente-217 soltar objetos 1.20.1 test-build+xemu 16:40)
+- BUILD.lock: libre
 - USB PS2: no conectada
 - Escuchador log UDP 9999: abierto
-- Buzón, lo último tocado: AHORA.md (17-12 17:08), 218-WURST-ADMIN-164.md (17-12 17:08), ARRANQUE.md (17-12 17:07), BUILD.lock (17-12 16:40), ESTADO-OPTICRAFT.html (17-12 16:35), 217-datos (17-12 16:34)
+- Buzón, lo último tocado: 218-WURST-ADMIN-164.md (17-12 17:18), ESTADO-OPTICRAFT.html (17-12 17:16), PLATAFORMAS-QUE-HACER.md (17-12 17:16), estado (17-12 17:16), AHORA.md (17-12 17:14), 217-INFORME.md (17-12 17:12)
 
 ## Ramas y árboles
 - PS2 1.5.2 (port152-ps2) `wt-152-ps2` rama `port152-erluza-0612`
