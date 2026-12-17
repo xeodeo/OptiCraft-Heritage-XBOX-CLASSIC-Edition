@@ -82,6 +82,7 @@ private:
     void tickNotifications(EntityPlayerSP *p);
     void tickAutoEnchant(EntityPlayerSP *p);
     void doDupe(EntityPlayerSP *p, int mode);
+    void serverDupeNoPlugin(EntityPlayerSP *p, int mode);
 
     bool isTarget(EntityPlayerSP *p, Entity *e, int mode) const;
     EntityLiving *nearestTarget(EntityPlayerSP *p, double range, int mode, bool needVisible) const;

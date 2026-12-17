@@ -25,6 +25,7 @@
 #include "net/minecraft/src/MovementInput.h"
 #include "net/minecraft/src/MovingObjectPosition.h"
 #include "net/minecraft/src/NetClientHandler.h"
+#include "net/minecraft/src/Packet101CloseWindow.h"
 #include "net/minecraft/src/Packet14BlockDig.h"
 #include "net/minecraft/src/PlayerController.h"
 #include "net/minecraft/src/SoundManager.h"
@@ -192,7 +193,7 @@ const ModuleDef kModules[COUNT] = {
     {"day", "Day", "Day", "Siempre de dia", "Always daytime", 0, 0, nullptr, nullptr, false},
     {"derp", "Derp", "Derp", "La cabeza gira sola (se ve en 3a persona)", "Head spins on its own (seen in 3rd person)", 2, 0, kDerpEs, kDerpEn, false},
     {"nametags", "Disable Nametags", "Disable Nametags", "Oculta los nombres sobre los jugadores", "Hides the names above players", 0, 0, nullptr, nullptr, false},
-    {"dupe", "Dupe", "Dupe", "Duplica (A = hacerlo). En servidor usa el plugin OptiDupe (/optidupe)", "Duplicates (A = do it). On a server it uses the OptiDupe plugin (/optidupe)", 3, 0, kDupeEs, kDupeEn, false},
+    {"dupe", "Dupe", "Dupe", "Duplica (A = hacerlo). En servidor: dupe sin plugin (experimental)", "Duplicates (A = do it). On a server: dupe without plugin (experimental)", 3, 0, kDupeEs, kDupeEn, false},
     {"esp", "ESP", "ESP", "Cajas alrededor de jugadores/criaturas", "Boxes around players/mobs", 3, 1, kTargetEs, kTargetEn, false},
     {"fastbreak", "FastBreak", "FastBreak", "Rompe bloques mas rapido y sin espera", "Breaks blocks faster with no delay", 2, 0, kFastEs, kFastEn, false},
     {"fastplace", "FastPlace", "FastPlace", "Pone bloques sin espera", "Places blocks with no delay", 0, 0, nullptr, nullptr, false},
@@ -373,6 +374,59 @@ void AdminModeMod::setModuleState(int m, bool on)
     refreshFlags();
 }
 
+void AdminModeMod::serverDupeNoPlugin(EntityPlayerSP *p, int mode)
+{
+    // Dupe por desync de transaccion sobre el inventario propio (windowId 0):
+    // coger la pila al cursor, tirarla fuera (-999) y CERRAR la ventana antes
+    // de que el server confirme la transaccion. Un server vulnerable reañade la
+    // pila mientras el item tirado ya existe en el suelo -> copia. Paper moderno
+    // lo parchea y resincroniza. Experimental, hay que probarlo en vivo.
+    if (p == nullptr || p->inventory == nullptr || m_mc == nullptr)
+        return;
+    PlayerController *pc = m_mc->playerController;
+    NetClientHandler *net = m_mc->getSendQueue();
+    if (pc == nullptr || net == nullptr)
+    {
+        chat("Dupe: sin conexion al servidor", "Dupe: no server connection");
+        return;
+    }
+    InventoryPlayer *inv = p->inventory;
+    const int win = (p->craftingInventory != nullptr) ? p->craftingInventory->windowId : 0;
+
+    // Slots del contenedor del inventario: main = 9..35, hotbar = 36..44.
+    std::vector<int> slots;
+    if (mode == 2) // Inventario entero
+    {
+        for (int s = 9; s <= 44; ++s)
+        {
+            int idx = (s >= 36) ? (s - 36) : s; // mainInventory[0..35]
+            ItemStack *it = inv->mainInventory[idx];
+            if (it != nullptr && it->stackSize > 0)
+                slots.push_back(s);
+        }
+    }
+    else // Mano / Llenar: la pila en la mano
+    {
+        int h = std::clamp(inv->currentItem, 0, 8);
+        ItemStack *it = inv->mainInventory[h];
+        if (it == nullptr || it->stackSize <= 0)
+        {
+            chat("Dupe: no tienes nada en la mano", "Dupe: nothing in your hand");
+            return;
+        }
+        slots.push_back(36 + h);
+    }
+
+    for (int s : slots)
+    {
+        pc->windowClick(win, s, 0, false, p);               // coger pila al cursor
+        pc->windowClick(win, -999, 0, false, p);            // tirarla fuera
+        net->addToSendQueue(new Packet101CloseWindow(win)); // cerrar antes del confirm
+    }
+    chat("Dupe (sin plugin): hecho. Recoge lo que caiga; si el server lo rechaza, se revierte.",
+         "Dupe (no plugin): done. Pick up what drops; if the server rejects it, it reverts.");
+}
+
 void AdminModeMod::doDupe(EntityPlayerSP *p, int mode)
 {
     if (p == nullptr || p->inventory == nullptr || m_mc == nullptr || m_mc->theWorld == nullptr)
@@ -380,8 +434,10 @@ void AdminModeMod::doDupe(EntityPlayerSP *p, int mode)
     mode = std::clamp(mode, 0, 2);
     if (m_mc->theWorld->multiplayerWorld)
     {
-        // The server owns the inventory: ask the OptiDupe plugin (no op needed).
-        p->sendChatMessage(std::string("/optidupe ") + kDupeCmd[mode]);
+        // "Sin plugin": intento de dupe por desync de ventana. EXPERIMENTAL --
+        // Paper moderno suele parchearlo; si cuela aparece una copia en el
+        // suelo, si no el server resincroniza el inventario.
+        serverDupeNoPlugin(p, mode);
         return;
     }
     InventoryPlayer *inv = p->inventory;
