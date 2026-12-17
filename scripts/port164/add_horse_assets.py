@@ -16,7 +16,9 @@ C++ code asks for it:
                                         (SoundPool: mob/horse/donkey/idle2.ogg = "mob.horse.donkey.idle")
   textures/gui/icons.png (parts)     -> assets/gui/icons.png: mount hearts (x 52-105, y 9-17) and
                                         the jump bar (y 84-93), which the 1.5.2 sheet lacks
-                                        (GuiIngame::renderPlayerStatusHudGeometry, part B)
+                                        (GuiIngame::renderPlayerStatusHudGeometry, part B), and
+                                        the yellow absorption hearts (x 160-177, y 0-8 and the
+                                        hardcore row y 45-53; buzon-xbox 205)
 
 The 1.6.4 jar has no sounds: they come from Mojang's asset index (the local
 1.7.10 one, same files as 1.6.4 for horses), copied byte for byte like every
@@ -75,8 +77,9 @@ def add_icons(src164: Path, root: Path) -> None:
 # Java 1.6.4 icons.png pieces the 1.5.2 sheet does not have, in 256x256 units:
 # mount heart container/flash/full/half (u 52, 61, 88, 97 at v 9) and the
 # horse jump bar (background v 84, fill v 89, 182 wide). The 1.5.2 sheet has an
-# unused purple placeholder / nothing there.
-HUD_RECTS = [(52, 9, 106, 18), (0, 84, 182, 94)]
+# unused purple placeholder / nothing there. Also the absorption hearts, full
+# and half (u 160/169 at v 0, hardcore v 45), empty in the 1.5.2 sheet.
+HUD_RECTS = [(52, 9, 106, 18), (0, 84, 182, 94), (160, 0, 178, 9), (160, 45, 178, 54)]
 
 
 def add_hud_icons(src164: Path, root: Path) -> None:

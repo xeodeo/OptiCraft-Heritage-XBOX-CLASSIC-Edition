@@ -46,6 +46,8 @@ public:
 	virtual void removeAttributesModifiersFromEntity(EntityLivingBase *entity, BaseAttributeMap *attributeMap, int amplifier);
 	virtual void applyAttributesModifiersToEntity(EntityLivingBase *entity, BaseAttributeMap *attributeMap, int amplifier);
 	virtual double getAttributeModifierAmount(int amplifier, const AttributeModifier &modifier) const;
+	// Java 1.6.4 Potion.func_111186_k: the attribute modifiers this effect applies (potion tooltips).
+	const std::vector<std::pair<const Attribute *, AttributeModifier>> &getAttributeModifierMap() const { return attributeModifiers; }
 
 	static constexpr int POTION_TYPE_COUNT = 32;
 	static Potion *potionTypes[POTION_TYPE_COUNT];

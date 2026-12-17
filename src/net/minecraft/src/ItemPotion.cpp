@@ -11,6 +11,10 @@
 #include "Potion.h"
 #include "PotionHelper.h"
 #include "StatCollector.h"
+#include "Attribute.h"
+#include "AttributeModifier.h"
+#include <cmath>
+#include <cstdio>
 #include "World.h"
 
 ItemPotion::ItemPotion(int id) : Item(id)
@@ -225,6 +229,19 @@ std::string ItemPotion::getItemDisplayName(ItemStack *itemstack)
            " " + Item::getItemDisplayName(itemstack);
 }
 
+// Java 1.6.4 ItemStack.field_111284_a: new DecimalFormat("#.###") -- up to 3 decimals, no trailing zeros.
+static std::string formatAttributeAmount(double value)
+{
+    char buffer[48];
+    std::snprintf(buffer, sizeof(buffer), "%.3f", value);
+    std::string text(buffer);
+    while (!text.empty() && text.back() == '0')
+        text.pop_back();
+    if (!text.empty() && text.back() == '.')
+        text.pop_back();
+    return text;
+}
+
 void ItemPotion::addInformation(ItemStack *itemstack, std::vector<std::string>& information)
 {
     if (itemstack == nullptr || itemstack->getItemDamage() == 0)
@@ -238,8 +255,22 @@ void ItemPotion::addInformation(ItemStack *itemstack, std::vector<std::string>& 
     }
 
     Potion::initPotions();
+    // Java 1.6.4: collect the attribute modifiers of every effect for the "When drank:" lines.
+    std::vector<std::pair<std::string, AttributeModifier>> modifiers;
     for (const PotionEffect& effect : effects)
     {
+        if (Potion *potion = Potion::getPotion(effect.getPotionID()))
+        {
+            for (const auto &entry : potion->getAttributeModifierMap())
+            {
+                if (entry.first == nullptr)
+                    continue;
+                modifiers.emplace_back(entry.first->getAttributeUnlocalizedName(),
+                    AttributeModifier(entry.second.getName(), potion->getAttributeModifierAmount(effect.getAmplifier(), entry.second),
+                        entry.second.getOperation()));
+            }
+        }
+
         std::string line = StatCollector::translateToLocal(effect.getEffectName());
         if (effect.getAmplifier() > 0)
             line += " " + StatCollector::translateToLocal("potion.potency." + std::to_string(effect.getAmplifier()));
@@ -248,6 +279,32 @@ void ItemPotion::addInformation(ItemStack *itemstack, std::vector<std::string>& 
 
         Potion *potion = Potion::getPotion(effect.getPotionID());
         information.push_back(std::string(potion != nullptr && potion->getIsBadEffect() ? u8"§c" : u8"§7") + line);
+    }
+
+    if (!modifiers.empty())
+    {
+        // "When drank:" (dark purple), then +/- lines in blue/red: Speed +20 %, Strength +130 %,
+        // Health Boost +4 Max Health... Operations 1 and 2 are shown as percentages.
+        information.push_back("");
+        information.push_back(u8"§5" + StatCollector::translateToLocal("potion.effects.whenDrank"));
+        for (const auto &entry : modifiers)
+        {
+            const AttributeModifier &mod = entry.second;
+            const double amount = mod.getAmount();
+            double shown = (mod.getOperation() != 1 && mod.getOperation() != 2) ? amount : amount * 100.0;
+            const std::string attrName = StatCollector::translateToLocal("attribute.name." + entry.first);
+            if (amount > 0.0)
+            {
+                information.push_back(u8"§9" + StatCollector::translateToLocalFormatted(
+                    "attribute.modifier.plus." + std::to_string(mod.getOperation()), formatAttributeAmount(shown), attrName));
+            }
+            else if (amount < 0.0)
+            {
+                shown *= -1.0;
+                information.push_back(u8"§c" + StatCollector::translateToLocalFormatted(
+                    "attribute.modifier.take." + std::to_string(mod.getOperation()), formatAttributeAmount(shown), attrName));
+            }
+        }
     }
 }
 

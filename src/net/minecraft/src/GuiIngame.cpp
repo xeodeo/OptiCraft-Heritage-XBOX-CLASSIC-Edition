@@ -1,5 +1,7 @@
 #include "net/minecraft/src/UiStrings.h"
 #include "GuiIngame.h"
+#include "SharedMonsterAttributes.h"
+#include "AttributeInstance.h"
 #include "BossStatus.h"
 #include "mods/ModManager.h"
 #include "platform/PlatformTuning.h"
@@ -123,6 +125,11 @@ namespace
 			mc->theWorld->getWorldInfo()->isHardcoreModeEnabled();
 		state.flashHearts = (mc->thePlayer->heartsLife / 3) % 2 == 1 && mc->thePlayer->heartsLife >= 10;
 		state.regeneration = mc->thePlayer->isPotionActive(Potion::regeneration);
+		// Java 1.6.4: Health Boost / absorption add heart rows and move the armour row; the cache key only
+		// knows one row of 20, so draw those live.
+		const AttributeInstance *maxHealthAttr = mc->thePlayer->getEntityAttribute(SharedMonsterAttributes::maxHealth);
+		state.extraHearts = mc->thePlayer->getAbsorptionAmount() > 0.0f ||
+			(maxHealthAttr != nullptr && maxHealthAttr->getAttributeValue() != 20.0);
 		state.xpCap = mc->thePlayer->xpBarCap();
 		state.xpFilled = state.xpCap > 0 ? static_cast<int_t>(mc->thePlayer->experience * 183.0f) : 0;
 		return state;
@@ -715,10 +722,22 @@ void GuiIngame::renderPlayerStatusHudGeometry(int_t sw, int_t sh, Tessellator *c
 			emitRect(left, xpY, 0, 69, filled, 5);
 	}
 
+	// Java 1.6.4 GuiIngame.func_110327_a: the hearts follow the maxHealth attribute (Health Boost) plus the
+	// absorption points, ten per row. Each extra row moves up by 10, 9, 8... down to 3 pixels so they
+	// overlap instead of climbing the screen, and the armour row (and the air bubbles) sit above the
+	// top one. With 20 max health and no absorption this draws exactly the 1.5.2 single row.
 	const int_t healthY = sh - 39;
-	const int_t armorY = healthY - 10;
+	const AttributeInstance *maxHealthAttr = mc->thePlayer->getEntityAttribute(SharedMonsterAttributes::maxHealth);
+	const float_t maxHealth = maxHealthAttr != nullptr ? static_cast<float_t>(maxHealthAttr->getAttributeValue()) : 20.0f;
+	const float_t absorption = mc->thePlayer->getAbsorptionAmount();
+	const int_t healthRows = MathHelper::ceiling_float_int((maxHealth + absorption) / 2.0f / 10.0f);
+	const int_t rowSpacing = std::max<int_t>(10 - (healthRows - 2), 3);
+	const int_t armorY = healthY - (healthRows - 1) * rowSpacing - 10;
+	float_t absorptionLeft = absorption;
 	const int_t armor = mc->thePlayer->getPlayerArmorValue();
-	const int_t regenerationHeart = mc->thePlayer->isPotionActive(Potion::regeneration) ? updateCounter % 25 : -1;
+	// The regeneration "wave" runs over ceil(max + 5) frames instead of a fixed 25 (= 20 + 5).
+	const int_t regenerationHeart = mc->thePlayer->isPotionActive(Potion::regeneration)
+		? updateCounter % MathHelper::ceiling_float_int(maxHealth + 5.0f) : -1;
 	const bool hardcore = mc->theWorld != nullptr && mc->theWorld->getWorldInfo() != nullptr
 		&& mc->theWorld->getWorldInfo()->isHardcoreModeEnabled();
 
@@ -731,15 +750,21 @@ void GuiIngame::renderPlayerStatusHudGeometry(int_t sw, int_t sh, Tessellator *c
 			if (index * 2 + 1 == armor) emitRect(armorX, armorY, 25, 9, 9, 9);
 			if (index * 2 + 1 > armor)  emitRect(armorX, armorY, 16, 9, 9, 9);
 		}
+	}
 
+	// Java draws the hearts from the last one down to the first, which also fixes the order of the
+	// low-health shake rolls (rand is seeded per frame above).
+	for (int_t index = MathHelper::ceiling_float_int((maxHealth + absorption) / 2.0f) - 1; index >= 0; --index)
+	{
 		int_t heartTextureX = 16;
 		if (mc->thePlayer->isPotionActive(Potion::poison))
 			heartTextureX += 36;
 		else if (mc->thePlayer->isPotionActive(Potion::wither))
 			heartTextureX += 72;
 		const int_t flash = flashHearts ? 1 : 0;
-		const int_t hx = left + index * 8;
-		int_t hy = healthY;
+		const int_t row = MathHelper::ceiling_float_int(static_cast<float_t>(index + 1) / 10.0f) - 1;
+		const int_t hx = left + index % 10 * 8;
+		int_t hy = healthY - row * rowSpacing;
 		if (health <= 4)
 			hy += rand->nextInt(2);
 		if (index == regenerationHeart)
@@ -752,8 +777,23 @@ void GuiIngame::renderPlayerStatusHudGeometry(int_t sw, int_t sh, Tessellator *c
 			if (index * 2 + 1 < prevHealth)  emitRect(hx, hy, heartTextureX + 54, 9 * hardcoreRow, 9, 9);
 			if (index * 2 + 1 == prevHealth) emitRect(hx, hy, heartTextureX + 63, 9 * hardcoreRow, 9, 9);
 		}
-		if (index * 2 + 1 < health)  emitRect(hx, hy, heartTextureX + 36, 9 * hardcoreRow, 9, 9);
-		if (index * 2 + 1 == health) emitRect(hx, hy, heartTextureX + 45, 9 * hardcoreRow, 9, 9);
+
+		if (absorptionLeft > 0.0f)
+		{
+			// Yellow absorption hearts (icons.png u 160/169, from the 1.6.4 sheet; see
+			// scripts/port164/add_horse_assets.py). They fill the top slots; an odd amount puts the half
+			// heart on the last one. Poison/wither variants land on empty cells, as in Java.
+			if (absorptionLeft == absorption && std::fmod(absorption, 2.0f) == 1.0f)
+				emitRect(hx, hy, heartTextureX + 153, 9 * hardcoreRow, 9, 9);
+			else
+				emitRect(hx, hy, heartTextureX + 144, 9 * hardcoreRow, 9, 9);
+			absorptionLeft -= 2.0f;
+		}
+		else
+		{
+			if (index * 2 + 1 < health)  emitRect(hx, hy, heartTextureX + 36, 9 * hardcoreRow, 9, 9);
+			if (index * 2 + 1 == health) emitRect(hx, hy, heartTextureX + 45, 9 * hardcoreRow, 9, 9);
+		}
 	}
 
 	// Java 1.6.4 GuiIngame.func_110327_a: riding anything hides the food bar;

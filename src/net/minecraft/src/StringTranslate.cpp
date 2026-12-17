@@ -696,6 +696,9 @@ std::string StringTranslate::translateKeyFormat(const std::string &s, const std:
             }
         }
     }
+    // Java String.format prints "%%" as "%" (1.6.4 attribute lines: "attribute.modifier.plus.1=+%s%% %s").
+    for (std::size_t pos = 0; (pos = result.find("%%", pos)) != std::string::npos; ++pos)
+        result.erase(pos, 1);
     return result;
 }
 

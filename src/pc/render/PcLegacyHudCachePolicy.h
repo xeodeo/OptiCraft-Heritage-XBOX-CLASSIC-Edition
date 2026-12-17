@@ -18,11 +18,13 @@ struct PcLegacyHudStatusState
     bool hardcore = false;
     bool flashHearts = false;
     bool regeneration = false;
+    // 1.6.4: Health Boost or absorption hearts (more than one row of 20): not cacheable.
+    bool extraHearts = false;
 };
 
 inline bool pcLegacyCanCacheHudStatus(const PcLegacyHudStatusState &state)
 {
-    return state.health > 4 && !state.regeneration && !state.flashHearts && state.saturationPositive;
+    return state.health > 4 && !state.extraHearts && !state.regeneration && !state.flashHearts && state.saturationPositive;
 }
 
 inline std::uint64_t pcLegacyHudStatusSignature(const PcLegacyHudStatusState &state)

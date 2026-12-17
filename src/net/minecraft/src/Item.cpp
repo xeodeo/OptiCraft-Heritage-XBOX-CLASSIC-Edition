@@ -607,7 +607,8 @@ void Item::initItems() {
     porkRaw = (new ItemFood(63, 3, 0.3f, true))->setIconCoord(7, 5)->setItemName("porkchopRaw");
     porkCooked = (new ItemFood(64, 8, 0.8f, true))->setIconCoord(8, 5)->setItemName("porkchopCooked");
     painting = (new ItemHangingEntity(65, ItemHangingEntity::TYPE_PAINTING))->setIconCoord(10, 1)->setItemName("painting");
-    appleGold = (new ItemAppleGold(66, 4, 1.2f, false))->setAlwaysEdible()->setIconCoord(11, 0)->setItemName("appleGold");
+    // Java 1.6.4 Item.appleGold: Regeneration II (amp 1, 1.5.2 had amp 0) for 5 s; the port had lost this effect.
+    appleGold = (new ItemAppleGold(66, 4, 1.2f, false))->setAlwaysEdible()->setPotionEffect(Potion::regeneration->id, 5, 1, 1.0f)->setIconCoord(11, 0)->setItemName("appleGold");
     sign = (new ItemSign(67))->setIconCoord(10, 2)->setItemName("sign");
     doorWood = (new ItemDoor(68, Material::wood))->setIconCoord(11, 2)->setItemName("doorWood");
     bucketEmpty = (new ItemBucket(69, 0))->setIconCoord(10, 4)->setItemName("bucket");
