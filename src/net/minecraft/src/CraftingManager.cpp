@@ -132,7 +132,8 @@ CraftingManager::CraftingManager()
 	addRecipe(new ItemStack(Block::stairsStoneBrickSmooth, 4), { "#  ", "## ", "###", '#', Block::stoneBrick });
 	addRecipe(new ItemStack(Block::stairsNetherBrick, 4),     { "#  ", "## ", "###", '#', Block::netherBrick });
 	addRecipe(new ItemStack(Item::painting, 1),               { "###", "#X#", "###", '#', Item::stick, 'X', Block::cloth });
-	addRecipe(new ItemStack(Item::appleGold, 1, 0),           { "###", "#X#", "###", '#', Item::goldNugget, 'X', Item::appleRed });
+	// Java 1.6.4 CraftingManager: the golden apple went from 8 nuggets (1.5.2) to 8 gold ingots.
+	addRecipe(new ItemStack(Item::appleGold, 1, 0),           { "###", "#X#", "###", '#', Item::ingotGold, 'X', Item::appleRed });
 	// Java 1.5.2 CraftingManager.java:106 - Enchanted Golden Apple (damage 1, 8 blocks of gold).
 	addRecipe(new ItemStack(Item::appleGold, 1, 1),           { "###", "#X#", "###", '#', Block::blockGold, 'X', Item::appleRed });
 	addRecipe(new ItemStack(Block::lever, 1),                 { "X", "#", '#', Block::cobblestone, 'X', Item::stick });

@@ -26,8 +26,10 @@ void RecipesFood::addRecipes(CraftingManager *craftingmanager)
 	                                    { Block::pumpkin, Item::sugar, Item::egg });
 	craftingmanager->addShapelessRecipe(new ItemStack(Item::fermentedSpiderEye),
 	                                    { Item::spiderEye, Block::mushroomBrown, Item::sugar });
-	craftingmanager->addShapelessRecipe(new ItemStack(Item::speckledMelon),
-	                                    { Item::melon, Item::goldNugget });
+	// Java 1.6.4 RecipesFood: the glistering melon became shaped, a melon slice ringed by 8 gold
+	// nuggets (1.5.2 was one nugget + slice, shapeless).
+	craftingmanager->addRecipe(new ItemStack(Item::speckledMelon),
+	                           { "###", "#X#", "###", '#', Item::goldNugget, 'X', Item::melon });
 	craftingmanager->addShapelessRecipe(new ItemStack(Item::blazePowder, 2),
 	                                    { Item::blazeRod });
 	craftingmanager->addShapelessRecipe(new ItemStack(Item::magmaCream),

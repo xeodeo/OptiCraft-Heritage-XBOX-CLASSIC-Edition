@@ -886,10 +886,11 @@ void initStaticRecipes()
         v.resultCount = 1;
         v.requiresWorkbench = true;
         v.gridWidth = 3; v.gridHeight = 3;
-        for (int i = 0; i < 9; ++i) v.gridItemIds[i] = (i == 4) ? ID_APPLE_RED : ID_GOLD_NUGGET;
+        // Java 1.6.4: 8 gold ingots around the apple (1.5.2 used nuggets).
+        for (int i = 0; i < 9; ++i) v.gridItemIds[i] = (i == 4) ? ID_APPLE_RED : ID_GOLD_INGOT;
         v.ingredientCount = 2;
         v.ingredients[0] = {ID_APPLE_RED, 1, -1};
-        v.ingredients[1] = {ID_GOLD_NUGGET, 8, -1};
+        v.ingredients[1] = {ID_GOLD_INGOT, 8, -1};
     }
     // G3: Bowl & Mushroom Stew
     {
