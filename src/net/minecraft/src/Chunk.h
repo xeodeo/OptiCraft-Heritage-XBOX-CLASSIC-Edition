@@ -185,6 +185,9 @@ public:
 	PlatformEntityQueryCache<Entity> *entityQueryCaches[SECTION_COUNT];
 #endif
 	bool isTerrainPopulated;
+	// Java 1.6.4 Chunk.inhabitedTime: ticks players have spent near this chunk (NBT "InhabitedTime"),
+	// read by World::getTensionFactorForBlock. 1.5.2 ignores the extra tag, so shared saves still open.
+	long_t inhabitedTime = 0;
 	bool isModified;
 	bool runtimeSaveRequired;
 	// Set instead of calling generateSkylightMap() immediately when the write

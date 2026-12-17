@@ -3,6 +3,7 @@
 #include "ChunkCoordinates.h"
 #include "EntityAITasks.h"
 #include "EntityLivingBase.h"
+#include "EntityLivingData.h"
 
 class EntityBodyHelper;
 class EntityJumpHelper;
@@ -156,16 +157,29 @@ public:
 	static const float pickUpLootProbability[4];
 
 	virtual void initCreature() {}
+	// Java 1.6.4 EntityLiving.onSpawnWithEgg(EntityLivingData): natural spawns, spawn eggs and spawners
+	// call this; a pack passes the same `data` to every member (zombie babies/villagers and spider
+	// effects come in groups). The base adds the random follow-range bonus and then runs the 1.5.2-style
+	// initCreature() that most mobs still override; zombie and spider override this instead.
+	virtual void onSpawnWithEgg(EntityLivingData &data);
+	void onSpawnWithEgg() { EntityLivingData none; onSpawnWithEgg(none); }
 
 protected:
+	// Java 1.6.4 EntityLiving.onSpawnWithEgg body: followRange "Random spawn bonus", gaussian * 5 % (op 1).
+	void applyRandomSpawnBonus();
+	// Java 1.6.4 zombie/skeleton onSpawnWithEgg: on October 31 (world.getCurrentDate(), the local clock),
+	// 25 % put on a pumpkin (10 % of those a jack o'lantern) that never drops.
+	void tryHalloweenPumpkin();
 	virtual void addRandomArmor();
 	virtual void enchantEquipment();
 	void dropEquipment(bool recentlyHitByPlayer, int_t lootingLevel) override;
 
+	// Java 1.6.4 makes livingSoundTime public: EntityVillager resets it when it says yes/no.
+	int_t livingSoundTime;
+
 private:
 	float updateRotation(float f, float f1, float f2);
 
-	int_t livingSoundTime;
 	EntityLookHelper *lookHelper;
 	EntityMoveHelper *moveHelper;
 	EntityJumpHelper *jumpHelper;

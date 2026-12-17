@@ -132,11 +132,14 @@ Entity *ItemMonsterPlacer::spawnCreatureEntity(World *world, int_t entityId, dou
 
     EntityLiving *living = static_cast<EntityLiving *>(entity);
     living->setLocationAndAngles(x, y, z, world->rand.nextFloat() * 360.0f, 0.0f);
-    living->initCreature();
+    living->onSpawnWithEgg(); // Java 1.6.4: onSpawnWithEgg(null)
     bool spawned = world->spawnEntityInWorld(living);
     living->playLivingSound();
     if (!spawned)
     {
+        // onSpawnWithEgg may have mounted a spider jockey's skeleton (already in the world) on it.
+        if (living->riddenByEntity != nullptr)
+            living->riddenByEntity->mountEntity(nullptr);
         delete living;
         return nullptr;
     }

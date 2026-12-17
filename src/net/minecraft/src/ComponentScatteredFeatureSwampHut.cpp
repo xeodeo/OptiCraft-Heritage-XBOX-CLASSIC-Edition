@@ -86,7 +86,7 @@ bool ComponentScatteredFeatureSwampHut::addComponentParts(World *world, Random &
 			                            static_cast<double>(witchY),
 			                            static_cast<double>(witchZ) + 0.5,
 			                            0.0f, 0.0f);
-			witch->initCreature();
+			witch->onSpawnWithEgg(); // Java 1.6.4: onSpawnWithEgg(null)
 			world->spawnEntityInWorld(witch);
 		}
 	}

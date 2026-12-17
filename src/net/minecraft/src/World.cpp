@@ -3874,6 +3874,36 @@ int_t World::getMoonPhase(float partialTicks)
     return worldProvider != nullptr ? worldProvider->getMoonPhase(worldInfo->getWorldTime(), partialTicks) : 0;
 }
 
+float World::getCurrentMoonPhaseFactor()
+{
+    // Java 1.6.4 WorldProvider.moonPhaseFactors, indexed by provider.getMoonPhase(worldTime).
+    static const float kMoonPhaseFactors[8] = { 1.0f, 0.75f, 0.5f, 0.25f, 0.0f, 0.25f, 0.5f, 0.75f };
+    const int_t phase = getMoonPhase(1.0f);
+    return kMoonPhaseFactors[((phase % 8) + 8) % 8];
+}
+
+float World::getLocationTensionFactor(double x, double y, double z)
+{
+    return getTensionFactorForBlock(MathHelper::floor_double(x), MathHelper::floor_double(y), MathHelper::floor_double(z));
+}
+
+float World::getTensionFactorForBlock(int_t x, int_t y, int_t z)
+{
+    float tension = 0.0f;
+    const bool hard = difficultySetting == 3;
+    if (blockExists(x, y, z))
+    {
+        const float moon = getCurrentMoonPhaseFactor();
+        Chunk *chunk = getChunkFromBlockCoords(x, z);
+        const float inhabited = chunk != nullptr ? static_cast<float>(chunk->inhabitedTime) / 3600000.0f : 0.0f;
+        tension += MathHelper::clamp_float(inhabited, 0.0f, 1.0f) * (hard ? 1.0f : 0.75f);
+        tension += moon * 0.25f;
+    }
+    if (difficultySetting < 2)
+        tension *= static_cast<float>(difficultySetting) / 2.0f;
+    return MathHelper::clamp_float(tension, 0.0f, hard ? 1.5f : 1.0f);
+}
+
 float World::getCelestialAngleRadians(float partialTicks)
 {
     return getCelestialAngle(partialTicks) * 3.14159265358979323846f * 2.0f;
@@ -6022,6 +6052,45 @@ void World::setAllowedSpawnTypes(bool hostile, bool peaceful)
 }
 
 
+void World::increaseInhabitedTime(long_t ticks)
+{
+    // Java 1.6.4 PlayerInstance.increaseInhabitedTime: every chunk a player has in view gains the world
+    // time that passed while watched (the server's PlayerManager does it per chunk). Here: every 200
+    // ticks, chunks within 8 of any player gain 200, counted once even when two split-screen players
+    // see the same chunk. No memory per chunk beyond the saved long.
+    const int_t radius = 8;
+    for (size_t p = 0; p < playerEntities.size(); ++p)
+    {
+        EntityPlayer *player = playerEntities[p];
+        if (player == nullptr)
+            continue;
+        const int_t cx = MathHelper::floor_double(player->posX) >> 4;
+        const int_t cz = MathHelper::floor_double(player->posZ) >> 4;
+        for (int_t x = cx - radius; x <= cx + radius; ++x)
+        {
+            for (int_t z = cz - radius; z <= cz + radius; ++z)
+            {
+                bool seenBefore = false;
+                for (size_t q = 0; q < p && !seenBefore; ++q)
+                {
+                    EntityPlayer *other = playerEntities[q];
+                    if (other == nullptr)
+                        continue;
+                    const int_t ox = MathHelper::floor_double(other->posX) >> 4;
+                    const int_t oz = MathHelper::floor_double(other->posZ) >> 4;
+                    seenBefore = x >= ox - radius && x <= ox + radius && z >= oz - radius && z <= oz + radius;
+                }
+                if (!seenBefore && chunkExists(x, z))
+                {
+                    Chunk *chunk = getChunkFromChunkCoords(x, z);
+                    if (chunk != nullptr)
+                        chunk->inhabitedTime += ticks;
+                }
+            }
+        }
+    }
+}
+
 void World::tick()
 {
     if (worldInfo != nullptr && worldInfo->isHardcoreModeEnabled() && difficultySetting < 3)
@@ -6148,6 +6217,8 @@ void World::tick()
 
     worldInfo->incrementTotalWorldTime(totalTime);
     worldInfo->setWorldTime(time);
+    if (!multiplayerWorld && totalTime % 200LL == 0LL)
+        increaseInhabitedTime(200LL);
 #if PLATFORM_PROFILE_RENDER_PHASES
     platformPhaseStartNs = System::nanoTime();
 #endif

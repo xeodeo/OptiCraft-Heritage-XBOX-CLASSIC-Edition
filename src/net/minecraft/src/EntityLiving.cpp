@@ -2,9 +2,11 @@
 
 #include <algorithm>
 #include <cmath>
+#include <ctime>
 #include <vector>
 
 #include "AttributeInstance.h"
+#include "AttributeModifier.h"
 #include "BaseAttributeMap.h"
 #include "Block.h"
 #include "DataWatcher.h"
@@ -236,6 +238,37 @@ bool EntityLiving::hasHome() const
 int_t EntityLiving::getVerticalFaceSpeed()
 {
 	return 40;
+}
+
+void EntityLiving::applyRandomSpawnBonus()
+{
+	if (AttributeInstance *range = getEntityAttribute(SharedMonsterAttributes::followRange))
+		range->applyModifier(AttributeModifier("Random spawn bonus", rand.nextGaussian() * 0.05, 1));
+}
+
+void EntityLiving::tryHalloweenPumpkin()
+{
+	if (getCurrentItemOrArmor(4) != nullptr)
+		return;
+	const time_t now = time(nullptr);
+	const tm *date = localtime(&now);
+	// Calendar.MONTH + 1 == 10 && DAY_OF_MONTH == 31; tm_mon counts from 0 like Calendar.
+	if (date != nullptr && date->tm_mon + 1 == 10 && date->tm_mday == 31 && rand.nextFloat() < 0.25f)
+	{
+		Block *head = rand.nextFloat() < 0.1f ? Block::pumpkinLantern : Block::pumpkin;
+		if (head != nullptr)
+		{
+			setCurrentItemOrArmor(4, new ItemStack(head));
+			equipmentDropChances[4] = 0.0f;
+		}
+	}
+}
+
+void EntityLiving::onSpawnWithEgg(EntityLivingData &data)
+{
+	(void)data;
+	applyRandomSpawnBonus();
+	initCreature();
 }
 
 int_t EntityLiving::getTalkInterval()

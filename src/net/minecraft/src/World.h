@@ -388,6 +388,12 @@ public:
 	Vec3D *getBlockLightValue_do(Entity *entity, float f);
 	float getCelestialAngle(float f);
 	int_t getMoonPhase(float partialTicks);
+	// Java 1.6.4 World.getCurrentMoonPhaseFactor / getLocationTensionFactor / getTensionFactorForBlock:
+	// the 1.6.4 "regional difficulty" from the moon and the chunk's inhabitedTime (zombie loot pickup and
+	// leaders, skeleton loot pickup, spider effects).
+	float getCurrentMoonPhaseFactor();
+	float getLocationTensionFactor(double x, double y, double z);
+	float getTensionFactorForBlock(int_t x, int_t y, int_t z);
 	float getCelestialAngleRadians(float partialTicks);
 	Vec3D *drawClouds(float partialTicks);
 	float func_35464_b(float partialTicks);
@@ -445,6 +451,7 @@ public:
 	void setAllowedMobSpawns(bool flag, bool flag1);
 	void setNaturalMobSpawningEnabled(bool enabled);
 	virtual void tick();
+	void increaseInhabitedTime(long_t ticks);
 
 private:
 	void initCraftingStats();

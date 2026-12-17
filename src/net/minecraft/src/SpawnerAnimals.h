@@ -58,7 +58,7 @@ protected:
     static class ChunkPosition getRandomSpawningPointInChunk(World *world, int_t chunkX, int_t chunkZ);
 
 private:
-    static void creatureSpecificInit(EntityLiving *entity, World *world, float x, float y, float z);
+    static void creatureSpecificInit(EntityLiving *entity, World *world, float x, float y, float z, struct EntityLivingData &data);
 
     static JavaHashSet<ChunkCoordIntPair, SpawnerChunkHash, SpawnerChunkEqual> eligibleChunksForSpawning;
     static JavaHashSet<ChunkCoordIntPair, SpawnerChunkHash, SpawnerChunkEqual> interiorChunksForSpawning;

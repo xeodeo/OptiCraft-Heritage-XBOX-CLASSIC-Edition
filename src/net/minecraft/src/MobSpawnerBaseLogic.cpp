@@ -258,9 +258,12 @@ Entity *MobSpawnerBaseLogic::spawnEntityWithData(Entity *entity)
 	{
 		if (world != nullptr)
 		{
-			living->initCreature();
+			living->onSpawnWithEgg(); // Java 1.6.4: onSpawnWithEgg(null)
 			if (!world->entityJoinedWorld(entity))
 			{
+				// onSpawnWithEgg may have mounted a spider jockey's skeleton (already in the world) on it.
+				if (entity->riddenByEntity != nullptr)
+					entity->riddenByEntity->mountEntity(nullptr);
 				delete entity;
 				return nullptr;
 			}

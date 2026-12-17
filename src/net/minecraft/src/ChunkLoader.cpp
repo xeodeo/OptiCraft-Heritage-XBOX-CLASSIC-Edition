@@ -411,6 +411,7 @@ void ChunkLoader::storeChunkInCompound(Chunk *chunk, World *world, NBTTagCompoun
 		legacyHeightMap[(std::size_t)column] = (byte_t)std::min(chunk->heightMap[column], 255);
 	nbttagcompound->setByteArray("HeightMap", legacyHeightMap);
 	nbttagcompound->setBoolean("TerrainPopulated", chunk->isTerrainPopulated);
+	nbttagcompound->setLong("InhabitedTime", chunk->inhabitedTime); // Java 1.6.4 AnvilChunkLoader
 
 	chunk->hasEntities = false;
 	NBTTagList *nbttaglist = new NBTTagList();
@@ -566,6 +567,7 @@ Chunk *ChunkLoader::loadChunkBlocksFromCompound(World *world, NBTTagCompound *nb
 	}
 
 	chunk->isTerrainPopulated = nbttagcompound->getBoolean("TerrainPopulated");
+	chunk->inhabitedTime = nbttagcompound->getLong("InhabitedTime");
 
 	if (regenerateSkyLight)
 	{

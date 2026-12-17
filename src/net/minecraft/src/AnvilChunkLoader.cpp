@@ -406,6 +406,7 @@ void AnvilChunkLoader::writeChunkToLevel(Chunk *chunk, World *world, NBTTagCompo
     level->setLong("LastUpdate", world->getTotalWorldTime());
     level->setIntArray("HeightMap", std::vector<int_t>(chunk->heightMap, chunk->heightMap + 256));
     level->setBoolean("TerrainPopulated", chunk->isTerrainPopulated);
+    level->setLong("InhabitedTime", chunk->inhabitedTime); // Java 1.6.4 AnvilChunkLoader
 
     NBTTagList *sections = new NBTTagList();
     ExtendedBlockStorage **storage = chunk->getBlockStorageArray();
@@ -557,6 +558,7 @@ Chunk *AnvilChunkLoader::readChunkFromLevel(World *world, NBTTagCompound *level)
     const int_t z = level->getInteger("zPos");
     std::unique_ptr<Chunk> chunk(new Chunk(world, x, z));
     chunk->isTerrainPopulated = level->getBoolean("TerrainPopulated");
+    chunk->inhabitedTime = level->getLong("InhabitedTime");
 
     std::vector<int_t> heightMap = level->getIntArray("HeightMap");
     if (heightMap.size() == 256)

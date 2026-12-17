@@ -304,6 +304,8 @@ int_t SpawnerAnimals::performSpawning(World *world, bool spawnHostiles, bool spa
                     // from Mojang 1.16.5 NaturalSpawner: one SpawnGroupData per pack.
                     int_t groupFinalized = 0;
                     const int_t packId = nextSpawnPackId();
+                    // Java 1.6.4 findChunksForSpawning: one EntityLivingData per pack (var24).
+                    EntityLivingData packData;
 
                     for (int_t subAttempt = 0; subAttempt < 4; ++subAttempt)
                     {
@@ -354,7 +356,7 @@ int_t SpawnerAnimals::performSpawning(World *world, bool spawnHostiles, bool spa
                                 ++spawnedInGroup;
                                 spawnGroupIndex = groupFinalized++;
                                 currentPack = packId;
-                                creatureSpecificInit(entity, world, spawnX, spawnY, spawnZ);
+                                creatureSpecificInit(entity, world, spawnX, spawnY, spawnZ, packData);
                                 currentPack = 0;
                                 spawnGroupIndex = -1;
 #if PLATFORM_MOB_SPAWN_INTERVAL_TICKS > 1 || PLATFORM_MAX_LIVE_MOBS < 0x7fffffff
@@ -436,6 +438,7 @@ void SpawnerAnimals::performWorldGenSpawning(World *world, BiomeGenBase *biome,
         const int_t originZ = spawnZ;
         // Java 1.6.4 performWorldGenSpawning: one EntityLivingData per group.
         const int_t packId = nextSpawnPackId();
+        EntityLivingData groupData;
 
         for (int_t member = 0; member < groupCount; ++member)
         {
@@ -459,7 +462,7 @@ void SpawnerAnimals::performWorldGenSpawning(World *world, BiomeGenBase *biome,
                             if (world->spawnEntityInWorld(entity))
                             {
                                 currentPack = packId;
-                                creatureSpecificInit(entity, world, fx, fy, fz);
+                                creatureSpecificInit(entity, world, fx, fy, fz, groupData);
                                 currentPack = 0;
                                 spawned = true;
                             }
@@ -518,35 +521,17 @@ bool SpawnerAnimals::canCreatureTypeSpawnAtLocation(const EnumCreatureType &type
 int_t SpawnerAnimals::spawnGroupIndex = -1;
 int_t SpawnerAnimals::currentPack = 0;
 
-void SpawnerAnimals::creatureSpecificInit(EntityLiving *entity, World *world, float x, float y, float z)
+void SpawnerAnimals::creatureSpecificInit(EntityLiving *entity, World *world, float x, float y, float z, EntityLivingData &data)
 {
+    // Java 1.6.4 SpawnerAnimals only calls entity.onSpawnWithEgg(data). The spider jockey, sheep fleece and
+    // ocelot kittens that used to be rolled here live in those mobs' own onSpawnWithEgg/initCreature, as in
+    // 1.6.4 (this file rolled the sheep and the kittens a second time on top of initCreature).
+    (void)world;
+    (void)x;
+    (void)y;
+    (void)z;
     if (entity != nullptr)
-        entity->initCreature();
-    if (dynamic_cast<EntitySpider *>(entity) != nullptr && world->rand.nextInt(100) == 0)
-    {
-        EntitySkeleton *skeleton = new EntitySkeleton(world);
-        skeleton->setLocationAndAngles((double)x, (double)y, (double)z, entity->rotationYaw, 0.0f);
-        if (world->entityJoinedWorld(skeleton))
-            skeleton->mountEntity(entity);
-        else
-            delete skeleton;
-    }
-    else if (EntitySheep *sheep = dynamic_cast<EntitySheep *>(entity))
-    {
-        sheep->setFleeceColor(EntitySheep::getRandomFleeceColor(world->rand));
-    }
-    else if (dynamic_cast<EntityOcelot *>(entity) != nullptr && world->rand.nextInt(7) == 0)
-    {
-        for (int_t kitten = 0; kitten < 2; ++kitten)
-        {
-            EntityOcelot *ocelot = new EntityOcelot(world);
-            ocelot->setLocationAndAngles(static_cast<double>(x), static_cast<double>(y), static_cast<double>(z),
-                                         entity->rotationYaw, 0.0f);
-            ocelot->setGrowingAge(-24000);
-            if (!world->spawnEntityInWorld(ocelot))
-                delete ocelot;
-        }
-    }
+        entity->onSpawnWithEgg(data);
 }
 
 bool SpawnerAnimals::performSleepSpawning(World *world, std::vector<EntityPlayer*> &playerList)
@@ -627,8 +612,9 @@ bool SpawnerAnimals::performSleepSpawning(World *world, std::vector<EntityPlayer
                         entityJoined = world->entityJoinedWorld(entity);
                         if (entityJoined)
                         {
+                            EntityLivingData noData;
                             creatureSpecificInit(entity, world,
-                                (float)bedPos->x + 0.5f, (float)bedPos->y, (float)bedPos->z + 0.5f);
+                                (float)bedPos->x + 0.5f, (float)bedPos->y, (float)bedPos->z + 0.5f, noData);
 
                             player->wakeUpPlayer(true, false, false);
                             entity->playLivingSound();
