@@ -84,8 +84,9 @@ bool EntityLiving::allowLeashing()
 bool EntityLiving::interactFirstLeash(EntityPlayer *player)
 {
 	// Java 1.6.4 runs interactFirst on the client too (prediction; the server confirms with
-	// Packet39). Only on protocol 78: with a 61 server it would leave a phantom lead.
-	if (player == nullptr || worldObj == nullptr || (worldObj->multiplayerWorld && !Packet::isWire78()))
+	// Packet39). Only on protocol 78 or a translator with leads (1.8+ servers predict it
+	// the same way): with a 61 server it would leave a phantom lead.
+	if (player == nullptr || worldObj == nullptr || (worldObj->multiplayerWorld && !Packet::hasHorseWire()))
 		return false;
 	if (getLeashed() && getLeashedToEntity() == player)
 	{

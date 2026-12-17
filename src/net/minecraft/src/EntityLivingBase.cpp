@@ -1,4 +1,6 @@
 #include "EntityLivingBase.h"
+#include "EntityPlayerSP.h"
+#include "Packet.h"
 #include "mods/adminmode/AdminHooks.h"
 
 #include <algorithm>
@@ -82,8 +84,16 @@ static_assert((kRemoteLivingPhysicsDivisor & (kRemoteLivingPhysicsDivisor - 1U))
 
 bool isRemoteMultiplayerLiving(const EntityLivingBase *entity)
 {
-	return entity != nullptr && entity->worldObj != nullptr &&
-		entity->worldObj->multiplayerWorld && entity->isMultiplayerEntity;
+	if (entity == nullptr || entity->worldObj == nullptr ||
+	    !entity->worldObj->multiplayerWorld || !entity->isMultiplayerEntity)
+		return false;
+	// A horse this client drives (1.9+ server through a translator, see
+	// Packet::clientDrivesVehicle) is simulated here like the player itself: with its
+	// physics only every 4th tick it crawled at a quarter of its speed.
+	if (Packet::clientDrivesVehicle() && entity->riddenByEntity != nullptr &&
+	    dynamic_cast<EntityPlayerSP *>(entity->riddenByEntity) != nullptr)
+		return false;
+	return true;
 }
 
 bool isRemoteLivingPhysicsTick(const EntityLivingBase *entity, int_t tick)

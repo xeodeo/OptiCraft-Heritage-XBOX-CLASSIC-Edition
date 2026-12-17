@@ -213,6 +213,10 @@ const signed char *proto61LivingMetadataRemap(Entity *entity)
         16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31};
     if (Packet::isWire78())
         return nullptr;
+    // A translator that delivers horses (Packet::hasHorseWire) writes their metadata in the
+    // 1.6.4 layout (health float in 6, name in 10/11): 1.5.2 had no horse to imitate.
+    if (Packet::hasHorseWire() && dynamic_cast<EntityHorse *>(entity) != nullptr)
+        return nullptr;
     return entity != nullptr && entity->isLiving() ? kRemap : nullptr;
 }
 
@@ -476,8 +480,10 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
     else if (packet->type == 77)
     {
         // Java 1.6.4 (protocol 78): lead knot on a fence post, sent in block coordinates.
-        entity = new EntityLeashKnot(worldClient,
-                                     static_cast<int>(posX), static_cast<int>(posY), static_cast<int>(posZ));
+        // floor as Java (MathHelper.floor_double): a plain cast put knots at negative
+        // coordinates one block off, away from the fence.
+        entity = new EntityLeashKnot(worldClient, MathHelper::floor_double(posX),
+                                     MathHelper::floor_double(posY), MathHelper::floor_double(posZ));
         packet->throwerEntityId = 0;
     }
     

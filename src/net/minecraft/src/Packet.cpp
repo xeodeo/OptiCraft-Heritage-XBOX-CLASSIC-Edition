@@ -102,6 +102,8 @@ std::set<int_t> Packet::serverPacketIdList;
 std::map<int_t, std::unique_ptr<PacketCounter>> Packet::packetStats;
 int_t Packet::totalPacketsCount = 0;
 volatile int_t Packet::currentWireProtocol = 61;
+volatile bool Packet::translatorHorses = false;
+volatile bool Packet::translatorDrivesVehicle = false;
 
 namespace
 {

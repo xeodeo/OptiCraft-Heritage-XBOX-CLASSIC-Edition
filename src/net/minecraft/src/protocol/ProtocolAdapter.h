@@ -69,6 +69,12 @@ public:
 	// initial configuration payloads or initial chunks.
 	virtual bool suppressTimeoutKick() const { return false; }
 
+	// Horses through this translator (encargo 212, see Packet::hasHorseWire):
+	// 0 = none (the 61 dialect only), 1 = horses, leads and horse inventory with a server
+	// that moves the mount itself (1.7/1.8), 2 = the same with a 1.9+ server, where the
+	// client drives the mount and the translator sends Vehicle Move.
+	virtual int horseWire() const { return 0; }
+
 	// Flush/keepalive hook driven once per tick if needed by UDP transports.
 	virtual void tick() {}
 };

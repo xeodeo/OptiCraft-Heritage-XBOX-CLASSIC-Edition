@@ -6,6 +6,8 @@
 #include "client/Minecraft.h"
 #include "Container.h"
 #include "DamageSource.h"
+#include "EntityBoat.h"
+#include "EntityHorse.h"
 #include "EntityItem.h"
 #include "GuiIngame.h"
 #include "InventoryPlayer.h"
@@ -79,12 +81,30 @@ void EntityClientPlayerMP::sendMotionUpdates()
 	// Java 1.6.4 EntityClientPlayerMP.onUpdate (protocol 78): while riding, only the look
 	// and the raw inputs go up. The server moves the horse/pig/boat/minecart from them and
 	// dismounts on sneak; no position packets and no sprint/sneak actions are sent.
-	if (Packet::isWire78() && ridingEntity != nullptr)
+	// Translators that deliver horses (Packet::hasHorseWire) get the same packets: 1.8+
+	// servers read Steer Vehicle like the 1.6.4 server reads Packet27.
+	if (Packet::hasHorseWire() && ridingEntity != nullptr)
 	{
 		sendQueue->addToSendQueue(new Packet12PlayerLook(rotationYaw, rotationPitch, onGround));
 		const bool jump = movementInput != nullptr && movementInput->jump;
 		const bool sneak = movementInput != nullptr && movementInput->sneak;
-		sendQueue->addToSendQueue(new Packet27PlayerInput(moveStrafing, moveForward, jump, sneak));
+		Packet27PlayerInput *input = new Packet27PlayerInput(moveStrafing, moveForward, jump, sneak);
+		// 1.9+ server: it no longer moves a mount ridden by a player; the vanilla client
+		// simulates horses and boats and sends Vehicle Move. This client simulates them
+		// too (EntityHorse::moveEntityWithHeading, EntityBoat already does), and the
+		// translator turns this position into Vehicle Move.
+		if (Packet::clientDrivesVehicle() &&
+		    (dynamic_cast<EntityHorse *>(ridingEntity) != nullptr || dynamic_cast<EntityBoat *>(ridingEntity) != nullptr))
+		{
+			input->hasVehiclePos = true;
+			input->vehicleX = ridingEntity->posX;
+			input->vehicleY = ridingEntity->boundingBox != nullptr ? ridingEntity->boundingBox->minY : ridingEntity->posY;
+			input->vehicleZ = ridingEntity->posZ;
+			input->vehicleYaw = ridingEntity->rotationYaw;
+			input->vehiclePitch = ridingEntity->rotationPitch;
+			input->vehicleOnGround = ridingEntity->onGround;
+		}
+		sendQueue->addToSendQueue(input);
 		// Logged on change only: a stuck sneak here would throw the player off every mount.
 		static int s_lastInputBits = -1;
 		const int bits = (jump ? 1 : 0) | (sneak ? 2 : 0);
@@ -193,15 +213,22 @@ void EntityClientPlayerMP::flushMotionUpdatesForWorldTick()
 // server applies it (EntityHorse.setJumpPower); protocol 61 has no field for it.
 void EntityClientPlayerMP::func_110318_g()
 {
-	if (Packet::isWire78())
-		sendQueue->addToSendQueue(new Packet19EntityAction(this, 6, static_cast<int_t>(getHorseJumpPower() * 100.0f)));
+	if (!Packet::hasHorseWire())
+		return;
+	const int_t power = static_cast<int_t>(getHorseJumpPower() * 100.0f);
+	sendQueue->addToSendQueue(new Packet19EntityAction(this, 6, power));
+	// A 1.9+ server leaves the jump to the client that drives the horse (Java 1.9+
+	// EntityPlayerSP also calls setJumpPower locally); the packet only tells the server.
+	if (Packet::clientDrivesVehicle())
+		if (EntityHorse *horse = dynamic_cast<EntityHorse *>(ridingEntity))
+			horse->setJumpPower(power);
 }
 
 // Java 1.6.4 EntityClientPlayerMP.func_110322_i: ask the server for the horse inventory; it
 // answers with Packet100 type 11.
 void EntityClientPlayerMP::func_110322_i()
 {
-	if (Packet::isWire78())
+	if (Packet::hasHorseWire())
 		sendQueue->addToSendQueue(new Packet19EntityAction(this, 7));
 }
 

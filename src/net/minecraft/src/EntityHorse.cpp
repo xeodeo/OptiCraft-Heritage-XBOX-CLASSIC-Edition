@@ -380,8 +380,9 @@ bool EntityHorse::handleInventoryKeyWhileRiding(EntityPlayer *player)
 	{
 		// Java 1.6.4 Minecraft.runTick: on a horse the key always goes to func_110322_i
 		// (Packet19 action 7 on protocol 78). A 1.5.2-dialect server knows no horse
-		// inventory, so there the normal inventory opens as before.
-		if (!Packet::isWire78())
+		// inventory, so there the normal inventory opens as before. Translators that
+		// deliver horses (1.8+ servers) answer Packet19 action 7 like a 1.6.4 server.
+		if (!Packet::hasHorseWire())
 			return false;
 		if (EntityPlayerSP *sp = dynamic_cast<EntityPlayerSP *>(player))
 			sp->func_110322_i();
@@ -1163,6 +1164,13 @@ void EntityHorse::moveEntityWithHeading(float strafe, float forward)
 		return;
 	}
 
+	// A 1.9+ server (through a translator) does not move a horse ridden by a player: the
+	// client that rides it simulates it, as single player does, and sends Vehicle Move
+	// (Packet::clientDrivesVehicle). Only this client's own player; a horse ridden by
+	// someone else keeps following the server.
+	const bool drivenHere = !worldObj->multiplayerWorld ||
+	                        (Packet::clientDrivesVehicle() && dynamic_cast<EntityPlayerSP *>(rider) != nullptr);
+
 	// Steered by the rider: face where the rider looks, walk with its stick.
 	prevRotationYaw = rotationYaw = rider->rotationYaw;
 	rotationPitch = rider->rotationPitch * 0.5f;
@@ -1204,7 +1212,7 @@ void EntityHorse::moveEntityWithHeading(float strafe, float forward)
 
 	stepHeight = 1.0f;
 	jumpMovementFactor = getAIMoveSpeed() * 0.1f;
-	if (!worldObj->multiplayerWorld)
+	if (drivenHere)
 	{
 		EntityAnimal::setAIMoveSpeed(static_cast<float>(getEntityAttribute(SharedMonsterAttributes::movementSpeed)->getAttributeValue()));
 		EntityAnimal::moveEntityWithHeading(strafe, forward);
@@ -1219,8 +1227,8 @@ void EntityHorse::moveEntityWithHeading(float strafe, float forward)
 	// Java animates the legs again here. On the 1.6.4 client (what the player
 	// sees) the super call above does not run, so this is the only update; in
 	// single player here the super call already did it and doing it twice
-	// would make the legs run double speed.
-	if (worldObj->multiplayerWorld)
+	// would make the legs run double speed. The same when this client drives it.
+	if (!drivenHere)
 	{
 		field_705_Q = field_704_R;
 		const double dx = posX - prevPosX;

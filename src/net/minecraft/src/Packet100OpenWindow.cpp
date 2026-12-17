@@ -11,7 +11,7 @@ void Packet100OpenWindow::readPacketData(std::istream &is)
 	slotsCount = IOUtil::readUnsignedByte(is);
 	// Java 1.5.2 (proto 61, Packet100OpenWindow.java:35): whether windowTitle is custom/localized.
 	useProvidedWindowTitle = IOUtil::readBoolean(is);
-	if (Packet::isWire78() && inventoryType == 11)
+	if (Packet::hasHorseWire() && inventoryType == 11)
 		entityId = IOUtil::readInt(is);
 }
 
@@ -22,7 +22,7 @@ void Packet100OpenWindow::writePacketData(std::ostream &os)
 	writeString(windowTitle, os);
 	IOUtil::writeByte(os, slotsCount & 0xff);
 	IOUtil::writeBoolean(os, useProvidedWindowTitle);
-	if (Packet::isWire78() && inventoryType == 11)
+	if (Packet::hasHorseWire() && inventoryType == 11)
 		IOUtil::writeInt(os, entityId);
 }
 
@@ -33,5 +33,5 @@ void Packet100OpenWindow::processPacket(NetHandler &nethandler)
 
 int_t Packet100OpenWindow::getPacketSize()
 {
-	return ((Packet::isWire78() && inventoryType == 11) ? 8 : 4) + String::utf16Length(windowTitle);
+	return ((Packet::hasHorseWire() && inventoryType == 11) ? 8 : 4) + String::utf16Length(windowTitle);
 }

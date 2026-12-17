@@ -201,10 +201,21 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 	// threads start and before ThreadConnectToServer queues the first packet.
 	Packet::setWireProtocol(
 	    protocolVersion == protocol::kNativeProtocol ? protocol::kNativeProtocol : protocol::kNative152Protocol);
+	// The 1.12.2 translator and the Java adapters that know horses add the 78 horse fields
+	// on top of 61 (Packet::hasHorseWire); native servers, Bedrock and pre-Netty do not.
+	{
+		int horseWire = 0;
+		if (translatorConn != nullptr)
+			horseWire = 2; // 1.12.2: the client drives the mount (Vehicle Move)
+		else if (protocolAdapter_ != nullptr)
+			horseWire = protocolAdapter_->horseWire();
+		Packet::setTranslatorHorses(horseWire != 0, horseWire == 2);
+	}
 
 	const long freeAfterKb = platformHeapFreeKb();
-	MC_LOG_INFO("proto", "connect ready: proto=%d mode=%s wire=%d freeRamKb=%ld deltaKb=%ld\n",
-	            static_cast<int>(protocolVersion), modeLabel, static_cast<int>(Packet::wireProtocol()), freeAfterKb,
+	MC_LOG_INFO("proto", "connect ready: proto=%d mode=%s wire=%d horses=%d/%d freeRamKb=%ld deltaKb=%ld\n",
+	            static_cast<int>(protocolVersion), modeLabel, static_cast<int>(Packet::wireProtocol()),
+	            Packet::hasHorseWire() ? 1 : 0, Packet::clientDrivesVehicle() ? 1 : 0, freeAfterKb,
 	            (freeBeforeKb >= 0 && freeAfterKb >= 0) ? (freeAfterKb - freeBeforeKb) : 0L);
 
 #if PLATFORM_WII || PLATFORM_PS2 || PLATFORM_XBOX

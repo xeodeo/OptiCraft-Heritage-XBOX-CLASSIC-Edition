@@ -56,6 +56,25 @@ public:
 	static void setWireProtocol(int_t proto) { currentWireProtocol = proto; }
 	static bool isWire78() { return currentWireProtocol >= 78; }
 
+	// Horses through a translator (encargo 212). Translators keep the 61 dialect (their
+	// byte emitters, the 61 metadata remap, short health...), but a 1.8+ server has horses,
+	// leads and a horse inventory, which only the 78 fields can carry. A translator that
+	// delivers them turns this on: Packet19 then carries the jump power, Packet39 the lead
+	// byte, Packet100 type 11 the horse id, horses skip the 61 metadata remap (the
+	// translator writes the 1.6.4 layout, there is no 1.5.2 horse) and the client sends
+	// Packet27 while riding. The translator emits/parses those bytes itself, so both ends
+	// stay in this process; nothing reaches a 61 server.
+	// clientDrivesVehicle: 1.9+ servers no longer move a mount ridden by a player (the
+	// vanilla client simulates it and sends Vehicle Move), so the client runs the horse and
+	// boat physics itself and Packet27 also carries the vehicle position.
+	static bool hasHorseWire() { return currentWireProtocol >= 78 || translatorHorses; }
+	static bool clientDrivesVehicle() { return translatorHorses && translatorDrivesVehicle; }
+	static void setTranslatorHorses(bool horses, bool clientDrives)
+	{
+		translatorHorses = horses;
+		translatorDrivesVehicle = horses && clientDrives;
+	}
+
 public:
 	bool isChunkDataPacket;
 	long_t creationTimeMillis;
@@ -68,4 +87,6 @@ private:
 	static std::map<int_t, std::unique_ptr<PacketCounter>> packetStats;
 	static int_t totalPacketsCount;
 	static volatile int_t currentWireProtocol;
+	static volatile bool translatorHorses;
+	static volatile bool translatorDrivesVehicle;
 };

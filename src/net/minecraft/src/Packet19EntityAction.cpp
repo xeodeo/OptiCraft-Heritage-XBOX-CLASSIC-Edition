@@ -20,7 +20,7 @@ void Packet19EntityAction::readPacketData(std::istream &is)
 {
 	entityId = IOUtil::readInt(is);
 	state = IOUtil::readByte(is);
-	if (Packet::isWire78())
+	if (Packet::hasHorseWire())
 		auxData = IOUtil::readInt(is);
 }
 
@@ -28,7 +28,7 @@ void Packet19EntityAction::writePacketData(std::ostream &os)
 {
 	IOUtil::writeInt(os, entityId);
 	IOUtil::writeByte(os, state);
-	if (Packet::isWire78())
+	if (Packet::hasHorseWire())
 		IOUtil::writeInt(os, auxData);
 }
 
@@ -39,5 +39,5 @@ void Packet19EntityAction::processPacket(NetHandler &nethandler)
 
 int_t Packet19EntityAction::getPacketSize()
 {
-	return Packet::isWire78() ? 9 : 5;
+	return Packet::hasHorseWire() ? 9 : 5;
 }

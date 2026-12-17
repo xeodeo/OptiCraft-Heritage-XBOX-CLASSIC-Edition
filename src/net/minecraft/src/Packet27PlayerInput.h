@@ -23,4 +23,11 @@ public:
 	float forward = 0.0f;  // field_111015_b
 	bool jump = false;     // field_111016_c
 	bool sneak = false;    // field_111014_d
+
+	// Translator only (never on a 78 wire): with a 1.9+ server the client drives the
+	// mount, and the translator turns this into Vehicle Move (see Packet::clientDrivesVehicle).
+	bool hasVehiclePos = false;
+	double vehicleX = 0.0, vehicleY = 0.0, vehicleZ = 0.0;
+	float vehicleYaw = 0.0f, vehiclePitch = 0.0f;
+	bool vehicleOnGround = false;
 };

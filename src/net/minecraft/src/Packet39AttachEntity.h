@@ -18,6 +18,6 @@ public:
 	int_t entityId = 0;
 	int_t vehicleEntityId = 0;
 	// Java 1.6.4 (protocol 78) attachState: 0 = ride, 1 = lead. Protocol 61 has no byte
-	// and only means riding.
+	// and only means riding; translators with horses add it (Packet::hasHorseWire).
 	int_t attachState = 0;
 };

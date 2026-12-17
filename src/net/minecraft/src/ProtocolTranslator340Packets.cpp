@@ -7,6 +7,7 @@
 #include <map>
 #include <mutex>
 #include "platform/Log.h"
+#include "protocol/HorseWire.h"
 
 #include <cmath>
 #include <cstdarg>
@@ -63,6 +64,9 @@ enum Clientbound : uint32_t
 	cRespawn = 0x35,
 	cEntityHeadLook = 0x36,
 	cEntityMetadata = 0x3C,
+	cAttachEntity = 0x3D, // 1.9+: leads only (riding is Set Passengers)
+	cVehicleMove = 0x29,
+	cEntityProperties = 0x4E,
 	cEntityVelocity = 0x3E,
 	cEntityEquipment = 0x3F,
 	cSetExperience = 0x40,
@@ -93,9 +97,11 @@ enum Serverbound : uint32_t
 	sPlayerPosition = 0x0D,
 	sPlayerPosLook = 0x0E,
 	sPlayerLook = 0x0F,
+	sVehicleMove = 0x10,
 	sPlayerAbilities = 0x13,
 	sPlayerDigging = 0x14,
 	sEntityAction = 0x15,
+	sSteerVehicle = 0x16,
 	sResourcePackStatus = 0x18,
 	sHeldItemChange = 0x1A,
 	sCreativeAction = 0x1B,
@@ -128,6 +134,7 @@ enum Native : uint8_t
 	nSleep = 0x11,
 	nAnimation = 0x12,
 	nEntityAction = 0x13,
+	nPlayerInput = 0x1B,   // Java 1.6.4 Packet27PlayerInput (translator horses)
 	nNamedEntitySpawn = 0x14,
 	nCollect = 0x16,
 	nVehicleSpawn = 0x17,
@@ -147,6 +154,7 @@ enum Native : uint8_t
 	nEffect = 0x29,
 	nRemoveEffect = 0x2A,
 	nExperience = 0x2B,
+	nAttributes = 0x2C,    // Java 1.6.4 Packet44UpdateAttributes (translator horses)
 	nMapChunk = 0x33,
 	nMultiBlock = 0x34,
 	nBlockChange = 0x35,
@@ -264,16 +272,106 @@ void wInt(Writer &w, int index, int32_t v)
 	w.u8(static_cast<uint8_t>((2 << 5) | index));
 	w.i32(v);
 }
+void wFloat(Writer &w, int index, float v)
+{
+	w.u8(static_cast<uint8_t>((3 << 5) | index));
+	w.f32(v);
+}
+
+// Horses (encargo 212). The 1.12 mob type and the bits that arrive in separate metadata
+// entries (flags, chest) are kept per entity: the 1.6.4 client wants them in one int.
+struct HorseInfo
+{
+	uint8_t mobType = 0;   // 1.12 entity type (100 horse, 31 donkey, 32 mule, 29, 28, 103)
+	uint8_t horseType = 0; // Java 1.6.4 EntityHorse type
+	uint8_t flags = 0;     // 1.12 AbstractHorse status byte
+	bool chested = false;
+};
+std::mutex g_horseLock;
+std::map<int32_t, HorseInfo> g_horseKinds;
+
+bool horseTypeFor(uint32_t mobType, uint8_t &horseType)
+{
+	using namespace protocol::horsewire;
+	switch (mobType)
+	{
+	case 100: horseType = kHorse; return true;
+	case 31: horseType = kDonkey; return true;
+	case 32: horseType = kMule; return true;
+	case 29: horseType = kZombieHorse; return true;
+	case 28: horseType = kSkeletonHorse; return true;
+	case 103: horseType = kMule; return true; // llama: no llama in 1.6.4, the nearest is a mule
+	default: return false;
+	}
+}
+
+bool horseInfoOf(int32_t eid, HorseInfo &out)
+{
+	std::lock_guard<std::mutex> g(g_horseLock);
+	auto it = g_horseKinds.find(eid);
+	if (it == g_horseKinds.end())
+		return false;
+	out = it->second;
+	return true;
+}
+
+void storeHorseInfo(int32_t eid, const HorseInfo &info)
+{
+	std::lock_guard<std::mutex> g(g_horseLock);
+	auto it = g_horseKinds.find(eid);
+	if (it != g_horseKinds.end())
+		it->second = info;
+}
+
+// 1.12 AbstractHorse metadata -> Java 1.6.4 EntityHorse slots (see protocol/HorseWire.h).
+// 7 health float, 13 status byte, 15 variant (horse) or chest (donkey/mule/llama),
+// 16 armor (horse only; llama strength otherwise).
+bool convertHorseEntry(Writer &w, HorseInfo &h, uint8_t index, uint32_t type, int32_t vInt, float vFloat)
+{
+	using namespace protocol::horsewire;
+	if (index == 7 && type == 2)
+	{
+		wFloat(w, kSlotHealth, vFloat);
+		return true;
+	}
+	if (index == 13 && type == 0)
+	{
+		h.flags = static_cast<uint8_t>(vInt);
+		wInt(w, kSlotFlags, flagsFromModern(h.flags, h.chested));
+		return true;
+	}
+	if (index == 15 && h.mobType == 100 && type == 1)
+	{
+		wInt(w, kSlotVariant, vInt);
+		return true;
+	}
+	if (index == 15 && h.mobType != 100 && type == 6)
+	{
+		h.chested = vInt != 0;
+		wInt(w, kSlotFlags, flagsFromModern(h.flags, h.chested));
+		return true;
+	}
+	if (index == 16 && h.mobType == 100 && type == 1)
+	{
+		wInt(w, kSlotArmor, vInt >= 0 && vInt <= 3 ? vInt : 0);
+		return true;
+	}
+	return false;
+}
 
 bool isAgeable(EntityKind k)
 {
-	return k == EntityKind::Ageable || k == EntityKind::Pig || k == EntityKind::Sheep ||
+	return k == EntityKind::Ageable || k == EntityKind::Horse || k == EntityKind::Pig || k == EntityKind::Sheep ||
 	       k == EntityKind::Wolf || k == EntityKind::Ocelot || k == EntityKind::Villager;
 }
 
-bool convertMetadata(Cursor &c, EntityKind kind, Writer &w, MetaHarvest &harvest)
+bool convertMetadata(Cursor &c, EntityKind kind, Writer &w, MetaHarvest &harvest, int32_t eid = 0)
 {
 	int written = 0;
+	HorseInfo horse;
+	const bool isHorse = kind == EntityKind::Horse && horseInfoOf(eid, horse);
+	if (isHorse)
+		wByte(w, protocol::horsewire::kSlotType, horse.horseType); // not in 1.12 metadata
 	for (;;)
 	{
 		const uint8_t index = c.u8();
@@ -334,7 +432,10 @@ bool convertMetadata(Cursor &c, EntityKind kind, Writer &w, MetaHarvest &harvest
 			continue;
 
 		const int before = static_cast<int>(w.b.size());
-		if (index == 0 && type == 0)
+		if (isHorse && convertHorseEntry(w, horse, index, type, vInt, vFloat))
+		{
+		}
+		else if (index == 0 && type == 0)
 			wByte(w, 0, vInt & 0x0F); // fire, sneak, (riding), sprint
 		else if (index == 1 && type == 1)
 			wShort(w, 1, vInt < 0 ? 0 : (vInt > 300 ? 300 : vInt)); // air
@@ -403,6 +504,8 @@ bool convertMetadata(Cursor &c, EntityKind kind, Writer &w, MetaHarvest &harvest
 		if (static_cast<int>(w.b.size()) != before)
 			written++;
 	}
+	if (isHorse)
+		storeHorseInfo(eid, horse);
 	w.u8(0x7F);
 	return true;
 }
@@ -414,17 +517,16 @@ struct MobPlan
 	EntityKind kind = EntityKind::Living;
 };
 
-std::mutex g_horseLock;
-std::map<int32_t, uint8_t> g_horseKinds;
-
 void setHorseKind(int32_t eid, uint32_t type)
 {
-	const bool horse = type == 100 || type == 31 || type == 32 || type == 28 || type == 29 || type == 103;
+	HorseInfo info;
+	const bool horse = horseTypeFor(type, info.horseType);
+	info.mobType = static_cast<uint8_t>(type);
 	std::lock_guard<std::mutex> g(g_horseLock);
 	if (horse)
 	{
 		if (g_horseKinds.size() < 512)
-			g_horseKinds[eid] = static_cast<uint8_t>(type);
+			g_horseKinds[eid] = info;
 	}
 	else
 		g_horseKinds.erase(eid);
@@ -458,8 +560,13 @@ MobPlan planMob(uint32_t t)
 	case 68: case 4: p.type = 94; break; // guardians -> squid
 	case 90: p.type = 90; p.kind = EntityKind::Pig; break;
 	case 91: p.type = 91; p.kind = EntityKind::Sheep; break;
-	case 92: case 28: case 29: case 31: case 32: case 100: case 103: case 102:
-		p.type = 92; p.kind = EntityKind::Ageable; break; // cow, horses, llama, polar bear
+	case 92: case 102:
+		p.type = 92; p.kind = EntityKind::Ageable; break; // cow, polar bear
+	case 100: case 31: case 32: case 29: case 28: case 103:
+		// The 1.6.4 engine has EntityHorse (100) with its type in metadata 19: horse,
+		// donkey, mule, zombie and skeleton horse. A llama shows as a mule (the user:
+		// "burro de 1.12 = burro normal"; it used to be a cow).
+		p.type = protocol::horsewire::kNativeHorseMobId; p.kind = EntityKind::Horse; break;
 	case 93: case 101: case 105: p.type = 93; p.kind = EntityKind::Ageable; break; // chicken, rabbit, parrot
 	case 94: p.type = 94; break;
 	case 95: p.type = 95; p.kind = EntityKind::Wolf; break;
@@ -515,6 +622,15 @@ void relMove(Session &s, ClientboundOut &out, int32_t eid, int16_t dx, int16_t d
 	{
 		t.yaw = yaw;
 		t.pitch = pitch;
+	}
+	if (eid == s.selfVehicle && (t.kind == EntityKind::Horse || t.kind == EntityKind::Boat))
+	{
+		// This client drives it (1.9+, Packet::clientDrivesVehicle): the server only echoes
+		// what we sent, late, and the client would rubber-band back to it.
+		t.nx = floorDiv128(t.x);
+		t.ny = floorDiv128(t.y);
+		t.nz = floorDiv128(t.z);
+		return;
 	}
 	const int32_t nx = floorDiv128(t.x), ny = floorDiv128(t.y), nz = floorDiv128(t.z);
 	const int32_t ddx = nx - t.nx, ddy = ny - t.ny, ddz = nz - t.nz;
@@ -1060,13 +1176,56 @@ bool translateServerbound(Session &s, uint8_t nativeId, const uint8_t *payload, 
 	{
 		c.i32();
 		const uint8_t action = c.u8();
-		if (action < 1 || action > 5)
+		// Java 1.6.4 adds the jump power after the action (Packet::hasHorseWire).
+		const int32_t aux = c.left >= 4 ? c.i32() : 0;
+		if (action < 1 || action > 7)
 			return false;
 		w.varint(static_cast<uint32_t>(s.entityId.load()));
-		w.varint(static_cast<uint32_t>(action - 1));
-		w.varint(0);
+		if (action == 6)
+		{
+			// Charged horse jump: START_RIDING_JUMP (5) with the boost 0..100.
+			w.varint(5);
+			w.varint(static_cast<uint32_t>(aux < 0 ? 0 : (aux > 100 ? 100 : aux)));
+		}
+		else
+		{
+			// 1..5 sneak/unsneak/bed/sprint/unsprint -> 0..4; 7 horse inventory -> OPEN_INVENTORY 7.
+			w.varint(action == 7 ? 7u : static_cast<uint32_t>(action - 1));
+			w.varint(0);
+		}
 		id = sEntityAction;
 		break;
+	}
+	case nPlayerInput:
+	{
+		// Java 1.6.4 Packet27 while riding -> Steer Vehicle (1 jump, 2 dismount), and with a
+		// horse or boat this client drives, then Vehicle Move, as the 1.12 client orders it
+		// (Rotation, Input, Vehicle Move: the server moves the mount from the last one).
+		const float strafe = c.f32();
+		const float forward = c.f32();
+		const bool jump = c.u8() != 0;
+		const bool sneak = c.u8() != 0;
+		const bool hasPos = c.left >= 1 && c.u8() != 0;
+		if (!c.ok)
+			return false;
+		w.f32(strafe);
+		w.f32(forward);
+		w.u8(static_cast<uint8_t>((jump ? 1 : 0) | (sneak ? 2 : 0)));
+		out.emplace_back(sSteerVehicle, std::move(w.b));
+		if (hasPos)
+		{
+			Writer v;
+			v.f64(c.f64());
+			v.f64(c.f64());
+			v.f64(c.f64());
+			v.f32(c.f32());
+			v.f32(c.f32());
+			(void)c.u8(); // on ground: 1.12 has no field for it
+			if (!c.ok)
+				return true;
+			out.emplace_back(sVehicleMove, std::move(v.b));
+		}
+		return true;
 	}
 	case nRespawn:
 		w.varint(0);
@@ -1261,6 +1420,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		s.dimension.store(dim);
 		s.entities.clear();
 		s.passengers.clear();
+		s.selfVehicle = -1;
 		s.windowKinds.clear();
 		{
 			std::lock_guard<std::mutex> g(g_horseLock);
@@ -1366,6 +1526,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		s.dimension.store(dim);
 		s.entities.clear();
 		s.passengers.clear();
+		s.selfVehicle = -1;
 		w.i32(dim);
 		w.u8(difficulty);
 		w.u8(mode == 1 || mode == 3 ? 1 : 0);
@@ -1553,8 +1714,14 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			thrower = (static_cast<int32_t>(bmeta & 0xF) << 16) | static_cast<int32_t>(bid & 0xFFFF);
 			break;
 		}
+		case 77:
+			// Lead knot on a fence (Java 1.6.4 Packet23 type 77, encargo 212). The client
+			// floors the position to the fence block. NetworkManager always turns on the
+			// horse fields (Packet::hasHorseWire) for this translator.
+			nativeType = 77;
+			break;
 		default:
-			return; // item frame, armor stand, leash knot...
+			return; // item frame, armor stand...
 		}
 		EntityTrack &t = track(s, eid, kind, x, y, z);
 		w.i32(eid);
@@ -1565,7 +1732,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		// Java 1.5.2 (proto 61, Packet23VehicleSpawn): pitch/yaw bytes precede throwerEntityId.
 		w.i8(pitch);
 		w.i8(yaw);
-		const bool projectile = nativeType >= 60 && nativeType != 70 && nativeType != 76;
+		const bool projectile = nativeType >= 60 && nativeType != 70 && nativeType != 76 && nativeType != 77;
 		if (projectile)
 			thrower = (nativeType == 60 || nativeType == 90) && data > 0 ? data : 1;
 		w.i32(thrower);
@@ -1623,7 +1790,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		w.i16(vy);
 		w.i16(vz);
 		MetaHarvest harvest;
-		if (!convertMetadata(c, plan.kind, w, harvest))
+		if (!convertMetadata(c, plan.kind, w, harvest, eid))
 			return;
 		push(out, nMobSpawn, w);
 		return;
@@ -1786,6 +1953,8 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		t.pitch = pitch;
 		if (t.pending)
 			return;
+		if (eid == s.selfVehicle && (t.kind == EntityKind::Horse || t.kind == EntityKind::Boat))
+			return; // driven by this client, see relMove
 		w.i32(eid);
 		w.i32(t.nx);
 		w.i32(t.ny);
@@ -1842,7 +2011,10 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 				Writer d;
 				d.i32(p);
 				d.i32(-1);
+				d.u8(0); // Java 1.6.4 Packet39 attachState 0 = ride (Packet::hasHorseWire)
 				push(out, nAttach, d);
+				if (p == s.entityId.load() && s.selfVehicle == vehicle)
+					s.selfVehicle = -1;
 			}
 		}
 		if (!now.empty())
@@ -1850,11 +2022,103 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 			Writer a;
 			a.i32(now[0]); // the native engine has one rider per vehicle
 			a.i32(vehicle);
+			a.u8(0);
 			push(out, nAttach, a);
 		}
+		for (int32_t q : now)
+			if (q == s.entityId.load())
+				s.selfVehicle = vehicle;
 		before = now;
 		if (before.empty())
 			s.passengers.erase(vehicle);
+		return;
+	}
+	case cAttachEntity:
+	{
+		// 1.9+ Attach Entity is the lead: the leashed mob and its holder (player or knot),
+		// -1 to untie. Java 1.6.4 Packet39 with attachState 1.
+		const int32_t leashed = c.i32();
+		const int32_t holder = c.i32();
+		if (!c.ok)
+			return;
+		w.i32(leashed);
+		w.i32(holder);
+		w.u8(1);
+		push(out, nAttach, w);
+		return;
+	}
+	case cVehicleMove:
+	{
+		// The server rejected our Vehicle Move (moved wrongly / too quickly): put the
+		// mount back where it says.
+		const double x = c.f64(), y = c.f64(), z = c.f64();
+		const float yaw = c.f32(), pitch = c.f32();
+		if (!c.ok || s.selfVehicle < 0)
+			return;
+		auto it = s.entities.find(s.selfVehicle);
+		if (it == s.entities.end())
+			return;
+		EntityTrack &t = it->second;
+		t.x = toFixed4096(x);
+		t.y = toFixed4096(y);
+		t.z = toFixed4096(z);
+		t.nx = toFixed32(x);
+		t.ny = toFixed32(y);
+		t.nz = toFixed32(z);
+		w.i32(s.selfVehicle);
+		w.i32(t.nx);
+		w.i32(t.ny);
+		w.i32(t.nz);
+		w.i8(static_cast<int8_t>(static_cast<int>(yaw * 256.0f / 360.0f)));
+		w.i8(static_cast<int8_t>(static_cast<int>(pitch * 256.0f / 360.0f)));
+		push(out, nTeleport, w);
+		return;
+	}
+	case cEntityProperties:
+	{
+		// Horses only: their speed, jump strength and max health (Java 1.6.4 Packet44).
+		// The player's own attributes stay as they were in the 61 dialect.
+		const int32_t eid = c.svarint();
+		const int32_t count = c.i32();
+		if (!c.ok || count < 0 || count > 64)
+			return;
+		auto it = s.entities.find(eid);
+		if (it == s.entities.end() || it->second.kind != EntityKind::Horse)
+			return;
+		Writer body;
+		int32_t kept = 0;
+		for (int32_t i = 0; i < count; i++)
+		{
+			const std::string key = c.strMc();
+			const double base = c.f64();
+			const uint32_t mods = c.varint();
+			if (!c.ok || mods > 64)
+				return;
+			const std::string name = protocol::horsewire::attributeName164(key);
+			Writer one;
+			one.str125(name, 64);
+			one.f64(base);
+			one.i16(static_cast<int16_t>(mods));
+			for (uint32_t m = 0; m < mods; m++)
+			{
+				one.i64(c.i64());
+				one.i64(c.i64());
+				one.f64(c.f64());
+				one.u8(c.u8());
+			}
+			if (!c.ok)
+				return;
+			if (name.empty())
+				continue;
+			body.raw(one.b);
+			kept++;
+		}
+		if (kept == 0)
+			return;
+		w.i32(eid);
+		w.i32(kept);
+		w.raw(body.b);
+		push(out, nAttributes, w);
 		return;
 	}
 	case cEntityMetadata:
@@ -1864,7 +2128,7 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		const EntityKind kind = it != s.entities.end() ? it->second.kind : EntityKind::Unknown;
 		MetaHarvest harvest;
 		w.i32(eid);
-		if (!convertMetadata(c, kind, w, harvest))
+		if (!convertMetadata(c, kind, w, harvest, eid))
 			return;
 		if (it != s.entities.end() && it->second.pending)
 		{
@@ -2011,6 +2275,29 @@ void translateClientbound(Session &s, uint32_t id, const uint8_t *payload, std::
 		const uint8_t slots = c.u8();
 		if (!c.ok)
 			return;
+		if (type == "EntityHorse")
+		{
+			// Horse/donkey/mule inventory (Java 1.6.4 Packet100 type 11 + horse entity id).
+			// Same slot order in both: saddle, armor, then the 15 chest slots.
+			const int32_t horseId = c.i32();
+			HorseInfo info;
+			if (!c.ok || !horseInfoOf(horseId, info))
+			{
+				Writer close;
+				close.u8(windowId);
+				s.inject(sCloseWindow, close);
+				return;
+			}
+			s.windowKinds[windowId] = 11;
+			w.u8(windowId);
+			w.u8(11);
+			w.str125(protocol::horsewire::windowTitleKey(info.horseType), 32);
+			w.u8(slots);
+			w.u8(0); // not provided: the client translates the entity.*.name key
+			w.i32(horseId);
+			push(out, nOpenWindow, w);
+			return;
+		}
 		int nativeType = -1;
 		if (type == "minecraft:chest" || type == "minecraft:container" || type == "minecraft:shulker_box")
 			nativeType = 0;
@@ -2529,7 +2816,7 @@ int horseKindOf(int entityId)
 {
 	std::lock_guard<std::mutex> g(g_horseLock);
 	auto it = g_horseKinds.find(entityId);
-	return it != g_horseKinds.end() ? it->second : 0;
+	return it != g_horseKinds.end() ? it->second.mobType : 0;
 }
 
 } // namespace translator340

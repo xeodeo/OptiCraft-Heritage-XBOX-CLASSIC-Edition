@@ -1048,9 +1048,11 @@ MappedItem mapPreFlatteningItemToNative(int16_t srcId, int16_t srcDamage, bool (
 		if (mi.id >= 0)
 			return mi;
 	}
-	// 1.5.2 native passthrough: blocks 123..158, items 256..409, NewFeatures 512..923, discs 2256..2267.
+	// 1.5.2 native passthrough: blocks 123..158, items 256..409 (and 417..421 when the 1.6.4
+	// engine has them), NewFeatures 512..923, discs 2256..2267.
 	if (nativeExists != nullptr &&
 	    ((srcId >= 123 && srcId <= 158) || (srcId >= 256 && srcId <= 409) ||
+	     (srcId >= 417 && srcId <= 421) || // 1.6.4: horse armor, lead, name tag (same ids)
 	     (srcId >= 512 && srcId <= 923) || (srcId >= 2256 && srcId <= 2267)) &&
 	    nativeExists(srcId))
 		return {srcId, srcDamage};

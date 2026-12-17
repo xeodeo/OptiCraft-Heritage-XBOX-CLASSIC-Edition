@@ -154,6 +154,7 @@ enum class EntityKind : uint8_t
 	Minecart,
 	Item,
 	Potion,
+	Horse, // horse, donkey, mule, zombie/skeleton horse, llama (as a mule): EntityHorse 100
 };
 
 struct EntityTrack
@@ -187,6 +188,9 @@ struct Session
 	std::map<std::string, std::string> playerNames; // 16-byte uuid -> name
 	std::map<int32_t, std::vector<int32_t>> passengers;
 	std::map<int, int> windowKinds; // window id -> native inventory type
+	// Vehicle the local player rides (-1 none). The client drives horses and boats on a
+	// 1.9+ server (Packet::clientDrivesVehicle), so the server's moves of it are dropped.
+	int32_t selfVehicle = -1;
 
 	// Shared reader/writer.
 	std::mutex lock;
