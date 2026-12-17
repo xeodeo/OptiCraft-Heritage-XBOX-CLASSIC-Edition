@@ -19,6 +19,7 @@ public:
 	void heal(float i) override;
 	void onUpdate() override;
 	void sendMotionUpdates();
+	void sendMotionUpdatesInner();
 	void flushMotionUpdatesForWorldTick();
 	void dropCurrentItem() override;
 	EntityItem *dropOneItem() override;

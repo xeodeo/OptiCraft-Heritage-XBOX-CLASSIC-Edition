@@ -720,7 +720,7 @@ void EntityRenderer::getMouseOver(float partialTicks)
         entityReach = 6.0;
         closestBlockDistance = entityReach;
     }
-    else if (!testController)
+    else if (!testController && !AdminHooks::on(AdminHooks::Reach))
     {
         if (entityReach > 3.0)
             closestBlockDistance = 3.0;

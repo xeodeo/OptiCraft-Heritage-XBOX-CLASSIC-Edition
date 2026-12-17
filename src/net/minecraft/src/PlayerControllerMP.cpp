@@ -201,6 +201,10 @@ void PlayerControllerMP::setPartialTime(float f)
 
 float PlayerControllerMP::getBlockReachDistance()
 {
+	// Admin Reach: also lifts the 3-block entity cap in EntityRenderer::getMouseOver.
+	const float adminReach = AdminHooks::reachDistance();
+	if (adminReach > 0.0f)
+		return adminReach;
 	return creativeMode ? 5.0f : 4.5f;
 }
 
@@ -230,7 +234,15 @@ bool PlayerControllerMP::sendPlaceBlock(EntityPlayer *entityplayer, World *world
 {
 	syncCurrentPlayItem();
 	float fx = 0.5f, fy = 0.5f, fz = 0.5f;
-	if (mc != nullptr && mc->objectMouseOver != nullptr && mc->objectMouseOver->hitVec != nullptr)
+	if (AdminHooks::g_placeHitSet)
+	{
+		// Admin Scaffold places against a block the crosshair is not on.
+		AdminHooks::g_placeHitSet = false;
+		fx = AdminHooks::g_placeHit[0];
+		fy = AdminHooks::g_placeHit[1];
+		fz = AdminHooks::g_placeHit[2];
+	}
+	else if (mc != nullptr && mc->objectMouseOver != nullptr && mc->objectMouseOver->hitVec != nullptr)
 	{
 		fx = static_cast<float>(mc->objectMouseOver->hitVec->xCoord - static_cast<double>(i));
 		fy = static_cast<float>(mc->objectMouseOver->hitVec->yCoord - static_cast<double>(j));
@@ -281,10 +293,13 @@ void PlayerControllerMP::attackEntity(EntityPlayer *entityplayer, Entity *entity
 			entityplayer->motionY = 0.42;
 		else
 		{
+			// Wurst CriticalsHack "Packet": 0.0625, 0, 1.1e-5, 0 - small enough that the
+			// anti-cheats that flag the old 0.1 hop as a step/jump let it through.
 			const double x = entityplayer->posX, y = entityplayer->boundingBox->minY, z = entityplayer->posZ;
 			const double eye = entityplayer->posY - y;
-			netClientHandler->addToSendQueue(new Packet11PlayerPosition(x, y + 0.1, y + 0.1 + eye, z, false));
-			netClientHandler->addToSendQueue(new Packet11PlayerPosition(x, y, y + eye, z, false));
+			static const double kHop[4] = {0.0625, 0.0, 1.1e-5, 0.0};
+			for (double h : kHop)
+				netClientHandler->addToSendQueue(new Packet11PlayerPosition(x, y + h, y + h + eye, z, false));
 		}
 	}
 	netClientHandler->addToSendQueue(new Packet7UseEntity(entityplayer->entityId, entity->entityId, 1));

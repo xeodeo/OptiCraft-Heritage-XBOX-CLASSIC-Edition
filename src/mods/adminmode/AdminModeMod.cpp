@@ -133,6 +133,41 @@ void applyMinerMovement(EntityPlayerSP *p, MovementInput *input)
     if (AdminModeMod *m = AdminModeMod::getInstance())
         m->applyMinerMovement(p, input);
 }
+
+bool g_placeHitSet = false;
+float g_placeHit[3] = {0.5f, 0.5f, 0.5f};
+
+bool fakeRotation(const Entity *p, float &yaw, float &pitch)
+{
+    if (!g_any || !isLocal(p))
+        return false;
+    AdminModeMod *m = AdminModeMod::getInstance();
+    return m != nullptr && m->fakeRotation(p, yaw, pitch);
+}
+
+void postMotion(EntityPlayerSP *p)
+{
+    if (!g_any || !isLocal(p))
+        return;
+    if (AdminModeMod *m = AdminModeMod::getInstance())
+        m->postMotion(p);
+}
+
+bool noFallStatusPacket(EntityPlayerSP *p)
+{
+    if (!(g_on[NoFall] || g_on[Fly]) || !isLocal(p))
+        return false;
+    AdminModeMod *m = AdminModeMod::getInstance();
+    return m != nullptr && m->noFallStatusPacket(p);
+}
+
+float reachDistance()
+{
+    if (!g_on[Reach])
+        return 0.0f;
+    AdminModeMod *m = AdminModeMod::getInstance();
+    return m != nullptr ? m->reachDistance() : 0.0f;
+}
 } // namespace AdminHooks
 
 namespace
@@ -208,6 +243,12 @@ const char *const kCritEs[] = {"Paquete", "Salto"};
 const char *const kCritEn[] = {"Packet", "Jump"};
 const char *const kNoFallEs[] = {"Paquete", "Cubo de agua"};
 const char *const kNoFallEn[] = {"Packet", "Water bucket"};
+// Fly: "Creative" sets the abilities (the client then reports flying=true, easy to catch);
+// "Wurst" (FlightHack) never touches the abilities and moves the player itself.
+const char *const kFlyEs[] = {"Creativo", "Wurst (sin habilidad)"};
+const char *const kFlyEn[] = {"Creative", "Wurst (no ability)"};
+const char *const kReachN[] = {"4.5", "5", "6"};
+const float kReachF[] = {4.5f, 5.0f, 6.0f};
 const char *const kBuildEn[] = {"Pole", "Wall", "Floor"};
 const char *const kDupeEs[] = {"Mano", "Llenar pila", "Inventario"};
 const char *const kDupeEn[] = {"Hand", "Fill stack", "Inventory"};
@@ -248,7 +289,7 @@ const ModuleDef kModules[COUNT] = {
     {"cavefinder", "CaveFinder", "CaveFinder", "Solo dibuja piedra: las cuevas se ven", "Draws only stone so caves stand out", 0, 0, nullptr, nullptr, false},
     {"chestfinder", "ChestFinder", "ChestFinder", "Marca los cofres cercanos a traves de las paredes", "Outlines nearby chests through walls", 0, 0, nullptr, nullptr, false},
     {"clickaimbot", "ClickAimbot", "ClickAimbot", "Al pegar al aire, gira y pega al mas cercano (6)", "Hitting the air turns and hits the nearest (6)", 0, 0, nullptr, nullptr, false},
-    {"criticals", "Criticals", "Criticals", "Cada golpe es critico (Paquete: salto falso de 0.1; Salto: salta de verdad)", "Every hit is a critical (Packet: fake 0.1 hop; Jump: real jump)", 2, 0, kCritEs, kCritEn, false},
+    {"criticals", "Criticals", "Criticals", "Cada golpe es critico (Paquete: 4 paquetes como Wurst; Salto: salta de verdad)", "Every hit is a critical (Packet: Wurst's 4 packets; Jump: real jump)", 2, 0, kCritEs, kCritEn, false},
     {"day", "Day", "Day", "Siempre de dia", "Always daytime", 0, 0, nullptr, nullptr, false},
     {"derp", "Derp", "Derp", "La cabeza gira sola (se ve en 3a persona)", "Head spins on its own (seen in 3rd person)", 2, 0, kDerpEs, kDerpEn, false},
     {"nametags", "Disable Nametags", "Disable Nametags", "Oculta los nombres sobre los jugadores", "Hides the names above players", 0, 0, nullptr, nullptr, false},
@@ -257,14 +298,14 @@ const ModuleDef kModules[COUNT] = {
     {"fastbreak", "FastBreak", "FastBreak", "Rompe bloques mas rapido y sin espera", "Breaks blocks faster with no delay", 2, 0, kFastEs, kFastEn, false},
     {"fastplace", "FastPlace", "FastPlace", "Pone bloques sin espera", "Places blocks with no delay", 0, 0, nullptr, nullptr, false},
     {"flood", "Flood", "Flood", "Repite un mensaje en el chat", "Repeats a chat message", 3, 1, kFloodN, kFloodN, false},
-    {"fly", "Fly", "Fly", "Volar como en creativo (A dos veces)", "Creative-style flight (double A)", 0, 0, nullptr, nullptr, false},
-    {"forcefield", "Forcefield", "Forcefield", "Pega a todo lo que este a 4 bloques", "Hits everything within 4 blocks", 3, 1, kTargetEs, kTargetEn, false},
+    {"fly", "Fly", "Fly", "Volar (Creativo: A dos veces; Wurst: A sube, agachar baja). Anti-kick en servidor", "Flight (Creative: double A; Wurst: A up, sneak down). Anti-kick on servers", 2, 1, kFlyEs, kFlyEn, false},
+    {"forcefield", "Killaura", "Killaura", "Como Wurst: un objetivo cada vez, ritmo al azar, mirada solo en el paquete, para con menus", "Like Wurst: one target at a time, random rhythm, look only in the packet, pauses in menus", 3, 1, kTargetEs, kTargetEn, false},
     {"freecam", "Freecam", "Freecam", "Camara libre que atraviesa bloques; al apagar vuelves", "Free camera through blocks; switch off to return", 0, 0, nullptr, nullptr, false},
     {"fullbright", "FullBright", "FullBright", "Todo iluminado", "Everything lit", 0, 0, nullptr, nullptr, false},
     {"health", "Health", "Health", "Aviso con poca vida", "Low health warning", 4, 1, kHealthEs, kHealthEn, false},
     {"highjump", "HighJump", "HighJump", "Salta mas alto", "Jumps higher", 4, 1, kJumpN, kJumpN, false},
     {"miner", "Minero", "Miner", "Baja y mina solo el mineral elegido (camino A*, escalera, cambia herramienta)", "Stair-mines down and mines the chosen ore automatically (A*)", 9, 0, kOreEs, kOreEn, false},
-    {"nofall", "NoFall", "NoFall", "Sin dano por caida (Cubo: pone agua antes de tocar el suelo, sirve con anticheat)", "No fall damage (Bucket: places water before landing, works against anti-cheats)", 2, 0, kNoFallEs, kNoFallEn, false},
+    {"nofall", "NoFall", "NoFall", "Sin dano por caida (Paquete: aviso de suelo aparte como Wurst; Cubo: agua antes de tocar el suelo)", "No fall damage (Packet: separate on-ground status like Wurst; Bucket: water before landing)", 2, 0, kNoFallEs, kNoFallEn, false},
     {"noflinch", "NoFlinch", "NoFlinch", "Los golpes no te empujan ni mueven la camara", "Hits do not push you or shake the camera", 0, 0, nullptr, nullptr, false},
     {"norender", "NoRender", "NoRender", "Sin particulas ni lluvia (mas fps)", "No particles or rain (more fps)", 2, 0, kNoRenderEs, kNoRenderEn, false},
     {"noswing", "NoSwing", "NoSwing", "Sin animacion de brazo", "No arm swing", 0, 0, nullptr, nullptr, false},
@@ -281,7 +322,15 @@ const ModuleDef kModules[COUNT] = {
     {"water", "Water", "Water", "Nadas el doble de rapido y la corriente no te empuja (NO sales a la superficie, usa Jesus)", "Swim twice as fast and currents do not push you (does NOT lift you out, use Jesus)", 0, 0, nullptr, nullptr, false},
     {"jesus", "Jesus", "Jesus", "Anda sobre el agua: te sube a la superficie y la pisa como si fuera solida (agachate para hundirte)", "Walk on water: lifts you to the surface and stands on it like solid (sneak to sink)", 0, 0, nullptr, nullptr, false},
     {"weather", "Weather", "Weather", "Quita la lluvia y las tormentas", "Clears rain and storms", 0, 0, nullptr, nullptr, false},
+    {"multiaura", "MultiAura", "MultiAura", "El Forcefield viejo: pega a todos a 4 bloques a la vez (se detecta facil)", "The old Forcefield: hits everyone within 4 blocks at once (easy to detect)", 3, 1, kTargetEs, kTargetEn, false},
+    {"reach", "Reach", "Reach", "Mas alcance para pegar y picar (Killaura lo usa tambien)", "Longer reach to hit and mine (Killaura uses it too)", 3, 1, kReachN, kReachN, false},
+    {"speed", "Speed", "Speed", "Corre a saltos (BunnyHop de Wurst)", "Runs in hops (Wurst BunnyHop)", 0, 0, nullptr, nullptr, false},
+    {"safewalk", "SafeWalk", "SafeWalk", "No caes por los bordes sin ir agachado", "Do not fall off edges without sneaking", 0, 0, nullptr, nullptr, false},
+    {"scaffold", "Scaffold", "Scaffold", "Pone bloques de la barra bajo los pies al andar", "Places hotbar blocks under your feet as you walk", 0, 0, nullptr, nullptr, false},
+    {"triggerbot", "TriggerBot", "TriggerBot", "Pega solo cuando apuntas a alguien (mas disimulado que Killaura)", "Hits only when you aim at someone (stealthier than Killaura)", 3, 2, kTargetEs, kTargetEn, false},
+    {"autoarmor", "AutoArmor", "AutoArmor", "Se pone la mejor armadura del inventario", "Wears the best armor in the inventory", 0, 0, nullptr, nullptr, false},
 };
+static_assert(sizeof(kModules) / sizeof(kModules[0]) == COUNT, "one ModuleDef per AdminHooks::Module");
 
 const char *const kColorAdmin = "\xc2\xa7" "6[Admin] ";
 
@@ -679,6 +728,11 @@ void AdminModeMod::onModuleChanged(int m, bool on)
     switch (m)
     {
     case Fly:
+        m_flyKickTick[0] = m_flyKickTick[1] = 0;
+        // Wurst mode never sets the abilities: flying=true in the abilities packet is the
+        // first thing an anti-cheat looks at when the server does not allow flight.
+        if (m_option[Fly] != 0)
+            break;
         for (Entity *e : g_local)
         {
             if (EntityPlayerSP *fp = dynamic_cast<EntityPlayerSP *>(e))
@@ -687,6 +741,11 @@ void AdminModeMod::onModuleChanged(int m, bool on)
                 fp->capabilities.isFlying = true;
             }
         }
+        break;
+    case Forcefield:
+    case TriggerBot:
+        resetAuraTimer(0);
+        resetAuraTimer(1);
         break;
     case Freecam:
         if (p != nullptr)
@@ -982,7 +1041,13 @@ void AdminModeMod::tickPlayer(EntityPlayerSP *p, bool primary)
         p->motionY += 0.06;
 
     if (g_on[Fly])
-        p->capabilities.allowFlying = true;
+        tickFly(p, idx);
+    if (g_on[Speed])
+        tickSpeed(p);
+    if (primary && g_on[Scaffold])
+        tickScaffold(p, idx);
+    if (primary && g_on[AutoArmor])
+        tickAutoArmor(p);
 
     if (primary && g_on[Freecam])
     {
@@ -1123,10 +1188,15 @@ void AdminModeMod::tickCombat(EntityPlayerSP *p)
     if (m_combatCooldown[idx] > 0)
         --m_combatCooldown[idx];
 
-    if (g_on[Forcefield] && m_combatCooldown[idx] == 0)
+    if (g_on[Forcefield])
+        tickKillaura(p, idx);
+    else if (g_on[TriggerBot])
+        tickTriggerBot(p, idx);
+
+    if (g_on[MultiAura] && m_combatCooldown[idx] == 0)
     {
-        // Nodus: every 5 ticks, everything within 4 blocks that can be seen.
-        const int mode = m_option[Forcefield];
+        // Nodus Forcefield: every 5 ticks, everything within 4 blocks that can be seen.
+        const int mode = m_option[MultiAura];
         bool hit = false;
         for (Entity *e : m_mc->theWorld->loadedEntityList)
         {

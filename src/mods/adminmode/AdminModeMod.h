@@ -72,6 +72,12 @@ public:
     int m_bucketStage = 0;   // 0 idle, 1 aiming down, 2 water placed (pick up after landing)
     int m_bucketSlot = -1, m_bucketPrevSlot = -1, m_bucketWait = 0;
 
+    // Wurst 7.58 hooks (see AdminHooks.h).
+    bool fakeRotation(const Entity *p, float &yaw, float &pitch) const;
+    void postMotion(EntityPlayerSP *p);
+    bool noFallStatusPacket(EntityPlayerSP *p);
+    float reachDistance() const;
+
 private:
     void loadConfig();
     std::string configPath() const;
@@ -95,6 +101,16 @@ private:
     EntityLivingBase *nearestTarget(EntityPlayerSP *p, double range, int mode, bool needVisible) const;
     void faceEntity(EntityPlayerSP *p, Entity *t, double extraY) const;
     void attack(EntityPlayerSP *p, Entity *t);
+    // Wurst Killaura/TriggerBot/Fly/Speed/Scaffold/AutoArmor.
+    void tickKillaura(EntityPlayerSP *p, int idx);
+    void tickTriggerBot(EntityPlayerSP *p, int idx);
+    void tickFly(EntityPlayerSP *p, int idx);
+    void tickSpeed(EntityPlayerSP *p);
+    void tickScaffold(EntityPlayerSP *p, int idx);
+    void tickAutoArmor(EntityPlayerSP *p);
+    void resetAuraTimer(int idx);
+    void lookAt(int idx, EntityPlayerSP *p, double x, double y, double z);
+    double auraRange() const;
     void chat(const std::string &es, const std::string &en);
 
     Minecraft *m_mc;
@@ -120,6 +136,26 @@ private:
     bool m_autoMineForcing;
 
     int m_combatCooldown[2];
+    // Killaura (Wurst AttackSpeedSliderSetting): ms left until the next hit, reset with a
+    // gaussian offset every hit so the clicks are never evenly spaced.
+    int m_auraTimerMs[2] = {0, 0};
+    // Entity to hit right after this tick's movement packet (id, not pointer: the world
+    // update between the mod tick and the packet may remove it).
+    int m_pendingHitId[2] = {-1, -1};
+    // Look sent in the next movement packet only (Wurst faceVectorPacket).
+    bool m_fakeRot[2] = {false, false};
+    float m_fakeYaw[2] = {0.0f, 0.0f}, m_fakePitch[2] = {0.0f, 0.0f};
+    // Scaffold placement waiting for its look packet: block clicked against and side.
+    bool m_pendingPlace[2] = {false, false};
+    int m_placeX[2], m_placeY[2], m_placeZ[2], m_placeSide[2];
+    float m_placeHit[2][3];
+    int m_placeSlot[2], m_placePrevSlot[2];
+    // Fly anti-kick (Wurst): ticks since the last little drop.
+    int m_flyKickTick[2] = {0, 0};
+    // NoFall: drop measured by us, because Fly/NoFall zero the client fallDistance.
+    double m_fallLastY[2] = {0.0, 0.0};
+    double m_fallAcc[2] = {0.0, 0.0};
+    int m_armorCooldown = 0;
     int m_fishRecast;
     int m_nukerBlockId;
     int m_enchantCooldown;

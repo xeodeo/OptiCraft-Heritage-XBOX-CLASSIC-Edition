@@ -61,6 +61,14 @@ enum Module
     Water,
     Jesus,
     Weather,
+    // Wurst 7.58 additions (17-12), appended so old config keys keep their slots.
+    MultiAura,
+    Reach,
+    Speed,
+    SafeWalk,
+    Scaffold,
+    TriggerBot,
+    AutoArmor,
     COUNT
 };
 
@@ -85,4 +93,19 @@ void onBlockPlaced(int x, int y, int z, int side);
 void renderWorldOverlay(float partialTicks);
 // Miner: apply simulated controller stick/jump/sneak into MovementInput.
 void applyMinerMovement(EntityPlayerSP *p, MovementInput *input);
+// Wurst RotationFaker: Killaura/Scaffold look at the target only in the movement packet.
+// EntityClientPlayerMP swaps rotationYaw/Pitch for that one packet when this returns true.
+bool fakeRotation(const Entity *p, float &yaw, float &pitch);
+// Runs right after the movement packet, so a hit or a placement reaches the server after
+// the look that justifies it (Wurst: rotate in PreMotion, attack in HandleInput).
+void postMotion(EntityPlayerSP *p);
+// NoFall (Wurst): a separate on-ground status packet once the fall gets dangerous,
+// instead of lying about onGround in the movement packet itself.
+bool noFallStatusPacket(EntityPlayerSP *p);
+// Reach: block and entity reach while on (0 when off).
+float reachDistance();
+// Scaffold: hit vector inside the block for the next sendPlaceBlock (the mouse ray does
+// not point at it). Cleared by PlayerControllerMP after use.
+extern bool g_placeHitSet;
+extern float g_placeHit[3];
 }

@@ -77,6 +77,33 @@ void EntityClientPlayerMP::onUpdate()
 
 void EntityClientPlayerMP::sendMotionUpdates()
 {
+	// Admin Killaura/Scaffold (Wurst RotationFaker): the look at the target goes only in
+	// this movement packet; the camera keeps the real look. postMotion then sends the hit
+	// or the placement, so the server sees the look first and the action right after.
+	float fakeYaw = 0.0f, fakePitch = 0.0f;
+	if (AdminHooks::g_any && AdminHooks::fakeRotation(this, fakeYaw, fakePitch))
+	{
+		const float realYaw = rotationYaw, realPitch = rotationPitch;
+		rotationYaw = fakeYaw;
+		rotationPitch = fakePitch;
+		sendMotionUpdatesInner();
+		rotationYaw = realYaw;
+		rotationPitch = realPitch;
+	}
+	else
+		sendMotionUpdatesInner();
+	if (AdminHooks::g_any)
+	{
+		// Admin NoFall (Wurst): a separate on-ground status once the fall gets dangerous.
+		// Lying about onGround inside every airborne movement packet was easy to flag.
+		if (AdminHooks::noFallStatusPacket(this))
+			sendQueue->addToSendQueue(new Packet10Flying(true));
+		AdminHooks::postMotion(this);
+	}
+}
+
+void EntityClientPlayerMP::sendMotionUpdatesInner()
+{
 	motionUpdatesSentSinceWorldTick = true;
 	// Java 1.6.4 EntityClientPlayerMP.onUpdate (protocol 78): while riding, only the look
 	// and the raw inputs go up. The server moves the horse/pig/boat/minecart from them and
@@ -141,9 +168,8 @@ void EntityClientPlayerMP::sendMotionUpdates()
 		sendQueue->addToSendQueue(new Packet10Flying(true));
 		return;
 	}
-	// Admin mode NoFall: tell the server we touch the ground so it clears the fall
-	// distance (no fall damage). Only while airborne, so normal walking is untouched.
-	const bool onGround = (AdminHooks::onFor(AdminHooks::NoFall, this) && !this->onGround) ? true : this->onGround;
+	// NoFall no longer forces onGround here: see noFallStatusPacket in sendMotionUpdates.
+	const bool onGround = this->onGround;
 	double d = posX - oldPosX;
 	double d1 = boundingBox->minY - field_9378_bz;
 	double d2 = posY - oldPosY;

@@ -705,7 +705,8 @@ void Entity::moveEntity(double d, double d1, double d2)
 #endif
 	}
 	AxisAlignedBB *axisalignedbb = boundingBox->copy();
-	bool flag = onGround && isSneaking() && isPlayer();
+	// Admin SafeWalk: the sneak edge check without sneaking (Wurst SafeWalkHack).
+	bool flag = onGround && isPlayer() && (isSneaking() || AdminHooks::onFor(AdminHooks::SafeWalk, this));
 	if (flag)
 	{
 		double d8 = 0.05;
