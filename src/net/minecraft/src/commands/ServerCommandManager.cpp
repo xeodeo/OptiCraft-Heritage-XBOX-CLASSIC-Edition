@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <limits>
 #include <cstdio>
 #include <memory>
 #include <string>
@@ -257,8 +258,11 @@ public:
 	{
 		(void)args;
 		EntityPlayer *player = getCommandSenderAsPlayer(sender);
-		player->attackEntityFrom(DamageSource::outOfWorld, 1000);
-		sender->sendChatToPlayer("Ouch. That looks like it hurt.");
+		// Java 1.6.4 CommandKill.java:22-23: Float.MAX_VALUE (1000 no longer kills a player with
+		// Health Boost/absorption or a 1024 maxHealth attribute) and the translated
+		// commands.kill.success instead of the hardcoded English line.
+		player->attackEntityFrom(DamageSource::outOfWorld, std::numeric_limits<float>::max());
+		sender->sendChatToPlayer(sender->translateString("commands.kill.success"));
 	}
 };
 
