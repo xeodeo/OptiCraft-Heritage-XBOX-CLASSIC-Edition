@@ -103,7 +103,22 @@ WorldClient::WorldClient(NetClientHandler *queue, const WorldSettings &settings,
 {
 	difficultySetting = difficulty;
 	if (worldInfo != nullptr)
+	{
 		worldInfo->setTerrainType(settings.getTerrainType());
+		// The provider copied worldInfo's terrain type in registerWorld, which the
+		// base ctor ran while worldInfo still said DEFAULT (Java passes the
+		// WorldSettings into World's ctor, so its provider sees FLAT straight away).
+		// Left stale, a superflat server got the default void fog (Y*1/32, so at
+		// Y=4 the fog colour is x0.016) and a horizon at 64: black sky at noon,
+		// void particles, and clouds fading into black. Register again so the
+		// provider (fog, horizon, sky blend, flat biome source) matches the server.
+		if (worldProvider != nullptr && worldProvider->terrainType != worldInfo->getTerrainType())
+		{
+			delete worldProvider->worldChunkMgr;
+			worldProvider->worldChunkMgr = nullptr;
+			worldProvider->registerWorld(this);
+		}
+	}
 }
 
 WorldClient::~WorldClient()
