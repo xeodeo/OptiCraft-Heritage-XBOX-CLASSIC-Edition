@@ -1,5 +1,6 @@
 #include "AttributeInstance.h"
 #include "EntityWither.h"
+#include "Packet.h"
 #include "SharedMonsterAttributes.h"
 
 #include <cmath>
@@ -250,7 +251,7 @@ void EntityWither::updateAITasks()
 		}
 		func_82215_s(remaining);
 		if (ticksExisted % 10 == 0)
-			heal(10);
+			heal(10.0f);
 		return;
 	}
 
@@ -342,7 +343,7 @@ void EntityWither::updateAITasks()
 	}
 
 	if (ticksExisted % 20 == 0)
-		heal(1);
+		heal(1.0f);
 #if MC_LOG_LEVEL > 0
 	const uint64_t aiTotalUs = PlatformCompat::getMonotonicMicros() - aiStartUs;
 	if (aiTotalUs >= 2000)
@@ -438,7 +439,7 @@ void EntityWither::destroyBlocksAround()
 void EntityWither::func_82206_m()
 {
 	func_82215_s(220);
-	setEntityHealth(getMaxHealth() / 3);
+	setEntityHealth(getMaxHealth() / 3.0f); // Java 1.6.4: float third (100 of 300)
 }
 
 void EntityWither::setInWeb()
@@ -619,7 +620,11 @@ void EntityWither::func_82211_c(int_t head, int_t entityId)
 
 bool EntityWither::isArmored() const
 {
-	return getBossHealth() <= getMaxHealth() / 2;
+	// Java 1.6.4 EntityWither.isArmored: float health <= max / 2. A protocol-61 server (1.5.2 or a translator)
+	// still only sends the 1.5.2 int health in watcher slot 16, so read that there (same rule as BossStatus).
+	const bool proto61Server = worldObj != nullptr && worldObj->multiplayerWorld && !Packet::isWire78();
+	const float health = proto61Server ? static_cast<float>(getBossHealth()) : getHealth();
+	return health <= getMaxHealth() / 2.0f;
 }
 
 EnumCreatureAttribute EntityWither::getCreatureAttribute() const

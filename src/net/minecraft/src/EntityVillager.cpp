@@ -425,6 +425,9 @@ void EntityVillager::useRecipe(MerchantRecipe *recipe)
 		return;
 
 	recipe->incrementToolUses();
+	// Java 1.6.4: a finished trade resets the chatter timer and plays "yes".
+	livingSoundTime = -getTalkInterval();
+	worldObj->playSoundAtEntity(this, "mob.villager.yes", getSoundVolume(), getSoundPitch());
 	MerchantRecipe *lastRecipe = buyingList->get(buyingList->size() - 1);
 	if (lastRecipe && recipe->hasSameIDsAs(*lastRecipe))
 	{
@@ -440,6 +443,17 @@ void EntityVillager::useRecipe(MerchantRecipe *recipe)
 		recipe->getItemToBuy()->itemID == Item::emerald->shiftedIndex)
 	{
 		wealth += recipe->getItemToBuy()->stackSize;
+	}
+}
+
+void EntityVillager::func_110297_a_(ItemStack *result)
+{
+	// Java 1.6.4 EntityVillager.func_110297_a_: "yes" when the offered items make a trade, "no" when not,
+	// at most once a second (the 20 ticks past the reset talk timer).
+	if (!worldObj->multiplayerWorld && livingSoundTime > -getTalkInterval() + 20)
+	{
+		livingSoundTime = -getTalkInterval();
+		worldObj->playSoundAtEntity(this, result != nullptr ? "mob.villager.yes" : "mob.villager.no", getSoundVolume(), getSoundPitch());
 	}
 }
 
@@ -687,7 +701,7 @@ void EntityVillager::func_82187_q()
 EntityVillager *EntityVillager::func_90012_b(EntityAgeable *)
 {
 	auto *child = new EntityVillager(worldObj);
-	child->initCreature();
+	child->onSpawnWithEgg(); // Java 1.6.4: var2.onSpawnWithEgg(null)
 	return child;
 }
 
@@ -703,7 +717,9 @@ bool EntityVillager::canDespawn()
 
 jstring EntityVillager::getLivingSound()
 {
-	return "mob.villager.default";
+	// Java 1.6.4: "haggle" while trading, else "idle". Our sound3 pool keeps the 1.5.2 file names
+	// (default1-3 is the same recording 1.6.4 calls idle), so idle stays mob.villager.default.
+	return isTrading() ? "mob.villager.haggle" : "mob.villager.default";
 }
 
 jstring EntityVillager::getHurtSound()

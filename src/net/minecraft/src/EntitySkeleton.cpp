@@ -131,8 +131,6 @@ void EntitySkeleton::addRandomArmor()
 
 void EntitySkeleton::initCreature()
 {
-	const int_t diff = (worldObj != nullptr && worldObj->difficultySetting >= 0 && worldObj->difficultySetting < 4)
-		? worldObj->difficultySetting : 0;
 	if (NewFeatures::enabledForWorld(worldObj) && dynamic_cast<WorldProviderHell *>(worldObj->worldProvider) != nullptr)
 	{
 		// 1.16.5 Nether (NewFeatures worlds): SKELETON and WITHER_SKELETON are
@@ -151,7 +149,9 @@ void EntitySkeleton::initCreature()
 			addRandomArmor();
 			enchantEquipment();
 		}
-		setCanPickUpLoot(rand.nextFloat() < pickUpLootProbability[diff]);
+		// Java 1.6.4: loot pickup 55 % x regional tension, pumpkin on Halloween.
+		setCanPickUpLoot(rand.nextFloat() < 0.55f * worldObj->getLocationTensionFactor(posX, posY, posZ));
+		tryHalloweenPumpkin();
 		setCombatTask();
 		return;
 	}
@@ -166,8 +166,19 @@ void EntitySkeleton::initCreature()
 		addRandomArmor();
 		enchantEquipment();
 	}
-	setCanPickUpLoot(rand.nextFloat() < pickUpLootProbability[diff]);
+	// Java 1.6.4 EntitySkeleton.onSpawnWithEgg: loot pickup is 55 % x regional tension (1.5.2: a fixed
+	// table per difficulty), then the Halloween pumpkin.
+	setCanPickUpLoot(rand.nextFloat() < 0.55f * worldObj->getLocationTensionFactor(posX, posY, posZ));
+	tryHalloweenPumpkin();
 	setCombatTask();
+}
+
+void EntitySkeleton::updateRidden()
+{
+	// Java 1.6.4 EntitySkeleton.updateRidden: a jockey turns its body with the spider it rides.
+	EntityMob::updateRidden();
+	if (EntityCreature *mount = dynamic_cast<EntityCreature *>(ridingEntity))
+		renderYawOffset = mount->renderYawOffset;
 }
 
 void EntitySkeleton::attackEntityWithRangedAttack(EntityLivingBase *target, float distanceFactor)

@@ -47,6 +47,7 @@ public:
 	EntityPlayer *getCustomer() const override;
 	MerchantRecipeList *getRecipes(EntityPlayer *player) override;
 	void useRecipe(MerchantRecipe *recipe) override;
+	void func_110297_a_(ItemStack *result) override;
 	void setRecipes(MerchantRecipeList *recipes) override;
 	bool isTrading() const;
 	void initCreature() override;

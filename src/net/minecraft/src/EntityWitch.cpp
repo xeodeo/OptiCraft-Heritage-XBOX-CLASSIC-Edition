@@ -61,12 +61,14 @@ bool EntityWitch::getAggressive() const
 	return dataWatcher->getWatchableObjectByte(21) == 1;
 }
 
-float EntityWitch::getSpeedModifier()
+// Java 1.6.4 EntityWitch.field_110185_bq: "Drinking speed penalty", -0.25 (op 0) on movementSpeed while
+// the witch drinks, which takes her 0.25 base to 0: she stands still. Not saved (1.5.2 slowed her to 75 %
+// through getSpeedModifier instead).
+static const AttributeModifier &witchDrinkingPenalty()
 {
-	float speed = EntityMob::getSpeedModifier();
-	if (getAggressive())
-		speed *= 0.75f;
-	return speed;
+	static const AttributeModifier mod = AttributeModifier(
+		AttributeUuid::fromString("5CD17E52-A79A-43D3-A529-90FDE04B181E"), "Drinking speed penalty", -0.25, 0).setSaved(false);
+	return mod;
 }
 
 ItemStack *EntityWitch::getHeldItem()
@@ -97,6 +99,8 @@ void EntityWitch::onLivingUpdate()
 				}
 				delete heldPotion;
 				heldPotion = nullptr;
+				if (AttributeInstance *speed = getEntityAttribute(SharedMonsterAttributes::movementSpeed))
+					speed->removeModifier(witchDrinkingPenalty());
 			}
 		}
 		else
@@ -123,6 +127,11 @@ void EntityWitch::onLivingUpdate()
 				heldPotion = new ItemStack(Item::potion, 1, potionDamage);
 				witchAttackTimer = Item::potion->getMaxItemUseDuration(heldPotion);
 				setAggressive(true);
+				if (AttributeInstance *speed = getEntityAttribute(SharedMonsterAttributes::movementSpeed))
+				{
+					speed->removeModifier(witchDrinkingPenalty());
+					speed->applyModifier(witchDrinkingPenalty());
+				}
 			}
 		}
 

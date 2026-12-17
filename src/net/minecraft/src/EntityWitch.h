@@ -18,7 +18,6 @@ public:
 	void entityInit() override;
 	void applyEntityAttributes() override;
 	bool isAIEnabled() override { return true; }
-	float getSpeedModifier() override;
 
 	void setAggressive(bool flag);
 	bool getAggressive() const;

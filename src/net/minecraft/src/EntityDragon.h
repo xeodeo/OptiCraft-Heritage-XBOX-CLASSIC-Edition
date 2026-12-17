@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "EntityDragonBase.h"
+#include "IMob.h"
 
 class AxisAlignedBB;
 class DamageSource;
@@ -11,7 +12,8 @@ class EntityDragonPart;
 class EntityEnderCrystal;
 
 // net.minecraft.src.EntityDragon
-class EntityDragon : public EntityDragonBase
+// Java 1.6.4 added IMob to the dragon: it counts as a monster for the spawn cap and cannot be leashed.
+class EntityDragon : public EntityDragonBase, public IMob
 {
 public:
     explicit EntityDragon(World *world);

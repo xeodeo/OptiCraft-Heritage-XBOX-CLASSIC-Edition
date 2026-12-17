@@ -76,4 +76,7 @@ void InventoryMerchant::resetRecipeAndSlots()
 		}
 	}
 	delete inventory[2]; inventory[2] = replacement;
+	// Java 1.6.4 InventoryMerchant.resetRecipeAndSlots ends with theMerchant.func_110297_a_(slot 2).
+	if (theMerchant != nullptr)
+		theMerchant->func_110297_a_(inventory[2]);
 }

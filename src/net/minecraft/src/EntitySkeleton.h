@@ -33,6 +33,7 @@ public:
 	void readEntityFromNBT(NBTTagCompound *nbttagcompound) override;
 
 	void initCreature() override;
+	void updateRidden() override;
 	void setCombatTask();
 	void attackEntityWithRangedAttack(EntityLivingBase *target, float distanceFactor) override;
 	bool attackEntityAsMob(Entity *entity) override;
