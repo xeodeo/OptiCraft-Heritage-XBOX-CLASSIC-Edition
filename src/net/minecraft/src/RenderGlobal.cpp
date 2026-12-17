@@ -3204,6 +3204,24 @@ void RenderGlobal::markRenderersInRange(int_t i, int_t j, int_t k, int_t l, int_
 
 				int_t k4 = (j4 * renderChunksTall + l3) * renderChunksWide + j3;
 				WorldRenderer *worldrenderer = worldRenderers[k4];
+#if PLATFORM_XBOX || PLATFORM_PS2
+				// The grid wraps by modulo, so a section outside it lands on the renderer
+				// of some section inside it. Java's grid covers the server's view; ours is
+				// narrower than what the server sends, so every far column the server
+				// loaded or unloaded re-dirtied up to 3x3 columns x 16 sections of near
+				// terrain (Xbox 220 / 93c34173: after a teleport the queue sat at 800-1200
+				// for a minute with ~1000 sections never built). PS2 (226): its grid follows
+				// the view-distance ladder (default PS2_DEFAULT_RENDER_DISTANCE 3), also
+				// narrower than what servers send, so it gets the same skip and stops
+				// paying near rebuilds for far columns. Skip a renderer that stands for
+				// another section; when the grid moves there, setPosition() marks it
+				// dirty anyway. The rest of
+				// 93c34173 (Xbox mesh-pressure policy, column parking, Xbox probes) has no
+				// counterpart in this branch.
+				if (worldrenderer == nullptr || worldrenderer->posX != JavaArithmetic::intShl(i3, 4) ||
+				    worldrenderer->posZ != JavaArithmetic::intShl(i4, 4))
+					continue;
+#endif
 
 #if PLATFORM_PS2 || PLATFORM_WII
 				// Active builds must observe every mutation so deferred population
