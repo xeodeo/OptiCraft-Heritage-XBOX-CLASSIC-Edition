@@ -43,6 +43,10 @@ public:
 	bool isOnLadder() override;
 	void setInWeb() override;
 	bool isPotionApplicable(PotionEffect *effect) const override;
+
+public:
+	void onSpawnWithEgg(EntityLivingData &data) override;
+	using EntityLiving::onSpawnWithEgg;
 	virtual float spiderScaleAmount();
 	bool isBesideClimbableBlock() const;
 	void setBesideClimbableBlock(bool climbing);

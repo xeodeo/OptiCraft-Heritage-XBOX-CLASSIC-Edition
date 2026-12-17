@@ -21,7 +21,6 @@ public:
 	bool isAIEnabled() override;
 	void applyEntityAttributes() override;
 	int_t getTotalArmorValue() const override;
-	float getSpeedModifier() override;
 	const char *getEntityTexture() override;
 	bool isChild() override;
 	void setChild(bool child);
@@ -30,6 +29,14 @@ public:
 	bool isConverting() const;
 	void startConversion(int_t time);
 	void initCreature() override;
+	void onSpawnWithEgg(EntityLivingData &data) override;
+	using EntityLiving::onSpawnWithEgg; // keep the no-data overload (Java onSpawnWithEgg(null))
+	bool attackEntityFrom(const DamageSource &source, float damage) override;
+	using EntityMob::attackEntityFrom;
+	bool canDespawn() override;
+	// Java 1.6.4 EntityZombie.field_110186_bp: RangedAttribute "zombie.spawnReinforcements" (0..1),
+	// description "Spawn Reinforcements Chance". Shared by every zombie, built on first use.
+	static const class Attribute *spawnReinforcementsChance();
 	bool interact(EntityPlayer *entityPlayer) override;
 	void onKillEntity(EntityLivingBase *entityLiving) override;
 	void handleHealthUpdate(byte_t byte0) override;

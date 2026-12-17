@@ -2,6 +2,9 @@
 #include "AttributeModifier.h"
 #include "EntityZombie.h"
 #include "SharedMonsterAttributes.h"
+#include "RangedAttribute.h"
+#include "BaseAttributeMap.h"
+#include "AxisAlignedBB.h"
 
 #include <algorithm>
 #include "Item.h"
@@ -49,7 +52,8 @@ EntityZombie::EntityZombie(World *world)
 	tasks.addTask(6, new EntityAIWander(this, moveSpeed));
 	tasks.addTask(7, new EntityAIWatchClosest(this, typeid(EntityPlayer), 8.0f));
 	tasks.addTask(7, new EntityAILookIdle(this));
-	targetTasks.addTask(1, new EntityAIHurtByTarget(this, false));
+	// Java 1.6.4: EntityAIHurtByTarget(this, true) -- a hit zombie calls the zombies around it (1.5.2: false).
+	targetTasks.addTask(1, new EntityAIHurtByTarget(this, true));
 	targetTasks.addTask(2, new EntityAINearestAttackableTarget(this, typeid(EntityPlayer), 16.0f, 0, true));
 	targetTasks.addTask(2, new EntityAINearestAttackableTarget(this, typeid(EntityVillager), 16.0f, 0, false));
 }
@@ -136,6 +140,80 @@ void EntityZombie::applyEntityAttributes()
 	getEntityAttribute(SharedMonsterAttributes::followRange)->setAttribute(40.0);
 	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.23000000417232513);
 	getEntityAttribute(SharedMonsterAttributes::attackDamage)->setAttribute(3.0);
+	// Java 1.6.4: every zombie starts with a 0-10 % chance to call reinforcements (Hard only).
+	getAttributeMap()->registerAttribute(spawnReinforcementsChance())->setAttribute(rand.nextDouble() * static_cast<double>(0.1f));
+}
+
+const Attribute *EntityZombie::spawnReinforcementsChance()
+{
+	static RangedAttribute *attribute = []()
+	{
+		RangedAttribute *a = new RangedAttribute("zombie.spawnReinforcements", 0.0, 0.0, 1.0);
+		a->setDescription("Spawn Reinforcements Chance");
+		return a;
+	}();
+	return attribute;
+}
+
+bool EntityZombie::canDespawn()
+{
+	// Java 1.6.4: a zombie villager being cured never despawns.
+	return !isConverting();
+}
+
+bool EntityZombie::attackEntityFrom(const DamageSource &source, float damage)
+{
+	if (!EntityMob::attackEntityFrom(source, damage))
+		return false;
+
+	// Java 1.6.4 EntityZombie.attackEntityFrom: in Hard, with the reinforcement chance, a hurt zombie
+	// spawns another one 7-40 blocks away, in the dark, which goes for the same target.
+	EntityLivingBase *target = getAttackTarget();
+	if (target == nullptr)
+		target = EntityLivingBase::asLivingBase(getTarget());
+	if (target == nullptr)
+		target = EntityLivingBase::asLivingBase(source.getEntity());
+
+	AttributeInstance *chance = getEntityAttribute(spawnReinforcementsChance());
+	if (target != nullptr && worldObj->difficultySetting >= 3 && chance != nullptr &&
+		static_cast<double>(rand.nextFloat()) < chance->getAttributeValue())
+	{
+		const int_t x = MathHelper::floor_double(posX);
+		const int_t y = MathHelper::floor_double(posY);
+		const int_t z = MathHelper::floor_double(posZ);
+		EntityZombie *reinforcement = new EntityZombie(worldObj);
+		bool spawned = false;
+
+		for (int_t attempt = 0; attempt < 50; ++attempt)
+		{
+			const int_t sx = x + MathHelper::getRandomIntegerInRange(rand, 7, 40) * MathHelper::getRandomIntegerInRange(rand, -1, 1);
+			const int_t sy = y + MathHelper::getRandomIntegerInRange(rand, 7, 40) * MathHelper::getRandomIntegerInRange(rand, -1, 1);
+			const int_t sz = z + MathHelper::getRandomIntegerInRange(rand, 7, 40) * MathHelper::getRandomIntegerInRange(rand, -1, 1);
+			if (worldObj->doesBlockHaveSolidTopSurface(sx, sy - 1, sz) && worldObj->getBlockLightValue(sx, sy, sz) < 10)
+			{
+				reinforcement->setPosition(static_cast<double>(sx), static_cast<double>(sy), static_cast<double>(sz));
+				if (worldObj->checkIfAABBIsClear(reinforcement->boundingBox) &&
+					worldObj->getCollidingBoundingBoxes(reinforcement, reinforcement->boundingBox).empty() &&
+					!worldObj->isAnyLiquid(reinforcement->boundingBox))
+				{
+					if (worldObj->spawnEntityInWorld(reinforcement))
+					{
+						spawned = true;
+						reinforcement->setAttackTarget(target);
+						reinforcement->onSpawnWithEgg();
+						// Each call costs both zombies 5 points of chance, so it dies out.
+						chance->applyModifier(AttributeModifier("Zombie reinforcement caller charge", static_cast<double>(-0.05f), 0));
+						if (AttributeInstance *other = reinforcement->getEntityAttribute(spawnReinforcementsChance()))
+							other->applyModifier(AttributeModifier("Zombie reinforcement callee charge", static_cast<double>(-0.05f), 0));
+					}
+					break;
+				}
+			}
+		}
+		if (!spawned)
+			delete reinforcement;
+	}
+	return true;
 }
 
 int_t EntityZombie::getTotalArmorValue() const
@@ -145,11 +223,6 @@ int_t EntityZombie::getTotalArmorValue() const
 	if (total > 20)
 		total = 20;
 	return total;
-}
-
-float EntityZombie::getSpeedModifier()
-{
-	return EntityMob::getSpeedModifier() * (isChild() ? 1.5f : 1.0f);
 }
 
 const char *EntityZombie::getEntityTexture()
@@ -204,7 +277,7 @@ void EntityZombie::convertToVillager()
 {
 	EntityVillager *villager = new EntityVillager(worldObj);
 	villager->setLocationAndAngles(posX, posY, posZ, rotationYaw, rotationPitch);
-	villager->initCreature();
+	villager->onSpawnWithEgg();
 	villager->func_82187_q();
 	if (isChild())
 	{
@@ -261,20 +334,50 @@ void EntityZombie::addRandomArmor()
 
 void EntityZombie::initCreature()
 {
-	// Java 1.5.2 EntityZombie.java:262-277 - loot pickup chance, villager/baby roll, random armor + enchant.
-	const int_t diff = (worldObj != nullptr && worldObj->difficultySetting >= 0 && worldObj->difficultySetting < 4)
-		? worldObj->difficultySetting : 0;
-	setCanPickUpLoot(rand.nextFloat() < pickUpLootProbability[diff]);
-	if (worldObj->rand.nextFloat() < 0.05f)
+	// 1.5.2 entry point kept for the callers that still use it (village siege, mods): same as
+	// onSpawnWithEgg(null) in Java 1.6.4.
+	onSpawnWithEgg();
+}
+
+void EntityZombie::onSpawnWithEgg(EntityLivingData &data)
+{
+	// Java 1.6.4 EntityZombie.onSpawnWithEgg.
+	applyRandomSpawnBonus();
+	const float tension = worldObj->getLocationTensionFactor(posX, posY, posZ);
+	// Loot pickup: 55 % x regional tension (1.5.2 used a fixed table per difficulty).
+	setCanPickUpLoot(rand.nextFloat() < 0.55f * tension);
+	if (data.kind == EntityLivingData::NONE)
 	{
-		setVillager(true);
+		// EntityZombieGroupData: the first zombie of a pack decides baby (5 %) and villager (5 %) for
+		// the whole pack, so babies and zombie villagers come in groups.
+		data.kind = EntityLivingData::ZOMBIE;
+		data.zombieChild = worldObj->rand.nextFloat() < 0.05f;
+		data.zombieVillager = worldObj->rand.nextFloat() < 0.05f;
 	}
-	if (worldObj->rand.nextFloat() < 0.05f)
+	if (data.kind == EntityLivingData::ZOMBIE)
 	{
-		setChild(true);
+		if (data.zombieVillager)
+			setVillager(true);
+		if (data.zombieChild)
+			setChild(true);
 	}
+
 	addRandomArmor();
 	enchantEquipment();
+	tryHalloweenPumpkin();
+
+	if (AttributeInstance *knockback = getEntityAttribute(SharedMonsterAttributes::knockbackResistance))
+		knockback->applyModifier(AttributeModifier("Random spawn bonus", rand.nextDouble() * static_cast<double>(0.05f), 0));
+	if (AttributeInstance *range = getEntityAttribute(SharedMonsterAttributes::followRange))
+		range->applyModifier(AttributeModifier("Random zombie-spawn bonus", rand.nextDouble() * 1.5, 2));
+	if (rand.nextFloat() < tension * 0.05f)
+	{
+		// Leader zombie: +50-75 % reinforcement chance and x2-x4 max health.
+		if (AttributeInstance *chance = getEntityAttribute(spawnReinforcementsChance()))
+			chance->applyModifier(AttributeModifier("Leader zombie bonus", rand.nextDouble() * 0.25 + 0.5, 0));
+		if (AttributeInstance *health = getEntityAttribute(SharedMonsterAttributes::maxHealth))
+			health->applyModifier(AttributeModifier("Leader zombie bonus", rand.nextDouble() * 3.0 + 1.0, 2));
+	}
 }
 
 bool EntityZombie::interact(EntityPlayer *entityPlayer)
@@ -312,7 +415,7 @@ void EntityZombie::onKillEntity(EntityLivingBase *entityLiving)
 		EntityZombie *zombie = new EntityZombie(worldObj);
 		zombie->setLocationAndAngles(entityLiving->posX, entityLiving->posY, entityLiving->posZ, entityLiving->rotationYaw, entityLiving->rotationPitch);
 		entityLiving->setDead();
-		zombie->initCreature();
+		zombie->onSpawnWithEgg();
 		zombie->setVillager(true);
 		if (entityLiving->isChild())
 		{

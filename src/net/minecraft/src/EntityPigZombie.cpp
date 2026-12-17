@@ -36,6 +36,9 @@ void EntityPigZombie::applyEntityAttributes()
 	EntityZombie::applyEntityAttributes();
 	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.5);
 	getEntityAttribute(SharedMonsterAttributes::attackDamage)->setAttribute(5.0);
+	// Java 1.6.4 EntityPigZombie.applyEntityAttributes: pigmen never call zombie reinforcements.
+	if (AttributeInstance *chance = getEntityAttribute(spawnReinforcementsChance()))
+		chance->setAttribute(0.0);
 }
 
 bool EntityPigZombie::isAIEnabled()
@@ -64,10 +67,10 @@ void EntityPigZombie::addRandomArmor()
 	setCurrentItemOrArmor(0, new ItemStack(Item::swordGold));
 }
 
-void EntityPigZombie::initCreature()
+void EntityPigZombie::onSpawnWithEgg(EntityLivingData &data)
 {
-	EntityZombie::initCreature();
-	// Java 1.5.2 EntityPigZombie.java:142-145 - pigmen are never zombie villagers.
+	// Java 1.6.4 EntityPigZombie.onSpawnWithEgg: the zombie roll (babies too), but never a villager.
+	EntityZombie::onSpawnWithEgg(data);
 	setVillager(false);
 }
 

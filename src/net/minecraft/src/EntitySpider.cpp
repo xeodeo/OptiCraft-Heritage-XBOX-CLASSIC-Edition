@@ -12,6 +12,7 @@
 #include "MathHelper.h"
 #include "NBTTagCompound.h"
 #include "World.h"
+#include "EntitySkeleton.h"
 #include "platform/PlatformTuning.h"
 
 EntitySpider::EntitySpider(World *world)
@@ -139,6 +140,51 @@ bool EntitySpider::isOnLadder()
 
 void EntitySpider::setInWeb()
 {
+}
+
+void EntitySpider::onSpawnWithEgg(EntityLivingData &data)
+{
+	// Java 1.6.4 EntitySpider.onSpawnWithEgg. The 1-in-100 skeleton jockey (natural spawns only in the
+	// 1.5.2 port's SpawnerAnimals) now also comes from eggs and spawners, as in 1.6.4.
+	applyRandomSpawnBonus();
+	if (worldObj->rand.nextInt(100) == 0)
+	{
+		EntitySkeleton *skeleton = new EntitySkeleton(worldObj);
+		skeleton->setLocationAndAngles(posX, posY, posZ, rotationYaw, 0.0f);
+		skeleton->onSpawnWithEgg();
+		if (worldObj->spawnEntityInWorld(skeleton))
+			skeleton->mountEntity(this);
+		else
+			delete skeleton;
+	}
+
+	// SpiderEffectsGroupData: the first spider of a pack in Hard rolls, with 10 % x regional tension,
+	// one permanent effect for the whole pack (Speed, Strength, Regeneration or Invisibility).
+	if (data.kind == EntityLivingData::NONE)
+	{
+		data.kind = EntityLivingData::SPIDER;
+		data.spiderEffect = 0;
+		if (worldObj->difficultySetting > 2 &&
+			worldObj->rand.nextFloat() < 0.1f * worldObj->getLocationTensionFactor(posX, posY, posZ))
+		{
+			// SpiderEffectsGroupData.func_111104_a
+			const int_t roll = worldObj->rand.nextInt(5);
+			if (roll <= 1)
+				data.spiderEffect = Potion::moveSpeed->id;
+			else if (roll <= 2)
+				data.spiderEffect = Potion::damageBoost->id;
+			else if (roll <= 3)
+				data.spiderEffect = Potion::regeneration->id;
+			else
+				data.spiderEffect = Potion::invisibility->id;
+		}
+	}
+
+	if (data.kind == EntityLivingData::SPIDER && data.spiderEffect > 0 && Potion::getPotion(data.spiderEffect) != nullptr)
+	{
+		// new PotionEffect(id, Integer.MAX_VALUE): amplifier 0, lasts for good.
+		addPotionEffect(new PotionEffect(data.spiderEffect, 0x7fffffff, 0));
+	}
 }
 
 bool EntitySpider::isPotionApplicable(PotionEffect *effect) const
