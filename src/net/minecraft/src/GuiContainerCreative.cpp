@@ -1,3 +1,4 @@
+#include "platform/XboxFrameSlots.h"
 #include "GuiContainerCreative.h"
 
 #include <algorithm>
@@ -1078,6 +1079,13 @@ void GuiContainerCreative::renderCreativeTab(CreativeTabs *tab)
 {
     if (tab == nullptr)
         return;
+    XBOX_FRAME_SLOT_BEGIN(xboxGuiTab);
+    renderCreativeTabImpl(tab);
+    XBOX_FRAME_SLOT_END(7, xboxGuiTab);
+}
+
+void GuiContainerCreative::renderCreativeTabImpl(CreativeTabs *tab)
+{
 
     bool isActive = (tab->getTabIndex() == selectedTabIndex);
     bool isFirstRow = tab->isTabInFirstRow();

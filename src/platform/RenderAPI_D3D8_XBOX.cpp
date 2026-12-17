@@ -1647,6 +1647,18 @@ void renderFinishGpu()
 #endif
 }
 
+// GPU probe (Profiler_XBOX.cpp): waits until the GPU has executed everything
+// submitted so far and returns how long that took. Only diagnostic probe
+// frames call it; never in the normal frame path (see renderFinishGpu above).
+extern "C" double xboxGpuDrainMs()
+{
+    IDirect3DDevice8* d = device();
+    if (!d) return 0.0;
+    const unsigned long long start = __rdtsc();
+    d->BlockUntilIdle();
+    return static_cast<double>(__rdtsc() - start) / 733333.0;
+}
+
 void renderSubmitFrame() {}
 void renderPolygonOffset(float, float) {}
 void renderLineWidth(float) {}
