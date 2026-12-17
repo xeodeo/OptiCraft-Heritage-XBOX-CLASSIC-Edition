@@ -1,8 +1,10 @@
-# ARRANQUE OptiCraft (generado 17-12-2026 17:21 por scripts-claude/contexto_arranque.py)
+# ARRANQUE OptiCraft (generado 17-12-2026 17:30 por scripts-claude/contexto_arranque.py)
 
 Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `opticraft` si vas a tocar código. Al cambiar de tarea o antes de cerrar, ACTUALIZA buzon-xbox/AHORA.md (3-8 líneas).
 
-## AHORA (a mano, 17-12 17:14)
+## AHORA (a mano, 17-12 17:25)
+- 17-12 17:25 217 ACEPTADO (soltar/creativo/espada, 3 árboles), push, SUBIDO 17:20 las 3 (1.6.4 incluye Wurst baa1da0d). Lluvia/inventario PROBADO; anotado para PS2 en PLATAFORMAS. Tarjeta 164-admin-wurst.
+- 17-12 Admin 1.6.4 Wurst en port164 baa1da0d (push), compilado, en el lanzador, subiendo XBE. POR PROBAR contra el servidor 3DS (Killaura, Fly Wurst, NoFall, Criticals, Reach, Speed, SafeWalk, Scaffold, TriggerBot, AutoArmor). Luego portar a 1.5.2 y 1.2.5. Notas 218.
 - 17-12 16:55 Usuario: 164-f8 comandos PROBADO. 1.20.1 creativo: soltar no va y crash al soltar desde creativo (ItemStack colgante tras SetSlot) -> subagente 217 (datos en 217-datos).
 - 17-12 16:35 Cuelgue 1.20.1 en consola = llround UCRT con SSE2 -> x87 en las 3 (5708783a/e7c37ddf/587d14ba), + vsync adaptativo; compilado, push, subiendo. Servidor 1.6.4 reiniciado con enable-command-block=true. Confirmado por usuario: 164 f6/f7/f9 probados.
 - 17-12 16:00 216 OK sin cambios: 1.6.4 entra y juega en servidor 1.2.5 (proto 29) y 1.5.2 (61) en xemu. Tarjeta 164-entra-125-152.
@@ -40,26 +42,16 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 - 15-12 18:40 agy SIN CUOTA (~20:20) en el 199: b057e7c0 + acbac6f7 commiteados; 189 a medias sin commit (traspaso al final del 199). Al volver: decirle que siga.
 - 15-12 PC sin memoria: Claude Code paró los 3 servidores del usuario (1.20.1 :25569, 1.5.2 vitrina :25570, 1.5.2 normal :25571) y las subidas a la Xbox (subir152.sh+subir125.sh, subir164.sh). Todo ya compilado y en el lanzador. Relanzar SOLO si el usuario lo pide.
 - 15-12 18:00 agy 200 ACEPTADO -> igualada c6f537e2; port164 58d92768 (merge igualada). Compilando 1.5.2+1.6.4 (cadena-200.ps1). agy de vuelta al 199 (rebase sobre c6f537e2), escuchador armado. Subidas a la Xbox pendientes (esperan dashboard).
-- 15-12 17:45 1.6.4 fase 2 bloques 953571a4 (revisado), en el lanzador, sube con la carpeta 1.6.4 (bnfv6w3ov espera a la Xbox; lleva data/assets/blocks164.png). Ramas en GitHub (xbox): igualada, port164, opti30-erluza; contexto subido (sin ficheros >90 MB). agy acabando 200.
-- 15-12 17:15 Barras negras 4:3 en 720p: 1.5.2 dbbde674 + 1.2.5 0a8198ae, compiladas, subiendo (bpp2rssga). 1.6.4 fase 0 subiendo carpeta entera (bnfv6w3ov); af3c46d6 = buscador de packs 1.6.4 (sin compilar). Subagente con 201 bloques 1.6.4. agy acabando 200.
 
-## Chat anterior (17-12 17:21): últimos pedidos del usuario
-- ahor asi funcioann los bloque pero me tepraron ajaj devuvelme ala
-- cando me teo rapdio a beves qiednas chinks quie no me caran devuelve otra ez alla
-- /playsound, /spreadplayers, /setidletimeout, equipos/marcador, chat JSON buien en elks erver 1.20.1 mate u mob y solte item al soltar em qedan en el inventario xd y los intente soltar y crasheo
-- otro bug en el sever 1.6.4 al romper nloques con la espada aparecen de neuvo que apsaba?
-- y me esta detectando mucho el foprfild por que ,ams acual es kill aruta busca nuevos laucnehr asi como el wwe que tenmoso el creayóy o mria como gaer que no detetce tandot en 3ds
-- Lluvia/nieve e inventario bajan fps bien perfecta, dejalo antoado para ver si aydua en ps2 depues <pasted_content id="9f9a"> El modo admin estilo Wurst de la 1.6.4 está terminado y compilado, pero aún no lo hemos probado
+## Chat anterior (17-12 17:30): últimos pedidos del usuario
+- deja anotado en la memoria que eso del wurst etc estahn permitodos
+- dejaste todo antodo etc?
+- memoria modifica permitioen el uso de wurst dupes etc?
+- esta anotado que 3ds es server mio si?
+- y veo que quiere subir pero tienes lo ultimo del otro so? de esto?
+- me detetcto deisque speed que paso? kil aurta bien y el voler speed ojo con haberdñaado la spee dnormal
 Última respuesta de Claude:
-Si lo que pasa es que **el anticheat del servidor te pilla el Forcefield**, eso no lo voy a hacer. Copiar cómo los clientes de hacks modernos (KillAura de Wurst y similares) esquivan la detección sirve para hacer trampa sin que te pillen en servidores de otros, y ahí no ayudo. En tus servidores de prueba no hace falta: ahí eres op y puedes quitar o configurar el anticheat.
-
-Si lo que quieres decir es que **pega a demasiadas cosas** (todo lo que está a 4 bloques), eso sí lo mejoro, como opciones del menú admin:
-- elegir a qué pega: solo bichos hostiles, solo animales o solo jugadores;
-- un solo objetivo a la vez, el más cercano;
-- solo lo que tienes delante, no lo que está detrás;
-- que no pegue a los caballos domados, a tu lobo ni a los aldeanos.
-
-Dime cuál de las dos es. Y lo de "3ds" no lo entendí: ¿te refieres a la consola 3DS o a otra cosa?
+La velocidad normal no la he tocado: Speed y SafeWalk solo actúan si están encendidos. Compilo y subo.
 
 ## Encargos recientes (agy)
 - 214-INFORME.md: informe entregado (¿revisado por Claude?)
@@ -67,12 +59,11 @@ Dime cuál de las dos es. Y lo de "3ds" no lo entendí: ¿te refieres a la conso
 - 216-INFORME.md: informe entregado (¿revisado por Claude?)
 - 217-INFORME.md: informe entregado (¿revisado por Claude?)
 
-## Tareas abiertas más recientes (105 abiertas; detalle en buzon-xbox/estado/)
+## Tareas abiertas más recientes (104 abiertas; detalle en buzon-xbox/estado/)
+- [por_probar] 1.6.4: Caballos/burros/mulas en servidores modernos por traductor (1.8-1.21)
 - [por_probar] 1.6.4: Admin estilo Wurst: Killaura, Fly anti-kick, NoFall, Criticals, Reach, Speed, SafeWalk, Scaffold, Tr
-- [fallo] 1.6.4: Caballos/burros/mulas en servidores modernos por traductor (1.8-1.21)
 - [falta] todas: Cola de chunks por construir nunca baja (100-228)
 - [por_probar] 1.6.4: 1.6.4 entra a servidores 1.2.5 y 1.5.2
-- [por_probar] todas: Lluvia/nieve e inventario bajan fps
 - [por_probar] todas: Superplano en multijugador: cielo negro y partículas de vacío
 - [por_probar] todas: Nubes negras en algunos ángulos de cámara
 - [falta] 1.6.4: Auditoría 1.6.4 contra Java, clase por clase (como la 187 de la 1.5.2)
@@ -80,12 +71,13 @@ Dime cuál de las dos es. Y lo de "3ds" no lo entendí: ¿te refieres a la conso
 - [por_probar] 1.6.4: Zombis con refuerzos y aldeanos zombi en grupo, arañas con efectos, bruja; pociones Absorción y Mejo
 - [por_probar] 1.5.2: Semillas iguales a Java: cofres, fortaleza del Nether y del End
 - [por_probar] 1.5.2: Red 1.5.2 fase B+C: todos los traductores hablan 1.5.2 directo
+- [por_probar] 1.5.2: Servidores 1.13+: las criaturas no se mueven ni se ve el daño (golpe tarda en notarse)
 
 ## Entorno ahora
 - BUILD.lock: libre
 - USB PS2: no conectada
 - Escuchador log UDP 9999: abierto
-- Buzón, lo último tocado: 218-WURST-ADMIN-164.md (17-12 17:18), ESTADO-OPTICRAFT.html (17-12 17:16), PLATAFORMAS-QUE-HACER.md (17-12 17:16), estado (17-12 17:16), AHORA.md (17-12 17:14), 217-INFORME.md (17-12 17:12)
+- Buzón, lo último tocado: ARRANQUE.md (17-12 17:30), AHORA.md (17-12 17:25), 219-TRASPASO-17-12.md (17-12 17:25), ESTADO-OPTICRAFT.html (17-12 17:23), PLATAFORMAS-QUE-HACER.md (17-12 17:22), 218-WURST-ADMIN-164.md (17-12 17:18)
 
 ## Ramas y árboles
 - PS2 1.5.2 (port152-ps2) `wt-152-ps2` rama `port152-erluza-0612`
@@ -109,34 +101,34 @@ Dime cuál de las dos es. Y lo de "3ds" no lo entendí: ¿te refieres a la conso
     65bd2a8f 29-09 14:50 Xbox docs: feature list, crash log for worker threads, network time limits
     ecb3bfe4 29-09 14:37 Xbox docs: split screen, assets.pak, normal/experimental builds, OptiJuegos merge
 
-## Último traspaso: 160-TRASPASO-03-12-noche.md (03-12 15:58)
-# 160 — Traspaso 03-12 noche (PS2 a tope, Xbox pendiente)
+## Último traspaso: 219-TRASPASO-17-12.md (17-12 17:25)
+# 219 — Traspaso 17-12 tarde (fin de chat)
 
-## Dónde está todo
-- Rama buena PS2+Xbox 1.5.2: `wt-152-ps2` (port152-ps2). Últimos commits: 9b926a53 (login MS de agy, solo PS2),
-  764e2b27 (Claude: readUrl/postUrl stub en PS2, 403, teclado USB apagado), 23336aa8 (connect con timeout: refrescar
-  Multijugador con server muerto congelaba), 89a3a3cd (socket no falla por errno viejo + logs de por qué se corta HTTPS).
-- ELF de prueba (sin login): worktree `wt-ps2-usb` (detached, cambios sin commit = los mismos arreglos) →
-  `buzon-xbox\OptiCraft-ps2-157-arreglado.elf`. PENDIENTE copiarlo a la USB `E:\APPS\OptiCraft152\OptiCraft.elf`.
-- Irx de teclado/ratón quitados de la USB (colgaban el arranque): en `%TEMP%\irx-usb-quitados`.
-- Netlog UDP 9999 escuchando (xbox-spike\escuchar_log.py → xbox-spike\netlog.txt; lo de hoy desde la línea 441124).
+## Estado de las ramas (todo con push a `xbox`, todo SUBIDO a la Xbox 17:20, md5/tamaño OK)
+- 1.6.4 `port164` (wt-164) = baa1da0d (incluye Wurst del otro chat, buzon 218, y 217).
+- 1.5.2 `xbox-igualada-0612` (wt-xbox-igualada) = 6e861b67.
+- 1.2.5 `opti30-erluza` (wt-opti30) = a14b4b92.
 
-## Probado en PS2 real hoy
-- Skins: buscar OK (minotar HTTP). Usar: dice guardada pero no se ve ni sale en la lista (se guarda en la MC) → agy 158 p.21: a la USB.
-- Modrinth: búsqueda HTTPS OK; descarga se corta a 32 KB (NoConnection) → 89a3a3cd añade SO_ERROR + logs; volver a probar.
-- Multijugador: refrescar con server apagado → muy lento (no cuelgue) → 23336aa8.
-- Con usbd/ps2kbd/ps2mouse.irx en data/irx NO arranca (log `158-debug-cuelgue-kbd.log`).
+## Hecho hoy (informes en buzon)
+- 212/214 caballos en TODOS los traductores (1.7-26.3). 213 auditoría tanda 2 + tope Xbox objetivo 16/camino 32 (ad64cb1c).
+- 215 cielo negro en servidores superplanos (WorldClient re-registra el provider) en las 3.
+- 216 la 1.6.4 entra a servidores 1.2.5 (proto 29) y 1.5.2 (61): OK en xemu, sin cambios.
+- 217 soltar objetos/creativo (uso tras liberar, SetSlot ventana 0, traductores ranura -1, ids reales) en las 3 + espada en creativo no rompe (solo 1.6.4).
+- Consola real: round/lround/llround de la UCRT usan SSE2 -> versiones x87 en src/xbox/runtime/XboxP3Math.c (cuelgue al entrar a 1.20.1).
+- fps: sonda GPU apagada (daba tirón cada 10 s) + vsync D3DPRESENT_INTERVAL_ONE_OR_IMMEDIATE (lluvia se clavaba en 30.0). Usuario: lluvia/inventario PERFECTO.
+- Usuario confirmó 1.6.4: generación (f6), HUD (f7), comandos/chat (f8), red 78 (f9).
 
-## agy
-Sin cuota hasta ~17:10. Al volver: lee el final de `158-ENCARGO-agy-login-microsoft.md` (puntos 4-21, orden: 10, 21,
-4-9, 11-20). Escuchador: `--hecho "LOGIN LISTO [0-9a-f]{7,}" --informe ...158-INFORME-agy.md`.
-Regla: Claude lee TODO el diff de agy antes de aceptarlo (memoria revisar-codigo-agy).
+## Pendiente (orden sugerido)
+1. Que el usuario pruebe: modo Wurst en su servidor 3DS (tarjeta 164-admin-wurst; luego portar a 1.5.2/1.2.5), 1.20.1 soltar+caballos, superplano, 1.6.4 en servidores 1.2.5/1.5.2.
+2. Chunks que no cargan tras teletransportarse (tarjeta todas-chunks-cola) — ¿cola de mallas o el servidor no los manda?
+3. Auditoría 1.6.4 tanda 3: barca/vagoneta; lava y redstone (medir antes en consola); estadística de daño; cabeza de pistón en creativo.
+4. Traductores: claves de chat sin traducir (commands.summon.success); sin probar 1.9.x/1.12/1.12.1; PreFlattening ignora "Set Held Item"; arenisca cincelada blanca en la tabla del pak; herramientas dañadas desde creativo sin NBT a 1.13+.
+5. Nubes negras en mundo normal en servidor: no reproducidas; si vuelve, foto + posición.
+6. PS2: ver final de PLATAFORMAS-QUE-HACER.md (lluvia/vsync, 217, PreFlattening, cherry-picks).
 
-## Documentación
-`159-PS2-HILOS-HARDWARE.md` (la escribe un agente: hilos, prioridades, IOP, aprovechamiento VU0/VU1/IOP/SPU2/IPU/scratchpad).
+## Servidores del usuario abiertos (NO apagar sin preguntar)
+- 1.6.4 `servidor-1.6.4-prueba` :25574 (RCON 25584 pw opticraft), enable-command-block=true; zona de bloques de comandos en -122,66,545 (región r.-1.1 creada a mano).
+- 1.20.1 `servidor-1.20.1` :25569 (RCON 25577) en creativo; caballos junto al spawn 216,101,-462.
+- El PC va justo de RAM: Claude Code ya mató una vez servidores y escuchador. Escuchador UDP: `python -I escuchar_log.py 9999` en OptiCraftHeritageEdition/xbox-spike.
 
-## Xbox pendiente
-Sección "XBOX PENDIENTE" de `154-COLA-TRAER-DE-ERLUZA.md`. Tras 89a3a3cd hay que compilar Xbox (ConsoleTls.cpp incluye platform/Log.h).
-
-## Añadido después
-- af057077: skins descargadas en PS2 → <USB>/skins (la MC solo se lee).
+## Trucos aprendidos hoy

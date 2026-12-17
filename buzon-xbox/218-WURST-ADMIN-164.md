@@ -44,3 +44,4 @@ Otros de Wurst no hechos: Blink, NoWeb, FastLadder, AutoEat, AutoTotem (no hay e
   y el BUILD.lock, compilar las 4 builds 1.6.4, subir y probar contra el servidor 3DS.
 - Pestañas: Combate +TriggerBot/MultiAura/Reach, Mover +Speed/SafeWalk, Mundo +Scaffold, Objetos +AutoArmor.
 - Fly opción 0 Creativo (como antes) / 1 Wurst (sin habilidad, A sube, agachar baja). Anti-kick en las dos en servidor.
+- 17-12 usuario: Killaura pasa el anticheat del 3DS. Fly Wurst (0.6) detectado como Speed -> opción 'Wurst seguro' 0.26 horiz / 0.2 vert (bdd868d1).

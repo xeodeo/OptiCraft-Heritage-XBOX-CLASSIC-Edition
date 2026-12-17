@@ -65,7 +65,21 @@ texturas\                    <-- packs y texturas sueltas
 
 **Rama HEAD actual del repo principal:** `xbox-unificada` (merge de xbox-port + optimización + OptiJuegos).
 
-**ACTUALIZADO 15-12-2026 (manda sobre lo de abajo):**
+**ACTUALIZADO 17-12-2026 (manda sobre todo lo de abajo):**
+- **Scripts de compilar/subir** (antes vivían en el scratchpad de un chat y se perdían): `buzon-xbox\scripts-claude\compilar\`
+  (`LEEME.md`): `bx164.ps1` (1.6.4), `bx.ps1` (1.5.2 igualada), `bxopti30.ps1` (1.2.5), `subir164.sh xbe` / `subir152.sh` /
+  `subir125.sh`, `depsfix.ps1`. Los XBE se copian a `ClassicXboxLoader\downloads\OptiCraft_extracted\OptiCraft\<ver>\` antes de subir.
+- **Modo admin estilo Wurst 7.58** (1.6.4 port164, buzon 218): Killaura (un objetivo, ritmo al azar, mirada solo en el
+  paquete) PROBADO contra el anticheat del servidor de 3DS del usuario (suyo). Fly con modo "Wurst seguro" (0.26).
+  Wurst descompilado en `mcp-diff\wurst-758\src`. Wurst/dupes/hacks permitidos (memoria `wurst-permitido.md`).
+  Falta portarlo a 1.5.2/1.2.5/PS2.
+- **Respaldo en GitHub (remote `xbox`)**: TODAS las ramas locales subidas 17-12. Divergentes subidas como
+  `respaldo-local/<rama>-1712`; trabajo sin commit de cada worktree como `respaldo-wip/<worktree>-1712` (stash create).
+  Logos (no están en git: `data/` va fuera) en la rama `contexto`, carpeta `logos/` (`contexto-respaldo\logos\LEEME.md`).
+  Datos del juego (`data/`, port152-data, port164-data) en la rama `respaldo-datos`.
+- Traspaso de chats: `buzon-xbox\219-TRASPASO-17-12.md` y `AHORA.md`.
+
+**ACTUALIZADO 15-12-2026:**
 - **1.5.2 Xbox oficial = `xbox-igualada-0612` en `wt-xbox-igualada`** (ya no port152-int/wt-build-152). Compilar con
   scratchpad `bx.ps1` (exp + normal), subir con `subir152.sh`.
 - **1.2.5 Xbox oficial = `opti30-erluza` en `wt-opti30`** (`bxopti30.ps1`, `subir125.sh`). NUNCA subir 1.2.5 desde wt-agy-125.
