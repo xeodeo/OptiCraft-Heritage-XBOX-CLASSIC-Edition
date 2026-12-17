@@ -272,17 +272,21 @@ void GuiContainerCreative::handleMouseClick(Slot *slot, int_t slotId, int_t butt
     if (held == nullptr)
         return;
 
+    // Send the creative drop packet (slot -1) BEFORE dropPlayerItem: that call hands the stack
+    // to an EntityItem that EntityClientPlayerMP::joinEntityItemWithWorld deletes at once in
+    // multiplayer, so the packet then copied freed memory (crash in ItemStack::copy <-
+    // Packet107CreativeSetSlot on the real console, 17-12; Java got away with it thanks to GC).
     if (button == 0)
     {
         playerInventory->setItemStack(nullptr);
-        p->dropPlayerItem(held);
         mc->playerController->sendPacketDropItem(held);
+        p->dropPlayerItem(held);
     }
     else if (button == 1)
     {
         ItemStack *dropped = held->splitStack(1);
-        p->dropPlayerItem(dropped);
         mc->playerController->sendPacketDropItem(dropped);
+        p->dropPlayerItem(dropped);
         if (held->stackSize == 0)
         {
             delete held;
