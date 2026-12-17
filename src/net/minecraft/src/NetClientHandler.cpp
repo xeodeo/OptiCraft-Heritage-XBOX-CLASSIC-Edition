@@ -2153,9 +2153,19 @@ void NetClientHandler::handleLevelSound(Packet62LevelSound &packet)
             (Block::enderChest != nullptr && id == Block::enderChest->blockID))
             return;
     }
+    // Java 1.6.4 renamed the villager sounds (mob.villager.idle/hit/death); our sound3 pool
+    // keeps the 1.5.2 file names, the same recordings, as EntityVillager uses locally. A 1.6.4
+    // server sends the new names, which found no file, so villagers were silent online.
+    std::string soundName = packet.soundName;
+    if (soundName == "mob.villager.idle")
+        soundName = "mob.villager.default";
+    else if (soundName == "mob.villager.hit")
+        soundName = "mob.villager.defaulthurt";
+    else if (soundName == "mob.villager.death")
+        soundName = "mob.villager.defaultdeath";
     mc->theWorld->playSoundEffect(
         packet.getEffectX(), packet.getEffectY(), packet.getEffectZ(),
-        packet.soundName, packet.volume, packet.getPitch());
+        soundName, packet.volume, packet.getPitch());
 }
 
 void NetClientHandler::handleWorldParticles(Packet63WorldParticles &packet)
