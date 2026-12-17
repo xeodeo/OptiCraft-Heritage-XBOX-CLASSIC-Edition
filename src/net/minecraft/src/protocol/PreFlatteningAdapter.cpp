@@ -5,6 +5,7 @@
 #include "Packet.h"
 #include "Packet205ClientCommand.h"
 #include "Packet2ClientProtocol.h"
+#include "protocol/HorseWire.h"
 #include "protocol/JavaNettyPipeline.h"
 #include "protocol/PalettedSection.h"
 #include "protocol/PreFlatteningMappings.h"
@@ -12,6 +13,7 @@
 #include "protocol/WireCodec.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <sstream>
 #include <stdexcept>
@@ -73,6 +75,9 @@ struct Wire19Table
 	uint32_t cbSetTime = 68;
 	uint32_t cbTakeItem = 73;
 	uint32_t cbTeleportEntity = 74;
+	// Horses and entity movement (encargo 214; ids from minecraft-data protocol.json).
+	uint32_t cbVehicleMove = 41;
+	uint32_t cbEntityProperties = 75;
 
 	// Serverbound Play
 	uint32_t sbAcceptTeleport = 0;
@@ -100,6 +105,8 @@ struct Wire19Table
 	uint32_t sbSwing = 26;
 	uint32_t sbUseItemOn = 28;
 	uint32_t sbUseItem = 29;
+	uint32_t sbVehicleMove = 16;
+	uint32_t sbSteerVehicle = 21;
 
 	bool dimIsIntInJoin = true;
 	bool keepAliveIsLong = false;
@@ -122,6 +129,10 @@ Wire19Table tableForProto19(int proto)
 			t.cbMovePosRot = 38;
 			t.cbMoveRot = 39;
 			t.cbMoveEntity = 40;
+			// 1.9.4 dropped Update Sign (0x46): everything after it moved down by one.
+			t.cbTakeItem = 72;
+			t.cbTeleportEntity = 73;
+			t.cbEntityProperties = 74;
 		}
 		return t;
 	}
@@ -148,6 +159,9 @@ Wire19Table tableForProto19(int proto)
 		t.cbSetTime = 70;
 		t.cbTakeItem = 74;
 		t.cbTeleportEntity = 75;
+		t.cbEntityProperties = 77;
+		t.sbVehicleMove = 17;
+		t.sbSteerVehicle = 22;
 
 		t.sbChat = 3;
 		t.sbClientCommand = 4;
@@ -200,6 +214,9 @@ Wire19Table tableForProto19(int proto)
 	t.cbSetTime = 71;
 	t.cbTakeItem = 75;
 	t.cbTeleportEntity = 76;
+	t.cbEntityProperties = 78;
+	t.sbVehicleMove = 16;
+	t.sbSteerVehicle = 22;
 
 	t.sbChat = 2;
 	t.sbClientCommand = 3;
@@ -528,6 +545,7 @@ uint8_t mapObjectType(uint8_t srcType)
 	case 63: case 64: case 65: case 66: case 70: case 71: case 72:
 	case 73: case 75: case 76: case 90:
 		return srcType;
+	case 77: return 77; // lead knot on a fence (Java 1.6.4 Packet23 type 77, encargo 214)
 	case 91: return 60; // spectral_arrow -> arrow
 	case 93: return 63; // dragon_fireball -> fireball
 	case 94: return 64; // llama_spit -> small fireball
@@ -535,19 +553,70 @@ uint8_t mapObjectType(uint8_t srcType)
 	}
 }
 
-uint8_t mapMobType(uint32_t srcType)
+// 1.11+ gave every horse kind its own entity id (1.7 - 1.10: one horse, 100, with the type
+// in metadata). Java 1.6.4 EntityHorse types; a llama shows as a mule, the nearest
+// (the user: "burro de 1.12 = burro normal"). encargo 214.
+bool horseTypeFromId(int proto, uint32_t srcType, uint8_t &horseType)
 {
+	using namespace horsewire;
+	if (srcType == 100)
+	{
+		horseType = kHorse;
+		return true;
+	}
+	if (proto < 315)
+		return false;
+	switch (srcType)
+	{
+	case 31: horseType = kDonkey; return true;
+	case 32: horseType = kMule; return true;
+	case 29: horseType = kZombieHorse; return true;
+	case 28: horseType = kSkeletonHorse; return true;
+	case 103: horseType = kMule; return true;
+	default: return false;
+	}
+}
+
+int32_t toFixed32(double v)
+{
+	return static_cast<int32_t>(std::floor(v * 32.0));
+}
+
+int64_t toFixed4096(double v)
+{
+	return static_cast<int64_t>(std::floor(v * 4096.0));
+}
+
+int32_t floorDiv128(int64_t v)
+{
+	return static_cast<int32_t>(v >= 0 ? v / 128 : -((-v + 127) / 128));
+}
+
+uint8_t mapMobType(int proto, uint32_t srcType)
+{
+	// 1.11 gave horses, zombies and skeletons their own ids, several of them below 69, where
+	// the 1.7 - 1.10 ids pass straight through: test them first. They used to pass through
+	// too, and the 1.6.4 client has no entity with those ids, so donkeys, mules, zombie and
+	// skeleton horses never appeared (encargo 214).
+	if (proto >= 315)
+	{
+		switch (srcType)
+		{
+		case 28: case 29: case 31: case 32: case 103:
+			return horsewire::kNativeHorseMobId; // see horseTypeFromId
+		case 4: case 5: case 6: case 23: case 27: case 36:
+			return 54; // zombie/skeleton variants -> Zombie
+		default:
+			break;
+		}
+	}
 	if (srcType <= 68 || (srcType >= 90 && srcType <= 100) || srcType == 120)
 		return static_cast<uint8_t>(srcType);
 	switch (srcType)
 	{
-	case 4: case 5: case 6: case 23: case 27: case 28: case 29:
-	case 31: case 32: case 36:
-		return 54; // zombie/skeleton variants -> Zombie
 	case 69: return 66; // shulker -> witch
 	case 101: return 93; // rabbit -> chicken
 	case 102: return 92; // polar bear -> cow
-	case 103: return 91; // llama -> sheep
 	case 105: return 93; // parrot -> chicken
 	default: return 54;
 	}
@@ -833,7 +902,6 @@ void PreFlatteningAdapter::writeTranslated(Packet *packet, std::ostream &os)
 void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std::size_t len,
                                         std::ostream &os)
 {
-	(void)os;
 	ByteCursor c(payload, len);
 	switch (id)
 	{
@@ -858,6 +926,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		openWindows_.clear();
 		pendingObjects_.clear();
 		entityKinds_.clear();
+		clearEntities();
 		appendLogin61(eid, level, mode, dim, diff, maxP, pending_);
 
 		// Emit 1.7.x MC|Brand ("vanilla") + ClientSettings so proxies stream cleanly
@@ -945,6 +1014,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		openWindows_.clear();
 		pendingObjects_.clear();
 		entityKinds_.clear();
+		clearEntities();
 		ByteWriter w;
 		w.i32(dim);
 		w.u8(diff);
@@ -1053,7 +1123,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		if (mappedType == 0) break;
 		// Java 1.5.2 (proto 61, Packet23): pitch/yaw precede the thrower int. 1.7 falling
 		// blocks already use 1.5.2's id | meta << 16 data, only the id needs remapping.
-		int32_t thrower = data;
+		int32_t thrower = mappedType == 77 ? 0 : data; // the knot: block x/y/z * 32, no speed
 		if (mappedType == 70)
 		{
 			const MappedBlock mb = mapPreFlatteningBlock(static_cast<uint16_t>(data & 0xFFF),
@@ -1087,9 +1157,19 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const int16_t mvx = c.i16(), mvy = c.i16(), mvz = c.i16();
 		if (!c.ok) break;
 		entityKinds_[eid] = (mobType == 63) ? 3 : 0;
+		// Horses keep their watcher (type, variant, saddle, chest, armor...): the 1.6.4
+		// client reads it in its own layout, which 1.7's is (encargo 214).
+		std::vector<uint8_t> horseMeta;
+		if (mobType == 100)
+		{
+			HorseState h;
+			if (!convertHorseMeta17(c, h, horseMeta))
+				break;
+			horses_[eid] = h;
+		}
 		ByteWriter w;
 		w.i32(eid);
-		w.u8(mapMobType(mobType));
+		w.u8(mapMobType(targetProto_, mobType));
 		w.i32(x);
 		w.i32(y);
 		w.i32(z);
@@ -1100,7 +1180,10 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		w.i16(mvx);
 		w.i16(mvy);
 		w.i16(mvz);
-		w.u8(0x7F); // empty native metadata terminator
+		if (!horseMeta.empty())
+			w.bytes(horseMeta);
+		else
+			w.u8(0x7F); // empty native metadata terminator
 		pushNative(24, w.buf);
 		break;
 	}
@@ -1124,6 +1207,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 			if (!c.ok) break;
 			entityKinds_.erase(eid);
 			pendingObjects_.erase(eid);
+			forgetEntity(eid);
 			ids.push_back(eid);
 		}
 		appendDestroy61(ids, pending_);
@@ -1155,9 +1239,48 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		if (c.ok) pushNative(35, w.buf);
 		break;
 	}
+	case 0x1A: // EntityStatus (hurt, death, taming hearts/smoke...): Java 1.5.2 Packet38
+	{
+		const int32_t eid = c.i32();
+		const int8_t status = c.i8();
+		if (!c.ok || status < 0 || status > 11) break;
+		ByteWriter w;
+		w.i32(eid);
+		w.i8(status);
+		pushNative(38, w.buf);
+		break;
+	}
+	case 0x1B: // AttachEntity: riding, and with leash = 1 the lead (encargo 214)
+	{
+		const int32_t eid = c.i32();
+		const int32_t vehicle = c.i32();
+		const bool leash = c.u8() != 0;
+		if (!c.ok) break;
+		ByteWriter w;
+		w.i32(eid);
+		w.i32(vehicle);
+		w.u8(leash ? 1 : 0); // Java 1.6.4 Packet39 attachState (Packet::hasHorseWire)
+		pushNative(39, w.buf);
+		break;
+	}
+	case 0x20: // EntityProperties: horses only (speed, jump strength, max health)
+		pushHorseAttributes(c, true);
+		break;
 	case 0x1C: // EntityMetadata
 	{
 		const int32_t eid = c.i32();
+		const auto horse = horses_.find(eid);
+		if (horse != horses_.end())
+		{
+			std::vector<uint8_t> meta;
+			if (!convertHorseMeta17(c, horse->second, meta))
+				break;
+			ByteWriter w;
+			w.i32(eid);
+			w.bytes(meta);
+			pushNative(40, w.buf);
+			break;
+		}
 		int16_t itemId = -1;
 		uint8_t itemCount = 0;
 		int16_t itemDmg = 0;
@@ -1279,8 +1402,20 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const std::string title = c.utf8String();
 		const uint8_t slots = c.u8();
 		const uint8_t useTitle = c.u8();
-		if (type == 11) (void)c.i32();
-		if (!c.ok || type > 5) break;
+		const int32_t horseId = type == 11 ? c.i32() : -1;
+		if (!c.ok) break;
+		if (type == 11)
+		{
+			// Horse inventory: same Packet100 type 11 + horse id in 1.6.4 (encargo 214).
+			if (!pushHorseWindow(wid, slots, horseId))
+			{
+				ByteWriter close;
+				close.u8(wid);
+				(void)writeNettyFrame(os, -1, 0x0D, close.buf.data(), close.buf.size(), true);
+			}
+			break;
+		}
+		if (type > 5) break;
 		openWindows_[wid] = (type == 2) ? WindowKind::Furnace : WindowKind::Other;
 		ByteWriter w;
 		w.u8(wid);
@@ -1402,7 +1537,11 @@ void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
 	}
 	case 7:
 	{
-		ByteWriter w; w.i32(c.i32()); w.i32(c.i32()); w.u8(c.u8());
+		// 1.7 Use Entity is just target i32 + mouse byte: the 1.6.4 player eid in front must
+		// not be forwarded. Sending it made the server kick the player ("4 bytes extra whilst
+		// reading packet 2") on the first click on any entity (found in encargo 214).
+		(void)c.i32(); // player eid
+		ByteWriter w; w.i32(c.i32()); w.u8(c.u8());
 		(void)writeNettyFrame(os, -1, 0x02, w.buf.data(), w.buf.size());
 		break;
 	}
@@ -1459,8 +1598,27 @@ void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
 	}
 	case 19:
 	{
-		ByteWriter w; w.i32(c.i32()); w.u8(c.u8()); w.i32(0);
+		// 1.7 Entity Action is Java 1.6.4's: actions 1..7 (6 horse jump, 7 horse
+		// inventory) and the jump power, which the client now sends (encargo 214).
+		const int32_t eid = c.i32();
+		const uint8_t act = c.u8();
+		const int32_t aux = c.left >= 4 ? c.i32() : 0;
+		if (!c.ok) break;
+		ByteWriter w; w.i32(eid); w.u8(act); w.i32(aux);
 		(void)writeNettyFrame(os, -1, 0x0B, w.buf.data(), w.buf.size());
+		break;
+	}
+	case 27:
+	{
+		// Java 1.6.4 Packet27 while riding -> 1.7 Steer Vehicle (same four fields). The
+		// translator tail (vehicle position, 1.9+ only) is not read: 1.7 moves the mount.
+		const float strafe = c.f32();
+		const float forward = c.f32();
+		const uint8_t jump = c.u8();
+		const uint8_t sneak = c.u8();
+		if (!c.ok) break;
+		ByteWriter w; w.f32(strafe); w.f32(forward); w.u8(jump); w.u8(sneak);
+		(void)writeNettyFrame(os, -1, 0x0C, w.buf.data(), w.buf.size());
 		break;
 	}
 	case 101:
@@ -1568,6 +1726,7 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		openWindows_.clear();
 		pendingObjects_.clear();
 		entityKinds_.clear();
+		clearEntities();
 		appendLogin61(eid, level, mode, dim, diff, maxP, pending_);
 
 		// Emit 1.9-1.12.2 MC|Brand ("vanilla") + ClientInformation
@@ -1638,6 +1797,7 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		openWindows_.clear();
 		pendingObjects_.clear();
 		entityKinds_.clear();
+		clearEntities();
 		ByteWriter w;
 		w.i32(dim); w.u8(diff); w.u8(mode == 1 ? 1 : 0); w.i16(256);
 		w.str16BE(level.empty() ? "default" : level);
@@ -1823,6 +1983,8 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		const int8_t yaw = c.i8(), pitch = c.i8();
 		if (!c.ok) return;
 		const auto it = playerNames_.find(uuid);
+		trackEntity19(eid, TrackKind::Other, static_cast<int32_t>(x * 32.0), static_cast<int32_t>(y * 32.0),
+		              static_cast<int32_t>(z * 32.0), x, y, z, yaw, pitch);
 		ByteWriter w;
 		w.i32(eid);
 		w.str16BE(it != playerNames_.end() ? truncateUtf8Safe(it->second, 16) : "Player");
@@ -1851,13 +2013,15 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		if (objType == 2 || objType == 73)
 		{
 			pendingObjects_[eid] = {objType == 2, fx, fy, fz, true, vx, vy, vz};
+			trackEntity19(eid, TrackKind::Other, fx, fy, fz, x, y, z, yaw, pitch);
 			return;
 		}
 		const uint8_t mappedType = mapObjectType(objType);
 		if (mappedType == 0) return;
+		trackEntity19(eid, mappedType == 1 ? TrackKind::Boat : TrackKind::Other, fx, fy, fz, x, y, z, yaw, pitch);
 		// Java 1.5.2 (proto 61, Packet23): pitch/yaw precede the thrower int. 1.8+ falling
 		// blocks send a block state (id | meta << 12); 1.5.2 wants id | meta << 16.
-		int32_t thrower = data;
+		int32_t thrower = mappedType == 77 ? 0 : data; // lead knot: no speed (encargo 214)
 		if (mappedType == 70)
 		{
 			const MappedBlock mb = mapPreFlatteningBlock(static_cast<uint16_t>(data & 0xFFF),
@@ -1881,15 +2045,34 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		const int8_t yaw = c.i8(), pitch = c.i8(), headYaw = c.i8();
 		const int16_t mvx = c.i16(), mvy = c.i16(), mvz = c.i16();
 		if (!c.ok) return;
+		// Horses: EntityHorse 100 with the 1.6.4 watcher built from the spawn's metadata
+		// (type, variant, saddle, chest, armor, health...), encargo 214.
+		HorseState h;
+		const bool horse = horseTypeFromId(targetProto_, mobType, h.horseType);
+		std::vector<uint8_t> horseMeta;
+		if (horse)
+		{
+			h.fromId = targetProto_ >= 315;
+			if (!convertHorseMeta19(c, h, horseMeta))
+				return;
+			horses_[eid] = h;
+		}
+		const int32_t fx = static_cast<int32_t>(x * 32.0);
+		const int32_t fy = static_cast<int32_t>(y * 32.0);
+		const int32_t fz = static_cast<int32_t>(z * 32.0);
+		trackEntity19(eid, horse ? TrackKind::Horse : TrackKind::Other, fx, fy, fz, x, y, z, yaw, pitch);
 		ByteWriter w;
 		w.i32(eid);
-		w.u8(mapMobType(mobType));
-		w.i32(static_cast<int32_t>(x * 32.0));
-		w.i32(static_cast<int32_t>(y * 32.0));
-		w.i32(static_cast<int32_t>(z * 32.0));
+		w.u8(mapMobType(targetProto_, mobType));
+		w.i32(fx);
+		w.i32(fy);
+		w.i32(fz);
 		w.i8(yaw); w.i8(pitch); w.i8(headYaw);
 		w.i16(mvx); w.i16(mvy); w.i16(mvz); // Java 1.5.2 (proto 61, Packet24): velocity
-		w.u8(0x7F);
+		if (horse)
+			w.bytes(horseMeta);
+		else
+			w.u8(0x7F);
 		pushNative(24, w.buf);
 		return;
 	}
@@ -1912,6 +2095,7 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 			const int32_t eid = c.varint();
 			if (!c.ok) break;
 			pendingObjects_.erase(eid);
+			forgetEntity(eid);
 			ids.push_back(eid);
 		}
 		appendDestroy61(ids, pending_);
@@ -1920,6 +2104,18 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 	if (id == tbl.cbEntityMetadata)
 	{
 		const int32_t eid = c.varint();
+		const auto horse = horses_.find(eid);
+		if (horse != horses_.end())
+		{
+			std::vector<uint8_t> meta;
+			if (!convertHorseMeta19(c, horse->second, meta))
+				return;
+			ByteWriter w;
+			w.i32(eid);
+			w.bytes(meta);
+			pushNative(40, w.buf);
+			return;
+		}
 		int16_t itemId = -1;
 		uint8_t itemCount = 0;
 		int16_t itemDmg = 0;
@@ -1950,7 +2146,19 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		const std::string title = c.utf8String();
 		const uint8_t slots = c.u8();
 		if (!c.ok) return;
-		if (type == "EntityHorse") (void)c.i32();
+		if (type == "EntityHorse")
+		{
+			// Horse/donkey/mule inventory: Java 1.6.4 Packet100 type 11 + the horse id, same
+			// slot order (saddle, armor, chest), encargo 214.
+			const int32_t horseId = c.i32();
+			if (!c.ok || !pushHorseWindow(wid, slots, horseId))
+			{
+				ByteWriter close;
+				close.u8(wid);
+				(void)writeNettyFrame(os, thresh, tbl.sbWindowClose, close.buf.data(), close.buf.size(), true);
+			}
+			return;
+		}
 		int nat = -1;
 		WindowKind wk = WindowKind::Other;
 		if (type == "minecraft:chest") nat = 0;
@@ -2163,6 +2371,165 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		pushKick(chatJsonToLegacy(c.utf8String()));
 		return;
 	}
+	// -- entity movement, riding, leads and horses (encargo 214) -------------------------
+	// This adapter used to drop every move: mobs stood where they spawned. Horses being
+	// led, ridden by others or walking around need them.
+	if (id == tbl.cbMovePos || id == tbl.cbMovePosRot)
+	{
+		const int32_t eid = c.varint();
+		const int16_t dx = c.i16(), dy = c.i16(), dz = c.i16();
+		const bool look = id == tbl.cbMovePosRot;
+		int8_t yaw = 0, pitch = 0;
+		if (look)
+		{
+			yaw = c.i8();
+			pitch = c.i8();
+		}
+		if (c.ok)
+			relMove19(eid, dx, dy, dz, look, yaw, pitch);
+		return;
+	}
+	if (id == tbl.cbMoveRot)
+	{
+		const int32_t eid = c.varint();
+		const int8_t yaw = c.i8(), pitch = c.i8();
+		if (!c.ok) return;
+		const auto it = tracks_.find(eid);
+		if (it == tracks_.end()) return;
+		it->second.yaw = yaw;
+		it->second.pitch = pitch;
+		if (eid == selfVehicle_ && it->second.kind != TrackKind::Other) return;
+		if (pendingObjects_.count(eid) != 0) return;
+		ByteWriter w; w.i32(eid); w.i8(yaw); w.i8(pitch);
+		pushNative(32, w.buf);
+		return;
+	}
+	if (id == tbl.cbTeleportEntity)
+	{
+		const int32_t eid = c.varint();
+		const double x = c.f64(), y = c.f64(), z = c.f64();
+		const int8_t yaw = c.i8(), pitch = c.i8();
+		if (!c.ok) return;
+		const auto it = tracks_.find(eid);
+		if (it == tracks_.end()) return;
+		Track &t = it->second;
+		t.x = toFixed4096(x);
+		t.y = toFixed4096(y);
+		t.z = toFixed4096(z);
+		t.nx = toFixed32(x);
+		t.ny = toFixed32(y);
+		t.nz = toFixed32(z);
+		t.yaw = yaw;
+		t.pitch = pitch;
+		if (eid == selfVehicle_ && t.kind != TrackKind::Other) return; // driven here, see relMove19
+		const auto pending = pendingObjects_.find(eid);
+		if (pending != pendingObjects_.end())
+		{
+			// Not spawned natively yet (waiting for its item): spawn where it is now.
+			pending->second.x = t.nx;
+			pending->second.y = t.ny;
+			pending->second.z = t.nz;
+			return;
+		}
+		ByteWriter w;
+		w.i32(eid); w.i32(t.nx); w.i32(t.ny); w.i32(t.nz); w.i8(yaw); w.i8(pitch);
+		pushNative(34, w.buf);
+		return;
+	}
+	if (id == tbl.cbHeadLook)
+	{
+		const int32_t eid = c.varint();
+		const int8_t headYaw = c.i8();
+		if (!c.ok || tracks_.find(eid) == tracks_.end()) return;
+		ByteWriter w; w.i32(eid); w.i8(headYaw);
+		pushNative(35, w.buf);
+		return;
+	}
+	if (id == tbl.cbEntityStatus)
+	{
+		// Hurt, death, taming hearts/smoke...: Java 1.5.2 Packet38 knows 0..11.
+		const int32_t eid = c.i32();
+		const int8_t status = c.i8();
+		if (!c.ok || status < 0 || status > 11) return;
+		ByteWriter w; w.i32(eid); w.i8(status);
+		pushNative(38, w.buf);
+		return;
+	}
+	if (id == tbl.cbSetPassengers)
+	{
+		// 1.9+ riding: the whole passenger list of a vehicle. The native engine has one
+		// rider per vehicle: Java 1.6.4 Packet39 attachState 0 for the first one, and
+		// (rider, -1) for whoever got off.
+		const int32_t vehicle = c.varint();
+		const int32_t count = c.varint();
+		if (!c.ok || count < 0 || count > 16) return;
+		std::vector<int32_t> now;
+		for (int32_t i = 0; i < count; ++i)
+			now.push_back(c.varint());
+		if (!c.ok) return;
+		std::vector<int32_t> &before = passengers_[vehicle];
+		const int32_t self = entityId_.load(std::memory_order_acquire);
+		for (int32_t p : before)
+		{
+			if (std::find(now.begin(), now.end(), p) != now.end())
+				continue;
+			ByteWriter d; d.i32(p); d.i32(-1); d.u8(0);
+			pushNative(39, d.buf);
+			if (p == self && selfVehicle_ == vehicle)
+				selfVehicle_ = -1;
+		}
+		if (!now.empty())
+		{
+			ByteWriter a; a.i32(now[0]); a.i32(vehicle); a.u8(0);
+			pushNative(39, a.buf);
+		}
+		for (int32_t q : now)
+			if (q == self)
+				selfVehicle_ = vehicle;
+		before = now;
+		if (before.empty())
+			passengers_.erase(vehicle);
+		return;
+	}
+	if (id == tbl.cbAttachEntity)
+	{
+		// 1.9+ Attach Entity is only the lead: leashed mob and holder (player or knot),
+		// -1 to untie. Java 1.6.4 Packet39 attachState 1.
+		const int32_t leashed = c.i32();
+		const int32_t holder = c.i32();
+		if (!c.ok) return;
+		ByteWriter w; w.i32(leashed); w.i32(holder); w.u8(1);
+		pushNative(39, w.buf);
+		return;
+	}
+	if (id == tbl.cbVehicleMove)
+	{
+		// The server rejected our Vehicle Move (moved wrongly / too quickly): put the mount
+		// back where it says.
+		const double x = c.f64(), y = c.f64(), z = c.f64();
+		const float yaw = c.f32(), pitch = c.f32();
+		if (!c.ok || selfVehicle_ < 0) return;
+		const auto it = tracks_.find(selfVehicle_);
+		if (it == tracks_.end()) return;
+		Track &t = it->second;
+		t.x = toFixed4096(x);
+		t.y = toFixed4096(y);
+		t.z = toFixed4096(z);
+		t.nx = toFixed32(x);
+		t.ny = toFixed32(y);
+		t.nz = toFixed32(z);
+		ByteWriter w;
+		w.i32(selfVehicle_); w.i32(t.nx); w.i32(t.ny); w.i32(t.nz);
+		w.i8(static_cast<int8_t>(static_cast<int>(yaw * 256.0f / 360.0f)));
+		w.i8(static_cast<int8_t>(static_cast<int>(pitch * 256.0f / 360.0f)));
+		pushNative(34, w.buf);
+		return;
+	}
+	if (id == tbl.cbEntityProperties)
+	{
+		pushHorseAttributes(c, false);
+		return;
+	}
 }
 
 void PreFlatteningAdapter::writePlay19(uint8_t nativeId, const uint8_t *payload,
@@ -2279,12 +2646,51 @@ void PreFlatteningAdapter::writePlay19(uint8_t nativeId, const uint8_t *payload,
 	}
 	case 19:
 	{
+		// Java 1.6.4 actions 1..5 sneak/unsneak/bed/sprint/unsprint -> 0..4, 6 charged horse
+		// jump -> START_RIDING_JUMP (5) with the power the client now sends after the
+		// action, 7 horse inventory -> OPEN_INVENTORY (7). encargo 214 (5 used to become 0,
+		// a sneak, instead of "stop sprinting").
 		const int32_t eid = c.i32();
 		const uint8_t act = c.u8();
-		int32_t m = 0;
-		if (act == 1) m = 0; else if (act == 2) m = 1; else if (act == 3) m = 2; else if (act == 4) m = 3;
-		ByteWriter w; w.varint(eid); w.varint(m); w.varint(0);
+		const int32_t aux = c.left >= 4 ? c.i32() : 0;
+		if (!c.ok || act < 1 || act > 7) break;
+		int32_t m = act - 1;
+		int32_t boost = 0;
+		if (act == 6)
+		{
+			m = 5;
+			boost = aux < 0 ? 0 : (aux > 100 ? 100 : aux);
+		}
+		else if (act == 7)
+			m = 7;
+		ByteWriter w; w.varint(eid); w.varint(m); w.varint(boost);
 		(void)writeNettyFrame(os, thresh, tbl.sbPlayerCommand, w.buf.data(), w.buf.size());
+		break;
+	}
+	case 27:
+	{
+		// Java 1.6.4 Packet27 while riding -> Steer Vehicle (1 jump, 2 dismount), and with a
+		// horse or boat this client drives (Packet::clientDrivesVehicle), Vehicle Move with
+		// its position, in the vanilla order: the server moves the mount from the last one.
+		const float strafe = c.f32();
+		const float forward = c.f32();
+		const bool jump = c.u8() != 0;
+		const bool sneak = c.u8() != 0;
+		const bool hasPos = c.left >= 1 && c.u8() != 0;
+		if (!c.ok) break;
+		ByteWriter w;
+		w.f32(strafe); w.f32(forward);
+		w.u8(static_cast<uint8_t>((jump ? 1 : 0) | (sneak ? 2 : 0)));
+		(void)writeNettyFrame(os, thresh, tbl.sbSteerVehicle, w.buf.data(), w.buf.size());
+		if (hasPos)
+		{
+			ByteWriter v;
+			v.f64(c.f64()); v.f64(c.f64()); v.f64(c.f64());
+			v.f32(c.f32()); v.f32(c.f32());
+			(void)c.u8(); // on ground: Vehicle Move has no field for it
+			if (c.ok)
+				(void)writeNettyFrame(os, thresh, tbl.sbVehicleMove, v.buf.data(), v.buf.size());
+		}
 		break;
 	}
 	case 101:
@@ -2364,6 +2770,369 @@ void PreFlatteningAdapter::writePlay19(uint8_t nativeId, const uint8_t *payload,
 	default:
 		break;
 	}
+}
+
+// ---------------------------------------------------------------------------
+// Horses, leads and entity movement (encargo 214)
+// ---------------------------------------------------------------------------
+
+void PreFlatteningAdapter::clearEntities()
+{
+	horses_.clear();
+	tracks_.clear();
+	passengers_.clear();
+	selfVehicle_ = -1;
+}
+
+void PreFlatteningAdapter::forgetEntity(int32_t eid)
+{
+	horses_.erase(eid);
+	tracks_.erase(eid);
+	passengers_.erase(eid);
+	if (selfVehicle_ == eid)
+		selfVehicle_ = -1;
+}
+
+void PreFlatteningAdapter::trackEntity19(int32_t eid, TrackKind kind, int32_t nx, int32_t ny, int32_t nz,
+                                         double x, double y, double z, int8_t yaw, int8_t pitch)
+{
+	// Bounded like the other per-entity maps: a server that never destroys what it spawns
+	// must not grow this forever on a 64 MB console.
+	if (tracks_.size() >= 2048 && tracks_.find(eid) == tracks_.end())
+		tracks_.erase(tracks_.begin());
+	Track &t = tracks_[eid];
+	t.kind = kind;
+	t.x = toFixed4096(x);
+	t.y = toFixed4096(y);
+	t.z = toFixed4096(z);
+	// What the spawn packet gave the client, so the first relative move lands exactly.
+	t.nx = nx;
+	t.ny = ny;
+	t.nz = nz;
+	t.yaw = yaw;
+	t.pitch = pitch;
+}
+
+// 1.9+ relative move in 1/4096 block -> Java 1.5.2 Packet31/33 (1/32 block, one byte per
+// axis) or Packet34 when the step does not fit, as Translator340 does.
+void PreFlatteningAdapter::relMove19(int32_t eid, int16_t dx, int16_t dy, int16_t dz, bool look, int8_t yaw,
+                                     int8_t pitch)
+{
+	const auto it = tracks_.find(eid);
+	if (it == tracks_.end())
+		return;
+	Track &t = it->second;
+	t.x += dx;
+	t.y += dy;
+	t.z += dz;
+	if (look)
+	{
+		t.yaw = yaw;
+		t.pitch = pitch;
+	}
+	const int32_t nx = floorDiv128(t.x), ny = floorDiv128(t.y), nz = floorDiv128(t.z);
+	const auto pending = pendingObjects_.find(eid);
+	if (pending != pendingObjects_.end())
+	{
+		// Not spawned natively yet (its item comes with the metadata): spawn it here.
+		pending->second.x = nx;
+		pending->second.y = ny;
+		pending->second.z = nz;
+		t.nx = nx;
+		t.ny = ny;
+		t.nz = nz;
+		return;
+	}
+	if (eid == selfVehicle_ && t.kind != TrackKind::Other)
+	{
+		// This client drives it (Packet::clientDrivesVehicle): the server only echoes what
+		// we sent, late, and the client would rubber-band back to it.
+		t.nx = nx;
+		t.ny = ny;
+		t.nz = nz;
+		return;
+	}
+	const int32_t ddx = nx - t.nx, ddy = ny - t.ny, ddz = nz - t.nz;
+	ByteWriter w;
+	w.i32(eid);
+	if (ddx < -128 || ddx > 127 || ddy < -128 || ddy > 127 || ddz < -128 || ddz > 127)
+	{
+		w.i32(nx);
+		w.i32(ny);
+		w.i32(nz);
+		w.i8(t.yaw);
+		w.i8(t.pitch);
+		pushNative(34, w.buf);
+	}
+	else if (ddx == 0 && ddy == 0 && ddz == 0)
+	{
+		if (!look)
+			return;
+		w.i8(yaw);
+		w.i8(pitch);
+		pushNative(32, w.buf);
+	}
+	else
+	{
+		w.i8(static_cast<int8_t>(ddx));
+		w.i8(static_cast<int8_t>(ddy));
+		w.i8(static_cast<int8_t>(ddz));
+		if (look)
+		{
+			w.i8(yaw);
+			w.i8(pitch);
+		}
+		pushNative(look ? 33 : 31, w.buf);
+	}
+	t.nx = nx;
+	t.ny = ny;
+	t.nz = nz;
+}
+
+// 1.7 horse watcher -> Java 1.6.4: the same indices and value types (1.7 still has
+// EntityHorse with health float 6, flags 16, type 19, variant 20, owner 21, armor 22,
+// name 10/11, int age 12); only strings changed to UTF-8 with a VarInt length.
+bool PreFlatteningAdapter::convertHorseMeta17(ByteCursor &c, HorseState &h, std::vector<uint8_t> &out)
+{
+	ByteWriter w;
+	for (;;)
+	{
+		const uint8_t key = c.u8();
+		if (!c.ok)
+			return false;
+		if (key == 0x7F)
+			break;
+		const uint8_t type = key >> 5;
+		const uint8_t index = key & 0x1F;
+		switch (type)
+		{
+		case 0:
+		{
+			const uint8_t v = c.u8();
+			if (index == 19)
+				h.horseType = v <= horsewire::kSkeletonHorse ? v : 0;
+			w.u8(key);
+			w.u8(index == 19 ? h.horseType : v);
+			break;
+		}
+		case 1: w.u8(key); w.i16(c.i16()); break;
+		case 2: w.u8(key); w.i32(c.i32()); break;
+		case 3: w.u8(key); w.f32(c.f32()); break;
+		case 4: w.u8(key); w.str16BE(truncateUtf8Safe(c.utf8String(), 64)); break;
+		case 5:
+		{
+			// ItemStack: identical in 1.6.4 (short NBT length + gzip bytes).
+			w.u8(key);
+			const int16_t sid = c.i16();
+			w.i16(sid);
+			if (sid >= 0)
+			{
+				w.u8(c.u8());
+				w.i16(c.i16());
+				const int16_t nbtLen = c.i16();
+				w.i16(nbtLen);
+				if (nbtLen > 0)
+				{
+					if (!c.need(static_cast<std::size_t>(nbtLen)))
+						return false;
+					w.bytes(c.p, static_cast<std::size_t>(nbtLen));
+					c.skip(static_cast<std::size_t>(nbtLen));
+				}
+			}
+			break;
+		}
+		case 6: w.u8(key); w.i32(c.i32()); w.i32(c.i32()); w.i32(c.i32()); break;
+		default: return false;
+		}
+		if (!c.ok)
+			return false;
+	}
+	w.u8(0x7F);
+	out = std::move(w.buf);
+	return true;
+}
+
+// 1.9 .. 1.12.1 horse watcher -> Java 1.6.4 EntityHorse (see protocol/HorseWire.h).
+// Indices per version (wiki.vg "Entity metadata"):
+//   1.9.x   : 0 flags, 1 air, 2 name, 3 name visible, 6 health, 11 baby,
+//             12 status, 13 type, 14 variant, 15 owner, 16 armor.
+//   1.10    : "no gravity" took 5, so every later index is one higher (health 7, baby 12,
+//             status 13, type 14, variant 15, owner 16, armor 17).
+//   1.11+   : one entity id per horse kind (no type entry); status 13 with the chest bit
+//             gone and the rest shifted down (HorseWire flagsFromModern), owner 14, then
+//             variant 15 + armor 16 (horse) or the chest boolean 15 (donkey, mule, llama).
+bool PreFlatteningAdapter::convertHorseMeta19(ByteCursor &c, HorseState &h, std::vector<uint8_t> &out)
+{
+	using namespace horsewire;
+	const int shift = targetProto_ >= 210 ? 1 : 0;
+	const bool modern = targetProto_ >= 315;
+	const uint8_t iHealth = static_cast<uint8_t>(6 + shift);
+	const uint8_t iBaby = static_cast<uint8_t>(11 + shift);
+	const uint8_t iStatus = static_cast<uint8_t>(12 + shift);
+	ByteWriter w;
+	auto wByte = [&w](uint8_t index, uint8_t v) { w.u8(static_cast<uint8_t>(index)); w.u8(v); };
+	auto wShort = [&w](uint8_t index, int16_t v) { w.u8(static_cast<uint8_t>((1 << 5) | index)); w.i16(v); };
+	auto wInt = [&w](uint8_t index, int32_t v) { w.u8(static_cast<uint8_t>((2 << 5) | index)); w.i32(v); };
+	auto wFloat = [&w](uint8_t index, float v) { w.u8(static_cast<uint8_t>((3 << 5) | index)); w.f32(v); };
+	auto flags164 = [&h, modern]() -> int32_t {
+		return modern ? flagsFromModern(h.flags, h.chested) : static_cast<int32_t>(h.flags);
+	};
+	if (h.fromId)
+		wByte(kSlotType, h.horseType); // 1.11+: not in the metadata
+	for (;;)
+	{
+		const uint8_t index = c.u8();
+		if (!c.ok)
+			return false;
+		if (index == 0xFF)
+			break;
+		const int32_t type = c.varint();
+		if (!c.ok)
+			return false;
+		int32_t vInt = 0;
+		float vFloat = 0.0f;
+		std::string vStr;
+		switch (type)
+		{
+		case 0: vInt = c.u8(); break;            // Byte
+		case 1: vInt = c.varint(); break;        // VarInt
+		case 2: vFloat = c.f32(); break;         // Float
+		case 3: vStr = c.utf8String(); break;    // String
+		case 4: (void)c.utf8String(); break;     // Chat
+		case 5:                                  // Slot
+		{
+			const int16_t sid = c.i16();
+			if (sid >= 0)
+			{
+				c.u8();
+				c.i16();
+				if (!skipNbt(c, false))
+					return false;
+			}
+			break;
+		}
+		case 6: vInt = c.u8(); break;            // Boolean
+		case 7: c.f32(); c.f32(); c.f32(); break; // Rotation
+		case 8: c.i64(); break;                  // Position
+		case 9: if (c.u8()) c.i64(); break;      // OptPosition
+		case 10: (void)c.varint(); break;        // Direction
+		case 11: if (c.u8()) c.skip(16); break;  // OptUUID
+		case 12: (void)c.varint(); break;        // BlockID
+		case 13: if (!skipNbt(c, false)) return false; break; // NBT (1.12)
+		default: return false;
+		}
+		if (!c.ok)
+			return false;
+
+		if (index == 0 && type == 0)
+			wByte(0, static_cast<uint8_t>(vInt & 0x3F)); // fire, sneak, sprint, eat, invisible
+		else if (index == 1 && type == 1)
+			wShort(1, static_cast<int16_t>(vInt < 0 ? 0 : (vInt > 300 ? 300 : vInt))); // air
+		else if (index == 2 && type == 3)
+		{
+			w.u8(static_cast<uint8_t>((4 << 5) | 10)); // custom name
+			w.str16BE(truncateUtf8Safe(vStr, 64));
+		}
+		else if (index == 3 && type == 6)
+			wByte(11, static_cast<uint8_t>(vInt != 0 ? 1 : 0)); // name always visible
+		else if (index == iHealth && type == 2)
+			wFloat(kSlotHealth, vFloat);
+		else if (index == iBaby && type == 6)
+			wInt(kSlotAge, vInt != 0 ? -24000 : 0); // a foal: Java 1.6.4 reads age < 0
+		else if (index == iStatus && type == 0)
+		{
+			h.flags = static_cast<uint8_t>(vInt);
+			wInt(kSlotFlags, flags164());
+		}
+		else if (!modern && index == iStatus + 1 && type == 1)
+		{
+			h.horseType = static_cast<uint8_t>(vInt >= 0 && vInt <= kSkeletonHorse ? vInt : 0);
+			wByte(kSlotType, h.horseType);
+		}
+		else if (!modern && index == iStatus + 2 && type == 1)
+			wInt(kSlotVariant, vInt);
+		else if (!modern && index == iStatus + 4 && type == 1)
+			wInt(kSlotArmor, vInt >= 0 && vInt <= 3 ? vInt : 0);
+		else if (modern && index == 15 && type == 1 && h.horseType == kHorse)
+			wInt(kSlotVariant, vInt);
+		else if (modern && index == 15 && type == 6)
+		{
+			h.chested = vInt != 0;
+			wInt(kSlotFlags, flags164());
+		}
+		else if (modern && index == 16 && type == 1 && h.horseType == kHorse)
+			wInt(kSlotArmor, vInt >= 0 && vInt <= 3 ? vInt : 0);
+		// anything else (owner uuid, hand state, potion swirl, llama fields...) is dropped
+	}
+	w.u8(0x7F);
+	out = std::move(w.buf);
+	return true;
+}
+
+// Entity Properties -> Java 1.6.4 Packet44, horses only (movement speed, jump strength,
+// max health under their 1.6.4 names). The player's own attributes stay as they were in
+// the 61 dialect. 1.7 has an int entity id and a short modifier count, 1.9+ VarInts.
+void PreFlatteningAdapter::pushHorseAttributes(ByteCursor &c, bool is17)
+{
+	const int32_t eid = is17 ? c.i32() : c.varint();
+	const int32_t count = c.i32();
+	if (!c.ok || count < 0 || count > 64 || horses_.find(eid) == horses_.end())
+		return;
+	ByteWriter body;
+	int32_t kept = 0;
+	for (int32_t i = 0; i < count; ++i)
+	{
+		const std::string key = c.utf8String();
+		const double base = c.f64();
+		const int32_t mods = is17 ? static_cast<int32_t>(c.i16()) : c.varint();
+		if (!c.ok || mods < 0 || mods > 64)
+			return;
+		const std::string name = horsewire::attributeName164(key);
+		ByteWriter one;
+		one.str16BE(name);
+		one.f64(base);
+		one.i16(static_cast<int16_t>(mods));
+		for (int32_t m = 0; m < mods; ++m)
+		{
+			one.i64(c.i64());
+			one.i64(c.i64());
+			one.f64(c.f64());
+			one.u8(c.u8());
+		}
+		if (!c.ok)
+			return;
+		if (name.empty())
+			continue;
+		body.bytes(one.buf);
+		kept++;
+	}
+	if (kept == 0)
+		return;
+	ByteWriter w;
+	w.i32(eid);
+	w.i32(kept);
+	w.bytes(body.buf);
+	pushNative(44, w.buf);
+}
+
+// Horse inventory window: Java 1.6.4 Packet100 type 11 + the horse id, titled with the
+// entity.*.name key of its type (useProvidedWindowTitle false: the client translates it).
+// false: not a horse we know, the caller closes the server's window.
+bool PreFlatteningAdapter::pushHorseWindow(uint8_t wid, uint8_t slots, int32_t horseId)
+{
+	const auto it = horses_.find(horseId);
+	if (it == horses_.end())
+		return false;
+	openWindows_[wid] = WindowKind::Other;
+	ByteWriter w;
+	w.u8(wid);
+	w.i8(11);
+	w.str16BE(horsewire::windowTitleKey(it->second.horseType));
+	w.u8(slots);
+	w.u8(0);
+	w.i32(horseId);
+	pushNative(100, w.buf);
+	return true;
 }
 
 } // namespace protocol
