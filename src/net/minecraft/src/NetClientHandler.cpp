@@ -125,6 +125,7 @@
 #include "Packet60Explosion.h"
 #include "Packet100OpenWindow.h"
 #include "Packet103SetSlot.h"
+#include "Packet16BlockItemSwitch.h"
 #include "Packet106Transaction.h"
 #include "Packet104WindowItems.h"
 #include "Packet130UpdateSign.h"
@@ -1263,6 +1264,17 @@ void NetClientHandler::handleOpenWindow(Packet100OpenWindow* packet)
     }
 }
 
+// The modern translator forwards the server's selected hotbar slot as Packet16 (Java 1.3+
+// NetClientHandler.handleBlockItemSwitch); native 1.2.5 servers never send it.
+void NetClientHandler::handleBlockItemSwitch(Packet16BlockItemSwitch &packet)
+{
+    if (mc != nullptr && mc->thePlayer != nullptr && mc->thePlayer->inventory != nullptr &&
+        packet.id >= 0 && packet.id < 9)
+    {
+        mc->thePlayer->inventory->currentItem = packet.id;
+    }
+}
+
 void NetClientHandler::handleSetSlot(Packet103SetSlot* packet)
 {
     if (packet == nullptr)
@@ -1289,6 +1301,20 @@ void NetClientHandler::handleSetSlot(Packet103SetSlot* packet)
             newStack->animationsToGo = 5;
         }
         slot->putStack(newStack);
+    }
+    else if (packet->windowId == 0)
+    {
+        // Window 0 is always the player's own inventory (ContainerPlayer). While the creative
+        // screen is open craftingInventory is its ContainerCreative, also window 0, so the
+        // branch below wrote server slots 0-35 (crafting result echo, picked-up mob drops)
+        // into the creative item list, freeing list stacks the GUI still pointed at (17-12,
+        // 1.20.1 server through the translator).
+        Container *own = mc->thePlayer->inventorySlots;
+        ItemStack *newStack = packet->releaseItemStack();
+        if (own != nullptr && packet->itemSlot >= 0 && (size_t)packet->itemSlot < own->slots.size())
+            own->getSlot(packet->itemSlot)->putStack(newStack);
+        else
+            delete newStack;
     }
     else if (packet->windowId == mc->thePlayer->craftingInventory->windowId)
     {

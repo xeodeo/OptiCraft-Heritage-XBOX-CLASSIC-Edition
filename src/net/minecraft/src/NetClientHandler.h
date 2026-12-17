@@ -209,6 +209,7 @@ public:
     void handleExplosion(Packet60Explosion &p) override               { handleExplosion(&p); }
     void handleOpenWindow(Packet100OpenWindow &p) override            { handleOpenWindow(&p); }
     void handleSetSlot(Packet103SetSlot &p) override                  { handleSetSlot(&p); }
+    void handleBlockItemSwitch(Packet16BlockItemSwitch &p) override;
     void handleTransaction(Packet106Transaction &p) override          { handleTransaction(&p); }
     void handleWindowItems(Packet104WindowItems &p) override          { handleWindowItems(&p); }
     void handleUpdateSign(Packet130UpdateSign &p) override            { handleSignUpdate(&p); }

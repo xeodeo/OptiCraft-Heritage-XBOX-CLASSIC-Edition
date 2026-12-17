@@ -120,7 +120,7 @@ void initPacketMappings()
 		Packet::addIdClassMapping(13, true, true, createPacket<Packet13PlayerLookMove>);
 		Packet::addIdClassMapping(14, false, true, createPacket<Packet14BlockDig>);
 		Packet::addIdClassMapping(15, false, true, createPacket<Packet15Place>);
-		Packet::addIdClassMapping(16, false, true, createPacket<Packet16BlockItemSwitch>);
+		Packet::addIdClassMapping(16, true, true, createPacket<Packet16BlockItemSwitch>); // clientbound too: the modern translator forwards the server's held slot (17-12)
 		Packet::addIdClassMapping(17, true, false, createPacket<Packet17Sleep>);
 		Packet::addIdClassMapping(18, true, true, createPacket<Packet18Animation>);
 		Packet::addIdClassMapping(19, false, true, createPacket<Packet19EntityAction>);
