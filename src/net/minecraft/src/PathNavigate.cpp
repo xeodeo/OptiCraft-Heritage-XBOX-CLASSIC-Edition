@@ -105,7 +105,15 @@ float PathNavigate::getPathSearchRange() const
 	if (theEntity != nullptr)
 	{
 		if (AttributeInstance *follow = theEntity->getEntityAttribute(SharedMonsterAttributes::followRange))
+		{
+#if PLATFORM_XBOX
+			// Xbox: paths of 70-106 blocks gave 18-23 ms spikes each (audit 213). 32 still
+			// covers a chase that started within the 16-block pick range.
+			return static_cast<float>(follow->getAttributeValue() > 32.0 ? 32.0 : follow->getAttributeValue());
+#else
 			return static_cast<float>(follow->getAttributeValue());
+#endif
+		}
 	}
 	return pathSearchRange;
 }

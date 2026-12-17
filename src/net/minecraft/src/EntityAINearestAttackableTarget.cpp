@@ -60,7 +60,14 @@ bool EntityAINearestAttackableTarget::shouldExecute()
 #endif
 	// Java 1.6.4: the search box is the owner's followRange (zombie 40 + spawn bonus), not the
 	// 16 of the 1.5.2 constructor.
-	const double range = getTargetDistance();
+	double range = getTargetDistance();
+#if PLATFORM_XBOX
+	// Xbox (audit 213, measured in xemu): with the 1.6.4 range (zombie 40 + spawn bonus, ~70)
+	// 40 of 40 night zombies chase and pathfind at once, 55-75 -> 32-39 fps. New targets are
+	// picked within the 1.5.2 16 blocks; a mob already chasing keeps it up to followRange.
+	if (range > 16.0)
+		range = 16.0;
+#endif
 	if (*targetClass == typeid(EntityPlayer))
 	{
 		// Java 1.6.4 selectEntitiesWithinAABB(EntityPlayer, bb.expand(range, 4, range)) + sort by
