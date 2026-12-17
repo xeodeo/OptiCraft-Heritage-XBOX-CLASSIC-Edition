@@ -82,3 +82,8 @@ Guía completa: `buzon-xbox\55-GUIA-mcp-descompilar-y-revisar.md`. Resumen:
 - `herramientas\xbox-tools\`: extract-xiso (sacar y meter ISOs de Xbox).
 - `herramientas\servidor-1.2.5\`: arranque y config del servidor Java 1.2.5 de prueba (el jar y el JRE se bajan aparte).
 - `guardados\verify_pak.py`: comprueba un `assets.pak`.
+
+## Datos del juego (data/, no están en git) — 17-12-2026
+Rama `respaldo-datos`: 7z con contraseña `123` (nombres cifrados), en trozos de 95 MB. `LEEME.md` dice el destino de
+cada uno. Restaurar: `git fetch xbox respaldo-datos && git worktree add ../respaldo-datos xbox/respaldo-datos`, luego
+`7z x <nombre>.7z.001 -p123 -o<destino>`. Logos también en `logos/` de esta rama.

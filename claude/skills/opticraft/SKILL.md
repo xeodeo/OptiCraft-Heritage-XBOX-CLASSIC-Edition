@@ -76,7 +76,8 @@ texturas\                    <-- packs y texturas sueltas
 - **Respaldo en GitHub (remote `xbox`)**: TODAS las ramas locales subidas 17-12. Divergentes subidas como
   `respaldo-local/<rama>-1712`; trabajo sin commit de cada worktree como `respaldo-wip/<worktree>-1712` (stash create).
   Logos (no están en git: `data/` va fuera) en la rama `contexto`, carpeta `logos/` (`contexto-respaldo\logos\LEEME.md`).
-  Datos del juego (`data/`, port152-data, port164-data) en la rama `respaldo-datos`.
+  Datos del juego (`data/` 1.2.5, `wt-152-codex\build\xbox-release\port152-data`, `wt-164\build\port164-data`,
+  PS2 `wt-152-ps2\bin\ps2\usb\MCBETA\data`) están en la rama `respaldo-datos` (17-12, 7z con contraseña 123, trozos de 95 MB; LEEME.md dice dónde va cada uno).
 - Traspaso de chats: `buzon-xbox\219-TRASPASO-17-12.md` y `AHORA.md`.
 
 **ACTUALIZADO 15-12-2026:**
