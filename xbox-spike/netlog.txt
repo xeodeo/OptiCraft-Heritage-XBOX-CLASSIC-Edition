@@ -6005,3 +6005,261 @@
 [MC][I][xbox.mem] lists=71 (915KB) textures=36 (9102KB)
 [MC][I][xbox.fpu] frame=33601 cw=027f sw=0132 tag=ffff double53=1 freeKB=30228
 [MC][I][xbox.mem] lists=71 (915KB) textures=36 (9102KB)
+
+==== 2026-12-02 15:16:35 ====
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> 18XboxCraftingScreen
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 18XboxCraftingScreen
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 12GuiInventory
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 18XboxCraftingScreen
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 12GuiInventory
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 18LegacyDebugOptions
+[MC][I][save] [PS2] mc_read libmc 'mc1:/options.txt' bytes=2224
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> 10GuiFurnace
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 10GuiFurnace
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 10GuiFurnace
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> 18LegacyDebugOptions
+[MC][I][save] [PS2] mc_read libmc 'mc1:/options.txt' bytes=2224
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 12GuiAdminMenu
+[MC][I][miner] start target=56 pos=(-89.8,70.0,315.0) freeKB=4353
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] closer ore (-92,12,323) score 127 < 148: switching
+[MC][I][miner] status tick=1600 pos=(-90.5,64.0,316.7) mined=0 hasGoal=1 step=4/23 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> 18LegacyDebugOptions
+[MC][I][save] [PS2] mc_read libmc 'mc1:/options.txt' bytes=2224
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 12GuiAdminMenu
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=1700 pos=(-90.5,63.0,318.3) mined=0 hasGoal=1 step=6/23 freeKB=4353
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=1800 pos=(-90.4,62.0,317.3) mined=0 hasGoal=1 step=7/23 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=1900 pos=(-93.5,55.0,318.3) mined=0 hasGoal=1 step=17/23 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=2000 pos=(-92.3,51.0,320.4) mined=0 hasGoal=1 step=21/23 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=2100 pos=(-91.3,50.0,320.6) mined=0 hasGoal=1 step=22/23 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=2200 pos=(-91.5,48.0,320.4) mined=0 hasGoal=1 step=2/9 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=2300 pos=(-91.5,46.0,322.7) mined=0 hasGoal=1 step=4/9 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=2400 pos=(-90.3,44.0,323.4) mined=0 hasGoal=1 step=6/9 freeKB=4481
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=2500 pos=(-91.5,42.0,322.3) mined=0 hasGoal=1 step=8/9 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=2600 pos=(-91.5,40.0,322.4) mined=0 hasGoal=1 step=2/9 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=2700 pos=(-91.6,38.0,323.2) mined=0 hasGoal=1 step=4/9 freeKB=4481
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=2800 pos=(-91.5,35.0,323.7) mined=0 hasGoal=1 step=7/9 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=2900 pos=(-91.5,33.0,323.6) mined=0 hasGoal=1 step=1/9 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=3000 pos=(-91.4,31.0,323.1) mined=0 hasGoal=1 step=3/9 freeKB=4481
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> 18LegacyDebugOptions
+[MC][I][miner] status tick=3100 pos=(-91.5,29.0,322.7) mined=0 hasGoal=1 step=5/9 freeKB=4481
+[MC][I][save] [PS2] mc_read libmc 'mc1:/options.txt' bytes=2224
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][miner] stop mined=0 freeKB=4481 (start=4353)
+[MC][I][miner] stopped: Miner: stopped by player
+[MC][I][gui] screen -> 18XboxCraftingScreen
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 12GuiAdminMenu
+[MC][I][miner] start target=56 pos=(-91.6,28.0,322.3) freeKB=4481
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=3200 pos=(-91.3,26.0,323.7) mined=0 hasGoal=1 step=4/10 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=3300 pos=(-91.6,21.0,322.3) mined=0 hasGoal=1 step=9/10 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=3400 pos=(-91.5,16.0,323.7) mined=0 hasGoal=1 step=5/8 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=3500 pos=(-91.5,12.0,323.7) mined=0 hasGoal=1 step=1/7 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=3600 pos=(-97.0,9.0,323.5) mined=0 hasGoal=1 step=6/7 freeKB=4481
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=3700 pos=(-99.5,8.0,325.3) mined=0 hasGoal=1 step=4/12 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=3800 pos=(-100.5,6.5,330.6) mined=0 hasGoal=1 step=9/12 freeKB=4353
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=3900 pos=(-101.5,6.0,335.9) mined=0 hasGoal=1 step=5/8 freeKB=4481
+[MC][I][xbox.async] workerMs=0 sync=5 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][miner] status tick=4000 pos=(-102.4,5.0,339.4) mined=0 hasGoal=1 step=1/14 freeKB=4353
+[MC][I][miner] closer ore (-95,5,344) score 13 < 38: switching
+[MC][I][miner] stop mined=0 freeKB=4353 (start=4481)
+[MC][I][miner] stopped: Miner: stopped by player
+[MC][I][gui] screen -> 12GuiInventory
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 18LegacyDebugOptions
+[MC][I][save] [PS2] mc_read libmc 'mc1:/options.txt' bytes=2224
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][gui] screen -> 12GuiAdminMenu
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][input] [PS2] camera warmup: dropping stale mouse deltas
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
