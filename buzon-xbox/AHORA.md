@@ -1,3 +1,4 @@
+- 17-12 17:40 FIN DE CHAT: leer buzon-xbox/219-TRASPASO-17-12.md (estado, pendientes, servidores abiertos, trucos de crash/SSE2).
 - 17-12 17:25 217 ACEPTADO (soltar/creativo/espada, 3 árboles), push, SUBIDO 17:20 las 3 (1.6.4 incluye Wurst baa1da0d). Lluvia/inventario PROBADO; anotado para PS2 en PLATAFORMAS. Tarjeta 164-admin-wurst.
 - 17-12 Admin 1.6.4 Wurst en port164 baa1da0d (push), compilado, en el lanzador, subiendo XBE. POR PROBAR contra el servidor 3DS (Killaura, Fly Wurst, NoFall, Criticals, Reach, Speed, SafeWalk, Scaffold, TriggerBot, AutoArmor). Luego portar a 1.5.2 y 1.2.5. Notas 218.
 - 17-12 16:55 Usuario: 164-f8 comandos PROBADO. 1.20.1 creativo: soltar no va y crash al soltar desde creativo (ItemStack colgante tras SetSlot) -> subagente 217 (datos en 217-datos).
