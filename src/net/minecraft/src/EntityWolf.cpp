@@ -21,6 +21,9 @@
 #include "EntityLivingBase.h"
 #include "SharedMonsterAttributes.h"
 #include "EntitySheep.h"
+#include "EntityCreeper.h"
+#include "EntityGhast.h"
+#include "EntityHorse.h"
 
 #include "EntityPlayer.h"
 #include "InventoryPlayer.h"
@@ -702,4 +705,23 @@ int_t EntityWolf::getCollarColor() const
 void EntityWolf::setCollarColor(int_t color)
 {
 	dataWatcher->updateObject(20, (byte_t)(color & 15));
+}
+
+// Java 1.6.4 EntityWolf.java:416-431. Without it a tamed wolf answered its owner's hit on a creeper
+// (and blew up), on a ghast, on another of the owner's wolves or on a tamed horse.
+bool EntityWolf::func_142018_a(EntityLivingBase *target, EntityLivingBase *owner)
+{
+	if (dynamic_cast<EntityCreeper *>(target) != nullptr || dynamic_cast<EntityGhast *>(target) != nullptr)
+		return false;
+	if (EntityWolf *wolf = dynamic_cast<EntityWolf *>(target))
+	{
+		if (wolf->isTamed() && wolf->getOwner() == owner)
+			return false;
+	}
+	EntityPlayer *targetPlayer = dynamic_cast<EntityPlayer *>(target);
+	EntityPlayer *ownerPlayer = dynamic_cast<EntityPlayer *>(owner);
+	if (targetPlayer != nullptr && ownerPlayer != nullptr && !ownerPlayer->canAttackPlayer(targetPlayer))
+		return false;
+	EntityHorse *horse = dynamic_cast<EntityHorse *>(target);
+	return horse == nullptr || !horse->isTame();
 }

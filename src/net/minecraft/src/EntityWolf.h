@@ -24,6 +24,7 @@ public:
 	EntityAnimal *spawnBabyAnimal(EntityAnimal *mate) override;
 	bool canMateWith(EntityAnimal *mate) const override;
 	void setLooksWithInterest(bool value);
+	bool func_142018_a(EntityLivingBase *target, EntityLivingBase *owner) override;
 
 protected:
 	void entityInit() override;

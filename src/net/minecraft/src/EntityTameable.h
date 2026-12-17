@@ -25,6 +25,9 @@ public:
 	void setOwner(const jstring &owner);
 	EntityLivingBase *getOwner() const;
 	EntityAISit *getAISit() const;
+	// Java 1.6.4 EntityTameable.func_142018_a(target, owner): may this pet join the owner's fight
+	// against target? Base: always; EntityWolf filters creepers, ghasts, own wolves, tame horses.
+	virtual bool func_142018_a(EntityLivingBase *target, EntityLivingBase *owner) { (void)target; (void)owner; return true; }
 
 protected:
 	void entityInit() override;
