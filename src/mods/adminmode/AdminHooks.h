@@ -69,6 +69,7 @@ enum Module
     Scaffold,
     TriggerBot,
     AutoArmor,
+    AntiKick,
     COUNT
 };
 
@@ -104,6 +105,9 @@ void postMotion(EntityPlayerSP *p);
 bool noFallStatusPacket(EntityPlayerSP *p);
 // Reach: block and entity reach while on (0 when off).
 float reachDistance();
+// AntiKick "Meteor packet": Y offset for this tick's movement packet only (the player does
+// not move) and whether a position packet must be sent even when standing still.
+double antiKickPacketY(EntityPlayerSP *p, bool &forcePosition);
 // Scaffold: hit vector inside the block for the next sendPlaceBlock (the mouse ray does
 // not point at it). Cleared by PlayerControllerMP after use.
 extern bool g_placeHitSet;

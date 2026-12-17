@@ -33,7 +33,7 @@ const int_t kTabId = 800;
 
 namespace AH = AdminHooks;
 const int kTabCombat[] = {AH::Aimbot, AH::BowAimbot, AH::ClickAimbot, AH::Criticals, AH::Forcefield, AH::TriggerBot, AH::MultiAura, AH::Reach, AH::AutoEgg, AH::NoFlinch, AH::Health};
-const int kTabMove[] = {AH::Fly, AH::Freecam, AH::Sprint, AH::NoFall, AH::HighJump, AH::Step, AH::Spider, AH::Water, AH::Jesus, AH::NoSlowDown, AH::Sneak, AH::AutoWalk, AH::Timer, AH::Speed, AH::SafeWalk};
+const int kTabMove[] = {AH::Fly, AH::Freecam, AH::Sprint, AH::NoFall, AH::HighJump, AH::Step, AH::Spider, AH::Water, AH::Jesus, AH::NoSlowDown, AH::Sneak, AH::AutoWalk, AH::Timer, AH::Speed, AH::SafeWalk, AH::AntiKick};
 const int kTabVisual[] = {AH::ESP, AH::Tracers, AH::BlockESP, AH::ChestFinder, AH::CaveFinder, AH::FullBright, AH::WallHack, AH::NoRender,
                           AH::DisableNametags, AH::NoSwing, AH::Day, AH::Weather};
 const int kTabWorld[] = {AH::Nuker, AH::Build, AH::FastBreak, AH::FastPlace, AH::AutoMine, AH::Miner, AH::Scaffold};

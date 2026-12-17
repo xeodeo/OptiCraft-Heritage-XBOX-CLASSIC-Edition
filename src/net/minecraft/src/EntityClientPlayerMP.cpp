@@ -170,6 +170,11 @@ void EntityClientPlayerMP::sendMotionUpdatesInner()
 	}
 	// NoFall no longer forces onGround here: see noFallStatusPacket in sendMotionUpdates.
 	const bool onGround = this->onGround;
+	// Admin AntiKick "Meteor packet": the server sees a small drop in this packet only.
+	bool antiKickForce = false;
+	const double antiKickDy = AdminHooks::g_any ? AdminHooks::antiKickPacketY(this, antiKickForce) : 0.0;
+	if (antiKickForce)
+		field_12242_bI = 20;
 	double d = posX - oldPosX;
 	double d1 = boundingBox->minY - field_9378_bz;
 	double d2 = posY - oldPosY;
@@ -191,12 +196,12 @@ void EntityClientPlayerMP::sendMotionUpdatesInner()
 	}
 	else if (flag1 && flag2)
 	{
-		sendQueue->addToSendQueue(new Packet13PlayerLookMove(posX, boundingBox->minY, posY, posZ, rotationYaw, rotationPitch, onGround));
+		sendQueue->addToSendQueue(new Packet13PlayerLookMove(posX, boundingBox->minY + antiKickDy, posY + antiKickDy, posZ, rotationYaw, rotationPitch, onGround));
 		field_12242_bI = 0;
 	}
 	else if (flag1)
 	{
-		sendQueue->addToSendQueue(new Packet11PlayerPosition(posX, boundingBox->minY, posY, posZ, onGround));
+		sendQueue->addToSendQueue(new Packet11PlayerPosition(posX, boundingBox->minY + antiKickDy, posY + antiKickDy, posZ, onGround));
 		field_12242_bI = 0;
 	}
 	else if (flag2)

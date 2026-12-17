@@ -163,6 +163,14 @@ bool noFallStatusPacket(EntityPlayerSP *p)
     return m != nullptr && m->noFallStatusPacket(p);
 }
 
+double antiKickPacketY(EntityPlayerSP *p, bool &forcePosition)
+{
+    if (!g_on[Fly] || !g_on[AntiKick] || !isLocal(p))
+        return 0.0;
+    AdminModeMod *m = AdminModeMod::getInstance();
+    return m != nullptr ? m->antiKickPacketY(p, forcePosition) : 0.0;
+}
+
 float reachDistance()
 {
     if (!g_on[Reach])
@@ -255,6 +263,10 @@ const char *const kFlyEs[] = {"Creativo", "Wurst 0.6", "Wurst 0.26", "Wurst 0.2"
 const char *const kFlyEn[] = {"Creative", "Wurst 0.6", "Wurst 0.26", "Wurst 0.2", "Wurst 0.15", "Wurst 0.1"};
 const double kFlySpeed[] = {0.0, 0.6, 0.26, 0.2, 0.15, 0.1};
 // Speed: Wurst SpeedHack, or Meteor's Strafe made for NoCheatPlus-style speed checks.
+// AntiKick: every anti-kick of Wurst 7.58 and Meteor 26.1.2. The vanilla server kicks
+// ("Flying is not enabled") after 80 packets in the air without dropping > 0.03125.
+const char *const kAntiKickEs[] = {"Meteor paquete", "Meteor normal", "Wurst", "Wurst creativo"};
+const char *const kAntiKickEn[] = {"Meteor packet", "Meteor normal", "Wurst", "Wurst creative"};
 const char *const kSpeedEs[] = {"Wurst", "Strafe (Meteor NCP)"};
 const char *const kSpeedEn[] = {"Wurst", "Strafe (Meteor NCP)"};
 const char *const kReachN[] = {"4.5", "5", "6"};
@@ -338,6 +350,7 @@ const ModuleDef kModules[COUNT] = {
     {"safewalk", "SafeWalk", "SafeWalk", "No caes por los bordes sin ir agachado", "Do not fall off edges without sneaking", 0, 0, nullptr, nullptr, false},
     {"scaffold", "Scaffold", "Scaffold", "Pone bloques de la barra bajo los pies al andar", "Places hotbar blocks under your feet as you walk", 0, 0, nullptr, nullptr, false},
     {"triggerbot", "TriggerBot", "TriggerBot", "Pega solo cuando apuntas a alguien (mas disimulado que Killaura)", "Hits only when you aim at someone (stealthier than Killaura)", 3, 2, kTargetEs, kTargetEn, false},
+    {"antikick", "AntiKick", "AntiKick", "Para Fly: que el servidor no te eche por volar (Meteor paquete: baja 0.0313 solo en el paquete cada 20 ticks; Meteor normal: deja caer 1 tick; Wurst: baja 0.035 y sube cada 70; Wurst creativo: baja, sube y se para). Apagado = Wurst", "For Fly: keeps the server from kicking you for flying (Meteor packet: drops 0.0313 only in the packet every 20 ticks; Meteor normal: lets you fall 1 tick; Wurst: down 0.035 and up every 70; Wurst creative: down, up, stop). Off = Wurst", 4, 0, kAntiKickEs, kAntiKickEn, false},
     {"autoarmor", "AutoArmor", "AutoArmor", "Se pone la mejor armadura del inventario", "Wears the best armor in the inventory", 0, 0, nullptr, nullptr, false},
 };
 static_assert(sizeof(kModules) / sizeof(kModules[0]) == COUNT, "one ModuleDef per AdminHooks::Module");
@@ -2233,10 +2246,15 @@ void AdminModeMod::tickFly(EntityPlayerSP *p, int idx)
             p->motionY -= vSpeed;
     }
 
-    // Wurst anti-kick: the vanilla server kicks after 80 ticks floating unless it sees a
-    // fall. Every 70 ticks drop 0.035 and come back up the tick after.
     if (!m_mc->theWorld->multiplayerWorld)
         return;
+    if (g_on[AntiKick] && m_option[AntiKick] != 2)
+    {
+        tickAntiKick(p, idx);
+        return;
+    }
+    // Wurst anti-kick (default, and AntiKick "Wurst"): the vanilla server kicks after 80
+    // ticks floating unless it sees a fall. Every 70 ticks drop 0.035, back up after.
     int &tc = m_flyKickTick[idx];
     if (tc > 71)
         tc = 0;
@@ -2432,4 +2450,85 @@ void AdminModeMod::tickStrafe(EntityPlayerSP *p)
     const double r = yaw * 3.141592653589793 / 180.0;
     p->motionX = -std::sin(r) * speed;
     p->motionZ = std::cos(r) * speed;
+}
+
+double AdminModeMod::antiKickPacketY(EntityPlayerSP *p, bool &forcePosition)
+{
+    // Meteor Flight AntiKickMode.Packet: every 20 ticks the movement packet reports the
+    // player 0.0313 lower (just over the server's 0.03125 floating threshold) without
+    // moving them; the next packet goes back to the real height.
+    if (m_option[AntiKick] != 0 || p->onGround || m_mc->theWorld == nullptr || !m_mc->theWorld->multiplayerWorld)
+        return 0.0;
+    const int idx = (p == g_local[1]) ? 1 : 0;
+    if (m_akPacketStep[idx] == 1)
+    {
+        m_akPacketStep[idx] = 0;
+        forcePosition = true;
+        return 0.0;
+    }
+    if (--m_akDelay[idx] > 0)
+        return 0.0;
+    m_akDelay[idx] = 20;
+    if (p->motionY <= -0.0313)
+        return 0.0; // already dropping enough for the server
+    m_akPacketStep[idx] = 1;
+    forcePosition = true;
+    return -0.0313;
+}
+
+void AdminModeMod::tickAntiKick(EntityPlayerSP *p, int idx)
+{
+    const int mode = m_option[AntiKick];
+    if (m_akRestoreFlying[idx])
+    {
+        p->capabilities.isFlying = true;
+        m_akRestoreFlying[idx] = false;
+    }
+
+    if (mode == 3)
+    {
+        // Wurst CreativeFlight: down, up, then stop, every 70 ticks.
+        int &tc = m_flyKickTick[idx];
+        if (tc > 72)
+            tc = 0;
+        if (tc == 0)
+        {
+            if (p->motionY <= -0.035)
+                tc = 3;
+            else
+                p->motionY = -0.035;
+        }
+        else if (tc == 1)
+            p->motionY = 0.035;
+        else if (tc == 2)
+            p->motionY = 0.0;
+        ++tc;
+        return;
+    }
+
+    // Meteor Flight.onPreTick: hovering perfectly still with the same look sends nothing
+    // the server can count as activity; nudge the look by 1 degree in the packet only.
+    const double v = std::sqrt(p->motionX * p->motionX + p->motionY * p->motionY + p->motionZ * p->motionZ);
+    if (!p->onGround && v < 0.003 && p->rotationYaw == m_akLastYaw[idx] && !m_fakeRot[idx])
+    {
+        m_fakeYaw[idx] = p->rotationYaw + (m_akFlip[idx] ? 1.0f : -1.0f);
+        m_fakePitch[idx] = p->rotationPitch;
+        m_fakeRot[idx] = true;
+        m_akFlip[idx] = !m_akFlip[idx];
+    }
+    m_akLastYaw[idx] = p->rotationYaw;
+
+    if (mode == 1 && --m_akDelay[idx] <= 0)
+    {
+        // Meteor AntiKickMode.Normal: drop out of flight for one tick every 20.
+        m_akDelay[idx] = 20;
+        if (p->capabilities.isFlying)
+        {
+            p->capabilities.isFlying = false;
+            m_akRestoreFlying[idx] = true;
+        }
+        else
+            p->motionY = -0.08; // Wurst fly modes: one tick of vanilla gravity
+    }
+    // mode 0 (packet) runs from EntityClientPlayerMP through antiKickPacketY.
 }

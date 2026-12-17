@@ -77,6 +77,7 @@ public:
     void postMotion(EntityPlayerSP *p);
     bool noFallStatusPacket(EntityPlayerSP *p);
     float reachDistance() const;
+    double antiKickPacketY(EntityPlayerSP *p, bool &forcePosition);
 
 private:
     void loadConfig();
@@ -107,6 +108,7 @@ private:
     void tickFly(EntityPlayerSP *p, int idx);
     void tickSpeed(EntityPlayerSP *p);
     void tickStrafe(EntityPlayerSP *p);
+    void tickAntiKick(EntityPlayerSP *p, int idx);
     void tickScaffold(EntityPlayerSP *p, int idx);
     void tickAutoArmor(EntityPlayerSP *p);
     void resetAuraTimer(int idx);
@@ -153,6 +155,13 @@ private:
     int m_placeSlot[2], m_placePrevSlot[2];
     // Fly anti-kick (Wurst): ticks since the last little drop.
     int m_flyKickTick[2] = {0, 0};
+    // AntiKick Meteor modes: ticks until the next drop, creative flight to restore, and the
+    // last look so a still hover can nudge it (Meteor Flight.onPreTick).
+    int m_akDelay[2] = {20, 20};
+    int m_akPacketStep[2] = {0, 0};
+    bool m_akRestoreFlying[2] = {false, false};
+    float m_akLastYaw[2] = {0.0f, 0.0f};
+    bool m_akFlip[2] = {false, false};
     // NoFall: drop measured by us, because Fly/NoFall zero the client fallDistance.
     double m_fallLastY[2] = {0.0, 0.0};
     double m_fallAcc[2] = {0.0, 0.0};
