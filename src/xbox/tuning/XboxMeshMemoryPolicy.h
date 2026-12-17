@@ -41,10 +41,18 @@ namespace XboxMeshMemoryPolicy
 	struct State
 	{
 		PressureLevel level = PressureLevel::None;
+		// Anti-thrash backoff (see updatePressure): when pressure left and came
+		// back within kRelapseMs, the next stay lasts at least holdMs, doubling.
+		unsigned long enteredMs = 0;
+		unsigned long exitedMs = 0;
+		unsigned long holdMs = 0;
+		bool exitedOnce = false;
 
 		void reset()
 		{
 			level = PressureLevel::None;
+			enteredMs = exitedMs = holdMs = 0;
+			exitedOnce = false;
 		}
 	};
 
@@ -61,9 +69,22 @@ namespace XboxMeshMemoryPolicy
 		}
 	}
 
-	inline PressureLevel updatePressure(State &state, size_t meshBytes, long freeKb)
+	// nowMs: a monotonic clock for the anti-thrash backoff.
+	// 220: on a normal world the policy was a limit cycle. At render distance 64 the
+	// meshes need ~7-8 MB: 16 pools (8 MB) entered Soft, Soft evicted ~70 sections
+	// behind the player and freed 4 pools, 6 MB met the exit, None rebuilt the same
+	// 70 sections and round again every second (console log 17-12: a queue of
+	// 100-380 that never drained and ~4 ms of mesh building every frame; xemu: 700
+	// sections still unbuilt two minutes after a teleport). Each relapse within
+	// kRelapseMs of leaving now doubles the minimum stay (2 s .. 64 s), so a world
+	// that does not fit the budget settles in Soft (only what is behind you trimmed)
+	// instead of rebuilding it every second; 15 quiet seconds reset the backoff.
+	inline PressureLevel updatePressure(State &state, size_t meshBytes, long freeKb, unsigned long nowMs = 0)
 	{
 #if PLATFORM_XBOX
+		constexpr unsigned long kRelapseMs = 15000ul;
+		constexpr unsigned long kMaxHoldMs = 64000ul;
+		const PressureLevel before = state.level;
 		const bool freeValid = (freeKb >= 0);
 
 		const bool hardEnter =
@@ -75,38 +96,58 @@ namespace XboxMeshMemoryPolicy
 
 		const bool exitAll =
 			(!freeValid || freeKb >= XBOX_MESH_RAM_EXIT_FREE_KB) &&
-			(meshBytes <= XBOX_MESH_RAM_EXIT_BYTES);
+			(meshBytes <= XBOX_MESH_RAM_EXIT_BYTES) &&
+			(nowMs - state.enteredMs >= state.holdMs);
 		const bool exitHard =
 			(!freeValid || freeKb >= XBOX_MESH_RAM_HARD_EXIT_FREE_KB) &&
 			(meshBytes <= XBOX_MESH_RAM_SOFT_ENTER_BYTES);
 
+		PressureLevel next = state.level;
 		if (hardEnter)
 		{
-			state.level = PressureLevel::Hard;
-			return state.level;
+			next = PressureLevel::Hard;
+		}
+		else
+		{
+			switch (state.level)
+			{
+			case PressureLevel::None:
+				if (softEnter)
+					next = PressureLevel::Soft;
+				break;
+			case PressureLevel::Soft:
+				if (exitAll)
+					next = PressureLevel::None;
+				break;
+			case PressureLevel::Hard:
+				if (exitAll)
+					next = PressureLevel::None;
+				else if (exitHard)
+					next = PressureLevel::Soft;
+				break;
+			}
 		}
 
-		switch (state.level)
+		if (before == PressureLevel::None && next != PressureLevel::None)
 		{
-		case PressureLevel::None:
-			if (softEnter)
-				state.level = PressureLevel::Soft;
-			break;
-		case PressureLevel::Soft:
-			if (exitAll)
-				state.level = PressureLevel::None;
-			break;
-		case PressureLevel::Hard:
-			if (exitAll)
-				state.level = PressureLevel::None;
-			else if (exitHard)
-				state.level = PressureLevel::Soft;
-			break;
+			if (state.exitedOnce && nowMs - state.exitedMs < kRelapseMs)
+				state.holdMs = state.holdMs == 0 ? 2000ul
+					: (state.holdMs * 2 > kMaxHoldMs ? kMaxHoldMs : state.holdMs * 2);
+			else
+				state.holdMs = 0;
+			state.enteredMs = nowMs;
 		}
+		else if (before != PressureLevel::None && next == PressureLevel::None)
+		{
+			state.exitedMs = nowMs;
+			state.exitedOnce = true;
+		}
+		state.level = next;
 		return state.level;
 #else
 		(void)meshBytes;
 		(void)freeKb;
+		(void)nowMs;
 		state.level = PressureLevel::None;
 		return state.level;
 #endif
@@ -208,7 +249,8 @@ namespace XboxMeshMemoryPolicy
 	{
 		if (level == PressureLevel::None || !holdsPublishedTerrain || buildActive)
 			return false;
-		if (distanceSq > keepRadiusSq(level))
+		// A keep radius of 0 means no limit for sections in view (Soft).
+		if (keepRadiusSq(level) > 0.0f && distanceSq > keepRadiusSq(level))
 			return true;
 		if (!isInFrustum && distanceSq > offFrustumKeepRadiusSq(level))
 			return true;
@@ -226,7 +268,7 @@ namespace XboxMeshMemoryPolicy
 	{
 		if (level == PressureLevel::None || buildActive)
 			return true;
-		if (distanceSq > keepRadiusSq(level))
+		if (keepRadiusSq(level) > 0.0f && distanceSq > keepRadiusSq(level))
 			return false;
 		if (!isInFrustum && distanceSq > offFrustumKeepRadiusSq(level))
 			return false;

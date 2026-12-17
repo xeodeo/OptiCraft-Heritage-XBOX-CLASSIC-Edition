@@ -110,6 +110,8 @@
 #include "TileEntityRenderer.h"
 #include "Vec3D.h"
 #include "World.h"
+#include "Chunk.h"
+#include "ExtendedBlockStorage.h"
 #include "WorldProvider.h"
 #include "WorldHeight.h"
 
@@ -2562,7 +2564,8 @@ XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving
 	const size_t meshBytes = std::max(recordedBefore, poolBefore);
 
 	const XboxMeshMemoryPolicy::PressureLevel level =
-		XboxMeshMemoryPolicy::updatePressure(xboxMeshPressureState, meshBytes, freeBeforeKb);
+		XboxMeshMemoryPolicy::updatePressure(xboxMeshPressureState, meshBytes, freeBeforeKb,
+		                                     static_cast<unsigned long>(PlatformCompat::getMonotonicMicros() / 1000u));
 
 	int_t evictedCount = 0;
 	size_t reclaimedBytes = 0;
@@ -2575,6 +2578,18 @@ XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving
 
 		for (int evict = 0; evict < maxEvictions; ++evict)
 		{
+			// 220: Soft used to evict every published section behind the player
+			// beyond 32 blocks, 6 a frame for as long as it lasted (118-133 lists,
+			// 4 MB, down to 3 MB of meshes in the xemu ocean test), so leaving Soft
+			// rebuilt all of it and the meshes reached Soft again: a loop of
+			// evicting and rebuilding the same sections. Soft now trims only while
+			// the lists themselves are within one pool of the budget or RAM is
+			// really short; otherwise it just stops building far sections behind
+			// the player (canStartRebuild), which costs nothing while standing.
+			if (level == XboxMeshMemoryPolicy::PressureLevel::Soft &&
+			    !(freeBeforeKb >= 0 && freeBeforeKb < XBOX_MESH_RAM_SOFT_ENTER_FREE_KB) &&
+			    xboxRecordedMeshBytes() + 512u * 1024u < XBOX_MESH_RAM_SOFT_ENTER_BYTES)
+				break;
 			WorldRenderer *victim = nullptr;
 			bool victimInFrustum = true;
 			float victimDistSq = -1.0f;
@@ -2632,12 +2647,12 @@ XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving
 		const long listAfterKb = static_cast<long>(xboxRecordedMeshBytes() / 1024u);
 		const long poolAfterKb = static_cast<long>(xboxVertexPoolBytes() / 1024u);
 		const long poolsAfter = xboxVertexPoolCount();
-		const int effectiveRadius = level == XboxMeshMemoryPolicy::PressureLevel::None
-			? static_cast<int>(Config::getRenderDistanceFine())
-			: static_cast<int>(XboxMeshMemoryPolicy::keepRadiusBlocks(level));
+		const int effectiveRadius = XboxMeshMemoryPolicy::keepRadiusBlocks(level) > 0.0f
+			? static_cast<int>(XboxMeshMemoryPolicy::keepRadiusBlocks(level))
+			: static_cast<int>(Config::getRenderDistanceFine());
 
 		MC_LOG_INFO("xbox.mem",
-			"mesh pressure %s->%s: radius=%d listsEvicted=%d (%ldKB) evacPools=%d free=%ldKB->%ldKB lists=%ldKB pools=%ld->%ld (%ldKB)\n",
+			"mesh pressure %s->%s: radius=%d listsEvicted=%d (%ldKB) evacPools=%d free=%ldKB->%ldKB lists=%ldKB pools=%ld->%ld (%ldKB) hold=%lus\n",
 			XboxMeshMemoryPolicy::pressureName(previousLevel),
 			XboxMeshMemoryPolicy::pressureName(level),
 			effectiveRadius,
@@ -2649,7 +2664,8 @@ XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving
 			listAfterKb,
 			poolsBefore,
 			poolsAfter,
-			poolAfterKb);
+			poolAfterKb,
+			xboxMeshPressureState.holdMs / 1000ul);
 
 		xboxMeshTrimLogEvicted = 0;
 		xboxMeshTrimLogReclaimedBytes = 0;
@@ -2696,6 +2712,98 @@ XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving
 }
 #endif
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+// 220 (user 17-12): after a teleport on a 1.6.4 server some chunks never showed up
+// until a second teleport, and the build queue never drained. This says, for the
+// sections inside the drawn radius, which of the three it is: the column never
+// arrived (missing), it arrived but its section was never queued (dirty, not
+// queued), or it was built while the column was still blank and nothing rebuilt
+// it (stale: built empty although the section has blocks and open sky above).
+// Every 5 s, and every second for 12 s after a jump of more than 48 blocks.
+void RenderGlobal::xboxLogTerrainProbe(EntityLivingBase *viewer, XboxMeshMemoryPolicy::PressureLevel pressure)
+{
+	if (viewer == nullptr || worldRenderers == nullptr || worldObj == nullptr)
+		return;
+	const uint64_t nowUs = PlatformCompat::getMonotonicMicros();
+	const double jumpX = viewer->posX - xboxProbeLastX;
+	const double jumpZ = viewer->posZ - xboxProbeLastZ;
+	xboxProbeLastX = viewer->posX;
+	xboxProbeLastZ = viewer->posZ;
+	if (jumpX * jumpX + jumpZ * jumpZ > 48.0 * 48.0)
+	{
+		MC_LOG_INFO("xbox.holes", "jump to %.1f %.1f %.1f (%.0f blocks)\n", viewer->posX, viewer->posY, viewer->posZ,
+		            std::sqrt(jumpX * jumpX + jumpZ * jumpZ));
+		xboxProbeFast = 12;
+		xboxProbeLastUs = 0;
+	}
+	const uint64_t periodUs = xboxProbeFast > 0 ? 1000000u : 5000000u;
+	if (xboxProbeLastUs != 0 && nowUs - xboxProbeLastUs < periodUs)
+		return;
+	xboxProbeLastUs = nowUs;
+	if (xboxProbeFast > 0)
+		--xboxProbeFast;
+
+	const int_t viewerCX = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posX), 4);
+	const int_t viewerCZ = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posZ), 4);
+	const int_t radius = renderChunksWide / 2;
+	int inRange = 0, dirty = 0, dirtyNotQueued = 0, neverBuilt = 0, neverBuiltInView = 0, missingColumn = 0, stale = 0;
+	char staleList[96] = "";
+	char missingList[96] = "";
+	std::size_t staleLen = 0, missingLen = 0;
+	const int_t total = renderChunksWide * renderChunksTall * renderChunksDeep;
+	for (int_t i = 0; i < total; ++i)
+	{
+		WorldRenderer *r = worldRenderers[i];
+		if (r == nullptr)
+			continue;
+		const int_t cx = JavaArithmetic::intShr(r->posX, 4);
+		const int_t cz = JavaArithmetic::intShr(r->posZ, 4);
+		if (std::abs(cx - viewerCX) > radius || std::abs(cz - viewerCZ) > radius)
+			continue;
+		++inRange;
+		Chunk *chunk = worldObj->getChunkFromChunkCoords(cx, cz);
+		const bool resident = chunk != nullptr && !chunk->isEmptyChunk();
+		if (!resident)
+		{
+			// One line per column, not per section: only the bottom slot reports.
+			if (i / renderChunksWide % renderChunksTall == 0)
+			{
+				++missingColumn;
+				if (missingLen + 12 < sizeof(missingList))
+					missingLen += std::snprintf(missingList + missingLen, sizeof(missingList) - missingLen, " %d,%d", (int)cx, (int)cz);
+			}
+		}
+		if (r->needsUpdate)
+		{
+			++dirty;
+			if (worldRenderersQueuedForUpdate.find(r) == worldRenderersQueuedForUpdate.end())
+				++dirtyNotQueued;
+		}
+		if (!r->hasPublishedTerrain())
+		{
+			++neverBuilt;
+			if (r->isInFrustum)
+				++neverBuiltInView;
+		}
+		if (resident && !r->needsUpdate && r->hasPublishedTerrain() && r->skipAllRenderPasses() && r->posY >= 0)
+		{
+			const int_t section = JavaArithmetic::intShr(r->posY, 4);
+			const ExtendedBlockStorage *here = chunk->getBlockStorage(section);
+			const ExtendedBlockStorage *above = section + 1 < Chunk::SECTION_COUNT ? chunk->getBlockStorage(section + 1) : nullptr;
+			if (here != nullptr && !here->getIsEmpty() && (above == nullptr || above->getIsEmpty()))
+			{
+				++stale;
+				if (staleLen + 16 < sizeof(staleList))
+					staleLen += std::snprintf(staleList + staleLen, sizeof(staleList) - staleLen, " %d,%d,%d", (int)r->posX, (int)r->posY, (int)r->posZ);
+			}
+		}
+	}
+	MC_LOG_INFO("xbox.holes", "at %d,%d r=%d: sections=%d dirty=%d notQueued=%d neverBuilt=%d (in view %d) stale=%d%s | missingCols=%d%s | queue=%d pressure=%s\n",
+	            (int)viewerCX, (int)viewerCZ, (int)radius, inRange, dirty, dirtyNotQueued, neverBuilt, neverBuiltInView, stale, staleList,
+	            missingColumn, missingList, (int)worldRenderersToUpdate.size(), XboxMeshMemoryPolicy::pressureName(pressure));
+}
+#endif
+
 bool RenderGlobal::updateRenderers(EntityLivingBase *entityliving, bool flag)
 {
 #if PLATFORM_XBOX
@@ -2705,6 +2813,9 @@ bool RenderGlobal::updateRenderers(EntityLivingBase *entityliving, bool flag)
 	const XboxMeshMemoryPolicy::PressureLevel xboxMeshPressure = trimXboxMeshCache(entityliving);
 	const float xboxMaxBuildDistSq = XboxMeshMemoryPolicy::keepRadiusSq(xboxMeshPressure);
 	const float xboxOffFrustumMaxDistSq = XboxMeshMemoryPolicy::offFrustumKeepRadiusSq(xboxMeshPressure);
+#if MC_LOG_LEVEL > 0
+	xboxLogTerrainProbe(entityliving, xboxMeshPressure);
+#endif
 #endif
 #if PLATFORM_PS2
 	const bool ps2MeshPressure = trimPs2MeshCache(entityliving);
@@ -3406,6 +3517,19 @@ void RenderGlobal::markRenderersInRange(int_t i, int_t j, int_t k, int_t l, int_
 
 				int_t k4 = (j4 * renderChunksTall + l3) * renderChunksWide + j3;
 				WorldRenderer *worldrenderer = worldRenderers[k4];
+#if PLATFORM_XBOX
+				// The grid wraps by modulo, so a section outside it lands on the renderer
+				// of some section inside it. Java's grid covers the server's view; ours is
+				// 9 columns wide against a server sending 13, so every column the server
+				// loaded, unloaded or we parked/unparked 5-6 columns away re-dirtied up to
+				// 3x3 columns x 16 sections of near terrain (220: after a teleport the queue
+				// sat at 800-1200 for a minute with ~1000 sections still never built).
+				// Skip a renderer that stands for another section; when the grid moves
+				// there, setPosition() marks it dirty anyway.
+				if (worldrenderer == nullptr || worldrenderer->posX != JavaArithmetic::intShl(i3, 4) ||
+				    worldrenderer->posZ != JavaArithmetic::intShl(i4, 4))
+					continue;
+#endif
 
 #if PLATFORM_PS2 || PLATFORM_WII
 				// Active builds must observe every mutation so deferred population

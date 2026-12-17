@@ -34,6 +34,7 @@
 #include "WorldHeight.h"
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <limits>
 #include <utility>
 #include <zlib.h>
@@ -388,6 +389,17 @@ void WorldClient::doPreChunk(int_t chunkX, int_t chunkZ, bool load)
 	}
 	else
 	{
+#if WORLDCLIENT_PARK_COLUMNS && MC_LOG_LEVEL > 0
+		if (Minecraft *mc = Minecraft::getMinecraft())
+			if (mc->thePlayer != nullptr && mc->renderGlobal != nullptr)
+			{
+				const int_t px = JavaArithmetic::intShr(MathHelper::floor_double(mc->thePlayer->posX), 4);
+				const int_t pz = JavaArithmetic::intShr(MathHelper::floor_double(mc->thePlayer->posZ), 4);
+				const int_t view = std::max<int_t>(3, mc->renderGlobal->getRenderChunksWide() / 2);
+				if (std::abs(chunkX - px) <= view && std::abs(chunkZ - pz) <= view)
+					++nearUnloads;
+			}
+#endif
 		forgetDeferredChunk(chunkX, chunkZ);
 		forgetParkedColumn(chunkX, chunkZ);
 		dropResidentColumn(chunkX, chunkZ);
@@ -1417,14 +1429,78 @@ bool WorldClient::unparkColumn(ulong_t key)
 	return true;
 }
 
+#if MC_LOG_LEVEL > 0
+// 220: network half of the teleport-hole probe (RenderGlobal logs the mesh half).
+// Inside the drawn radius every column should be resident; "missing" ones never
+// arrived (or were unloaded by the server: nearUnloads), "parked" ones are waiting
+// for unparkColumn. Counts of map chunks / unloads received since the last line
+// tell whether the server is still sending.
+void WorldClient::logColumnProbe(const EntityPlayer *player, int_t view)
+{
+	const double jumpX = player->posX - columnProbeLastX;
+	const double jumpZ = player->posZ - columnProbeLastZ;
+	columnProbeLastX = player->posX;
+	columnProbeLastZ = player->posZ;
+	if (jumpX * jumpX + jumpZ * jumpZ > 48.0 * 48.0)
+	{
+		columnProbeFast = 12;
+		columnProbeNextTick = parkTick;
+	}
+	if (parkTick < columnProbeNextTick)
+		return;
+	columnProbeNextTick = parkTick + (columnProbeFast > 0 ? 20u : 100u);
+	if (columnProbeFast > 0)
+		--columnProbeFast;
+
+	const int_t centerX = JavaArithmetic::intShr(MathHelper::floor_double(player->posX), 4);
+	const int_t centerZ = JavaArithmetic::intShr(MathHelper::floor_double(player->posZ), 4);
+	int resident = 0, parked = 0, missing = 0;
+	char missingList[96] = "";
+	std::size_t missingLen = 0;
+	for (int_t dz = -view; dz <= view; ++dz)
+		for (int_t dx = -view; dx <= view; ++dx)
+		{
+			const int_t cx = centerX + dx, cz = centerZ + dz;
+			if (clientChunkProvider->hasChunk(cx, cz))
+				++resident;
+			else if (parkedColumns.count(ChunkCoordIntPair::chunkXZ2Long(cx, cz)) != 0)
+				++parked;
+			else
+			{
+				++missing;
+				if (missingLen + 12 < sizeof(missingList))
+					missingLen += std::snprintf(missingList + missingLen, sizeof(missingList) - missingLen, " %d,%d", (int)cx, (int)cz);
+			}
+		}
+	const unsigned long mapChunks = sendQueue != nullptr ? sendQueue->getMapChunkCount() : 0;
+	const unsigned long unloads = sendQueue != nullptr ? sendQueue->getPreChunkUnloadCount() : 0;
+	Minecraft *mc = Minecraft::getMinecraft();
+	MC_LOG_INFO("net.cols", "at %d,%d view=%d: resident=%d parked=%d missing=%d%s | rx map+%lu unload+%lu (near %lu) | park+%u unpark+%u | loaded=%d p0local=%d\n",
+	            (int)centerX, (int)centerZ, (int)view, resident, parked, missing, missingList,
+	            mapChunks - columnProbeMapChunks, unloads - columnProbeUnloads, nearUnloads,
+	            (unsigned)(parkedTotal - columnProbeParked), (unsigned)(unparkedTotal - columnProbeUnparked),
+	            (int)clientChunkProvider->getLoadedChunkCount(),
+	            (int)(!playerEntities.empty() && mc != nullptr && playerEntities[0] == mc->thePlayer));
+	columnProbeMapChunks = mapChunks;
+	columnProbeUnloads = unloads;
+	columnProbeParked = parkedTotal;
+	columnProbeUnparked = unparkedTotal;
+	nearUnloads = 0;
+}
+#endif
+
 void WorldClient::parkDistantColumns()
 {
 	++parkTick;
 	Minecraft *mc = Minecraft::getMinecraft();
-	if (playerEntities.empty() || playerEntities[0] == nullptr || clientChunkProvider == nullptr ||
-	    mc == nullptr || mc->renderGlobal == nullptr)
+	// Centre on the local player, not playerEntities[0]: a respawn re-adds the
+	// local player at the end of that list, and with anyone else on the server
+	// slot 0 is then another player, so the columns around us got parked as
+	// "far" (entity-free ones vanished into holes until the next teleport).
+	if (mc == nullptr || mc->thePlayer == nullptr || mc->thePlayer->worldObj != this ||
+	    clientChunkProvider == nullptr || mc->renderGlobal == nullptr)
 		return;
-	const EntityPlayer *player = playerEntities[0];
+	const EntityPlayer *player = mc->thePlayer;
 	const int_t centerX = JavaArithmetic::intShr(MathHelper::floor_double(player->posX), 4);
 	const int_t centerZ = JavaArithmetic::intShr(MathHelper::floor_double(player->posZ), 4);
 	// Drawn radius + 1 stays resident (meshes read their neighbours); everything
@@ -1432,6 +1508,9 @@ void WorldClient::parkDistantColumns()
 	// exactly a view-distance 6 server's edge, so nothing was ever saved (log
 	// 15-12: parked=0 resident=169 view=3).
 	const int_t view = std::max<int_t>(3, mc->renderGlobal->getRenderChunksWide() / 2);
+#if MC_LOG_LEVEL > 0
+	logColumnProbe(player, view);
+#endif
 	const int_t keepRadius = view + 1;
 	const int_t parkRadius = view + 1;
 	auto dist = [&](int_t x, int_t z)

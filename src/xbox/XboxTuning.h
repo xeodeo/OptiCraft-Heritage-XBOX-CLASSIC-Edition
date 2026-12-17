@@ -204,7 +204,11 @@
 #define XBOX_MESH_RAM_SOFT_ENTER_BYTES           (8u * 1024u * 1024u)
 #define XBOX_MESH_RAM_HARD_ENTER_BYTES           (10u * 1024u * 1024u)
 #define XBOX_MESH_RAM_EXIT_BYTES                 (6u * 1024u * 1024u)
-#define XBOX_MESH_TRIM_SOFT_KEEP_RADIUS_BLOCKS   48.0f
+// 220 (user 17-12, chunks missing after a teleport): Soft used to trim and stop
+// building what you look at beyond 48 blocks, so at render distance 64 the far ring
+// stayed a hole for as long as Soft lasted. Soft now only trims what is behind you
+// (off-frustum beyond 32); 0 = no limit for sections in view. Hard still trims at 32.
+#define XBOX_MESH_TRIM_SOFT_KEEP_RADIUS_BLOCKS   0.0f
 #define XBOX_MESH_TRIM_HARD_KEEP_RADIUS_BLOCKS   32.0f
 #define XBOX_MESH_TRIM_SOFT_OFF_FRUSTUM_BLOCKS   32.0f
 #define XBOX_MESH_TRIM_HARD_OFF_FRUSTUM_BLOCKS   16.0f

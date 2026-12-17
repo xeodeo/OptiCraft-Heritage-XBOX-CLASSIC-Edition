@@ -127,6 +127,15 @@ private:
 	std::size_t parkedColumnBytes = 0;
 	std::uint32_t parkTick = 0;
 	std::uint32_t parkedTotal = 0, unparkedTotal = 0;
+#if MC_LOG_LEVEL > 0
+	void logColumnProbe(const EntityPlayer *player, int_t view);
+	double columnProbeLastX = 0.0, columnProbeLastZ = 0.0;
+	std::uint32_t columnProbeNextTick = 0;
+	int columnProbeFast = 0;
+	unsigned long columnProbeMapChunks = 0, columnProbeUnloads = 0;
+	std::uint32_t columnProbeParked = 0, columnProbeUnparked = 0;
+	unsigned long nearUnloads = 0;
+#endif
 #endif
 	void trimClientChunkCache();
 	void promoteDeferredChunks(const std::vector<Entity *> *priorityEntities = nullptr);
