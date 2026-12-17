@@ -106,6 +106,7 @@ private:
     void tickTriggerBot(EntityPlayerSP *p, int idx);
     void tickFly(EntityPlayerSP *p, int idx);
     void tickSpeed(EntityPlayerSP *p);
+    void tickStrafe(EntityPlayerSP *p);
     void tickScaffold(EntityPlayerSP *p, int idx);
     void tickAutoArmor(EntityPlayerSP *p);
     void resetAuraTimer(int idx);
@@ -156,6 +157,9 @@ private:
     double m_fallLastY[2] = {0.0, 0.0};
     double m_fallAcc[2] = {0.0, 0.0};
     int m_armorCooldown = 0;
+    // Speed Strafe (Meteor 26.1 NCP mode): hop stage and the speed carried between ticks.
+    int m_strafeStage[2] = {0, 0};
+    double m_strafeSpeed[2] = {0.2873, 0.2873};
     int m_fishRecast;
     int m_nukerBlockId;
     int m_enchantCooldown;

@@ -254,6 +254,9 @@ const char *const kNoFallEn[] = {"Packet", "Water bucket"};
 const char *const kFlyEs[] = {"Creativo", "Wurst 0.6", "Wurst 0.26", "Wurst 0.2", "Wurst 0.15", "Wurst 0.1"};
 const char *const kFlyEn[] = {"Creative", "Wurst 0.6", "Wurst 0.26", "Wurst 0.2", "Wurst 0.15", "Wurst 0.1"};
 const double kFlySpeed[] = {0.0, 0.6, 0.26, 0.2, 0.15, 0.1};
+// Speed: Wurst SpeedHack, or Meteor's Strafe made for NoCheatPlus-style speed checks.
+const char *const kSpeedEs[] = {"Wurst", "Strafe (Meteor NCP)"};
+const char *const kSpeedEn[] = {"Wurst", "Strafe (Meteor NCP)"};
 const char *const kReachN[] = {"4.5", "5", "6"};
 const float kReachF[] = {4.5f, 5.0f, 6.0f};
 const char *const kBuildEn[] = {"Pole", "Wall", "Floor"};
@@ -331,7 +334,7 @@ const ModuleDef kModules[COUNT] = {
     {"weather", "Weather", "Weather", "Quita la lluvia y las tormentas", "Clears rain and storms", 0, 0, nullptr, nullptr, false},
     {"multiaura", "MultiAura", "MultiAura", "El Forcefield viejo: pega a todos a 4 bloques a la vez (se detecta facil)", "The old Forcefield: hits everyone within 4 blocks at once (easy to detect)", 3, 1, kTargetEs, kTargetEn, false},
     {"reach", "Reach", "Reach", "Mas alcance para pegar y picar (Killaura lo usa tambien)", "Longer reach to hit and mine (Killaura uses it too)", 3, 1, kReachN, kReachN, false},
-    {"speed", "Speed", "Speed", "Corre a saltos (BunnyHop de Wurst)", "Runs in hops (Wurst BunnyHop)", 0, 0, nullptr, nullptr, false},
+    {"speed", "Speed", "Speed", "Corre a saltos (BunnyHop de Wurst)", "Runs in hops (Wurst: x1.8 boost; Strafe: Meteor's anti-cheat hop, max 0.44)", 2, 1, kSpeedEs, kSpeedEn, false},
     {"safewalk", "SafeWalk", "SafeWalk", "No caes por los bordes sin ir agachado", "Do not fall off edges without sneaking", 0, 0, nullptr, nullptr, false},
     {"scaffold", "Scaffold", "Scaffold", "Pone bloques de la barra bajo los pies al andar", "Places hotbar blocks under your feet as you walk", 0, 0, nullptr, nullptr, false},
     {"triggerbot", "TriggerBot", "TriggerBot", "Pega solo cuando apuntas a alguien (mas disimulado que Killaura)", "Hits only when you aim at someone (stealthier than Killaura)", 3, 2, kTargetEs, kTargetEn, false},
@@ -2251,6 +2254,11 @@ void AdminModeMod::tickFly(EntityPlayerSP *p, int idx)
 
 void AdminModeMod::tickSpeed(EntityPlayerSP *p)
 {
+    if (m_option[Speed] == 1)
+    {
+        tickStrafe(p);
+        return;
+    }
     // Wurst SpeedHack: a boosted hop every time the feet touch the ground.
     const MovementInput *in = p->movementInput;
     if (in == nullptr || p->isSneaking() || (in->moveForward == 0.0f && in->moveStrafe == 0.0f))
@@ -2363,4 +2371,65 @@ void AdminModeMod::tickAutoArmor(EntityPlayerSP *p)
         m_armorCooldown = 2;
         return;
     }
+}
+
+void AdminModeMod::tickStrafe(EntityPlayerSP *p)
+{
+    // Meteor Speed "Strafe": NoCheatPlus predicts air speed decaying from the take-off
+    // speed, so every hop starts at ~1.6x walk speed and then loses speed like vanilla air
+    // friction (distance/159 per tick), capped at 0.43/0.44 ("speed-limit" on).
+    const int idx = (p == g_local[1]) ? 1 : 0;
+    const MovementInput *in = p->movementInput;
+    const bool moving = in != nullptr && (in->moveForward != 0.0f || in->moveStrafe != 0.0f);
+    int &stage = m_strafeStage[idx];
+    double &speed = m_strafeSpeed[idx];
+    const double base = 0.2873;
+    const double dx = p->posX - p->prevPosX, dz = p->posZ - p->prevPosZ;
+    const double distance = std::sqrt(dx * dx + dz * dz);
+    if (!moving || p->isSneaking() || p->isInWater() || p->handleLavaMovement())
+    {
+        stage = 0;
+        speed = base;
+        return;
+    }
+    switch (stage)
+    {
+    case 0:
+        stage = 1;
+        speed = 1.18 * base - 0.01;
+        break;
+    case 1:
+        if (p->onGround)
+        {
+            p->motionY = 0.40123128;
+            speed *= 1.6;
+            stage = 2;
+        }
+        break;
+    case 2:
+        speed = distance - 0.76 * (distance - base);
+        stage = 3;
+        break;
+    default:
+        if (p->isCollidedVertically || p->onGround)
+            stage = 0;
+        speed = distance - distance / 159.0;
+        break;
+    }
+    speed = std::max(speed, base);
+    speed = std::min(speed, (m_tick % 50) > 25 ? 0.44 : 0.43);
+
+    // Direction from the stick like Meteor transformStrafe: 8 directions relative to yaw.
+    const float fwd = in->moveForward > 0.0f ? 1.0f : (in->moveForward < 0.0f ? -1.0f : 0.0f);
+    const float side = in->moveStrafe > 0.0f ? 1.0f : (in->moveStrafe < 0.0f ? -1.0f : 0.0f);
+    float yaw = p->rotationYaw;
+    float strafe = 90.0f * side;
+    if (fwd != 0.0f)
+        strafe *= fwd * 0.5f;
+    yaw -= strafe;
+    if (fwd < 0.0f)
+        yaw -= 180.0f;
+    const double r = yaw * 3.141592653589793 / 180.0;
+    p->motionX = -std::sin(r) * speed;
+    p->motionZ = std::cos(r) * speed;
 }
