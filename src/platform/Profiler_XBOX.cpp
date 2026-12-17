@@ -128,17 +128,71 @@ void pcLegacyTakeMeshSchedulerStats(long *calls, long *pending, long *steps, lon
 void xboxTakeWorldDirtyStats();
 
 // Render parts outside the phase list, per frame (EntityRenderer.cpp):
-// 0 particles, 1 rain/snow, 2 clouds, 3 open menu screen.
+// 0 particles, 1 rain/snow, 2 clouds, 3 open menu screen, and inside the
+// screen (GuiContainer.cpp / GuiContainerCreative.cpp): 4 background (dark
+// overlay + container texture), 5 slot items, 6 foreground (labels, tooltip,
+// cursor), 7 creative tabs. Slot 3 used to be declared but never fed, so a
+// creative inventory costing 12-35 ms showed up as "render" time that none of
+// the listed sections added up to (log 16-12, rain + creative = 30 fps).
 namespace
 {
-constexpr int kFrameSlots = 4;
+constexpr int kFrameSlots = 8;
 unsigned long long s_frameSlotCycles[kFrameSlots] = {};
+unsigned long long s_reportSlotCycles[kFrameSlots] = {};
+// GPU probe results (ms, last probe) and how many were taken this report.
+double s_gpuProbeMs[2] = {};
+double s_gpuBacklogMs = 0.0;
+int s_gpuProbeCount = 0;
+int s_gpuProbesTotal = 0;
+unsigned long long s_lastProbeCycles = 0;
+bool s_gpuProbeArmed = false;
 }
 
 extern "C" void xboxProfileFrameSlot(int slot, unsigned long long cycles)
 {
     if (slot >= 0 && slot < kFrameSlots)
+    {
         s_frameSlotCycles[slot] += cycles;
+        s_reportSlotCycles[slot] += cycles;
+    }
+}
+
+// GPU probe. The CPU-side counters cannot see fill-rate cost: a rain curtain
+// is 0.4 ms of CPU and then several full-screen blended layers for the NV2A,
+// which surfaces later as a stall in whatever call next waits on the GPU (the
+// "sky=30ms" spikes). On a probe frame the caller drains the GPU before and
+// after one section, so the time between the drains is that section's real
+// cost. Draining stalls the frame, so it runs at most every 10 s, only while
+// it rains or a screen is open, and never more than 40 times per session;
+// release builds (MC_LOG_LEVEL 0) never arm it.
+extern "C" bool xboxGpuProbeArm(bool wanted)
+{
+#if MC_LOG_LEVEL > 0
+    s_gpuProbeArmed = false;
+    if (!wanted || s_gpuProbesTotal >= 40)
+        return false;
+    const unsigned long long now = __rdtsc();
+    if (s_lastProbeCycles != 0 && now - s_lastProbeCycles < static_cast<unsigned long long>(kCyclesPerMs * 10000.0))
+        return false;
+    s_lastProbeCycles = now;
+    ++s_gpuProbesTotal;
+    ++s_gpuProbeCount;
+    s_gpuProbeArmed = true;
+    return true;
+#else
+    (void)wanted;
+    return false;
+#endif
+}
+
+extern "C" bool xboxGpuProbeArmed() { return s_gpuProbeArmed; }
+
+// which: 0 rain/snow, 1 open screen; backlogMs: what the first drain waited.
+extern "C" void xboxGpuProbeResult(int which, double ms, double backlogMs)
+{
+    if (which >= 0 && which < 2)
+        s_gpuProbeMs[which] = ms;
+    s_gpuBacklogMs = backlogMs;
 }
 
 // Called once per frame (ClientProfilerBackend_XBOX.cpp). A frame over 45 ms
@@ -162,14 +216,16 @@ void xboxProfileFrameEnd(double frameMs, long long ticksNs, int ticks, long long
         for (int t = 0; t < 3 && top[t] >= 0; ++t)
             used += std::snprintf(phases + used, sizeof(phases) - used, "%s%s=%.1f", t ? " " : "",
                                   s_phaseNames[top[t]], s_framePhaseNs[top[t]] / 1e6);
-        MC_LOG_INFO("xbox.spike", "frame=%.0fms ticks=%.1fms(%d) world=%.1fms {%s} gen=%.1fms pop=%.1fms load=%.1fms save=%.1fms light=%.1fms render=%.1fms [build=%.1f opaque=%.1f ent=%.1f hud=%.1f sky=%.1f transl=%.1f hand=%.1f particles=%.1f weather=%.1f clouds=%.1f screen=%.1f] display=%.1fms\n",
+        MC_LOG_INFO("xbox.spike", "frame=%.0fms ticks=%.1fms(%d) world=%.1fms {%s} gen=%.1fms pop=%.1fms load=%.1fms save=%.1fms light=%.1fms render=%.1fms [build=%.1f opaque=%.1f ent=%.1f hud=%.1f sky=%.1f transl=%.1f hand=%.1f particles=%.1f weather=%.1f clouds=%.1f screen=%.1f{bg=%.1f items=%.1f fg=%.1f}] display=%.1fms\n",
                     frameMs, ticksNs / 1e6, ticks, s_frameTickNs / 1e6, phases, s_frameGenerateNs / 1e6,
                     s_framePopulateNs / 1e6, s_frameChunkLoadNs / 1e6, s_frameUnloadSaveNs / 1e6,
                     lightingNs / 1e6, renderNs / 1e6, s_frameRenderCycles[2] * c, s_frameRenderCycles[3] * c,
                     s_frameRenderCycles[4] * c, s_frameRenderCycles[7] * c, s_frameRenderCycles[0] * c,
                     s_frameRenderCycles[5] * c, s_frameRenderCycles[6] * c, s_frameSlotCycles[0] * c,
-                    s_frameSlotCycles[1] * c, s_frameSlotCycles[2] * c, s_frameSlotCycles[3] * c, displayNs / 1e6);
+                    s_frameSlotCycles[1] * c, s_frameSlotCycles[2] * c, s_frameSlotCycles[3] * c,
+                    s_frameSlotCycles[4] * c, s_frameSlotCycles[5] * c, s_frameSlotCycles[6] * c, displayNs / 1e6);
     }
+    s_gpuProbeArmed = false;   // a probe covers one frame only (menus without a world never re-arm it)
     for (int i = 0; i < s_phaseCount; ++i)
         s_framePhaseNs[i] = 0;
     for (int i = 0; i < kFrameSlots; ++i)
@@ -235,6 +291,22 @@ void xboxProfileReport(unsigned int frames, unsigned long elapsedMs, double pres
         MC_LOG_INFO("xbox.draw", "per frame: vbDraws=%ld (in D3D %.2fms) upDraws=%ld upVerts=%ld viewSets=%ld\n",
                     vbDraws / static_cast<long>(frames), drawMs / frames, upDraws / static_cast<long>(frames),
                     upVertices / static_cast<long>(frames), viewSets / static_cast<long>(frames));
+    }
+    {
+        const double slotMs = 1.0 / (kCyclesPerMs * frames);
+        MC_LOG_INFO("xbox.frame", "per frame: particles=%.2fms weather=%.2fms clouds=%.2fms screen=%.2fms [bg=%.2f items=%.2f fg=%.2f tabs=%.2f]\n",
+                    s_reportSlotCycles[0] * slotMs, s_reportSlotCycles[1] * slotMs, s_reportSlotCycles[2] * slotMs,
+                    s_reportSlotCycles[3] * slotMs, s_reportSlotCycles[4] * slotMs, s_reportSlotCycles[5] * slotMs,
+                    s_reportSlotCycles[6] * slotMs, s_reportSlotCycles[7] * slotMs);
+        for (unsigned long long &c : s_reportSlotCycles)
+            c = 0;
+        if (s_gpuProbeCount > 0)
+        {
+            MC_LOG_INFO("xbox.gpu", "probe (CPU+GPU, serialised): weather=%.2fms screen=%.2fms backlog=%.2fms\n",
+                        s_gpuProbeMs[0], s_gpuProbeMs[1], s_gpuBacklogMs);
+            s_gpuProbeMs[0] = s_gpuProbeMs[1] = s_gpuBacklogMs = 0.0;
+            s_gpuProbeCount = 0;
+        }
     }
     long long client[4] = {};
     const int ticks = xboxClientProfileTake(client);

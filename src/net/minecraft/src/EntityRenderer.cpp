@@ -44,6 +44,7 @@
 #include "ScaledResolution.h"
 #include "GuiIngame.h"
 #include "GuiScreen.h"
+#include "GuiContainer.h"
 #include "GuiParticle.h"
 #include "ChunkProviderLoadOrGenerate.h"
 #include "ChunkProvider.h"
@@ -96,15 +97,9 @@
 #if PLATFORM_XBOX
 #include <intrin.h>
 #include "client/XboxSplitScreen.h"
+#include "xbox/system/XboxVideoMode.h"
 #endif
-#if PLATFORM_XBOX
-extern "C" void xboxProfileFrameSlot(int slot, unsigned long long cycles);   // Profiler_XBOX.cpp
-#define XBOX_FRAME_SLOT_BEGIN(var) const unsigned long long var = __rdtsc()
-#define XBOX_FRAME_SLOT_END(slot, var) xboxProfileFrameSlot(slot, __rdtsc() - (var))
-#else
-#define XBOX_FRAME_SLOT_BEGIN(var) ((void)0)
-#define XBOX_FRAME_SLOT_END(slot, var) ((void)0)
-#endif
+#include "platform/XboxFrameSlots.h"
 
 #if defined(PS2_PLATFORM)
 namespace
@@ -1454,6 +1449,9 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
             targetTime = field_28133_I + (int64_t)(1000000000LL / limitFps);
         }
 
+#if PLATFORM_XBOX
+        xboxGpuProbeArm(mc->currentScreen != nullptr || mc->theWorld->getRainStrength(partialTicks) > 0.0f);
+#endif
         if (mc->isSplitScreenActive() && mc->thePlayer2 != nullptr)
         {
             renderSplitScreen(partialTicks, targetTime);
@@ -1541,7 +1539,21 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
 #if PLATFORM_PS2
         ps2SetMenuPad(mc->isScreenOwnedByPlayer2() ? 1 : 0);
 #endif
+#if PLATFORM_XBOX
+        const bool probeScreen = xboxGpuProbeArmed();
+        const double screenBacklogMs = probeScreen ? xboxGpuDrainMs() : 0.0;
+        const unsigned long long screenProbeStart = __rdtsc();
+#endif
+        XBOX_FRAME_SLOT_BEGIN(xboxScreen);
         mc->currentScreen->drawScreen(scaledMouseX, scaledMouseY, partialTicks);
+        XBOX_FRAME_SLOT_END(3, xboxScreen);
+#if PLATFORM_XBOX
+        if (probeScreen)
+        {
+            xboxGpuDrainMs();
+            xboxGpuProbeResult(1, static_cast<double>(__rdtsc() - screenProbeStart) / 733333.0, screenBacklogMs);
+        }
+#endif
 
 
 #if PLATFORM_HAS_VIRTUAL_KEYBOARD
@@ -1719,6 +1731,21 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
     EntityLiving* entityliving = mc->renderViewEntity;
     RenderGlobal* renderglobal = mc->renderGlobal;
     EffectRenderer* effectrenderer = mc->effectRenderer;
+
+#if PLATFORM_XBOX
+    // An open container screen (inventory, creative, chest, furnace...) covers
+    // the world with a ~80 % dark overlay. Log 16-12 on the console: creative
+    // open = 20 ms frames (49 fps), creative + rain = 30 fps with Present
+    // waiting on the GPU. Behind it, skip what cannot be seen through the
+    // overlay but costs every frame: chunk mesh building (~4 ms; resumes when
+    // the screen closes), particles and the rain/snow curtain (its fill is
+    // several full-screen blended layers at 720p). The sky, terrain, entities
+    // and clouds are still drawn, so the world stays visible behind the GUI.
+    const bool worldBehindContainer = mc->currentScreen != nullptr && !mc->isSplitScreenActive() &&
+                                      dynamic_cast<GuiContainer*>(mc->currentScreen) != nullptr;
+#else
+    const bool worldBehindContainer = false;
+#endif
     
 #if PLATFORM_FLOAT_VERTEX_MATH
     const float renderPosX = static_cast<float>(entityliving->lastTickPosX) +
@@ -1829,7 +1856,7 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
 #endif
 
         // Actualizar renderers (construccion de chunks)
-        if (eye == 0)
+        if (eye == 0 && !worldBehindContainer)
         {
 #if PLATFORM_MESH_BUDGET
             // One renderer budget step per rendered frame. The vanilla
@@ -1941,7 +1968,8 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
 #endif
         enableLightmap(partialTicks);
         XBOX_FRAME_SLOT_BEGIN(xboxLitParticles);
-        effectrenderer->renderLitParticles(entityliving, partialTicks);
+        if (!worldBehindContainer)
+            effectrenderer->renderLitParticles(entityliving, partialTicks);
         XBOX_FRAME_SLOT_END(0, xboxLitParticles);
 #endif
         
@@ -1952,7 +1980,8 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
         // Particulas
 #if !PLATFORM_SKIP_WORLD_PARTICLES
         XBOX_FRAME_SLOT_BEGIN(xboxParticles);
-        effectrenderer->renderParticles(entityliving, partialTicks);
+        if (!worldBehindContainer)
+            effectrenderer->renderParticles(entityliving, partialTicks);
         XBOX_FRAME_SLOT_END(0, xboxParticles);
         disableLightmap(partialTicks);
 #if PLATFORM_PS2 && MC_LOG_LEVEL > 2
@@ -2167,9 +2196,24 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
 #endif
         if (AdminHooks::g_any)
             AdminHooks::renderWorldOverlay(partialTicks);
+#if PLATFORM_XBOX
+        // GPU probe frame: drain before and after so the gap is the curtain's real
+        // CPU+GPU cost (its CPU side alone is ~0.4 ms; the fill is what hurts).
+        const bool probeWeather = !worldBehindContainer && xboxGpuProbeArmed() && mc->theWorld->getRainStrength(partialTicks) > 0.0f;
+        const double weatherBacklogMs = probeWeather ? xboxGpuDrainMs() : 0.0;
+        const unsigned long long weatherProbeStart = __rdtsc();
+#endif
         XBOX_FRAME_SLOT_BEGIN(xboxWeather);
-        renderRainSnow(partialTicks);
+        if (!worldBehindContainer)
+            renderRainSnow(partialTicks);
         XBOX_FRAME_SLOT_END(1, xboxWeather);
+#if PLATFORM_XBOX
+        if (probeWeather)
+        {
+            xboxGpuDrainMs();
+            xboxGpuProbeResult(0, static_cast<double>(__rdtsc() - weatherProbeStart) / 733333.0, weatherBacklogMs);
+        }
+#endif
 #if PLATFORM_PS2 && MC_LOG_LEVEL > 2
         platformProfileDrawCategory(PlatformDrawCategory::Weather, weatherDrawStart);
 #endif
@@ -2187,6 +2231,13 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
         {
             renderFogf(RenderFogParameter::Start, farPlaneDistance);
             renderFogf(RenderFogParameter::End, std::max(farPlaneDistance * 2.0f, 128.0f));
+            // User 16-12: clouds turned black at some camera positions. The world
+            // fog colour is scaled by the light at the camera (fogColor1: under
+            // trees, by a wall, in a hole) and goes near black in the shade, worse
+            // with rain. Java never shows this because it skips clouds at the Short
+            // and Tiny distances the console plays at; here they are drawn and fade
+            // into that fog. Fade them into the sky/weather colour instead.
+            renderFogColor(cloudFogColor);
         }
 #endif
         renderEnable(RenderCapability::Fog);
@@ -2489,7 +2540,12 @@ void EntityRenderer::renderRainSnow(float partialTicks)
     // radius 7 (225) still dropped FPS during thunderstorms (user 27-11).
     // Radius 5 Fancy (121 columns, 3.6x less overdraw than vanilla) / 4 Fast
     // (81 columns) keeps dense rain around the camera while preserving 30+ FPS.
-    int_t range = Config::isRainFancy() ? 5 : 4;
+    //
+    // 16-12: at 720p (2.25x the pixels of 480p) the curtain is GPU fill, not
+    // CPU (0.4 ms): every ring of columns adds about one more full-screen
+    // blended layer (5 rings ~4.4 layers on average, 4 rings ~3.6), so Fancy
+    // drops to radius 4 there; 480p keeps 5.
+    int_t range = Config::isRainFancy() ? (XboxVideoMode::isHd() ? 4 : 5) : 4;
 #else
     int_t range = Config::isRainFancy() ? 10 : 5;
 #endif
@@ -2514,6 +2570,14 @@ void EntityRenderer::renderRainSnow(float partialTicks)
     {
         for (int_t x = centerX - range; x <= centerX + range; ++x)
         {
+#if PLATFORM_XBOX
+            // The camera's own column: Java builds it from 0/0 = NaN offsets, so
+            // the GPU drops it and it never shows on PC. Here the NaN guard above
+            // turned it into a real sheet through the eye, a whole extra layer of
+            // fill at some angles. Skip it, as Java effectively does.
+            if (x == centerX && z == centerZ)
+                continue;
+#endif
             const int_t coordIndex = (z - centerZ + 16) * 32 + x - centerX + 16;
             const float offsetX = rainXCoords[coordIndex] * 0.5f;
             const float offsetZ = rainYCoords[coordIndex] * 0.5f;
@@ -2828,6 +2892,10 @@ void EntityRenderer::updateFogColor(float partialTicks)
         fogColorGreen *= thunderDarkness;
         fogColorBlue *= thunderDarkness;
     }
+
+    cloudFogColor[0] = fogColorRed;
+    cloudFogColor[1] = fogColorGreen;
+    cloudFogColor[2] = fogColorBlue;
 
     const int_t viewpointBlockId = ActiveRenderInfo::getBlockIdAtEntityViewpoint(
         mc->theWorld, entityliving, partialTicks);

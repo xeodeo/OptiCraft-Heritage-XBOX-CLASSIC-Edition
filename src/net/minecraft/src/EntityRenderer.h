@@ -144,6 +144,9 @@ private:
     float fogColorRed;
     float fogColorGreen;
     float fogColorBlue;
+    // Fog colour for the clouds only (Xbox): the sky/rain fog colour before the
+    // camera-light, cave-void and water/lava terms. See renderWorld.
+    float cloudFogColor[4] = {0.0f, 0.0f, 0.0f, 1.0f};
     float fogColor2;  // Valor anterior de niebla
     float fogColor1;  // Valor actual de niebla
     float fovModifierHand[2];

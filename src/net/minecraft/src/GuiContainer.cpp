@@ -1,3 +1,4 @@
+#include "platform/XboxFrameSlots.h"
 #include "GuiContainer.h"
 #include "mods/ModManager.h"
 #include "java/String.h"
@@ -122,7 +123,9 @@ void GuiContainer::initGui()
 
 void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 {
+	XBOX_FRAME_SLOT_BEGIN(xboxGuiBackground);
 	drawDefaultBackground();
+	XBOX_FRAME_SLOT_END(4, xboxGuiBackground);
 	int_t guiX = guiLeft;
 	int_t guiY = guiTop;
 
@@ -166,7 +169,9 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	}
 #endif
 
+	XBOX_FRAME_SLOT_BEGIN(xboxGuiLayer);
 	drawGuiContainerBackgroundLayer(partialTick);
+	XBOX_FRAME_SLOT_END(4, xboxGuiLayer);
 
 #if PLATFORM_GUI_FORCE_DEPTH_DISABLED
 	// The console GUI pass starts with depth disabled, but 3D item icons need
@@ -186,6 +191,7 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
 	Slot *hoveredSlot = nullptr;
+	XBOX_FRAME_SLOT_BEGIN(xboxGuiItems);
 	for (int_t i = 0; i < (int_t)inventorySlots->slots.size(); i++)
 	{
 		Slot *slot = inventorySlots->slots[i];
@@ -238,6 +244,8 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	}
 #endif
 
+	XBOX_FRAME_SLOT_END(5, xboxGuiItems);
+	XBOX_FRAME_SLOT_BEGIN(xboxGuiForeground);
 	renderDisable(RenderCapability::RescaleNormal);
 	RenderHelper::disableStandardItemLighting();
 	renderDisable(RenderCapability::Lighting);
@@ -310,6 +318,8 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	renderPopMatrix();
 	GuiScreen::drawScreen(mouseX, mouseY, partialTick);
 	ModManager::getInstance().onDrawContainer(this, mouseX, mouseY);
+
+	XBOX_FRAME_SLOT_END(6, xboxGuiForeground);
 
 	renderEnable(RenderCapability::Lighting);
 	renderEnable(RenderCapability::DepthTest);
