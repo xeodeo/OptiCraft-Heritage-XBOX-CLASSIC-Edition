@@ -169,6 +169,14 @@ void EntityClientPlayerMP::dropCurrentItem()
 
 EntityItem *EntityClientPlayerMP::dropOneItem()
 {
+	// Java 1.2.5 only sent the packet and waited for the server's SetSlot.
+	// Since 1.17 the server assumes the client already took the item out
+	// (ServerPlayer.drop calls containerMenu.setRemoteSlot) and sends nothing
+	// back, so on a 1.20.1 server the dropped item stayed in our hotbar
+	// (user 17-12). Taking it out here, as the modern LocalPlayer.drop does,
+	// is harmless on older servers: they still answer with the real slot.
+	if (inventory != nullptr)
+		delete inventory->decrStackSize(inventory->currentItem, 1);
 	if (sendQueue != nullptr)
 		sendQueue->addToSendQueue(new Packet14BlockDig(4, 0, 0, 0, 0));
 	return nullptr;
