@@ -44,6 +44,9 @@ public:
 	uint16_t mapBlockState(uint32_t wireStateId) const;
 	// Handles Bedrock negative signed item IDs (+2048 offset) automatically.
 	OcProtoItem mapItem(int32_t wireItemId) const;
+	// Reverse of mapItem: the first wire item whose native id+damage match (then id with damage 0,
+	// then id alone). -1 if none. Linear scan: only used for the rare client->server item stacks.
+	int32_t findWireItem(int16_t nativeId, int16_t damage) const;
 	// Binary search over sorted FNV-1a 32 hashes (Bedrock network_id & name hashes).
 	bool mapHash(uint32_t fnvHash, uint16_t &outPacked) const;
 	uint16_t mapBlockName(const std::string &name) const;
