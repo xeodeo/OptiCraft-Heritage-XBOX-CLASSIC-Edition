@@ -1,5 +1,10 @@
 #include "EntityMinecartMobSpawner.h"
 
+#include "EntityList.h"
+#include "EntityPlayer.h"
+#include "InventoryPlayer.h"
+#include "Item.h"
+#include "ItemStack.h"
 #include "MathHelper.h"
 #include "NBTTagCompound.h"
 #include "World.h"
@@ -63,4 +68,30 @@ void EntityMinecartMobSpawner::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 {
 	EntityMinecart::writeEntityToNBT(nbttagcompound);
 	mobSpawnerLogic.writeToNBT(nbttagcompound);
+}
+
+bool EntityMinecartMobSpawner::interact(EntityPlayer *entityplayer)
+{
+	// Huevo de generar: el damage del stack es el entityId (Creeper=50, Skeleton=51, ...).
+	// EntityList traduce ese id al nombre interno ("Creeper", "Zombie", etc.) que
+	// MobSpawnerBaseLogic guarda como mobID. Cambio solo en el server para no
+	// romper la sincronizacion del cliente.
+	ItemStack *itemstack = (entityplayer != nullptr && entityplayer->inventory != nullptr)
+		? entityplayer->inventory->getCurrentItem() : nullptr;
+	if (itemstack != nullptr && Item::monsterPlacer != nullptr
+	    && itemstack->itemID == Item::monsterPlacer->shiftedIndex)
+	{
+		if (worldObj != nullptr && !worldObj->multiplayerWorld)
+		{
+			jstring mobName = EntityList::getStringFromID(itemstack->getItemDamage());
+			if (!mobName.empty())
+			{
+				mobSpawnerLogic.setMobID(mobName);
+				if (!entityplayer->capabilities.isCreativeMode)
+					--itemstack->stackSize;
+			}
+		}
+		return true;
+	}
+	return EntityMinecart::interact(entityplayer);
 }

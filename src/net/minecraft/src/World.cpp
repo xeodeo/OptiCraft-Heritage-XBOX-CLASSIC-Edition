@@ -4490,7 +4490,11 @@ bool World::handleMaterialAcceleration(AxisAlignedBB* aabb, Material* material, 
         }
     }
     
-    if (vec3d->lengthVector() > 0.0)
+    // Admin mode Water (and the Miner): the current does not push the local player (NoPush,
+    // like SalHack's Velocity): a flow used to pin the mining bot against a block (user 26-11).
+    const bool noPush = material == Material::water &&
+        (AdminHooks::onFor(AdminHooks::Water, entity) || AdminHooks::onFor(AdminHooks::Miner, entity));
+    if (!noPush && vec3d->lengthVector() > 0.0)
     {
         vec3d = vec3d->normalize();
         double d = 0.014;

@@ -21,6 +21,10 @@ int_t BlockLilyPad::getRenderType()
 
 AxisAlignedBB *BlockLilyPad::getCollisionBoundingBoxFromPool(World *world, int_t x, int_t y, int_t z)
 {
+    if ((world->getBlockMetadata(x, y, z) & 8) != 0) // from a 1.12.2 server: its box
+        return AxisAlignedBB::getBoundingBoxFromPool(
+            (double)x + 0.0625, (double)y, (double)z + 0.0625,
+            (double)x + 0.9375, (double)y + 0.09375, (double)z + 0.9375);
     return AxisAlignedBB::getBoundingBoxFromPool(
         (double)x + minX, (double)y + minY, (double)z + minZ,
         (double)x + maxX, (double)y + maxY, (double)z + maxZ);

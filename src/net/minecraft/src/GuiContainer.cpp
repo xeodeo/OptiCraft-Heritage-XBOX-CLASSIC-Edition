@@ -243,7 +243,9 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	RenderHelper::disableStandardItemLighting();
 	renderDisable(RenderCapability::Lighting);
 	renderDisable(RenderCapability::DepthTest);
-	GuiScreen::drawScreen(mouseX, mouseY, partialTick);
+	// Buttons only: the cursor goes last, over the slots and items (it was drawn here and
+	// the block icons covered it: user 26-11).
+	drawScreenControls(mouseX, mouseY);
 
 #if PLATFORM_GUI_FORCE_DEPTH_DISABLED
 	// The console GUI pass starts with depth disabled, but 3D item icons need
@@ -394,6 +396,10 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 
 	renderPopMatrix();
 	ModManager::getInstance().onDrawContainer(this, mouseX, mouseY);
+
+	renderDisable(RenderCapability::Lighting);
+	renderDisable(RenderCapability::DepthTest);
+	drawPlatformCursor(mouseX, mouseY, 400.0f);
 
 	renderEnable(RenderCapability::Lighting);
 	renderEnable(RenderCapability::DepthTest);

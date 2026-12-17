@@ -981,7 +981,12 @@ void mapBlock(uint32_t id, uint32_t meta, uint8_t &outId, uint8_t &outMeta)
 	case 168: n = 98; m = 1; break; // prismarine
 	case 169: n = 89; m = 0; break; // sea lantern
 	case 170: n = 35; m = 4; break; // hay bale
-	case 171: n = 78; m = 0; break; // carpet -> thin snow layer
+	// Carpet -> snow layer with bit 8 set: BlockSnow gives it the carpet's 1/16 height and
+	// collision (a plain thin snow layer has none here, so the server kept pulling the
+	// player 1/16 up: user 26-11 on the 1.12.2 SMP).
+	case 171: n = 78; m = 8; break;
+	// Lily pad with bit 8: BlockLilyPad collides with the 1.12 box (1.5/16 high, inset 1/16).
+	case 111: m = 8; break;
 	case 172: n = 35; m = 12; break; // hardened clay
 	case 173: n = 35; m = 15; break; // coal block
 	case 174: case 212: n = 79; m = 0; break; // packed / frosted ice

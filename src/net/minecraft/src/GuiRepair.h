@@ -30,6 +30,7 @@ protected:
     void mouseClicked(int_t mouseX, int_t mouseY, int_t button) override;
 
 private:
+    void sendItemNameToServer();
     ContainerRepair *repairContainer = nullptr;
     GuiTextField *itemNameField = nullptr;
     InventoryPlayer *field_82325_q = nullptr;
