@@ -123,7 +123,18 @@ void ItemRenderer::renderItem(EntityLivingBase* entityliving, ItemStack* itemsta
         Block* block = Block::blocksList[itemstack->itemID];
         const int blockTexture = NewFeatures::textureForBlock(mc->renderEngine, block);
         renderBindTexture(blockTexture > 0 ? blockTexture : mc->renderEngine->getTexture("/terrain.png"));
+        // Java 1.7 RenderItem/ItemRenderer blend blocks drawn as items. Without it the
+        // half-transparent texels of pass-1 blocks (stained glass, ice) were written opaque, so
+        // stained glass looked like a solid coloured cube in the inventory and in the hand
+        // (user 17-12) while it was see-through once placed.
+        const bool translucent = block->getRenderBlockPass() == 1;
+        if (translucent) {
+            renderEnable(RenderCapability::Blend);
+            renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
+        }
         renderBlocksInstance->renderBlockAsItem(block, itemstack->getItemDamage(), 1.0f);
+        if (translucent)
+            renderDisable(RenderCapability::Blend);
         renderBindTexture(mc->renderEngine->getTexture("/terrain.png"));
     } else {
         const char *customTex = item->getCustomIconTexture();
