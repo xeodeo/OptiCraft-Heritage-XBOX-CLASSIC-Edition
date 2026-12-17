@@ -50,6 +50,11 @@ public:
 	virtual void onCraftGuiClosed(EntityPlayer *entityplayer);
 	virtual void onCraftMatrixChanged(IInventory *iinventory);
 	void putStackInSlot(int_t i, ItemStack *itemstack);
+	// Records slot i as already known to the server (like the modern setRemoteSlot). A SetSlot
+	// from the server changes the slot without touching inventoryItemStacks, so the creative
+	// diff (CreativeCrafting) thought a server-given stack was never there and did not send its
+	// removal: taking it out in the creative Inventory tab and dropping it duplicated it (17-12).
+	void markSlotSynced(int_t i);
 	void putStacksInSlots(ItemStack **aitemstack, int_t length);
 
 	// Java: func_20112_a — pushes a progress-bar value to the open container.
