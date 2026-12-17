@@ -119,6 +119,52 @@ double __cdecl floor(double x)
     return roundWithMode(x, 0x0400);   // round toward -inf
 }
 
+// round/lround/llround: the UCRT objects compare in SSE2 (comisd) with no CPU
+// check. The 1.13+ translator rounds every entity position with llround, so on
+// the console joining a modern server faulted (#UD, c000001d) on the first mob
+// while xemu ran it fine (log 17-12). Half away from zero, as the C standard
+// says: truncate with x87, then step by one if the dropped part is >= 0.5.
+// x - trunc(x) is exact in double, so the comparison is exact too.
+#pragma function(round)
+double __cdecl round(double x)
+{
+    const u64 bits = bitsOf(x);
+    double t, rest;
+    if (((bits & kExpMask) >> 52) >= 1075)   // NaN, inf, or already integral
+        return x;
+    t = roundWithMode(x, 0x0C00);            // toward zero, keeps -0.0
+    rest = x - t;
+    if (rest >= 0.5)
+        t += 1.0;
+    else if (rest <= -0.5)
+        t -= 1.0;
+    return t;
+}
+
+long long __cdecl llround(double x)
+{
+    double r = round(x);
+    long long result;
+    __asm
+    {
+        fld     r
+        fistp   qword ptr result
+    }
+    return result;
+}
+
+long __cdecl lround(double x)
+{
+    double r = round(x);
+    long result;
+    __asm
+    {
+        fld     r
+        fistp   dword ptr result
+    }
+    return result;
+}
+
 // frexp is left to the UCRT: its object also carries helpers other library
 // code links against, so a replacement here collides. Its only callers are
 // iostream floating-point formatting (num_put), which the game does not use.
