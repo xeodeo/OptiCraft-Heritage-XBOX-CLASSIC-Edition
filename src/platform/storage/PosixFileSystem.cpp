@@ -46,9 +46,19 @@ bool createFile(const std::string& path)
 
 bool removePath(const std::string& path)
 {
+#if defined(PS2_PLATFORM)
+    // unlink first, rmdir only if that fails. isDirectory() relies on opendir() when stat() is unsure,
+    // and on the real PS2 USB (bdmfs_fatfs, 04-12) every file the texture downloader deleted (.dl,
+    // .pak.tmp) was left behind as an empty broken directory entry: rmdir was being called on files.
+    // unlink on a real directory just fails, so directories still go through rmdir.
+    if (::unlink(path.c_str()) == 0)
+        return true;
+    return isDirectory(path) && ::rmdir(path.c_str()) == 0;
+#else
     if (isDirectory(path))
         return ::rmdir(path.c_str()) == 0;
     return ::unlink(path.c_str()) == 0;
+#endif
 }
 
 bool renamePath(const std::string& source, const std::string& destination)

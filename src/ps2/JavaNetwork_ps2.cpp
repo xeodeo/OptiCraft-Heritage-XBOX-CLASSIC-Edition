@@ -12,6 +12,9 @@
 #endif
 
 #include <arpa/inet.h>
+#include <fcntl.h>
+// libcglue socket ioctl (ps2sdkapi.h needs kernel.h first, so declare it here).
+extern "C" int _ps2sdk_ioctl(int fd, int request, void *data);
 #include <netdb.h>
 #include <netinet/tcp.h>
 #include <sys/socket.h>
@@ -39,6 +42,95 @@ int ps2ipc_disconnect(int s);
 int ps2ipc_ioctl(int s, long cmd, void *argp);
 int ps2ipc_getsockopt(int s, int level, int optname, void *optval, socklen_t *optlen);
 int ps2ipc_setsockopt(int s, int level, int optname, const void *optval, socklen_t optlen);
+}
+#endif
+
+#ifdef PS2_WRAP_NETMAN
+// WHY: ps2sdk builds lwIP on the EE without receive checksums (tcp_in.o never calls ip_chksum_pseudo,
+// so CHECKSUM_CHECK_TCP is 0). A frame damaged on the way from smap.irx is handed to the socket as
+// good data. Every Modrinth download on the real PS2 (03-12) died with ssl_read -0x7180 (bad record
+// MAC) at a random offset (196 KB .. 1.3 MB), with both ChaCha and AES-GCM: TLS was the only thing
+// checking. Verify IPv4 header + TCP checksums here and drop bad packets, so TCP retransmits them.
+// Runs on the tcpip thread: no logging in here (the netlog itself sends through lwIP).
+namespace
+{
+struct Ps2PbufView
+{
+    Ps2PbufView *next;
+    void *payload;
+    unsigned short tot_len;
+    unsigned short len;
+};
+
+std::atomic<unsigned> s_ps2BadChecksumDrops{0};
+
+// One's-complement sum of bytes [start, start+count) of the chain, seen as big-endian 16-bit words
+// starting at 'start' (even offset from the start of the IP header).
+unsigned long ps2ChainSum(const Ps2PbufView *p, unsigned start, unsigned count, unsigned long sum)
+{
+    unsigned pos = 0;      // offset of p's first byte in the chain
+    unsigned index = 0;    // bytes summed so far
+    for (; p != nullptr && index < count; pos += p->len, p = p->next)
+    {
+        if (start >= pos + p->len)
+            continue;
+        const unsigned char *b = static_cast<const unsigned char *>(p->payload);
+        unsigned from = start > pos ? start - pos : 0;
+        for (; from < p->len && index < count; ++from, ++index)
+            sum += (index & 1u) ? b[from] : static_cast<unsigned long>(b[from]) << 8;
+    }
+    return index == count ? sum : ~0ul; // ~0: chain shorter than the header says
+}
+
+unsigned short ps2Fold(unsigned long sum)
+{
+    while (sum >> 16)
+        sum = (sum & 0xFFFFu) + (sum >> 16);
+    return static_cast<unsigned short>(sum);
+}
+
+bool ps2PacketChecksumsOk(const Ps2PbufView *p)
+{
+    if (p == nullptr || p->len < 20)
+        return true; // let lwIP reject it
+    const unsigned char *ip = static_cast<const unsigned char *>(p->payload);
+    if ((ip[0] >> 4) != 4)
+        return true;
+    const unsigned ihl = (ip[0] & 0x0Fu) * 4u;
+    const unsigned ipLen = (static_cast<unsigned>(ip[2]) << 8) | ip[3];
+    if (ihl < 20 || ihl > p->len || ipLen < ihl || ipLen > p->tot_len)
+        return true;
+    if (ps2Fold(ps2ChainSum(p, 0, ihl, 0)) != 0xFFFFu)
+        return false;
+    const bool fragment = ((ip[6] & 0x3Fu) | ip[7]) != 0; // MF flag or offset
+    if (ip[9] != 6 || fragment)
+        return true;
+    const unsigned tcpLen = ipLen - ihl;
+    unsigned long sum = 0;
+    for (int k = 12; k < 20; k += 2) // source + destination address
+        sum += (static_cast<unsigned long>(ip[k]) << 8) | ip[k + 1];
+    sum += 6u + tcpLen;
+    sum = ps2ChainSum(p, ihl, tcpLen, sum);
+    return sum != ~0ul && ps2Fold(sum) == 0xFFFFu;
+}
+} // namespace
+
+extern "C" {
+struct pbuf;
+struct netif;
+signed char __real_ip4_input(struct pbuf *p, struct netif *inp);
+unsigned char pbuf_free(struct pbuf *p);
+
+signed char __wrap_ip4_input(struct pbuf *p, struct netif *inp)
+{
+    if (!ps2PacketChecksumsOk(reinterpret_cast<const Ps2PbufView *>(p)))
+    {
+        s_ps2BadChecksumDrops.fetch_add(1, std::memory_order_relaxed);
+        pbuf_free(p);
+        return 0; // ERR_OK: the packet is consumed, as ip4_input does with packets it drops
+    }
+    return __real_ip4_input(p, inp);
+}
 }
 #endif
 
@@ -97,6 +189,8 @@ class Ps2Socket final : public Socket
 {
 public:
     ~Ps2Socket() override { releaseSocket(); }
+
+    void setConnectTimeoutMs(int ms) override { connectTimeoutMs = ms > 0 ? ms : kDefaultConnectTimeoutMs; }
 
     bool connect(const std::string &host, int port) override
     {
@@ -160,10 +254,8 @@ public:
 
         MC_LOG_INFO("network", "[PS2] TCP connect() fd=%d -> %s:%d\n", newFd, host.c_str(), port);
         McLog::flush();
-        if (::connect(newFd, reinterpret_cast<sockaddr *>(&target), sizeof(target)) < 0)
+        if (!connectWithTimeout(newFd, target))
         {
-            const int errorCode = errno;
-            MC_LOG_WARN("network", "[PS2] TCP connect failed errno=%d\n", errorCode);
             releaseSocket();
             return false;
         }
@@ -303,6 +395,87 @@ public:
     std::size_t getSentByteCount() const override { return sentBytes.load(std::memory_order_relaxed); }
 
 private:
+    // WHY: a blocking lwIP connect to a dead host (PC firewall drops the SYN) waits for every SYN
+    // retry, ~20 s. The server-list ping runs on the main thread on PS2, so pressing Refresh with a
+    // dead server froze the game (real PS2, 03-12). Non-blocking connect + select caps the wait.
+    static constexpr int kDefaultConnectTimeoutMs = 5000;
+    int connectTimeoutMs = kDefaultConnectTimeoutMs;
+
+#ifndef PS2_REMOTE_DEBUG
+    bool connectWithTimeout(int socketFd, const sockaddr_in &target)
+    {
+        // Real PS2 03-12: fcntl(F_GETFL) failed on libcglue sockets, so this fell back to the blocking
+        // connect (19 s per try, measured). Try F_SETFL alone, then the libcglue ioctl (FIONBIO).
+        bool nonBlocking = fcntl(socketFd, F_SETFL, O_NONBLOCK) == 0;
+        int fionbio = 1;
+        if (!nonBlocking)
+            nonBlocking = _ps2sdk_ioctl(socketFd, FIONBIO, &fionbio) == 0;
+        static bool s_loggedMode = false;
+        if (!s_loggedMode)
+        {
+            s_loggedMode = true;
+            MC_LOG_INFO("network", "[PS2] non-blocking connect %s\n", nonBlocking ? "enabled" : "UNAVAILABLE (blocking)");
+        }
+        if (!nonBlocking)
+        {
+            // Old behaviour if the stack refuses non-blocking mode.
+            if (::connect(socketFd, reinterpret_cast<const sockaddr *>(&target), sizeof(target)) < 0)
+            {
+                MC_LOG_WARN("network", "[PS2] TCP blocking connect failed errno=%d\n", errno);
+                return false;
+            }
+            return true;
+        }
+
+        bool ok = false;
+        if (::connect(socketFd, reinterpret_cast<const sockaddr *>(&target), sizeof(target)) == 0)
+            ok = true;
+        else if (errno == EINPROGRESS || errno == EWOULDBLOCK || errno == EALREADY)
+        {
+            const long_t deadline = System::currentTimeMillis() + connectTimeoutMs;
+            for (;;)
+            {
+                fd_set writeSet;
+                FD_ZERO(&writeSet);
+                FD_SET(socketFd, &writeSet);
+                timeval tv{};
+                tv.tv_usec = 100 * 1000;
+                const int ready = select(socketFd + 1, nullptr, &writeSet, nullptr, &tv);
+                if (ready > 0)
+                {
+                    int socketError = 0;
+                    socklen_t length = sizeof(socketError);
+                    if (getsockopt(socketFd, SOL_SOCKET, SO_ERROR, &socketError, &length) == 0 && socketError == 0)
+                        ok = true;
+                    else
+                        MC_LOG_WARN("network", "[PS2] TCP connect failed so_error=%d\n", socketError);
+                    break;
+                }
+                if (ready < 0 && errno != EINTR)
+                {
+                    MC_LOG_WARN("network", "[PS2] TCP connect select failed errno=%d\n", errno);
+                    break;
+                }
+                if (System::currentTimeMillis() >= deadline)
+                {
+                    MC_LOG_WARN("network", "[PS2] TCP connect timed out after %d ms\n", connectTimeoutMs);
+                    break;
+                }
+            }
+        }
+        else
+            MC_LOG_WARN("network", "[PS2] TCP connect failed errno=%d\n", errno);
+
+        // Back to blocking: the rest of the socket code already passes MSG_DONTWAIT where it needs to.
+        if (fcntl(socketFd, F_SETFL, 0) != 0)
+        {
+            fionbio = 0;
+            (void)_ps2sdk_ioctl(socketFd, FIONBIO, &fionbio);
+        }
+        return ok;
+    }
+#endif
+
 #ifdef PS2_REMOTE_DEBUG
     static int remoteSocketError(int socketFd)
     {
@@ -610,6 +783,22 @@ intptr_t ps2TcpConnect(const char *host, int port, int, const char *&outError)
     return static_cast<intptr_t>(fd);
 }
 
+// WHY: errno may not be per-thread on the PS2 newlib/libcglue build, and the downloader runs next to
+// the verifier and the main thread. A Modrinth download died after 32 KB on the real PS2 (03-12) with
+// no reason logged. When errno is not a "try again" code, ask the socket itself (SO_ERROR): if it
+// reports no error, the socket simply had nothing yet, so keep waiting instead of failing.
+bool ps2SocketWouldBlock(int fd, int err)
+{
+    if (err == EAGAIN || err == EWOULDBLOCK || err == EINTR)
+        return true;
+    int soError = 0;
+    socklen_t len = sizeof(soError);
+    if (getsockopt(fd, SOL_SOCKET, SO_ERROR, &soError, &len) == 0 && soError == 0)
+        return true;
+    MC_LOG_WARN("network", "[PS2] socket fd=%d error errno=%d so_error=%d\n", fd, err, soError);
+    return false;
+}
+
 int ps2TcpSendTimeout(intptr_t handle, const char *data, int length, int timeoutMs)
 {
     const int fd = static_cast<int>(handle);
@@ -621,10 +810,13 @@ int ps2TcpSendTimeout(intptr_t handle, const char *data, int length, int timeout
         const int n = static_cast<int>(::send(fd, data, static_cast<std::size_t>(length), MSG_DONTWAIT));
         if (n > 0)
             return n;
-        if (n < 0 && (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR))
+        if (n < 0 && ps2SocketWouldBlock(fd, errno))
         {
             if (System::currentTimeMillis() >= deadline)
+            {
+                MC_LOG_WARN("network", "[PS2] send timeout fd=%d after %d ms\n", fd, timeoutMs);
                 return -1;
+            }
             DelayThread(2000);
             continue;
         }
@@ -644,11 +836,17 @@ int ps2TcpRecvTimeout(intptr_t handle, char *buffer, int length, int timeoutMs)
         if (n > 0)
             return n;
         if (n == 0)
+        {
+            MC_LOG_WARN("network", "[PS2] recv fd=%d: peer closed\n", fd);
             return 0;
-        if (errno == EAGAIN || errno == EWOULDBLOCK || errno == EINTR)
+        }
+        if (ps2SocketWouldBlock(fd, errno))
         {
             if (System::currentTimeMillis() >= deadline)
+            {
+                MC_LOG_WARN("network", "[PS2] recv timeout fd=%d after %d ms\n", fd, timeoutMs);
                 return -1;
+            }
             DelayThread(2000);
             continue;
         }
@@ -659,6 +857,15 @@ int ps2TcpRecvTimeout(intptr_t handle, char *buffer, int length, int timeoutMs)
 void ps2TcpClose(intptr_t handle)
 {
     const int fd = static_cast<int>(handle);
+#ifdef PS2_WRAP_NETMAN
+    static unsigned s_reportedDrops = 0;
+    const unsigned drops = s_ps2BadChecksumDrops.load(std::memory_order_relaxed);
+    if (drops != s_reportedDrops)
+    {
+        s_reportedDrops = drops;
+        MC_LOG_WARN("network", "[PS2] dropped %u damaged packets so far (bad IP/TCP checksum)\n", drops);
+    }
+#endif
     if (fd >= 0)
         ::close(fd);
 }
@@ -695,35 +902,14 @@ HttpResult httpGetToMemory(const std::string &url, std::vector<unsigned char> &o
     return ConsoleHttp::httpGetToMemory(ps2TcpOps(), url, out, maxBytes, outStatusCode, options);
 }
 
-bool readUrl(const std::string &url, std::vector<unsigned char> &data)
-{
-    return httpGetUrl(url, data, nullptr, 256 * 1024, 8000) == HttpResult::Ok;
-}
-
-int getResponseCode(const std::string &url)
-{
-    std::vector<unsigned char> data;
-    int status = -1;
-    httpGetUrl(url, data, &status, 64 * 1024, 8000);
-    return status;
-}
-
-bool postUrl(const std::string &url, const std::string &contentType,
-             const std::string &body, std::vector<unsigned char> &response)
-{
-    ConsoleHttp::Request req;
-    req.method = "POST";
-    req.url = url;
-    if (!contentType.empty())
-        req.headers.emplace_back("Content-Type", contentType);
-    req.body = body;
-    ConsoleHttp::Response resp;
-    const HttpResult res = ConsoleHttp::httpRequest(ps2TcpOps(), req, resp);
-    if (res != HttpResult::Ok || resp.statusCode < 200 || resp.statusCode >= 300)
-        return false;
-    response = std::move(resp.body);
-    return true;
-}
+// WHY: these stay stubbed on PS2 even with HTTPS. Turning them on enabled skin threads per player
+// (ThreadDownloadImage, joined on the main thread), joinserver, the snooper and ThreadDownloadResources;
+// with a blocking lwIP connect that froze the game when leaving a world or with no cable. Only the
+// texture-pack downloader and the skin search use HTTPS on PS2 (httpGetUrl/httpGetStream).
+bool readUrl(const std::string &, std::vector<unsigned char> &) { return false; }
+int getResponseCode(const std::string &) { return -1; }
+bool postUrl(const std::string &, const std::string &, const std::string &,
+             std::vector<unsigned char> &) { return false; }
 #endif
 }
 

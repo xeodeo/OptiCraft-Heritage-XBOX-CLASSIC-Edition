@@ -11,6 +11,7 @@
 
 #include "java/System.h"
 #include "platform/Mutex.h"
+#include "platform/Log.h"
 
 #include "mbedtls/ctr_drbg.h"
 #include "mbedtls/entropy.h"
@@ -276,6 +277,8 @@ Session *open(const BioOps &bio, const char *host, int timeoutMs,
         sessionEnded();
         return nullptr;
     }
+    // Which suite the server picked, to tie a bad-MAC failure to a cipher.
+    MC_LOG_INFO("tls", "%s: %s\n", host, mbedtls_ssl_get_ciphersuite(&s->ssl));
     return s;
 }
 
@@ -315,7 +318,13 @@ int recv(Session *session, char *buffer, int length, int timeoutMs)
             continue;
         if (ret == MBEDTLS_ERR_SSL_PEER_CLOSE_NOTIFY || ret == MBEDTLS_ERR_NET_CONN_RESET)
             return 0;
-        return ret < 0 ? -1 : ret;
+        if (ret < 0)
+        {
+            // Logged so a cut download says why (mbedTLS code, e.g. -0x4C = recv failed).
+            MC_LOG_WARN("tls", "ssl_read failed -0x%04X\n", static_cast<unsigned>(-ret));
+            return -1;
+        }
+        return ret;
     }
 }
 

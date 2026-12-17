@@ -758,6 +758,9 @@ void GuiMultiplayer::pollServer(const std::shared_ptr<ServerNBTStorage> &server)
     }
 
     std::unique_ptr<JavaNetwork::Socket> socket = JavaNetwork::createSocket();
+    // Server-list ping: give up fast on dead servers (runs on the main thread on PS2).
+    if (socket != nullptr)
+        socket->setConnectTimeoutMs(1500);
     if (socket == nullptr || !socket->connect(host, port))
     {
         markOffline();

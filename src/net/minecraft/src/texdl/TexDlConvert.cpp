@@ -12,14 +12,17 @@
 #include "zlib.h"
 
 #if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
+#include "platform/Log.h"
 #include "platform/Storage.h"
 #endif
 
 #include <algorithm>
+#include <cerrno>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <memory>
+#include <new>
 #include <string>
 #include <vector>
 
@@ -104,16 +107,28 @@ bool decode(const std::string &data, Img &out, std::size_t maxBytes)
     int w = 0, h = 0;
     if (!pngSize(data, w, h) || w <= 0 || h <= 0)
         return false;
-    if (static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u > maxBytes)
+    // WHY x2: stb's buffer and the copy in out.px are alive together. On the real PS2 (03-12) Soartex
+    // Grove passed the old check with ~15 MB free and then operator new threw for the 4 MB copy
+    // (std::bad_alloc, game closed). Count both, and never let an allocation failure escape.
+    if (static_cast<std::size_t>(w) * static_cast<std::size_t>(h) * 4u * 2u > maxBytes)
         return false;
     int comp = 0;
     stbi_uc *pixels = stbi_load_from_memory(reinterpret_cast<const stbi_uc *>(data.data()),
         static_cast<int>(data.size()), &w, &h, &comp, 4);
     if (pixels == nullptr)
         return false;
+    try
+    {
+        out.px.assign(pixels, pixels + static_cast<std::size_t>(w) * h * 4);
+    }
+    catch (const std::bad_alloc &)
+    {
+        stbi_image_free(pixels);
+        out = Img();
+        return false;
+    }
     out.w = w;
     out.h = h;
-    out.px.assign(pixels, pixels + static_cast<std::size_t>(w) * h * 4);
     stbi_image_free(pixels);
     return true;
 }
@@ -713,7 +728,9 @@ bool removeFile(const std::string &path)
 // Replaces an existing destination.
 bool renameFile(const std::string &from, const std::string &to)
 {
-#if defined(XBOX_PLATFORM) || defined(PS2_PLATFORM)
+#if defined(PS2_PLATFORM)
+    return moveFile(from, to);
+#elif defined(XBOX_PLATFORM)
     return PlatformStorage::renameFile(from, to);
 #else
     std::remove(to.c_str());
@@ -775,7 +792,7 @@ bool buildAtlas(Context &ctx, PackView &view, bool terrain, int cell, const std:
             img = fit(packAtlas, side, side);
         else
         {
-            tooBig = packAtlas.empty() && w * h * 4 > static_cast<int>(ctx.decodeLimit);
+            tooBig = packAtlas.empty() && w * h * 4 * 2 > static_cast<int>(ctx.decodeLimit);
             if (tooBig)
                 return true;
         }
@@ -1185,6 +1202,9 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
     if (!pak.add("pack.txt", packText))
         return failWith(ConvertResult::WriteError);
     report.filesWritten = static_cast<int>(pak.count());
+#if defined(PS2_PLATFORM)
+    MC_LOG_INFO("texdl", "convert: %d files, writing the pak index\n", report.filesWritten);
+#endif
     if (!pak.finish())
     {
         removeFile(tmpPath);
@@ -1198,6 +1218,79 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
     }
     report.outputPath = pakPath;
     return ConvertResult::MadePak;
+}
+
+bool moveFile(const std::string &from, const std::string &to)
+{
+#if defined(PS2_PLATFORM)
+    // WHY: PlatformStorage::renameFile is a stub that returns false on PS2 (fio has no rename), so on
+    // the real PS2 (03-12) every downloaded pack ended as "rename ... .pak" and was thrown away.
+    // Copy in chunks, check the size, then delete the source. Only the downloader uses this; saves
+    // keep their own path (supportsAtomicRename() is false there).
+    // Never two files open at once: the first version streamed .pak.tmp into .pak with both open
+    // and the real PS2 stopped at "preparing 100%" (03-12). Read a chunk, close, append, close.
+    //
+    // Plain stdio here, the same calls the pak writer uses to make the .pak.tmp on this very USB stick.
+    // Going through PlatformStorage::writeFile/appendFile/readFileRange failed on the real PS2 (04-12:
+    // "move done ok=0 written=-1" right after a good 3.3 MB download, shown as "disk full?") and the log
+    // could not say which layer refused. Each step now logs its name and errno.
+    const std::int64_t size = PlatformStorage::getFileSize(from);
+    MC_LOG_INFO("texdl", "move %s -> %s, %lld bytes\n", from.c_str(), to.c_str(), static_cast<long long>(size));
+    if (size < 0)
+        return false;
+    PlatformStorage::removeFile(to);
+    std::vector<unsigned char> chunk(64 * 1024);
+    std::size_t offset = 0;
+    bool ok = true;
+    const char *failedStep = "";
+    while (offset < static_cast<std::size_t>(size))
+    {
+        const std::size_t left = static_cast<std::size_t>(size) - offset;
+        const std::size_t n = left < chunk.size() ? left : chunk.size();
+
+        FILE *in = std::fopen(from.c_str(), "rb");
+        if (in == nullptr) { ok = false; failedStep = "open source"; break; }
+        const bool readOk = std::fseek(in, static_cast<long>(offset), SEEK_SET) == 0 &&
+                            std::fread(chunk.data(), 1, n, in) == n;
+        std::fclose(in);
+        if (!readOk) { ok = false; failedStep = "read source"; break; }
+
+        // First chunk creates the file, later ones append. If "ab" is refused, open for update and seek
+        // to the end instead: same result, and some IOP drivers handle O_APPEND badly.
+        FILE *out = std::fopen(to.c_str(), offset == 0 ? "wb" : "ab");
+        if (out == nullptr && offset != 0)
+        {
+            out = std::fopen(to.c_str(), "r+b");
+            if (out != nullptr && std::fseek(out, 0, SEEK_END) != 0)
+            {
+                std::fclose(out);
+                out = nullptr;
+            }
+        }
+        if (out == nullptr) { ok = false; failedStep = offset == 0 ? "create target" : "open target"; break; }
+        const bool wroteOk = std::fwrite(chunk.data(), 1, n, out) == n;
+        const bool closedOk = std::fclose(out) == 0;
+        if (!wroteOk || !closedOk) { ok = false; failedStep = "write target"; break; }
+        offset += n;
+    }
+    if (!ok)
+        MC_LOG_WARN("texdl", "move failed at '%s', offset %lu, errno %d\n", failedStep,
+                    static_cast<unsigned long>(offset), errno);
+    const std::int64_t written = ok ? PlatformStorage::getFileSize(to) : -1;
+    MC_LOG_INFO("texdl", "move done ok=%d written=%lld\n", ok ? 1 : 0, static_cast<long long>(written));
+    if (!ok || written != size)
+    {
+        PlatformStorage::removeFile(to);
+        return false;
+    }
+    PlatformStorage::removeFile(from);
+    return true;
+#elif defined(XBOX_PLATFORM)
+    return PlatformStorage::renameFile(from, to);
+#else
+    std::remove(to.c_str());
+    return std::rename(from.c_str(), to.c_str()) == 0;
+#endif
 }
 } // namespace TexDl
 

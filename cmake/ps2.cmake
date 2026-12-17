@@ -500,6 +500,14 @@ foreach(_ps2_iop_fn
         SifExecModuleBuffer SifLoadStartModule)
     target_link_options(OptiCraft PRIVATE "-Wl,--wrap=${_ps2_iop_fn}")
 endforeach()
+# libnetman SIF RPCs: only linked in release network builds (lwIP on the EE). See Ps2IopLock.cpp.
+if(PS2_ENABLE_NETWORK AND NOT PS2_REMOTE_DEBUG)
+    target_compile_definitions(OptiCraft PRIVATE PS2_WRAP_NETMAN=1)
+    # ip4_input: receive checksum check (JavaNetwork_ps2.cpp), lwIP was built without one.
+    foreach(_ps2_iop_fn NetManRpcNetIFXmit NetManRpcIoctl ip4_input)
+        target_link_options(OptiCraft PRIVATE "-Wl,--wrap=${_ps2_iop_fn}")
+    endforeach()
+endif()
 
 # Mirror the desktop build's predictable output location.
 set(PS2_OUTPUT_DIR "${CMAKE_SOURCE_DIR}/bin/ps2" CACHE PATH

@@ -78,4 +78,7 @@ ConvertResult convertDownloadedPack(const ConvertInput &in, ConvertReport &repor
 // Title -> file name FATX accepts (42 chars max, letters, digits, space and
 // a few symbols), without extension; `maxLength` includes room for one.
 std::string fatxSafeName(const std::string &title, std::size_t maxLength = 36);
+
+// Rename that replaces the destination; on PS2 it copies and deletes (no rename there).
+bool moveFile(const std::string &from, const std::string &to);
 }
