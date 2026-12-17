@@ -38,7 +38,10 @@ public:
 	std::unique_ptr<Packet> readTranslated(std::istream &is, std::ostream &os) override;
 	bool pollEncryptionActivated() override;
 	EncryptionAdapter_189 *encryption() override { return encryption_.get(); }
-	bool suppressTimeoutKick() const override
+	// 1.13+ servers: horses, leads and the horse inventory, and the client drives the
+	// mount (Vehicle Move), see Packet::hasHorseWire / Packet::clientDrivesVehicle.
+	int horseWire() const override { return 2; }
+		bool suppressTimeoutKick() const override
 	{
 		const int st = stage_.load(std::memory_order_acquire);
 		return st == static_cast<int>(Stage::Login) ||
@@ -154,6 +157,20 @@ private:
 	std::unordered_map<int32_t, std::vector<int32_t>> vehiclePassengers_;
 	std::unordered_map<int32_t, ModernEntityMapping> entityMappings_;
 	std::unordered_map<std::string, std::string> playerNames_;
+	// Horses (encargo 212), reader thread: the bits that arrive apart (status byte, chest
+	// boolean, 1.21.5+ saddle slot) go to the client as one 1.6.4 flags int.
+	struct HorseState
+	{
+		uint8_t flags = 0;
+		bool chested = false;
+		bool saddleEquip = false;
+	};
+	std::unordered_map<int32_t, HorseState> horseStates_;
+	std::atomic<int32_t> selfVehicle_{-1}; // vehicle the local player rides (-1 none)
+	bool selfVehicleDriven_ = false;      // horse or boat: this client drives it
+	int lastInputFlags_ = 0;              // writer thread: last 1.21.2+ player_input flags
+	void emitHorseFlags(int32_t eid, ByteWriter &out, const HorseState &hs) const;
+	OcProtoItem mapWireItem(int32_t wireItemId) const; // ModernItems164 first, then table_
 	int64_t selfLastHurtMs_ = 0;
 };
 

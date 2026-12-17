@@ -148,13 +148,14 @@ ENTITY_MAP = {
     "nautilus": mob(94),            # Squid
     "zombie_nautilus": mob(94),     # Squid
     # Quadrupeds / small animals / golems
-    "horse": mob(92),               # Cow (large quadruped)
-    "donkey": mob(92),              # Cow
-    "mule": mob(92),                # Cow
-    "skeleton_horse": mob(92),      # Cow
-    "zombie_horse": mob(92),        # Cow
-    "llama": mob(92),               # Cow
-    "trader_llama": mob(92),        # Cow
+    # 1.6.4 engine: EntityHorse (100), variant = Java 1.6.4 horse type (metadata 19).
+    "horse": mob(100, 0),
+    "donkey": mob(100, 1),
+    "mule": mob(100, 2),
+    "zombie_horse": mob(100, 3),
+    "skeleton_horse": mob(100, 4),
+    "llama": mob(100, 2),           # Mule (no llama in 1.6.4; chested like a mule)
+    "trader_llama": mob(100, 2),    # Mule
     "camel": mob(92),               # Cow
     "camel_husk": mob(92),          # Cow
     "polar_bear": mob(92),          # Cow
@@ -262,7 +263,7 @@ ENTITY_MAP = {
     "text_display": pack(KIND_SKIP),
     "interaction": pack(KIND_SKIP),
     "marker": pack(KIND_SKIP),
-    "leash_knot": pack(KIND_SKIP),
+    "leash_knot": obj(77),          # 1.6.4 EntityLeashKnot (Packet23 type 77)
     "evoker_fangs": pack(KIND_SKIP),
     "evocation_fangs": pack(KIND_SKIP),
     "shulker_bullet": pack(KIND_SKIP),
@@ -493,6 +494,7 @@ ModernEntityMapping lookupLegacyObject113(int32_t legacyObjTypeId);
     cpp_lines.append('\tcase 73: return {ModernEntityKind::Object, 73, 0};             // ThrownPotion')
     cpp_lines.append('\tcase 75: return {ModernEntityKind::Object, 75, 0};             // ExpBottle')
     cpp_lines.append('\tcase 76: return {ModernEntityKind::Object, 76, 0};             // FireworkRocket')
+    cpp_lines.append('\tcase 77: return {ModernEntityKind::Object, 77, 0};             // LeashKnot')
     cpp_lines.append('\tcase 90: return {ModernEntityKind::Object, 90, 0};             // FishingBobber')
     cpp_lines.append('\tcase 91: return {ModernEntityKind::NonAttackableArrow, 60, 0}; // SpectralArrow')
     cpp_lines.append('\tcase 93: return {ModernEntityKind::Object, 63, 0};             // DragonFireball')

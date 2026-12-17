@@ -15,7 +15,9 @@
 #include "Packet39AttachEntity.h"
 #include "Packet205ClientCommand.h"
 #include "platform/Log.h"
+#include "protocol/HorseWire.h"
 #include "protocol/JavaNettyPipeline.h"
+#include "protocol/ModernItems164.h"
 #include "protocol/PalettedSection.h"
 #include "protocol/PreFlatteningMappings.h"
 #include "protocol/ProtocolRegistry.h"
@@ -509,6 +511,49 @@ struct EntityMoveIds
 	int attach;       // set_entity_link / attach_entity
 };
 
+// Horses (encargo 212): packet ids per protocol, read from PrismarineJS minecraft-data
+// protocol.json (393..775) and Mojang's packets.json report (776, 777). -1 = absent or not
+// handled: 1.13 opens the horse inventory with Open Window "EntityHorse" (no own packet);
+// 26.2+ renamed it mount_screen_open and its layout is unverified, so it stays closed.
+struct HorseIds
+{
+	int cbHorseScreen; // open_horse_window / horse_screen_open
+	int cbVehicleMove; // vehicle_move / move_vehicle
+	int cbAttributes;  // entity_update_attributes / update_attributes
+	int sbVehicleMove;
+	int sbEntityAction; // entity_action / player_command
+	int sbSteer;        // steer_vehicle (< 1.21.2)
+	int sbInput;        // player_input (1.21.2+)
+	int attrSpeed, attrJump, attrMaxHealth; // 1.20.5+ attribute registry ids (else -1)
+};
+
+HorseIds horseIdsForProto(int proto)
+{
+	if (proto >= 777) return {-1, 58, 134, 34, 42, -1, 43, -1, -1, -1}; // 26.3
+	if (proto >= 776) return {-1, 57, 131, 34, 42, -1, 43, -1, -1, -1}; // 26.2
+	if (proto >= 775) return {41, 57, 131, 34, 42, -1, 43, 22, 15, 19}; // 26.1
+	if (proto >= 773) return {40, 55, 129, 33, 41, -1, 42, 22, 15, 19}; // 1.21.9 - 1.21.11
+	if (proto >= 771) return {35, 50, 124, 33, 41, -1, 42, 22, 15, 19}; // 1.21.6 - 1.21.8
+	if (proto >= 770) return {35, 50, 124, 32, 40, -1, 41, 21, 14, 18}; // 1.21.5
+	if (proto >= 769) return {36, 51, 124, 32, 40, -1, 41, 21, 14, 18}; // 1.21.4
+	if (proto >= 768) return {36, 51, 124, 32, 39, -1, 40, 21, 14, 18}; // 1.21.2 - 1.21.3
+	if (proto >= 767) return {35, 49, 117, 30, 37, 38, -1, 21, 14, 18}; // 1.21 - 1.21.1
+	if (proto >= 766) return {35, 49, 117, 30, 37, 38, -1, 17, 12, 16}; // 1.20.5 - 1.20.6
+	if (proto >= 765) return {33, 47, 113, 27, 34, 35, -1, -1, -1, -1}; // 1.20.3 - 1.20.4
+	if (proto >= 764) return {33, 47, 109, 26, 33, 34, -1, -1, -1, -1}; // 1.20.2
+	if (proto >= 762) return {32, 46, 106, 24, 30, 31, -1, -1, -1, -1}; // 1.19.4 - 1.20.1
+	if (proto >= 761) return {29, 42, 102, 23, 29, 30, -1, -1, -1, -1}; // 1.19.3
+	if (proto >= 760) return {30, 43, 104, 24, 30, 31, -1, -1, -1, -1}; // 1.19.1 - 1.19.2
+	if (proto >= 759) return {28, 41, 101, 23, 29, 30, -1, -1, -1, -1}; // 1.19
+	if (proto >= 757) return {31, 44, 100, 21, 27, 28, -1, -1, -1, -1}; // 1.18 - 1.18.2
+	if (proto >= 755) return {31, 44,  99, 21, 27, 28, -1, -1, -1, -1}; // 1.17 - 1.17.1
+	if (proto >= 751) return {30, 43,  88, 22, 28, 29, -1, -1, -1, -1}; // 1.16.2 - 1.16.5
+	if (proto >= 735) return {31, 44,  88, 22, 28, 29, -1, -1, -1, -1}; // 1.16 - 1.16.1
+	if (proto >= 573) return {32, 45,  89, 21, 27, 28, -1, -1, -1, -1}; // 1.15 - 1.15.2
+	if (proto >= 477) return {31, 44,  88, 21, 27, 28, -1, -1, -1, -1}; // 1.14 - 1.14.4
+	return                   {-1, 43,  82, 19, 25, 26, -1, -1, -1, -1}; // 1.13 - 1.13.2
+}
+
 EntityMoveIds entityMoveIdsForProto(int proto)
 {
 	if (proto >= 777) return {54, 55, 57, 128, 35, 85, 103, 34, 43, 25, 2, 104, 109, 102}; // 26.3
@@ -953,6 +998,12 @@ inline void dw61Int(ByteWriter &w, uint8_t slot, int32_t val)
 	w.i32(val);
 }
 
+inline void dw61Float(ByteWriter &w, uint8_t slot, float val)
+{
+	w.u8(static_cast<uint8_t>((3u << 5) | (slot & 0x1Fu)));
+	w.f32(val);
+}
+
 inline void dw61String(ByteWriter &w, uint8_t slot, const std::string &s)
 {
 	w.u8(static_cast<uint8_t>((4u << 5) | (slot & 0x1Fu)));
@@ -1120,6 +1171,14 @@ void ModernJavaAdapter::trackEntitySpawn(int32_t eid, double x, double y, double
 	trackedEntities_[eid] = te;
 }
 
+void ModernJavaAdapter::emitHorseFlags(int32_t eid, ByteWriter &out, const HorseState &hs) const
+{
+	(void)eid;
+	// 1.21.5+ keeps the saddle in its own equipment slot; 1.6.4 has it in the flags.
+	const uint8_t modern = static_cast<uint8_t>(hs.flags | (hs.saddleEquip ? 0x04u : 0u));
+	dw61Int(out, protocol::horsewire::kSlotFlags, protocol::horsewire::flagsFromModern(modern, hs.chested));
+}
+
 void ModernJavaAdapter::emitEntityRelativeMove(int32_t eid, TrackedEntity &te,
                                                int16_t dx4096, int16_t dy4096, int16_t dz4096,
                                                bool hasRot, int8_t yaw, int8_t pitch)
@@ -1134,6 +1193,15 @@ void ModernJavaAdapter::emitEntityRelativeMove(int32_t eid, TrackedEntity &te,
 	}
 	if (!te.spawned)
 		return;
+	if (selfVehicleDriven_ && eid == selfVehicle_.load(std::memory_order_relaxed))
+	{
+		// This client drives the mount (Packet::clientDrivesVehicle): the server only echoes
+		// our Vehicle Move, late, and applying it would rubber-band the horse back.
+		te.sentX32 = static_cast<int32_t>(te.x4096 >> 7);
+		te.sentY32 = std::max<int32_t>(0, std::min<int32_t>(255 * 32, static_cast<int32_t>(te.y4096 >> 7)));
+		te.sentZ32 = static_cast<int32_t>(te.z4096 >> 7);
+		return;
+	}
 
 	// Exact floor division by 128 (= 4096 / 32) avoids cumulative rounding drift.
 	const int32_t nx32 = static_cast<int32_t>(te.x4096 >> 7);
@@ -1191,6 +1259,8 @@ void ModernJavaAdapter::emitEntityTeleport(int32_t eid, TrackedEntity &te)
 {
 	if (!te.spawned)
 		return;
+	if (selfVehicleDriven_ && eid == selfVehicle_.load(std::memory_order_relaxed))
+		return; // driven by this client, see emitEntityRelativeMove
 	const int32_t nx32 = static_cast<int32_t>(te.x4096 >> 7);
 	const int32_t rawY32 = static_cast<int32_t>(te.y4096 >> 7);
 	const int32_t ny32 = std::max<int32_t>(0, std::min<int32_t>(255 * 32, rawY32));
@@ -1210,6 +1280,8 @@ void ModernJavaAdapter::emitEntityTeleport(int32_t eid, TrackedEntity &te)
 
 void ModernJavaAdapter::emitEntityVelocity(int32_t eid, int16_t vx, int16_t vy, int16_t vz)
 {
+	if (selfVehicleDriven_ && eid == selfVehicle_.load(std::memory_order_relaxed))
+		return;
 	auto pkt = std::make_unique<Packet28EntityVelocity>();
 	pkt->entityId = eid;
 	pkt->motionX = vx;
@@ -1327,6 +1399,21 @@ bool ModernJavaAdapter::readWireSlot(ByteCursor &c, int32_t &itemIdOut, int8_t &
 	return c.ok && skipJavaNbtRoot(c, true);
 }
 
+OcProtoItem ModernJavaAdapter::mapWireItem(int32_t wireItemId) const
+{
+	// Items the 1.6.4 engine has (lead, name tag, horse armour, hay, carpets, clay, horse
+	// eggs...) first: the pak's .ocproto tables were made for 1.5.2 and downgrade them
+	// (the lead showed up as string).
+	if (const protocol::ModernItem164 *m = protocol::findModernItem164(targetProto_, wireItemId))
+	{
+		OcProtoItem it;
+		it.id = m->nativeId;
+		it.damage = m->damage;
+		return it;
+	}
+	return table_.mapItem(wireItemId);
+}
+
 void ModernJavaAdapter::emitNativeSlot(int32_t wireItemId, int8_t count, int16_t damage,
                                        ByteWriter &out) const
 {
@@ -1335,7 +1422,7 @@ void ModernJavaAdapter::emitNativeSlot(int32_t wireItemId, int8_t count, int16_t
 		out.i16(-1);
 		return;
 	}
-	OcProtoItem mapped = table_.mapItem(wireItemId);
+	OcProtoItem mapped = mapWireItem(wireItemId);
 	if (!nativeItemExistsSafe(mapped.id))
 		mapped = {1, 0};
 	out.i16(mapped.id);
@@ -1376,7 +1463,6 @@ bool ModernJavaAdapter::writeNativeSlotToWire(ByteCursor &c, ByteWriter &out) co
 	}
 	const int8_t cnt = c.i8();
 	const int16_t dmg = c.i16();
-	(void)dmg;
 	const int16_t nbtLen = c.i16(); // proto 61: always present
 	if (!c.ok) return false;
 	if (nbtLen > 0)
@@ -1385,8 +1471,13 @@ bool ModernJavaAdapter::writeNativeSlotToWire(ByteCursor &c, ByteWriter &out) co
 		c.p += nbtLen;
 		c.left -= static_cast<std::size_t>(nbtLen);
 	}
-	// Best-effort reverse lookup of native item: stick/stone safe or direct pass if id matches
-	int32_t wireId = (nid < 256) ? static_cast<int32_t>(nid) : 1;
+	// Best-effort reverse lookup of native item: stick/stone safe or direct pass if id matches;
+	// the 1.6.4 items of ModernItems164 (lead, horse armour, carpets...) map back exactly.
+	int32_t wireId = protocol::findModernWireItem164(targetProto_, nid, dmg);
+	if (wireId < 0 && nid != 383)
+		wireId = protocol::findModernWireItem164(targetProto_, nid, 0);
+	if (wireId < 0)
+		wireId = (nid < 256) ? static_cast<int32_t>(nid) : 1;
 	if (targetProto_ >= 766)
 	{
 		out.varint(cnt);
@@ -1878,6 +1969,9 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		pendingObjects_.clear();
 		trackedEntities_.clear();
 		vehiclePassengers_.clear();
+		horseStates_.clear();
+		selfVehicle_.store(-1, std::memory_order_relaxed);
+		selfVehicleDriven_ = false;
 		selfLastHurtMs_ = 0;
 
 		// Java 1.5.2 (proto 61) Packet1Login: no username, u8 mode, i8 dim, u8 diff, u8 height, u8 maxPlayers.
@@ -1979,6 +2073,9 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		pendingObjects_.clear();
 		trackedEntities_.clear();
 		vehiclePassengers_.clear();
+		horseStates_.clear();
+		selfVehicle_.store(-1, std::memory_order_relaxed);
+		selfVehicleDriven_ = false;
 		selfLastHurtMs_ = 0;
 
 		ByteWriter w;
@@ -2593,7 +2690,13 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			w.i8(yaw); w.i8(pitch); w.i8(headYaw);
 			w.i16(vx); w.i16(vy); w.i16(vz);
 			// Apply subtype DataWatcher defaults (wither_skeleton, zombie_villager, cat)
-			if (mapped.nativeId == 51 && mapped.variant == 1) dw61Byte(w, 13, 1);      // Wither Skeleton
+			if (mapped.nativeId == protocol::horsewire::kNativeHorseMobId)
+			{
+				// Java 1.6.4 EntityHorse type (horse, donkey, mule, zombie, skeleton) in slot 19.
+				dw61Byte(w, protocol::horsewire::kSlotType, static_cast<int8_t>(mapped.variant));
+				horseStates_[eid] = HorseState();
+			}
+			else if (mapped.nativeId == 51 && mapped.variant == 1) dw61Byte(w, 13, 1);      // Wither Skeleton
 			else if (mapped.nativeId == 54 && mapped.variant == 1) dw61Byte(w, 13, 1); // Zombie Villager
 			else if (mapped.nativeId == 98 && mapped.variant == 1) dw61Byte(w, 18, 1); // Cat skin on Ocelot
 			w.u8(0x7Fu);
@@ -2677,7 +2780,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 					(void)readWireSlot(c, wireItemId, cnt, dmg);
 					if (wireItemId >= 0)
 					{
-						OcProtoItem mapped = table_.mapItem(wireItemId);
+						OcProtoItem mapped = mapWireItem(wireItemId);
 						if (!nativeItemExistsSafe(mapped.id))
 							mapped = {1, 0};
 						// Java 1.5.2 (proto 61): dropped items spawn as Packet23(type=2) + Packet40(slot 10 = ItemStack61).
@@ -2817,7 +2920,8 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				consumed = true;
 				if (c.ok && present && !name.empty())
 				{
-					dw61String(out, 5, name);
+					// Horses skip the 61 metadata remap on the client (1.6.4 layout: name in 10).
+					dw61String(out, mapped.nativeId == protocol::horsewire::kNativeHorseMobId ? 10 : 5, name);
 					++emitted;
 				}
 			}
@@ -2827,7 +2931,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				consumed = true;
 				if (c.ok)
 				{
-					dw61Byte(out, 6, vis ? 1 : 0);
+					dw61Byte(out, mapped.nativeId == protocol::horsewire::kNativeHorseMobId ? 11 : 6, vis ? 1 : 0);
 					++emitted;
 				}
 			}
@@ -2840,7 +2944,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 					consumed = true;
 					if (wireId >= 0)
 					{
-						OcProtoItem itm = table_.mapItem(wireId);
+						OcProtoItem itm = mapWireItem(wireId);
 						if (!nativeItemExistsSafe(itm.id)) itm = {1, 0};
 						dw61ItemStack(out, 2, itm.id, cnt > 0 ? cnt : 1, itm.damage != 0 ? itm.damage : dmg);
 						++emitted;
@@ -2951,6 +3055,57 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 						if (c.ok) { dw61Byte(out, 17, baby ? 1 : 0); ++emitted; }
 					}
 				}
+				else if (nid == protocol::horsewire::kNativeHorseMobId)
+				{
+					// AbstractHorse -> Java 1.6.4 EntityHorse (protocol/HorseWire.h). Health sits
+					// at 7 (1.13), 8 (1.14-1.16), 9 (1.17+); baby at mobBase; 26.1+ inserted
+					// AGE_LOCKED after it. Then the status byte, the owner UUID until 1.19.3, and
+					// the horse variant (horse) or chest boolean (donkey, mule, llama). 1.13 still
+					// has the armor int after the variant; 1.14+ sends armor as equipment.
+					using namespace protocol::horsewire;
+					const uint8_t ageShift = (targetProto_ >= 775) ? 1u : 0u;
+					const uint8_t healthIdx = (targetProto_ >= 755) ? 9u : ((targetProto_ >= 477) ? 8u : 7u);
+					const uint8_t flagsIdx = static_cast<uint8_t>(mobBase + 1u + ageShift);
+					const uint8_t variantIdx = static_cast<uint8_t>(flagsIdx + ((targetProto_ < 762) ? 2u : 1u));
+					const bool isHorseType = mapped.variant == kHorse;
+					HorseState &hs = horseStates_[eid];
+					if (idx == mobBase && mk == MetaSer::Boolean)
+					{
+						const uint8_t baby = c.u8();
+						consumed = true;
+						if (c.ok) { dw61Int(out, kSlotAge, baby ? -24000 : 0); ++emitted; }
+					}
+					else if (idx == healthIdx && mk == MetaSer::Float)
+					{
+						const float hp = c.f32();
+						consumed = true;
+						if (c.ok) { dw61Float(out, kSlotHealth, hp); ++emitted; }
+					}
+					else if (idx == flagsIdx && mk == MetaSer::Byte)
+					{
+						hs.flags = c.u8();
+						consumed = true;
+						if (c.ok) { emitHorseFlags(eid, out, hs); ++emitted; }
+					}
+					else if (idx == variantIdx && isHorseType && mk == MetaSer::Int)
+					{
+						const int32_t variant = c.varint();
+						consumed = true;
+						if (c.ok) { dw61Int(out, kSlotVariant, variant); ++emitted; }
+					}
+					else if (idx == variantIdx && !isHorseType && mk == MetaSer::Boolean)
+					{
+						hs.chested = c.u8() != 0;
+						consumed = true;
+						if (c.ok) { emitHorseFlags(eid, out, hs); ++emitted; }
+					}
+					else if (targetProto_ < 477 && isHorseType && idx == variantIdx + 1u && mk == MetaSer::Int)
+					{
+						const int32_t armor = c.varint();
+						consumed = true;
+						if (c.ok) { dw61Int(out, kSlotArmor, armor >= 0 && armor <= 3 ? armor : 0); ++emitted; }
+					}
+				}
 				else if (isAgeableNativeMob(nid))
 				{
 					// 26.1+ (775+) inserted AgeableMob.AGE_LOCKED at mobBase+1 (verified in 26.2 jar).
@@ -3036,7 +3191,12 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		w.i32(static_cast<int32_t>(std::floor(z * 32.0)));
 		w.i8(yaw); w.i8(pitch); w.i8(hyaw);
 		w.i16(vx); w.i16(vy); w.i16(vz);
-		if (mapped.nativeId == 51 && mapped.variant == 1) dw61Byte(w, 13, 1);      // Wither Skeleton
+		if (mapped.nativeId == protocol::horsewire::kNativeHorseMobId)
+		{
+			dw61Byte(w, protocol::horsewire::kSlotType, static_cast<int8_t>(mapped.variant));
+			horseStates_[eid] = HorseState();
+		}
+		else if (mapped.nativeId == 51 && mapped.variant == 1) dw61Byte(w, 13, 1);      // Wither Skeleton
 		else if (mapped.nativeId == 54 && mapped.variant == 1) dw61Byte(w, 13, 1); // Zombie Villager
 		else if (mapped.nativeId == 98 && mapped.variant == 1) dw61Byte(w, 18, 1); // Cat skin on Ocelot
 		w.u8(0x7Fu);
@@ -3312,8 +3472,31 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			if (!c.ok) return;
 			const auto it = trackedEntities_.find(eid);
 			const bool visible = (it != trackedEntities_.end() && !it->second.skip && it->second.spawned);
+			const auto hsIt = horseStates_.find(eid);
 			auto emitSlot5 = [&](int32_t modernSlot, int32_t wireItemId, int8_t cnt, int16_t dmg) {
 				if (!visible) return;
+				if (hsIt != horseStates_.end())
+				{
+					// Horse armor: chest slot (1.14 - 1.20.4), body slot 6 (1.20.5+); the
+					// saddle got slot 7 in 1.21.5. Java 1.6.4 keeps both in the horse metadata.
+					const bool present = wireItemId >= 0 && cnt > 0;
+					ByteWriter mw;
+					mw.i32(eid);
+					if (targetProto_ >= 770 && modernSlot == 7)
+					{
+						hsIt->second.saddleEquip = present;
+						emitHorseFlags(eid, mw, hsIt->second);
+					}
+					else if (modernSlot == ((targetProto_ >= 766) ? 6 : 4))
+						// iron, golden, diamond -> 1.6.4 armor 1..3; leather/copper have none there.
+						dw61Int(mw, protocol::horsewire::kSlotArmor,
+						        present ? protocol::horsewire::armorFromNativeItem(mapWireItem(wireItemId).id) : 0);
+					else
+						return;
+					mw.u8(0x7Fu);
+					pushNative61(40, mw.buf);
+					return;
+				}
 				// Modern equipment slots: 0=mainhand, 1=offhand (no 1.5.2 equiv),
 				// 2=feet, 3=legs, 4=chest, 5=head -> 1.5.2 Packet5 slots 0, 1, 2, 3, 4.
 				int16_t nativeSlot = -1;
@@ -3329,7 +3512,7 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 				}
 				else
 				{
-					OcProtoItem mapped = table_.mapItem(wireItemId);
+					OcProtoItem mapped = mapWireItem(wireItemId);
 					if (!nativeItemExistsSafe(mapped.id))
 						mapped = {1, 0};
 					w.i16(mapped.id);
@@ -3408,6 +3591,25 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 					}
 				}
 			}
+			if (std::find(newPass.begin(), newPass.end(), selfId) != newPass.end())
+			{
+				// Horses and boats are driven by this client on 1.9+ (Vehicle Move).
+				ModernEntityMapping vm{};
+				{
+					std::lock_guard<PlatformMutex> guard(stateLock_);
+					const auto mit = entityMappings_.find(vehicleId);
+					if (mit != entityMappings_.end())
+						vm = mit->second;
+				}
+				selfVehicle_.store(vehicleId, std::memory_order_relaxed);
+				selfVehicleDriven_ = (vm.kind == ModernEntityKind::Mob && vm.nativeId == protocol::horsewire::kNativeHorseMobId) ||
+				                     (vm.kind == ModernEntityKind::Object && vm.nativeId == 1);
+			}
+			else if (selfVehicle_.load(std::memory_order_relaxed) == vehicleId)
+			{
+				selfVehicle_.store(-1, std::memory_order_relaxed);
+				selfVehicleDriven_ = false;
+			}
 			if (newPass.empty())
 				vehiclePassengers_.erase(vehicleId);
 			else
@@ -3417,9 +3619,17 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 		}
 		if (wid == em.attach)
 		{
-			// 1.9+ set_entity_link is leash only (riding moved to set_passengers); ignore safely.
-			(void)c.i32();
-			(void)c.i32();
+			// 1.9+ set_entity_link is the lead: leashed mob, holder (player or knot), -1 to
+			// untie. Java 1.6.4 Packet39 with attachState 1.
+			const int32_t leashed = c.i32();
+			const int32_t holder = c.i32();
+			if (!c.ok) return;
+			auto pkt = std::make_unique<Packet39AttachEntity>();
+			pkt->entityId = leashed;
+			// Untie comes as holder 0 (ClientboundSetEntityLinkPacket writes 0 for null), 1.6.4 uses -1.
+			pkt->vehicleEntityId = holder == 0 ? -1 : holder;
+			pkt->attachState = 1;
+			pendingNative_.push_back(std::move(pkt));
 			return;
 		}
 	}
@@ -3447,12 +3657,121 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			pendingObjects_.erase(eid);
 			trackedEntities_.erase(eid);
 			vehiclePassengers_.erase(eid);
+			horseStates_.erase(eid);
 			batch.push_back(eid);
 			if (batch.size() == 127)
 				flushBatch();
 		}
 		flushBatch();
 		return;
+	}
+	{
+		const HorseIds hid = horseIdsForProto(targetProto_);
+		if (hid.cbVehicleMove >= 0 && wid == hid.cbVehicleMove)
+		{
+			// The server refused our Vehicle Move: put the mount where it says.
+			const double x = c.f64(), y = c.f64(), z = c.f64();
+			const float yaw = c.f32(), pitch = c.f32();
+			const int32_t veh = selfVehicle_.load(std::memory_order_relaxed);
+			if (!c.ok || veh < 0) return;
+			const auto it = trackedEntities_.find(veh);
+			if (it == trackedEntities_.end()) return;
+			TrackedEntity &te = it->second;
+			te.x4096 = static_cast<int64_t>(std::floor(x * 4096.0));
+			te.y4096 = static_cast<int64_t>(std::floor(y * 4096.0));
+			te.z4096 = static_cast<int64_t>(std::floor(z * 4096.0));
+			te.yaw = degToByteAngle(yaw);
+			te.pitch = degToByteAngle(pitch);
+			const bool driven = selfVehicleDriven_;
+			selfVehicleDriven_ = false; // let this one through
+			emitEntityTeleport(veh, te);
+			selfVehicleDriven_ = driven;
+			return;
+		}
+		if (hid.cbAttributes >= 0 && wid == hid.cbAttributes)
+		{
+			// Horses only (speed, jump strength, max health -> Java 1.6.4 Packet44); the
+			// player's own attributes stay as in the 61 dialect.
+			const int32_t eid = c.varint();
+			if (!c.ok || horseStates_.find(eid) == horseStates_.end()) return;
+			const int32_t count = (targetProto_ >= 755) ? c.varint() : c.i32();
+			if (!c.ok || count < 0 || count > 64) return;
+			ByteWriter body;
+			int32_t kept = 0;
+			for (int32_t i = 0; i < count && c.ok; ++i)
+			{
+				std::string name;
+				if (targetProto_ >= 766)
+				{
+					const int32_t key = c.varint();
+					if (key == hid.attrSpeed) name = "generic.movementSpeed";
+					else if (key == hid.attrJump) name = "horse.jumpStrength";
+					else if (key == hid.attrMaxHealth) name = "generic.maxHealth";
+				}
+				else
+					name = protocol::horsewire::attributeName164(c.utf8String());
+				const double base = c.f64();
+				const int32_t mods = c.varint();
+				if (!c.ok || mods < 0 || mods > 64) return;
+				ByteWriter one;
+				one.str16BE(name);
+				one.f64(base);
+				int16_t keptMods = 0;
+				ByteWriter modBytes;
+				for (int32_t m = 0; m < mods && c.ok; ++m)
+				{
+					if (targetProto_ >= 767)
+					{
+						// 1.21+: modifiers are named by a resource id, not a UUID; 1.6.4 cannot
+						// match them, and horses carry none of their own.
+						(void)c.utf8String();
+						(void)c.f64();
+						(void)c.i8();
+						continue;
+					}
+					const int64_t msb = c.i64();
+					const int64_t lsb = c.i64();
+					const double amount = c.f64();
+					const int8_t op = c.i8();
+					modBytes.i64(msb); modBytes.i64(lsb); modBytes.f64(amount); modBytes.i8(op);
+					++keptMods;
+				}
+				if (!c.ok) return;
+				if (name.empty()) continue;
+				one.i16(keptMods);
+				one.bytes(modBytes.buf.data(), modBytes.buf.size());
+				body.bytes(one.buf.data(), one.buf.size());
+				++kept;
+			}
+			if (kept == 0) return;
+			ByteWriter w;
+			w.i32(eid); w.i32(kept);
+			w.bytes(body.buf.data(), body.buf.size());
+			pushNative61(44, w.buf);
+			return;
+		}
+		if (hid.cbHorseScreen >= 0 && wid == hid.cbHorseScreen)
+		{
+			// Horse/donkey/mule inventory -> Java 1.6.4 Packet100 type 11 with the horse id.
+			const int32_t wId = (targetProto_ >= 768) ? c.varint() : static_cast<int32_t>(c.u8());
+			const int32_t slots = c.varint();
+			const int32_t horseId = c.i32();
+			if (!c.ok) return;
+			uint8_t type = 0;
+			{
+				std::lock_guard<PlatformMutex> guard(stateLock_);
+				const auto mit = entityMappings_.find(horseId);
+				if (mit != entityMappings_.end()) type = mit->second.variant;
+				openWindows_[static_cast<uint8_t>(wId)] = WindowKind::Generic;
+			}
+			ByteWriter w; w.u8(static_cast<uint8_t>(wId)); w.u8(11);
+			w.str16BE(protocol::horsewire::windowTitleKey(type));
+			w.u8(static_cast<uint8_t>(std::max<int32_t>(0, std::min<int32_t>(255, slots))));
+			w.u8(0); // not provided: the client translates the entity.*.name key
+			w.i32(horseId);
+			pushNative61(100, w.buf);
+			return;
+		}
 	}
 	if (wid == tbl.cbOpenScreen)
 	{
@@ -3477,6 +3796,26 @@ void ModernJavaAdapter::handlePlay(uint32_t id, const uint8_t *payload, std::siz
 			const std::string wt = c.utf8String();
 			(void)c.utf8String(); // title
 			slotCount = static_cast<int32_t>(c.u8());
+			if (wt == "EntityHorse")
+			{
+				// 1.13: the horse inventory is still Open Window + the horse entity id.
+				const int32_t horseId = c.i32();
+				if (!c.ok) return;
+				uint8_t type = 0;
+				{
+					std::lock_guard<PlatformMutex> guard(stateLock_);
+					const auto mit = entityMappings_.find(horseId);
+					if (mit != entityMappings_.end()) type = mit->second.variant;
+					openWindows_[nativeWid] = WindowKind::Generic;
+				}
+				ByteWriter hw; hw.u8(nativeWid); hw.u8(11);
+				hw.str16BE(protocol::horsewire::windowTitleKey(type));
+				hw.u8(static_cast<uint8_t>(std::max<int32_t>(0, std::min<int32_t>(255, slotCount))));
+				hw.u8(0);
+				hw.i32(horseId);
+				pushNative61(100, hw.buf);
+				return;
+			}
 			if (wt.find("crafting") != std::string::npos || wt.find("workbench") != std::string::npos)
 			{ nativeType = 1; wk = WindowKind::Crafting; }
 			else if (wt.find("furnace") != std::string::npos)
@@ -3914,8 +4253,87 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 		(void)writeNettyFrame(os, thresh, tbl.sbInteract, w.buf.data(), w.buf.size());
 		break;
 	}
+	case 19:
+	{
+		// Java 1.6.4 Packet19 with the horse actions (Packet::hasHorseWire): 6 charged jump
+		// (aux = power 0..100) -> start_riding_jump, 7 -> open_inventory. 1.21.9 dropped
+		// the sneak actions, so both moved down by two. Sneak/sprint stay unsent, as before.
+		(void)c.i32();
+		const uint8_t action = c.u8();
+		const int32_t aux = c.left >= 4 ? c.i32() : 0;
+		const HorseIds hid = horseIdsForProto(targetProto_);
+		if (!c.ok || hid.sbEntityAction < 0 || (action != 6 && action != 7)) break;
+		const int base = (targetProto_ >= 773) ? 3 : 5;
+		ByteWriter w;
+		w.varint(entityId_.load(std::memory_order_acquire));
+		w.varint(action == 6 ? base : base + 2);
+		w.varint(action == 6 ? std::max<int32_t>(0, std::min<int32_t>(100, aux)) : 0);
+		(void)writeNettyFrame(os, thresh, hid.sbEntityAction, w.buf.data(), w.buf.size());
+		break;
+	}
+	case 27:
+	{
+		// Java 1.6.4 Packet27 while riding -> Steer Vehicle (< 1.21.2: strafe, forward,
+		// 1 jump / 2 dismount) or Player Input (1.21.2+: key bits, shift dismounts), then
+		// Vehicle Move with the position of the horse/boat this client drives.
+		const float strafe = c.f32();
+		const float forward = c.f32();
+		const bool jump = c.u8() != 0;
+		const bool sneak = c.u8() != 0;
+		const bool hasPos = c.left >= 1 && c.u8() != 0;
+		if (!c.ok) break;
+		const HorseIds hid = horseIdsForProto(targetProto_);
+		if (hid.sbInput >= 0)
+		{
+			int flags = 0;
+			if (forward > 0.05f) flags |= 0x01;
+			else if (forward < -0.05f) flags |= 0x02;
+			if (strafe > 0.05f) flags |= 0x04;      // moveStrafing > 0 is left
+			else if (strafe < -0.05f) flags |= 0x08;
+			if (jump) flags |= 0x10;
+			if (sneak) flags |= 0x20;
+			if (flags != lastInputFlags_)
+			{
+				// Vanilla sends it on change only.
+				ByteWriter w; w.u8(static_cast<uint8_t>(flags));
+				(void)writeNettyFrame(os, thresh, hid.sbInput, w.buf.data(), w.buf.size());
+				lastInputFlags_ = flags;
+			}
+		}
+		else if (hid.sbSteer >= 0)
+		{
+			ByteWriter w;
+			w.f32(strafe); w.f32(forward);
+			w.u8(static_cast<uint8_t>((jump ? 1 : 0) | (sneak ? 2 : 0)));
+			(void)writeNettyFrame(os, thresh, hid.sbSteer, w.buf.data(), w.buf.size());
+		}
+		if (hasPos && hid.sbVehicleMove >= 0)
+		{
+			const double vx = c.f64(), vy = c.f64(), vz = c.f64();
+			const float vyaw = c.f32(), vpitch = c.f32();
+			const bool vground = c.u8() != 0;
+			if (!c.ok) break;
+			ByteWriter w;
+			w.f64(vx); w.f64(vy); w.f64(vz); w.f32(vyaw); w.f32(vpitch);
+			if (targetProto_ >= 770) w.u8(vground ? 1 : 0); // 1.21.5 added on-ground
+			(void)writeNettyFrame(os, thresh, hid.sbVehicleMove, w.buf.data(), w.buf.size());
+		}
+		break;
+	}
 	case 10: case 11: case 12: case 13:
 	{
+		if (nativeId != 12 && lastInputFlags_ != 0)
+		{
+			// Off the mount again: 1.21.2+ keeps the last Player Input (a held shift would
+			// leave us sneaking server-side), so release the keys once.
+			const HorseIds hid = horseIdsForProto(targetProto_);
+			if (hid.sbInput >= 0)
+			{
+				ByteWriter rw; rw.u8(0);
+				(void)writeNettyFrame(os, thresh, hid.sbInput, rw.buf.data(), rw.buf.size());
+			}
+			lastInputFlags_ = 0;
+		}
 		double x = 0, y = 0, z = 0; float yaw = 0, pitch = 0;
 		const bool hasPos = (nativeId == 11 || nativeId == 13);
 		const bool hasRot = (nativeId == 12 || nativeId == 13);
