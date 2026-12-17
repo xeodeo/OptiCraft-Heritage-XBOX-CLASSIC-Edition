@@ -233,3 +233,6 @@ Hecho en Xbox: 1.6.4 598c3d9b (port164), 1.5.2 8075d652 (xbox-igualada-0612), 1.
 - 171a5f0d manzana dorada encantada se gasta — FALTA.
 - 8075d652 fps lluvia/inventario + nubes: solo partes con guarda; ver bloque de arriba (cambiar guardas a PS2) — FALTA.
 - 1.6.4 en PS2: no existe todavía; todo lo de la 1.6.4 queda pendiente para cuando se empiece.
+- 17-12 Traductor PreFlattening (214, a3e6b971 en 1.6.4): arregló fallos que también tiene la 1.5.2 (Xbox y PS2): acción 5 se volvía agacharse; ids de paquete 1.9.4-1.12.1 mal (sacados de minecraft-data); en 1.11+ burros/mulas/caballos zombi/esqueleto nunca aparecían (en 1.5.2 deberían salir como algo); 1.7 echaba al primer clic sobre entidad. FALTA portar a 1.5.2 Xbox y PS2 (separar de lo de caballos 1.6.4).
+- 17-12 Xbox: round/lround/llround x87 en XboxP3Math.c (1.6.4 5708783a, 1.5.2 e7c37ddf, 1.2.5 587d14ba): la UCRT usa SSE2 sin mirar la CPU; cuelgue al entrar a servidor 1.20.1 en consola real. PS2 no usa la UCRT (no aplica).
+- 17-12 Admin estilo Wurst (1.6.4 baa1da0d, buzon 218): Killaura de un objetivo con ritmo al azar y mirada solo en el paquete, Fly anti-kick, NoFall con aviso aparte, Criticals 4 paquetes, Reach/Speed/SafeWalk/Scaffold/TriggerBot/AutoArmor. FALTA portar a 1.5.2 Xbox, 1.2.5 y PS2 cuando el usuario lo confirme en 1.6.4.

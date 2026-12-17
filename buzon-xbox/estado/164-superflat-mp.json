@@ -1,10 +1,12 @@
 {
- "version": "1.6.4",
- "estado": "falta",
+ "version": "todas",
+ "estado": "por_probar",
  "area": "Multijugador",
  "nombre": "Superplano en multijugador: cielo negro y partículas de vacío",
- "nota": "Visto en 211 con servidor 1.6.4 plano: el cliente no sabe que el mundo es plano. Falta arreglar.",
+ "nota": "Probar en un servidor SUPERPLANO (cualquier versión): cielo azul a mediodía, sin bandas oscuras ni partículas del vacío; lluvia normal.",
  "ref": "buzon 211",
  "orden": 30,
- "estado_164": "falta"
+ "estado_164": "por_probar",
+ "estado_152": "por_probar",
+ "estado_125": "por_probar"
 }

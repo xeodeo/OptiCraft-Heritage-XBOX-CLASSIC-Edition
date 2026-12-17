@@ -3,7 +3,7 @@
  "estado": "por_probar",
  "area": "Rendimiento",
  "nombre": "Lluvia/nieve e inventario bajan fps",
- "nota": "Probar: inventario creativo y normal con lluvia (antes 30 fps) y nieve; mirar xbox.frame (screen/bg/items/fg) y xbox.gpu (weather/screen) en el log. Commits 1.6.4 598c3d9b, 1.5.2 8075d652, 1.2.5 1b8cb940.",
+ "nota": "Probar con la build nueva (vsync adaptativo): con lluvia el juego se quedaba clavado en 30 fps porque el frame tardaba 17-18 ms (un pelín más de 16,7) y esperaba al siguiente refresco; ahora se muestra al momento (~55 fps). Mirar si se notan cortes horizontales (tearing) con lluvia. Inventario ya va bien.",
  "ref": "buzon 211",
  "orden": 1,
  "estado_152": "por_probar",

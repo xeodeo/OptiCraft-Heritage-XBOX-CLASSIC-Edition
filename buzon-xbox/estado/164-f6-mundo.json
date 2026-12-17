@@ -1,10 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "por_probar",
+ "estado": "probado",
  "area": "Mundo",
  "nombre": "Generación 1.6.4: casa de bruja/templos, mazmorras, caballos; guardado de estructuras",
- "nota": "Probar en mundo NUEVO: desiertos sin lagos de agua y pozo de piedra en aldea del desierto; cofres en pasillos laterales de fortalezas del Nether; bruja en la cabaña del pantano; el ojo de ender lleva a la fortaleza; guardar y recargar (aparecen data/*.dat) y abrir ese mundo en la 1.5.2.",
+ "nota": "",
  "ref": "buzon 196",
  "orden": 16,
- "estado_164": "por_probar"
+ "estado_164": "probado"
 }

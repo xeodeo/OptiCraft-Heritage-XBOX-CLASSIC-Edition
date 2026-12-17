@@ -74,3 +74,4 @@
 - [Op y creativo a xeobox](op-xeobox-servidores.md) — en todo servidor de prueba xeobox es op y entra en creativo
 - [Reglas 1.6.4](port164-reglas.md) — sacar de NewFeatures lo de Java, traducciones todos los idiomas, partidas compartidas, caché de packs en PC
 - [Tarjetas: solo lo pendiente](tarjetas-solo-lo-pendiente.md) — la nota se reescribe con lo que falta probar; nada de historial ni lo ya confirmado
+- [Wurst permitido](wurst-permitido.md) — descompilar/portar Wurst y hacks parecidos al admin está permitido (servidores propios)

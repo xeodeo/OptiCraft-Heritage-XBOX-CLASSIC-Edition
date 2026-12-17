@@ -125,6 +125,8 @@ function esPs2(t){ return t.version === "PS2" || (t.id || "").startsWith("ps2-")
 function esDe(t, v){
   if (v === "PS2") return esPs2(t) || t.version === "ambas";
   if (esPs2(t)) return false;
+  // "todas" = las tres Xbox (1.2.5, 1.5.2, 1.6.4): antes no salía en ninguna pestaña.
+  if (t.version === "todas") return true;
   return t.version === v || t.version === "ambas";
 }
 // Buscador y area por pestaña (se recuerdan por pestaña).
@@ -140,7 +142,7 @@ function renderVersiones(){
   box.textContent = "";
   for (const v of ["1.6.4","1.5.2","1.2.5","PS2"]) {
     // 1.6.4: the card counts only its own work; the shared 1.2.5+1.5.2 cards are listed below as general tests.
-    const ts = tareas.filter(t => esDe(t, v) && (v !== "1.6.4" || t.version === "1.6.4"));
+    const ts = tareas.filter(t => esDe(t, v) && (v !== "1.6.4" || t.version === "1.6.4" || t.version === "todas"));
     const cuenta = {}; ESTADOS.forEach(([k]) => cuenta[k] = 0);
     ts.forEach(t => { const e = est(t, v); cuenta[e] = (cuenta[e]||0) + 1; });
     const total = ts.length || 1;
@@ -202,9 +204,9 @@ function renderLista(){
     cont.textContent = "";
     if (verSel !== "1.6.4") { pintaGrupos(cont, vis); return; }
     const bloques = [
-      ["Lo propio de la 1.6.4", vis.filter(t => t.version === "1.6.4")],
-      ["Pruebas generales (heredadas de 1.2.5 y 1.5.2)", vis.filter(t => t.version !== "1.6.4" && est(t, verSel) !== "falta")],
-      ["Falta crear, general (lanzador, Legacy, ideas)", vis.filter(t => t.version !== "1.6.4" && est(t, verSel) === "falta")],
+      ["Lo propio de la 1.6.4", vis.filter(t => t.version === "1.6.4" || t.version === "todas")],
+      ["Pruebas generales (heredadas de 1.2.5 y 1.5.2)", vis.filter(t => t.version !== "1.6.4" && t.version !== "todas" && est(t, verSel) !== "falta")],
+      ["Falta crear, general (lanzador, Legacy, ideas)", vis.filter(t => t.version !== "1.6.4" && t.version !== "todas" && est(t, verSel) === "falta")],
     ];
     for (const [titulo, lista] of bloques) {
       if (!lista.length) continue;
@@ -236,6 +238,7 @@ function pintaGrupos(box, ts){
       if (t.nota) { const d = document.createElement("div"); d.className = "desc"; d.textContent = t.nota; m.appendChild(d); }
       const meta = document.createElement("div"); meta.className = "meta";
       if (t.version === "ambas") { const v = document.createElement("span"); v.className = "tag v"; v.textContent = "1.2.5 + 1.5.2"; meta.appendChild(v); }
+      if (t.version === "todas") { const v = document.createElement("span"); v.className = "tag v"; v.textContent = "todas las versiones"; meta.appendChild(v); }
       if (t.area) { const a = document.createElement("span"); a.className = "tag"; a.textContent = t.area; meta.appendChild(a); }
       if (t.ref) { const a = document.createElement("span"); a.className = "tag"; a.textContent = t.ref; meta.appendChild(a); }
       r.append(st, m, meta); list.appendChild(r);

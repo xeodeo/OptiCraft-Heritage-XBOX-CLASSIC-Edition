@@ -1,10 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "por_probar",
+ "estado": "probado",
  "area": "Multijugador",
  "nombre": "Red nativa 1.6.4 (protocolo 78): montar, atributos, carteles, correas",
- "nota": "Probar en el servidor \"1.6.4 pruebas\" (192.168.0.18:25574, semilla 314, difícil, creativo): entrar, montar caballo (salto cargado, Y abre inventario, agacharse baja), correa animal→valla, cartel, etiqueta con nombre (yunque), daño/morir/reaparecer y recoger cosas. Falta hacer: traductores en 78.",
+ "nota": "",
  "ref": "buzon 208",
  "orden": 19,
- "estado_164": "por_probar"
+ "estado_164": "probado"
 }

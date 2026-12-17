@@ -3,7 +3,7 @@
  "estado": "falta",
  "area": "Rendimiento",
  "nombre": "Cola de chunks por construir nunca baja (100-228)",
- "nota": "Visto en 211: construir chunks cuesta ~4 ms en todos los frames y la cola no se vacía. Falta: encargo propio.",
+ "nota": "Visto en 211: construir chunks cuesta ~4 ms en todos los frames y la cola no se vacía. Usuario 17-12 (servidor 1.6.4): al teletransportarse a veces algunos chunks no cargan y hay que volver a teleportar. Falta: encargo propio (mirar si es la cola o el servidor que no los manda).",
  "ref": "buzon 211",
  "orden": 30,
  "estado_164": "falta"

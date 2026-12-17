@@ -1,10 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "por_probar",
+ "estado": "probado",
  "area": "Interfaz",
  "nombre": "HUD: barra de salto, vida de la montura, corazones de absorción; selector de idioma; creativo con lo nuevo",
- "nota": "Probar: al montar sale \"Pulsa LS para bajarte\"; barra de vida del dragón/Wither baja al pegarle; idiomas (interfaz Legacy) en una sola lista con desplazamiento; \"Paquetes de recursos\" en opciones; creativo con paja, arcilla teñida, bloque de carbón, alfombras, armaduras de caballo, correa y etiqueta.",
+ "nota": "",
  "ref": "buzon 209",
  "orden": 17,
- "estado_164": "por_probar"
+ "estado_164": "probado"
 }

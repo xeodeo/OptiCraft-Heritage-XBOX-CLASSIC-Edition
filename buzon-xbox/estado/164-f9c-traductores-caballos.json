@@ -1,10 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "en_marcha",
+ "estado": "fallo",
  "area": "Multijugador",
  "nombre": "Caballos/burros/mulas en servidores modernos por traductor (1.8-1.21)",
- "nota": "En marcha: subagente, encargo 212.",
+ "nota": "Servidor 1.20.1 en creativo: al soltar objetos se quedan en el inventario, y al volver a soltarlos desde el inventario creativo se cuelga (objeto ya borrado por el servidor). Ayudante con ello (217). Después: caballos junto al spawn (216, 101, -462).",
  "ref": "buzon 212",
  "orden": 20,
- "estado_164": "en_marcha"
+ "estado_164": "fallo"
 }
