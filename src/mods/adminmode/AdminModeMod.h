@@ -73,7 +73,7 @@ public:
     int m_bucketSlot = -1, m_bucketPrevSlot = -1, m_bucketWait = 0;
 
     // Wurst 7.58 hooks (see AdminHooks.h).
-    bool fakeRotation(const Entity *p, float &yaw, float &pitch) const;
+    bool fakeRotation(const Entity *p, float &yaw, float &pitch);
     void postMotion(EntityPlayerSP *p);
     bool noFallStatusPacket(EntityPlayerSP *p);
     float reachDistance() const;

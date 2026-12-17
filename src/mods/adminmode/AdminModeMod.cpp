@@ -23,6 +23,8 @@
 #include "net/minecraft/src/IInventory.h"
 #include "net/minecraft/src/InventoryPlayer.h"
 #include "net/minecraft/src/ItemStack.h"
+#include "net/minecraft/src/ItemArmor.h"
+#include "net/minecraft/src/ItemBlock.h"
 #include "net/minecraft/src/KeyBinding.h"
 #include "net/minecraft/src/Material.h"
 #include "net/minecraft/src/MathHelper.h"
@@ -1976,6 +1978,381 @@ void AdminModeMod::tickNoFallBucket(EntityPlayerSP *p)
     }
     default:
         m_bucketStage = 0;
+        return;
+    }
+}
+
+// --- Wurst 7.58 combat/movement (17-12) ----------------------------------------
+// Ported from the decompiled Wurst (mcp-diff/wurst-758): the server's anti-cheat flagged
+// the Nodus Forcefield (everyone hit in the same tick, every 5 ticks, camera snapped).
+
+namespace
+{
+double gaussian()
+{
+    // Box-Muller: Wurst AttackSpeedSliderSetting uses Random.nextGaussian().
+    double u1 = (std::rand() + 1.0) / (RAND_MAX + 2.0);
+    double u2 = (std::rand() + 1.0) / (RAND_MAX + 2.0);
+    return std::sqrt(-2.0 * std::log(u1)) * std::cos(6.283185307179586 * u2);
+}
+
+double wrapDeg(double a)
+{
+    a = std::fmod(a, 360.0);
+    if (a >= 180.0)
+        a -= 360.0;
+    if (a < -180.0)
+        a += 360.0;
+    return a;
+}
+
+void lookAngles(const EntityPlayerSP *p, double x, double y, double z, float &yaw, float &pitch)
+{
+    const double dx = x - p->posX, dz = z - p->posZ;
+    const double dy = y - (p->boundingBox->minY + 1.62);
+    yaw = (float)(std::atan2(dz, dx) * 180.0 / 3.141592653589793) - 90.0f;
+    pitch = (float)(-std::atan2(dy, std::sqrt(dx * dx + dz * dz)) * 180.0 / 3.141592653589793);
+}
+
+bool replaceableAt(World *w, int x, int y, int z)
+{
+    const int id = w->getBlockId(x, y, z);
+    if (id == 0)
+        return true;
+    Block *b = Block::blocksList[id];
+    return b == nullptr || b->blockMaterial->isLiquid();
+}
+} // namespace
+
+void AdminModeMod::resetAuraTimer(int idx)
+{
+    // 1.6.4 has no attack cooldown, so Wurst's "auto" speed has nothing to read: ~7 hits
+    // a second (human clicking) with Wurst's default +-100 ms gaussian on every hit.
+    int ms = 1000 / 7 + (int)(gaussian() * 100.0);
+    m_auraTimerMs[idx] = std::max(ms, 50);
+}
+
+double AdminModeMod::auraRange() const
+{
+    // Wurst Killaura default range is 5; without Reach stay at what vanilla allows.
+    return g_on[Reach] ? kReachF[std::clamp(m_option[Reach], 0, 2)] : 4.25;
+}
+
+float AdminModeMod::reachDistance() const
+{
+    return kReachF[std::clamp(m_option[Reach], 0, 2)];
+}
+
+void AdminModeMod::lookAt(int idx, EntityPlayerSP *p, double x, double y, double z)
+{
+    lookAngles(p, x, y, z, m_fakeYaw[idx], m_fakePitch[idx]);
+    // Keep the yaw close to the real one so the packet does not show a 360 spin.
+    m_fakeYaw[idx] = p->rotationYaw + (float)wrapDeg(m_fakeYaw[idx] - p->rotationYaw);
+    m_fakeRot[idx] = true;
+}
+
+bool AdminModeMod::fakeRotation(const Entity *p, float &yaw, float &pitch)
+{
+    const int idx = (p == g_local[1]) ? 1 : 0;
+    if (!m_fakeRot[idx])
+        return false;
+    // One packet only: the next one sends the real look back (Wurst PostMotion).
+    m_fakeRot[idx] = false;
+    yaw = m_fakeYaw[idx];
+    pitch = m_fakePitch[idx];
+    return true;
+}
+
+void AdminModeMod::postMotion(EntityPlayerSP *p)
+{
+    const int idx = (p == g_local[1]) ? 1 : 0;
+    if (m_pendingHitId[idx] >= 0)
+    {
+        Entity *t = m_mc->theWorld != nullptr ? m_mc->theWorld->getEntityByID(m_pendingHitId[idx]) : nullptr;
+        m_pendingHitId[idx] = -1;
+        const double r = auraRange() + 0.5;
+        if (t != nullptr && !t->isDead && p->getDistanceSqToEntity(t) <= r * r)
+            attack(p, t);
+    }
+    if (m_pendingPlace[idx])
+    {
+        m_pendingPlace[idx] = false;
+        InventoryPlayer *inv = p->inventory;
+        if (inv != nullptr && m_mc->playerController != nullptr && m_placeSlot[idx] >= 0)
+        {
+            inv->currentItem = m_placeSlot[idx];
+            ItemStack *s = inv->mainInventory[m_placeSlot[idx]];
+            if (s != nullptr)
+            {
+                AdminHooks::g_placeHitSet = true;
+                AdminHooks::g_placeHit[0] = m_placeHit[idx][0];
+                AdminHooks::g_placeHit[1] = m_placeHit[idx][1];
+                AdminHooks::g_placeHit[2] = m_placeHit[idx][2];
+                if (m_mc->playerController->sendPlaceBlock(p, m_mc->theWorld, s, m_placeX[idx], m_placeY[idx],
+                                                           m_placeZ[idx], m_placeSide[idx]))
+                {
+                    if (!g_on[NoSwing])
+                        p->swingItem();
+                }
+                AdminHooks::g_placeHitSet = false;
+                if (s->stackSize <= 0)
+                {
+                    delete inv->mainInventory[m_placeSlot[idx]];
+                    inv->mainInventory[m_placeSlot[idx]] = nullptr;
+                }
+            }
+            // Wurst ScaffoldWalk puts the old slot back right after.
+            inv->currentItem = m_placePrevSlot[idx];
+        }
+    }
+}
+
+bool AdminModeMod::noFallStatusPacket(EntityPlayerSP *p)
+{
+    const int idx = (p == g_local[1]) ? 1 : 0;
+    // The client fallDistance is zeroed every tick by tickPlayer (NoFall/Fly), so measure
+    // the drop here. Bucket mode handles the landing itself.
+    if (p->onGround || p->isInWater() || p->capabilities.disableDamage ||
+        (g_on[NoFall] && m_option[NoFall] == 1 && !g_on[Fly]))
+    {
+        m_fallAcc[idx] = 0.0;
+        m_fallLastY[idx] = p->posY;
+        return false;
+    }
+    if (p->posY < m_fallLastY[idx])
+        m_fallAcc[idx] += m_fallLastY[idx] - p->posY;
+    m_fallLastY[idx] = p->posY;
+    // Wurst NoFall: only once the fall would hurt, not on every packet. The server calls
+    // fall(distance) on this status, which hurts from 3 blocks: send it before the drop
+    // since the last one plus the next tick's could reach that (only beyond ~80-block
+    // falls does a single tick drop more than 3 and still cost a little).
+    if (m_fallAcc[idx] + std::max(0.0, -p->motionY) > 2.5)
+    {
+        m_fallAcc[idx] = 0.0;
+        return true;
+    }
+    return false;
+}
+
+void AdminModeMod::tickKillaura(EntityPlayerSP *p, int idx)
+{
+    // Wurst pauses while a screen is open: hitting with a chest open is a dead giveaway.
+    GuiScreen *screen = idx == 0 ? m_mc->player1Screen() : m_mc->player2Screen();
+    if (screen != nullptr)
+        return;
+    if (m_auraTimerMs[idx] > 0)
+        m_auraTimerMs[idx] -= 50;
+    if (m_auraTimerMs[idx] > 0)
+        return;
+
+    // One target per hit: the one closest to the crosshair (Wurst priority by angle).
+    const double range = auraRange();
+    EntityLivingBase *best = nullptr;
+    double bestAngle = 1e9;
+    for (Entity *e : m_mc->theWorld->loadedEntityList)
+    {
+        if (!isTarget(p, e, m_option[Forcefield]) || p->getDistanceSqToEntity(e) > range * range)
+            continue;
+        EntityLivingBase *l = static_cast<EntityLivingBase *>(e);
+        if (!p->canEntityBeSeen(l))
+            continue;
+        float y, pi;
+        lookAngles(p, e->posX, e->boundingBox->minY + (e->boundingBox->maxY - e->boundingBox->minY) * 0.5, e->posZ, y, pi);
+        const double a = std::fabs(wrapDeg(y - p->rotationYaw)) + std::fabs(pi - p->rotationPitch);
+        if (a < bestAngle)
+        {
+            bestAngle = a;
+            best = l;
+        }
+    }
+    if (best == nullptr)
+        return;
+    lookAt(idx, p, best->posX, best->boundingBox->minY + (best->boundingBox->maxY - best->boundingBox->minY) * 0.5,
+           best->posZ);
+    m_pendingHitId[idx] = best->entityId;
+    resetAuraTimer(idx);
+}
+
+void AdminModeMod::tickTriggerBot(EntityPlayerSP *p, int idx)
+{
+    // The mouse-over of player 2 is only swapped in inside its context: player 1 only.
+    if (idx != 0 || m_mc->inPlayer2Context() || m_mc->player1Screen() != nullptr)
+        return;
+    if (m_auraTimerMs[idx] > 0)
+        m_auraTimerMs[idx] -= 50;
+    if (m_auraTimerMs[idx] > 0)
+        return;
+    MovingObjectPosition *mop = m_mc->objectMouseOver;
+    if (mop == nullptr || mop->typeOfHit != EnumMovingObjectType::ENTITY || mop->entityHit == nullptr)
+        return;
+    if (!isTarget(p, mop->entityHit, m_option[TriggerBot]))
+        return;
+    // Real look already on the target: hit after the movement packet like Killaura.
+    m_pendingHitId[idx] = mop->entityHit->entityId;
+    resetAuraTimer(idx);
+}
+
+void AdminModeMod::tickFly(EntityPlayerSP *p, int idx)
+{
+    if (m_option[Fly] == 0)
+        p->capabilities.allowFlying = true;
+    else
+    {
+        // Wurst FlightHack: no abilities, the hack moves the player itself.
+        p->capabilities.isFlying = false;
+        const MovementInput *in = p->movementInput;
+        const float fwd = in != nullptr ? in->moveForward : 0.0f;
+        const float str = in != nullptr ? in->moveStrafe : 0.0f;
+        const double hSpeed = 0.6;
+        double mx = 0.0, mz = 0.0;
+        const double len = std::sqrt((double)fwd * fwd + (double)str * str);
+        if (len > 0.01)
+        {
+            const double f = fwd / len * hSpeed, s = str / len * hSpeed;
+            const double yaw = p->rotationYaw * 3.141592653589793 / 180.0;
+            mx = s * std::cos(yaw) - f * std::sin(yaw);
+            mz = f * std::cos(yaw) + s * std::sin(yaw);
+        }
+        p->motionX = mx;
+        p->motionZ = mz;
+        p->motionY = 0.0;
+        if (in != nullptr && in->jump)
+            p->motionY += 0.4;
+        if (in != nullptr && in->sneak)
+            p->motionY -= 0.4;
+    }
+
+    // Wurst anti-kick: the vanilla server kicks after 80 ticks floating unless it sees a
+    // fall. Every 70 ticks drop 0.035 and come back up the tick after.
+    if (!m_mc->theWorld->multiplayerWorld)
+        return;
+    int &tc = m_flyKickTick[idx];
+    if (tc > 71)
+        tc = 0;
+    if (tc == 0)
+    {
+        if (p->motionY <= -0.035)
+            tc = 2;
+        else
+            p->motionY = -0.035;
+    }
+    else if (tc == 1)
+        p->motionY = 0.035;
+    ++tc;
+}
+
+void AdminModeMod::tickSpeed(EntityPlayerSP *p)
+{
+    // Wurst SpeedHack: a boosted hop every time the feet touch the ground.
+    const MovementInput *in = p->movementInput;
+    if (in == nullptr || p->isSneaking() || (in->moveForward == 0.0f && in->moveStrafe == 0.0f))
+        return;
+    if (in->moveForward > 0.0f && !p->isCollidedHorizontally)
+        p->setSprinting(true);
+    if (!p->onGround)
+        return;
+    p->motionX *= 1.8;
+    p->motionY += 0.1;
+    p->motionZ *= 1.8;
+    const double v = std::sqrt(p->motionX * p->motionX + p->motionZ * p->motionZ);
+    if (v > 0.66)
+    {
+        p->motionX = p->motionX / v * 0.66;
+        p->motionZ = p->motionZ / v * 0.66;
+    }
+}
+
+void AdminModeMod::tickScaffold(EntityPlayerSP *p, int idx)
+{
+    if (m_pendingPlace[idx] || m_mc->player1Screen() != nullptr || p->inventory == nullptr)
+        return;
+    World *w = m_mc->theWorld;
+    const int x = (int)std::floor(p->posX), y = (int)std::floor(p->boundingBox->minY) - 1, z = (int)std::floor(p->posZ);
+    if (!replaceableAt(w, x, y, z))
+        return;
+    int slot = -1;
+    for (int i = 0; i < 9; ++i)
+    {
+        ItemStack *s = p->inventory->mainInventory[i];
+        if (s != nullptr && s->stackSize > 0 && dynamic_cast<ItemBlock *>(s->getItem()) != nullptr)
+        {
+            slot = i;
+            break;
+        }
+    }
+    if (slot < 0)
+        return;
+    // Neighbour to click against and the face of it that points at the empty block.
+    static const int kN[5][4] = {{0, -1, 0, 1}, {0, 0, -1, 3}, {0, 0, 1, 2}, {-1, 0, 0, 5}, {1, 0, 0, 4}};
+    static const float kHit[6][3] = {{0.5f, 0.0f, 0.5f}, {0.5f, 1.0f, 0.5f}, {0.5f, 0.5f, 0.0f},
+                                     {0.5f, 0.5f, 1.0f}, {0.0f, 0.5f, 0.5f}, {1.0f, 0.5f, 0.5f}};
+    for (const auto &n : kN)
+    {
+        const int nx = x + n[0], ny = y + n[1], nz = z + n[2];
+        if (replaceableAt(w, nx, ny, nz))
+            continue;
+        const int side = n[3];
+        m_placeX[idx] = nx;
+        m_placeY[idx] = ny;
+        m_placeZ[idx] = nz;
+        m_placeSide[idx] = side;
+        for (int k = 0; k < 3; ++k)
+            m_placeHit[idx][k] = kHit[side][k];
+        m_placeSlot[idx] = slot;
+        m_placePrevSlot[idx] = p->inventory->currentItem;
+        lookAt(idx, p, nx + kHit[side][0], ny + kHit[side][1], nz + kHit[side][2]);
+        m_pendingPlace[idx] = true;
+        return;
+    }
+}
+
+void AdminModeMod::tickAutoArmor(EntityPlayerSP *p)
+{
+    // Wurst AutoArmor: 2-tick delay between swaps, never with a container open (the
+    // inventory window 0 is only valid then).
+    if (m_armorCooldown > 0)
+    {
+        --m_armorCooldown;
+        return;
+    }
+    if (m_mc->player1Screen() != nullptr || p->inventory == nullptr || p->inventorySlots == nullptr ||
+        m_mc->playerController == nullptr)
+        return;
+    InventoryPlayer *inv = p->inventory;
+    const int win = p->inventorySlots->windowId;
+    for (int type = 0; type < 4; ++type)
+    {
+        // armorInventory[3] is the helmet (armorType 0); window slots 5..8 helmet..boots.
+        ItemStack *worn = inv->armorInventory[3 - type];
+        int wornValue = -1;
+        if (worn != nullptr)
+            if (ItemArmor *a = dynamic_cast<ItemArmor *>(worn->getItem()))
+                wornValue = a->damageReduceAmount;
+        int best = -1, bestValue = wornValue;
+        for (int i = 0; i < 36; ++i)
+        {
+            ItemStack *s = inv->mainInventory[i];
+            ItemArmor *a = s != nullptr ? dynamic_cast<ItemArmor *>(s->getItem()) : nullptr;
+            if (a != nullptr && a->armorType == type && a->damageReduceAmount > bestValue)
+            {
+                bestValue = a->damageReduceAmount;
+                best = i;
+            }
+        }
+        if (best < 0)
+            continue;
+        const int from = best < 9 ? 36 + best : best;
+        const int armorSlot = 5 + type;
+        if (worn == nullptr)
+            m_mc->playerController->windowClick(win, from, 0, true, p);
+        else
+        {
+            // Pick up, swap with the worn piece, drop the old one where the new one was.
+            m_mc->playerController->windowClick(win, from, 0, false, p);
+            m_mc->playerController->windowClick(win, armorSlot, 0, false, p);
+            m_mc->playerController->windowClick(win, from, 0, false, p);
+        }
+        m_armorCooldown = 2;
         return;
     }
 }
