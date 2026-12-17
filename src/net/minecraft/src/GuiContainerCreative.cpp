@@ -313,6 +313,35 @@ void GuiContainerCreative::handleMouseClick(Slot *slot, int_t slotId, int_t butt
     if (player == nullptr || player->inventory == nullptr) return;
     InventoryPlayer *playerInventory = player->inventory;
 
+    // Java calls dropPlayerItem first and then func_78752_a (the creative
+    // "drop" packet, slot -1) with the same stack; the GC keeps it alive. Here
+    // dropPlayerItem hands the stack to an EntityItem, and in multiplayer
+    // EntityClientPlayerMP::joinEntityItemWithWorld deletes that entity (and
+    // the stack with it) at once, so the packet copied freed memory: crash in
+    // ItemStack::copy <- Packet107CreativeSetSlot on the real console (17-12).
+    // Send first, while the stack is still ours, then drop.
+    auto dropCreativeStack = [&](ItemStack *stack) {
+        mc->playerController->sendPacketDropItem(stack);
+        player->dropPlayerItem(stack);
+    };
+
+    // Java 1.6.4 turns a plain click outside the window (-999) into mode 4
+    // (drop) in every tab. The Survival Inventory tab used to fall through to
+    // Container::slotClick(-999), which drops locally and never tells the
+    // server, so the item just vanished there.
+    if (slot == nullptr && slotId == -999 && !shift &&
+        selectedTabIndex == CreativeTabs::tabInventory->getTabIndex())
+    {
+        ItemStack *held = playerInventory->getItemStack();
+        if (held != nullptr)
+        {
+            // Java drops the whole carried stack here whatever the button.
+            playerInventory->setItemStack(nullptr);
+            dropCreativeStack(held);
+        }
+        return;
+    }
+
     if (slot == nullptr && selectedTabIndex != CreativeTabs::tabInventory->getTabIndex())
     {
         ItemStack *held = playerInventory->getItemStack();
@@ -320,15 +349,13 @@ void GuiContainerCreative::handleMouseClick(Slot *slot, int_t slotId, int_t butt
         {
             if (button == 0)
             {
-                player->dropPlayerItem(held);
-                mc->playerController->sendPacketDropItem(held);
                 playerInventory->setItemStack(nullptr);
+                dropCreativeStack(held);
             }
             else if (button == 1)
             {
                 ItemStack *dropped = held->splitStack(1);
-                player->dropPlayerItem(dropped);
-                mc->playerController->sendPacketDropItem(dropped);
+                dropCreativeStack(dropped);
                 if (held->stackSize == 0)
                 {
                     delete held;
