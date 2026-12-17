@@ -57,3 +57,15 @@ void BlockEndPortalFrame::onBlockPlacedBy(World *world, int_t x, int_t y, int_t 
 	const int_t metadata = ((MathHelper::floor_double((double)(entityliving->rotationYaw * 4.0f / 360.0f) + 0.5) & 3) + 2) % 4;
 	world->setBlockMetadataWithNotify(x, y, z, metadata);
 }
+
+// Java 1.6.4 BlockEndPortalFrame.java:79-86.
+bool BlockEndPortalFrame::hasComparatorInputOverride()
+{
+	return true;
+}
+
+int_t BlockEndPortalFrame::getComparatorInputOverride(World *world, int_t x, int_t y, int_t z, int_t side)
+{
+	(void)side;
+	return isEnderEyeInserted(world->getBlockMetadata(x, y, z)) ? 15 : 0;
+}

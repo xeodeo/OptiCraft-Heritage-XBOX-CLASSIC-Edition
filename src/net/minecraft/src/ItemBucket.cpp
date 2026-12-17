@@ -99,11 +99,16 @@ bool ItemBucket::tryPlaceContainedLiquid(World* world, double px, double py, dou
     if (isFull <= 0) {
         return false;
     }
-    if (!world->isAirBlock(x, y, z) && world->getBlockMaterial(x, y, z)->isSolid()) {
+    (void)px; (void)py; (void)pz;
+    Material *material = world->getBlockMaterial(x, y, z);
+    const bool notSolid = !material->isSolid();
+    if (!world->isAirBlock(x, y, z) && !notSolid) {
         return false;
     }
     if (world->worldProvider->isHellWorld && isFull == Block::waterMoving->blockID) {
-        world->playSoundEffect(px + 0.5, py + 0.5, pz + 0.5, "random.fizz", 0.5f, 2.6f + world->rand.nextFloatDifference() * 0.8f);
+        // Java 1.6.4 ItemBucket.java:118: the fizz sounds at the block, not at the player.
+        world->playSoundEffect((double)((float)x + 0.5f), (double)((float)y + 0.5f), (double)((float)z + 0.5f),
+            "random.fizz", 0.5f, 2.6f + world->rand.nextFloatDifference() * 0.8f);
         for (int l = 0; l < 8; l++) {
             const double particleX = (double)x + Math::random();
             const double particleY = (double)y + Math::random();
@@ -111,6 +116,18 @@ bool ItemBucket::tryPlaceContainedLiquid(World* world, double px, double py, dou
             world->spawnParticle("largesmoke", particleX, particleY, particleZ, 0.0, 0.0, 0.0);
         }
     } else {
+        // Java 1.6.4 ItemBucket.java:131-133 (World.destroyBlock(..., true)): tall grass, flowers,
+        // torches... under the poured liquid break with their particles and drop, instead of
+        // being silently overwritten.
+        if (!world->multiplayerWorld && notSolid && !material->isLiquid()) {
+            const int_t oldId = world->getBlockId(x, y, z);
+            if (oldId > 0 && Block::blocksList[oldId] != nullptr) {
+                const int_t oldMeta = world->getBlockMetadata(x, y, z);
+                world->playAuxSFX(2001, x, y, z, oldId + (oldMeta << 12));
+                Block::blocksList[oldId]->dropBlockAsItem(world, x, y, z, oldMeta, 0);
+                world->setBlockWithNotify(x, y, z, 0);
+            }
+        }
         world->setBlockAndMetadataWithNotify(x, y, z, isFull, 0);
     }
     return true;

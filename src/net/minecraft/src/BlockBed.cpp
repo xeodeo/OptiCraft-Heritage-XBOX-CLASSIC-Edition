@@ -162,7 +162,12 @@ ChunkCoordinates *BlockBed::getNearestEmptyChunkCoordinates(World *world, int_t 
         {
             for (int_t i3 = i2; i3 <= k2; i3++)
             {
-                if (!world->isBlockNormalCube(l2, j - 1, i3) || !world->isAirBlock(l2, j, i3) || !world->isAirBlock(l2, j + 1, i3))
+                // Java 1.6.4 BlockBed.java:187-189: solid top below (slabs, upside-down stairs) and any
+                // non-opaque block at feet/head (carpet, snow layer, tall grass), not just air.
+                Material *feet = world->getBlockMaterial(l2, j, i3);
+                Material *head = world->getBlockMaterial(l2, j + 1, i3);
+                if (!world->doesBlockHaveSolidTopSurface(l2, j - 1, i3) || feet == nullptr || feet->isOpaque() ||
+                    head == nullptr || head->isOpaque())
                     continue;
                 if (l > 0)
                     l--;

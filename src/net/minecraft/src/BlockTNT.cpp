@@ -87,6 +87,8 @@ bool BlockTNT::blockActivated(World *world, int_t i, int_t j, int_t k, EntityPla
 	{
 		primeTnt(world, i, j, k, 1, entityplayer);
 		world->setBlockWithNotify(i, j, k, 0);
+		// Java 1.6.4 BlockTNT.java:76: lighting TNT wears the flint and steel like any other use.
+		held->damageItem(1, entityplayer);
 		return true;
 	}
 	return Block::blockActivated(world, i, j, k, entityplayer);

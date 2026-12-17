@@ -16,5 +16,9 @@ public:
 	int_t idDropped(int_t metadata, Random &random, int_t fortune) override;
 	void onBlockPlacedBy(World *world, int_t x, int_t y, int_t z, EntityLivingBase *entityliving) override;
 
+	// Java 1.6.4: a comparator reads 15 with an eye in the frame, 0 without.
+	bool hasComparatorInputOverride() override;
+	int_t getComparatorInputOverride(World *world, int_t x, int_t y, int_t z, int_t side) override;
+
 	static bool isEnderEyeInserted(int_t metadata);
 };

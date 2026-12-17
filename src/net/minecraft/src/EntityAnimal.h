@@ -22,6 +22,9 @@ public:
 	bool getCanSpawnHere() override;
 	int_t getTalkInterval() override { return 120; }
 	bool interact(EntityPlayer *entityplayer) override;
+	// Java 1.6.4 EntityAnimal.handleHealthUpdate(18): love hearts sent by a 1.6.4 server when an
+	// animal is fed (single player still draws them in interact()).
+	void handleHealthUpdate(byte_t state) override;
 
 	EntityAgeable *createChild(EntityAgeable *other) override { return spawnBabyAnimal(dynamic_cast<EntityAnimal *>(other)); }
 	virtual EntityAnimal *spawnBabyAnimal(EntityAnimal *mate);

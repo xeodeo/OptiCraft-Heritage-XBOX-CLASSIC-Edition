@@ -55,6 +55,7 @@
 #include "net/minecraft/src/AxisAlignedBB.h"
 #include "net/minecraft/src/BiomeGenBase.h"
 #include "net/minecraft/src/Block.h"
+#include "net/minecraft/src/BlockPistonExtension.h"
 #include "net/minecraft/src/Container.h"
 #include "net/minecraft/src/ChunkBlockMap.h"
 #include "net/minecraft/src/CreativeTabs.h"
@@ -1866,6 +1867,13 @@ void Minecraft::clickMiddleMouseButton()
         if (itemId == Block::grass->blockID) itemId = Block::dirt->blockID;
         if (itemId == Block::stairDouble->blockID) itemId = Block::stairSingle->blockID;
         if (itemId == Block::bedrock->blockID) itemId = Block::stone->blockID;
+    }
+    // Java 1.6.4 BlockPistonExtension.idPicked: the piston head picks its piston (sticky if
+    // meta bit 8); before, picking the head gave nothing.
+    if (itemId == Block::pistonExtension->blockID)
+    {
+        const int_t headMeta = theWorld->getBlockMetadata(objectMouseOver->blockX, objectMouseOver->blockY, objectMouseOver->blockZ);
+        itemId = (headMeta & 8) != 0 ? Block::pistonStickyBase->blockID : Block::pistonBase->blockID;
     }
 
     int_t metadata = 0;

@@ -6,6 +6,7 @@
 #include "Block.h"
 #include "BlockSilverfish.h"
 #include "EntityPlayer.h"
+#include "GameRules.h"
 #include "MathHelper.h"
 #include "World.h"
 #include "java/Arithmetic.h"
@@ -126,8 +127,23 @@ void EntitySilverfish::updatePlayerActionState()
 						const int_t z = JavaArithmetic::intAdd(originZ, dz);
 						if (Block::silverfish != nullptr && worldObj->getBlockId(x, y, z) == Block::silverfish->blockID)
 						{
-							worldObj->playAuxSFX(2001, x, y, z, Block::silverfish->blockID + (worldObj->getBlockMetadata(x, y, z) << 12));
-							worldObj->setBlockWithNotify(x, y, z, 0);
+							const int_t meta = worldObj->getBlockMetadata(x, y, z);
+							if (!worldObj->getGameRules().getGameRuleBooleanValue("mobGriefing"))
+							{
+								// Java 1.6.4 EntitySilverfish.java:99-109: with mobGriefing off the
+								// monster egg turns back into its plain block instead of breaking.
+								Block *plain = Block::stone;
+								if (meta == 1)
+									plain = Block::cobblestone;
+								if (meta == 2)
+									plain = Block::stoneBrick;
+								worldObj->setBlockWithNotify(x, y, z, plain->blockID);
+							}
+							else
+							{
+								worldObj->playAuxSFX(2001, x, y, z, Block::silverfish->blockID + (meta << 12));
+								worldObj->setBlockWithNotify(x, y, z, 0);
+							}
 							Block::silverfish->onBlockDestroyedByPlayer(worldObj, x, y, z, 0);
 							if (rand.nextBoolean())
 							{

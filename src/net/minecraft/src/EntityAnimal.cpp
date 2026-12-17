@@ -314,3 +314,24 @@ bool EntityAnimal::canMateWith(EntityAnimal *mate) const
 {
 	return mate != nullptr && mate != this && typeid(*mate) == typeid(*this) && isInLove() && mate->isInLove();
 }
+
+// Java 1.6.4 EntityAnimal.java:286-305.
+void EntityAnimal::handleHealthUpdate(byte_t state)
+{
+	if (state != 18)
+	{
+		EntityAgeable::handleHealthUpdate(state);
+		return;
+	}
+	for (int_t i = 0; i < 7; ++i)
+	{
+		const double motionX = rand.nextGaussian() * 0.02;
+		const double motionY = rand.nextGaussian() * 0.02;
+		const double motionZ = rand.nextGaussian() * 0.02;
+		worldObj->spawnParticle("heart",
+			posX + (double)(rand.nextFloat() * width * 2.0f) - (double)width,
+			posY + 0.5 + (double)(rand.nextFloat() * height),
+			posZ + (double)(rand.nextFloat() * width * 2.0f) - (double)width,
+			motionX, motionY, motionZ);
+	}
+}

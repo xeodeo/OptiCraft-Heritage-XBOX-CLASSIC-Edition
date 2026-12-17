@@ -12,6 +12,10 @@
 #include "World.h"
 #include "NewFeatures.h"
 #include "EntityHorse.h"
+#include "EnumMovingObjectType.h"
+#include "Material.h"
+#include "MovingObjectPosition.h"
+#include <memory>
 
 // LCE TU19 SpawnEggItem: the low 12 bits of the damage are the entity id and
 // the high bits carry extra data (horse type + 1 for the donkey and mule eggs).
@@ -113,6 +117,37 @@ bool ItemMonsterPlacer::onItemUse(ItemStack *stack, EntityPlayer *player, World 
         }
     }
     return true;
+}
+
+ItemStack *ItemMonsterPlacer::onItemRightClick(ItemStack *stack, World *world, EntityPlayer *player)
+{
+    // Java 1.6.4 ItemMonsterPlacer.java:75-110.
+    if (stack == nullptr || world == nullptr || player == nullptr || world->multiplayerWorld)
+        return stack;
+    std::unique_ptr<MovingObjectPosition> hit(getMovingObjectPositionFromPlayer(world, player, true));
+    if (hit == nullptr || hit->typeOfHit != EnumMovingObjectType::TILE)
+        return stack;
+    const int_t x = hit->blockX;
+    const int_t y = hit->blockY;
+    const int_t z = hit->blockZ;
+    if (!world->canMineBlock(player, x, y, z) || !player->canPlayerEdit(x, y, z, hit->sideHit, stack))
+        return stack;
+    if (world->getBlockMaterial(x, y, z) != Material::water)
+        return stack;
+    const int damage = stack->getItemDamage();
+    EntityHorse::s_eggForcedType = (eggEntityId(damage) == 100 && eggExtra(damage) > 0) ? eggExtra(damage) - 1 : -1;
+    Entity *spawned = spawnCreatureEntity(world, eggEntityId(damage), static_cast<double>(x), static_cast<double>(y),
+                                          static_cast<double>(z));
+    EntityHorse::s_eggForcedType = -1;
+    if (spawned != nullptr)
+    {
+        EntityLiving *namedMob = EntityLiving::asLiving(spawned);
+        if (namedMob != nullptr && stack->hasDisplayName())
+            namedMob->setCustomNameTag(stack->getDisplayName());
+        if (!player->capabilities.isCreativeMode)
+            --stack->stackSize;
+    }
+    return stack;
 }
 
 Entity *ItemMonsterPlacer::spawnCreatureEntity(World *world, int_t entityId, double x, double y, double z)
