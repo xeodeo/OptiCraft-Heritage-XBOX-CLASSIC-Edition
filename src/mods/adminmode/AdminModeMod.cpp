@@ -247,8 +247,10 @@ const char *const kNoFallEs[] = {"Paquete", "Cubo de agua"};
 const char *const kNoFallEn[] = {"Packet", "Water bucket"};
 // Fly: "Creative" sets the abilities (the client then reports flying=true, easy to catch);
 // "Wurst" (FlightHack) never touches the abilities and moves the player itself.
-const char *const kFlyEs[] = {"Creativo", "Wurst (sin habilidad)"};
-const char *const kFlyEn[] = {"Creative", "Wurst (no ability)"};
+// "Seguro" stays under sprinting speed: the 3DS server's anti-cheat flagged Wurst's
+// 0.6 blocks/tick as Speed (user 17-12), Killaura passed.
+const char *const kFlyEs[] = {"Creativo", "Wurst rapido", "Wurst seguro"};
+const char *const kFlyEn[] = {"Creative", "Wurst fast", "Wurst safe"};
 const char *const kReachN[] = {"4.5", "5", "6"};
 const float kReachF[] = {4.5f, 5.0f, 6.0f};
 const char *const kBuildEn[] = {"Pole", "Wall", "Floor"};
@@ -300,7 +302,7 @@ const ModuleDef kModules[COUNT] = {
     {"fastbreak", "FastBreak", "FastBreak", "Rompe bloques mas rapido y sin espera", "Breaks blocks faster with no delay", 2, 0, kFastEs, kFastEn, false},
     {"fastplace", "FastPlace", "FastPlace", "Pone bloques sin espera", "Places blocks with no delay", 0, 0, nullptr, nullptr, false},
     {"flood", "Flood", "Flood", "Repite un mensaje en el chat", "Repeats a chat message", 3, 1, kFloodN, kFloodN, false},
-    {"fly", "Fly", "Fly", "Volar (Creativo: A dos veces; Wurst: A sube, agachar baja). Anti-kick en servidor", "Flight (Creative: double A; Wurst: A up, sneak down). Anti-kick on servers", 2, 1, kFlyEs, kFlyEn, false},
+    {"fly", "Fly", "Fly", "Volar (Creativo: A dos veces; Wurst: A sube, agachar baja). Anti-kick en servidor", "Flight (Creative: double A; Wurst: A up, sneak down). Anti-kick on servers", 3, 2, kFlyEs, kFlyEn, false},
     {"forcefield", "Killaura", "Killaura", "Como Wurst: un objetivo cada vez, ritmo al azar, mirada solo en el paquete, para con menus", "Like Wurst: one target at a time, random rhythm, look only in the packet, pauses in menus", 3, 1, kTargetEs, kTargetEn, false},
     {"freecam", "Freecam", "Freecam", "Camara libre que atraviesa bloques; al apagar vuelves", "Free camera through blocks; switch off to return", 0, 0, nullptr, nullptr, false},
     {"fullbright", "FullBright", "FullBright", "Todo iluminado", "Everything lit", 0, 0, nullptr, nullptr, false},
@@ -2203,7 +2205,11 @@ void AdminModeMod::tickFly(EntityPlayerSP *p, int idx)
         const MovementInput *in = p->movementInput;
         const float fwd = in != nullptr ? in->moveForward : 0.0f;
         const float str = in != nullptr ? in->moveStrafe : 0.0f;
-        const double hSpeed = 0.6;
+        // Sprinting on the ground is ~0.28 blocks/tick; a server speed check allows a bit
+        // more for jumps, so the safe mode flies at 0.26 and climbs slower than a jump.
+        const bool safe = m_option[Fly] == 2;
+        const double hSpeed = safe ? 0.26 : 0.6;
+        const double vSpeed = safe ? 0.2 : 0.4;
         double mx = 0.0, mz = 0.0;
         const double len = std::sqrt((double)fwd * fwd + (double)str * str);
         if (len > 0.01)
@@ -2217,9 +2223,9 @@ void AdminModeMod::tickFly(EntityPlayerSP *p, int idx)
         p->motionZ = mz;
         p->motionY = 0.0;
         if (in != nullptr && in->jump)
-            p->motionY += 0.4;
+            p->motionY += vSpeed;
         if (in != nullptr && in->sneak)
-            p->motionY -= 0.4;
+            p->motionY -= vSpeed;
     }
 
     // Wurst anti-kick: the vanilla server kicks after 80 ticks floating unless it sees a
