@@ -38,6 +38,9 @@ GameRules::GameRules()
 	addGameRule("doMobLoot", "true");
 	addGameRule("doTileDrops", "true");
 	addGameRule("commandBlockOutput", "true");
+	// Java 1.6.4 GameRules: two new rules (audit 210).
+	addGameRule("naturalRegeneration", "true");
+	addGameRule("doDaylightCycle", "true");
 	// LCE host options (world creation > Game Options).
 	addGameRule("tntExplodes", "true");
 	addGameRule("pvp", "true");

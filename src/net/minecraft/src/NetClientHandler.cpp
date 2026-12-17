@@ -3,6 +3,7 @@
 #include "xbox/system/XboxWatchdog.h"
 #include "java/System.h"
 #include "NetClientHandler.h"
+#include "GameRules.h"
 #include "java/Arithmetic.h"
 #include <algorithm>
 #include <iostream>
@@ -1289,7 +1290,19 @@ void NetClientHandler::handleUpdateTime(Packet4UpdateTime* packet)
     if (packet == nullptr || mc == nullptr || mc->theWorld == nullptr)
         return;
     mc->theWorld->func_82738_a(packet->worldAge);
-    mc->theWorld->setWorldTime(packet->time);
+    // Java 1.6.4 WorldClient.setWorldTime: a negative time means the server has
+    // doDaylightCycle false; mirror the rule so the client clock stops too.
+    long_t time = packet->time;
+    if (time < 0)
+    {
+        time = -time;
+        mc->theWorld->getGameRules().setOrCreateGameRule("doDaylightCycle", "false");
+    }
+    else
+    {
+        mc->theWorld->getGameRules().setOrCreateGameRule("doDaylightCycle", "true");
+    }
+    mc->theWorld->setWorldTime(time);
 }
 
 void NetClientHandler::handleSpawnPosition(Packet6SpawnPosition* packet)

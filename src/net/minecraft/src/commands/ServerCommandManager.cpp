@@ -1792,6 +1792,15 @@ public:
 
 		Potion::initPotions();
 		EntityPlayer *target = getPlayer(sender, args[0]);
+		// Java 1.6.4 CommandEffect: "/effect <player> clear" removes every effect.
+		if (args[1] == "clear")
+		{
+			if (target->getActivePotionEffects().empty())
+				throw CommandException("commands.effect.failure.notActive.all", {target->username});
+			target->clearActivePotions();
+			notifyAdmins(sender, "commands.effect.success.removed.all", {target->username});
+			return;
+		}
 		const int effectId = parseIntWithMin(sender, args[1], 1);
 		int durationTicks = 600;
 		int durationSeconds = 30;

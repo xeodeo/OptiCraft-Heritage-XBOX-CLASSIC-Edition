@@ -1,5 +1,6 @@
 #include "Brain1165.h"
 #include "World.h"
+#include "GameRules.h"
 #include "mods/adminmode/AdminHooks.h"
 #include "DynamicLights.h"
 #include "EntityList.h"
@@ -6111,8 +6112,12 @@ void World::tick()
     {
         // Minecraft 1.2.5 no longer performs the Beta sleep-spawn pass here.
         // Sleeping advances directly to the next day and wakes every player.
-        const long_t nextDay = JavaArithmetic::longAdd(worldInfo->getWorldTime(), 24000LL);
-        worldInfo->setWorldTime(nextDay - nextDay % 24000LL);
+        // Java 1.6.4 WorldServer.tick: the skip to morning obeys doDaylightCycle.
+        if (getGameRules().getGameRuleBooleanValue("doDaylightCycle"))
+        {
+            const long_t nextDay = JavaArithmetic::longAdd(worldInfo->getWorldTime(), 24000LL);
+            worldInfo->setWorldTime(nextDay - nextDay % 24000LL);
+        }
         wakeUpAllPlayers();
     }
 
@@ -6216,7 +6221,10 @@ void World::tick()
 #endif
 
     worldInfo->incrementTotalWorldTime(totalTime);
-    worldInfo->setWorldTime(time);
+    // Java 1.6.4 WorldServer/WorldClient.tick: the day clock only runs with doDaylightCycle
+    // (a server sends it as a negative time, see NetClientHandler::handleUpdateTime).
+    if (getGameRules().getGameRuleBooleanValue("doDaylightCycle"))
+        worldInfo->setWorldTime(time);
     if (!multiplayerWorld && totalTime % 200LL == 0LL)
         increaseInhabitedTime(200LL);
 #if PLATFORM_PROFILE_RENDER_PHASES

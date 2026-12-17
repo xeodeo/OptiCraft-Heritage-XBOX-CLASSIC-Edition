@@ -7,6 +7,7 @@
 #include "ItemFood.h"
 #include "NBTTagCompound.h"
 #include "World.h"
+#include "GameRules.h"
 
 FoodStats::FoodStats() :
 	foodLevel(20),
@@ -46,12 +47,16 @@ void FoodStats::onUpdate(EntityPlayer *player)
 			foodLevel = std::max(foodLevel - 1, 0);
 	}
 
-	if (foodLevel >= 18 && player->shouldHeal())
+	// Java 1.6.4 FoodStats.onUpdate: healing obeys the naturalRegeneration rule and each half
+	// heart healed costs 3 exhaustion (1.5.2 healed for free).
+	if (player->worldObj->getGameRules().getGameRuleBooleanValue("naturalRegeneration") &&
+	    foodLevel >= 18 && player->shouldHeal())
 	{
 		++foodTimer;
 		if (foodTimer >= 80)
 		{
 			player->heal(1);
+			addExhaustion(3.0f);
 			foodTimer = 0;
 		}
 	}
