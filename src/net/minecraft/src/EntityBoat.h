@@ -62,4 +62,16 @@ private:
 	double velocityX;       // field_9388_j
 	double velocityY;       // field_9387_k
 	double velocityZ;       // field_9386_l
+	// Java 1.6.4 EntityBoat.speedMultiplier (EntityBoat.java:7): paddling
+	// power that grows to 0.35 while the boat speeds up and decays back to
+	// 0.07, so a boat starts slow and gains speed while you keep pressing
+	// forward. Not saved: Java does not write it to NBT either.
+	double speedMultiplier = 0.07;
+	// Java 1.6.4 EntityBoat.field_70279_a (EntityBoat.java:6, set from
+	// NetClientHandler.handleAttachEntity:620-631). On a server the client
+	// only interpolates a boat someone else rides; once this client's own
+	// player gets in, it runs the boat physics itself (prediction) and only
+	// takes the server position when it is more than a block away. It stays
+	// in that mode after getting out, as in Java, until another player boards.
+	bool interpolateFromServer = true;
 };

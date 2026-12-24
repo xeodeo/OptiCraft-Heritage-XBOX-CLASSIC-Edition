@@ -8,7 +8,9 @@
 
 #include "AxisAlignedBB.h"
 #include "Block.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
+#include "EntityPlayerSP.h"
 #include "Item.h"
 #include "MathHelper.h"
 #include "NBTTagCompound.h"
@@ -148,12 +150,30 @@ void EntityBoat::performHurtAnimation()
 
 void EntityBoat::setPositionAndRotation2(double d, double d1, double d2, float f, float f1, int_t i)
 {
+	// Java 1.6.4 EntityBoat.java:108-128.
+	if (interpolateFromServer)
+	{
+		boatTicks = i + 5;
+	}
+	else
+	{
+		// This client drives the boat: small server corrections are ignored
+		// so its own prediction does not stutter; a real jump (> 1 block,
+		// e.g. the server stopped it) snaps over 3 ticks.
+		const double dx = d - posX;
+		const double dy = d1 - posY;
+		const double dz = d2 - posZ;
+		if (!(dx * dx + dy * dy + dz * dz > 1.0))
+		{
+			return;
+		}
+		boatTicks = 3;
+	}
 	boatX = d;
 	boatY = d1;
 	boatZ = d2;
 	boatYaw = (double)f;
 	boatPitch = (double)f1;
-	boatTicks = i + 4;
 	motionX = velocityX;
 	motionY = velocityY;
 	motionZ = velocityZ;
@@ -193,7 +213,9 @@ void EntityBoat::onUpdate()
 		}
 	}
 	const double horizontalSpeed = JavaMath::sqrt(motionX * motionX + motionZ * motionZ);
-	if (horizontalSpeed > 0.15)
+	// Java 1.6.4 EntityBoat.java:187 (and 1.5.2): splash only above 0.2625.
+	// The old 0.15 came from Beta and threw spray at walking pace.
+	if (horizontalSpeed > 0.26249999999999996)
 	{
 #if PLATFORM_FLOAT_ENTITY_CORE_MATH
 		const float directionRadians = rotationYaw * 3.1415927f / 180.0f;
@@ -222,7 +244,17 @@ void EntityBoat::onUpdate()
 		}
 	}
 
-	if (worldObj->multiplayerWorld)
+	// Java 1.6.4 NetClientHandler.handleAttachEntity:620-631: the local
+	// player (or split screen player 2, also an EntityPlayerSP) boarding
+	// switches to prediction, any other rider back to interpolation. That is
+	// also what makes the boat move on 1.9+ servers through the translator,
+	// which no longer move a boat ridden by a player and wait for this
+	// client's position (EntityClientPlayerMP sends it as Vehicle Move).
+	if (worldObj->multiplayerWorld && riddenByEntity != nullptr)
+	{
+		interpolateFromServer = dynamic_cast<EntityPlayerSP *>(riddenByEntity) == nullptr;
+	}
+	if (worldObj->multiplayerWorld && interpolateFromServer)
 	{
 		if (boatTicks > 0)
 		{
@@ -269,16 +301,54 @@ void EntityBoat::onUpdate()
 		}
 		motionY += 0.0070000002160668373;
 	}
+	// Java 1.6.4 EntityBoat.java:236-268. The rider steers with moveForward
+	// (stick/W forward only, there is no reverse) towards where he looks, and
+	// speedMultiplier ramps the push from 0.07 up to 0.35. The port used to
+	// add rider->motion * 0.2 clamped per axis to 0.4 (Beta physics, older
+	// than 1.5.2), which made the boat faster on diagonals and let you back up.
+	// The local player's moveForward comes from MovementInputFromOptions, so
+	// the Xbox pad (player 1 and split screen player 2) drives it the same as
+	// a horse. Only the local world runs this: on a server the boat position
+	// comes from the server, which reads our Packet27 (EntityClientPlayerMP).
 	if (riddenByEntity != nullptr)
 	{
-		motionX += riddenByEntity->motionX * 0.2;
-		motionZ += riddenByEntity->motionZ * 0.2;
+		if (EntityLivingBase *rider = dynamic_cast<EntityLivingBase *>(riddenByEntity))
+		{
+			const double forward = (double)rider->moveForward;
+			if (forward > 0.0)
+			{
+				const double yawRadians = (double)(riddenByEntity->rotationYaw * 3.1415927f / 180.0f);
+				const double dirX = -JavaMath::sin(yawRadians);
+				const double dirZ = JavaMath::cos(yawRadians);
+				motionX += dirX * speedMultiplier * 0.05000000074505806;
+				motionZ += dirZ * speedMultiplier * 0.05000000074505806;
+			}
+		}
 	}
-	double maxSpeed = 0.40000000000000002;
-	if (motionX < -maxSpeed) motionX = -maxSpeed;
-	if (motionX >  maxSpeed) motionX =  maxSpeed;
-	if (motionZ < -maxSpeed) motionZ = -maxSpeed;
-	if (motionZ >  maxSpeed) motionZ =  maxSpeed;
+	double newSpeed = JavaMath::sqrt(motionX * motionX + motionZ * motionZ);
+	if (newSpeed > 0.35)
+	{
+		const double scale = 0.35 / newSpeed;
+		motionX *= scale;
+		motionZ *= scale;
+		newSpeed = 0.35;
+	}
+	if (newSpeed > horizontalSpeed && speedMultiplier < 0.35)
+	{
+		speedMultiplier += (0.35 - speedMultiplier) / 35.0;
+		if (speedMultiplier > 0.35)
+		{
+			speedMultiplier = 0.35;
+		}
+	}
+	else
+	{
+		speedMultiplier -= (speedMultiplier - 0.07) / 35.0;
+		if (speedMultiplier < 0.07)
+		{
+			speedMultiplier = 0.07;
+		}
+	}
 	if (onGround)
 	{
 		motionX *= 0.5;
@@ -350,31 +420,37 @@ void EntityBoat::onUpdate()
 	rotationYaw = (float)((double)rotationYaw + d13);
 #endif
 	setRotation(rotationYaw, rotationPitch);
-	const auto& list = worldObj->getEntitiesWithinAABBExcludingEntity(this, boundingBox->expand(0.20000000298023224, 0.0, 0.20000000298023224));
-	if (list.size() > 0)
+	// Java 1.6.4 EntityBoat.java:300-327 runs this part only on the server
+	// (!isRemote): pushing other boats, breaking snow and dropping a dead
+	// rider. A client predicting its own boat on a server must not do them.
+	if (!worldObj->multiplayerWorld)
 	{
-		for (size_t j2 = 0; j2 < list.size(); j2++)
+		const auto& list = worldObj->getEntitiesWithinAABBExcludingEntity(this, boundingBox->expand(0.20000000298023224, 0.0, 0.20000000298023224));
+		if (list.size() > 0)
 		{
-			Entity *entity = list[j2];
-			if (entity != riddenByEntity && entity->canBePushed() && dynamic_cast<EntityBoat*>(entity) != nullptr)
+			for (size_t j2 = 0; j2 < list.size(); j2++)
 			{
-				entity->applyEntityCollision(this);
+				Entity *entity = list[j2];
+				if (entity != riddenByEntity && entity->canBePushed() && dynamic_cast<EntityBoat*>(entity) != nullptr)
+				{
+					entity->applyEntityCollision(this);
+				}
 			}
 		}
-	}
-	for (int k1 = 0; k1 < 4; k1++)
-	{
-		int l1 = MathHelper::floor_double(posX + ((double)(k1 % 2) - 0.5) * 0.80000000000000004);
-		int i2 = MathHelper::floor_double(posY);
-		int j2 = MathHelper::floor_double(posZ + ((double)(k1 / 2) - 0.5) * 0.80000000000000004);
-		if (worldObj->getBlockId(l1, i2, j2) == Block::snow->blockID)
+		for (int k1 = 0; k1 < 4; k1++)
 		{
-			worldObj->setBlockWithNotify(l1, i2, j2, 0);
+			int l1 = MathHelper::floor_double(posX + ((double)(k1 % 2) - 0.5) * 0.80000000000000004);
+			int i2 = MathHelper::floor_double(posY);
+			int j2 = MathHelper::floor_double(posZ + ((double)(k1 / 2) - 0.5) * 0.80000000000000004);
+			if (worldObj->getBlockId(l1, i2, j2) == Block::snow->blockID)
+			{
+				worldObj->setBlockWithNotify(l1, i2, j2, 0);
+			}
 		}
-	}
-	if (riddenByEntity != nullptr && riddenByEntity->isDead)
-	{
-		riddenByEntity = nullptr;
+		if (riddenByEntity != nullptr && riddenByEntity->isDead)
+		{
+			riddenByEntity = nullptr;
+		}
 	}
 }
 

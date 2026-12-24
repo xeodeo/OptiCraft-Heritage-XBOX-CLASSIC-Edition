@@ -22,6 +22,7 @@
 #include "EntityItem.h"
 #include "EntityIronGolem.h"
 #include "EntityLiving.h"
+#include "EntityLivingBase.h"
 #include "EntityPlayer.h"
 #include "InventoryPlayer.h"
 #include "Item.h"
@@ -425,8 +426,36 @@ void EntityMinecart::onUpdate()
 			d10 = -d10;
 		}
 		double d13 = JavaMath::sqrt(motionX * motionX + motionZ * motionZ);
+		// Java 1.6.4 EntityMinecart.java:375-377: track speed capped at 2.0.
+		if (d13 > 2.0)
+			d13 = 2.0;
 		motionX = (d13 * d9)  / d11;
 		motionZ = (d13 * d10) / d11;
+
+		// Java 1.6.4 EntityMinecart.java:381-392: pressing forward (stick/W)
+		// while sitting in a cart that is (almost) stopped gives it a 0.1
+		// push towards where the rider looks, and a powered rail that is off
+		// does not brake it that tick. The port had no rider input at all, so
+		// a stopped cart could only be pushed from outside. Local world only:
+		// on a server the cart comes from the server, which reads Packet27.
+		if (riddenByEntity != nullptr)
+		{
+			if (EntityLivingBase *rider = dynamic_cast<EntityLivingBase *>(riddenByEntity))
+			{
+				if ((double)rider->moveForward > 0.0)
+				{
+					const double yawRadians = (double)(riddenByEntity->rotationYaw * 3.1415927f / 180.0f);
+					const double dirX = -JavaMath::sin(yawRadians);
+					const double dirZ = JavaMath::cos(yawRadians);
+					if (motionX * motionX + motionZ * motionZ < 0.01)
+					{
+						motionX += dirX * 0.1;
+						motionZ += dirZ * 0.1;
+						flag2 = false;
+					}
+				}
+			}
+		}
 
 		if (flag2)
 		{
