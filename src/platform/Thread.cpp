@@ -32,8 +32,6 @@ bool PlatformThread::start(Entry entry, void* argument, std::size_t stackSize, i
     handle_ = static_cast<std::uintptr_t>(thread);
     return true;
 }
-bool PlatformThread::setPriority(int) { return false; }
-
 void PlatformThread::join()
 {
     if (!joinable() || isCurrent()) return;
@@ -161,8 +159,6 @@ bool PlatformThread::start(Entry entry, void* argument, std::size_t stackSize,
     return true;
 }
 
-bool PlatformThread::setPriority(int) { return false; }
-
 void PlatformThread::join()
 {
     if (!joinable() || isCurrent())
@@ -231,20 +227,6 @@ bool PlatformThread::start(Entry entry, void* argument, std::size_t, int priorit
     }
 }
 void PlatformThread::join() { if (joinable() && !isCurrent()) impl_->thread.join(); }
-bool PlatformThread::setPriority(int priority)
-{
-#if defined(_WIN32)
-    if (!joinable())
-        return false;
-    const int level = priority < 64 ? THREAD_PRIORITY_BELOW_NORMAL
-                    : priority > 64 ? THREAD_PRIORITY_ABOVE_NORMAL
-                                    : THREAD_PRIORITY_NORMAL;
-    return SetThreadPriority(static_cast<HANDLE>(impl_->thread.native_handle()), level) != 0;
-#else
-    (void)priority;
-    return false;
-#endif
-}
 bool PlatformThread::joinable() const { return impl_ && impl_->thread.joinable(); }
 bool PlatformThread::isCurrent() const { return joinable() && impl_->thread.get_id() == std::this_thread::get_id(); }
 std::uintptr_t PlatformThread::currentId() { return std::hash<std::thread::id>()(std::this_thread::get_id()); }

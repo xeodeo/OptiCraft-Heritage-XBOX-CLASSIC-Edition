@@ -17,10 +17,6 @@ public:
                int priority = 64, std::uintptr_t affinityMask = 0);
     void join();
     bool joinable() const;
-    // Changes a running thread's priority from another thread (same scale as
-    // start(): 64 normal, lower below normal, higher above). Returns false where
-    // the platform has no way to do it; the thread keeps its old priority then.
-    bool setPriority(int priority);
     bool isCurrent() const;
 
     // Identity of the calling thread, for code that has to tell two threads

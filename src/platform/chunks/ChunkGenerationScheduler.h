@@ -66,7 +66,6 @@ public:
     // Chunk coordinate the worker orders its queue around (PLATFORM_ASYNC_NEAREST_FIRST).
     void setFocus(int_t chunkX, int_t chunkZ);
     bool popResult(Result& out);
-    void balanceWorkerPriority();
     void complete(int_t x, int_t z);
     bool isWorkingOn(int_t x, int_t z) const;
     void queueSizes(int_t& pending, int_t& completed) const;
