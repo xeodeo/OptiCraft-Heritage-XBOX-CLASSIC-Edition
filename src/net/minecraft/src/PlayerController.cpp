@@ -65,6 +65,17 @@ bool PlayerController::sendBlockRemoved(int_t i, int_t j, int_t k, int_t)
 	World::PlayerEditMarkScope editScope(world);
 	world->playAuxSFX(2001, i, j, k, block->blockID + (world->getBlockMetadata(i, j, k) << 12));
 	int_t i1 = world->getBlockMetadata(i, j, k);
+	// Java 1.6.4 ItemInWorldManager.removeBlock:158-170 calls onBlockHarvested
+	// before the block goes. It is a server-side call (the 1.6.4 client's
+	// PlayerControllerMP never makes it), so only the local world gets it; on a
+	// server ours is just a prediction and the server does the real thing.
+	// What it does in creative: breaking a bed's head or a door's top removes
+	// the other half first, so that half's neighbour check does not drop the
+	// item; a skull gets meta | 8 so onBlockRemoval does not drop it; a piston
+	// head takes its base along. The port never called it before, so creative
+	// dropped beds, doors, skulls and pistons.
+	if (!world->multiplayerWorld && mc->thePlayer != nullptr)
+		block->onBlockHarvested(world, i, j, k, i1, mc->thePlayer);
 	bool flag = world->setBlockWithNotify(i, j, k, 0);
 	if (flag)
 		block->onBlockDestroyedByPlayer(world, i, j, k, i1);

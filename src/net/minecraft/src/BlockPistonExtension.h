@@ -10,6 +10,7 @@ public:
     void getPistonExtensionState(int_t i);
     void getPistonExtensionFacing();
     void onBlockRemoval(World *world, int_t i, int_t j, int_t k) override;
+    void onBlockHarvested(World *world, int_t x, int_t y, int_t z, int_t metadata, EntityPlayer *player) override;
     int_t getBlockTextureFromSideAndMetadata(int_t i, int_t j) override;
     int_t getRenderType() override;
     bool isOpaqueCube() override;

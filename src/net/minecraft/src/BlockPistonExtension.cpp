@@ -6,6 +6,7 @@
 #include "BlockPistonBase.h"
 #include "Block.h"
 #include "AxisAlignedBB.h"
+#include "EntityPlayer.h"
 
 BlockPistonExtension::BlockPistonExtension(int_t i, int_t j)
     : Block(i, j, Material::piston)
@@ -17,6 +18,25 @@ BlockPistonExtension::BlockPistonExtension(int_t i, int_t j)
 
 void BlockPistonExtension::getPistonExtensionState(int_t i) { pistonState = i; }
 void BlockPistonExtension::getPistonExtensionFacing()          { pistonState = -1; }
+
+// Java 1.6.4 BlockPistonExtension.java:24-34. Breaking the head in creative
+// takes the base away first, quietly. Without it onBlockRemoval below finds an
+// extended base behind the head and drops it as an item, so creative players
+// got a free piston and the base vanished anyway.
+void BlockPistonExtension::onBlockHarvested(World *world, int_t x, int_t y, int_t z, int_t metadata, EntityPlayer *player)
+{
+    if (player != nullptr && player->capabilities.isCreativeMode)
+    {
+        const int_t dir = getDirectionMeta(metadata);
+        const int_t bx = x - PistonBlockTextures::deltaX[dir];
+        const int_t by = y - PistonBlockTextures::deltaY[dir];
+        const int_t bz = z - PistonBlockTextures::deltaZ[dir];
+        const int_t baseId = world->getBlockId(bx, by, bz);
+        if (baseId == Block::pistonBase->blockID || baseId == Block::pistonStickyBase->blockID)
+            world->setBlockWithNotify(bx, by, bz, 0);
+    }
+    Block::onBlockHarvested(world, x, y, z, metadata, player);
+}
 
 void BlockPistonExtension::onBlockRemoval(World *world, int_t i, int_t j, int_t k)
 {
