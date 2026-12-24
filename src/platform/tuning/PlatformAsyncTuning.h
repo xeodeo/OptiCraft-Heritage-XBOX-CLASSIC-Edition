@@ -42,9 +42,16 @@
 #      define PLATFORM_ASYNC_GENERATION_QUEUE_LIMIT        16
 #      define PLATFORM_ASYNC_GENERATION_REQUESTS_PER_TICK  4
 #      define PLATFORM_ASYNC_GENERATION_PUBLISH_PER_TICK   4
+// Below normal: the Xbox has one core and a 20 ms quantum, so a worker at the
+// main thread's priority took whole quanta in the middle of frames (a column is
+// ~100 ms of biomes/noise/caves) and every one showed up as a 20-60 ms hitch
+// with no phase of the frame to blame (netlog 24-12). Below normal it runs in
+// the time the frame leaves free; ChunkGenerationScheduler raises it back to
+// normal while a column has waited too long, so it can never starve.
 #      ifndef PLATFORM_ASYNC_GENERATION_THREAD_PRIORITY
-#        define PLATFORM_ASYNC_GENERATION_THREAD_PRIORITY    64
+#        define PLATFORM_ASYNC_GENERATION_THREAD_PRIORITY    63
 #      endif
+#      define PLATFORM_ASYNC_GENERATION_STARVE_MS          100
 #      define PLATFORM_ASYNC_GENERATION_AFFINITY_MASK      0
 #      define PLATFORM_ASYNC_ISOLATED_BIOME_SOURCE         1
 #      define PLATFORM_ASYNC_GENERATION_REQUESTS_PER_FRAME 4

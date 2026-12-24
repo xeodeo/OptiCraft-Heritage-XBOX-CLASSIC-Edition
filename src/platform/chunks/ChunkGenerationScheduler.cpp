@@ -37,6 +37,10 @@ struct ChunkGenerationScheduler::Impl
     PlatformThread thread;
     std::atomic<long_t> workerTimeNs{0};
     const char* volatile workerState = "idle";
+    // When the worker took the column it is on (0 while it waits for work);
+    // the main thread reads it to spot a below-normal worker that gets no CPU.
+    std::atomic<long_t> itemStartNs{0};
+    long_t boostedItemNs = 0;   // main thread only: item that got the boost
 };
 
 std::uint64_t ChunkGenerationScheduler::key(int_t x, int_t z)
@@ -186,9 +190,33 @@ void ChunkGenerationScheduler::setFocus(int_t chunkX, int_t chunkZ)
     impl_->focusZ.store(chunkZ, std::memory_order_relaxed);
 }
 
+void ChunkGenerationScheduler::balanceWorkerPriority()
+{
+#if PLATFORM_ASYNC_CHUNK_GENERATION && defined(PLATFORM_ASYNC_GENERATION_STARVE_MS)
+    // Below-normal worker (see PlatformAsyncTuning.h): if the main thread never
+    // leaves a gap, the column in hand would wait forever, so after STARVE_MS on
+    // the same column it runs at normal priority until that column is done.
+    const long_t started = impl_->itemStartNs.load(std::memory_order_relaxed);
+    if (impl_->boostedItemNs != 0)
+    {
+        if (started != impl_->boostedItemNs)
+        {
+            impl_->thread.setPriority(PLATFORM_ASYNC_GENERATION_THREAD_PRIORITY);
+            impl_->boostedItemNs = 0;
+        }
+        return;
+    }
+    if (started != 0 &&
+        System::nanoTime() - started > static_cast<long_t>(PLATFORM_ASYNC_GENERATION_STARVE_MS) * 1000000LL &&
+        impl_->thread.setPriority(64))
+        impl_->boostedItemNs = started;
+#endif
+}
+
 bool ChunkGenerationScheduler::popResult(Result& out)
 {
 #if PLATFORM_ASYNC_CHUNK_GENERATION
+    balanceWorkerPriority();
     std::lock_guard<std::mutex> guard(impl_->mutex);
     if (impl_->results.empty())
         return false;
@@ -278,6 +306,7 @@ void ChunkGenerationScheduler::runWorker()
             // thread leaves behind, so a 1 ms poll spent a large share of that
             // gap deciding it had nothing to do; dispatch() now wakes it.
             std::unique_lock<std::mutex> lock(impl_->mutex);
+            impl_->itemStartNs.store(0, std::memory_order_relaxed);
             impl_->wake.wait(lock, [this]()
             {
                 return impl_->stop.load(std::memory_order_relaxed) || !impl_->worker.empty();
@@ -319,6 +348,7 @@ void ChunkGenerationScheduler::runWorker()
         {
             impl_->workerState = "generating";
             const long_t stepStartNs = System::nanoTime();
+            impl_->itemStartNs.store(stepStartNs, std::memory_order_relaxed);
 
         if (impl_->regionLoader != nullptr)
         {
