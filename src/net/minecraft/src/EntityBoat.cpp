@@ -250,9 +250,12 @@ void EntityBoat::onUpdate()
 	// also what makes the boat move on 1.9+ servers through the translator,
 	// which no longer move a boat ridden by a player and wait for this
 	// client's position (EntityClientPlayerMP sends it as Vehicle Move).
-	if (worldObj->multiplayerWorld && riddenByEntity != nullptr)
+	// An empty boat goes back to the server's position too: otherwise, after
+	// getting out, it would keep ignoring small corrections and drift.
+	if (worldObj->multiplayerWorld)
 	{
-		interpolateFromServer = dynamic_cast<EntityPlayerSP *>(riddenByEntity) == nullptr;
+		interpolateFromServer = riddenByEntity == nullptr ||
+			dynamic_cast<EntityPlayerSP *>(riddenByEntity) == nullptr;
 	}
 	if (worldObj->multiplayerWorld && interpolateFromServer)
 	{
