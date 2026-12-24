@@ -3969,6 +3969,12 @@ void World::scheduleBlockUpdate(int x, int y, int z, int blockId, int delay)
     func_82740_a(x, y, z, blockId, delay, 0);
 }
 
+// This is Java 1.6.4 WorldServer.isBlockTickScheduledThisTick (WorldServer.java:268),
+// used by BlockRedstoneLogic.java:112 and BlockComparator.java:128. 1.6.4 only
+// renamed 1.5.2's isBlockTickScheduled: both look in the list of ticks due this
+// tick that have not run yet (field_94579_S / pendingTickListEntriesThisTick;
+// TickUpdates nulls each entry as it runs it, as Java's iterator removes it).
+// Audit 210 point 6 was this rename; repeater/comparator timing already matches.
 bool World::isBlockTickScheduled(int_t x, int_t y, int_t z, int_t blockId)
 {
 	NextTickListEntry probe(x, y, z, blockId);
