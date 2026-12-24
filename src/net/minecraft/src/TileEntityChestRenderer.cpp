@@ -1,6 +1,7 @@
 #include "TileEntityChestRenderer.h"
 
 #include <cmath>
+#include <ctime>
 
 #include "BlockChest.h"
 #include "ModelChest.h"
@@ -10,8 +11,13 @@
 #include "platform/RenderAPI.h"
 
 TileEntityChestRenderer::TileEntityChestRenderer()
-    : chestModel(new ModelChest()), largeChestModel(new ModelLargeChest())
+    : chestModel(new ModelChest()), largeChestModel(new ModelLargeChest()), isChristmas(false)
 {
+    // Same check as Java (Calendar month 12, day 24-26), with the console's local clock.
+    const std::time_t t = std::time(nullptr);
+    const std::tm *now = std::localtime(&t);
+    if (now != nullptr && now->tm_mon + 1 == 12 && now->tm_mday >= 24 && now->tm_mday <= 26)
+        isChristmas = true;
 }
 
 TileEntityChestRenderer::~TileEntityChestRenderer()
@@ -51,6 +57,8 @@ bool TileEntityChestRenderer::renderTileEntityChestParts(TileEntityChest *chest,
         model = chestModel;
         if (chest->func_98041_l() == 1)
             bindTextureByName("/item/chests/trap_small.png");
+        else if (isChristmas)
+            bindTextureByName("/item/xmaschest.png");
         else
             bindTextureByName("/item/chest.png");
     }
@@ -59,6 +67,8 @@ bool TileEntityChestRenderer::renderTileEntityChestParts(TileEntityChest *chest,
         model = largeChestModel;
         if (chest->func_98041_l() == 1)
             bindTextureByName("/item/chests/trap_large.png");
+        else if (isChristmas)
+            bindTextureByName("/item/largexmaschest.png");
         else
             bindTextureByName("/item/largechest.png");
     }
