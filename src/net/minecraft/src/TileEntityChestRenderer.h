@@ -22,4 +22,7 @@ private:
 	bool renderTileEntityChestParts(TileEntityChest *chest, double x, double y, double z, float partialTick, bool renderStaticPart, bool renderDynamicPart);
 	ModelChest *chestModel;
 	ModelChest *largeChestModel;
+	// Java 1.5.2/1.6.4: presents texture from 24 to 26 December, decided once
+	// when the renderer is built (TileEntityChestRenderer.java:13).
+	bool isChristmas;
 };
