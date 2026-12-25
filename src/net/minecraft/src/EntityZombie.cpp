@@ -46,7 +46,8 @@ EntityZombie::EntityZombie(World *world)
 
 	getNavigator()->setBreakDoors(true);
 	tasks.addTask(0, new EntityAISwimming(this));
-	tasks.addTask(1, new EntityAIBreakDoor(this));
+	// Java 1.7.10: the door-breaking task (priority 1) is added by setCanBreakDoors.
+	breakDoorTask.reset(new EntityAIBreakDoor(this));
 	tasks.addTask(2, new EntityAIAttackOnCollide(this, typeid(EntityPlayer), moveSpeed, false));
 	tasks.addTask(3, new EntityAIAttackOnCollide(this, typeid(EntityVillager), moveSpeed, true));
 	tasks.addTask(4, new EntityAIMoveTwardsRestriction(this, moveSpeed));
@@ -62,6 +63,26 @@ EntityZombie::EntityZombie(World *world)
 
 EntityZombie::~EntityZombie()
 {
+}
+
+void EntityZombie::setCanBreakDoors(bool value)
+{
+	if (breakDoors == value)
+		return;
+	breakDoors = value;
+	// The task stays owned by the zombie (ownsAction = false) so it can be removed and re-added.
+	if (value)
+		tasks.addTask(1, breakDoorTask.get(), false);
+	else
+		tasks.removeTask(breakDoorTask.get());
+}
+
+int_t EntityZombie::getExperiencePoints(EntityPlayer *player)
+{
+	// Java 1.7.10 EntityZombie.java:123-130: baby zombies give 2.5x experience.
+	if (isChild())
+		experienceValue = static_cast<int_t>(static_cast<float>(experienceValue) * 2.5f);
+	return EntityMob::getExperiencePoints(player);
 }
 
 void EntityZombie::entityInit()
@@ -406,6 +427,8 @@ void EntityZombie::onSpawnWithEgg(EntityLivingData &data)
 		}
 	}
 
+	// Java 1.7.10 EntityZombie.java:407: 10 % x regional tension break doors (leaders always).
+	setCanBreakDoors(rand.nextFloat() < tension * 0.1f);
 	addRandomArmor();
 	enchantEquipment();
 	tryHalloweenPumpkin();
@@ -427,6 +450,7 @@ void EntityZombie::onSpawnWithEgg(EntityLivingData &data)
 			chance->applyModifier(AttributeModifier("Leader zombie bonus", rand.nextDouble() * 0.25 + 0.5, 0));
 		if (AttributeInstance *health = getEntityAttribute(SharedMonsterAttributes::maxHealth))
 			health->applyModifier(AttributeModifier("Leader zombie bonus", rand.nextDouble() * 3.0 + 1.0, 2));
+		setCanBreakDoors(true);
 	}
 }
 
@@ -545,6 +569,7 @@ void EntityZombie::writeEntityToNBT(NBTTagCompound *tag)
 		tag->setBoolean("IsVillager", true);
 	}
 	tag->setInteger("ConversionTime", isConverting() ? conversionTime : -1);
+	tag->setBoolean("CanBreakDoors", canBreakDoors());
 }
 
 void EntityZombie::readEntityFromNBT(NBTTagCompound *tag)
@@ -562,4 +587,5 @@ void EntityZombie::readEntityFromNBT(NBTTagCompound *tag)
 	{
 		startConversion(tag->getInteger("ConversionTime"));
 	}
+	setCanBreakDoors(tag->getBoolean("CanBreakDoors"));
 }

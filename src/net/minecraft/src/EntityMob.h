@@ -15,6 +15,8 @@ public:
 	explicit EntityMob(World *world);
 
 	bool isMob() const override { return true; }
+	// Java 1.7.10 EntityMob.java:171 (func_146066_aG): baby hostile mobs drop loot and experience.
+	bool shouldDropExperience() override { return true; }
 	void onLivingUpdate() override;
 	void onUpdate() override;
 	bool attackEntityFrom(Entity *entity, float damage) override;

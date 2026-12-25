@@ -388,7 +388,9 @@ void EntityWither::destroyBlocksAround()
 					const int_t z = baseZ + dz;
 					const int_t id = worldObj->getBlockId(x, y, z);
 					if (id <= 0 || id == Block::bedrock->blockID || id == Block::endPortal->blockID ||
-						id == Block::endPortalFrame->blockID)
+						id == Block::endPortalFrame->blockID ||
+						// Java 1.7.10 EntityWither.java:297: command blocks are no longer broken.
+						(Block::commandBlock != nullptr && id == Block::commandBlock->blockID))
 						continue;
 					Block *block = Block::blocksList[id];
 					if (block == nullptr)

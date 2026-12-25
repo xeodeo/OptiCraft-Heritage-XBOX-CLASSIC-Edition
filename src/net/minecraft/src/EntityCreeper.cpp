@@ -16,7 +16,9 @@
 #include "EntityPlayer.h"
 #include "EntitySkeleton.h"
 #include "DamageSource.h"
+#include "InventoryPlayer.h"
 #include "Item.h"
+#include "ItemStack.h"
 #include "NBTTagCompound.h"
 #include "World.h"
 #include "GameRules.h"
@@ -49,6 +51,7 @@ void EntityCreeper::entityInit()
 	EntityMob::entityInit();
 	dataWatcher->addObject(16, (byte_t)-1);
 	dataWatcher->addObject(17, (byte_t)0);
+	dataWatcher->addObject(18, (byte_t)0);
 }
 
 void EntityCreeper::fall(float dist)
@@ -68,6 +71,7 @@ void EntityCreeper::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 	}
 	nbttagcompound->setShort("Fuse", static_cast<short_t>(fuseTime));
 	nbttagcompound->setByte("ExplosionRadius", static_cast<byte_t>(explosionRadius));
+	nbttagcompound->setBoolean("ignited", isIgnited());
 }
 
 void EntityCreeper::readEntityFromNBT(NBTTagCompound *nbttagcompound)
@@ -78,6 +82,8 @@ void EntityCreeper::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 		fuseTime = nbttagcompound->getShort("Fuse");
 	if (nbttagcompound->hasKey("ExplosionRadius"))
 		explosionRadius = nbttagcompound->getByte("ExplosionRadius");
+	if (nbttagcompound->getBoolean("ignited"))
+		ignite();
 }
 
 void EntityCreeper::onUpdate()
@@ -85,7 +91,10 @@ void EntityCreeper::onUpdate()
 	if (isEntityAlive())
 	{
 		lastActiveTime = timeSinceIgnited;
+		if (isIgnited())
+			setCreeperState(1);
 		int_t state = getCreeperState();
+		// Java 1.7.10 plays "creeper.primed", which sounds.json maps to random/fuse: same file.
 		if (state > 0 && timeSinceIgnited == 0)
 			worldObj->playSoundAtEntity(this, "random.fuse", 1.0f, 0.5f);
 		timeSinceIgnited += state;
@@ -188,4 +197,32 @@ void EntityCreeper::applyEntityAttributes()
 {
 	EntityMob::applyEntityAttributes();
 	getEntityAttribute(SharedMonsterAttributes::movementSpeed)->setAttribute(0.25);
+}
+
+bool EntityCreeper::interact(EntityPlayer *entityplayer)
+{
+	// Java 1.7.10 EntityCreeper.java:185-199: flint and steel lights a creeper (1 durability).
+	ItemStack *held = entityplayer != nullptr ? entityplayer->inventory->getCurrentItem() : nullptr;
+	if (held != nullptr && Item::flintAndSteel != nullptr && held->itemID == Item::flintAndSteel->shiftedIndex)
+	{
+		worldObj->playSoundEffect(posX + 0.5, posY + 0.5, posZ + 0.5, "fire.ignite", 1.0f, rand.nextFloat() * 0.4f + 0.8f);
+		entityplayer->swingItem();
+		if (!worldObj->multiplayerWorld)
+		{
+			ignite();
+			held->damageItem(1, entityplayer);
+			return true;
+		}
+	}
+	return EntityMob::interact(entityplayer);
+}
+
+bool EntityCreeper::isIgnited()
+{
+	return dataWatcher->getWatchableObjectByte(18) != 0;
+}
+
+void EntityCreeper::ignite()
+{
+	dataWatcher->updateObject(18, (byte_t)1);
 }

@@ -66,6 +66,10 @@ void EntityCreature::updatePlayerActionState()
 		else
 			attackBlockedEntity(playerToAttack, distance);
 	}
+	// Java 1.7.10 EntityCreature.java:60-62: a player who switched to creative is dropped.
+	if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(playerToAttack))
+		if (player->capabilities.isCreativeMode)
+			playerToAttack = nullptr;
 
 	if (hasAttacked || playerToAttack == nullptr || (pathToEntity != nullptr && rand.nextInt(20) != 0))
 	{

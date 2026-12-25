@@ -2,12 +2,15 @@
 
 #include "EntityMob.h"
 
+#include <memory>
+
 class World;
 class NBTTagCompound;
 class ItemStack;
 class EntityLivingBase;
 class EntityPlayer;
 class DamageSource;
+class EntityAIBreakDoor;
 
 // net.minecraft.src.EntityZombie
 class EntityZombie : public EntityMob
@@ -57,6 +60,16 @@ protected:
 	void convertToVillager();
 	int_t getConversionTimeBoost();
 
+public:
+	// Java 1.7.10 func_146072_bX / func_146070_a: only some zombies break doors (NBT CanBreakDoors).
+	bool canBreakDoors() const { return breakDoors; }
+	void setCanBreakDoors(bool value);
+
+protected:
+	int_t getExperiencePoints(EntityPlayer *player) override;
+
 private:
 	int_t conversionTime;
+	bool breakDoors = false;
+	std::unique_ptr<EntityAIBreakDoor> breakDoorTask;
 };

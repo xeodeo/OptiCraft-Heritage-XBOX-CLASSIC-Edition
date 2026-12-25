@@ -6,6 +6,7 @@
 #include "BlockGrass.h"
 #include "BlockTallGrass.h"
 #include "EntityLiving.h"
+#include "GameRules.h"
 #include "MathHelper.h"
 #include "PathNavigate.h"
 #include "World.h"
@@ -69,16 +70,25 @@ void EntityAIEatGrass::updateTask()
 	int_t x = MathHelper::floor_double(theEntity->posX);
 	int_t y = MathHelper::floor_double(theEntity->posY);
 	int_t z = MathHelper::floor_double(theEntity->posZ);
+	// Java 1.7.10 EntityAIEatGrass.java:63-69: with mobGriefing off the sheep still eats (wool
+	// regrows) but the tall grass and the grass block stay.
+	const bool griefing = theWorld->getGameRules().getGameRuleBooleanValue("mobGriefing");
 	if (Block::tallGrass != nullptr && theWorld->getBlockId(x, y, z) == Block::tallGrass->blockID)
 	{
-		theWorld->playAuxSFX(2001, x, y, z, Block::tallGrass->blockID + 4096);
-		theWorld->setBlockWithNotify(x, y, z, 0);
+		if (griefing)
+		{
+			theWorld->playAuxSFX(2001, x, y, z, Block::tallGrass->blockID + 4096);
+			theWorld->setBlockWithNotify(x, y, z, 0);
+		}
 		theEntity->eatGrassBonus();
 	}
 	else if (Block::grass != nullptr && Block::dirt != nullptr && theWorld->getBlockId(x, y - 1, z) == Block::grass->blockID)
 	{
-		theWorld->playAuxSFX(2001, x, y - 1, z, Block::grass->blockID);
-		theWorld->setBlockWithNotify(x, y - 1, z, Block::dirt->blockID);
+		if (griefing)
+		{
+			theWorld->playAuxSFX(2001, x, y - 1, z, Block::grass->blockID);
+			theWorld->setBlockWithNotify(x, y - 1, z, Block::dirt->blockID);
+		}
 		theEntity->eatGrassBonus();
 	}
 }

@@ -29,6 +29,11 @@ public:
 	void setCreeperState(int_t state);
 	float setCreeperFlashTime(float f);
 	void onStruckByLightning(EntityLightningBolt *entitylightningbolt) override;
+	bool interact(EntityPlayer *entityplayer) override;
+	// Java 1.7.10 func_146078_ca / func_146079_cb: lit with flint and steel (watcher 18); an
+	// ignited creeper stays primed until it explodes.
+	bool isIgnited();
+	void ignite();
 
 	int_t timeSinceIgnited;
 	int_t lastActiveTime;

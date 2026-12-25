@@ -97,19 +97,36 @@ void EntityAIAttackOnCollide::updateTask()
 		return;
 	if (attacker->getLookHelper() != nullptr)
 		attacker->getLookHelper()->setLookPositionWithEntity(target, 30.0f, 30.0f);
+	// Java 1.7.10 EntityAIAttackOnCollide.java:80-113: re-path only when the target moved a block
+	// (or 5 %), and less often far away or after a failed path -- fewer A* searches per mob, which
+	// also helps the Xbox CPU. The swing check is attackTick <= 20 (every tick, the target's
+	// 10-tick hurt immunity is the real limit) and the reach adds the target's width.
 	EntitySenses *senses = attacker->getEntitySenses();
-	if ((longMemory || (senses != nullptr && senses->canSee(target))) && --delayCounter <= 0)
+	const double distSq = target->boundingBox != nullptr
+		? attacker->getDistanceSq(target->posX, target->boundingBox->minY, target->posZ) : 1.0e30;
+	const double reach = (double)(attacker->width * 2.0f * attacker->width * 2.0f + target->width);
+	--delayCounter;
+	if ((longMemory || (senses != nullptr && senses->canSee(target))) && delayCounter <= 0 && target->boundingBox != nullptr &&
+		((lastTargetX == 0.0 && lastTargetY == 0.0 && lastTargetZ == 0.0) ||
+		 target->getDistanceSq(lastTargetX, lastTargetY, lastTargetZ) >= 1.0 ||
+		 attacker->getRNG().nextFloat() < 0.05f))
 	{
+		lastTargetX = target->posX;
+		lastTargetY = target->boundingBox->minY;
+		lastTargetZ = target->posZ;
 		delayCounter = 4 + attacker->getRNG().nextInt(7);
-		if (attacker->getNavigator() != nullptr)
-			attacker->getNavigator()->tryMoveToEntityLiving(target, speedTowardsTarget);
+		if (distSq > 1024.0)
+			delayCounter += 10;
+		else if (distSq > 256.0)
+			delayCounter += 5;
+		if (attacker->getNavigator() == nullptr || !attacker->getNavigator()->tryMoveToEntityLiving(target, speedTowardsTarget))
+			delayCounter += 15;
 	}
 	attackTick = std::max(attackTick - 1, 0);
-	double attackRange = (double)(attacker->width * 2.0f);
-	attackRange *= attackRange;
-	if (target->boundingBox != nullptr && attacker->getDistanceSq(target->posX, target->boundingBox->minY, target->posZ) <= attackRange && attackTick <= 0)
+	if (distSq <= reach && attackTick <= 20)
 	{
 		attackTick = 20;
+		// Java also swings the held item here; the engine has no swing animation for mobs.
 		attacker->attackEntityAsMob(target);
 	}
 }
