@@ -330,8 +330,10 @@ struct Texture
     int storageHeight = 0;
     // Level 0, linear A8R8G8B8, image size. Only kept while needed: until the
     // D3D texture exists, for non-power-of-two images (every upload resamples
-    // it), and for dynamic textures that receive sub-image updates (animated
-    // terrain/items tiles). Static power-of-two textures drop it after upload.
+    // it), and for dynamic textures that receive whole-image sub-uploads (the
+    // lightmap, maps). Animated atlas tiles are written straight into the
+    // swizzled texture (writeSubImageInPlace) and need no copy. Static
+    // power-of-two textures drop it after upload.
     std::vector<DWORD> pixels;
     bool dynamic = false;
     bool dirty = false;         // pixels not yet in the D3D texture
@@ -517,6 +519,128 @@ bool restorePixels(Texture& t)
     }
     _mm_empty();   // see swizzleUpload
     t.d3d->UnlockRect(0);
+    return true;
+}
+
+// ---------------------------------------------------------------------------
+// Direct writes into the swizzled texture (animated tiles)
+// ---------------------------------------------------------------------------
+// Adapted from ClassiCube, src/xbox/Graphics_Xbox.c (TwiddleCalcFactors and
+// Gfx_UpdateTexture), Copyright (c) 2014-2025 UnknownShadow200, BSD-3-Clause.
+//
+// Why: animated tiles (water, lava, fire, portal, clock, compass...) used to be
+// written into a full linear RGBA copy of the atlas that each texture kept for
+// ever (t.dynamic, 0.25-1 MB for the atlas), and the changed rectangles were
+// then swizzled again with XGSwizzleRect, which is MMX code and needs the
+// _mm_empty() dance to keep the x87 maths alive. The NV2A swizzle is a plain
+// bit interleave of the texel coordinates (x in bit 0, then y, alternating;
+// once the shorter side runs out, the rest of the bits belong to the longer
+// one), so a texel's offset is (spread(x) & maskX) | (spread(y) & maskY) and a
+// tile can be written straight into the locked texture: no CPU copy, no MMX.
+void twiddleMasks(int width, int height, DWORD* maskX, DWORD* maskY)
+{
+    DWORD mx = 0, my = 0, bit = 1;
+    for (int w = width, h = height; w > 1 || h > 1; w >>= 1, h >>= 1)
+    {
+        if (w > 1) { mx |= bit; bit <<= 1; }
+        if (h > 1) { my |= bit; bit <<= 1; }
+    }
+    *maskX = mx;
+    *maskY = my;
+}
+
+// Deposits the low bits of v into the set bits of mask (a software PDEP).
+DWORD twiddleSpread(DWORD v, DWORD mask)
+{
+    DWORD out = 0;
+    for (DWORD bit = 1; mask != 0 && v != 0; bit <<= 1)
+    {
+        if (mask & bit)
+        {
+            if (v & 1) out |= bit;
+            v >>= 1;
+            mask &= ~bit;
+        }
+    }
+    return out;
+}
+
+// Writes rows of RGBA source texels into swizzled A8R8G8B8 memory. Stepping x
+// with (X - maskX) & maskX carries through the bits that are not x's, which is
+// the ClassiCube trick that avoids re-spreading every texel.
+void twiddleWrite(DWORD* dst, int storageWidth, int storageHeight, int x, int y, int width, int height,
+                  const unsigned char* src, int srcStride)
+{
+    DWORD maskX, maskY;
+    twiddleMasks(storageWidth, storageHeight, &maskX, &maskY);
+    const DWORD startX = twiddleSpread(static_cast<DWORD>(x), maskX);
+    DWORD Y = twiddleSpread(static_cast<DWORD>(y), maskY);
+    for (int row = 0; row < height; ++row)
+    {
+        const unsigned char* s = src + static_cast<size_t>(row) * srcStride;
+        DWORD X = startX;
+        for (int col = 0; col < width; ++col)
+        {
+            dst[X | Y] = (static_cast<DWORD>(s[3]) << 24) | (static_cast<DWORD>(s[0]) << 16) |
+                         (static_cast<DWORD>(s[1]) << 8) | static_cast<DWORD>(s[2]);
+            s += 4;
+            X = (X - maskX) & maskX;
+        }
+        Y = (Y - maskY) & maskY;
+    }
+}
+
+// One-time check of the twiddle above against the XDK's own swizzler, for a
+// square, a wide and a tall texture. If the console's layout ever disagreed,
+// animated tiles would come out scrambled; instead the old copy-and-swizzle
+// path keeps being used and the log says so.
+bool twiddleMatchesXdk()
+{
+    static int s_result = -1;
+    if (s_result >= 0) return s_result != 0;
+    static const int sizes[3][2] = {{16, 16}, {64, 16}, {8, 32}};
+    bool ok = true;
+    for (int i = 0; i < 3 && ok; ++i)
+    {
+        const int w = sizes[i][0], h = sizes[i][1];
+        std::vector<DWORD> linear(static_cast<size_t>(w) * h), viaXdk(linear.size()), viaTwiddle(linear.size());
+        std::vector<unsigned char> rgba(linear.size() * 4);
+        for (size_t p = 0; p < linear.size(); ++p)
+        {
+            linear[p] = static_cast<DWORD>(p) * 2654435761u;
+            rgba[p * 4 + 0] = static_cast<unsigned char>(linear[p] >> 16);
+            rgba[p * 4 + 1] = static_cast<unsigned char>(linear[p] >> 8);
+            rgba[p * 4 + 2] = static_cast<unsigned char>(linear[p]);
+            rgba[p * 4 + 3] = static_cast<unsigned char>(linear[p] >> 24);
+        }
+        XGSwizzleRect(linear.data(), w * 4, NULL, viaXdk.data(), w, h, NULL, 4);
+        _mm_empty();   // see swizzleUpload
+        // Two sub-rectangles, the way the animations arrive, cover the whole image.
+        twiddleWrite(viaTwiddle.data(), w, h, 0, 0, w, h / 2, rgba.data(), w * 4);
+        twiddleWrite(viaTwiddle.data(), w, h, 0, h / 2, w, h - h / 2, rgba.data() + static_cast<size_t>(h / 2) * w * 4, w * 4);
+        ok = viaXdk == viaTwiddle;
+    }
+    s_result = ok ? 1 : 0;
+    MC_LOG_INFO("xbox.tex", "twiddle self-test %s\n", ok ? "ok: animated tiles written in place" : "FAILED: using copy+swizzle");
+    return ok;
+}
+
+// The direct path: lock without waiting for the GPU (D3DLOCK_NOOVERWRITE skips
+// the BlockOnResource a plain LockRect does) and write just the tile. A tile the
+// GPU is sampling this very frame may show half old for one frame, which an
+// animation hides; the old partial path already accepted the same.
+bool writeSubImageInPlace(Texture& t, int x, int y, int width, int height, const unsigned char* src)
+{
+    D3DLOCKED_RECT locked;
+    const unsigned long long lockStart = __rdtsc();
+    if (FAILED(t.d3d->LockRect(0, &locked, NULL, D3DLOCK_NOOVERWRITE))) return false;
+    const unsigned long long writeStart = __rdtsc();
+    s_uploadStats.lockCycles += writeStart - lockStart;
+    twiddleWrite(static_cast<DWORD*>(locked.pBits), t.storageWidth, t.storageHeight, x, y, width, height, src, width * 4);
+    t.d3d->UnlockRect(0);
+    s_uploadStats.swizzleCycles += __rdtsc() - writeStart;
+    ++s_uploadStats.uploads;
+    ++s_uploadStats.partialUploads;
     return true;
 }
 
@@ -1854,6 +1978,29 @@ void renderTextureSubImageRgba(int level, int x, int y, int width, int height, c
     if (it == s_textures.end()) return;
     Texture& t = it->second;
     const unsigned char* src = static_cast<const unsigned char*>(pixels);
+    // Animated tiles inside a bigger texture go straight into the swizzled D3D
+    // texture (see writeSubImageInPlace). Only when that is exact and safe:
+    // - the D3D texture exists and is not resampled (non-power-of-two images
+    //   are stretched on upload, a tile would not map 1:1);
+    // - no upload is pending (t.dirty), or the stale CPU copy would later
+    //   overwrite what we write here; the old path below flushes it first;
+    // - the rectangle is inside the image and is not the whole image: whole-image
+    //   sub-uploads (the 16x16 lightmap with its ring of textures, maps, TextureFX
+    //   with their own texture) need the CPU copy and keep the old path.
+    // There are no mip levels on Xbox (CreateTexture with 1 level, level > 0
+    // is ignored above), so the tile is the only thing that must change.
+    const bool wholeImage = x == 0 && y == 0 && width == t.width && height == t.height;
+    if (t.d3d && !t.dirty && !wholeImage && t.storageWidth == t.width && t.storageHeight == t.height &&
+        x >= 0 && y >= 0 && width > 0 && height > 0 && x + width <= t.width && y + height <= t.height &&
+        twiddleMatchesXdk() && writeSubImageInPlace(t, x, y, width, height, src))
+    {
+        // The GPU copy is now the only up-to-date one: drop the CPU copy a
+        // previous whole-image or pre-device upload left behind.
+        t.dynamic = false;
+        if (!t.pixels.empty())
+            std::vector<DWORD>().swap(t.pixels);
+        return;
+    }
     if (t.pixels.empty() && !restorePixels(t))
         return;
     t.dynamic = true;   // keeps its CPU copy from now on
