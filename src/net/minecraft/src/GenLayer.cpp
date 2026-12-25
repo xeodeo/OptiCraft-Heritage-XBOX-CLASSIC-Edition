@@ -3,17 +3,43 @@
 #include "GenLayer1710.h"
 #include "java/Arithmetic.h"
 
+#if defined(_M_IX86)
+#include <intrin.h>
+#endif
+
 namespace
 {
 constexpr long_t GEN_LAYER_MULTIPLIER = 6364136223846793005LL;
 constexpr long_t GEN_LAYER_ADDEND = 1442695040888963407LL;
 }
 
+namespace
+{
+// Low 64 bits of a 64x64 product, which is all Java's long multiply keeps. On 32-bit x86 MSVC
+// turns a 64-bit multiply into a call to _allmul; GenLayer does two per mixSeed and several
+// mixSeeds per cell, so it is spelled out as three 32-bit multiplies (the high*high term only
+// lands above bit 63). Same bits as JavaArithmetic::longMul.
+inline ulong_t mulLow64(ulong_t a, ulong_t b)
+{
+#if defined(_M_IX86)
+    const unsigned int al = static_cast<unsigned int>(a);
+    const unsigned int ah = static_cast<unsigned int>(a >> 32);
+    const unsigned int bl = static_cast<unsigned int>(b);
+    const unsigned int bh = static_cast<unsigned int>(b >> 32);
+    const unsigned int cross = al * bh + ah * bl;
+    return __emulu(al, bl) + (static_cast<ulong_t>(cross) << 32);
+#else
+    return a * b;
+#endif
+}
+}
+
+// GenLayer.java:183-188: seed * (seed * M + A) + addend, wrapping like Java longs.
 long_t GenLayer::mixSeed(long_t seed, long_t addend)
 {
-    const long_t multiplied = JavaArithmetic::longMul(seed, GEN_LAYER_MULTIPLIER);
-    const long_t factor = JavaArithmetic::longAdd(multiplied, GEN_LAYER_ADDEND);
-    return JavaArithmetic::longAdd(JavaArithmetic::longMul(seed, factor), addend);
+    const ulong_t s = static_cast<ulong_t>(seed);
+    const ulong_t factor = mulLow64(s, static_cast<ulong_t>(GEN_LAYER_MULTIPLIER)) + static_cast<ulong_t>(GEN_LAYER_ADDEND);
+    return JavaArithmetic::longFromBits(mulLow64(s, factor) + static_cast<ulong_t>(addend));
 }
 
 GenLayer::GenLayer(long_t seed)
@@ -139,6 +165,8 @@ std::array<GenLayer::Ptr, 3> GenLayer::initializeAllBiomeGenerators(long_t world
 
     biomes = std::make_shared<Smooth>(1000LL, biomes);
     biomes = std::make_shared<RiverMix>(100LL, biomes, river);
+    // Exact speed-up, not in Java: both outputs read the 1:4 map through a tile cache.
+    biomes = std::make_shared<TileCache>(biomes);
     const Ptr voronoi = std::make_shared<VoronoiZoom>(10LL, biomes);
     biomes->initWorldGenSeed(worldSeed);
     voronoi->initWorldGenSeed(worldSeed);
