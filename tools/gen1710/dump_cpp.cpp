@@ -3,8 +3,12 @@
 // never part of a console build.
 //
 //   dump_cpp biomes <seed> <out.bin> [blockMin=-256] [size=512]
+//   dump_cpp terrain <seed> <out.bin> [chunkMin=-8] [count=16] [shape|surface] [chunkMinZ]
+#include "Biome1710.h"
 #include "GenLayer.h"
 #include "IntCache.h"
+#include "Terrain1710.h"
+#include "java/Random.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -56,6 +60,59 @@ int main(int argc, char **argv)
 		writeBytes(f, g[0]->getInts(min >> 2, min >> 2, size >> 2, size >> 2), static_cast<std::size_t>(size >> 2) * (size >> 2));
 		IntCache::resetIntCache();
 		writeBytes(f, g[1]->getInts(min, min, size, size), static_cast<std::size_t>(size) * size);
+		std::fclose(f);
+		return 0;
+	}
+	if (mode == "terrain")
+	{
+		// Gen1710Dump terrain with stage shape/surface: provideChunk up to the carvers.
+		const int cmin = argc > 4 ? std::atoi(argv[4]) : -8;
+		const int count = argc > 5 ? std::atoi(argv[5]) : 16;
+		const bool surface = !(argc > 6 && std::strcmp(argv[6], "shape") == 0);
+		const int zmin = argc > 7 ? std::atoi(argv[7]) : cmin;
+		std::array<GenLayer::Ptr, 3> g = GenLayer::initializeAllBiomeGenerators(seed, GenLayer::KIND_DEFAULT);
+		Terrain1710::Generator gen(seed);
+		FILE *f = openDump(argv[3], "T171", seed, cmin, count);
+		std::vector<byte_t> blocks(Terrain1710::BLOCKS), meta(Terrain1710::BLOCKS);
+		std::string ids(65536, '\0'), metas(65536, '\0');
+		for (int cz = zmin; cz < zmin + count; ++cz)
+			for (int cx = cmin; cx < cmin + count; ++cx)
+			{
+				Random rand(static_cast<long_t>(cx) * 341873128712LL + static_cast<long_t>(cz) * 132897987541LL);
+				std::fill(blocks.begin(), blocks.end(), 0);
+				std::fill(meta.begin(), meta.end(), 0);
+				IntCache::resetIntCache();
+				const std::vector<int_t> b10 = g[0]->getInts(cx * 4 - 2, cz * 4 - 2, 10, 10);
+				gen.generateTerrain(cx, cz, b10.data(), blocks.data());
+				IntCache::resetIntCache();
+				const std::vector<int_t> b16 = g[1]->getInts(cx * 16, cz * 16, 16, 16);
+				if (surface)
+					gen.replaceBlocksForBiome(cx, cz, rand, b16.data(), blocks.data(), meta.data());
+				char bio[256];
+				for (int i = 0; i < 256; ++i)
+					bio[i] = static_cast<char>(Biome1710::chunkBiomeId(b16[i]));
+				std::fwrite(bio, 1, 256, f);
+				for (int z = 0; z < 16; ++z)
+					for (int x = 0; x < 16; ++x)
+					{
+						short top = -1;
+						for (int y = Terrain1710::HEIGHT - 1; y >= 0; --y)
+							if (blocks[(x * 16 + z) * Terrain1710::HEIGHT + y] != 0) { top = static_cast<short>(y); break; }
+						std::fwrite(&top, 2, 1, f);
+					}
+				std::fill(ids.begin(), ids.end(), '\0');
+				std::fill(metas.begin(), metas.end(), '\0');
+				for (int x = 0; x < 16; ++x)
+					for (int z = 0; z < 16; ++z)
+						for (int y = 0; y < Terrain1710::HEIGHT; ++y)
+						{
+							const int src = (x * 16 + z) * Terrain1710::HEIGHT + y;
+							ids[(x << 12) | (z << 8) | y] = static_cast<char>(blocks[src]);
+							metas[(x << 12) | (z << 8) | y] = static_cast<char>(meta[src]);
+						}
+				std::fwrite(ids.data(), 1, ids.size(), f);
+				std::fwrite(metas.data(), 1, metas.size(), f);
+			}
 		std::fclose(f);
 		return 0;
 	}

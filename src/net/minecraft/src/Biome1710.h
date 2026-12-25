@@ -50,6 +50,11 @@ struct Info
 // BiomeGenBase.getBiome(id): nullptr where the Java array holds null.
 const Info *get(int_t id);
 
+// The biome byte a chunk stores for a GenLayer id. BiomeGenBase.java:557 puts the Mega Spruce
+// Taiga object (biomeID 160) in slot 161 too, and provideChunk writes object.biomeID, so Java
+// saves 161 columns as 160.
+inline int_t chunkBiomeId(int_t id) { return id == 161 ? 160 : id; }
+
 // GenLayer.isBiomeOceanic (GenLayer.java:151-153).
 inline bool isOceanic(int_t id) { return id == OCEAN || id == DEEP_OCEAN || id == FROZEN_OCEAN; }
 

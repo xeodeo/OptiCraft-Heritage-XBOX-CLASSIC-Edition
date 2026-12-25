@@ -3,7 +3,9 @@
 // compare.py diffs them. Never part of a console build.
 //
 //   biomes  <seed> <out.bin> [blockMin=-256] [size=512]   GenLayer output: 1:4 map and 1:1 map
-//   terrain <seed> <out.bin> [chunkMin=-8] [count=16] [features 0|1]
+//   terrain <seed> <out.bin> [chunkMin=-8] [count=16] [features 0|1|shape|surface] [chunkMinZ]
+//                                                         shape: only the density pass; surface: plus
+//                                                         replaceBlocksForBiome (no caves/ravines)
 //                                                         provideChunk() (no populate): biome
 //                                                         array, top block y per column, and the
 //                                                         block id + metadata of y 0..255
@@ -110,14 +112,34 @@ public class Gen1710Dump {
         if (mode.equals("terrain")) {
             int cmin = args.length > 3 ? Integer.parseInt(args[3]) : -8;
             int count = args.length > 4 ? Integer.parseInt(args[4]) : 16;
-            boolean features = args.length > 5 && args[5].equals("1");
+            String stage = args.length > 5 ? args[5] : "0";
+            // Optional 7th argument: first chunk z, when it is not chunkMin.
+            int zmin = args.length > 6 ? Integer.parseInt(args[6]) : cmin;
+            boolean features = stage.equals("1");
             ChunkProviderGenerate gen = new ChunkProviderGenerate(w, seed, features);
+            Field randField = ChunkProviderGenerate.class.getDeclaredField("rand");
+            randField.setAccessible(true);
             DataOutputStream o = out(args[2], "T171", seed, cmin, count);
             byte[] ids = new byte[65536];
             byte[] meta = new byte[65536];
-            for (int cz = cmin; cz < cmin + count; cz++) {
+            for (int cz = zmin; cz < zmin + count; cz++) {
                 for (int cx = cmin; cx < cmin + count; cx++) {
-                    Chunk c = gen.provideChunk(cx, cz);
+                    Chunk c;
+                    if (stage.equals("shape") || stage.equals("surface")) {
+                        // provideChunk (ChunkProviderGenerate.java:158-185) stopped before the carvers.
+                        ((java.util.Random) randField.get(gen)).setSeed((long) cx * 341873128712L + (long) cz * 132897987541L);
+                        Block[] blocks = new Block[65536];
+                        byte[] bmeta = new byte[65536];
+                        gen.func_147424_a(cx, cz, blocks);
+                        net.minecraft.world.biome.BiomeGenBase[] bio = w.getWorldChunkManager().loadBlockGeneratorData(null, cx * 16, cz * 16, 16, 16);
+                        if (stage.equals("surface"))
+                            gen.replaceBlocksForBiome(cx, cz, blocks, bmeta, bio);
+                        c = new Chunk(w, blocks, bmeta, cx, cz);
+                        byte[] ba = c.getBiomeArray();
+                        for (int i = 0; i < ba.length; i++) ba[i] = (byte) bio[i].biomeID;
+                    } else {
+                        c = gen.provideChunk(cx, cz);
+                    }
                     o.write(c.getBiomeArray());
                     for (int z = 0; z < 16; z++)
                         for (int x = 0; x < 16; x++) {

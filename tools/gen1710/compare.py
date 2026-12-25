@@ -23,7 +23,7 @@ if ma == b'B171':
 elif ma == b'T171':
     count = b1
     per = 256 + 512 + 65536 * 2
-    bio = col = blk = top = 0
+    bio = col = blk = top = tall = 0
     first = []
     for c in range(count * count):
         o = c * per
@@ -37,6 +37,13 @@ elif ma == b'T171':
         for x in range(16):
             for z in range(16):
                 base = (x << 12) | (z << 8)
+                # Columns Java builds above y=127 are cut on purpose (128-high world, buzon 227):
+                # their surface starts higher in Java, so skip them and count them apart.
+                # Tops are written per (z, x) in Java's dump order.
+                jtop = struct.unpack_from('<h', A, 256 + 2 * (z * 16 + x))[0]
+                if jtop > 127:
+                    tall += 1
+                    continue
                 d = [y for y in range(128) if ia[base + y] != ib[base + y] or ma_[base + y] != mb_[base + y]]
                 if d:
                     col += 1
@@ -45,5 +52,6 @@ elif ma == b'T171':
                         cx, cz = c % count + a1, c // count + a1
                         y = d[0]
                         first.append(f'   chunk {cx},{cz} x={x} z={z} y={y}: {ia[base+y]}:{ma_[base+y]} vs {ib[base+y]}:{mb_[base+y]} ({len(d)} blocks)')
-    print(f'biome cells differ {bio}, top y differs {top}, columns differ (y<128) {col}, blocks differ {blk}')
+    print(f'biome cells differ {bio}, top y differs {top}, columns differ (y<128) {col}, blocks differ {blk}, '
+          f'columns above 127 in the first dump (skipped) {tall}')
     print('\n'.join(first))
