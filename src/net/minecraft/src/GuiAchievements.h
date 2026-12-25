@@ -23,6 +23,7 @@ protected:
 private:
 	void drawTitle();
 	void drawAchievementsPanel(int_t mouseX, int_t mouseY, float_t partialTick);
+	void setZoom(float_t newZoom);
 
 	static int_t minScrollX();
 	static int_t minScrollY();
@@ -40,6 +41,8 @@ protected:
 	float_t scrollY;
 	float_t targetScrollX;
 	float_t targetScrollY;
+	// Java 1.7.10 GuiAchievements.field_146570_r: map zoom 1..2 (mouse wheel; LB/RB on the pad).
+	float_t zoom = 1.0f;
 
 private:
 	int_t mouseState;

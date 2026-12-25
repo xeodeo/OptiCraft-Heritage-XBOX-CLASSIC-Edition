@@ -82,6 +82,7 @@ void EntityAIMate::spawnBaby()
 	EntityAnimal *child = theAnimal->spawnBabyAnimal(mate);
 	if (child == nullptr)
 		return;
+	EntityAnimal::rewardBreeding(theAnimal, mate);
 
 	theAnimal->setGrowingAge(6000);
 	mate->setGrowingAge(6000);

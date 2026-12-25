@@ -35,6 +35,10 @@ public:
 	int_t getInLove() const { return inLove; }
 	void resetInLove();
 	virtual bool canMateWith(EntityAnimal *mate) const;
+	// Java 1.7.10 EntityAnimal.func_146083_cb: the player who fed it (null if gone), and the
+	// animalsBred stat + breedCow achievement it gets when the baby is born.
+	EntityPlayer *getLoveCause() const;
+	static void rewardBreeding(EntityAnimal *parent, EntityAnimal *mate);
 
 protected:
 	void updateAITick() override;
@@ -50,4 +54,7 @@ private:
 
 	int_t inLove;
 	int_t breeding;
+	// Entity id of the player who fed it (Java keeps the EntityPlayer; an id cannot dangle
+	// after the player respawns as a new object).
+	int_t loveCauseId = -1;
 };

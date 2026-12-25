@@ -1,5 +1,6 @@
 #include "AttributeInstance.h"
 #include "EntityWither.h"
+#include "AchievementList.h"
 #include "Packet.h"
 #include "SharedMonsterAttributes.h"
 
@@ -541,6 +542,11 @@ void EntityWither::dropFewItems(bool recentlyHitByPlayer, int_t lootingLevel)
 	(void)lootingLevel;
 	if (Item::netherStar != nullptr)
 		dropItem(Item::netherStar->shiftedIndex, 1);
+	// Java 1.7.10 EntityWither.dropFewItems: everyone within 50/100/50 blocks gets killWither.
+	if (boundingBox != nullptr)
+		AchievementList::triggerForPlayersIn(worldObj, boundingBox->minX - 50.0, boundingBox->minY - 100.0, boundingBox->minZ - 50.0,
+		                                     boundingBox->maxX + 50.0, boundingBox->maxY + 100.0, boundingBox->maxZ + 50.0,
+		                                     AchievementList::killWither);
 }
 
 void EntityWither::despawnEntity()

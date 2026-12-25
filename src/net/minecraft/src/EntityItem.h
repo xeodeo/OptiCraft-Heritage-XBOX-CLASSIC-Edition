@@ -47,6 +47,8 @@ public:
 	int age;
 	int delayBeforeCanPickup = 0;
 	float hoverStart;
+	// Java 1.7.10 EntityItem.getThrower (NBT "Thrower"): who dropped it, for diamondsToYou.
+	jstring thrower;
 
 private:
 	void searchForOtherItemsNearby();

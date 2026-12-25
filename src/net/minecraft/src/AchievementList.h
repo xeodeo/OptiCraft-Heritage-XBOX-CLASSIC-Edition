@@ -5,12 +5,19 @@
 #include "Achievement.h"
 #include "java/Type.h"
 
+class World;
+
 // net.minecraft.src.AchievementList
 class AchievementList
 {
 public:
     static void initialize();
     static void cleanup();
+    // Gives `achievement` to every player whose box touches [min, max] (Java 1.7.10 uses
+    // world.getEntitiesWithinAABB(EntityPlayer.class, box) for spawnWither, killWither and
+    // fullBeacon). Single player: the local players of the world.
+    static void triggerForPlayersIn(World *world, double minX, double minY, double minZ,
+                                    double maxX, double maxY, double maxZ, Achievement *achievement);
 
     static int_t minDisplayColumn;
     static int_t minDisplayRow;
@@ -46,4 +53,10 @@ public:
     static Achievement *enchantments;
     static Achievement *overkill;
     static Achievement *bookcase;
+    static Achievement *diamondsToYou;
+    static Achievement *breedCow;
+    static Achievement *spawnWither;
+    static Achievement *killWither;
+    static Achievement *fullBeacon;
+    static Achievement *exploreAllBiomes;
 };

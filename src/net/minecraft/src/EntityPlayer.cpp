@@ -879,6 +879,9 @@ EntityItem *EntityPlayer::dropPlayerItemWithRandomChoice(ItemStack *itemstack, b
 		entityitem->motionY += (double)(rand.nextFloatDifference() * 0.1f);
 		entityitem->motionZ += JavaMath::sin(f3) * (double)f1;
 	}
+	// Java 1.7.10 EntityPlayer.func_146097_a: items thrown on purpose remember the thrower.
+	if (!flag)
+		entityitem->thrower = username;
 	joinEntityItemWithWorld(entityitem);
 	addStat(StatList::dropStat, 1);
 	return entityitem;

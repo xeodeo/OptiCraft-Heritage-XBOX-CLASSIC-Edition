@@ -188,6 +188,8 @@ void EntityItem::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 	ItemStack *stack = getEntityItem();
 	if (stack != nullptr)
 		nbttagcompound->setCompoundTag("Item", stack->writeToNBT(new NBTTagCompound()));
+	if (!thrower.empty())
+		nbttagcompound->setString("Thrower", thrower);
 }
 
 void EntityItem::readEntityFromNBT(NBTTagCompound *nbttagcompound)
@@ -196,6 +198,8 @@ void EntityItem::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 	age = nbttagcompound->getShort("Age");
 	NBTTagCompound *nbttagcompound1 = nbttagcompound->getCompoundTag("Item");
 	setEntityItemStack(ItemStack::loadItemStackFromNBT(nbttagcompound1));
+	if (nbttagcompound->hasKey("Thrower"))
+		thrower = nbttagcompound->getString("Thrower");
 	if (getEntityItem() == nullptr)
 		setDead();
 }
@@ -212,7 +216,8 @@ void EntityItem::onCollideWithPlayer(EntityPlayer *entityplayer)
 	int i = stack->stackSize;
 	if (delayBeforeCanPickup == 0 && entityplayer->inventory->addItemStackToInventory(stack))
 	{
-		if (stack->itemID == Block::wood->blockID)
+		// Java 1.7.10 EntityItem.java:229-235: log2 (162, acacia/dark oak) counts too.
+		if (stack->itemID == Block::wood->blockID || stack->itemID == 162)
 		{
 			entityplayer->triggerAchievement(AchievementList::mineWood);
 		}
@@ -227,6 +232,14 @@ void EntityItem::onCollideWithPlayer(EntityPlayer *entityplayer)
 		if (stack->itemID == Item::blazeRod->shiftedIndex)
 		{
 			entityplayer->triggerAchievement(AchievementList::blazeRod);
+		}
+		// Java 1.7.10 EntityItem.java:249-254: a diamond picked up by someone other than the
+		// player who threw it (split screen here) gives the thrower diamondsToYou.
+		if (stack->itemID == Item::diamond->shiftedIndex && !thrower.empty() && AchievementList::diamondsToYou != nullptr)
+		{
+			for (EntityPlayer *other : worldObj->playerEntities)
+				if (other != nullptr && other != entityplayer && other->username == thrower)
+					other->triggerAchievement(AchievementList::diamondsToYou);
 		}
 		worldObj->playSoundAtEntity(this, "random.pop", 0.2f, (rand.nextFloatDifference() * 0.7f + 1.0f) * 2.0f);
 		entityplayer->onItemPickup(this, i);
