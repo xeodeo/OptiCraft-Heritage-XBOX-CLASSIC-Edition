@@ -73,6 +73,7 @@
 #include "java/Arithmetic.h"
 #include "java/Math.h"
 #include "MathHelper.h"
+#include "EntityPig.h"
 #include "platform/PlatformCompat.h"
 #include "platform/Profiler.h"
 #include "platform/ExtendedProfiler.h"
@@ -636,8 +637,9 @@ void EntityRenderer::updateRenderer()
         }
         if (s_cycle == 1 && mc->theWorld != nullptr && rendererUpdateCount > 0 && rendererUpdateCount % 300 == 0)
             activateNextShader();
-        // D:\perfab.txt: every 30 s switch between the four on/off pairs of OptiFine Fast Render
-        // and the far-mob skip (xbox.perf "opaque" / "entities" compare them).
+        // D:\perfab.txt: OptiFine A/B. Every 30 s the far-mob skip flips (xbox.perf "entities");
+        // 60 pigs 80-100 blocks away give it something to skip. It also builds stained glass and
+        // pane walls next to the player to check the connected textures.
         static int s_ab = -1;
         if (s_ab < 0)
         {
@@ -646,18 +648,43 @@ void EntityRenderer::updateRenderer()
             if (f != nullptr)
                 std::fclose(f);
         }
-        if (s_ab == 1 && mc->theWorld != nullptr && rendererUpdateCount > 0 && rendererUpdateCount % 600 == 0)
+        if (s_ab == 1 && mc->theWorld != nullptr && mc->thePlayer != nullptr && rendererUpdateCount > 0 && rendererUpdateCount % 600 == 0)
         {
-            const int phase = (rendererUpdateCount / 600) % 4;
-            const bool fast = (phase & 1) == 0;
-            World::farSkipEnabled = (phase & 2) == 0;
-            if (mc->gameSettings->ofFastRender != fast)
+            static bool s_pigs = false;
+            if (!s_pigs && !mc->theWorld->multiplayerWorld)
             {
-                mc->gameSettings->ofFastRender = fast;
-                if (mc->renderGlobal != nullptr)
-                    mc->renderGlobal->loadRenderers();
+                s_pigs = true;
+                for (int n = 0; n < 60; ++n)
+                {
+                    const double angle = n * 0.1047;
+                    const double dist = 80.0 + (n % 5) * 5.0;
+                    EntityPig *pig = new EntityPig(mc->theWorld);
+                    const double px = mc->thePlayer->posX + JavaMath::cos(angle) * dist;
+                    const double pz = mc->thePlayer->posZ + JavaMath::sin(angle) * dist;
+                    const int_t top = mc->theWorld->getTopSolidOrLiquidBlock(MathHelper::floor_double(px), MathHelper::floor_double(pz));
+                    pig->setLocationAndAngles(px, top + 1.0, pz, 0.0f, 0.0f);
+                    mc->theWorld->spawnEntityInWorld(pig);
+                }
+                const int_t bx = MathHelper::floor_double(mc->thePlayer->posX);
+                const int_t by = MathHelper::floor_double(mc->thePlayer->boundingBox->minY);
+                const int_t bz = MathHelper::floor_double(mc->thePlayer->posZ) + 4;
+                mc->thePlayer->rotationYaw = mc->thePlayer->prevRotationYaw = 0.0f; // face +Z, the walls
+                mc->thePlayer->rotationPitch = mc->thePlayer->prevRotationPitch = 10.0f;
+                for (int_t dx = -4; dx <= 4; ++dx)
+                    for (int_t dy = 0; dy < 3; ++dy)
+                    {
+                        // Red glass, a lone blue block in it, then yellow and red panes.
+                        if (dx <= 0)
+                            mc->theWorld->setBlockAndMetadataWithNotify(bx + dx, by + dy, bz, Block::stainedGlass->blockID,
+                                (dx == -2 && dy == 1) ? 11 : 14);
+                        else
+                            mc->theWorld->setBlockAndMetadataWithNotify(bx + dx, by + dy, bz, Block::stainedGlassPane->blockID,
+                                dx == 4 ? 14 : 4);
+                    }
             }
-            MC_LOG_INFO("game", "perfab fastRender=%d farSkip=%d\n", fast ? 1 : 0, World::farSkipEnabled ? 1 : 0);
+            World::farSkipEnabled = ((rendererUpdateCount / 600) & 1) == 0;
+            MC_LOG_INFO("game", "perfab farSkip=%d entities=%d\n", World::farSkipEnabled ? 1 : 0,
+                static_cast<int>(mc->theWorld->loadedEntityList.size()));
         }
     }
 #endif
