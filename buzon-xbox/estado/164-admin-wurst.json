@@ -1,10 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "por_probar",
+ "estado": "probado",
  "area": "Modo admin",
  "nombre": "Admin estilo Wurst: Killaura, Fly anti-kick, NoFall, Criticals, Reach, Speed, SafeWalk, Scaffold, TriggerBot, AutoArmor",
- "nota": "Probar contra el anticheat del servidor 3DS: que Killaura no eche, Fly modo Wurst no eche a los 4 s, NoFall sin daño, Scaffold pone bloques, AutoArmor se pone la armadura.",
- "ref": "buzon 218, port164 baa1da0d",
+ "nota": "Usuario 24-12: bien de momento. Siguiente: portar a 1.5.2 y 1.2.5.",
+ "ref": "buzon 218; port164 baa1da0d, bdd868d1, 0d6c9717, 8817d25f, 7b9f8075",
  "orden": 19,
- "estado_164": "por_probar"
+ "estado_164": "probado"
 }

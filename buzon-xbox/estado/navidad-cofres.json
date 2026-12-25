@@ -1,0 +1,11 @@
+{
+ "version": "todas",
+ "estado": "por_probar",
+ "area": "Render",
+ "nombre": "Cofres de Navidad (regalo) del 24 al 26 de diciembre",
+ "nota": "Hoy (24-26 dic) los cofres normales salen como regalo, sencillos y dobles, en 1.5.2 y 1.6.4. 1.2.5 no los tiene (Java tampoco).",
+ "ref": "1.5.2 4f9085ba, 1.6.4 3a7d9ade",
+ "orden": 2,
+ "estado_152": "por_probar",
+ "estado_164": "por_probar"
+}

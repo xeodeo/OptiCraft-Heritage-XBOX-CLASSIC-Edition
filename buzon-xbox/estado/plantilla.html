@@ -91,7 +91,7 @@ h1 span{color:var(--accent)}
   <header>
     <div>
       <h1>OptiCraft <span>Xbox</span> · estado</h1>
-      <p class="sub">Todo lo que está hecho, probado en la consola, en marcha o por hacer, en la 1.6.4, la 1.5.2, la 1.2.5 y la PS2. Claude lo va actualizando (fichero local: buzon-xbox\ESTADO-OPTICRAFT.html).</p>
+      <p class="sub">Todo lo que está hecho, probado en la consola, en marcha o por hacer, en la 1.7.10, la 1.6.4, la 1.5.2, la 1.2.5 y la PS2. Claude lo va actualizando (fichero local: buzon-xbox\ESTADO-OPTICRAFT.html).</p>
     </div>
     <div class="stamp" id="stamp">Cargando…</div>
   </header>
@@ -125,6 +125,8 @@ function esPs2(t){ return t.version === "PS2" || (t.id || "").startsWith("ps2-")
 function esDe(t, v){
   if (v === "PS2") return esPs2(t) || t.version === "ambas";
   if (esPs2(t)) return false;
+  // 1.7.10 (port1710, desde 25-12): solo sus propias tarjetas.
+  if (v === "1.7.10" || t.version === "1.7.10") return t.version === v;
   // "todas" = las tres Xbox (1.2.5, 1.5.2, 1.6.4): antes no salía en ninguna pestaña.
   if (t.version === "todas") return true;
   return t.version === v || t.version === "ambas";
@@ -135,12 +137,12 @@ try { Object.assign(busq, JSON.parse(localStorage.getItem("busq") || "{}")); Obj
 function guardaFiltros(){ try { localStorage.setItem("busq", JSON.stringify(busq)); localStorage.setItem("estadoSel", JSON.stringify(areaSel)); } catch (e) {} }
 function sinTildes(x){ return (x || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, ""); }
 function est(t, v){ return t["estado_" + v.replace(/\./g, "")] || t.estado; }
-try { const g = localStorage.getItem("verSel"); if (g === "1.2.5" || g === "1.5.2" || g === "1.6.4" || g === "PS2") verSel = g; } catch (e) {}
+try { const g = localStorage.getItem("verSel"); if (g === "1.2.5" || g === "1.5.2" || g === "1.6.4" || g === "1.7.10" || g === "PS2") verSel = g; } catch (e) {}
 
 function renderVersiones(){
   const box = document.getElementById("versions");
   box.textContent = "";
-  for (const v of ["1.6.4","1.5.2","1.2.5","PS2"]) {
+  for (const v of ["1.7.10","1.6.4","1.5.2","1.2.5","PS2"]) {
     // 1.6.4: the card counts only its own work; the shared 1.2.5+1.5.2 cards are listed below as general tests.
     const ts = tareas.filter(t => esDe(t, v) && (v !== "1.6.4" || t.version === "1.6.4" || t.version === "todas"));
     const cuenta = {}; ESTADOS.forEach(([k]) => cuenta[k] = 0);
@@ -152,7 +154,7 @@ function renderVersiones(){
     b.onclick = () => { verSel = v; try { localStorage.setItem("verSel", v); } catch (e) {} render(); };
     const h = document.createElement("h2");
     const titulo = v === "PS2" ? "PlayStation 2" : `Java ${v}`;
-    const sub = v === "1.6.4" ? "por empezar (buzon 196)" : v === "1.5.2" ? "port152-erluza" : v === "1.2.5" ? "opti30-erluza" : "port152-ps2";
+    const sub = v === "1.7.10" ? "port1710, generación 1.7 (buzon 227)" : v === "1.6.4" ? "port164" : v === "1.5.2" ? "port152-erluza" : v === "1.2.5" ? "opti30-erluza" : "port152-ps2";
     h.innerHTML = `${titulo} <small>${sub}</small>`;
     const p = document.createElement("div"); p.className = "pct";
     p.innerHTML = `${pct}%<em>probado (${cuenta.probado} de ${ts.length})</em>`;

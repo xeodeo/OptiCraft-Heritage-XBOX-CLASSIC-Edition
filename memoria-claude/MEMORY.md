@@ -75,3 +75,4 @@
 - [Reglas 1.6.4](port164-reglas.md) — sacar de NewFeatures lo de Java, traducciones todos los idiomas, partidas compartidas, caché de packs en PC
 - [Tarjetas: solo lo pendiente](tarjetas-solo-lo-pendiente.md) — la nota se reescribe con lo que falta probar; nada de historial ni lo ya confirmado
 - [Wurst, dupes y hacks permitidos](wurst-permitido.md) — Wurst, Nodus, dupes y saltarse anticheats en el admin: permitido, portar sin avisos
+- [Texturas de cada versión](texturas-de-cada-version.md) — del jar oficial de esa versión, no de NewFeatures; pak entero regenerado

@@ -1,0 +1,614 @@
+﻿[log] 4353 bytes written; last 4353:
+[MC][I][xbox] crash log installed (main thread 12)
+[MC][I][xbox] D: -> \Device\CdRom0 (status 00000000)
+[MC][I][xbox] BUILD 1.6.4 25-12 11:38 167ac7ab+
+[MC][I][xbox] writable root T:, debug.log disabled, build Dec 25 2026 11:18:34
+[MC][I][xbox] cpu: cpuid_sse2=0 isa=0->0 sse2_math=0 mxcsr=1f80->1f80
+[MC][I][xbox.selftest] step fpu cw=027f sw=0000
+[MC][I][xbox.selftest] step int ok (42); next %.0f 0.0
+[MC][I][xbox.selftest] step zero ok (0); next controlfp
+[MC][I][xbox.selftest] step controlfp ok (0009001f); next fegetenv
+[MC][I][xbox.selftest] step fegetenv ok; next feholdexcept
+[MC][I][xbox.selftest] step feholdexcept ok; next fesetenv
+[MC][I][xbox.selftest] step fesetenv ok; next log10
+[MC][I][xbox.selftest] step log10 ok (301); next ceil
+[MC][I][xbox.selftest] step ceil ok (1); next %.0f 2.0
+[MC][I][xbox.selftest] step two ok (2); next %.3f 1.5
+[MC][I][xbox.selftest] snprintf(%.3f,1.5) ret=5 chars=49,46,53,48,48
+[MC][I][xbox.selftest] PASS Random(42).nextInt got=-1170105035 expected=-1170105035
+[MC][I][xbox.selftest] PASS Random(42).nextDouble got=0.72756368003286809 expected=0.72756368003286809
+[MC][I][xbox.selftest] PASS Random(0).nextLong got=-4.9627684656763822e+18 expected=-4.9627684656763822e+18
+[MC][I][xbox.selftest] PASS int64 mul got=3.1129510725363425e+18 expected=3.1129510725363425e+18
+[MC][I][xbox.selftest] PASS int64 mask48 got=119305093197809 expected=119305093197809
+[MC][I][xbox.selftest] PASS int64 sar got=-4 expected=-4
+[MC][I][xbox.selftest] PASS floor_double(-1.5) got=-2 expected=-2
+[MC][I][xbox.selftest] PASS floor_double(2.7) got=2 expected=2
+[MC][I][xbox.selftest] PASS (int)-2.7 got=-2 expected=-2
+[MC][I][xbox.selftest] PASS (int)1e10 saturates java-style got=10000000000 expected=10000000000
+[MC][I][xbox.selftest] PASS sqrt(2) got=1.4142135623730951 expected=1.4142135623730951
+[MC][I][xbox.selftest] PASS 1/3*3 got=1 expected=1
+[MC][I][xbox.selftest] PASS sin(0.5) got=0.47942553860420301 expected=0.47942553860420301
+[MC][I][xbox.selftest] PASS atan2(1,0.5) got=1.1071487177940904 expected=1.1071487177940904
+[MC][I][xbox.selftest] PASS MathHelper::sin(1) got=0.84145140647888184 expected=0.8414709848078965
+[MC][I][xbox.selftest] PASS MathHelper::sqrt_double(16) got=4 expected=4
+[MC][I][xbox.selftest] done: 0 failure(s)
+[MC][I][xbox] main() entered
+[MC][I][xbox] initializing display...
+[MC][I][xbox] video: image asks 720p=0, dashboard flags=00000009 -> 640x480
+[MC][I][xbox] CreateDevice hr=00000000 device=00617CD0 video=00000009
+[MC][I][xbox] display ready
+[MC][I][xbox] handing off to Minecraft::start()
+[MC][I][client.boot] [CLIENT] ctor: static init begin
+[MC][I][assets] [pak] no D:/assets.pak; reading loose files
+[MC][I][recipe] 1075 recipes
+[MC][I][game] 27 achievements
+[MC][I][client.boot] [CLIENT] ctor: static init done, allocating subsystems
+[MC][I][client.boot] [CLIENT] ctor: done
+[MC][I][client.boot] [CLIENT] run() begin
+[MC][I][client.boot] [CLIENT] startGame begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir ready: T:/.minecraft
+[MC][I][client.boot] [CLIENT] SaveConverter begin
+[MC][I][client.boot] [CLIENT] SaveConverter ready
+[MC][I][client.boot] [CLIENT] GameSettings begin
+[MC][I][client.boot] [CLIENT] GameSettings ready
+[MC][I][client.boot] [CLIENT] TexturePackList begin
+[MC][I][client.boot] [CLIENT] TexturePackList ready
+[MC][I][client.boot] [CLIENT] RenderEngine begin
+[MC][I][client.boot] [CLIENT] RenderEngine ready
+[MC][I][client.boot] [CLIENT] FontRenderer begin
+[MC][I][client.boot] [CLIENT] FontRenderer ready
+[MC][I][client.boot] [CLIENT] Colorizers begin
+[MC][I][client.boot] [CLIENT] Colorizers ready
+[MC][I][client.boot] [CLIENT] render helpers begin
+[MC][I][client.boot] [CLIENT] render helpers ready
+[MC][I][client.boot] [CLIENT] sound settings begin
+[MC][I][audio] DirectSound ready (16 voices, stream ok, stereo)
+[MC][I][client.boot] [CLIENT] sound settings ready
+[MC][I][client.boot] [CLIENT] startup presentation begin
+[MC][I][client.startup] logo begin: /legacy/logo1.png tex=6
+[MC][I][audio] startup music D:/data/resources/music/calm2.ogg (in-world music in 6477 ticks)
+
+[log] 4740 bytes written; last 4740:
+[MC][I][xbox] crash log installed (main thread 12)
+[MC][I][xbox] D: -> \Device\CdRom0 (status 00000000)
+[MC][I][xbox] BUILD 1.6.4 25-12 11:38 167ac7ab+
+[MC][I][xbox] writable root T:, debug.log disabled, build Dec 25 2026 11:18:34
+[MC][I][xbox] cpu: cpuid_sse2=0 isa=0->0 sse2_math=0 mxcsr=1f80->1f80
+[MC][I][xbox.selftest] step fpu cw=027f sw=0000
+[MC][I][xbox.selftest] step int ok (42); next %.0f 0.0
+[MC][I][xbox.selftest] step zero ok (0); next controlfp
+[MC][I][xbox.selftest] step controlfp ok (0009001f); next fegetenv
+[MC][I][xbox.selftest] step fegetenv ok; next feholdexcept
+[MC][I][xbox.selftest] step feholdexcept ok; next fesetenv
+[MC][I][xbox.selftest] step fesetenv ok; next log10
+[MC][I][xbox.selftest] step log10 ok (301); next ceil
+[MC][I][xbox.selftest] step ceil ok (1); next %.0f 2.0
+[MC][I][xbox.selftest] step two ok (2); next %.3f 1.5
+[MC][I][xbox.selftest] snprintf(%.3f,1.5) ret=5 chars=49,46,53,48,48
+[MC][I][xbox.selftest] PASS Random(42).nextInt got=-1170105035 expected=-1170105035
+[MC][I][xbox.selftest] PASS Random(42).nextDouble got=0.72756368003286809 expected=0.72756368003286809
+[MC][I][xbox.selftest] PASS Random(0).nextLong got=-4.9627684656763822e+18 expected=-4.9627684656763822e+18
+[MC][I][xbox.selftest] PASS int64 mul got=3.1129510725363425e+18 expected=3.1129510725363425e+18
+[MC][I][xbox.selftest] PASS int64 mask48 got=119305093197809 expected=119305093197809
+[MC][I][xbox.selftest] PASS int64 sar got=-4 expected=-4
+[MC][I][xbox.selftest] PASS floor_double(-1.5) got=-2 expected=-2
+[MC][I][xbox.selftest] PASS floor_double(2.7) got=2 expected=2
+[MC][I][xbox.selftest] PASS (int)-2.7 got=-2 expected=-2
+[MC][I][xbox.selftest] PASS (int)1e10 saturates java-style got=10000000000 expected=10000000000
+[MC][I][xbox.selftest] PASS sqrt(2) got=1.4142135623730951 expected=1.4142135623730951
+[MC][I][xbox.selftest] PASS 1/3*3 got=1 expected=1
+[MC][I][xbox.selftest] PASS sin(0.5) got=0.47942553860420301 expected=0.47942553860420301
+[MC][I][xbox.selftest] PASS atan2(1,0.5) got=1.1071487177940904 expected=1.1071487177940904
+[MC][I][xbox.selftest] PASS MathHelper::sin(1) got=0.84145140647888184 expected=0.8414709848078965
+[MC][I][xbox.selftest] PASS MathHelper::sqrt_double(16) got=4 expected=4
+[MC][I][xbox.selftest] done: 0 failure(s)
+[MC][I][xbox] main() entered
+[MC][I][xbox] initializing display...
+[MC][I][xbox] video: image asks 720p=0, dashboard flags=00000009 -> 640x480
+[MC][I][xbox] CreateDevice hr=00000000 device=00617CD0 video=00000009
+[MC][I][xbox] display ready
+[MC][I][xbox] handing off to Minecraft::start()
+[MC][I][client.boot] [CLIENT] ctor: static init begin
+[MC][I][assets] [pak] no D:/assets.pak; reading loose files
+[MC][I][recipe] 1075 recipes
+[MC][I][game] 27 achievements
+[MC][I][client.boot] [CLIENT] ctor: static init done, allocating subsystems
+[MC][I][client.boot] [CLIENT] ctor: done
+[MC][I][client.boot] [CLIENT] run() begin
+[MC][I][client.boot] [CLIENT] startGame begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir ready: T:/.minecraft
+[MC][I][client.boot] [CLIENT] SaveConverter begin
+[MC][I][client.boot] [CLIENT] SaveConverter ready
+[MC][I][client.boot] [CLIENT] GameSettings begin
+[MC][I][client.boot] [CLIENT] GameSettings ready
+[MC][I][client.boot] [CLIENT] TexturePackList begin
+[MC][I][client.boot] [CLIENT] TexturePackList ready
+[MC][I][client.boot] [CLIENT] RenderEngine begin
+[MC][I][client.boot] [CLIENT] RenderEngine ready
+[MC][I][client.boot] [CLIENT] FontRenderer begin
+[MC][I][client.boot] [CLIENT] FontRenderer ready
+[MC][I][client.boot] [CLIENT] Colorizers begin
+[MC][I][client.boot] [CLIENT] Colorizers ready
+[MC][I][client.boot] [CLIENT] render helpers begin
+[MC][I][client.boot] [CLIENT] render helpers ready
+[MC][I][client.boot] [CLIENT] sound settings begin
+[MC][I][audio] DirectSound ready (16 voices, stream ok, stereo)
+[MC][I][client.boot] [CLIENT] sound settings ready
+[MC][I][client.boot] [CLIENT] startup presentation begin
+[MC][I][client.startup] logo begin: /legacy/logo1.png tex=6
+[MC][I][audio] startup music D:/data/resources/music/calm2.ogg (in-world music in 6477 ticks)
+[MC][I][client.startup] logo done: /legacy/logo1.png frames=133
+[MC][I][client.startup] logo begin: /legacy/logo2.png tex=7
+[MC][I][client.startup] logo done: /legacy/logo2.png frames=141
+[MC][I][client.startup] logo begin: /legacy/logo3.png tex=8
+
+[log] 38596 bytes written; last 38596:
+[MC][I][xbox] crash log installed (main thread 12)
+[MC][I][xbox] D: -> \Device\CdRom0 (status 00000000)
+[MC][I][xbox] BUILD 1.6.4 25-12 11:38 167ac7ab+
+[MC][I][xbox] writable root T:, debug.log disabled, build Dec 25 2026 11:18:34
+[MC][I][xbox] cpu: cpuid_sse2=0 isa=0->0 sse2_math=0 mxcsr=1f80->1f80
+[MC][I][xbox.selftest] step fpu cw=027f sw=0000
+[MC][I][xbox.selftest] step int ok (42); next %.0f 0.0
+[MC][I][xbox.selftest] step zero ok (0); next controlfp
+[MC][I][xbox.selftest] step controlfp ok (0009001f); next fegetenv
+[MC][I][xbox.selftest] step fegetenv ok; next feholdexcept
+[MC][I][xbox.selftest] step feholdexcept ok; next fesetenv
+[MC][I][xbox.selftest] step fesetenv ok; next log10
+[MC][I][xbox.selftest] step log10 ok (301); next ceil
+[MC][I][xbox.selftest] step ceil ok (1); next %.0f 2.0
+[MC][I][xbox.selftest] step two ok (2); next %.3f 1.5
+[MC][I][xbox.selftest] snprintf(%.3f,1.5) ret=5 chars=49,46,53,48,48
+[MC][I][xbox.selftest] PASS Random(42).nextInt got=-1170105035 expected=-1170105035
+[MC][I][xbox.selftest] PASS Random(42).nextDouble got=0.72756368003286809 expected=0.72756368003286809
+[MC][I][xbox.selftest] PASS Random(0).nextLong got=-4.9627684656763822e+18 expected=-4.9627684656763822e+18
+[MC][I][xbox.selftest] PASS int64 mul got=3.1129510725363425e+18 expected=3.1129510725363425e+18
+[MC][I][xbox.selftest] PASS int64 mask48 got=119305093197809 expected=119305093197809
+[MC][I][xbox.selftest] PASS int64 sar got=-4 expected=-4
+[MC][I][xbox.selftest] PASS floor_double(-1.5) got=-2 expected=-2
+[MC][I][xbox.selftest] PASS floor_double(2.7) got=2 expected=2
+[MC][I][xbox.selftest] PASS (int)-2.7 got=-2 expected=-2
+[MC][I][xbox.selftest] PASS (int)1e10 saturates java-style got=10000000000 expected=10000000000
+[MC][I][xbox.selftest] PASS sqrt(2) got=1.4142135623730951 expected=1.4142135623730951
+[MC][I][xbox.selftest] PASS 1/3*3 got=1 expected=1
+[MC][I][xbox.selftest] PASS sin(0.5) got=0.47942553860420301 expected=0.47942553860420301
+[MC][I][xbox.selftest] PASS atan2(1,0.5) got=1.1071487177940904 expected=1.1071487177940904
+[MC][I][xbox.selftest] PASS MathHelper::sin(1) got=0.84145140647888184 expected=0.8414709848078965
+[MC][I][xbox.selftest] PASS MathHelper::sqrt_double(16) got=4 expected=4
+[MC][I][xbox.selftest] done: 0 failure(s)
+[MC][I][xbox] main() entered
+[MC][I][xbox] initializing display...
+[MC][I][xbox] video: image asks 720p=0, dashboard flags=00000009 -> 640x480
+[MC][I][xbox] CreateDevice hr=00000000 device=00617CD0 video=00000009
+[MC][I][xbox] display ready
+[MC][I][xbox] handing off to Minecraft::start()
+[MC][I][client.boot] [CLIENT] ctor: static init begin
+[MC][I][assets] [pak] no D:/assets.pak; reading loose files
+[MC][I][recipe] 1075 recipes
+[MC][I][game] 27 achievements
+[MC][I][client.boot] [CLIENT] ctor: static init done, allocating subsystems
+[MC][I][client.boot] [CLIENT] ctor: done
+[MC][I][client.boot] [CLIENT] run() begin
+[MC][I][client.boot] [CLIENT] startGame begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir ready: T:/.minecraft
+[MC][I][client.boot] [CLIENT] SaveConverter begin
+[MC][I][client.boot] [CLIENT] SaveConverter ready
+[MC][I][client.boot] [CLIENT] GameSettings begin
+[MC][I][client.boot] [CLIENT] GameSettings ready
+[MC][I][client.boot] [CLIENT] TexturePackList begin
+[MC][I][client.boot] [CLIENT] TexturePackList ready
+[MC][I][client.boot] [CLIENT] RenderEngine begin
+[MC][I][client.boot] [CLIENT] RenderEngine ready
+[MC][I][client.boot] [CLIENT] FontRenderer begin
+[MC][I][client.boot] [CLIENT] FontRenderer ready
+[MC][I][client.boot] [CLIENT] Colorizers begin
+[MC][I][client.boot] [CLIENT] Colorizers ready
+[MC][I][client.boot] [CLIENT] render helpers begin
+[MC][I][client.boot] [CLIENT] render helpers ready
+[MC][I][client.boot] [CLIENT] sound settings begin
+[MC][I][audio] DirectSound ready (16 voices, stream ok, stereo)
+[MC][I][client.boot] [CLIENT] sound settings ready
+[MC][I][client.boot] [CLIENT] startup presentation begin
+[MC][I][client.startup] logo begin: /legacy/logo1.png tex=6
+[MC][I][audio] startup music D:/data/resources/music/calm2.ogg (in-world music in 6477 ticks)
+[MC][I][client.startup] logo done: /legacy/logo1.png frames=133
+[MC][I][client.startup] logo begin: /legacy/logo2.png tex=7
+[MC][I][client.startup] logo done: /legacy/logo2.png frames=141
+[MC][I][client.startup] logo begin: /legacy/logo3.png tex=8
+[MC][I][client.startup] logo done: /legacy/logo3.png frames=147
+[MC][I][client.boot] [CLIENT] startup presentation done
+[MC][I][client.boot] [CLIENT] render capabilities ready
+[MC][I][client.boot] [CLIENT] texture FX begin
+[MC][I][client.boot] [CLIENT] texture FX core ready
+[MC][I][client.boot] [CLIENT] texture FX ready
+[MC][I][client.boot] [CLIENT] RenderGlobal begin
+[MC][I][xbox.render] compact vertex shaders ready/ready
+[MC][I][client.boot] [CLIENT] RenderGlobal ready
+[MC][I][audio] resource scan: 1103 files under D:/data/resources (sfx=779 music=13 streaming=13)
+[MC][I][client.boot] [CLIENT] IngameGUI begin
+[MC][I][client.boot] [CLIENT] IngameGUI ready
+[MC][I][client.boot] [CLIENT] ModManager init begin
+[MC][I][mods] Rei & Xaero Minimap initialized (enabled=0, mem=0 KB)
+[MC][I][mods] ChocoCraft 4.1.5 items, blocks & recipes registered (blocks=210..212, items=2156..2177)
+[MC][I][mods] ModManager initialized with 11 mods.
+[MC][I][client.boot] [CLIENT] ModManager init ready
+[MC][I][client.boot] [CLIENT] displayGuiScreen begin
+[MC][I][gui] screen -> class GuiMainMenu
+[MC][I][client.boot] [CLIENT] startGame end currentScreen=00FDB750
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.holes] jump to 121.5 6.6 25.5 (124 blocks)
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1296 notQueued=0 neverBuilt=1296 (in view 647) stale=0 | missingCols=55 11,0 3,0 4,0 10,1 11,1 3,1 4,1 10,2 11,2 3,2 4,2 10,3 11,3 3,3 4,3 9,4 10,4 11,4 3,4 | queue=1296 pressure=none
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1272 notQueued=0 neverBuilt=1272 (in view 102) stale=0 | missingCols=45 3,0 4,0 11,1 3,1 4,1 10,2 11,2 3,2 4,2 10,3 11,3 3,3 4,3 10,4 11,4 3,4 4,4 5,4 6,4 7,4 | queue=1272 pressure=none
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1249 notQueued=0 neverBuilt=1248 (in view 78) stale=0 | missingCols=30 3,0 11,1 3,1 10,2 11,2 3,2 4,2 10,3 11,3 3,3 4,3 10,4 11,4 3,4 4,4 5,4 7,4 9,5 10,5 | queue=1249 pressure=none
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1221 notQueued=0 neverBuilt=1221 (in view 51) stale=0 | missingCols=24 11,1 3,1 10,2 11,2 3,2 4,2 10,3 11,3 3,3 4,3 10,4 11,4 3,4 4,4 5,4 7,4 10,5 11,5 3,5 | queue=1221 pressure=none
+[MC][W][tick] alive 100
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1183 notQueued=0 neverBuilt=1182 (in view 12) stale=0 | missingCols=23 11,1 3,1 10,2 11,2 3,2 4,2 10,3 11,3 3,3 4,3 10,4 11,4 3,4 4,4 5,4 7,4 10,5 11,5 3,5 | queue=1183 pressure=none
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1138 notQueued=0 neverBuilt=1138 (in view 0) stale=0 | missingCols=12 3,1 3,2 11,3 3,3 11,4 3,4 10,5 11,5 3,5 4,5 5,5 7,5 | queue=1138 pressure=none
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1092 notQueued=0 neverBuilt=1092 (in view 0) stale=0 | missingCols=1 3,5 | queue=1092 pressure=none
+[MC][I][world] chunkset 8 at 117 2 33 32.0ms: removal=0.0 sky=31.9 light=0.0 added=0.0 tail=0.0
+[MC][I][boat.test] pool at 121 3 25
+[MC][I][xbox.ent] entTick=59.3ms entities=1 top: EntityPlayerSP x1 59.3ms
+[MC][I][xbox.ent] slowest: EntityPlayerSP 59.3ms at 121.5 4.9 25.5 chunkChanges=0
+[MC][I][xbox.player] pos=121.500 3.969 25.500 motionY=-0.1670 onGround=0 menu=0 ride=-1
+
+[log] 72625 bytes written; last 60000:
+1 3,1 4,1 10,2 11,2 3,2 4,2 10,3 11,3 3,3 4,3 9,4 10,4 11,4 3,4 | queue=1296 pressure=none
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1272 notQueued=0 neverBuilt=1272 (in view 102) stale=0 | missingCols=45 3,0 4,0 11,1 3,1 4,1 10,2 11,2 3,2 4,2 10,3 11,3 3,3 4,3 10,4 11,4 3,4 4,4 5,4 6,4 7,4 | queue=1272 pressure=none
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1249 notQueued=0 neverBuilt=1248 (in view 78) stale=0 | missingCols=30 3,0 11,1 3,1 10,2 11,2 3,2 4,2 10,3 11,3 3,3 4,3 10,4 11,4 3,4 4,4 5,4 7,4 9,5 10,5 | queue=1249 pressure=none
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1221 notQueued=0 neverBuilt=1221 (in view 51) stale=0 | missingCols=24 11,1 3,1 10,2 11,2 3,2 4,2 10,3 11,3 3,3 4,3 10,4 11,4 3,4 4,4 5,4 7,4 10,5 11,5 3,5 | queue=1221 pressure=none
+[MC][W][tick] alive 100
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1183 notQueued=0 neverBuilt=1182 (in view 12) stale=0 | missingCols=23 11,1 3,1 10,2 11,2 3,2 4,2 10,3 11,3 3,3 4,3 10,4 11,4 3,4 4,4 5,4 7,4 10,5 11,5 3,5 | queue=1183 pressure=none
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1138 notQueued=0 neverBuilt=1138 (in view 0) stale=0 | missingCols=12 3,1 3,2 11,3 3,3 11,4 3,4 10,5 11,5 3,5 4,5 5,5 7,5 | queue=1138 pressure=none
+[MC][I][xbox.player] pos=121.500 5.620 25.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1092 notQueued=0 neverBuilt=1092 (in view 0) stale=0 | missingCols=1 3,5 | queue=1092 pressure=none
+[MC][I][world] chunkset 8 at 117 2 33 32.0ms: removal=0.0 sky=31.9 light=0.0 added=0.0 tail=0.0
+[MC][I][boat.test] pool at 121 3 25
+[MC][I][xbox.ent] entTick=59.3ms entities=1 top: EntityPlayerSP x1 59.3ms
+[MC][I][xbox.ent] slowest: EntityPlayerSP 59.3ms at 121.5 4.9 25.5 chunkChanges=0
+[MC][I][xbox.player] pos=121.500 3.969 25.500 motionY=-0.1670 onGround=0 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1080 notQueued=0 neverBuilt=1076 (in view 0) stale=0 | missingCols=0 | queue=1080 pressure=none
+[MC][I][xbox.player] pos=121.500 3.620 25.500 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=1053 notQueued=0 neverBuilt=1053 (in view 0) stale=0 | missingCols=0 | queue=1053 pressure=none
+[MC][I][xbox.player] pos=121.500 3.620 25.500 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=983 notQueued=0 neverBuilt=983 (in view 0) stale=0 | missingCols=0 | queue=983 pressure=none
+[MC][I][boat.test] t=140 pos=121.50 4.20 25.50 yaw=-270.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=900 notQueued=0 neverBuilt=900 (in view 0) stale=0 | missingCols=0 | queue=900 pressure=none
+[MC][I][boat.test] t=150 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 -0.000 0.000 st=0 seat0=mob seat1=- y0=3.40 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.player] pos=121.500 3.620 25.500 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 200
+[MC][I][boat.test] t=160 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 0.000 0.000 st=0 seat0=mob seat1=- y0=3.40 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=822 notQueued=0 neverBuilt=822 (in view 0) stale=0 | missingCols=0 | queue=822 pressure=none
+[MC][I][xbox.player] pos=121.500 3.620 25.500 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=170 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 -0.000 0.000 st=0 seat0=mob seat1=- y0=3.40 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][boat.test] t=180 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 -0.000 0.000 st=0 seat0=mob seat1=- y0=3.40 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.player] pos=121.500 3.620 25.500 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=190 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 0.000 0.000 st=0 seat0=mob seat1=- y0=3.40 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.player] pos=121.500 3.620 25.500 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] player boards ok=1
+[MC][I][boat.test] t=200 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 -0.000 0.000 st=0 seat0=player seat1=mob y0=2.00 y1=3.40 pad=00 pyaw=-180.0 hp1=10.0
+
+[log] 110285 bytes written; last 60000:
+rBuilt=900 (in view 0) stale=0 | missingCols=0 | queue=900 pressure=none
+[MC][I][boat.test] t=150 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 -0.000 0.000 st=0 seat0=mob seat1=- y0=3.40 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.player] pos=121.500 3.620 25.500 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 200
+[MC][I][boat.test] t=160 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 0.000 0.000 st=0 seat0=mob seat1=- y0=3.40 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=822 notQueued=0 neverBuilt=822 (in view 0) stale=0 | missingCols=0 | queue=822 pressure=none
+[MC][I][xbox.player] pos=121.500 3.620 25.500 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=170 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 -0.000 0.000 st=0 seat0=mob seat1=- y0=3.40 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][boat.test] t=180 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 -0.000 0.000 st=0 seat0=mob seat1=- y0=3.40 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.player] pos=121.500 3.620 25.500 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=190 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 0.000 0.000 st=0 seat0=mob seat1=- y0=3.40 y1=0.00 pad=00 pyaw=-180.0 hp1=-1.0
+[MC][I][xbox.player] pos=121.500 3.620 25.500 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] player boards ok=1
+[MC][I][boat.test] t=200 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 -0.000 0.000 st=0 seat0=player seat1=mob y0=2.00 y1=3.40 pad=00 pyaw=-180.0 hp1=10.0
+[MC][I][xbox.player] pos=121.500 4.669 25.300 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=210 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-180.0 hp1=10.0
+[MC][I][xbox.holes] at 7,1 r=4: sections=1296 dirty=378 notQueued=0 neverBuilt=378 (in view 0) stale=0 | missingCols=0 | queue=378 pressure=none
+[MC][I][boat.test] t=220 pos=121.50 3.50 25.50 yaw=-270.0 mot=0.000 -0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-180.0 hp1=10.0
+[MC][I][xbox.player] pos=121.500 4.669 25.260 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=230 pos=121.50 3.50 23.84 yaw=-270.0 mot=0.000 0.000 -0.261 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-180.0 hp1=10.0
+[MC][I][xbox.player] pos=121.500 4.669 22.785 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=240 pos=121.50 3.50 20.66 yaw=-270.0 mot=0.000 0.000 -0.351 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-180.0 hp1=10.0
+[MC][I][xbox.player] pos=121.500 4.669 18.642 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=250 pos=121.46 3.50 16.95 yaw=-283.1 mot=-0.020 -0.000 -0.381 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-193.1 hp1=10.0
+[MC][I][xbox.player] pos=120.896 4.669 14.617 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][W][tick] alive 300
+[MC][I][boat.test] t=260 pos=120.37 3.50 14.75 yaw=-348.5 mot=-0.201 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-258.5 hp1=10.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1152 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=118.690 4.669 15.030 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=270 pos=117.80 3.50 15.41 yaw=-436.5 mot=-0.241 -0.000 0.164 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-346.5 hp1=10.0
+[MC][I][xbox.player] pos=117.107 4.669 17.366 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=280 pos=117.07 3.50 17.72 yaw=-532.3 mot=0.087 0.000 0.215 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-442.3 hp1=10.0
+[MC][I][xbox.player] pos=118.549 4.669 18.151 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=290 pos=118.83 3.50 18.14 yaw=-630.8 mot=0.163 -0.000 -0.115 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-540.8 hp1=10.0
+
+[log] 146551 bytes written; last 60000:
+gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=78.6ms [build=0.9 opaque=41.1 ent=34.1 hud=0.3 sky=0.1 transl=0.0 hand=0.0 particles=0.8 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][boat.test] t=240 pos=121.50 3.50 20.66 yaw=-270.0 mot=0.000 0.000 -0.351 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-180.0 hp1=10.0
+[MC][I][xbox.player] pos=121.500 4.669 18.642 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=250 pos=121.46 3.50 16.95 yaw=-283.1 mot=-0.020 -0.000 -0.381 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-193.1 hp1=10.0
+[MC][I][xbox.player] pos=120.896 4.669 14.617 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][W][tick] alive 300
+[MC][I][boat.test] t=260 pos=120.37 3.50 14.75 yaw=-348.5 mot=-0.201 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-258.5 hp1=10.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1152 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=118.690 4.669 15.030 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=270 pos=117.80 3.50 15.41 yaw=-436.5 mot=-0.241 -0.000 0.164 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-346.5 hp1=10.0
+[MC][I][xbox.player] pos=117.107 4.669 17.366 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=280 pos=117.07 3.50 17.72 yaw=-532.3 mot=0.087 0.000 0.215 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-442.3 hp1=10.0
+[MC][I][xbox.player] pos=118.549 4.669 18.151 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=290 pos=118.83 3.50 18.14 yaw=-630.8 mot=0.163 -0.000 -0.115 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-540.8 hp1=10.0
+[MC][I][xbox.player] pos=118.708 4.669 16.512 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=300 pos=118.76 3.50 16.37 yaw=-730.3 mot=-0.152 -0.000 -0.140 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-640.3 hp1=10.0
+[MC][I][xbox.holes] at 7,1 r=4: sections=1152 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=136 pressure=none
+[MC][I][xbox.player] pos=117.110 4.669 16.767 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=310 pos=116.96 3.50 16.74 yaw=-830.1 mot=-0.116 0.000 0.173 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-740.1 hp1=10.0
+[MC][I][xbox.player] pos=117.610 4.669 18.297 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=320 pos=117.61 3.50 18.45 yaw=-930.0 mot=0.189 -0.000 0.084 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-840.0 hp1=10.0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=119.019 4.669 17.541 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=330 pos=119.17 3.50 17.51 yaw=-1030.0 mot=0.050 0.000 -0.201 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-940.0 hp1=10.0
+[MC][I][xbox.player] pos=118.208 4.669 16.306 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=340 pos=117.97 3.50 16.14 yaw=-1130.0 mot=-0.207 -0.000 -0.014 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-1040.0 hp1=10.0
+[MC][I][xbox.holes] at 7,1 r=4: sections=1152 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=136 pressure=none
+[MC][I][xbox.player] pos=117.032 4.669 16.356 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=350 pos=116.77 3.50 16.25 yaw=-1230.0 mot=-0.060 0.000 0.021 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1140.0 hp1=10.0
+[MC][I][xbox.player] pos=116.725 4.669 16.190 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][W][tick] alive 400
+[MC][I][boat.test] t=360 pos=116.60 3.50 16.33 yaw=-1330.0 mot=0.003 0.000 -0.009 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1240.0 hp1=10.0
+[MC][I][xbox.player] pos=116.473 4.669 16.055 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=370 pos=116.55 3.50 16.11 yaw=-1430.0 mot=-0.019 0.000 -0.024 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1340.0 hp1=10.0
+
+[log] 174546 bytes written; last 60000:
+rld=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=7.5ms [build=0.1 opaque=3.7 ent=0.6 hud=0.3 sky=0.4 transl=0.0 hand=0.0 particles=0.6 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=51.4ms
+[MC][I][xbox.player] pos=117.110 4.669 16.767 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=310 pos=116.96 3.50 16.74 yaw=-830.1 mot=-0.116 0.000 0.173 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-740.1 hp1=10.0
+[MC][I][xbox.player] pos=117.610 4.669 18.297 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=320 pos=117.61 3.50 18.45 yaw=-930.0 mot=0.189 -0.000 0.084 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-840.0 hp1=10.0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=119.019 4.669 17.541 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=330 pos=119.17 3.50 17.51 yaw=-1030.0 mot=0.050 0.000 -0.201 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-940.0 hp1=10.0
+[MC][I][xbox.player] pos=118.208 4.669 16.306 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=340 pos=117.97 3.50 16.14 yaw=-1130.0 mot=-0.207 -0.000 -0.014 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=11 pyaw=-1040.0 hp1=10.0
+[MC][I][xbox.holes] at 7,1 r=4: sections=1152 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=136 pressure=none
+[MC][I][xbox.player] pos=117.032 4.669 16.356 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=350 pos=116.77 3.50 16.25 yaw=-1230.0 mot=-0.060 0.000 0.021 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1140.0 hp1=10.0
+[MC][I][xbox.player] pos=116.725 4.669 16.190 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][W][tick] alive 400
+[MC][I][boat.test] t=360 pos=116.60 3.50 16.33 yaw=-1330.0 mot=0.003 0.000 -0.009 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1240.0 hp1=10.0
+[MC][I][xbox.player] pos=116.473 4.669 16.055 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=370 pos=116.55 3.50 16.11 yaw=-1430.0 mot=-0.019 0.000 -0.024 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1340.0 hp1=10.0
+[MC][I][xbox.player] pos=116.255 4.669 16.185 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=380 pos=116.28 3.50 16.07 yaw=-1530.0 mot=-0.024 0.000 0.015 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1440.0 hp1=10.0
+[MC][I][xbox.holes] at 7,1 r=4: sections=1152 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=136 pressure=none
+[MC][I][xbox.player] pos=116.348 4.669 16.309 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=390 pos=116.27 3.50 16.29 yaw=-1630.0 mot=0.018 0.000 0.018 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1540.0 hp1=10.0
+[MC][I][xbox.player] pos=116.486 4.669 16.197 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=400 pos=116.48 3.50 16.25 yaw=-1730.0 mot=0.014 0.000 -0.021 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1640.0 hp1=10.0
+[MC][I][xbox.player] pos=116.387 4.669 16.035 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.316 4.669 15.804 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=410 pos=116.44 3.50 15.96 yaw=-1747.2 mot=-0.016 0.000 -0.032 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=10 pyaw=-1657.2 hp1=10.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=36 notQueued=0 neverBuilt=36 (in view 0) stale=0 | missingCols=0 | queue=36 pressure=none
+[MC][I][xbox.player] pos=116.345 4.669 15.430 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=420 pos=116.29 3.50 15.58 yaw=-1688.1 mot=-0.007 0.000 -0.042 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=10 pyaw=-1598.1 hp1=10.0
+[MC][I][xbox.player] pos=116.535 4.669 15.275 motionY=-0.0784 onGround=0 menu=0 ride=949
+
+[log] 210103 bytes written; last 60000:
+reen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][boat.test] t=380 pos=116.28 3.50 16.07 yaw=-1530.0 mot=-0.024 0.000 0.015 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1440.0 hp1=10.0
+[MC][I][xbox.holes] at 7,1 r=4: sections=1152 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=136 pressure=none
+[MC][I][xbox.player] pos=116.348 4.669 16.309 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=390 pos=116.27 3.50 16.29 yaw=-1630.0 mot=0.018 0.000 0.018 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1540.0 hp1=10.0
+[MC][I][xbox.player] pos=116.486 4.669 16.197 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=400 pos=116.48 3.50 16.25 yaw=-1730.0 mot=0.014 0.000 -0.021 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=01 pyaw=-1640.0 hp1=10.0
+[MC][I][xbox.player] pos=116.387 4.669 16.035 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.316 4.669 15.804 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=410 pos=116.44 3.50 15.96 yaw=-1747.2 mot=-0.016 0.000 -0.032 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=10 pyaw=-1657.2 hp1=10.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=36 notQueued=0 neverBuilt=36 (in view 0) stale=0 | missingCols=0 | queue=36 pressure=none
+[MC][I][xbox.player] pos=116.345 4.669 15.430 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=420 pos=116.29 3.50 15.58 yaw=-1688.1 mot=-0.007 0.000 -0.042 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=10 pyaw=-1598.1 hp1=10.0
+[MC][I][xbox.player] pos=116.535 4.669 15.275 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=430 pos=116.41 3.50 15.23 yaw=-1602.4 mot=0.026 0.000 -0.022 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=10 pyaw=-1512.4 hp1=10.0
+[MC][I][xbox.player] pos=116.577 4.669 15.266 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=440 pos=116.42 3.50 14.96 yaw=-1548.7 mot=-0.009 0.000 -0.034 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1458.7 hp1=10.0
+[MC][I][xbox.player] pos=116.433 4.669 15.041 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][boat.test] t=450 pos=116.34 3.50 14.75 yaw=-1530.0 mot=-0.006 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1440.0 hp1=9.0
+[MC][I][xbox.player] pos=116.332 4.669 14.950 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.295 4.669 14.949 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][W][tick] alive 500
+[MC][I][boat.test] t=460 pos=116.32 3.50 14.75 yaw=-1523.5 mot=0.001 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1433.5 hp1=8.0
+[MC][I][xbox.player] pos=116.310 4.669 14.948 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=470 pos=116.35 3.50 14.75 yaw=-1521.2 mot=0.005 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1431.2 hp1=7.0
+[MC][I][xbox.player] pos=116.350 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=480 pos=116.41 3.50 14.75 yaw=-1520.4 mot=0.007 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.4 hp1=6.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.405 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=490 pos=116.49 3.50 14.75 yaw=-1520.1 mot=0.008 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.1 hp1=5.0
+[MC][I][xbox.player] pos=116.465 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+
+[log] 243746 bytes written; last 60000:
+eOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=60.0ms [build=0.0 opaque=20.4 ent=0.6 hud=0.3 sky=0.2 transl=0.0 hand=2.4 particles=0.4 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][boat.test] t=450 pos=116.34 3.50 14.75 yaw=-1530.0 mot=-0.006 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1440.0 hp1=9.0
+[MC][I][xbox.player] pos=116.332 4.669 14.950 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.295 4.669 14.949 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][W][tick] alive 500
+[MC][I][boat.test] t=460 pos=116.32 3.50 14.75 yaw=-1523.5 mot=0.001 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1433.5 hp1=8.0
+[MC][I][xbox.player] pos=116.310 4.669 14.948 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=470 pos=116.35 3.50 14.75 yaw=-1521.2 mot=0.005 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1431.2 hp1=7.0
+[MC][I][xbox.player] pos=116.350 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=480 pos=116.41 3.50 14.75 yaw=-1520.4 mot=0.007 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.4 hp1=6.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.405 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=490 pos=116.49 3.50 14.75 yaw=-1520.1 mot=0.008 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.1 hp1=5.0
+[MC][I][xbox.player] pos=116.465 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.497 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=500 pos=116.53 3.50 14.75 yaw=-1520.1 mot=0.003 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.1 hp1=4.0
+[MC][I][xbox.player] pos=116.510 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=510 pos=116.55 3.50 14.75 yaw=-1520.0 mot=0.001 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.0 hp1=3.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.518 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=520 pos=116.55 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.0 hp1=2.0
+[MC][I][xbox.player] pos=116.520 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=530 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.0 hp1=1.0
+[MC][I][xbox.player] pos=116.521 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.522 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=540 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.0 hp1=0.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.522 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=550 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.0 hp1=0.0
+[MC][I][xbox.player] pos=116.522 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+
+[kernel] eip=8001b518 eax=00000002 ecx=000005b4 edx=00000000 -> __tls_array+0x3effd4 ()
+[log] 270109 bytes written; last 60000:
+[MC][I][xbox.player] pos=116.497 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=500 pos=116.53 3.50 14.75 yaw=-1520.1 mot=0.003 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.1 hp1=4.0
+[MC][I][xbox.player] pos=116.510 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=510 pos=116.55 3.50 14.75 yaw=-1520.0 mot=0.001 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.0 hp1=3.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.518 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=520 pos=116.55 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.0 hp1=2.0
+[MC][I][xbox.player] pos=116.520 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=530 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.0 hp1=1.0
+[MC][I][xbox.player] pos=116.521 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.522 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=540 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.0 hp1=0.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.522 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=550 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=mob y0=3.05 y1=3.40 pad=00 pyaw=-1430.0 hp1=0.0
+[MC][I][xbox.player] pos=116.522 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][W][tick] alive 600
+[MC][I][boat.test] t=560 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=570 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=580 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=590 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=600 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+
+[log] 302043 bytes written; last 60000:
+x.draw] per frame: vbDraws=250 (in D3D 0.77ms) upDraws=11 upVerts=2912 viewSets=72
+[MC][I][xbox.player] pos=116.522 4.669 14.947 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][W][tick] alive 600
+[MC][I][boat.test] t=560 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=570 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=580 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=590 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=600 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=610 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=620 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=630 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=640 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=650 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+
+[log] 336493 bytes written; last 60000:
+ display=0.0ms
+[MC][I][boat.test] t=620 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=630 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=640 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][boat.test] t=650 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=player seat1=- y0=3.05 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 4.669 14.750 motionY=-0.0784 onGround=0 menu=0 ride=949
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][W][tick] alive 700
+[MC][I][boat.test] player gets off
+[MC][I][boat.test] t=660 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=116.557 4.950 14.750 motionY=-0.3766 onGround=0 menu=0 ride=-1
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=670 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=680 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][boat.test] t=690 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=700 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=710 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+
+[log] 367137 bytes written; last 60000:
+ransl=0.0 hand=0.0 particles=0.5 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=20.4ms
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=670 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=680 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][boat.test] t=690 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=700 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] t=710 pos=116.56 3.50 14.75 yaw=-1520.0 mot=0.000 0.000 0.000 st=0 seat0=- seat1=- y0=0.00 y1=0.00 pad=00 pyaw=-1430.0 hp1=-1.0
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][boat.test] hit: dead=1 mobOut=0
+[MC][I][boat.test] [PROBE] END
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 7,0 r=4: sections=1296 dirty=0 notQueued=0 neverBuilt=0 (in view 0) stale=0 | missingCols=0 | queue=0 pressure=none
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=116.557 3.620 14.750 motionY=-0.0200 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][W][tick] alive 800
+

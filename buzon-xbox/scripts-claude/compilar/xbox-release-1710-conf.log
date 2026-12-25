@@ -1,0 +1,30 @@
+﻿Preset CMake variables:
+
+  CMAKE_BUILD_TYPE="Release"
+  CMAKE_MAKE_PROGRAM="C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/wt-1710/ninja.exe"
+  CMAKE_TOOLCHAIN_FILE:FILEPATH="C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/wt-1710/cmake/xbox_toolchain.cmake"
+  PLATFORM="XBOX"
+  XBOX_BRINGUP="OFF"
+  XBOX_ENABLE_NETWORK="ON"
+  XBOX_ENABLE_SOUND="ON"
+
+-- RenderAPI backend: D3D8_XBOX
+-- RenderTerrainAPI backend: D3D8_XBOX
+-- SoundManager backend: XBOX
+-- StorageBackend backend: XBOX
+-- InputBackend backend: XBOX
+-- LegacyControlPromptBackend backend: XBOX
+-- Resources backend: XBOX
+-- Diagnostics backend: XBOX
+-- GameSettingsBackend backend: XBOX
+-- PlatformUserSettings backend: XBOX
+-- Profiler backend: XBOX
+-- ClientProfilerBackend backend: XBOX
+-- ClientPlatformPolicy backend: XBOX
+-- ScreenshotBackend backend: XBOX
+-- RenderLightingProfile backend: XBOX
+-- TextureResidencyPolicy backend: XBOX
+-- Xbox build: FULL game sources
+-- Configuring done (0.2s)
+-- Generating done (0.3s)
+-- Build files have been written to: C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/wt-1710/build/xbox-release

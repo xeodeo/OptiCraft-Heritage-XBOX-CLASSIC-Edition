@@ -1,0 +1,10 @@
+{
+ "version": "1.6.4",
+ "estado": "por_probar",
+ "area": "Mobs",
+ "nombre": "Auditoría tanda 2: zombis te ven de lejos, lobo domado, tooltip con daño de ataque",
+ "nota": "De noche los zombis vienen desde más de 16 bloques (mirar fps con muchos; si baja, se limita el alcance solo en Xbox). Lobo domado: no ataca creepers, ni tu caballo ni tus lobos. Tooltip de espadas/herramientas con \"+N Daño de ataque\" en las dos interfaces.",
+ "ref": "buzon 213; 35143806, 992c065e, 404ce0db",
+ "orden": 21,
+ "estado_164": "por_probar"
+}

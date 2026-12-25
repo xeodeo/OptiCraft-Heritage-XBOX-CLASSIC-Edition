@@ -1,12 +1,12 @@
 {
  "version": "todas",
- "estado": "por_probar",
+ "estado": "probado",
  "area": "Render",
  "nombre": "Nubes negras en algunos ángulos de cámara",
- "nota": "Probar en servidor (mundo normal): girar la cámara por todos lados de día y con lluvia. Si alguna nube sale negra, foto y decir dónde estabas (no se reprodujo en el emulador).",
+ "nota": "",
  "ref": "buzon 211",
  "orden": 2,
- "estado_164": "por_probar",
- "estado_152": "por_probar",
- "estado_125": "por_probar"
+ "estado_164": "probado",
+ "estado_152": "probado",
+ "estado_125": "probado"
 }

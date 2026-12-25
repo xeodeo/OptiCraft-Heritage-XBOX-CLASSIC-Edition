@@ -1,8 +1,21 @@
-# ARRANQUE OptiCraft (generado 17-12-2026 17:30 por scripts-claude/contexto_arranque.py)
+# ARRANQUE OptiCraft (generado 25-12-2026 13:21 por scripts-claude/contexto_arranque.py)
 
 Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `opticraft` si vas a tocar código. Al cambiar de tarea o antes de cerrar, ACTUALIZA buzon-xbox/AHORA.md (3-8 líneas).
 
-## AHORA (a mano, 17-12 17:25)
+## AHORA (a mano, 25-12 13:05)
+- 25-12 12:40 1.7.10 (gen-1710-b, wt-1710): prueba en xemu OK (arranca, genera, sin crash, fps como 1.6.4); generar chunk ~2x más lento (biomas GenLayer1710). Siguiente: paso 3 bloques/texturas 1.7.10 + pak propio. Progreso en 227.
+- 25-12 16:10 Usuario se fue. 1.7.10 APROBADA: generación 1.7 completa a 128 de alto (agente gen-1710 en wt-1710/port1710, progreso en 227). Barco 225 y agy PS2 226 en marcha. Resumen del día: 228-RESUMEN-24-25-12.html. HTML estado con pestaña 1.7.10.
+- 25-12 11:00 Lava como Java 1.6.4 (port164 167ac7ab, sin compilar aún; la lava del Nether 3x más rápida de 1.6.4 NO puesta, medir antes). En marcha: subagente barco moderno 1.9-1.13 en wt-164 (encargo 225), subagente 1.7.10 descompilar + estudio generación (informe 227, solo mcp-diff), agy (Opus en agy) PS2 cherry-picks de juego en wt-152-ps2 (encargo 226, señal 'PS2 226 LISTO'). Escuchador UDP abierto.
+- 24-12 12:00 Estado completo en buzon 223 (qué falta 1.6.4, Xbox vs PS2, 1.2.5). Revertido hilo chunks baja prioridad (bc99275e, peor). Cofres de Navidad 1.5.2 4f9085ba / 1.6.4 3a7d9ade (compilando/subiendo). Subagente: auditoría 1.6.4 tanda 3 (barca/vagoneta, pistón creativo, redstone) -> informe 224. Servidores abiertos 1.20.1 :25569 (caballos) y 1.2.5 :25565.
+- 24-12 10:45 HTML de estado al día: cristales tintados (por probar 1.6.4+1.5.2), chunks tras tp (por probar las 3), admin Wurst (Killaura probado, resto por probar). TikTok v4 (OptiCraft-tiktok-animado4.mp4, humanos PS2 + voces Gemini) esperando opinión. Falcon (itarqos5) ofrecido como referencia del protocolo 26.3, sin clonar.
+- 19-12 14:10 TikTok v4 (humanos 3D PS2 + voz Gemini): animado/escena4.html + lib4/ (gente.js Quaternius UBC+UAL CC0, casa.js muebles Kenney CC0, ropa.js, post.js). Voz: tts_gemini.py guion4.json (clave en video-tiktok/clave-gemini.txt, NO subir) -> alinear_gemini.py (faster-whisper) -> linea_tiempo4.json. Render frames4 + SUF=4 final.py -> video-tiktok/OptiCraft-tiktok-animado4.mp4.
+- 19-12 14:20 TikTok v3 (historia: Vale hace oficio, encuentra la Xbox, la conectan, descargan el port): video-tiktok/OptiCraft-tiktok-animado3.mp4. animado/escena3.html + guion3.json + voces.py guion3.json 3 + SUF=3 final.py (mete clips/vuelo-jungla.mp4 real de xemu). Clips xemu 222 listos. Pendiente: mejores voces (Gemini TTS con clave de AI Studio o Fish Audio).
+- 19-12 12:40 TikTok ANIMADO hecho: video-tiktok/OptiCraft-tiktok-animado.mp4 (51 s). animado/: guion.json -> voces.py (edge-tts es-CO Gonzalo/Salome) -> render.mjs escena2.html frames -> final.py (musica chiptune propia, efectos, subtitulos ASS). Esperando opinion del usuario.
+- 19-12 11:55 TikTok OptiCraft: carpeta video-tiktok/ (montar.py + tramos.json + voz Kokoro em_alex). v2 hecho con el video del movil (OptiCraft-tiktok-v2-em_alex.mp4). Subagente grabando clips xemu (nota 222). Siguiente: video ANIMADO completo (voxel 3D + shader PS2), lo pidió el usuario.
+- 17-12 19:00 Cristales tintados opacos en inventario/mano/suelo -> blend en pass 1 (1.6.4 6a78a197, 1.5.2 dd603c08; 1.2.5 no tiene; PS2 pendiente). Compilado, push, subido. POR PROBAR.
+- 17-12 18:25 220 chunks tras tp ACEPTADO (1.6.4 b2812e10, 1.5.2 93c34173, 1.2.5 9677b244; PS2 pendiente en PLATAFORMAS). 1.6.4 con admin: Fly velocidades 0d6c9717, Speed Strafe Meteor 8817d25f, AntiKick 7b9f8075. Push hecho, SUBIDO las 3 18:35 (md5 OK). POR PROBAR en consola.
+- 17-12 Tomo el relevo del chat que murió (traspaso 219). Scripts de compilar/subir rescatados en scripts-claude/compilar (LEEME.md). Subagente con 220 chunks tras tp (wt-164, BUILD.lock). Fly "Wurst seguro" bdd868d1 subido, POR PROBAR.
+- 17-12 Admin Wurst 1.6.4: Killaura PROBADO (pasa el anticheat 3DS). Fly Wurst 0.6 detectado como Speed -> modo "Wurst seguro" 0.26 (bdd868d1), subido, POR PROBAR. Notas 218.
 - 17-12 17:25 217 ACEPTADO (soltar/creativo/espada, 3 árboles), push, SUBIDO 17:20 las 3 (1.6.4 incluye Wurst baa1da0d). Lluvia/inventario PROBADO; anotado para PS2 en PLATAFORMAS. Tarjeta 164-admin-wurst.
 - 17-12 Admin 1.6.4 Wurst en port164 baa1da0d (push), compilado, en el lanzador, subiendo XBE. POR PROBAR contra el servidor 3DS (Killaura, Fly Wurst, NoFall, Criticals, Reach, Speed, SafeWalk, Scaffold, TriggerBot, AutoArmor). Luego portar a 1.5.2 y 1.2.5. Notas 218.
 - 17-12 16:55 Usuario: 164-f8 comandos PROBADO. 1.20.1 creativo: soltar no va y crash al soltar desde creativo (ItemStack colgante tras SetSlot) -> subagente 217 (datos en 217-datos).
@@ -29,69 +42,80 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 - 16-12 11:20 Caballos parte B 2fa54385 (port164, push), subiendo 1.6.4 (bmqf5kggx). agy reiniciado CON bandera en wt-agy-164 (conversación 5e27fabd) pero Opus: límite 5 h ya gastado (vuelve ~16:15; temporizador bz9mmkq29 -> decirle que siga con 205 y armar escuchador). Subagente con 206 correas/etiquetas en wt-164.
 - 16-12 11:15 agy en Claude Opus 5.5 medio (terminal term_96007fdc): encargo 205 = 1.6.4 fase 5 mobs/pociones en wt-agy-164 (señal MOBS164 LISTO). Subagente 204 parte B caballos reanudado en wt-164. Subiendo 1.6.4 + 1.5.2 (b2ucbo24m).
 - 15-12 PC sin memoria: Claude Code paró la subida 1.6.4 (buy6qczft). La 1.5.2 (bt8eh38bt) ya se había rendido (Xbox sin FTP 1 h). Todo compilado y en el lanzador. Relanzar subir164.sh y subir152.sh SOLO si el usuario lo pide.
-- 15-12 23:10 Subagente 204 parte B caballos CORTADO por límite de 5 h (vuelve 00:40): trabajo SIN COMMIT en wt-164 (iba por cofres de mazmorra). Al volver el límite: SendMessage al mismo agente para que siga. 1.6.4 fase 1 compilada y en el lanzador; subida buy6qczft esperando a la Xbox.
-- 15-12 22:45 202 fase 1 atributos TERMINADA por subagente (f064350e), revisada, port164 = f064350e (ff), compilando (b0iw8769p) -> copiar al lanzador y subir XBE 1.6.4. Subagente con 204 parte B caballos en wt-164.
-- 15-12 22:10 agy SIN CUOTA ~135 h (vuelve ~21-12) a mitad del 202. Su trabajo guardado: wt-agy-164 5ecc4646 + WIP f5a7b7d2 (sin compilar). Lo termina un subagente de Claude allí mismo. Subidas 1.6.4 (bzirefw7r) y 1.5.2 (bt8eh38bt) esperando a la Xbox.
-- 15-12 21:45 agy 199 PROBADO y aceptado: igualada = 9c355566 (ff), port164 c8f3e85d. Compilando 1.5.2+1.6.4 (cadena-199.ps1). agy con 202 (1.6.4 fase 1) en wt-agy-164, escuchador armado.
-- 15-12 21:20 204 parte A caballos 3c2cb6e9 (modelo, render con caché por combinación, inventario Java+Legacy, armaduras 417-419, sonidos, pak 03c47170). Subida 1.6.4 esperando a la Xbox (bzirefw7r coge pak y XBE nuevos). Parte B tras 202.
-- 15-12 20:50 203 aceptado (61096d8e NF->Java, d30f9202 packs, 1b0e9103 alfombra/carbón vegetal/idiomas); 1.6.4 subiendo (bzirefw7r). Subagente con 204 parte A caballos. agy acabando pruebas 199.
-- 15-12 20:35 1.6.4: b0fe1768 fase 8 comandos (/playsound /spreadplayers). Subagente con 203 (arreglos del usuario en 1.6.4: NewFeatures fuera, packs, alfombra en mano, carbón vegetal, idiomas). agy probando 199 en xemu (señal RED61 B PROBADA), luego 202.
-- 15-12 20:05 199 TERMINADO por subagente (agy-red61-faseB 7feb0d22, compila, SIN PROBAR, NO integrado). 1.6.4 comparte partidas/opciones (4e80ac8c), recompilando y subiendo XBE (b5ht00goe). Al volver agy: probar 199 en xemu (señal RED61 B PROBADA) y luego 202.
-- 15-12 19:52 SUBIDO todo, md5 OK: 1.6.4 carpeta entera (fase 0+2, pak propio), 1.5.2 c6f537e2 (bichos se mueven + barras), 1.2.5 0a8198ae (barras).
-- 15-12 18:50 199 lo termina un subagente de Claude en wt-agy-escudo (agy sin cuota). Pak propio 1.6.4 hecho (9819c804). Subidas 1.6.4+1.5.2+1.2.5 relanzadas (bqso0ekzz). Al volver agy (~20:20): encargo 202 = 1.6.4 fase 1 atributos, en worktree nuevo.
-- 15-12 18:40 agy SIN CUOTA (~20:20) en el 199: b057e7c0 + acbac6f7 commiteados; 189 a medias sin commit (traspaso al final del 199). Al volver: decirle que siga.
-- 15-12 PC sin memoria: Claude Code paró los 3 servidores del usuario (1.20.1 :25569, 1.5.2 vitrina :25570, 1.5.2 normal :25571) y las subidas a la Xbox (subir152.sh+subir125.sh, subir164.sh). Todo ya compilado y en el lanzador. Relanzar SOLO si el usuario lo pide.
-- 15-12 18:00 agy 200 ACEPTADO -> igualada c6f537e2; port164 58d92768 (merge igualada). Compilando 1.5.2+1.6.4 (cadena-200.ps1). agy de vuelta al 199 (rebase sobre c6f537e2), escuchador armado. Subidas a la Xbox pendientes (esperan dashboard).
 
-## Chat anterior (17-12 17:30): últimos pedidos del usuario
-- deja anotado en la memoria que eso del wurst etc estahn permitodos
-- dejaste todo antodo etc?
-- memoria modifica permitioen el uso de wurst dupes etc?
-- esta anotado que 3ds es server mio si?
-- y veo que quiere subir pero tienes lo ultimo del otro so? de esto?
-- me detetcto deisque speed que paso? kil aurta bien y el voler speed ojo con haberdñaado la spee dnormal
+## Chat anterior (22-12 18:05): últimos pedidos del usuario
+- This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation. Summary: 1. Primary Request and Intent: - The user (Spanish, informa
+- nada mas para ganar fps aun no voy a proabr en consola
+- sube
+- antes sientoq ue esta como mas lag como ves el log?
+- el segudno mapa iba perfecto y 3 bien osea es algo ams ojo con eso
+- como vamos veo que me estas dañando el dico tenemos como 40 iso borra las mas viejas htascias deja todo anotado etc gracias
 Última respuesta de Claude:
-La velocidad normal no la he tocado: Speed y SafeWalk solo actúan si están encendidos. Compilo y subo.
+Ya hay sitio: el disco pasó de **123 GB libres a 208 GB**.
+
+**Qué borré:**
+- Las 32 ISOs más viejas de BT3, todas de compilaciones de octubre.
+- Su carpeta `iso` desempaquetada, que era otra copia de 2,8 GB cada una.
+
+Si alguna vez hace falta, cualquiera se rehace compilando su commit. La lista con el árbol y el commit de cada una está en `buzon\ISOS-BORRADAS-22-12.md`.
+
+**Qué dejé:**
+- La de ahora (wt-p74).
+- Las 7 del 13-12, entre ellas las dos que se congelan en Namek, por si hay que reproducirlo.
+- El ISO original del juego en Descargas.
+
+No toqué las ISOs de Minecraft ni las de RE4.
+
+**Cómo vamos:**
+- En la Xbox está la **prueba94** y todavía no se ha jugado. Lleva:
+  - la memoria liberada del escenario;
+  - el marcador y los efectos más rápidos;
+  - la medición de qué parte le pesa a la gráfica.
+- El lag solo pasa en Dying Namek; los otros mapas iban perfectos.
+- Lo siguiente es una pelea en Dying Namek de más de un minuto, para ver qué parte del dibujo pesa ahí y recortarla.
+- El receptor del log ahora está apagado. Antes de jugar dime "enciende el log".
+
+Todo esto está apuntado en `buzon\75-ESTADO-13-12.md`, en la sección "CÓMO VAMOS (22-12)", y en mi memoria. También dejé apuntado que hay que borrar las ISOs de los árboles viejos al terminar cada prueba, para que no se vuelvan a acumular.
 
 ## Encargos recientes (agy)
-- 214-INFORME.md: informe entregado (¿revisado por Claude?)
-- 215-INFORME.md: informe entregado (¿revisado por Claude?)
-- 216-INFORME.md: informe entregado (¿revisado por Claude?)
-- 217-INFORME.md: informe entregado (¿revisado por Claude?)
+- 226-ENCARGO-agy-ps2-arreglos-juego.md: informe entregado (¿revisado por Claude?)
+- 227-INFORME-generacion-1710.md: informe entregado (¿revisado por Claude?)
+- 229-INFORME-original-xbox-ports.md: informe entregado (¿revisado por Claude?)
+- 231-INFORME-texturas-animadas.md: informe entregado (¿revisado por Claude?)
 
-## Tareas abiertas más recientes (104 abiertas; detalle en buzon-xbox/estado/)
-- [por_probar] 1.6.4: Caballos/burros/mulas en servidores modernos por traductor (1.8-1.21)
-- [por_probar] 1.6.4: Admin estilo Wurst: Killaura, Fly anti-kick, NoFall, Criticals, Reach, Speed, SafeWalk, Scaffold, Tr
-- [falta] todas: Cola de chunks por construir nunca baja (100-228)
-- [por_probar] 1.6.4: 1.6.4 entra a servidores 1.2.5 y 1.5.2
-- [por_probar] todas: Superplano en multijugador: cielo negro y partículas de vacío
-- [por_probar] todas: Nubes negras en algunos ángulos de cámara
-- [falta] 1.6.4: Auditoría 1.6.4 contra Java, clase por clase (como la 187 de la 1.5.2)
+## Tareas abiertas más recientes (106 abiertas; detalle en buzon-xbox/estado/)
+- [por_probar] todas: Texturas animadas escritas directo en la textura de la gráfica (−520 KB)
+- [en_marcha] 1.7.10: 1.7.10: generación de mundo de Java 1.7.10 (biomas, árboles, terreno) a 128 de alto
+- [falta] todas: Idea: online con amigos (System Link en LAN + XLink Kai, o amigos e invitaciones propios)
+- [por_probar] 1.6.4: Lava que se retira como Java 1.6.4
+- [por_probar] PS2: PS2: arreglos de juego de la Xbox (semillas, cristales, chunks tras tp, manzana, Navidad, fps lluvia
+- [falta] 1.7.10: 1.7.10: carpeta propia, partidas propias y entrada en el lanzador
+- [por_probar] 1.6.4: Auditoría 1.6.4 contra Java: tanda 3 (barca, vagoneta, pistón en creativo)
+- [por_probar] todas: Cofres de Navidad (regalo) del 24 al 26 de diciembre
+- [por_probar] 1.6.4: Auditoría tanda 2: zombis te ven de lejos, lobo domado, tooltip con daño de ataque
 - [por_probar] 1.5.2: Manzana dorada encantada se gasta y alimenta
 - [por_probar] 1.6.4: Zombis con refuerzos y aldeanos zombi en grupo, arañas con efectos, bruja; pociones Absorción y Mejo
 - [por_probar] 1.5.2: Semillas iguales a Java: cofres, fortaleza del Nether y del End
-- [por_probar] 1.5.2: Red 1.5.2 fase B+C: todos los traductores hablan 1.5.2 directo
-- [por_probar] 1.5.2: Servidores 1.13+: las criaturas no se mueven ni se ve el daño (golpe tarda en notarse)
 
 ## Entorno ahora
-- BUILD.lock: libre
+- BUILD.lock: PUESTO (gen-1710-b (Opus 5.5) compila wt-1710 autotest paso 4 13:20)
 - USB PS2: no conectada
 - Escuchador log UDP 9999: abierto
-- Buzón, lo último tocado: ARRANQUE.md (17-12 17:30), AHORA.md (17-12 17:25), 219-TRASPASO-17-12.md (17-12 17:25), ESTADO-OPTICRAFT.html (17-12 17:23), PLATAFORMAS-QUE-HACER.md (17-12 17:22), 218-WURST-ADMIN-164.md (17-12 17:18)
+- Buzón, lo último tocado: BUILD.lock (25-12 13:20), ESTADO-OPTICRAFT.html (25-12 13:09), estado (25-12 13:09), 231-INFORME-texturas-animadas.md (25-12 13:09), 227-INFORME-generacion-1710.md (25-12 13:07), AHORA.md (25-12 13:05)
 
 ## Ramas y árboles
 - PS2 1.5.2 (port152-ps2) `wt-152-ps2` rama `port152-erluza-0612`
-    35bd680f 10-12 16:06 Arrows: resolve the shooter by id, never through the cached pointer
-    758a0bb3 09-12 10:57 Chunk save: write pending block ticks packed, not as NBT objects
-    5508ae95 09-12 10:37 Offhand slot back to a plain Slot, no drawn shield outline
+    bbda749e 25-12 11:02 fps with rain/snow and inventories (Xbox 8075d652) + PS2 guards
+    cae64202 25-12 11:00 Christmas chests from 24 to 26 December, like Java
+    5a733613 25-12 11:00 PS2: skip wrapped renderers in markRenderersInRange (part of Xbox 93c34173)
 - Xbox 1.5.2 (port152-int) `wt-build-152` rama `port152-int`, 61 ficheros SIN COMMIT
     3f9e043d 04-12 11:57 Arrows: renderDistanceWeight 10 like Java (they vanished past ~32 blocks)
     3e7fcd6c 04-12 10:31 Server list: store the latency of the old 0xFE ping (signal bars for 1.2.5-1.5.2 servers)
     eccd52fd 03-12 11:51 Create world: don't reopen the name keyboard when coming back from Game Options
 - Xbox 1.2.5 (opti30-erluza) `wt-opti30` rama `opti30-erluza`
+    adfee829 25-12 12:14 Xbox: write animated tiles straight into the swizzled texture
+    9677b244 17-12 18:07 Xbox: chunks missing after a teleport, build queue that never drained (port of 1.6.4 b281
     a14b4b92 17-12 17:07 Translators: creative drop, real item ids out, server's held slot in
-    466a5e47 17-12 17:07 Drop key: take the item out locally like modern clients
-    a01bdf93 17-12 17:07 SetSlot window 0 to the player's inventory; accept the server's held slot
 - ELF de prueba USB `wt-ps2-usb` rama `HEAD`, 16 ficheros SIN COMMIT
     87374100 03-12 15:04 ps2: enable Modrinth texture pack downloader and skin HTTPS TLS cleanup
     a76749ad 03-12 14:59 net: share ConsoleHttp across Xbox/PS2 and enable PS2 DNS + HTTPS

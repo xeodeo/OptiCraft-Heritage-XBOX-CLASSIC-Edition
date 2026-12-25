@@ -1,0 +1,11 @@
+{
+ "version": "todas",
+ "estado": "probado",
+ "area": "Render",
+ "nombre": "Cristales tintados opacos en inventario, mano y suelo",
+ "nota": "",
+ "ref": "1.6.4 6a78a197, 1.5.2 dd603c08 (1.2.5 no tiene)",
+ "orden": 3,
+ "estado_164": "probado",
+ "estado_152": "probado"
+}

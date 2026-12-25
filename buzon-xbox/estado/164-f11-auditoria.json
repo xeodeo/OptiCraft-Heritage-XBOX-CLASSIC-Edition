@@ -1,10 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "falta",
+ "estado": "por_probar",
  "area": "Base",
- "nombre": "Auditoría 1.6.4 contra Java, clase por clase (como la 187 de la 1.5.2)",
- "nota": "Probar: /gamerule naturalRegeneration false (no te curas) y doDaylightCycle false (el sol se para); curarse gasta hambre; /effect xeobox clear; aldeanos suenan en servidor 1.6.4; lobo domado no ataca al creeper que golpeas; espada muestra \"+N de daño de ataque\" (mirar que el recuadro Legacy no se descuadre); /kill responde en español; mechero se gasta al encender TNT; marco del End con ojo da señal al comparador; cama junto a alfombra/nieve deja reaparecer; elegir bloque en cabeza de pistón da pistón; cubo rompe plantas; huevos apuntando al agua; corazones al dar de comer en servidor; fps de noche con muchos zombis (en Xbox eligen objetivo a 16 bloques como antes para no bajar de 60). Falta: barca y vagoneta (tanda 3), lava y redstone (medir antes), estadísticas de daño, romper cabeza de pistón en creativo.",
- "ref": "buzon 210",
+ "nombre": "Auditoría 1.6.4 contra Java: tanda 3 (barca, vagoneta, pistón en creativo)",
+ "nota": "Auditoría completa (210, 213, 224). Probar: barca avanza hacia donde miras y coge velocidad (atrás no hace nada, como Java), también jugador 2 y en servidor 1.6.4 y moderno sin temblar; vagoneta parada arranca con adelante; en creativo romper cabeza de pistón (se va la base), cama, puerta y calavera sin que caiga nada; en supervivencia siguen soltando objeto. Fuera a propósito: lava que se retira y estadísticas de daño.",
+ "ref": "buzon 224; fb899580, beeb7a03, ec7fbce3",
  "orden": 21,
- "estado_164": "falta"
+ "estado_164": "por_probar"
 }

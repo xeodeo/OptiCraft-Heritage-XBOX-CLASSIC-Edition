@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>OptiCraft: qué se hizo el 24 y 25 de diciembre</title>
+<style>
+body{font-family:Segoe UI,system-ui,sans-serif;max-width:900px;margin:30px auto;padding:0 20px;background:#14161a;color:#e6e6e6;line-height:1.5}
+h1{font-size:26px;margin-bottom:4px} h2{margin-top:34px;border-bottom:1px solid #333;padding-bottom:4px;font-size:20px}
+.sub{color:#9aa}
+ol>li{margin:10px 0}
+.ok{color:#6fdc8c;font-weight:600} .run{color:#f0c060;font-weight:600} .todo{color:#ff8f7a;font-weight:600}
+code{background:#23262d;padding:1px 5px;border-radius:4px;font-size:13px}
+.box{background:#1c1f25;border:1px solid #2c3038;border-radius:8px;padding:12px 16px;margin:12px 0}
+</style></head><body>
+<h1>OptiCraft: qué se hizo el 24 y 25 de diciembre</h1>
+<p class="sub">Paso a paso. El estado de cada tarea está en <code>buzon-xbox\ESTADO-OPTICRAFT.html</code> (ya tiene la pestaña 1.7.10).</p>
+
+<h2>24-12: pruebas, servidores y auditoría</h2>
+<ol>
+<li><span class="ok">Confirmado por ti:</span> nubes negras, cristales tintados en inventario/mano/suelo, admin Wurst (de momento), caballos/burros/mulas en servidores modernos, chunks tras teletransportarse, 1.6.4 en servidores 1.2.5 y 1.5.2, superplano en multijugador. Marcado como probado en el HTML de estado.</li>
+<li>Servidor <b>1.20.1</b> (puerto 25569) con 15 caballos, burros y mulas junto al spawn, día fijo. Te teletransporté y te di los objetos. Servidor <b>1.2.5</b> abierto (25565). Siguen abiertos.</li>
+<li>Análisis de tirones con el log: los grandes vienen de decorar chunks nuevos (árboles, menas) en el hilo principal.</li>
+<li>Probé bajar la prioridad del hilo de chunks: <span class="todo">fue peor</span> (tirones de más de 100 ms de 12 a 26). <b>Revertido entero</b>.</li>
+<li>Zombi bebé que no se quema: correcto, Java 1.6.4 tampoco lo quema.</li>
+<li>Borrados 62 ISOs viejos de OptiCraft (~4,9 GB). Fuera del proyecto no toqué nada (RE4 y copias repetidas, por si quieres borrarlas).</li>
+<li><b>Cofres de Navidad</b> (24-26 dic, como Java 1.4.6+): puestos en 1.5.2 y 1.6.4.</li>
+<li><b>Auditoría 1.6.4, tanda 3</b>: barca y vagoneta como en 1.6.4, cabeza de pistón en creativo se lleva la base, cama/puerta/calavera no sueltan en creativo. Informe <code>224</code>.</li>
+<li>Resumen de todo lo pendiente (1.6.4, Xbox frente a PS2, 1.2.5) en <code>223-PENDIENTE-24-12.md</code>. Skill y PLATAFORMAS actualizados.</li>
+<li><span class="ok">Subido a la Xbox</span>: 1.5.2 (11:39) y 1.6.4 (11:47), comprobados.</li>
+</ol>
+
+<h2>25-12: lava, barco, 1.7.10 y PS2</h2>
+<ol>
+<li>Comprobado que la Xbox tiene las mismas 1.6.4 y 1.5.2 que el PC. Escuchador del log abierto.</li>
+<li><b>Lava como Java 1.6.4</b> (commit <code>167ac7ab</code>): al quitar la fuente va desapareciendo más despacio, ya no se queda a medias. <span class="todo">Sin compilar aún</span> (va junto al barco). La lava del Nether 3x más rápida de 1.6.4 no está puesta: medirlo antes.</li>
+<li><span class="run">En marcha</span> — <b>Barco moderno 1.9-1.13</b> en la 1.6.4 (agente de Claude, encargo <code>225</code>): dos asientos, recoge mobs, remos, gira con izquierda/derecha, no se rompe al chocar. Informe saldrá en <code>225-INFORME-barco-moderno.md</code>.</li>
+<li><span class="run">En marcha</span> — <b>1.7.10</b> (agente de Claude): descompilada (<code>mcp-diff\src1710</code>, 1803 clases). Estudio en <code>227-INFORME-generacion-1710.md</code>. Decidido: <b>generación completa de la 1.7 a 128 de alto</b> (igual que Java hasta y=127, solo se cortan los picos; coste como la 1.6.4). Rama <code>port1710</code> en <code>wt-1710</code>. Orden: mover biomas del Nether → arnés Java que compara semillas → bloques nuevos (sacados de NewFeatures) → capas de biomas → terreno → árboles → biomas especiales (Mesa al final) → estructuras. Unos 15-20 días de trabajo.</li>
+<li><span class="run">En marcha</span> — <b>PS2</b> (agy, encargo <code>226</code>): pasar los arreglos de juego de la Xbox (semillas, espacios en la fuente, manzana encantada, cristales tintados, chunks tras tp, Navidad, fps lluvia).</li>
+</ol>
+
+<h2>Lo que queda para ti (probar en la Xbox)</h2>
+<div class="box">
+<b>1.6.4</b>: barca en mundo propio y con el jugador 2; barca en servidor 1.6.4 y 1.20.1; vagoneta parada que arranca; creativo: pistón/cama/puerta/calavera sin soltar nada; cofres de Navidad; zombis de lejos, lobo y tooltip de daño (tanda 2). Cuando esté el barco moderno: barco con un cerdo, girar, retroceder; y la lava retirándose (mirar fps en el Nether).<br>
+<b>1.5.2</b>: cofres de Navidad.
+</div>
+
+<h2>Lo que queda pendiente (después)</h2>
+<ul>
+<li>Revisar y compilar lo del barco, la lava y la PS2 cuando acaben los agentes; subir a la Xbox / USB.</li>
+<li>Admin Wurst a 1.5.2 y 1.2.5. Traductores: chat sin traducir, 1.9.x/1.12 sin probar.</li>
+<li>Tirones al decorar chunks nuevos: estudio aparte, sin cambiar el terreno.</li>
+<li>Estadísticas de daño (solo visual, cambia partidas guardadas): sin hacer.</li>
+<li>Falcon (cliente C++ 26.x) como referencia de protocolo: sin clonar. Vídeo TikTok v4: esperando tu opinión.</li>
+</ul>
+<p class="sub">Generado por Claude el 25-12-2026.</p>
+</body></html>

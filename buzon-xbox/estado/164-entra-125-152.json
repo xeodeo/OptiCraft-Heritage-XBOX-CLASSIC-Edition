@@ -1,10 +1,10 @@
 {
  "version": "1.6.4",
- "estado": "por_probar",
- "estado_164": "por_probar",
+ "estado": "probado",
+ "estado_164": "probado",
  "area": "Multijugador",
  "nombre": "1.6.4 entra a servidores 1.2.5 y 1.5.2",
- "nota": "En el emulador entra y se juega bien en los dos (informe 216). Probar en la consola: entrar desde la 1.6.4 a un servidor 1.2.5 y a uno 1.5.2; escribir en el chat con el teclado de pantalla; mesa de crafteo y horno; meter cosas en un cofre.",
+ "nota": "Usuario 24-12: bien.",
  "ref": "buzon 216",
  "orden": 30
 }

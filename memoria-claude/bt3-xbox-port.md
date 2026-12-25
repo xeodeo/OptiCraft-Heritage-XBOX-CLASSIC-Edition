@@ -50,3 +50,6 @@ antes el log de su sesión (gdblog.py). agy con Gemini Flash no sirvió para el 
   ClassicXboxLoader\downloads\BT3-bisect\. Codex sin cuota hasta 12-01-2027. Todo en buzon/75-ESTADO-13-12.md.
 
 14-12: pruebas sin el usuario = COM contra COM en xemu con `port/xbox/scripts/com_vs_com.py tanda 3 --mapa 4` (mando por gdb, g_livePad) + `log_xemu_continuo.py`; detalles en buzon/75-ESTADO-13-12.md "PRUEBAS SOLAS EN XEMU". Idea del usuario: preferirlo a pedirle partidas. Iconos Xbox derivados de los originales confirmados en consola (prueba88).
+14-12 cierre: siguiente = leer log de prueba89 en consola (qué bloque crece entre peleas = lag 3.ª pelea). Lista completa en buzon/75-ESTADO-13-12.md "CÓMO VAMOS". Soltar datos PS2 del escenario (6e96980, BT3_XB_STGSUELTA apagado) solo da 412 KB.
+17-12: en xemu NO fiarse de contar pulsaciones en los menús de BT3: el cursor del Main Menu queda donde se dejó (arranque limpio = Dragon World Tour, Duel 1 abajo) y el menú se come pulsaciones. Foto tras cada menú. El usuario se enfadó porque ya debía estar anotado. Detalle en buzon/75 "OJO MENÚS".
+22-12: en consola prueba94 (a1e4ccb) sin jugar; lag solo en Dying Namek (otros mapas perfectos), leer [GPUORIG]. Disco: borrar ISOs de árboles viejos (buzon/ISOS-BORRADAS-22-12.md). Mi xemu con -NetLog manda al mismo receptor que la consola.

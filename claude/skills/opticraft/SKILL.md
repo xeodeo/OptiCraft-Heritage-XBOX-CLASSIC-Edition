@@ -80,6 +80,35 @@ texturas\                    <-- packs y texturas sueltas
   PS2 `wt-152-ps2\bin\ps2\usb\MCBETA\data`) están en la rama `respaldo-datos` (17-12, 7z con contraseña 123, trozos de 95 MB; LEEME.md dice dónde va cada uno).
 - Traspaso de chats: `buzon-xbox\219-TRASPASO-17-12.md` y `AHORA.md`.
 
+**ACTUALIZADO 25-12-2026 (manda sobre lo de abajo):**
+- **1.7.10 en marcha**: rama `port1710` en `wt-1710` (generación 1.7.10 a 128 de alto, idéntica a Java hasta y=127;
+  agente gen-1710-b; informe `buzon-xbox/227-INFORME-generacion-1710.md`, sección PROGRESO/HANDOFF) y rama
+  `port1710-juego` en `wt-1710-juego` (todo lo que no es generación: pesca, Super Secret Settings para NV2A, comandos,
+  chat JSON, logros 1.7.10…; agente juego-1710; encargo/informe 232). Title id 0xFFFF4F47, carpeta `OptiCraft\1.7.10`
+  (aún no creada), script `scripts-claude/compilar/bx1710.ps1`, data dir `wt-1710/build/port1710-data`, pak
+  `build/port1710-assets.pak`. Java 1.7.10 descompilado en `mcp-diff/src1710` (+ `mc1710-named.jar`, `v1710/`),
+  arnés que compara semillas en `wt-1710/tools/gen1710`. OptiFine 1.7.10 → `mcp-diff/srcOF1710` (informe 233).
+- Texturas/sonidos/lang de cada versión salen de SU jar, nunca de NewFeatures; pak de cada versión regenerado entero.
+- Pruebas en xemu: log a `-DXBOX_NETLOG_PORT=9998` (la consola real usa 9999; antes se mezclaban).
+- Commits a nombre de **xeodeo** (git config del repo, 25-12). Antes salían como Antigravity.
+- 1.6.4 25-12: barco moderno 1.9-1.13 (PROBADO), lava como 1.6.4, texturas animadas escritas en la textura swizzleada
+  (también 1.5.2/1.2.5, buzon 231). PS2: arreglos de juego de la Xbox pasados (226). Ideas: online/System Link (230),
+  ports de Xbox de referencia (229). Resumen del día: `buzon-xbox/228-RESUMEN-24-25-12.html`.
+
+**ACTUALIZADO 24-12-2026 (manda sobre todo lo de abajo):**
+- Qué falta, por versión y Xbox frente a PS2: **`buzon-xbox/223-PENDIENTE-24-12.md`** (empezar por ahí).
+- Scripts de compilar/subir: `buzon-xbox/scripts-claude/compilar/` (LEEME.md): `bx164.ps1`/`subir164.sh`,
+  `bx.ps1`/`subir152.sh` (1.5.2 igualada), `bxopti30.ps1`/`subir125.sh`. `cadena-164.sh` tiene rutas sin comillar:
+  no usarlo tal cual. La subida FTP solo va con el juego cerrado en la Xbox (el script reintenta 1 h).
+- Log UDP: `python -u OptiCraftHeritageEdition\xbox-spike\escuchar_log.py` (escribe en ese `netlog.txt`).
+  Tirones: líneas `xbox.spike` (fase dominante) y `xbox.perf`; `xbox.async` = hilo de chunks de la experimental.
+- Probado 24-12 y DESCARTADO: bajar la prioridad del hilo de chunks (empeora; revertido bc99275e). Los tirones
+  grandes son decorar chunks en el hilo principal (chunkUnload genPop 30-100 ms).
+- Servidores: `buzon-xbox/195-servidores/arrancar-*.bat` (1.20.1 :25569 RCON 25577 pw opticraft) y
+  `servidor-1.2.5/iniciar.bat` (:25565).
+- Auditoría 1.6.4: informe 210 (hecha), tandas en 213, tanda 3 en 224.
+- El 24-12 se borraron los ISO de los worktrees viejos; solo quedan los de wt-164, wt-xbox-igualada y wt-opti30.
+
 **ACTUALIZADO 15-12-2026:**
 - **1.5.2 Xbox oficial = `xbox-igualada-0612` en `wt-xbox-igualada`** (ya no port152-int/wt-build-152). Compilar con
   scratchpad `bx.ps1` (exp + normal), subir con `subir152.sh`.

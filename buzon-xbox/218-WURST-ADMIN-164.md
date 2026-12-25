@@ -45,3 +45,10 @@ Otros de Wurst no hechos: Blink, NoWeb, FastLadder, AutoEat, AutoTotem (no hay e
 - Pestañas: Combate +TriggerBot/MultiAura/Reach, Mover +Speed/SafeWalk, Mundo +Scaffold, Objetos +AutoArmor.
 - Fly opción 0 Creativo (como antes) / 1 Wurst (sin habilidad, A sube, agachar baja). Anti-kick en las dos en servidor.
 - 17-12 usuario: Killaura pasa el anticheat del 3DS. Fly Wurst (0.6) detectado como Speed -> opción 'Wurst seguro' 0.26 horiz / 0.2 vert (bdd868d1).
+- 17-12 Fly 0.26 aún echado por Speed -> velocidades 0.6/0.26/0.2/0.15/0.1 (0d6c9717, defecto 0.2).
+- 17-12 Meteor 26.1.2 descompilado en mcp-diff\meteor-2612. Speed "Strafe (Meteor NCP)" portado (opción por defecto del
+  Speed). Pendiente de Meteor: anti-kick "Packet" del Fly (baja 0.0313 SOLO en el paquete cada 20 ticks, sin mover al
+  jugador) y el truco de mover 1 grado la cabeza si estás quieto en el aire. Ojo: ningún Fly pasa un anticheat de
+  verdad tipo NoCheatPlus (comprueba que en el aire se cae); solo se puede bajar el riesgo.
+- Sin compilar: esperando el BUILD.lock del subagente 220.
+- 17-12 AntiKick (módulo, pestaña Mover) con TODOS los de Wurst+Meteor: Meteor paquete (defecto), Meteor normal, Wurst, Wurst creativo + empujón de 1 grado al estar quieto en el aire (Meteor). Sin compilar (BUILD.lock del 220).

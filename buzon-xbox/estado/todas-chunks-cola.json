@@ -1,10 +1,12 @@
 {
  "version": "todas",
- "estado": "falta",
+ "estado": "probado",
  "area": "Rendimiento",
- "nombre": "Cola de chunks por construir nunca baja (100-228)",
- "nota": "Visto en 211: construir chunks cuesta ~4 ms en todos los frames y la cola no se vacía. Usuario 17-12 (servidor 1.6.4): al teletransportarse a veces algunos chunks no cargan y hay que volver a teleportar. Falta: encargo propio (mirar si es la cola o el servidor que no los manda).",
- "ref": "buzon 211",
+ "nombre": "Chunks que no cargan tras teletransportarse (cola de construcción que no baja)",
+ "nota": "Usuario 24-12: bien.",
+ "ref": "buzon 220; 1.6.4 b2812e10, 1.5.2 93c34173, 1.2.5 9677b244",
  "orden": 30,
- "estado_164": "falta"
+ "estado_164": "probado",
+ "estado_152": "probado",
+ "estado_125": "probado"
 }

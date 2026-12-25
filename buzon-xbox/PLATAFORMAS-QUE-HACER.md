@@ -6,6 +6,7 @@ Página de estado: `ESTADO-OPTICRAFT.html`. Ramas: `ESTADO-ACTUAL.md`.
 
 ## PS2 pendiente de la Xbox (10-12)
 - Pasar a PS2: bastiones/portales en ruinas (781e972c 3279d030 171ca47d), strider (a641d724), bajar montura con agachar + cámara strider (4d67d0f9), sonido lento cada 30 s (d9438715, solo si aplica al audio .adp), lava sin vecinos sin cargar + 1 guardado de chunk por tick (1000c23c). ELF 758a0bb3 aún sin copiar a la USB.
+- (17-12, buzon 220) `RenderGlobal::markRenderersInRange`: en Xbox ya no marca el renderer que le toca por la vuelta del módulo (columnas lejanas ensuciaban el terreno cercano). La rama PS2/Wii del mismo bucle sigue igual: portar y medir en PCSX2 (1.6.4 b2812e10).
 
 ## Xbox clásica (64 MB, 733 MHz, D3D8) — la principal
 - **Ramas buenas**: 1.2.5 `opti30-erluza` (`wt-opti30`), 1.5.2 `port152-erluza` (`wt-152-rend`) + integración
@@ -238,3 +239,6 @@ Hecho en Xbox: 1.6.4 598c3d9b (port164), 1.5.2 8075d652 (xbox-igualada-0612), 1.
 - 17-12 Admin estilo Wurst (1.6.4 baa1da0d, buzon 218): Killaura de un objetivo con ritmo al azar y mirada solo en el paquete, Fly anti-kick, NoFall con aviso aparte, Criticals 4 paquetes, Reach/Speed/SafeWalk/Scaffold/TriggerBot/AutoArmor. FALTA portar a 1.5.2 Xbox, 1.2.5 y PS2 cuando el usuario lo confirme en 1.6.4.
 - 17-12 Lluvia/nieve e inventario PROBADO en Xbox (usuario: "perfecta"). Para PS2 mirar si ayuda: 211 (no dibujar el mundo detrás de los menús, lluvia sin columna de cámara y radio menor, nubes al color del cielo) + vsync adaptativo (en Xbox D3DPRESENT_INTERVAL_ONE_OR_IMMEDIATE; en PS2 equivalente = no esperar al siguiente vblank si el frame llega tarde). Commits Xbox: 1.5.2 8075d652 + 43dd2894, 1.2.5 1b8cb940 + 58f02736.
 - 17-12 217 soltar objetos/creativo/SetSlot ventana 0 en traductores (1.5.2 b747a138..6e861b67, 1.2.5 a9dd3753..a14b4b92): mirar si PS2 comparte GuiContainerCreative y los traductores -> portar.
+- 17-12 Cristales tintados (y hielo) se dibujan transparentes como objeto (inventario, mano, suelo): 1.6.4 6a78a197, 1.5.2 dd603c08. FALTA PS2 (mismo parche, RenderItem/ItemRenderer).
+- 24-12 Cofres de Navidad (24-26 dic, como Java): 1.5.2 4f9085ba, 1.6.4 3a7d9ade. PS2 1.5.2: cherry-pick 4f9085ba. 1.2.5 no aplica (Java 1.2.5 no los tiene).
+- 24-12 Resumen de todo lo pendiente por consola: buzon 223.

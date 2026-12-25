@@ -1,12 +1,12 @@
 {
  "version": "todas",
- "estado": "por_probar",
+ "estado": "probado",
  "area": "Multijugador",
  "nombre": "Superplano en multijugador: cielo negro y partículas de vacío",
- "nota": "Probar en un servidor SUPERPLANO (cualquier versión): cielo azul a mediodía, sin bandas oscuras ni partículas del vacío; lluvia normal.",
+ "nota": "Usuario 24-12: bien.",
  "ref": "buzon 211",
  "orden": 30,
- "estado_164": "por_probar",
- "estado_152": "por_probar",
- "estado_125": "por_probar"
+ "estado_164": "probado",
+ "estado_152": "probado",
+ "estado_125": "probado"
 }
