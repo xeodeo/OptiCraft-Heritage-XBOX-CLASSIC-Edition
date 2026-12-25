@@ -7,6 +7,11 @@
 #include <utility>
 
 #include "platform/Log.h"
+#if XBOX_AUTOPILOT
+#include "java/Random.h"
+// ChunkProviderGenerate.cpp: the populate RNG while a traced chunk populates.
+extern Random *g_autotestTraceRand;
+#endif
 #include "platform/PlatformTuning.h"
 #include "platform/WorldLoadTrace.h"
 #include "java/Arithmetic.h"
@@ -884,6 +889,16 @@ bool Chunk::setBlockIDWithMetadata(int_t i, int_t j, int_t k, int_t l, int_t i1)
 	const int_t oldId = getBlockID(i, j, k);
 	if (oldId == l && getBlockMetadata(i, j, k) == i1)
 		return false;
+#if XBOX_AUTOPILOT
+	if (g_autotestTraceRand != nullptr)
+	{
+		Random peek = *g_autotestTraceRand;
+		MC_LOG_INFO("gentr", "t %d %d %d %d %d %08x\n",
+			static_cast<int>(JavaArithmetic::intAdd(JavaArithmetic::intMul(xPosition, 16), i)), static_cast<int>(j),
+			static_cast<int>(JavaArithmetic::intAdd(JavaArithmetic::intMul(zPosition, 16), k)),
+			static_cast<int>(l), static_cast<int>(i1), static_cast<unsigned>(peek.nextInt()));
+	}
+#endif
 
 	ExtendedBlockStorage *section = storageArrays[j >> 4];
 	bool createdAboveHeight = false;

@@ -22,6 +22,12 @@
 #include "GuiMultiplayer.h"
 #include "GuiConnecting.h"
 #include <cstdio>
+#if XBOX_AUTOPILOT
+#include "PlayerControllerCreative.h"
+#include "WorldSettings.h"
+#include "WorldType.h"
+#include "java/Random.h"
+#endif
 #include "GuiTexturePacks.h"
 #include "mods/GuiMods.h"
 #include "StringTranslate.h"
@@ -190,6 +196,26 @@ void GuiMainMenu::updateScreen()
                 mc->displayGuiScreen(new GuiConnecting(mc, host, port, version));
                 return;
             }
+        }
+        // D:\autoworld.txt ("seed structures") creates a fresh creative world straight away,
+        // so the generator can be compared against Java (tools/gen1710/Replay1710) without
+        // driving the create-world menu by pad. The folder name is new every run: an old
+        // world would load its saved chunks instead of generating them.
+        if (FILE *f = std::fopen("D:\\autoworld.txt", "r"))
+        {
+            long long seed = 20261008LL;
+            int structures = 0;
+            std::fscanf(f, "%lld %d", &seed, &structures);
+            std::fclose(f);
+            Random random;
+            char folder[32];
+            std::snprintf(folder, sizeof(folder), "auto%08x", static_cast<unsigned>(random.nextInt()));
+            delete mc->playerController;
+            mc->playerController = new PlayerControllerCreative(mc);
+            WorldSettings settings(seed, 1, structures != 0, false, WorldType::DEFAULT, 0);
+            mc->startWorld(folder, folder, &settings);
+            mc->displayGuiScreen(nullptr);
+            return;
         }
     }
 #endif
