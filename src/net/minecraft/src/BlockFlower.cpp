@@ -49,8 +49,12 @@ void BlockFlower::getPlantColor(World *world, int_t i, int_t j, int_t k)
 
 bool BlockFlower::canBlockStay(World *world, int_t i, int_t j, int_t k)
 {
-    return (world->getFullBlockLightValue(i, j, k) >= 8 || world->canBlockSeeTheSky(i, j, k))
-           && canThisPlantGrowOnThisBlockID(world->getBlockId(i, j - 1, k));
+    // 1.7.10 BlockBush.canBlockStay (:51-53) only looks at the soil; 1.6.4 also wanted light 8
+    // or open sky. World-gen plants test this when placed (WorldGenTallGrass/Flowers), so under
+    // a jungle canopy the old rule dropped grass Java keeps, and the next tree (a shrub that
+    // must start on grass) failed where Java's grew.
+    (void)world;
+    return canThisPlantGrowOnThisBlockID(world->getBlockId(i, j - 1, k));
 }
 
 AxisAlignedBB *BlockFlower::getCollisionBoundingBoxFromPool(World *world, int_t i, int_t j, int_t k)
