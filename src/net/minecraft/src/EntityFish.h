@@ -46,6 +46,15 @@ public:
 	int getTicksCatchable() const { return ticksCatchable; } // admin mode AutoFish
 private:
 	void setBobber(Entity *entity);
+	ItemStack *rollFishingLoot(EntityPlayer *angler);
+	void spawnServerParticles(const char *name, double x, double y, double z, int_t count,
+	                          double ox, double oy, double oz, float speed);
+	float randomFloatClamp(float minimum, float maximum);
+	// Java 1.7.10 EntityFishHook: wait before a fish comes, time it takes to swim in, the
+	// direction it swims from.
+	int ticksCaughtDelay = 0;
+	int ticksCatchableDelay = 0;
+	float fishApproachAngle = 0.0f;
 	int_t anglerEntityId;
 	int_t bobberEntityId;
 	int ticksInGround;

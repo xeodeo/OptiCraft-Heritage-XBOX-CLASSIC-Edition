@@ -54,6 +54,8 @@ void PotionHelper::ensureInitialized()
     potionRequirements[Potion::damageBoost->getId()] = "0 & !1 & !2 & 3 & 3+6";
     potionRequirements[Potion::nightVision->getId()] = "!0 & 1 & 2 & !3 & 2+6";
     potionRequirements[Potion::invisibility->getId()] = "!0 & 1 & 2 & 3 & 2+6";
+    // Java 1.7.10 PotionHelper.java:447: water breathing, brewed from a pufferfish.
+    potionRequirements[Potion::waterBreathing->getId()] = "0 & !1 & 2 & 3 & 2+6";
 
     potionAmplifiers[Potion::moveSpeed->getId()] = "5";
     potionAmplifiers[Potion::digSpeed->getId()] = "5";

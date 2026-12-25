@@ -89,6 +89,10 @@ public:
     Item* setPotionEffect(const std::string& effect);
     const std::string& getPotionEffect() const;
     bool isPotionIngredient() const;
+    // Java 1.7.10 Item.getPotionEffect(ItemStack) / isPotionIngredient(ItemStack): the brewing
+    // effect can depend on metadata (only the pufferfish, ItemFishFood, uses that).
+    virtual std::string getPotionEffectFor(ItemStack *stack) const { (void)stack; return potionEffect; }
+    bool isPotionIngredientFor(ItemStack *stack) const { return !getPotionEffectFor(stack).empty(); }
     virtual bool func_46058_c();
     virtual int func_46057_a(int damage, int renderPass);
     virtual const char *getCustomIconTexture() const { return nullptr; }
@@ -270,6 +274,7 @@ public:
     // arranca con pigzombie y se cambia con huevos de generar. Solo mapas de
     // aventura; sin receta, solo /give o bloque de comandos.
     static Item* minecartMobSpawner;
+    static Item* minecartCommandBlock; // Java 1.7.10 command_block_minecart (422)
     static Item* record13;
     static Item* recordCat;
     static Item* recordBlocks;

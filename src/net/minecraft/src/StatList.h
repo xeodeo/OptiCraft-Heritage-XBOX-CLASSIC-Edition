@@ -50,6 +50,9 @@ public:
 	static StatBase *mobKillsStat;
 	static StatBase *playerKillsStat;
 	static StatBase *fishCaughtStat;
+	static StatBase *junkFishedStat;
+	static StatBase *treasureFishedStat;
+	static StatBase *animalsBredStat;
 
 	static StatBase *mineBlockStatArray[256];
 	static StatBase *craftItemStatArray[Item::ITEM_LIST_SIZE];

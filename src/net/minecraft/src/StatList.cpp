@@ -45,6 +45,9 @@ StatBase *StatList::deathsStat = nullptr;
 StatBase *StatList::mobKillsStat = nullptr;
 StatBase *StatList::playerKillsStat = nullptr;
 StatBase *StatList::fishCaughtStat = nullptr;
+StatBase *StatList::junkFishedStat = nullptr;
+StatBase *StatList::treasureFishedStat = nullptr;
+StatBase *StatList::animalsBredStat = nullptr;
 
 StatBase *StatList::mineBlockStatArray[256] = {nullptr};
 StatBase *StatList::craftItemStatArray[Item::ITEM_LIST_SIZE] = {nullptr};
@@ -75,6 +78,11 @@ void StatList::initStats()
 	mobKillsStat        = (new StatBasic(2023, StatCollector::translateToLocal("stat.mobKills")))->registerStat();
 	playerKillsStat     = (new StatBasic(2024, StatCollector::translateToLocal("stat.playerKills")))->registerStat();
 	fishCaughtStat      = (new StatBasic(2025, StatCollector::translateToLocal("stat.fishCaught")))->registerStat();
+	// Java 1.7.10 StatList.java:~40 (field_151183_A/B, field_151186_x): 1.7 names stats by
+	// string; these numbers are free slots in the 1.5 integer stat file.
+	junkFishedStat      = (new StatBasic(2026, StatCollector::translateToLocal("stat.junkFished")))->registerStat();
+	treasureFishedStat  = (new StatBasic(2027, StatCollector::translateToLocal("stat.treasureFished")))->registerStat();
+	animalsBredStat     = (new StatBasic(2028, StatCollector::translateToLocal("stat.animalsBred")))->registerStat();
 
 	// mineBlockStatArray = func_25153_a("stat.mineBlock", 0x1000000)
 	StatBase **arr = initMineBlockStats("stat.mineBlock", 0x1000000);
@@ -287,4 +295,7 @@ void StatList::cleanup()
     mobKillsStat = nullptr;
     playerKillsStat = nullptr;
     fishCaughtStat = nullptr;
+    junkFishedStat = nullptr;
+    treasureFishedStat = nullptr;
+    animalsBredStat = nullptr;
 }

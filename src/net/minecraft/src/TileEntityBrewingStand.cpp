@@ -105,7 +105,7 @@ bool TileEntityBrewingStand::canBrew() const
         return false;
 
     Item *ingredientItem = Item::itemsList[ingredient->itemID];
-    if (ingredientItem == nullptr || !ingredientItem->isPotionIngredient())
+    if (ingredientItem == nullptr || !ingredientItem->isPotionIngredientFor(ingredient))
         return false;
 
     ItemPotion *potionItem = dynamic_cast<ItemPotion *>(Item::potion);
@@ -191,9 +191,9 @@ int_t TileEntityBrewingStand::getPotionResult(int_t damage, ItemStack *ingredien
     if (ingredient == nullptr || !ItemStack::isValidItemID(ingredient->itemID))
         return damage;
     Item *item = Item::itemsList[ingredient->itemID];
-    if (item == nullptr || !item->isPotionIngredient())
+    if (item == nullptr || !item->isPotionIngredientFor(ingredient))
         return damage;
-    return PotionHelper::applyIngredient(damage, item->getPotionEffect());
+    return PotionHelper::applyIngredient(damage, item->getPotionEffectFor(ingredient));
 }
 
 void TileEntityBrewingStand::readFromNBT(NBTTagCompound *compound)
@@ -317,7 +317,7 @@ bool TileEntityBrewingStand::isStackValidForSlot(int_t slot, ItemStack *stack)
     if (slot == 3)
     {
         Item *item = Item::itemsList[stack->itemID];
-        return item != nullptr && item->isPotionIngredient();
+        return item != nullptr && item->isPotionIngredientFor(stack);
     }
     return Item::potion != nullptr && Item::glassBottle != nullptr &&
            (stack->itemID == Item::potion->shiftedIndex || stack->itemID == Item::glassBottle->shiftedIndex);
