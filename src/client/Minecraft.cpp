@@ -4,6 +4,7 @@
 #include "net/minecraft/src/WorldType.h"
 #include "net/minecraft/src/WorldInfo.h"
 #include "net/minecraft/src/NewFeatures.h"
+#include "net/minecraft/src/ConnectedTextures.h"
 #include "net/minecraft/src/NBTTagCompound.h"
 #include "client/Minecraft.h"
 #include "platform/Log.h"
@@ -3159,6 +3160,11 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
     // so vanilla worlds pay 0 extra VRAM on PS2/Xbox.
     if (world != nullptr && renderEngine != nullptr && NewFeatures::enabledForWorld(world))
         NewFeatures::loadAssets(renderEngine);
+    // Connected textures were only built on a pack/option change, so with the default pack the
+    // Fancy default never applied after boot. Built with the first world, before chunks mesh
+    // (same fix as 1.7.10 6692cfea).
+    if (world != nullptr && renderEngine != nullptr)
+        ConnectedTextures::ensureUpdated(renderEngine);
     if (renderEngine != nullptr && world == nullptr)
         renderEngine->setBackgroundTextureLoadingEnabled(false);
 
