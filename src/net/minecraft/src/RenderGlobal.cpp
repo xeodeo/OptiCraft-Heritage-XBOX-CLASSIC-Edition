@@ -2,6 +2,7 @@
 #include "platform/ExtendedProfiler.h"
 #include "RenderGlobal.h"
 #include "SunGlare.h"
+#include "RenderBoat.h"
 #include "platform/Log.h"
 #include "java/Arithmetic.h"
 #include "java/Math.h"
@@ -669,6 +670,7 @@ void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 		return;
 	}
 
+	RenderBoat::discardWaterPatches();
 #if PLATFORM_ENTITY_OCCLUSION_CULLING
 	entityOcclusionCache.beginFrame();
 #endif
@@ -983,6 +985,8 @@ void RenderGlobal::renderEntities(Vec3D *vec3d, ICamera *icamera, float f)
 #if PLATFORM_PROFILE_RENDER_PHASES
 	platformProfileRenderPhaseEnd(cycTileDraw, PlatformRenderPhase::TileEntityDraw);
 #endif
+	// Modern boats' water patches, after every entity (see RenderBoat).
+	RenderBoat::flushWaterPatches();
 
 #if PLATFORM_PC || defined(XBOX_PLATFORM)
 	if (mc != nullptr && mc->entityRenderer != nullptr)
