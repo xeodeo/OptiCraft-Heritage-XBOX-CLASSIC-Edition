@@ -37,6 +37,8 @@ MapGenVillage::MapGenVillage(int_t terrainTypeValue)
 	{
 		villageSpawnBiomes.push_back(BiomeGenBase::plains);
 		villageSpawnBiomes.push_back(BiomeGenBase::desert);
+		// 1.7.10 MapGenVillage.java:12 adds the savanna (only id 35, not the plateau or M).
+		villageSpawnBiomes.push_back(BiomeGenBase::biomeList[35]);
 	}
 }
 

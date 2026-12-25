@@ -7,7 +7,6 @@
 #include "java/Arithmetic.h"
 
 MapGenMineshaft::MapGenMineshaft(const std::map<std::string, std::string> &options)
-	: field_82673_e(0.01), useCustomChance(true)
 {
 	for (const auto &entry : options)
 	{
@@ -23,8 +22,8 @@ MapGenMineshaft::MapGenMineshaft(const std::map<std::string, std::string> &optio
 
 bool MapGenMineshaft::canSpawnStructureAtCoords(int_t chunkX, int_t chunkZ)
 {
-	const bool roll = useCustomChance ? (rand.nextDouble() < field_82673_e) : (rand.nextInt(100) == 0);
-	return roll &&
+	// MapGenMineshaft.java:27-29 (1.7.10).
+	return rand.nextDouble() < field_82673_e &&
 	       rand.nextInt(80) < std::max(JavaArithmetic::intAbs(chunkX), JavaArithmetic::intAbs(chunkZ));
 }
 

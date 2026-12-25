@@ -135,7 +135,9 @@ int_t ComponentVillage::getBiomeSpecificBlock(int_t blockId, int_t) const
 {
     if (isDesertVillage())
     {
-        if (blockId == Block::wood->blockID) return Block::sandStone->blockID;
+        // 1.7.10 StructureVillagePieces$Village.func_151558_b (:128-157) also turns log2 into
+        // sandstone (meta 0 below).
+        if (blockId == Block::wood->blockID || blockId == 162) return Block::sandStone->blockID;
         if (blockId == Block::cobblestone->blockID) return Block::sandStone->blockID;
         if (blockId == Block::planks->blockID) return Block::sandStone->blockID;
         if (blockId == Block::stairsWoodOak->blockID) return Block::stairsSandStone->blockID;
@@ -149,7 +151,7 @@ int_t ComponentVillage::getBiomeSpecificBlockMetadata(int_t blockId, int_t metad
 {
     if (isDesertVillage())
     {
-        if (blockId == Block::wood->blockID) return 0;
+        if (blockId == Block::wood->blockID || blockId == 162) return 0;
         if (blockId == Block::cobblestone->blockID) return 0;
         if (blockId == Block::planks->blockID) return 2;
     }

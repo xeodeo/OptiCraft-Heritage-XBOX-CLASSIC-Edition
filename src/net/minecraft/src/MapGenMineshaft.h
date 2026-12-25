@@ -19,6 +19,7 @@ protected:
 	StructureStart *getStructureStart(int_t chunkX, int_t chunkZ) override;
 
 private:
-	double field_82673_e = 0.01;
-	bool useCustomChance = false;
+	// Java 1.7.10 MapGenMineshaft.java:8: 0.004, drawn with nextDouble (the old default path
+	// rolled nextInt(100), which put mineshafts elsewhere and shifted populate's RNG).
+	double field_82673_e = 0.004;
 };

@@ -28,20 +28,15 @@ int_t javaRoundToInt(double value)
 MapGenStronghold::MapGenStronghold()
 	: ranBiomeCheck(false), structureCoords(3, nullptr), strongholdDistance(32.0), strongholdSpread(3), useCustomParams(false)
 {
-	allowedBiomeGenBases = {
-		BiomeGenBase::desert,
-		BiomeGenBase::forest,
-		BiomeGenBase::extremeHills,
-		BiomeGenBase::swampland,
-		BiomeGenBase::taiga,
-		BiomeGenBase::icePlains,
-		BiomeGenBase::iceMountains,
-		BiomeGenBase::desertHills,
-		BiomeGenBase::forestHills,
-		BiomeGenBase::extremeHillsEdge,
-		BiomeGenBase::jungle,
-		BiomeGenBase::jungleHills
-	};
+	// 1.7.10 MapGenStronghold.java:20-27: every registered biome whose root height is above 0
+	// (no oceans, rivers, swamps or beaches at 0.0), instead of 1.6.4's fixed list. The list is
+	// only tested for membership, so its order does not matter.
+	for (int_t id = 0; id < BiomeGenBase::BIOME_REGISTRY_SIZE; ++id)
+	{
+		BiomeGenBase *biome = BiomeGenBase::biomeList[id];
+		if (biome != nullptr && biome->minHeight > 0.0f)
+			allowedBiomeGenBases.push_back(biome);
+	}
 }
 
 MapGenStronghold::MapGenStronghold(const std::map<std::string, std::string> &options)
