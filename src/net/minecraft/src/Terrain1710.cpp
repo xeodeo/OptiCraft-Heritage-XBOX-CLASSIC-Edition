@@ -6,6 +6,7 @@
 #include "Biome1710.h"
 #include "java/Random.h"
 #include "java/StrictMathCompat.h"
+#include "MathHelper.h"
 
 #include <algorithm>
 #include <cmath>
@@ -28,6 +29,17 @@ constexpr int_t SANDSTONE = 24;
 constexpr int_t ICE = 79;
 constexpr int_t STAINED_CLAY = 159;
 constexpr int_t HARDENED_CLAY = 172;
+
+// Rounds a float result to float. Java rounds every float operation; MSVC on the Xbox (x87,
+// /arch:SSE) may keep a float expression at double precision until it is stored, and a cast to
+// double of such an expression skips the float rounding entirely. The x86 twin showed cave edges
+// moving by a block because of it, so every Java float step that feeds something else goes
+// through here. The volatile store is what forces the rounding; it costs nothing measurable.
+inline float rf(float v)
+{
+	volatile float t = v;
+	return t;
+}
 
 inline long_t floorLong(double v) // MathHelper.floor_double_long
 {
@@ -376,7 +388,7 @@ Generator::Generator(long_t seed)
 		for (int_t j = -2; j <= 2; ++j)
 		{
 			// MathHelper.sqrt_float: (float)Math.sqrt((double)f).
-			const float r = static_cast<float>(std::sqrt(static_cast<double>(static_cast<float>(i * i + j * j) + 0.2f)));
+			const float r = static_cast<float>(std::sqrt(static_cast<double>(rf(static_cast<float>(i * i + j * j) + 0.2f))));
 			parabolicField[i + 2 + (j + 2) * 5] = 10.0f / r;
 		}
 
@@ -422,6 +434,13 @@ Generator::Generator(long_t seed)
 	// storing the world seed in that field, so in a fresh game it is Random(0) for every seed
 	// (a later world in the same Java session would get the previous world's seed). We use the
 	// fresh-game value, which is also what a dedicated server gives.
+	for (int_t id = 0; id < 256; ++id)
+	{
+		const Biome1710::Info *info = Biome1710::get(id);
+		instanceTop[id] = info != nullptr ? info->topBlock : GRASS;
+	}
+	carveBiomes = nullptr;
+
 	Random bryceRand(0);
 	bryceNoise = new Perlin(bryceRand, 4);
 	bryceHeight = new Perlin(bryceRand, 1);
@@ -467,17 +486,17 @@ void Generator::densityField(int_t x, int_t z, const int_t *biomes)
 					const Biome1710::Info *b = Biome1710::get(biomes[i + di + 2 + (k + dk + 2) * 10]);
 					const float minH = b->minHeight;
 					const float maxH = b->maxHeight;
-					float weight = parabolicField[di + 2 + (dk + 2) * 5] / (minH + 2.0f);
+					float weight = rf(parabolicField[di + 2 + (dk + 2) * 5] / rf(minH + 2.0f));
 					if (b->minHeight > center->minHeight)
-						weight /= 2.0f;
-					variation += maxH * weight;
-					root += minH * weight;
-					total += weight;
+						weight = rf(weight / 2.0f);
+					variation = rf(variation + rf(maxH * weight));
+					root = rf(root + rf(minH * weight));
+					total = rf(total + weight);
 				}
-			variation /= total;
-			root /= total;
-			variation = variation * 0.9f + 0.1f;
-			root = (root * 4.0f - 1.0f) / 8.0f;
+			variation = rf(variation / total);
+			root = rf(root / total);
+			variation = rf(rf(variation * 0.9f) + 0.1f);
+			root = rf(rf(rf(root * 4.0f) - 1.0f) / 8.0f);
 			double depth = depthNoise[n2] / 8000.0;
 			if (depth < 0.0)
 				depth = -depth * 0.3;
@@ -606,6 +625,7 @@ void Generator::replaceBlocksForBiome(int_t chunkX, int_t chunkZ, Random &rand, 
 				int_t top = GRASS, topMeta = 0, filler = DIRT;
 				if (noise > 1.75) { top = STONE; filler = STONE; }
 				else if (noise > -0.5) { top = DIRT; topMeta = 1; }
+				instanceTop[biome] = top;
 				genBiomeTerrain(biome, rand, blocks, metadata, x, z, noise, top, topMeta, filler);
 				continue;
 			}
@@ -630,6 +650,7 @@ void Generator::replaceBlocksForBiome(int_t chunkX, int_t chunkZ, Random &rand, 
 				top = GRASS; topMeta = 0; filler = DIRT;
 				if ((noise < -1.0 || noise > 2.0) && mode == 2) { top = GRAVEL; filler = GRAVEL; }
 				else if (noise > 1.0 && mode != 1) { top = STONE; filler = STONE; }
+				instanceTop[biome] = top;
 			}
 			else if (std::strcmp(cls, "BiomeGenTaiga") == 0)
 			{
@@ -641,6 +662,7 @@ void Generator::replaceBlocksForBiome(int_t chunkX, int_t chunkZ, Random &rand, 
 					top = GRASS; topMeta = 0; filler = DIRT;
 					if (noise > 1.75) { top = DIRT; topMeta = 1; }
 					else if (noise > -0.95) { top = DIRT; topMeta = 2; }
+					instanceTop[Biome1710::chunkBiomeId(biome)] = top;
 				}
 			}
 			// BiomeGenSwamp.genTerrainBlocks: its water patches never fire in 1.7.10 (the scan breaks
@@ -882,5 +904,354 @@ void Generator::genMesaTerrain(int_t biome, Random &rand, byte_t *blocks, byte_t
 		}
 	}
 	(void)topState;
+}
+
+// ---- Carvers: MapGenBase / MapGenCaves / MapGenRavine (1.7.10) ----------------------------------
+// The buffer is 128 high where Java's is 256. Java clips the carving box at y 248; everything it
+// would read at y >= 128 is air here (only the tall columns, already cut, have blocks there), so
+// those reads count as air, but the scan bookkeeping that Java runs for them is kept so the
+// water test looks at the same blocks.
+
+namespace
+{
+inline int_t floorInt(double v) // MathHelper.floor_double
+{
+	const int_t i = static_cast<int_t>(v);
+	return v < static_cast<double>(i) ? i - 1 : i;
+}
+
+inline long_t mulWrap(long_t a, long_t b) // Java long multiply (wraps)
+{
+	return static_cast<long_t>(static_cast<unsigned long long>(a) * static_cast<unsigned long long>(b));
+}
+
+constexpr float PI_F = 3.14159265358979323846f; // (float) Math.PI
+}
+
+void Generator::carve(int_t chunkX, int_t chunkZ, const int_t *biomes16x16, byte_t *blocks)
+{
+	carveBiomes = biomes16x16;
+	constexpr int_t RANGE = 8;
+	// MapGenBase.generate, once for MapGenCaves and once for MapGenRavine (provideChunk order).
+	for (int_t pass = 0; pass < 2; ++pass)
+	{
+		Random rand(worldSeed);
+		const long_t a = rand.nextLong();
+		const long_t b = rand.nextLong();
+		for (int_t sx = chunkX - RANGE; sx <= chunkX + RANGE; ++sx)
+			for (int_t sz = chunkZ - RANGE; sz <= chunkZ + RANGE; ++sz)
+			{
+				rand.setSeed(mulWrap(static_cast<long_t>(sx), a) ^ mulWrap(static_cast<long_t>(sz), b) ^ worldSeed);
+				if (pass == 0)
+					caveSource(rand, sx, sz, chunkX, chunkZ, blocks);
+				else
+					ravineSource(rand, sx, sz, chunkX, chunkZ, blocks);
+			}
+	}
+	carveBiomes = nullptr;
+}
+
+// MapGenCaves.func_151538_a. Java evaluates nested calls inside out and arguments left to
+// right; every draw below is its own statement to keep that order in C++.
+void Generator::caveSource(Random &rand, int_t srcX, int_t srcZ, int_t chunkX, int_t chunkZ, byte_t *blocks)
+{
+	const int_t r1 = rand.nextInt(15) + 1;
+	const int_t r2 = rand.nextInt(r1) + 1;
+	int_t count = rand.nextInt(r2);
+	if (rand.nextInt(7) != 0)
+		count = 0;
+	for (int_t n = 0; n < count; ++n)
+	{
+		const double x = static_cast<double>(srcX * 16 + rand.nextInt(16));
+		const int_t yb = rand.nextInt(120) + 8;
+		const double y = static_cast<double>(rand.nextInt(yb));
+		const double z = static_cast<double>(srcZ * 16 + rand.nextInt(16));
+		int_t tunnels = 1;
+		if (rand.nextInt(4) == 0)
+		{
+			// func_151542_a: a large room, width 1 + nextFloat * 6.
+			const long_t seed = rand.nextLong();
+			const float width = rf(1.0f + rf(rand.nextFloat() * 6.0f));
+			caveNode(seed, chunkX, chunkZ, blocks, x, y, z, width, 0.0f, 0.0f, -1, -1, 0.5);
+			tunnels += rand.nextInt(4);
+		}
+		for (int_t t = 0; t < tunnels; ++t)
+		{
+			const float yaw = rf(rf(rand.nextFloat() * PI_F) * 2.0f);
+			const float pitch = rf(rf(rf(rand.nextFloat() - 0.5f) * 2.0f) / 8.0f);
+			const float w1 = rf(rand.nextFloat() * 2.0f);
+			float width = rf(w1 + rand.nextFloat());
+			if (rand.nextInt(10) == 0)
+			{
+				const float f1 = rand.nextFloat();
+				const float f2 = rand.nextFloat();
+				width = rf(width * rf(rf(rf(f1 * f2) * 3.0f) + 1.0f));
+			}
+			const long_t seed = rand.nextLong();
+			caveNode(seed, chunkX, chunkZ, blocks, x, y, z, width, yaw, pitch, 0, 0, 1.0);
+		}
+	}
+}
+
+// MapGenCaves.func_151541_a.
+void Generator::caveNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *blocks, double x, double y, double z,
+	float width, float yaw, float pitch, int_t step, int_t steps, double vscale)
+{
+	const double cx = static_cast<double>(chunkX * 16 + 8);
+	const double cz = static_cast<double>(chunkZ * 16 + 8);
+	float yawDelta = 0.0f;
+	float pitchDelta = 0.0f;
+	Random rand(seed);
+	if (steps <= 0)
+	{
+		const int_t span = 8 * 16 - 16;
+		steps = span - rand.nextInt(span / 4);
+	}
+	bool room = false;
+	if (step == -1)
+	{
+		step = steps / 2;
+		room = true;
+	}
+	const int_t branchAt = rand.nextInt(steps / 2) + steps / 4;
+	for (const bool steep = rand.nextInt(6) == 0; step < steps; ++step)
+	{
+		const float angle = rf(rf(static_cast<float>(step) * PI_F) / static_cast<float>(steps));
+		const double hr = 1.5 + static_cast<double>(rf(rf(MathHelper::sin(angle) * width) * 1.0f));
+		const double vr = hr * vscale;
+		const float pc = MathHelper::cos(pitch);
+		const float ps = MathHelper::sin(pitch);
+		x += static_cast<double>(rf(MathHelper::cos(yaw) * pc));
+		y += static_cast<double>(ps);
+		z += static_cast<double>(rf(MathHelper::sin(yaw) * pc));
+		if (steep)
+			pitch = rf(pitch * 0.92f);
+		else
+			pitch = rf(pitch * 0.7f);
+		pitch = rf(pitch + rf(pitchDelta * 0.1f));
+		yaw = rf(yaw + rf(yawDelta * 0.1f));
+		pitchDelta = rf(pitchDelta * 0.9f);
+		yawDelta = rf(yawDelta * 0.75f);
+		{
+			const float a = rand.nextFloat();
+			const float b = rand.nextFloat();
+			const float c = rand.nextFloat();
+			pitchDelta = rf(pitchDelta + rf(rf(rf(a - b) * c) * 2.0f));
+		}
+		{
+			const float a = rand.nextFloat();
+			const float b = rand.nextFloat();
+			const float c = rand.nextFloat();
+			yawDelta = rf(yawDelta + rf(rf(rf(a - b) * c) * 4.0f));
+		}
+		if (!room && step == branchAt && width > 1.0f && steps > 0)
+		{
+			const long_t s1 = rand.nextLong();
+			const float w1 = rf(rf(rand.nextFloat() * 0.5f) + 0.5f);
+			caveNode(s1, chunkX, chunkZ, blocks, x, y, z, w1, rf(yaw - PI_F / 2.0f), rf(pitch / 3.0f), step, steps, 1.0);
+			const long_t s2 = rand.nextLong();
+			const float w2 = rf(rf(rand.nextFloat() * 0.5f) + 0.5f);
+			caveNode(s2, chunkX, chunkZ, blocks, x, y, z, w2, rf(yaw + PI_F / 2.0f), rf(pitch / 3.0f), step, steps, 1.0);
+			return;
+		}
+		if (room || rand.nextInt(4) != 0)
+		{
+			const double dx = x - cx;
+			const double dz = z - cz;
+			const double left = static_cast<double>(steps - step);
+			const double reach = static_cast<double>(rf(rf(width + 2.0f) + 16.0f));
+			if (dx * dx + dz * dz - left * left > reach * reach)
+				return;
+			if (!(x < cx - 16.0 - hr * 2.0) && !(z < cz - 16.0 - hr * 2.0) && !(x > cx + 16.0 + hr * 2.0) && !(z > cz + 16.0 + hr * 2.0))
+			{
+				const bool carved = carveStep(chunkX, chunkZ, blocks, x, y, z, hr, vr, false, nullptr);
+				if (carved && room)
+					break;
+			}
+		}
+	}
+}
+
+// MapGenRavine.func_151538_a.
+void Generator::ravineSource(Random &rand, int_t srcX, int_t srcZ, int_t chunkX, int_t chunkZ, byte_t *blocks)
+{
+	if (rand.nextInt(50) != 0)
+		return;
+	const double x = static_cast<double>(srcX * 16 + rand.nextInt(16));
+	const int_t yb = rand.nextInt(40) + 8;
+	const double y = static_cast<double>(rand.nextInt(yb) + 20);
+	const double z = static_cast<double>(srcZ * 16 + rand.nextInt(16));
+	const float yaw = rf(rf(rand.nextFloat() * PI_F) * 2.0f);
+	const float pitch = rf(rf(rf(rand.nextFloat() - 0.5f) * 2.0f) / 8.0f);
+	const float w1 = rf(rand.nextFloat() * 2.0f);
+	const float width = rf(rf(w1 + rand.nextFloat()) * 2.0f);
+	const long_t seed = rand.nextLong();
+	ravineNode(seed, chunkX, chunkZ, blocks, x, y, z, width, yaw, pitch, 0, 0, 3.0);
+}
+
+// MapGenRavine.func_151540_a.
+void Generator::ravineNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *blocks, double x, double y, double z,
+	float width, float yaw, float pitch, int_t step, int_t steps, double vscale)
+{
+	Random rand(seed);
+	const double cx = static_cast<double>(chunkX * 16 + 8);
+	const double cz = static_cast<double>(chunkZ * 16 + 8);
+	float yawDelta = 0.0f;
+	float pitchDelta = 0.0f;
+	if (steps <= 0)
+	{
+		const int_t span = 8 * 16 - 16;
+		steps = span - rand.nextInt(span / 4);
+	}
+	bool room = false;
+	if (step == -1)
+	{
+		step = steps / 2;
+		room = true;
+	}
+	float wall[256]; // field_75046_d (1024 in Java, only 256 used)
+	float f = 1.0f;
+	for (int_t i = 0; i < 256; ++i)
+	{
+		if (i == 0 || rand.nextInt(3) == 0)
+		{
+			const float a = rand.nextFloat();
+			const float b = rand.nextFloat();
+			f = rf(1.0f + rf(rf(a * b) * 1.0f));
+		}
+		wall[i] = rf(f * f);
+	}
+	for (; step < steps; ++step)
+	{
+		const float angle = rf(rf(static_cast<float>(step) * PI_F) / static_cast<float>(steps));
+		double hr = 1.5 + static_cast<double>(rf(rf(MathHelper::sin(angle) * width) * 1.0f));
+		double vr = hr * vscale;
+		hr *= static_cast<double>(rand.nextFloat()) * 0.25 + 0.75;
+		vr *= static_cast<double>(rand.nextFloat()) * 0.25 + 0.75;
+		const float pc = MathHelper::cos(pitch);
+		const float ps = MathHelper::sin(pitch);
+		x += static_cast<double>(rf(MathHelper::cos(yaw) * pc));
+		y += static_cast<double>(ps);
+		z += static_cast<double>(rf(MathHelper::sin(yaw) * pc));
+		pitch = rf(pitch * 0.7f);
+		pitch = rf(pitch + rf(pitchDelta * 0.05f));
+		yaw = rf(yaw + rf(yawDelta * 0.05f));
+		pitchDelta = rf(pitchDelta * 0.8f);
+		yawDelta = rf(yawDelta * 0.5f);
+		{
+			const float a = rand.nextFloat();
+			const float b = rand.nextFloat();
+			const float c = rand.nextFloat();
+			pitchDelta = rf(pitchDelta + rf(rf(rf(a - b) * c) * 2.0f));
+		}
+		{
+			const float a = rand.nextFloat();
+			const float b = rand.nextFloat();
+			const float c = rand.nextFloat();
+			yawDelta = rf(yawDelta + rf(rf(rf(a - b) * c) * 4.0f));
+		}
+		if (room || rand.nextInt(4) != 0)
+		{
+			const double dx = x - cx;
+			const double dz = z - cz;
+			const double left = static_cast<double>(steps - step);
+			const double reach = static_cast<double>(rf(rf(width + 2.0f) + 16.0f));
+			if (dx * dx + dz * dz - left * left > reach * reach)
+				return;
+			if (!(x < cx - 16.0 - hr * 2.0) && !(z < cz - 16.0 - hr * 2.0) && !(x > cx + 16.0 + hr * 2.0) && !(z > cz + 16.0 + hr * 2.0))
+			{
+				const bool carved = carveStep(chunkX, chunkZ, blocks, x, y, z, hr, vr, true, wall);
+				if (carved && room)
+					break;
+			}
+		}
+	}
+}
+
+// The body both carvers share (MapGenCaves.java:110-175, MapGenRavine.java:105-170). Returns false
+// when the box touches water and nothing was carved.
+bool Generator::carveStep(int_t chunkX, int_t chunkZ, byte_t *blocks, double x, double y, double z, double hr, double vr,
+	bool ravine, const float *wall)
+{
+	int_t x0 = floorInt(x - hr) - chunkX * 16 - 1;
+	int_t x1 = floorInt(x + hr) - chunkX * 16 + 1;
+	int_t y0 = floorInt(y - vr) - 1;
+	int_t y1 = floorInt(y + vr) + 1;
+	int_t z0 = floorInt(z - hr) - chunkZ * 16 - 1;
+	int_t z1 = floorInt(z + hr) - chunkZ * 16 + 1;
+	if (x0 < 0) x0 = 0;
+	if (x1 > 16) x1 = 16;
+	if (y0 < 1) y0 = 1;
+	if (y1 > 248) y1 = 248;
+	if (z0 < 0) z0 = 0;
+	if (z1 > 16) z1 = 16;
+
+	auto at = [&](int_t lx, int_t lz, int_t yy) -> int_t {
+		return yy < HEIGHT ? (blocks[(lx * 16 + lz) * HEIGHT + yy] & 0xFF) : AIR;
+	};
+
+	bool water = false;
+	for (int_t lx = x0; !water && lx < x1; ++lx)
+		for (int_t lz = z0; !water && lz < z1; ++lz)
+			for (int_t yy = y1 + 1; !water && yy >= y0 - 1; --yy)
+			{
+				if (yy >= 0 && yy < 256)
+				{
+					const int_t b = at(lx, lz, yy);
+					if (b == 8 || b == WATER) // flowing_water, water
+						water = true;
+					// Interior columns: only the top and the bottom of the box are looked at.
+					if (yy != y0 - 1 && lx != x0 && lx != x1 - 1 && lz != z0 && lz != z1 - 1)
+						yy = y0;
+				}
+			}
+	if (water)
+		return false;
+
+	for (int_t lx = x0; lx < x1; ++lx)
+	{
+		const double ex = (static_cast<double>(lx + chunkX * 16) + 0.5 - x) / hr;
+		for (int_t lz = z0; lz < z1; ++lz)
+		{
+			const double ez = (static_cast<double>(lz + chunkZ * 16) + 0.5 - z) / hr;
+			bool grass = false;
+			if (ex * ex + ez * ez < 1.0)
+			{
+				// Java's index starts at y1 and steps down with the test height yy, so the block
+				// changed is always the one at yy + 1 (vanilla off-by-one, kept).
+				for (int_t yy = y1 - 1; yy >= y0; --yy)
+				{
+					const double ey = (static_cast<double>(yy) + 0.5 - y) / vr;
+					const bool inside = ravine
+						? (ex * ex + ez * ez) * static_cast<double>(wall[yy]) + ey * ey / 6.0 < 1.0
+						: ey > -0.7 && ex * ex + ey * ey + ez * ez < 1.0;
+					const int_t by = yy + 1;
+					if (inside && by < HEIGHT)
+					{
+						const int_t idx = (lx * 16 + lz) * HEIGHT + by;
+						const int_t b = blocks[idx] & 0xFF;
+						if (b == GRASS)
+							grass = true;
+						if (b == STONE || b == DIRT || b == GRASS)
+						{
+							if (yy < 10)
+								blocks[idx] = static_cast<byte_t>(ravine ? 10 : 11); // flowing_lava : lava
+							else
+							{
+								blocks[idx] = static_cast<byte_t>(AIR);
+								if (grass && (blocks[idx - 1] & 0xFF) == DIRT)
+								{
+									// world.getBiomeGenForCoords(x, z).topBlock, inside this chunk.
+									const int_t biome = carveBiomes[lz * 16 + lx];
+									blocks[idx - 1] = static_cast<byte_t>(instanceTop[Biome1710::chunkBiomeId(biome)]);
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+	return true;
 }
 }

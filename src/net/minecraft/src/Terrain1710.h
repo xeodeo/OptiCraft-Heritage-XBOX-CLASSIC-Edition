@@ -70,6 +70,10 @@ public:
 	void replaceBlocksForBiome(int_t chunkX, int_t chunkZ, Random &rand, const int_t *biomes16x16,
 		byte_t *blocks, byte_t *metadata);
 
+	// MapGenCaves then MapGenRavine (MapGenBase.generate, range 8) on the chunk buffer, after
+	// replaceBlocksForBiome. biomes16x16 as for replaceBlocksForBiome.
+	void carve(int_t chunkX, int_t chunkZ, const int_t *biomes16x16, byte_t *blocks);
+
 	// The three Octaves the populate step and mob spawning still use (noiseGen5, noiseGen6 is
 	// internal, mobSpawnerNoise), in Java's creation order.
 	const Octaves &mobSpawnerNoise() const { return *mobSpawner; }
@@ -81,8 +85,22 @@ private:
 	void genMesaTerrain(int_t biome, Random &rand, byte_t *blocks, byte_t *metadata, int_t x, int_t z,
 		double noise);
 	byte_t mesaBand(int_t x, int_t y, int_t z) const;
+	void caveSource(Random &rand, int_t srcX, int_t srcZ, int_t chunkX, int_t chunkZ, byte_t *blocks);
+	void ravineSource(Random &rand, int_t srcX, int_t srcZ, int_t chunkX, int_t chunkZ, byte_t *blocks);
+	void caveNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *blocks, double x, double y, double z,
+		float width, float yaw, float pitch, int_t step, int_t steps, double vscale);
+	void ravineNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *blocks, double x, double y, double z,
+		float width, float yaw, float pitch, int_t step, int_t steps, double vscale);
+	// Shared by both carvers: the water test and the carving of one ellipsoid step.
+	bool carveStep(int_t chunkX, int_t chunkZ, byte_t *blocks, double x, double y, double z, double hr, double vr,
+		bool ravine, const float *ravineWidth);
 
 	long_t worldSeed;
+	const int_t *carveBiomes; // biomes16x16 of the chunk being carved
+	// BiomeGenBase.topBlock per biome object as the last genTerrainBlocks left it: Hills, Mega
+	// Taiga and Savanna M rewrite their own field per column, and the carvers read it back
+	// (MapGenCaves.java:166) for the dirt under carved grass.
+	int_t instanceTop[256];
 	Octaves *noiseMain1; // field_147431_j
 	Octaves *noiseMain2; // field_147432_k
 	Octaves *noiseSelect; // field_147429_l

@@ -22,4 +22,4 @@ cl /nologo /O2 %FPFLAGS% /EHsc /std:c++17 /W3 /DPLATFORM_PC=1 ^
    /Fo"%OUT%\\" /Fe"%OUT%\%EXE%" ^
    "%HERE%dump_cpp.cpp" ^
    "%S%\GenLayer.cpp" "%S%\GenLayer1710.cpp" "%S%\Biome1710.cpp" "%S%\IntCache.cpp" ^
-   "%S%\Terrain1710.cpp" "%ROOT%\src\java\Random.cpp" "%ROOT%\src\java\StrictMathCompat.cpp" "%ROOT%\src\java\fdlibm\*.c"
+   "%S%\Terrain1710.cpp" "%S%\MathHelper.cpp" "%ROOT%\src\java\Math.cpp" "%ROOT%\src\java\Random.cpp" "%ROOT%\src\java\StrictMathCompat.cpp" "%ROOT%\src\java\fdlibm\*.c"

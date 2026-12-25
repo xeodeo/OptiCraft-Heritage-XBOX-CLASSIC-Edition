@@ -3,7 +3,7 @@
 // never part of a console build.
 //
 //   dump_cpp biomes <seed> <out.bin> [blockMin=-256] [size=512]
-//   dump_cpp terrain <seed> <out.bin> [chunkMin=-8] [count=16] [shape|surface] [chunkMinZ]
+//   dump_cpp terrain <seed> <out.bin> [chunkMin=-8] [count=16] [0|shape|surface] [chunkMinZ]
 #include "Biome1710.h"
 #include "GenLayer.h"
 #include "IntCache.h"
@@ -68,7 +68,11 @@ int main(int argc, char **argv)
 		// Gen1710Dump terrain with stage shape/surface: provideChunk up to the carvers.
 		const int cmin = argc > 4 ? std::atoi(argv[4]) : -8;
 		const int count = argc > 5 ? std::atoi(argv[5]) : 16;
-		const bool surface = !(argc > 6 && std::strcmp(argv[6], "shape") == 0);
+		// Stages as in Gen1710Dump: shape, surface, or (default, Java "0") the whole provideChunk
+		// without structures: shape + surface + caves + ravines.
+		const char *stage = argc > 6 ? argv[6] : "0";
+		const bool surface = std::strcmp(stage, "shape") != 0;
+		const bool carvers = surface && std::strcmp(stage, "surface") != 0;
 		const int zmin = argc > 7 ? std::atoi(argv[7]) : cmin;
 		std::array<GenLayer::Ptr, 3> g = GenLayer::initializeAllBiomeGenerators(seed, GenLayer::KIND_DEFAULT);
 		Terrain1710::Generator gen(seed);
@@ -88,6 +92,8 @@ int main(int argc, char **argv)
 				const std::vector<int_t> b16 = g[1]->getInts(cx * 16, cz * 16, 16, 16);
 				if (surface)
 					gen.replaceBlocksForBiome(cx, cz, rand, b16.data(), blocks.data(), meta.data());
+				if (carvers)
+					gen.carve(cx, cz, b16.data(), blocks.data());
 				char bio[256];
 				for (int i = 0; i < 256; ++i)
 					bio[i] = static_cast<char>(Biome1710::chunkBiomeId(b16[i]));
@@ -108,7 +114,9 @@ int main(int argc, char **argv)
 						{
 							const int src = (x * 16 + z) * Terrain1710::HEIGHT + y;
 							ids[(x << 12) | (z << 8) | y] = static_cast<char>(blocks[src]);
-							metas[(x << 12) | (z << 8) | y] = static_cast<char>(meta[src]);
+							// new Chunk(world, blocks, meta, x, z) stores metadata only for non-air
+							// blocks (Chunk.java:104-111): a carved podzol leaves its 2 behind.
+							metas[(x << 12) | (z << 8) | y] = blocks[src] != 0 ? static_cast<char>(meta[src]) : 0;
 						}
 				std::fwrite(ids.data(), 1, ids.size(), f);
 				std::fwrite(metas.data(), 1, metas.size(), f);
