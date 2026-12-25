@@ -39,6 +39,23 @@
 
 #include <list>
 
+#if XBOX_AUTOPILOT
+// Test builds only: a fingerprint of each freshly generated 1.16.5 Nether
+// terrain column (palette + biomes, before any decoration), so the threaded
+// generator can be checked to give exactly the main thread's terrain.
+static void autotestLogNetherTerrain(const char *where, int_t cx, int_t cz,
+	const std::uint8_t *palette, const std::uint8_t *biomes)
+{
+	std::uint32_t hash = 2166136261u;
+	for (std::size_t i = 0; i < 32768; ++i)
+		hash = (hash ^ palette[i]) * 16777619u;
+	for (std::size_t i = 0; i < 256; ++i)
+		hash = (hash ^ biomes[i]) * 16777619u;
+	MC_LOG_INFO("netherterr", "%d %d %08x %s\n", static_cast<int>(cx), static_cast<int>(cz),
+	            static_cast<unsigned>(hash), where);
+}
+#endif
+
 // The 1.16.5 FEATURES step decorates a chunk only once every neighbour has
 // its terrain; its features read and write up to ~12 blocks into them. Here a
 // chunk is decorated in populate(), when only its +x/+z neighbours are sure
@@ -170,22 +187,6 @@ void ChunkProviderHell::noteMainThreadWork(long_t ns, int_t chunksPublished, int
 }
 #endif
 
-#if XBOX_AUTOPILOT
-// Test builds only: a fingerprint of each freshly generated 1.16.5 Nether
-// terrain column (palette + biomes, before any decoration), so the threaded
-// generator can be checked to give exactly the main thread's terrain.
-static void autotestLogNetherTerrain(const char *where, int_t cx, int_t cz,
-	const std::uint8_t *palette, const std::uint8_t *biomes)
-{
-	std::uint32_t hash = 2166136261u;
-	for (std::size_t i = 0; i < 32768; ++i)
-		hash = (hash ^ palette[i]) * 16777619u;
-	for (std::size_t i = 0; i < 256; ++i)
-		hash = (hash ^ biomes[i]) * 16777619u;
-	MC_LOG_INFO("netherterr", "%d %d %08x %s\n", static_cast<int>(cx), static_cast<int>(cz),
-	            static_cast<unsigned>(hash), where);
-}
-#endif
 
 namespace
 {

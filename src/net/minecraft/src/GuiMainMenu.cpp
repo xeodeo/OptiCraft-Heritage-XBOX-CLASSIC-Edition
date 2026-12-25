@@ -34,6 +34,7 @@
 #if XBOX_AUTOPILOT
 #include "PlayerControllerSP.h"
 #include "PlayerControllerCreative.h"
+#include "ISaveFormat.h"
 #include "WorldSettings.h"
 #include "WorldType.h"
 #endif
@@ -203,8 +204,8 @@ void GuiMainMenu::updateScreen()
         if (FILE *f = std::fopen("D:\\nether.txt", "r"))
         {
             std::fclose(f);
-            if (mc->saveLoader != nullptr)
-                mc->saveLoader->deleteWorldDirectory("nether235");
+            if (ISaveFormat *saves = mc->getSaveLoader())
+                saves->deleteWorldDirectory("nether235");
             delete mc->playerController;
             mc->playerController = new PlayerControllerCreative(mc);
             WorldSettings settings(2351225LL, 1, true, false, WorldType::DEFAULT, 0);
