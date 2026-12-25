@@ -8,6 +8,13 @@
 #include "IBlockAccess.h"
 #include "OptiFineResource.h"
 #include "RenderEngine.h"
+#include "java/BufferedImage.h"
+#include "platform/Log.h"
+
+#include <cstring>
+#include <memory>
+
+#include "StainedGlassCtm.inc"
 
 RenderEngine *ConnectedTextures::renderEngine = nullptr;
 std::vector<std::vector<ConnectedProperties>> ConnectedTextures::blockProperties;
@@ -15,6 +22,69 @@ std::vector<std::vector<ConnectedProperties>> ConnectedTextures::terrainProperti
 bool ConnectedTextures::matchingCtmPng = false;
 bool ConnectedTextures::hasBlockProperties = false;
 bool ConnectedTextures::hasTerrainProperties = false;
+int_t ConnectedTextures::stainedCtmTexture = -1;
+bool ConnectedTextures::updated = false;
+
+int_t ConnectedTextures::stainedGlassColor(int_t metadata)
+{
+	// Flat RGB of textures/blocks/glass_<colour>.png in the 1.7.10 jar, by metadata (0 = white).
+	static const int_t kColors[16] = {
+		0xffffff, 0xd87f33, 0xb24cd8, 0x6699d8, 0xe5e533, 0x7fcc19, 0xf27fa5, 0x4c4c4c,
+		0x999999, 0x4c7f99, 0x7f3fb2, 0x334cb2, 0x664c33, 0x667f33, 0x993333, 0x191919};
+	return kColors[metadata & 15];
+}
+
+// OptiFine 1.7.10 ConnectedTextures.getDefaultCtmPaths adds the stained glass and pane sets (matchBlocks
+// 95/160, metadata = colour, method ctm, connect block) when the default glass textures are in use.
+// Our stained glass always comes from /blocks164.png (packs do not replace it), so it applies unless a
+// pack brings its own /ctm/block95 properties.
+void ConnectedTextures::setupStainedGlassCtm(RenderEngine *engine)
+{
+	// Not gated on Blocks164::textureId(): this runs at boot from refreshTextures, and the atlas is
+	// only loaded with the first world (Minecraft::setWorld).
+	if (Block::stainedGlass == nullptr || engine == nullptr)
+		return;
+	const int_t glassId = Block::stainedGlass->blockID;
+	if (blockProperties.size() < 256)
+		blockProperties.resize(256);
+	if (!blockProperties[static_cast<size_t>(glassId)].empty())
+		return;
+	std::unique_ptr<unsigned char[]> pixels(new unsigned char[256 * 256 * 4]);
+	std::memset(pixels.get(), 0, 256 * 256 * 4);
+	auto putTile = [&](int_t tile, const unsigned char *alpha)
+	{
+		const int_t tx = (tile & 15) * 16, ty = (tile >> 4) * 16;
+		for (int_t py = 0; py < 16; ++py)
+			for (int_t px = 0; px < 16; ++px)
+			{
+				unsigned char *p = pixels.get() + ((ty + py) * 256 + tx + px) * 4;
+				p[0] = p[1] = p[2] = 255;
+				p[3] = alpha[py * 16 + px];
+			}
+	};
+	for (const StainedCtmTile &t : kStainedCtmTiles)
+		putTile(t.tile, t.alpha);
+	// Our getCtm wants 48 tiles (the old /ctm.png layout ends at 59); OptiFine's set stops at 58 and
+	// never reaches that index, so 59 just repeats the lone tile.
+	putTile(59, kStainedCtmTiles[0].alpha);
+	BufferedImage img(256, 256, std::move(pixels));
+	stainedCtmTexture = engine->allocateAndSetupTexture(&img);
+	if (stainedCtmTexture < 0)
+		return;
+
+	std::map<std::string, std::string> props;
+	props["method"] = "ctm";
+	props["source"] = "/stained_glass_ctm";
+	props["connect"] = "block";
+	ConnectedProperties cp(props);
+	if (!cp.isValid("/stained_glass_ctm"))
+		return;
+	cp.connectMetadata = true;
+	MC_LOG_INFO("ctm", "stained glass CTM texture %d\n", static_cast<int>(stainedCtmTexture));
+	cp.textureId = stainedCtmTexture;
+	blockProperties[static_cast<size_t>(glassId)].push_back(cp);
+	hasBlockProperties = true;
+}
 
 ConnectedProperties ConnectedTextures::makeDefault(const std::string &method, RenderEngine *engine)
 {
@@ -61,6 +131,10 @@ void ConnectedTextures::setRenderEngine(RenderEngine *engine)
 void ConnectedTextures::update(RenderEngine *engine)
 {
 	renderEngine = engine;
+	updated = true;
+	if (stainedCtmTexture >= 0 && engine != nullptr)
+		engine->deleteTexture(stainedCtmTexture);
+	stainedCtmTexture = -1;
 	blockProperties.clear();
 	terrainProperties.clear();
 	hasBlockProperties = false;
@@ -100,6 +174,7 @@ void ConnectedTextures::update(RenderEngine *engine)
 		hasBlockProperties = true;
 		hasTerrainProperties = true;
 	}
+	setupStainedGlassCtm(engine);
 }
 
 int_t ConnectedTextures::getTerrainTextureId()
@@ -191,7 +266,7 @@ int_t ConnectedTextures::getConnectedTexture(const ConnectedProperties &cp, IBlo
 	}
 }
 
-bool ConnectedTextures::isNeighbour(const ConnectedProperties &cp, IBlockAccess *access, int_t x, int_t y, int_t z, int_t blockId, int_t side, int_t tileNum)
+bool ConnectedTextures::isNeighbour(const ConnectedProperties &cp, IBlockAccess *access, int_t x, int_t y, int_t z, int_t blockId, int_t side, int_t tileNum, int_t metadata)
 {
 	const int_t neighbourId = access->getBlockId(x, y, z);
 	if (cp.connect == ConnectedProperties::CONNECT_TILE)
@@ -199,7 +274,7 @@ bool ConnectedTextures::isNeighbour(const ConnectedProperties &cp, IBlockAccess 
 		Block *neighbour = neighbourId >= 0 && neighbourId < 256 ? Block::blocksList[neighbourId] : nullptr;
 		return neighbour != nullptr && neighbour->getBlockTexture(access, x, y, z, side) == tileNum;
 	}
-	return neighbourId == blockId;
+	return neighbourId == blockId && (metadata < 0 || access->getBlockMetadata(x, y, z) == metadata);
 }
 
 int_t ConnectedTextures::getRandom(const ConnectedProperties &cp, int_t x, int_t y, int_t z, int_t side)
@@ -264,12 +339,13 @@ int_t ConnectedTextures::getTop(const ConnectedProperties &cp, IBlockAccess *acc
 int_t ConnectedTextures::getCtm(const ConnectedProperties &cp, IBlockAccess *access, Block *block, int_t x, int_t y, int_t z, int_t side, int_t tile)
 {
 	bool b[4] = {false,false,false,false}; const int_t id=block->blockID;
+	const int_t meta = cp.connectMetadata ? access->getBlockMetadata(x, y, z) : -1;
 	switch(side) {
-	case 0: case 1: b[0]=isNeighbour(cp,access,x-1,y,z,id,side,tile); b[1]=isNeighbour(cp,access,x+1,y,z,id,side,tile); b[2]=isNeighbour(cp,access,x,y,z+1,id,side,tile); b[3]=isNeighbour(cp,access,x,y,z-1,id,side,tile); break;
-	case 2: b[0]=isNeighbour(cp,access,x+1,y,z,id,side,tile); b[1]=isNeighbour(cp,access,x-1,y,z,id,side,tile); b[2]=isNeighbour(cp,access,x,y-1,z,id,side,tile); b[3]=isNeighbour(cp,access,x,y+1,z,id,side,tile); break;
-	case 3: b[0]=isNeighbour(cp,access,x-1,y,z,id,side,tile); b[1]=isNeighbour(cp,access,x+1,y,z,id,side,tile); b[2]=isNeighbour(cp,access,x,y-1,z,id,side,tile); b[3]=isNeighbour(cp,access,x,y+1,z,id,side,tile); break;
-	case 4: b[0]=isNeighbour(cp,access,x,y,z-1,id,side,tile); b[1]=isNeighbour(cp,access,x,y,z+1,id,side,tile); b[2]=isNeighbour(cp,access,x,y-1,z,id,side,tile); b[3]=isNeighbour(cp,access,x,y+1,z,id,side,tile); break;
-	case 5: b[0]=isNeighbour(cp,access,x,y,z+1,id,side,tile); b[1]=isNeighbour(cp,access,x,y,z-1,id,side,tile); b[2]=isNeighbour(cp,access,x,y-1,z,id,side,tile); b[3]=isNeighbour(cp,access,x,y+1,z,id,side,tile); break;
+	case 0: case 1: b[0]=isNeighbour(cp,access,x-1,y,z,id,side,tile,meta); b[1]=isNeighbour(cp,access,x+1,y,z,id,side,tile,meta); b[2]=isNeighbour(cp,access,x,y,z+1,id,side,tile,meta); b[3]=isNeighbour(cp,access,x,y,z-1,id,side,tile,meta); break;
+	case 2: b[0]=isNeighbour(cp,access,x+1,y,z,id,side,tile,meta); b[1]=isNeighbour(cp,access,x-1,y,z,id,side,tile,meta); b[2]=isNeighbour(cp,access,x,y-1,z,id,side,tile,meta); b[3]=isNeighbour(cp,access,x,y+1,z,id,side,tile,meta); break;
+	case 3: b[0]=isNeighbour(cp,access,x-1,y,z,id,side,tile,meta); b[1]=isNeighbour(cp,access,x+1,y,z,id,side,tile,meta); b[2]=isNeighbour(cp,access,x,y-1,z,id,side,tile,meta); b[3]=isNeighbour(cp,access,x,y+1,z,id,side,tile,meta); break;
+	case 4: b[0]=isNeighbour(cp,access,x,y,z-1,id,side,tile,meta); b[1]=isNeighbour(cp,access,x,y,z+1,id,side,tile,meta); b[2]=isNeighbour(cp,access,x,y-1,z,id,side,tile,meta); b[3]=isNeighbour(cp,access,x,y+1,z,id,side,tile,meta); break;
+	case 5: b[0]=isNeighbour(cp,access,x,y,z+1,id,side,tile,meta); b[1]=isNeighbour(cp,access,x,y,z-1,id,side,tile,meta); b[2]=isNeighbour(cp,access,x,y-1,z,id,side,tile,meta); b[3]=isNeighbour(cp,access,x,y+1,z,id,side,tile,meta); break;
 	}
 	int_t index=0;
 	if (b[0]&&!b[1]&&!b[2]&&!b[3]) index=3; else if(!b[0]&&b[1]&&!b[2]&&!b[3]) index=1;
@@ -284,11 +360,11 @@ int_t ConnectedTextures::getCtm(const ConnectedProperties &cp, IBlockAccess *acc
 
 	bool e[4] = {false,false,false,false};
 	switch(side) {
-	case 0: case 1: e[0]=!isNeighbour(cp,access,x+1,y,z+1,id,side,tile); e[1]=!isNeighbour(cp,access,x-1,y,z+1,id,side,tile); e[2]=!isNeighbour(cp,access,x+1,y,z-1,id,side,tile); e[3]=!isNeighbour(cp,access,x-1,y,z-1,id,side,tile); break;
-	case 2: e[0]=!isNeighbour(cp,access,x-1,y-1,z,id,side,tile); e[1]=!isNeighbour(cp,access,x+1,y-1,z,id,side,tile); e[2]=!isNeighbour(cp,access,x-1,y+1,z,id,side,tile); e[3]=!isNeighbour(cp,access,x+1,y+1,z,id,side,tile); break;
-	case 3: e[0]=!isNeighbour(cp,access,x+1,y-1,z,id,side,tile); e[1]=!isNeighbour(cp,access,x-1,y-1,z,id,side,tile); e[2]=!isNeighbour(cp,access,x+1,y+1,z,id,side,tile); e[3]=!isNeighbour(cp,access,x-1,y+1,z,id,side,tile); break;
-	case 4: e[0]=!isNeighbour(cp,access,x,y-1,z+1,id,side,tile); e[1]=!isNeighbour(cp,access,x,y-1,z-1,id,side,tile); e[2]=!isNeighbour(cp,access,x,y+1,z+1,id,side,tile); e[3]=!isNeighbour(cp,access,x,y+1,z-1,id,side,tile); break;
-	case 5: e[0]=!isNeighbour(cp,access,x,y-1,z-1,id,side,tile); e[1]=!isNeighbour(cp,access,x,y-1,z+1,id,side,tile); e[2]=!isNeighbour(cp,access,x,y+1,z-1,id,side,tile); e[3]=!isNeighbour(cp,access,x,y+1,z+1,id,side,tile); break;
+	case 0: case 1: e[0]=!isNeighbour(cp,access,x+1,y,z+1,id,side,tile,meta); e[1]=!isNeighbour(cp,access,x-1,y,z+1,id,side,tile,meta); e[2]=!isNeighbour(cp,access,x+1,y,z-1,id,side,tile,meta); e[3]=!isNeighbour(cp,access,x-1,y,z-1,id,side,tile,meta); break;
+	case 2: e[0]=!isNeighbour(cp,access,x-1,y-1,z,id,side,tile,meta); e[1]=!isNeighbour(cp,access,x+1,y-1,z,id,side,tile,meta); e[2]=!isNeighbour(cp,access,x-1,y+1,z,id,side,tile,meta); e[3]=!isNeighbour(cp,access,x+1,y+1,z,id,side,tile,meta); break;
+	case 3: e[0]=!isNeighbour(cp,access,x+1,y-1,z,id,side,tile,meta); e[1]=!isNeighbour(cp,access,x-1,y-1,z,id,side,tile,meta); e[2]=!isNeighbour(cp,access,x+1,y+1,z,id,side,tile,meta); e[3]=!isNeighbour(cp,access,x-1,y+1,z,id,side,tile,meta); break;
+	case 4: e[0]=!isNeighbour(cp,access,x,y-1,z+1,id,side,tile,meta); e[1]=!isNeighbour(cp,access,x,y-1,z-1,id,side,tile,meta); e[2]=!isNeighbour(cp,access,x,y+1,z+1,id,side,tile,meta); e[3]=!isNeighbour(cp,access,x,y+1,z-1,id,side,tile,meta); break;
+	case 5: e[0]=!isNeighbour(cp,access,x,y-1,z-1,id,side,tile,meta); e[1]=!isNeighbour(cp,access,x,y-1,z+1,id,side,tile,meta); e[2]=!isNeighbour(cp,access,x,y+1,z-1,id,side,tile,meta); e[3]=!isNeighbour(cp,access,x,y+1,z+1,id,side,tile,meta); break;
 	}
 	if(index==13&&e[0])index=4; if(index==15&&e[1])index=5; if(index==37&&e[2])index=16; if(index==39&&e[3])index=17;
 	if(index==14&&e[0]&&e[1])index=7; if(index==25&&e[0]&&e[2])index=6; if(index==27&&e[3]&&e[1])index=19; if(index==38&&e[3]&&e[2])index=18;

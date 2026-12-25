@@ -538,6 +538,10 @@ bool RenderBlocks::renderBlockPane(Block *block, int_t var2, int_t var3, int_t v
         ? *Tessellator::instance.getSubTessellator(Blocks164::textureId())
         : Tessellator::instance;
     bool connected = block == Block::thinGlass && ConnectedTextures::isConnectedGlassPanes();
+    // OptiFine 1.7.10 renderBlockStainedGlassPane: stained panes join panes of the same colour with
+    // the default glass_pane_<colour> CTM set (white tiles tinted below, like the stained glass block).
+    const bool stainedConnected = block == Block::stainedGlassPane && overrideBlockTexture < 0 &&
+        Config::isConnectedTextures() && ConnectedTextures::getStainedGlassCtmTexture() >= 0;
     Tessellator *paneFront = &var6;
     var6.setBrightness(var1->getMixedBrightnessForBlock(blockAccess, var2, var3, var4));
     float var7 = 1.0F;
@@ -568,7 +572,18 @@ bool RenderBlocks::renderBlockPane(Block *block, int_t var2, int_t var3, int_t v
     	var68 = accessGetBlockMetadata(var2, var3, var4);
     	var65 = var1->getBlockTextureFromSideAndMetadata(0, var68);
     	var67 = var1->getSideTextureForMeta(var68);
-		if (connected)
+		if (stainedConnected)
+		{
+			// From the main tessellator, not var6: var6 is already the /blocks164.png group and only
+			// top-level groups are captured into the chunk mesh. Its own light and the colour of
+			// the pane (the tiles are white); the edges in var6 keep their coloured texture.
+			paneFront = Tessellator::instance.getSubTessellator(ConnectedTextures::getStainedGlassCtmTexture());
+			paneFront->setBrightness(var1->getMixedBrightnessForBlock(blockAccess, var2, var3, var4));
+			const int_t tint = ConnectedTextures::stainedGlassColor(var68);
+			paneFront->setColorOpaque_F((float)(tint >> 16 & 255) / 255.0F, (float)(tint >> 8 & 255) / 255.0F, (float)(tint & 255) / 255.0F);
+			var65 = 0;
+		}
+		else if (connected)
 		{
 			const int_t ctmTexture = ConnectedTextures::getCtmTextureId();
 			if (ctmTexture >= 0)
@@ -599,6 +614,21 @@ bool RenderBlocks::renderBlockPane(Block *block, int_t var2, int_t var3, int_t v
 		paneTextureX = ConnectedTextures::getGlassPaneTexture(linkXp, linkXn, linkYp, linkYn);
 		paneTextureXReverse = ConnectedTextures::getReverseGlassPaneTexture(paneTextureX);
 		paneTextureZ = ConnectedTextures::getGlassPaneTexture(linkZp, linkZn, linkYp, linkYn);
+		paneTextureZReverse = ConnectedTextures::getReverseGlassPaneTexture(paneTextureZ);
+	}
+	else if (stainedConnected)
+	{
+		const int_t paneId = block->blockID;
+		const int_t paneMeta = accessGetBlockMetadata(var2, var3, var4);
+		auto same = [&](int_t x, int_t y, int_t z)
+		{
+			return accessGetBlockId(x, y, z) == paneId && accessGetBlockMetadata(x, y, z) == paneMeta;
+		};
+		const bool linkYp = same(var2, var3 + 1, var4);
+		const bool linkYn = same(var2, var3 - 1, var4);
+		paneTextureX = ConnectedTextures::getGlassPaneTexture(same(var2 + 1, var3, var4), same(var2 - 1, var3, var4), linkYp, linkYn);
+		paneTextureXReverse = ConnectedTextures::getReverseGlassPaneTexture(paneTextureX);
+		paneTextureZ = ConnectedTextures::getGlassPaneTexture(same(var2, var3, var4 + 1), same(var2, var3, var4 - 1), linkYp, linkYn);
 		paneTextureZReverse = ConnectedTextures::getReverseGlassPaneTexture(paneTextureZ);
 	}
 #if PLATFORM_PS2
@@ -1183,6 +1213,8 @@ bool RenderBlocks::renderBlockFlowerpot(BlockFlowerPot *block, int_t x, int_t y,
 		}
 		tessellator.addTranslation(0.0f, -4.0f / 16.0f, 0.0f);
 	}
+	// OptiFine 1.7.10 RenderBlocks.renderBlockFlowerpot: Better Snow fills the snow around the pot.
+	renderBetterSnow(x, y, z);
 	return true;
 }
 
