@@ -73,6 +73,14 @@ public:
     // Getters
     ItemRenderer* getItemRenderer() const { return itemRenderer; }
 
+    // Java 1.7.10 EntityRenderer.activateNextShader / deactivateShader (Super Secret Settings):
+    // next post effect in shaderResourceLocations order, then off. Only the effects the Xbox can
+    // run are visited (platform/XboxPostFx.h); not saved, like Java.
+    void activateNextShader();
+    void deactivateShader();
+    bool isShaderActive() const;
+    int shaderIndex;
+
 private:
     // Helper methods - renombradas de ofuscadas a legibles
     float getFOVModifier(float partialTicks, bool applyFovModifiers);

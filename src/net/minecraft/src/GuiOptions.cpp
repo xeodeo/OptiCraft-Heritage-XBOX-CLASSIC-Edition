@@ -14,6 +14,21 @@
 #include "Minecraft.h"
 #include "World.h"
 #include "WorldInfo.h"
+#include "SuperSecretSettings.h"
+#include "GuiScreenOptionsSounds.h"
+
+namespace
+{
+// Java 1.7.10 GuiOptions$1.
+class GuiSuperSecretButton : public GuiButton
+{
+public:
+	GuiSuperSecretButton(int_t id, int_t x, int_t y, int_t w, int_t h, const std::string &text)
+		: GuiButton(id, x, y, w, h, text) {}
+	const char *getPressSound(Minecraft *mc) override { return supersecret::randomSound(mc); }
+};
+const int_t kSuperSecretButtonId = 8675309;
+}
 
 GuiOptions::GuiOptions(GuiScreen *parent, GameSettings *settings)
 	: screenTitle(uiText("Options"))
@@ -25,9 +40,8 @@ GuiOptions::GuiOptions(GuiScreen *parent, GameSettings *settings)
 void GuiOptions::initGui()
 {
 	// Avoid cross-translation-unit static initialization order dependencies.
+	// Java 1.7.10 moved Music and Sound into GuiScreenOptionsSounds (button 106 below).
 	EnumOptions *shownOptions[] = {
-		EnumOptions::MUSIC,
-		EnumOptions::SOUND,
 		EnumOptions::INVERT_MOUSE,
 		EnumOptions::SENSITIVITY,
 		EnumOptions::FOV,
@@ -58,6 +72,12 @@ void GuiOptions::initGui()
 		}
 		i++;
 	}
+	// Java 1.7.10 GuiOptions.initGui:49-50: "Music & Sounds..." left, Super Secret Settings right
+	// (literal English text in Java too; only where the post effects exist).
+	controlList.push_back(new GuiButton(106, width / 2 - 155, height / 6 + 48, 150, 20, tr->translateKey("options.sounds")));
+	if (supersecret::available())
+		controlList.push_back(new GuiSuperSecretButton(kSuperSecretButtonId, width / 2 + 5, height / 6 + 48, 150, 20,
+		                                               "Super Secret Settings..."));
 	controlList.push_back(new GuiButton(101, width / 2 - 100, height / 6 + 90, tr->translateKey("options.video")));
 	controlList.push_back(new GuiButton(100, width / 2 - 100, height / 6 + 114, 98, 20, tr->translateKey("options.controls")));
 	controlList.push_back(new GuiButton(104, width / 2 + 2, height / 6 + 114, 98, 20, uiText("Mods & Textures")));
@@ -75,6 +95,15 @@ void GuiOptions::actionPerformed(GuiButton *button)
 	{
 		options->setOptionValue(static_cast<GuiSmallButton *>(button)->returnEnumOptions(), 1);
 		button->displayString = options->getKeyBinding(EnumOptions::getEnumOptions(button->id));
+	}
+	if (button->id == kSuperSecretButtonId)
+	{
+		supersecret::press(mc);
+	}
+	if (button->id == 106)
+	{
+		mc->gameSettings->saveOptions();
+		mc->displayGuiScreen(new GuiScreenOptionsSounds(this, options));
 	}
 	if (button->id == 101)
 	{

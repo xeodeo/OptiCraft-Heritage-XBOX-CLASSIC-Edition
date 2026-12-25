@@ -1,0 +1,5 @@
+; invert.fsh with InverseAmount 0.8 (post/invert.json): mix(c, 1 - c, 0.8).
+xps.1.1
+def c0, 0.8, 0.8, 0.8, 0.8
+tex t0
+lrp r0, c0, 1-t0, t0

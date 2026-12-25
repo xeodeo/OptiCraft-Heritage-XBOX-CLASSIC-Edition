@@ -1,0 +1,19 @@
+; ntsc.json approximation: deconverge (t0-t2) + scanlines (t3) + floor/pow of scan_pincushion.
+xps.1.1
+def c0, 1.0, 0.0, 0.0, 0.0
+def c1, 0.0, 1.0, 0.0, 0.0
+def c2, 0.0, 0.0, 1.0, 0.0
+def c3, 0.95, 0.95, 0.95, 0.95
+def c4, 0.05, 0.05, 0.05, 0.05
+def c5, 0.3, 0.3, 0.3, 0.3
+tex t0
+tex t1
+tex t2
+tex t3
+mul r0, t0, c0
+mad r0, t1, c1, r0
+mad r0, t2, c2, r0
+mul r0, r0, t3
+mad r0, r0, c3, c4
+mul r1, r0, 1-r0
+mad r0, r1, c5, r0

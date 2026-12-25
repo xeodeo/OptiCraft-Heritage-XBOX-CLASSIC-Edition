@@ -1,0 +1,10 @@
+; Mean of four taps: 4x4 box downscale for blur, antialias.fsh approximation.
+xps.1.1
+def c0, 0.5, 0.5, 0.5, 0.5
+tex t0
+tex t1
+tex t2
+tex t3
+add_d2 r0, t0, t1
+add_d2 r1, t2, t3
+add_d2 r0, r0, r1

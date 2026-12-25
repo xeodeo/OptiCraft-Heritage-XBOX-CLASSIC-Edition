@@ -1,4 +1,5 @@
 #include "EntityRenderer.h"
+#include "platform/XboxPostFx.h"
 #include "platform/world/ViewDistancePolicy.h"
 #include "mods/adminmode/AdminHooks.h"
 #include "BossStatus.h"
@@ -359,6 +360,7 @@ EntityRenderer::EntityRenderer(Minecraft* minecraft)
     torchFlickerDY = 0.0f;
     
     rendererUpdateCount = 0;
+    shaderIndex = postfx::OFF;
     debugViewDirection = 0;
     
     mc = minecraft;
@@ -807,7 +809,9 @@ float EntityRenderer::getFOVModifier(float partialTicks, bool applyFovModifiers)
     {
         fov += mc->gameSettings->fovSetting * 40.0f;
         const int pIdx = (mc->thePlayer2 != nullptr && mc->renderViewEntity == mc->thePlayer2) ? 1 : 0;
-        fov *= fovModifierHandPrev[pIdx] + (fovModifierHand[pIdx] - fovModifierHandPrev[pIdx]) * partialTicks;
+        // OptiFine 1.7.10 EntityRenderer.getFOVModifier:452: Dynamic FOV off keeps the set FOV.
+        if (mc->gameSettings->ofDynamicFov)
+            fov *= fovModifierHandPrev[pIdx] + (fovModifierHand[pIdx] - fovModifierHandPrev[pIdx]) * partialTicks;
     }
 
     // OptiFine 1.2.5 HD C6 (lr.java): hold the configured zoom binding,
@@ -1551,6 +1555,11 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
         else
         {
             renderWorld(partialTicks, targetTime);
+
+            // Java 1.7.10 EntityRenderer.updateCameraAndRender: the shader group runs on the
+            // world picture, before the HUD. Split screen has no effects (Java has no split view).
+            if (shaderIndex != postfx::OFF)
+                postfx::apply(shaderIndex, (static_cast<float>(rendererUpdateCount % 20) + partialTicks) / 20.0f);
 
 #if PLATFORM_PS2
             renderSetLegacyPresentationGamma(false);
@@ -3313,4 +3322,33 @@ void EntityRenderer::setupFogColorBuffer(float r, float g, float b, float a)
     fogColorBuffer[1] = g;
     fogColorBuffer[2] = b;
     fogColorBuffer[3] = a;
+}
+
+void EntityRenderer::activateNextShader()
+{
+    // Java cycles (shaderIndex + 1) % (shaderCount + 1); effects the NV2A cannot run are skipped.
+    int next = shaderIndex;
+    for (int guard = 0; guard <= postfx::EFFECT_COUNT; ++guard)
+    {
+        next = (next + 1) % (postfx::EFFECT_COUNT + 1);
+        if (next == postfx::OFF || postfx::isAvailable(next))
+            break;
+    }
+    if (next != postfx::OFF && !postfx::isAvailable(next))
+        next = postfx::OFF;
+    shaderIndex = next;
+    if (shaderIndex == postfx::OFF)
+        postfx::release();
+    MC_LOG_INFO("game", "Selecting effect %s\n", postfx::effectName(shaderIndex));
+}
+
+void EntityRenderer::deactivateShader()
+{
+    shaderIndex = postfx::OFF;
+    postfx::release();
+}
+
+bool EntityRenderer::isShaderActive() const
+{
+    return shaderIndex != postfx::OFF;
 }

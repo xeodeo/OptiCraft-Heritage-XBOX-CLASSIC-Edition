@@ -1,0 +1,12 @@
+; scan_pincushion.fsh colour part: scanline brightness (t1, 4-texel pattern), floor 0.05 and
+; pow(x, 0.8) ~ x + 0.3 x (1 - x). The pincushion curve is the warped mesh (CPU side).
+xps.1.1
+def c0, 0.95, 0.95, 0.95, 0.95
+def c1, 0.05, 0.05, 0.05, 0.05
+def c2, 0.3, 0.3, 0.3, 0.3
+tex t0
+tex t1
+mul r0, t0, t1
+mad r0, r0, c0, c1
+mul r1, r0, 1-r0
+mad r0, r1, c2, r0
