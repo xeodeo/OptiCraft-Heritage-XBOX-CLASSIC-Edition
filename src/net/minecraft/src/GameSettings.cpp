@@ -110,7 +110,9 @@ void GameSettings::setDefaults()
 {
     musicVolume = 1.0f;
     soundVolume = 1.0f;
-    ofFastRender = true;
+    // Off by default: the A/B in xemu (perfab, 25-12) showed no measurable gain, and it drops
+    // the 1.000001 scale that hides cracks between chunks.
+    ofFastRender = false;
     ofDynamicFov = true;
     ofVignette = 0;
     for (float &v : soundCategoryVolume)

@@ -4773,9 +4773,11 @@ void World::prefetchEntityChunkRetention(Entity *entity)
 // unhurt mob past the render distance (16 blocks of slack) is not ticked. Single player only
 // (this world runs the server side then); split screen has two players and never skips.
 // Riders and mounts keep ticking so their pair stays together.
+bool World::farSkipEnabled = true;
+
 bool World::canSkipFarEntityUpdate(Entity *entity)
 {
-    if (multiplayerWorld || playerEntities.size() != 1)
+    if (!farSkipEnabled || multiplayerWorld || playerEntities.size() != 1)
         return false;
     EntityLivingBase *living = dynamic_cast<EntityLivingBase *>(entity);
     if (living == nullptr || dynamic_cast<EntityPlayer *>(entity) != nullptr || entity->riddenByEntity != nullptr)

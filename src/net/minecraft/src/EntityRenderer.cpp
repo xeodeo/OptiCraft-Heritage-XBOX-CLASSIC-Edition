@@ -1,4 +1,5 @@
 #include "EntityRenderer.h"
+#include <cstdio>
 #include "platform/XboxPostFx.h"
 #include "platform/world/ViewDistancePolicy.h"
 #include "mods/adminmode/AdminHooks.h"
@@ -621,6 +622,45 @@ void EntityRenderer::enableLightmap(double)
 void EntityRenderer::updateRenderer()
 {
     updateTorchFlicker();
+#if XBOX_AUTOPILOT
+    // Test builds: D:\postfxcycle.txt steps through every Super Secret Settings effect, 15 s each
+    // (OFF included), so xemu measures the fps of each one unattended (xbox.perf lines).
+    {
+        static int s_cycle = -1;
+        if (s_cycle < 0)
+        {
+            FILE *f = std::fopen("D:\\postfxcycle.txt", "r");
+            s_cycle = f != nullptr ? 1 : 0;
+            if (f != nullptr)
+                std::fclose(f);
+        }
+        if (s_cycle == 1 && mc->theWorld != nullptr && rendererUpdateCount > 0 && rendererUpdateCount % 300 == 0)
+            activateNextShader();
+        // D:\perfab.txt: every 30 s switch between the four on/off pairs of OptiFine Fast Render
+        // and the far-mob skip (xbox.perf "opaque" / "entities" compare them).
+        static int s_ab = -1;
+        if (s_ab < 0)
+        {
+            FILE *f = std::fopen("D:\\perfab.txt", "r");
+            s_ab = f != nullptr ? 1 : 0;
+            if (f != nullptr)
+                std::fclose(f);
+        }
+        if (s_ab == 1 && mc->theWorld != nullptr && rendererUpdateCount > 0 && rendererUpdateCount % 600 == 0)
+        {
+            const int phase = (rendererUpdateCount / 600) % 4;
+            const bool fast = (phase & 1) == 0;
+            World::farSkipEnabled = (phase & 2) == 0;
+            if (mc->gameSettings->ofFastRender != fast)
+            {
+                mc->gameSettings->ofFastRender = fast;
+                if (mc->renderGlobal != nullptr)
+                    mc->renderGlobal->loadRenderers();
+            }
+            MC_LOG_INFO("game", "perfab fastRender=%d farSkip=%d\n", fast ? 1 : 0, World::farSkipEnabled ? 1 : 0);
+        }
+    }
+#endif
     // Player 1 FOV smoothing
     float targetFovMultiplier1 = 1.0f;
     EntityPlayerSP *player1 = dynamic_cast<EntityPlayerSP *>(mc->thePlayerOne ? mc->thePlayerOne : mc->thePlayer);
