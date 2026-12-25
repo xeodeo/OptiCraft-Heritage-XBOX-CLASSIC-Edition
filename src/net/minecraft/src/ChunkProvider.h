@@ -75,6 +75,9 @@ public:
 #endif
 	void    populate(IChunkProvider *ichunkprovider, int_t i, int_t j) override;
 	bool    saveChunks(bool flag, IProgressUpdate *iprogressupdate) override;
+	// Runtime autosave in slices: saves at most `maxChunks` dirty chunks (and
+	// the structure data first when `withStructures`). Returns how many.
+	int_t   saveSomeChunks(int_t maxChunks, bool withStructures);
 	bool    unload100OldestChunks() override;
 	bool    canSave() override;
 	jstring makeString() override;
