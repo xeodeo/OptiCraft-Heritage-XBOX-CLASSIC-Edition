@@ -11,6 +11,8 @@
 #include "ChatAllowedCharacters.h"
 #include "CompressedStreamTools.h"
 #include "FontRenderer.h"
+#include "RenderEngine.h"
+#include "ServerNBTStorage.h"
 #include "GuiButton.h"
 #ifndef NO_NETWORK
 #include "GuiConnecting.h"
@@ -72,6 +74,14 @@ GuiMultiplayer::GuiMultiplayer(GuiScreen *parent)
 
 GuiMultiplayer::~GuiMultiplayer()
 {
+    // Server icons uploaded by GuiSlotServer.
+    if (mc != nullptr && mc->renderEngine != nullptr)
+        for (const std::shared_ptr<ServerNBTStorage> &server : serverList)
+            if (server != nullptr && server->faviconTexture >= 0)
+            {
+                mc->renderEngine->deleteTexture(server->faviconTexture);
+                server->faviconTexture = -1;
+            }
     delete serverSlotContainer;
     serverSlotContainer = nullptr;
 }
@@ -795,11 +805,27 @@ void GuiMultiplayer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 
 void GuiMultiplayer::drawTooltip(const std::string &text, int_t mouseX, int_t mouseY)
 {
+    // '\n' separates lines: the 1.7.10 player-count hover lists one name per line
+    // (GuiMultiplayer.func_146283_a with ServerListEntryNormal's player list).
+    std::vector<std::string> lines;
+    std::size_t start = 0;
+    for (;;)
+    {
+        const std::size_t nl = text.find('\n', start);
+        lines.push_back(text.substr(start, nl == std::string::npos ? std::string::npos : nl - start));
+        if (nl == std::string::npos)
+            break;
+        start = nl + 1;
+    }
+    int_t textWidth = 0;
+    for (const std::string &line : lines)
+        textWidth = std::max<int_t>(textWidth, fontRenderer->getStringWidth(line));
     const int_t x = mouseX + 12;
     const int_t y = mouseY - 12;
-    const int_t textWidth = fontRenderer->getStringWidth(text);
-    drawGradientRect(x - 3, y - 3, x + textWidth + 3, y + 11, 0xc0000000, 0xc0000000);
-    fontRenderer->drawStringWithShadow(text, x, y, -1);
+    const int_t h = static_cast<int_t>(lines.size()) * 10;
+    drawGradientRect(x - 3, y - 3, x + textWidth + 3, y + h + 1, 0xc0000000, 0xc0000000);
+    for (std::size_t i = 0; i < lines.size(); ++i)
+        fontRenderer->drawStringWithShadow(lines[i], x, y + static_cast<int_t>(i) * 10, -1);
 }
 
 const std::vector<std::shared_ptr<ServerNBTStorage>> &GuiMultiplayer::getServerList() const { return serverList; }
@@ -861,11 +887,12 @@ void GuiMultiplayer::pollServer(const std::shared_ptr<ServerNBTStorage> &server)
     int online = -1, maximum = -1;
     long long lagMs = 0;
     std::vector<std::string> sampleNames;
+    std::string favicon;
 
     // Unified multi-era status ping (erluza): Netty 1.7-26.3, Pre-Netty b1.7.3-1.6.4, Bedrock UDP.
     bool ok = protocol::pollServerUnified(
         host, static_cast<int>(port), static_cast<int>(server->version),
-        resolvedProto, motd, online, maximum, lagMs, &sampleNames);
+        resolvedProto, motd, online, maximum, lagMs, &sampleNames, &favicon);
     if (!ok && server->version == ProtocolVersions::kAutoVersion && !explicitPort)
     {
         if (protocol::pollServerUnified(host, 19132, protocol::kBedrockAutoProtocol,
@@ -892,6 +919,13 @@ void GuiMultiplayer::pollServer(const std::shared_ptr<ServerNBTStorage> &server)
         server->playerCount = resolvedCount;
         server->playerNames.assign(sampleNames.begin(), sampleNames.end());
         ++server->playerNamesRevision;
+        // Java 1.7.10 ServerListEntryNormal: a server without an icon keeps the saved one only
+        // until it answers without one.
+        if (favicon != static_cast<const std::string &>(server->favicon))
+        {
+            server->favicon = favicon;
+            ++server->faviconRevision;
+        }
     }
 #endif
 }

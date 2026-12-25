@@ -45,6 +45,13 @@ public:
 	std::vector<jstring> playerNames;
 	std::uint64_t playerNamesRevision = 0;
 	std::vector<ServerActivityEntry> activity;
+	// Java 1.7.10 ServerData.serverIcon: base64 PNG from the status ping, saved in servers.dat as
+	// "icon". faviconTexture is the uploaded 32x32 picture (main thread only, -1 = none);
+	// faviconRevision changes with the text so the row re-uploads it.
+	jstring favicon;
+	std::uint64_t faviconRevision = 0;
+	int_t faviconTexture = -1;
+	std::uint64_t faviconTextureRevision = 0;
 #ifdef PS2_PLATFORM
 	long_t nextPollTime;
 	int_t pollRetryCount;
