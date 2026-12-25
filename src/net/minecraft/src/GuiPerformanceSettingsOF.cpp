@@ -45,7 +45,7 @@ void GuiPerformanceSettingsOF::initGui()
 	EnumOptions *enumOptions[] = {
 		EnumOptions::SMOOTH_FPS, EnumOptions::SMOOTH_INPUT, EnumOptions::LOAD_FAR,
 		EnumOptions::PRELOADED_CHUNKS, EnumOptions::CHUNK_UPDATES, EnumOptions::CHUNK_UPDATES_DYNAMIC,
-		EnumOptions::OPAQUE_ICE, EnumOptions::POCKET_OPTIMIZATIONS
+		EnumOptions::OPAQUE_ICE, EnumOptions::POCKET_OPTIMIZATIONS, EnumOptions::FAST_RENDER
 	};
 
 	StringTranslate *tr = StringTranslate::getInstance();

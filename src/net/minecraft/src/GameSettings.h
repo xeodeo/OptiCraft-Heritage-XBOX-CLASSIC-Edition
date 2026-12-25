@@ -80,6 +80,26 @@ private:
 public:
 	float musicVolume;
 	float soundVolume;
+	// Java 1.7.10 SoundCategory volumes (options.txt "soundCategory_<name>", GuiScreenOptionsSounds).
+	// Master is soundVolume and music is musicVolume, as before; these scale the rest by the kind
+	// of sound, found from its name (soundCategoryOf).
+	enum SoundCategory
+	{
+		SOUND_RECORDS,
+		SOUND_WEATHER,
+		SOUND_BLOCKS,
+		SOUND_HOSTILE,
+		SOUND_NEUTRAL,
+		SOUND_PLAYERS,
+		SOUND_AMBIENT,
+		SOUND_CATEGORY_COUNT
+	};
+	float soundCategoryVolume[SOUND_CATEGORY_COUNT];
+	// SOUND_CATEGORY_COUNT = master only (menu clicks).
+	static int soundCategoryOf(const std::string &soundName);
+	static const char *soundCategoryName(int category); // "record", "weather", ... (Java names)
+	// soundVolume x the category of `soundName`.
+	float soundLevelFor(const std::string &soundName) const;
 	float mouseSensitivity;
 	bool invertMouse;
 	// Sneak key toggles instead of being held (off by default).
@@ -98,6 +118,11 @@ public:
 	// defecto porque ya se dibujaba antes de que esto fuera opcion y el usuario
 	// lo esperaba; OFF para quien prefiera la HUD limpia.
 	bool animatedCharacter;
+	// OptiFine 1.7.10: ofFastRender (one transform per chunk list, no per-chunk z-fight scale),
+	// ofDynamicFov (speed/bow FOV change) and ofVignette (0 default = fancy only, 1 off, 2 on).
+	bool ofFastRender;
+	bool ofDynamicFov;
+	int_t ofVignette;
 	// HUD safe area margin percentage (0..10%, steps of 1%) for TV overscan.
 	int_t hudSafeArea;
 	int_t renderDistance;

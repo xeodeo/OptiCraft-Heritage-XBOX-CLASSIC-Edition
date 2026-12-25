@@ -48,6 +48,9 @@ EnumOptions *EnumOptions::HUD_SAFE_AREA = new EnumOptions(77, "Safe Area", true,
 EnumOptions *EnumOptions::SHOW_COORDINATES = new EnumOptions(78, "Show Coordinates", false, false);
 EnumOptions *EnumOptions::FULLBRIGHT = new EnumOptions(79, "Fullbright", false, false);
 EnumOptions *EnumOptions::ANIMATED_CHARACTER = new EnumOptions(80, "Animated Character", false, false);
+EnumOptions *EnumOptions::FAST_RENDER = new EnumOptions(81, "Fast Render", false, false);
+EnumOptions *EnumOptions::DYNAMIC_FOV = new EnumOptions(82, "Dynamic FOV", false, false);
+EnumOptions *EnumOptions::VIGNETTE = new EnumOptions(83, "Vignette", false, false);
 
 // --- OptiFine ---
 // Ordinales secuenciales por orden de declaracion (ht::c() == ordinal()).
@@ -113,7 +116,7 @@ static EnumOptions *s_allOptions[] = {
 	EnumOptions::AA_LEVEL, EnumOptions::AF_LEVEL, EnumOptions::RENDER_DISTANCE_FINE, EnumOptions::RENDER_BACKEND,
 	EnumOptions::SPLITSCREEN_LAYOUT, EnumOptions::OPAQUE_ICE, EnumOptions::POCKET_OPTIMIZATIONS,
 	EnumOptions::HUD_SAFE_AREA, EnumOptions::SHOW_COORDINATES, EnumOptions::FULLBRIGHT,
-	EnumOptions::ANIMATED_CHARACTER
+	EnumOptions::ANIMATED_CHARACTER, EnumOptions::FAST_RENDER, EnumOptions::DYNAMIC_FOV, EnumOptions::VIGNETTE
 };
 
 EnumOptions *EnumOptions::getEnumOptions(int_t i)

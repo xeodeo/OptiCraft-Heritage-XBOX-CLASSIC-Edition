@@ -94,6 +94,10 @@ public:
 	// agachar/correr/volar. Visible por defecto para parecerse a consola;
 	// se puede apagar desde Ajustes -> Otros.
 	static EnumOptions *ANIMATED_CHARACTER;
+	// OptiFine 1.7.10 options (GameSettings$Options FAST_RENDER, DYNAMIC_FOV, VIGNETTE).
+	static EnumOptions *FAST_RENDER;
+	static EnumOptions *DYNAMIC_FOV;
+	static EnumOptions *VIGNETTE;
 
 	static EnumOptions *getEnumOptions(int_t i);
 

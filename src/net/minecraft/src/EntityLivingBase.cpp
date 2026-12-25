@@ -1,4 +1,5 @@
 #include "EntityLivingBase.h"
+#include "EntityMob.h"
 #include "EntityPlayerSP.h"
 #include "Packet.h"
 #include "mods/adminmode/AdminHooks.h"
@@ -2064,4 +2065,12 @@ void EntityLivingBase::func_48079_f(float yaw)
 void EntityLivingBase::setPositionAndUpdate(double x, double y, double z)
 {
 	setLocationAndAngles(x, y, z, rotationYaw, rotationPitch);
+}
+
+void EntityLivingBase::farSkippedTick()
+{
+	++entityAge;
+	// Monsters in light age three times faster, as EntityMob.onLivingUpdate does.
+	if (dynamic_cast<EntityMob *>(this) != nullptr && getBrightness(1.0f) > 0.5f)
+		entityAge += 2;
 }

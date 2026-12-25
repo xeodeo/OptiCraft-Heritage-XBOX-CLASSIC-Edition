@@ -18,6 +18,10 @@ public:
 	int_t compare(WorldRenderer *obj, WorldRenderer *obj1);
 	bool operator()(WorldRenderer *a, WorldRenderer *b);
 
+	// OptiFine 1.7.10 EntitySorterFast: precompute the distances, then sort on them (same
+	// order as operator(), about half the x87 work for a full sort).
+	static void sortFast(WorldRenderer **renderers, int_t count, Entity *entity);
+
 private:
 	double field_30008_a;
 	double field_30007_b;

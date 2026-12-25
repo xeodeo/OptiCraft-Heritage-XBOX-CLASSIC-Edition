@@ -1,3 +1,4 @@
+#include <cstring>
 #include "platform/Log.h"
 #include "GameSettings.h"
 #include "UiStrings.h"
@@ -109,6 +110,11 @@ void GameSettings::setDefaults()
 {
     musicVolume = 1.0f;
     soundVolume = 1.0f;
+    ofFastRender = true;
+    ofDynamicFov = true;
+    ofVignette = 0;
+    for (float &v : soundCategoryVolume)
+        v = 1.0f;
     mouseSensitivity = 0.5f;
     invertMouse = false;
     toggleSneak = false;
@@ -993,6 +999,17 @@ void GameSettings::setOptionValue(const EnumOptions *enumoptions, int_t i)
     {
         animatedCharacter = !animatedCharacter;
     }
+    if (enumoptions == EnumOptions::FAST_RENDER)
+    {
+        ofFastRender = !ofFastRender;
+        // Chunk lists carry their transform: rebuild them all with the new one.
+        if (mc != nullptr && mc->renderGlobal != nullptr)
+            mc->renderGlobal->loadRenderers();
+    }
+    if (enumoptions == EnumOptions::DYNAMIC_FOV)
+        ofDynamicFov = !ofDynamicFov;
+    if (enumoptions == EnumOptions::VIGNETTE)
+        ofVignette = (ofVignette + 1) % 3;
     saveOptions();
 }
 
@@ -1303,6 +1320,12 @@ std::string GameSettings::getKeyBinding(const EnumOptions *enumoptions)
         return s + (fullbright ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::ANIMATED_CHARACTER)
         return s + (animatedCharacter ? uiText("ON") : uiText("OFF"));
+    if (enumoptions == EnumOptions::FAST_RENDER)
+        return s + (ofFastRender ? uiText("ON") : uiText("OFF"));
+    if (enumoptions == EnumOptions::DYNAMIC_FOV)
+        return s + (ofDynamicFov ? uiText("ON") : uiText("OFF"));
+    if (enumoptions == EnumOptions::VIGNETTE)
+        return s + (ofVignette == 0 ? uiText("Default") : ofVignette == 1 ? uiText("Fast") : uiText("Fancy"));
     if (enumoptions == EnumOptions::SWAMP_COLORS)
         return s + (ofSwampColors ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::SMOOTH_BIOMES)
@@ -1363,3 +1386,48 @@ std::string GameSettings::keyName(int_t keyCode)
         return StatCollector::translateToLocalFormatted("key.mouseButton", std::to_string(keyCode + 101));
     return lwjgl::Keyboard::getKeyName(keyCode);
 };
+// Java 1.7.10 SoundCategory.getCategoryName order after master/music.
+const char *GameSettings::soundCategoryName(int category)
+{
+    static const char *const kNames[SOUND_CATEGORY_COUNT] = {"record", "weather", "block", "hostile", "neutral",
+                                                             "player", "ambient"};
+    return category >= 0 && category < SOUND_CATEGORY_COUNT ? kNames[category] : "master";
+}
+
+// Java reads the category from sounds.json; the 1.5 sound names carry it in their prefix. The
+// mob split follows the 1.7.10 sounds.json (hostile: monsters and bosses, neutral: animals).
+int GameSettings::soundCategoryOf(const std::string &s)
+{
+    auto starts = [&](const char *p) { return s.compare(0, std::strlen(p), p) == 0; };
+    // Menu clicks are master only (PositionedSoundRecord.func_147674_a).
+    if (s == "random.click" || s == "random.action")
+        return SOUND_CATEGORY_COUNT;
+    // SoundCategory.RECORDS covers jukebox and note blocks (sounds.json "note.*").
+    if (starts("records.") || starts("streaming.") || starts("note."))
+        return SOUND_RECORDS;
+    if (starts("ambient.weather") || starts("random.thunder"))
+        return SOUND_WEATHER;
+    if (starts("ambient."))
+        return SOUND_AMBIENT;
+    if (starts("mob."))
+    {
+        static const char *const kNeutral[] = {"mob.cow", "mob.pig", "mob.sheep", "mob.chicken", "mob.wolf", "mob.cat",
+                                               "mob.horse", "mob.bat", "mob.villager", "mob.irongolem", "mob.chocobo"};
+        for (const char *n : kNeutral)
+            if (starts(n))
+                return SOUND_NEUTRAL;
+        return SOUND_HOSTILE;
+    }
+    if (starts("dig.") || starts("step.") || starts("tile.") || starts("liquid.") || starts("fire.") ||
+        starts("portal.") || starts("random.door") || starts("random.chest") ||
+        starts("random.wood") || starts("random.anvil") || starts("random.fizz") ||
+        starts("random.fuse") || starts("random.explode") || starts("minecart."))
+        return SOUND_BLOCKS;
+    return SOUND_PLAYERS;
+}
+
+float GameSettings::soundLevelFor(const std::string &soundName) const
+{
+    const int c = soundCategoryOf(soundName);
+    return c < SOUND_CATEGORY_COUNT ? soundVolume * soundCategoryVolume[c] : soundVolume;
+}

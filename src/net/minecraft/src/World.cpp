@@ -4765,6 +4765,25 @@ void World::prefetchEntityChunkRetention(Entity *entity)
 #endif
 }
 
+// OptiFine 1.7.10 WorldServerOF.canSkipEntityUpdate:241-262: with a single player, a grown,
+// unhurt mob past the render distance (16 blocks of slack) is not ticked. Single player only
+// (this world runs the server side then); split screen has two players and never skips.
+// Riders and mounts keep ticking so their pair stays together.
+bool World::canSkipFarEntityUpdate(Entity *entity)
+{
+    if (multiplayerWorld || playerEntities.size() != 1)
+        return false;
+    EntityLivingBase *living = dynamic_cast<EntityLivingBase *>(entity);
+    if (living == nullptr || dynamic_cast<EntityPlayer *>(entity) != nullptr || entity->riddenByEntity != nullptr)
+        return false;
+    if (living->isChild() || living->hurtTime > 0 || entity->ticksExisted < 20)
+        return false;
+    Entity *player = playerEntities[0];
+    const double dx = std::max(std::fabs(entity->posX - player->posX) - 16.0, 0.0);
+    const double dz = std::max(std::fabs(entity->posZ - player->posZ) - 16.0, 0.0);
+    return !entity->isInRangeToRenderDist(dx * dx + dz * dz);
+}
+
 void World::updateEntity(Entity* entity)
 {
     updateEntityWithOptionalForce(entity, true);
@@ -4823,6 +4842,10 @@ void World::updateEntityWithOptionalForce(Entity* entity, bool flag)
         if (entity->ridingEntity != nullptr)
         {
             entity->updateRidden();
+        }
+        else if (canSkipFarEntityUpdate(entity))
+        {
+            static_cast<EntityLivingBase *>(entity)->farSkippedTick();
         }
         else
         {

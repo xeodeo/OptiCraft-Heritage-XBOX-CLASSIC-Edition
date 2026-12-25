@@ -523,6 +523,7 @@ public:
 	EntityPlayer *getClosestPlayer(double d, double d1, double d2, double d3);
 	EntityPlayer *func_48456_a(double x, double z, double maxDistance);
 	EntityPlayer *getPlayerEntityByName(const jstring &s);
+	bool canSkipFarEntityUpdate(Entity *entity);
 	void setChunkData(int_t i, int_t j, int_t k, int_t l, int_t i1, int_t j1, const std::vector<byte_t> &abyte0);
 	virtual void sendQuittingDisconnectingPacket();
 	void setMapStorage(MapStorage *storage);

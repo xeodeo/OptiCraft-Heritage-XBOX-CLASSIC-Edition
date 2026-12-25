@@ -50,6 +50,7 @@ public:
 	static int_t getPreloadedChunks();
 	static int_t getUpdatesPerFrame();
 	static bool isDynamicUpdates();
+	static bool isFastRender();
 	static bool isSmoothFps();
 	static bool isSmoothInput();
 	static bool isBackgroundChunkLoading();
