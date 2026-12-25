@@ -59,8 +59,12 @@ bool BlockSnow::canPlaceBlockAt(World *world, int_t i, int_t j, int_t k)
 	int_t l = world->getBlockId(i, j - 1, k);
 	Block *below = (l > 0 && l < BLOCK_REGISTRY_SIZE) ? Block::blocksList[l] : nullptr;
 	if (below == nullptr) return false;
+	// BlockSnow.canPlaceBlockAt 1.7.10:73-84: never on ice or packed ice, always on any leaves
+	// (acacia/dark oak too), else on a full opaque block that blocks movement.
+	if (l == Block::ice->blockID || (Block::icePacked != nullptr && l == Block::icePacked->blockID)) return false;
+	if (below->blockMaterial == Material::leaves) return true;
 	if (below == this && (world->getBlockMetadata(i, j - 1, k) & 7) == 7) return true;
-	if (l != Block::leaves->blockID && !below->isOpaqueCube()) return false;
+	if (!below->isOpaqueCube()) return false;
 	return world->getBlockMaterial(i, j - 1, k)->blocksMovement();
 }
 

@@ -31,6 +31,10 @@
 #include "BlockDeadBush.h"
 #include "BlockFlower.h"
 #include "BlockTallGrass.h"
+#include "Decorate1710.h"
+#include <cstdio>
+#include <set>
+#include <utility>
 #include "platform/Log.h"
 #include "platform/PlatformTuning.h"
 #include "platform/WorldLoadTrace.h"
@@ -602,6 +606,112 @@ static void autotestLogTerrainHash(int_t chunkX, int_t chunkZ, const byte_t *blo
 }
 #endif
 
+#if XBOX_AUTOPILOT
+// Test builds: while the populate named in D:\gentrace.txt ("chunkX chunkZ") runs, every block
+// change is logged with the next nextInt() of the populate RNG (Chunk::setBlockIDWithMetadata),
+// for a step-by-step diff against Replay1710's trace of the same chunk.
+Random *g_autotestTraceRand = nullptr;
+
+static bool autotestTraceTarget(int_t i, int_t j)
+{
+	static int count = -1;
+	static int tx[8], tz[8];
+	if (count < 0)
+	{
+		count = 0;
+		if (FILE *f = std::fopen("D:\\gentrace.txt", "r"))
+		{
+			while (count < 8 && std::fscanf(f, "%d %d", &tx[count], &tz[count]) == 2)
+				++count;
+			std::fclose(f);
+		}
+	}
+	for (int n = 0; n < count; ++n)
+		if (i == tx[n] && j == tz[n])
+			return true;
+	return false;
+}
+
+// Test builds: once a chunk can no longer change during population (it and the three
+// chunks whose populate writes into it, -x, -z and -x-z, are done), log one FNV hash per
+// 16-block section of block id + metadata (y 0..127). tools/gen1710 replays the logged
+// populate order against the 1.7.10 jar and compares these per section.
+static void autotestHashChunk(World *world, int_t cx, int_t cz)
+{
+	Chunk *chunk = world->getChunkFromChunkCoords(cx, cz);
+	if (chunk == nullptr)
+		return;
+	unsigned hashes[8];
+	for (int_t section = 0; section < 8; ++section)
+	{
+		std::uint32_t hash = 2166136261u;
+		for (int_t y = section * 16; y < section * 16 + 16; ++y)
+			for (int_t z = 0; z < 16; ++z)
+				for (int_t x = 0; x < 16; ++x)
+				{
+					// Metadata only counts on non-air blocks: Java keeps none there, the
+					// console's nibble arrays sometimes do.
+					std::uint32_t id = static_cast<std::uint32_t>(chunk->getBlockID(x, y, z) & 0xFFF);
+					// Small plants count as air: whether one stays depends on the light at
+					// populate time, which Java itself only updates when every chunk within 17
+					// blocks is loaded, so it varies with load order even on Java. The block
+					// dumps below still show them.
+					if (id == 31 || id == 32 || id == 37 || id == 38 || id == 39 || id == 40 || id == 175)
+						id = 0;
+					std::uint32_t meta = id == 0 ? 0u : static_cast<std::uint32_t>(chunk->getBlockMetadata(x, y, z) & 15);
+					// Leaves' decay bit: random ticks clear it once the world runs, which
+					// happens between populates here but never in the replay.
+					if (id == 18 || id == 161)
+						meta &= 7u;
+					hash = (hash ^ id) * 16777619u;
+					hash = (hash ^ meta) * 16777619u;
+				}
+		hashes[section] = hash;
+	}
+	MC_LOG_INFO("gendec", "dec %d %d %08x %08x %08x %08x %08x %08x %08x %08x\n",
+		static_cast<int>(cx), static_cast<int>(cz), hashes[0], hashes[1], hashes[2], hashes[3],
+		hashes[4], hashes[5], hashes[6], hashes[7]);
+	// The first few final chunks also go out block by block (y 0..127, 3 hex digits per
+	// block: id then metadata), so a mismatch can be located exactly.
+	static int seen = 0, dumped = 0;
+	if (dumped >= 16 || (seen++ % 4) != 0)
+		return;
+	++dumped;
+	for (int_t y = 0; y < 128; ++y)
+		for (int_t z = 0; z < 16; ++z)
+		{
+			char row[16 * 3 + 1];
+			for (int_t x = 0; x < 16; ++x)
+			{
+				const int id = chunk->getBlockID(x, y, z) & 0xFF;
+				const int meta = id == 0 ? 0 : (chunk->getBlockMetadata(x, y, z) & 15);
+				std::snprintf(row + x * 3, 4, "%02x%x", id, meta);
+			}
+			MC_LOG_INFO("gendump", "d %d %d %d %d %s\n", static_cast<int>(cx), static_cast<int>(cz),
+				static_cast<int>(y), static_cast<int>(z), row);
+		}
+}
+
+static void autotestLogPopulated(World *world, int_t i, int_t j)
+{
+	static std::set<std::pair<int_t, int_t>> populated;
+	static std::set<std::pair<int_t, int_t>> hashed;
+	populated.insert(std::make_pair(i, j));
+	for (int_t dx = 0; dx <= 1; ++dx)
+		for (int_t dz = 0; dz <= 1; ++dz)
+		{
+			const int_t cx = i + dx, cz = j + dz;
+			if (hashed.count(std::make_pair(cx, cz)))
+				continue;
+			if (!populated.count(std::make_pair(cx, cz)) || !populated.count(std::make_pair(cx - 1, cz)) ||
+			    !populated.count(std::make_pair(cx, cz - 1)) || !populated.count(std::make_pair(cx - 1, cz - 1)))
+				continue;
+			hashed.insert(std::make_pair(cx, cz));
+			autotestHashChunk(world, cx, cz);
+		}
+}
+#endif
+
 Chunk *ChunkProviderGenerate::buildGeneratedChunk(int_t chunkX, int_t chunkZ,
 	const byte_t biomeIds[256], const byte_t *blocks, std::size_t blockCount,
 	const byte_t *metadata)
@@ -1096,7 +1206,22 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 		static_cast<ulong_t>(static_cast<long_t>(j)) * static_cast<ulong_t>(zMultiplier) ^
 		static_cast<ulong_t>(worldObj->getRandomSeed());
 	rand.setSeed(JavaArithmetic::longFromBits(populateSeedBits));
+#if XBOX_AUTOPILOT
+	MC_LOG_INFO("genpop", "pop %d %d %lld\n", static_cast<int>(i), static_cast<int>(j),
+		static_cast<long long>(worldObj->getRandomSeed()));
+	g_autotestTraceRand = autotestTraceTarget(i, j) ? &rand : nullptr;
+	if (g_autotestTraceRand != nullptr)
+		MC_LOG_INFO("gentr", "p %d %d\n", static_cast<int>(i), static_cast<int>(j));
+#endif
 
+#if XBOX_AUTOPILOT
+	// RNG checkpoints for tools/gen1710/Replay1710: the next nextInt() after structures,
+	// lakes, dungeons and decoration, so a desync can be pinned to one stage.
+	int checkpoints[4] = {0, 0, 0, 0};
+#define AUTOTEST_CHECKPOINT(n) do { Random peek = rand; checkpoints[n] = peek.nextInt(); } while (0)
+#else
+#define AUTOTEST_CHECKPOINT(n) do { } while (0)
+#endif
 	bool villageGenerated = false;
 	if (mapFeaturesEnabled)
 	{
@@ -1107,17 +1232,20 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 		if (ruinedPortalGenerator != nullptr)
 			ruinedPortalGenerator->generateStructuresInChunk(worldObj, rand, i, j);
 	}
+	AUTOTEST_CHECKPOINT(0);
 
 #if PLATFORM_POPULATE_LAKES
 	// Java 1.6.4 ChunkProviderGenerate.populate: no water lakes in desert or
 	// desert hills. The biome test comes first, so the nextInt(4) roll is not
 	// drawn there either; that changes the rest of the chunk's population RNG
 	// and is what a 1.6.4 seed expects (1.5.2 rolled in every biome).
+	// 1.7.10 (ChunkProviderGenerate.java 1.7.10:309-330) draws the lake, lava lake and dungeon
+	// heights over 256 blocks; the ones above 127 then find nothing to carve, but the draws stay.
 	if (biome != BiomeGenBase::desert && biome != BiomeGenBase::desertHills &&
 	    !villageGenerated && rand.nextInt(4) == 0)
 	{
 		const int_t x = JavaArithmetic::intAdd(JavaArithmetic::intAdd(blockX, rand.nextInt(16)), 8);
-		const int_t y = rand.nextInt(128);
+		const int_t y = rand.nextInt(256);
 		const int_t z = JavaArithmetic::intAdd(JavaArithmetic::intAdd(blockZ, rand.nextInt(16)), 8);
 		WorldGenLakes(Block::waterStill->blockID).generate(worldObj, rand, x, y, z);
 	}
@@ -1125,7 +1253,7 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 	if (!villageGenerated && rand.nextInt(8) == 0)
 	{
 		const int_t x = JavaArithmetic::intAdd(JavaArithmetic::intAdd(blockX, rand.nextInt(16)), 8);
-		const int_t y = rand.nextInt(rand.nextInt(120) + 8);
+		const int_t y = rand.nextInt(rand.nextInt(248) + 8);
 		const int_t z = JavaArithmetic::intAdd(JavaArithmetic::intAdd(blockZ, rand.nextInt(16)), 8);
 		if (y < 63 || rand.nextInt(10) == 0)
 			WorldGenLakes(Block::lavaStill->blockID).generate(worldObj, rand, x, y, z);
@@ -1140,14 +1268,16 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 	}
 #endif
 
+	AUTOTEST_CHECKPOINT(1);
 	for (int_t dungeon = 0; dungeon < PLATFORM_POPULATE_DUNGEONS; ++dungeon)
 	{
 		const int_t x = JavaArithmetic::intAdd(JavaArithmetic::intAdd(blockX, rand.nextInt(16)), 8);
-		const int_t y = rand.nextInt(128);
+		const int_t y = rand.nextInt(256);
 		const int_t z = JavaArithmetic::intAdd(JavaArithmetic::intAdd(blockZ, rand.nextInt(16)), 8);
 		WorldGenDungeons().generate(worldObj, rand, x, y, z);
 	}
 
+	AUTOTEST_CHECKPOINT(2);
 	if (biome != nullptr)
 	{
 #if PLATFORM_CHUNK_LOCAL_DECORATION
@@ -1170,8 +1300,11 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 			biome->biomeDecorator->finishDecoration();
 		}
 #else
-		biome->decorate(worldObj, rand, blockX, blockZ);
+		// The 1.7.10 decoration (trees, flowers per biome, double plants, ice spikes...) lives
+		// in Decorate1710; the engine biome objects for the 1.7.10 ids are only stand-ins.
+		Decorate1710::decorate(worldObj, rand, biome->biomeID, blockX, blockZ);
 #endif
+		AUTOTEST_CHECKPOINT(3);
 #if PLATFORM_POPULATE_WORLDGEN_ANIMALS
 		SpawnerAnimals::performWorldGenSpawning(
 			worldObj, biome, JavaArithmetic::intAdd(blockX, 8), JavaArithmetic::intAdd(blockZ, 8), 16, 16, rand);
@@ -1189,10 +1322,12 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 				const int_t x = JavaArithmetic::intAdd(precipitationX, localX);
 				const int_t z = JavaArithmetic::intAdd(precipitationZ, localZ);
 				const int_t y = worldObj->getPrecipitationHeight(x, z);
+				// Java 1.7.10 (ChunkProviderGenerate.java:341-347) sets both with flag 2: no
+				// neighbour updates, so nothing next to the new ice or snow reacts during populate.
 				if (worldObj->isBlockHydratedDirectly(x, y - 1, z))
-					worldObj->setBlockWithNotify(x, y - 1, z, Block::ice->blockID);
+					worldObj->setBlock(x, y - 1, z, Block::ice->blockID, 0, 2);
 				if (worldObj->canSnowAt(x, y, z))
-					worldObj->setBlockWithNotify(x, y, z, Block::snow->blockID);
+					worldObj->setBlock(x, y, z, Block::snow->blockID, 0, 2);
 			}
 		}
 	}
@@ -1200,7 +1335,16 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 	BlockSand::fallInstantly = false;
 	if (modPopulateHook != nullptr)
 		modPopulateHook(worldObj, i, j);
+#if XBOX_AUTOPILOT
+	g_autotestTraceRand = nullptr;
+	MC_LOG_INFO("genck", "ck %d %d %08x %08x %08x %08x %d\n", static_cast<int>(i), static_cast<int>(j),
+		static_cast<unsigned>(checkpoints[0]), static_cast<unsigned>(checkpoints[1]),
+		static_cast<unsigned>(checkpoints[2]), static_cast<unsigned>(checkpoints[3]),
+		biome != nullptr ? static_cast<int>(biome->biomeID) : -1);
+	autotestLogPopulated(worldObj, i, j);
 #endif
+#endif
+#undef AUTOTEST_CHECKPOINT
 }
 
 

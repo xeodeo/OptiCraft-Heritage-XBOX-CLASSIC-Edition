@@ -282,5 +282,7 @@ void BlockFlowing::onBlockAdded(World *world, int_t i, int_t j, int_t k)
 
 bool BlockFlowing::func_82506_l()
 {
-    return false;
+    // 1.7.10 BlockDynamicLiquid.requiresUpdates is true (1.6.4 said false): a world-gen
+    // spring now flows out at once while it is placed (WorldGenLiquids, immediate updates).
+    return true;
 }

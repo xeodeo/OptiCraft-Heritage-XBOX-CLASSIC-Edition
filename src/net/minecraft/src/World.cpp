@@ -185,6 +185,7 @@ TickBlame s_scheduledBlame = {};
 #include "SpawnListEntry.h"
 #include "IProgressUpdate.h"
 #include "Chunk.h"
+#include "Decorate1710.h"
 #include "BlockHalfSlab.h"
 #include "BlockHopper.h"
 #include "BlockSnow.h"
@@ -2579,8 +2580,10 @@ bool World::isBlockHydratedIndirectly(int_t x, int_t y, int_t z)
 
 bool World::isBlockHydrated(int_t x, int_t y, int_t z, bool requireEdge)
 {
+    // 1.7.10: the biome cools with height above y 64 (World.canBlockFreeze 1.7.10:1991-1993,
+    // BiomeGenBase.getFloatTemperature :401-408), which is what freezes mountain lakes.
     BiomeGenBase *biome = getBiomeGenForCoords(x, z);
-    if (biome == nullptr || biome->getFloatTemperature() > 0.15f)
+    if (biome == nullptr || Decorate1710::temperatureAt(biome->biomeID, x, y, z) > 0.15f)
         return false;
 
     if (y < WorldHeight::MIN_Y || y >= WorldHeight::HEIGHT ||
@@ -2605,21 +2608,18 @@ bool World::isBlockHydrated(int_t x, int_t y, int_t z, bool requireEdge)
 
 bool World::canSnowAt(int_t x, int_t y, int_t z)
 {
+    // World.canSnowAt(x, y, z, true) 1.7.10:2031-2047: height-aware temperature, then only
+    // "air here and a snow layer could be placed" (the ice/packed ice/leaves rules live in
+    // BlockSnow::canPlaceBlockAt).
     BiomeGenBase *biome = getBiomeGenForCoords(x, z);
-    if (biome == nullptr || biome->getFloatTemperature() > 0.15f)
+    if (biome == nullptr || Decorate1710::temperatureAt(biome->biomeID, x, y, z) > 0.15f)
         return false;
 
     if (y < WorldHeight::MIN_Y || y >= WorldHeight::HEIGHT ||
         getSavedLightValue(EnumSkyBlock::Block, x, y, z) >= 10)
         return false;
 
-    const int_t blockBelow = getBlockId(x, y - 1, z);
-    const int_t blockHere = getBlockId(x, y, z);
-    return blockHere == 0 &&
-           Block::snow->canPlaceBlockAt(this, x, y, z) &&
-           blockBelow != 0 && blockBelow != Block::ice->blockID &&
-           blockBelow < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[blockBelow] != nullptr &&
-           Block::blocksList[blockBelow]->blockMaterial->getIsSolid();
+    return getBlockMaterial(x, y, z) == Material::air && Block::snow->canPlaceBlockAt(this, x, y, z);
 }
 
 void World::neighborLightPropagationChanged(EnumSkyBlock* enumSkyBlock, int x, int y, int z, int lightValue)
@@ -3988,13 +3988,17 @@ bool World::isBlockTickScheduled(int_t x, int_t y, int_t z, int_t blockId)
 
 void World::func_82740_a(int_t x, int_t y, int_t z, int_t blockId, int_t delay, int_t priority)
 {
+	// 1.7.10 WorldServer.scheduleBlockUpdateWithPriority (:327-341): an immediate update
+	// (world-gen springs) runs only if every chunk within 8 blocks is loaded.
+	// The delayed path below checks only the block's own chunk (Java's var8 stays 0 there).
+	const int IMMEDIATE_RANGE = 8;
 	const int RANGE = 0;
 	if (scheduledUpdatesAreImmediate && blockId > 0)
 	{
 		if (blockId < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[blockId] != nullptr && Block::blocksList[blockId]->func_82506_l())
 		{
-			if (checkChunksExist(JavaArithmetic::intSub(x, RANGE), JavaArithmetic::intSub(y, RANGE), JavaArithmetic::intSub(z, RANGE),
-								 JavaArithmetic::intAdd(x, RANGE), JavaArithmetic::intAdd(y, RANGE), JavaArithmetic::intAdd(z, RANGE)))
+			if (checkChunksExist(JavaArithmetic::intSub(x, IMMEDIATE_RANGE), JavaArithmetic::intSub(y, IMMEDIATE_RANGE), JavaArithmetic::intSub(z, IMMEDIATE_RANGE),
+								 JavaArithmetic::intAdd(x, IMMEDIATE_RANGE), JavaArithmetic::intAdd(y, IMMEDIATE_RANGE), JavaArithmetic::intAdd(z, IMMEDIATE_RANGE)))
 			{
 				int currentBlockId = getBlockId(x, y, z);
 				if (currentBlockId == blockId && currentBlockId > 0)
