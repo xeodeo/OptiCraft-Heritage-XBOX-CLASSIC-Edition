@@ -28,6 +28,7 @@
 #include "TileEntityHopper.h"
 #include "TileEntityDropper.h"
 #include "TileEntityCommandBlock.h"
+#include "TileEntityFlowerPot.h"
 #include "Block.h"
 
 std::map<std::string, std::function<TileEntity *()>> TileEntity::nameToClassMap;
@@ -60,6 +61,8 @@ namespace
 			TileEntity::addMapping<TileEntityHopper>("Hopper");
 			TileEntity::addMapping<TileEntityDropper>("Dropper");
 			TileEntity::addMapping<TileEntityCommandBlock>("Control");
+			// Java 1.7.10 TileEntity.java:179.
+			TileEntity::addMapping<TileEntityFlowerPot>("FlowerPot");
 		}
 	};
 	TileEntityMappingInit tileEntityMappingInit;

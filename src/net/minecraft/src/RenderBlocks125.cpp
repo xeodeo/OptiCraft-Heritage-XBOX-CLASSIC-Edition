@@ -1034,6 +1034,10 @@ bool RenderBlocks::renderBlockPane(Block *block, int_t var2, int_t var3, int_t v
 void RenderBlocks::drawCrossedSquares(Block *block, int_t i, double d, double d1, double d2, float scale)
 {
 	Tessellator *tessellator = &Tessellator::instance;
+	// The 1.7 flowers and saplings in a pot live on /blocks164.png, like renderCrossedSquares.
+	if (overrideBlockTexture < 0 && blockAccess != nullptr && Blocks164::textureId() > 0 &&
+		Blocks164::usesAtlasFor(block, i))
+		tessellator = Tessellator::instance.getSubTessellator(Blocks164::textureId());
 	int_t j = block->getBlockTextureFromSideAndMetadata(0, i);
 	if (overrideBlockTexture >= 0)
 	{
@@ -1151,65 +1155,38 @@ bool RenderBlocks::renderBlockFlowerpot(BlockFlowerPot *block, int_t x, int_t y,
 	int_t dirtTex = Block::dirt != nullptr ? Block::dirt->getBlockTextureFromSide(1) : 2;
 	renderTopFace(block, static_cast<double>(x), static_cast<double>(static_cast<float>(y) - 0.5f + inset + 0.1875f), static_cast<double>(z), dirtTex);
 
-	int_t meta = accessGetBlockMetadata(x, y, z);
-	if (meta != 0)
+	// Java 1.7.10 RenderBlocks.java:602-637: the plant comes from TileEntityFlowerPot (any block
+	// item with its data, e.g. the 1.7 flowers and acacia/dark oak saplings); crossed plants
+	// (render type 1) are drawn at 0.75 and cactus (13) as three stacked boxes, 4/16 up.
+	int_t plantId = 0, plantData = 0;
+	BlockFlowerPot::getPlant(blockAccess, x, y, z, plantId, plantData);
+	Block *plant = (plantId > 0 && plantId < 256) ? Block::blocksList[plantId] : nullptr;
+	if (plant != nullptr)
 	{
-		Block *flower = nullptr;
-		switch (meta)
-		{
-		case 1: flower = Block::plantRed; break;
-		case 2: flower = Block::plantYellow; break;
-		case 7: flower = Block::mushroomRed; break;
-		case 8: flower = Block::mushroomBrown; break;
-		default: break;
-		}
-
+		const int_t plantType = plant->getRenderType();
 		tessellator.addTranslation(0.0f, 4.0f / 16.0f, 0.0f);
-		if (flower != nullptr)
+		const int_t c = plant->colorMultiplier(blockAccess, x, y, z);
+		if (c != 0xffffff)
 		{
-			renderBlockByRenderType(flower, x, y, z);
+			tessellator.setColorOpaque_F(static_cast<float>(c >> 16 & 0xff) / 255.0f,
+				static_cast<float>(c >> 8 & 0xff) / 255.0f, static_cast<float>(c & 0xff) / 255.0f);
 		}
-		else if (meta == 9 && Block::cactus != nullptr)
+		if (plantType == 1)
+		{
+			drawCrossedSquares(plant, plantData, x, y, z, 0.75f);
+		}
+		else if (plantType == 13)
 		{
 			renderAllFaces = true;
 			float rCact = 0.125f;
-			Block::cactus->setBlockBounds(0.5f - rCact, 0.0, 0.5f - rCact, 0.5f + rCact, 0.25, 0.5f + rCact);
-			renderStandardBlock(Block::cactus, x, y, z);
-			Block::cactus->setBlockBounds(0.5f - rCact, 0.25, 0.5f - rCact, 0.5f + rCact, 0.5, 0.5f + rCact);
-			renderStandardBlock(Block::cactus, x, y, z);
-			Block::cactus->setBlockBounds(0.5f - rCact, 0.5, 0.5f - rCact, 0.5f + rCact, 0.75, 0.5f + rCact);
-			renderStandardBlock(Block::cactus, x, y, z);
+			plant->setBlockBounds(0.5f - rCact, 0.0, 0.5f - rCact, 0.5f + rCact, 0.25, 0.5f + rCact);
+			renderStandardBlock(plant, x, y, z);
+			plant->setBlockBounds(0.5f - rCact, 0.25, 0.5f - rCact, 0.5f + rCact, 0.5, 0.5f + rCact);
+			renderStandardBlock(plant, x, y, z);
+			plant->setBlockBounds(0.5f - rCact, 0.5, 0.5f - rCact, 0.5f + rCact, 0.75, 0.5f + rCact);
+			renderStandardBlock(plant, x, y, z);
 			renderAllFaces = false;
-			Block::cactus->setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
-		}
-		else if (meta == 3 && Block::sapling != nullptr)
-		{
-			drawCrossedSquares(Block::sapling, 0, x, y, z, 0.75f);
-		}
-		else if (meta == 4 && Block::sapling != nullptr)
-		{
-			drawCrossedSquares(Block::sapling, 1, x, y, z, 0.75f);
-		}
-		else if (meta == 5 && Block::sapling != nullptr)
-		{
-			drawCrossedSquares(Block::sapling, 2, x, y, z, 0.75f);
-		}
-		else if (meta == 6 && Block::sapling != nullptr)
-		{
-			drawCrossedSquares(Block::sapling, 3, x, y, z, 0.75f);
-		}
-		else if (meta == 10 && Block::deadBush != nullptr)
-		{
-			drawCrossedSquares(Block::deadBush, 2, x, y, z, 0.75f);
-		}
-		else if (meta == 11 && Block::tallGrass != nullptr)
-		{
-			int_t c = Block::tallGrass->colorMultiplier(blockAccess, x, y, z);
-			float cr = static_cast<float>(c >> 16 & 0xff) / 255.0f;
-			float cg = static_cast<float>(c >> 8 & 0xff) / 255.0f;
-			float cb = static_cast<float>(c & 0xff) / 255.0f;
-			tessellator.setColorOpaque_F(f * cr, f * cg, f * cb);
-			drawCrossedSquares(Block::tallGrass, 2, x, y, z, 0.75f);
+			plant->setBlockBounds(0.0, 0.0, 0.0, 1.0, 1.0, 1.0);
 		}
 		tessellator.addTranslation(0.0f, -4.0f / 16.0f, 0.0f);
 	}
