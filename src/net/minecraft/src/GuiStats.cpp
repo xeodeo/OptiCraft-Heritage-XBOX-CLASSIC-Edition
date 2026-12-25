@@ -3,6 +3,7 @@
 #include "GuiSlotStatsGeneral.h"
 #include "GuiSlotStatsItem.h"
 #include "GuiSlotStatsBlock.h"
+#include "GuiSlotStatsMobs.h"
 #include "GuiSlot.h"
 #include "GuiButton.h"
 #include "StatCollector.h"
@@ -41,6 +42,7 @@ GuiStats::~GuiStats()
 	delete field_27151_l;
 	delete field_27150_m;
 	delete field_27157_n;
+	delete mobStats;
 }
 
 void GuiStats::initGui()
@@ -48,6 +50,8 @@ void GuiStats::initGui()
 	delete field_27151_l;
 	delete field_27150_m;
 	delete field_27157_n;
+	delete mobStats;
+	mobStats = nullptr;
 	field_27151_l = nullptr;
 	field_27150_m = nullptr;
 	field_27157_n = nullptr;
@@ -59,6 +63,8 @@ void GuiStats::initGui()
 	field_27150_m->registerScrollButtons(controlList, 1, 1);
 	field_27157_n = new GuiSlotStatsBlock(this);
 	field_27157_n->registerScrollButtons(controlList, 1, 1);
+	mobStats = new GuiSlotStatsMobs(this);
+	mobStats->registerScrollButtons(controlList, 1, 1);
 	field_27155_p = field_27151_l;
 	addButtons();
 }
@@ -67,13 +73,17 @@ void GuiStats::addButtons()
 {
 	StringTranslate *stringtranslate = StringTranslate::getInstance();
 	controlList.push_back(new GuiButton(0, width / 2 + 4,    height - 28, 150, 20, stringtranslate->translateKey("gui.done")));
-	controlList.push_back(new GuiButton(1, width / 2 - 154,  height - 52, 100, 20, stringtranslate->translateKey("stat.generalButton")));
+	// Java 1.7.10 GuiStats.func_146541_h: four 80-wide tabs, Mobs added at the right.
+	controlList.push_back(new GuiButton(1, width / 2 - 160,  height - 52, 80, 20, stringtranslate->translateKey("stat.generalButton")));
 	GuiButton *guibutton;
-	controlList.push_back(guibutton = new GuiButton(2, width / 2 - 46, height - 52, 100, 20, stringtranslate->translateKey("stat.blocksButton")));
+	controlList.push_back(guibutton = new GuiButton(2, width / 2 - 80, height - 52, 80, 20, stringtranslate->translateKey("stat.blocksButton")));
 	GuiButton *guibutton1;
-	controlList.push_back(guibutton1 = new GuiButton(3, width / 2 + 62, height - 52, 100, 20, stringtranslate->translateKey("stat.itemsButton")));
+	controlList.push_back(guibutton1 = new GuiButton(3, width / 2, height - 52, 80, 20, stringtranslate->translateKey("stat.itemsButton")));
+	GuiButton *mobsButton;
+	controlList.push_back(mobsButton = new GuiButton(4, width / 2 + 80, height - 52, 80, 20, stringtranslate->translateKey("stat.mobsButton")));
 	if (field_27157_n->getSize() == 0) guibutton->enabled  = false;
 	if (field_27150_m->getSize() == 0) guibutton1->enabled = false;
+	if (mobStats->getSize() == 0) mobsButton->enabled = false;
 }
 
 void GuiStats::actionPerformed(GuiButton *guibutton)
@@ -94,6 +104,10 @@ void GuiStats::actionPerformed(GuiButton *guibutton)
 	else if (guibutton->id == 2)
 	{
 		field_27155_p = field_27157_n;
+	}
+	else if (guibutton->id == 4)
+	{
+		field_27155_p = mobStats;
 	}
 	else
 	{

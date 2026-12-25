@@ -24,6 +24,13 @@ public:
 
 	static void initialize();
 	static ScoreObjectiveCriteria *getByName(const std::string &name);
+	// Java 1.7.10 ObjectiveStat: every stat and achievement is a criteria. Created on first use
+	// (about 1500 of them; registering all up front would cost ~100 KB on Xbox), so tab completion
+	// only offers the ones already in use.
+	static ScoreObjectiveCriteria *getStatCriteria(const std::string &name);
+	static ScoreObjectiveCriteria *findExisting(const std::string &name);
+	// Non-zero once some stat criteria exists: EntityPlayer stat updates skip the lookup until then.
+	static int_t statCriteriaCount;
 	static const std::map<std::string, ScoreObjectiveCriteria *> &getCriteriaMap();
 
 	static ScoreObjectiveCriteria *DUMMY;

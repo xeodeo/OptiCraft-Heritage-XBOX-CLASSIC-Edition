@@ -8,6 +8,7 @@ class GuiSlot;
 class GuiSlotStatsGeneral;
 class GuiSlotStatsItem;
 class GuiSlotStatsBlock;
+class GuiSlotStatsMobs;
 class RenderItem;
 class Tessellator;
 class Item;
@@ -55,6 +56,7 @@ private:
 	GuiSlotStatsGeneral *field_27151_l;
 	GuiSlotStatsItem    *field_27150_m;
 	GuiSlotStatsBlock   *field_27157_n;
+	GuiSlotStatsMobs    *mobStats = nullptr;
 	StatFileWriter      *field_27156_o;
 	GuiSlot             *field_27155_p;
 

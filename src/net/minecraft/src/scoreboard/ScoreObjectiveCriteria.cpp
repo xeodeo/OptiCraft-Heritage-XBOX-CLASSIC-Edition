@@ -4,12 +4,15 @@
 
 #include "net/minecraft/src/EntityPlayer.h"
 #include "net/minecraft/src/MathHelper.h"
+#include "net/minecraft/src/StatBase.h"
+#include "net/minecraft/src/StatList.h"
 
 ScoreObjectiveCriteria *ScoreObjectiveCriteria::DUMMY = nullptr;
 ScoreObjectiveCriteria *ScoreObjectiveCriteria::DEATH_COUNT = nullptr;
 ScoreObjectiveCriteria *ScoreObjectiveCriteria::PLAYER_KILL_COUNT = nullptr;
 ScoreObjectiveCriteria *ScoreObjectiveCriteria::TOTAL_KILL_COUNT = nullptr;
 ScoreObjectiveCriteria *ScoreObjectiveCriteria::HEALTH = nullptr;
+int_t ScoreObjectiveCriteria::statCriteriaCount = 0;
 
 namespace
 {
@@ -66,7 +69,35 @@ ScoreObjectiveCriteria *ScoreObjectiveCriteria::getByName(const std::string &nam
 	initialize();
 	auto &reg = criteriaRegistry();
 	auto it = reg.find(name);
+	if (it != reg.end())
+		return it->second;
+	return getStatCriteria(name);
+}
+
+ScoreObjectiveCriteria *ScoreObjectiveCriteria::findExisting(const std::string &name)
+{
+	auto &reg = criteriaRegistry();
+	auto it = reg.find(name);
 	return it != reg.end() ? it->second : nullptr;
+}
+
+ScoreObjectiveCriteria *ScoreObjectiveCriteria::getStatCriteria(const std::string &name)
+{
+	auto &reg = criteriaRegistry();
+	auto it = reg.find(name);
+	if (it != reg.end())
+		return it->second;
+	if (name.compare(0, 5, "stat.") != 0 && name.compare(0, 12, "achievement.") != 0)
+		return nullptr;
+	for (StatBase *stat : StatList::allStats)
+	{
+		if (stat != nullptr && stat->criteriaName() == name)
+		{
+			++statCriteriaCount;
+			return new ScoreDummyCriteria(name); // registers itself; lives as long as the game
+		}
+	}
+	return nullptr;
 }
 
 const std::map<std::string, ScoreObjectiveCriteria *> &ScoreObjectiveCriteria::getCriteriaMap()

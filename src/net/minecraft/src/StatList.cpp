@@ -1,4 +1,5 @@
 ﻿#include "StatList.h"
+#include "EntityList.h"
 
 #include "java/HashSet.h"
 #include <algorithm>
@@ -18,6 +19,20 @@
 
 std::unordered_map<int_t, StatBase*> StatList::statMap;
 std::vector<StatBase*> StatList::allStats;
+std::map<int_t, StatBase *> StatList::killEntityStats;
+std::map<int_t, StatBase *> StatList::entityKilledByStats;
+
+StatBase *StatList::getKillEntityStat(int_t entityId)
+{
+	auto it = killEntityStats.find(entityId);
+	return it != killEntityStats.end() ? it->second : nullptr;
+}
+
+StatBase *StatList::getEntityKilledByStat(int_t entityId)
+{
+	auto it = entityKilledByStats.find(entityId);
+	return it != entityKilledByStats.end() ? it->second : nullptr;
+}
 std::vector<StatBase*> StatList::generalStats;
 std::vector<StatBase*> StatList::itemStats;
 std::vector<StatBase*> StatList::objectCraftStats;
@@ -83,6 +98,16 @@ void StatList::initStats()
 	junkFishedStat      = (new StatBasic(2026, StatCollector::translateToLocal("stat.junkFished")))->registerStat();
 	treasureFishedStat  = (new StatBasic(2027, StatCollector::translateToLocal("stat.treasureFished")))->registerStat();
 	animalsBredStat     = (new StatBasic(2028, StatCollector::translateToLocal("stat.animalsBred")))->registerStat();
+	// Java 1.7.10 EntityList$EntityEggInfo constructor: two stats per mob with a spawn egg. Not in
+	// generalStats (the Mobs tab of the statistics screen lists them).
+	for (const auto &egg : EntityList::entityEggs)
+	{
+		const std::string mobName = StatCollector::translateToLocal("entity." + static_cast<const std::string &>(EntityList::getStringFromID(egg.first)) + ".name");
+		killEntityStats[egg.first] = (new StatBase(0x1040000 + egg.first,
+			StatCollector::translateToLocalFormatted("stat.entityKill", mobName)))->registerStat();
+		entityKilledByStats[egg.first] = (new StatBase(0x1050000 + egg.first,
+			StatCollector::translateToLocalFormatted("stat.entityKilledBy", mobName, "")))->registerStat();
+	}
 
 	// mineBlockStatArray = func_25153_a("stat.mineBlock", 0x1000000)
 	StatBase **arr = initMineBlockStats("stat.mineBlock", 0x1000000);

@@ -1,5 +1,9 @@
 #include "AttributeInstance.h"
 #include "EntityPlayerSP.h"
+#include "scoreboard/Score.h"
+#include "scoreboard/ScoreObjective.h"
+#include "scoreboard/ScoreObjectiveCriteria.h"
+#include "scoreboard/Scoreboard.h"
 #include "BiomeGenBase.h"
 #include "EntityMinecartCommandBlock.h"
 #include "StatFileWriter.h"
@@ -755,6 +759,18 @@ void EntityPlayerSP::addStat(StatBase *statbase, int_t i)
 {
 	if (statbase == nullptr)
 		return;
+	// Java 1.7.10 EntityPlayerMP.addStat:703: every objective whose criteria is this stat gets +1
+	// (one per call, whatever the amount). Only in single player, where this world is the server.
+	if (ScoreObjectiveCriteria::statCriteriaCount > 0 && worldObj != nullptr && !worldObj->multiplayerWorld &&
+		worldObj->getScoreboard() != nullptr)
+	{
+		if (ScoreObjectiveCriteria *criteria = ScoreObjectiveCriteria::findExisting(statbase->criteriaName()))
+		{
+			Scoreboard *scoreboard = worldObj->getScoreboard();
+			for (ScoreObjective *objective : scoreboard->getObjectivesByCriteria(criteria))
+				scoreboard->getValueFromObjective(username, objective)->incrementScore();
+		}
+	}
 	if (statbase->isAchievement())
 	{
 		Achievement *achievement = static_cast<Achievement *>(statbase);
