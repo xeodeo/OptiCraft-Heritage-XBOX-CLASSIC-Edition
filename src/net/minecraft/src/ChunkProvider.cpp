@@ -2100,6 +2100,27 @@ bool ChunkProvider::saveChunks(bool flag, IProgressUpdate *iprogressupdate)
 	return true;
 }
 
+int_t ChunkProvider::saveSomeChunks(int_t maxChunks, bool withStructures)
+{
+	// Same choice of chunks as saveChunks(false): the first dirty ones in
+	// chunkList; each is cleared as it is saved, so successive calls move on.
+	if (withStructures && chunkProvider != nullptr)
+		chunkProvider->saveStructureData(true);
+	int_t saved = 0;
+	for (Chunk *chunk : chunkList)
+	{
+		if (saved >= maxChunks)
+			break;
+		if (chunk == nullptr || chunk == blankChunk || !chunk->needsSaving(false))
+			continue;
+		saveChunkToFile(chunk);
+		chunk->isModified = false;
+		chunk->clearRuntimeSaveRequired();
+		++saved;
+	}
+	return saved;
+}
+
 bool ChunkProvider::unload100OldestChunks()
 {
 #if MC_LOG_LEVEL > 0

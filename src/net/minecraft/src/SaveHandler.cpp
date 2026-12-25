@@ -15,8 +15,13 @@
 #include "java/File.h"
 #include "java/IOUtil.h"
 #include "java/String.h"
+#include "IThreadedFileIO.h"
+#include "ThreadedFileIOBase.h"
 
+#include <atomic>
 #include <chrono>
+#include <deque>
+#include <mutex>
 #include <memory>
 #include <sstream>
 #include <vector>
@@ -83,6 +88,77 @@ bool commitLevelDat(const std::string& saveDirectory, const std::string& bytes)
         PlatformStorage::removeFile(next);
     return true;
 }
+}
+
+bool SaveHandler::asyncLevelWrites = false;
+
+namespace
+{
+#if XBOX_ASYNC_CHUNK_IO
+// level.dat jobs for the file IO thread (the one that already compresses and
+// writes chunks on this build). The NBT tree is built on the game thread --
+// it reads the world and the player -- and handed over whole; the IO thread
+// only gzips it and commits the file (level.dat_new -> level.dat_old ->
+// level.dat). Jobs run in order.
+class LevelDatWriter : public IThreadedFileIO
+{
+public:
+    void submit(const std::string &directory, std::unique_ptr<NBTTagCompound> root)
+    {
+        {
+            std::lock_guard<std::mutex> guard(mutex);
+            jobs.emplace_back(directory, std::move(root));
+            ++pending;
+        }
+        ThreadedFileIOBase::threadedIOInstance.queueIO(this);
+    }
+
+    bool writeNextIO() override
+    {
+        std::pair<std::string, std::unique_ptr<NBTTagCompound>> job;
+        {
+            std::lock_guard<std::mutex> guard(mutex);
+            if (jobs.empty())
+                return false;
+            job = std::move(jobs.front());
+            jobs.pop_front();
+        }
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        const long_t t0 = System::nanoTime();
+#endif
+        std::string bytes;
+        const bool ok = serializeWorldInfo(job.second.get(), bytes) && commitLevelDat(job.first, bytes);
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        MC_LOG_INFO("save", "level.dat on IO thread %s, %u bytes, %.1fms\n", ok ? "OK" : "FAIL",
+                    (unsigned)bytes.size(), (double)(System::nanoTime() - t0) / 1.0e6);
+#else
+        (void)ok;
+#endif
+        job.second.reset();
+        std::lock_guard<std::mutex> guard(mutex);
+        --pending;
+        return !jobs.empty();
+    }
+
+    // Game thread: returns once no level.dat job is queued or running.
+    void drain()
+    {
+        while (pending.load() > 0)
+            ThreadedFileIOBase::threadedIOInstance.waitForFinish();
+    }
+
+private:
+    std::mutex mutex;
+    std::deque<std::pair<std::string, std::unique_ptr<NBTTagCompound>>> jobs;
+    std::atomic<int> pending{0};
+};
+
+LevelDatWriter &levelDatWriter()
+{
+    static LevelDatWriter writer;
+    return writer;
+}
+#endif
 }
 
 SaveHandler::SaveHandler(const std::string &baseDir, const std::string &name, bool createPlayers, bool readOnlyValue) :
@@ -199,13 +275,40 @@ void SaveHandler::saveWorldInfoAndPlayer(WorldInfo *worldinfo, const std::vector
 {
     if (readOnly)
         return;
-    NBTTagCompound root;
-    root.setTag("Data", worldinfo->getNBTTagCompoundWithPlayer(players));
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+    const long_t t0 = System::nanoTime();
+#endif
+    std::unique_ptr<NBTTagCompound> root(new NBTTagCompound());
+    root->setTag("Data", worldinfo->getNBTTagCompoundWithPlayer(players));
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+    const long_t t1 = System::nanoTime();
+#endif
+#if XBOX_ASYNC_CHUNK_IO
+    if (asyncLevelWrites)
+    {
+        levelDatWriter().submit(saveDirectory, std::move(root));
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        MC_LOG_INFO("save", "level.dat nbt=%.1fms (gzip+write queued to IO thread)\n", (double)(t1 - t0) / 1.0e6);
+#endif
+        return;
+    }
+    levelDatWriter().drain();
+#endif
 
     std::string bytes;
-    if (!serializeWorldInfo(&root, bytes))
+    if (!serializeWorldInfo(root.get(), bytes))
         return;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+    const long_t t2 = System::nanoTime();
+#endif
     const bool ok = commitLevelDat(saveDirectory, bytes);
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+    // Autosave 11-12/25-12: which part of level.dat costs the spike.
+    const long_t t3 = System::nanoTime();
+    MC_LOG_INFO("save", "level.dat nbt=%.1fms gzip=%.1fms write=%.1fms (%u bytes)\n",
+                (double)(t1 - t0) / 1.0e6, (double)(t2 - t1) / 1.0e6, (double)(t3 - t2) / 1.0e6,
+                (unsigned)bytes.size());
+#endif
     MC_LOG_DEBUG("save", "level.dat (with player) write %s, %u bytes\n",
                  ok ? "OK" : "FAIL", (unsigned)bytes.size());
 }
@@ -214,6 +317,9 @@ void SaveHandler::saveWorldInfo(WorldInfo *worldinfo)
 {
     if (readOnly)
         return;
+#if XBOX_ASYNC_CHUNK_IO
+    levelDatWriter().drain();
+#endif
     NBTTagCompound root;
     root.setTag("Data", worldinfo->getNBTTagCompound());
 

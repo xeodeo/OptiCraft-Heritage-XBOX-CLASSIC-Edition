@@ -16,6 +16,13 @@ public:
     SaveHandler(const std::string &baseDir, const std::string &name, bool createPlayers, bool readOnly = false);
     ~SaveHandler() override = default;
 
+    // Experimental Xbox build: while set (only around the in-game autosave,
+    // see World::tick), level.dat is gzipped and written on the file IO
+    // thread instead of here. Every other save stays synchronous and first
+    // waits for a level.dat still on that thread, so an older copy can never
+    // land after a newer one.
+    static bool asyncLevelWrites;
+
     WorldInfo* loadWorldInfo() override;
     void checkSessionLock() override;
     IChunkLoader* getChunkLoader(WorldProvider *worldprovider) override;
