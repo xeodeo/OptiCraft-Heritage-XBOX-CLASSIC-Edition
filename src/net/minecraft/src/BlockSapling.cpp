@@ -1,4 +1,5 @@
 #include "BlockSapling.h"
+#include "WorldGen1710.h"
 #include "ItemStack.h"
 #include "Blocks164.h"
 #include "World.h"
@@ -51,83 +52,106 @@ int_t BlockSapling::getBlockTextureFromSideAndMetadata(int_t i, int_t j)
 
 void BlockSapling::growTree(World *world, int_t i, int_t j, int_t k, Random &random)
 {
+	// Java 1.7.10 BlockSapling.func_149878_d (:58-157), with the 1.7.10 tree generators so a
+	// sapling grows the same tree as on Java: 2x2 spruce -> mega pine, 2x2 jungle -> mega
+	// jungle, acacia -> savanna tree, 2x2 dark oak -> canopy tree (a lone one never grows).
 	const int_t metadata = world->getBlockMetadata(i, j, k) & 7;
-	// Acacia and dark oak trees (WorldGenSavannaTree / WorldGenCanopyTree)
-	// come with the 1.7.10 tree generators; until then those saplings wait.
-	if (metadata == 4 || metadata == 5)
-		return;
-	WorldGenerator *generator = nullptr;
+	// The big/small oak roll happens first for every kind of sapling, as on Java.
+	WorldGenerator *generator = random.nextInt(10) == 0
+		? static_cast<WorldGenerator *>(new WorldGenBigTree(true, true))
+		: static_cast<WorldGenerator *>(new WorldGenTrees1710(true));
 	int_t offsetX = 0;
 	int_t offsetZ = 0;
-	bool hugeJungle = false;
+	bool huge = false;
 
-	if (metadata == 1)
+	// Java's labelled break leaves var8/var9 at the matching corner (the 1.6.4 port's loop
+	// stepped offsetX once more after the inner break and planted the tree one block off).
+	auto findSquare = [&](int_t kind) -> bool
 	{
-		generator = new WorldGenTaiga2(true);
-	}
-	else if (metadata == 2)
-	{
-		generator = new WorldGenForest(true);
-	}
-	else if (metadata == 3)
-	{
-		for (offsetX = 0; offsetX >= -1 && generator == nullptr; --offsetX)
+		for (offsetX = 0; offsetX >= -1; --offsetX)
 		{
 			for (offsetZ = 0; offsetZ >= -1; --offsetZ)
 			{
-				if (isSameSapling(world, i + offsetX, j, k + offsetZ, 3) &&
-				    isSameSapling(world, i + offsetX + 1, j, k + offsetZ, 3) &&
-				    isSameSapling(world, i + offsetX, j, k + offsetZ + 1, 3) &&
-				    isSameSapling(world, i + offsetX + 1, j, k + offsetZ + 1, 3))
-				{
-					generator = new WorldGenHugeTrees(true, 10 + random.nextInt(20), 3, 3);
-					hugeJungle = true;
-					break;
-				}
+				if (isSameSapling(world, i + offsetX, j, k + offsetZ, kind) &&
+				    isSameSapling(world, i + offsetX + 1, j, k + offsetZ, kind) &&
+				    isSameSapling(world, i + offsetX, j, k + offsetZ + 1, kind) &&
+				    isSameSapling(world, i + offsetX + 1, j, k + offsetZ + 1, kind))
+					return true;
 			}
 		}
+		offsetX = 0;
+		offsetZ = 0;
+		return false;
+	};
 
-		if (generator == nullptr)
+	switch (metadata)
+	{
+	case 1:
+		delete generator;
+		if (findSquare(1))
 		{
-			offsetX = 0;
-			offsetZ = 0;
-			generator = new WorldGenTrees(true, 4 + random.nextInt(7), 3, 3, false);
+			// Java passes notify=false here (WorldGenMegaPineTree(false, ...)).
+			generator = new WorldGenMegaPineTree1710(false, random.nextBoolean());
+			huge = true;
 		}
+		else
+			generator = new WorldGenTaiga2_1710(true);
+		break;
+	case 2:
+		delete generator;
+		generator = new WorldGenForest1710(true, false);
+		break;
+	case 3:
+		delete generator;
+		if (findSquare(3))
+		{
+			generator = new WorldGenMegaJungle1710(true, 10, 20, 3, 3);
+			huge = true;
+		}
+		else
+			generator = new WorldGenTrees1710(true, 4 + random.nextInt(7), 3, 3, false);
+		break;
+	case 4:
+		delete generator;
+		generator = new WorldGenSavannaTree1710(true);
+		break;
+	case 5:
+		delete generator;
+		generator = nullptr;
+		if (!findSquare(5))
+			return;
+		generator = new WorldGenCanopyTree1710(true);
+		huge = true;
+		break;
+	default:
+		break;
+	}
+
+	// Flag 4 as on Java: the saplings are cleared without block updates around them.
+	if (huge)
+	{
+		world->setBlock(i + offsetX, j, k + offsetZ, 0, 0, 4);
+		world->setBlock(i + offsetX + 1, j, k + offsetZ, 0, 0, 4);
+		world->setBlock(i + offsetX, j, k + offsetZ + 1, 0, 0, 4);
+		world->setBlock(i + offsetX + 1, j, k + offsetZ + 1, 0, 0, 4);
 	}
 	else
 	{
-		generator = new WorldGenTrees(true);
-		if (random.nextInt(10) == 0)
-		{
-			delete generator;
-			generator = new WorldGenBigTree(true);
-		}
-	}
-
-	if (hugeJungle)
-	{
-		world->setBlock(i + offsetX, j, k + offsetZ, 0);
-		world->setBlock(i + offsetX + 1, j, k + offsetZ, 0);
-		world->setBlock(i + offsetX, j, k + offsetZ + 1, 0);
-		world->setBlock(i + offsetX + 1, j, k + offsetZ + 1, 0);
-	}
-	else
-	{
-		world->setBlock(i, j, k, 0);
+		world->setBlock(i, j, k, 0, 0, 4);
 	}
 
 	if (!generator->generate(world, random, i + offsetX, j, k + offsetZ))
 	{
-		if (hugeJungle)
+		if (huge)
 		{
-			world->setBlockAndMetadata(i + offsetX, j, k + offsetZ, blockID, metadata);
-			world->setBlockAndMetadata(i + offsetX + 1, j, k + offsetZ, blockID, metadata);
-			world->setBlockAndMetadata(i + offsetX, j, k + offsetZ + 1, blockID, metadata);
-			world->setBlockAndMetadata(i + offsetX + 1, j, k + offsetZ + 1, blockID, metadata);
+			world->setBlock(i + offsetX, j, k + offsetZ, blockID, metadata, 4);
+			world->setBlock(i + offsetX + 1, j, k + offsetZ, blockID, metadata, 4);
+			world->setBlock(i + offsetX, j, k + offsetZ + 1, blockID, metadata, 4);
+			world->setBlock(i + offsetX + 1, j, k + offsetZ + 1, blockID, metadata, 4);
 		}
 		else
 		{
-			world->setBlockAndMetadata(i, j, k, blockID, metadata);
+			world->setBlock(i, j, k, blockID, metadata, 4);
 		}
 	}
 
