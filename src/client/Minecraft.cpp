@@ -7,6 +7,9 @@
 #include "net/minecraft/src/Blocks164.h"
 #include "net/minecraft/src/NBTTagCompound.h"
 #include "client/Minecraft.h"
+#if XBOX_AUTOPILOT
+#include "net/minecraft/src/EntityBoat.h"
+#endif
 #include "platform/Log.h"
 #include "xbox/system/XboxWatchdog.h"
 #include "platform/ConsoleAspectRatio.h"
@@ -2659,6 +2662,9 @@ void Minecraft::runTick()
                 theWorld->field_27172_i--;
             clientPhaseStartNs = System::nanoTime();
             XBOX_WATCHDOG_PHASE("entities");
+#if XBOX_AUTOPILOT
+            EntityBoat::autopilotTestTick(this); // buzon 225 boat test (D:\\barco.txt)
+#endif
             theWorld->updateEntities();
             ClientProfiler::tickPhase("entities", System::nanoTime() - clientPhaseStartNs);
 #if defined(PS2_PLATFORM)

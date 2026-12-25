@@ -31,6 +31,11 @@
 #include "RenderEngine.h"
 #include "Minecraft.h"
 #include "GameSettings.h"
+#if XBOX_AUTOPILOT
+#include "PlayerControllerSP.h"
+#include "WorldSettings.h"
+#include "WorldType.h"
+#endif
 #include "SoundManager.h"
 #include "pc/lwjgl/Keyboard.h"
 #include "platform/Input.h"
@@ -179,6 +184,17 @@ void GuiMainMenu::updateScreen()
     if (!autoConnectTried && panoramaTimer > 40 && mc != nullptr)
     {
         autoConnectTried = true;
+        // Buzon 225 boat test: D:\\barco.txt starts a superflat survival world.
+        if (FILE *f = std::fopen("D:\\barco.txt", "r"))
+        {
+            std::fclose(f);
+            delete mc->playerController;
+            mc->playerController = new PlayerControllerSP(mc);
+            WorldSettings settings(20261225LL, 0, false, false, WorldType::FLAT, 0);
+            mc->startWorld("barco225", "barco225", &settings);
+            mc->displayGuiScreen(nullptr);
+            return;
+        }
         if (FILE *f = std::fopen("D:\\autoconnect.txt", "r"))
         {
             char host[128] = {0};
