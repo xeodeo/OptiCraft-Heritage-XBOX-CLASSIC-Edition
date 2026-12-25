@@ -32,6 +32,7 @@
 #include "Minecraft.h"
 #include "GameSettings.h"
 #if XBOX_AUTOPILOT
+#include "client/XboxBench.h"
 #include "PlayerControllerSP.h"
 #include "WorldSettings.h"
 #include "WorldType.h"
@@ -184,6 +185,9 @@ void GuiMainMenu::updateScreen()
     if (!autoConnectTried && panoramaTimer > 40 && mc != nullptr)
     {
         autoConnectTried = true;
+        // Buzon 234 push buffer / sound bench: D:\\bench.txt starts its own world.
+        if (XboxBench::startFromTitle(mc))
+            return;
         // Buzon 225 boat test: D:\\barco.txt starts a superflat survival world.
         if (FILE *f = std::fopen("D:\\barco.txt", "r"))
         {

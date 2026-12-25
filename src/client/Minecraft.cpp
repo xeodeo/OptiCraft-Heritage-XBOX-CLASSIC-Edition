@@ -9,6 +9,7 @@
 #include "client/Minecraft.h"
 #if XBOX_AUTOPILOT
 #include "net/minecraft/src/EntityBoat.h"
+#include "client/XboxBench.h"
 #endif
 #include "platform/Log.h"
 #include "xbox/system/XboxWatchdog.h"
@@ -2664,6 +2665,7 @@ void Minecraft::runTick()
             XBOX_WATCHDOG_PHASE("entities");
 #if XBOX_AUTOPILOT
             EntityBoat::autopilotTestTick(this); // buzon 225 boat test (D:\\barco.txt)
+            XboxBench::tick(this);              // buzon 234 bench (D:\\bench.txt)
 #endif
             theWorld->updateEntities();
             ClientProfiler::tickPhase("entities", System::nanoTime() - clientPhaseStartNs);
