@@ -57,6 +57,8 @@ set(XBOX_TITLE_NAME "OptiCraft by xeodeo" CACHE STRING "Title name embedded in t
 # opened by both builds would get seams between old and new chunks, as in Java.
 set(XBOX_TITLE_ID "0xFFFF4F47" CACHE STRING "Test title ID embedded in the XBE ('OC')")
 set(XBOX_STACK_SIZE "0x40000" CACHE STRING "Main thread stack size")
+set(XBOX_NETLOG_PORT "" CACHE STRING
+    "Debug: UDP port of the log listener (empty = 9999); a test build under xemu can use its own")
 set(XBOX_NETLOG_HOST "" CACHE STRING
     "Debug: also send every log line over UDP (port 9999) to this PC IPv4 address; empty = off")
 
@@ -217,6 +219,9 @@ if(NOT XBOX_ENABLE_SOUND)
 endif()
 if(XBOX_NETLOG_HOST)
     target_compile_definitions(OptiCraft PRIVATE "XBOX_NETLOG_HOST=\"${XBOX_NETLOG_HOST}\"")
+    if(XBOX_NETLOG_PORT)
+        target_compile_definitions(OptiCraft PRIVATE "XBOX_NETLOG_PORT=${XBOX_NETLOG_PORT}")
+    endif()
 endif()
 
 target_include_directories(OptiCraft PRIVATE
