@@ -18,7 +18,14 @@
 
 namespace
 {
+// XBOX_NETLOG_PORT lets an xemu test build log to its own listener while
+// a real console on the same network keeps sending to 9999 (the two streams
+// otherwise interleave in one netlog.txt and cannot be told apart).
+#ifdef XBOX_NETLOG_PORT
+const unsigned short kPort = XBOX_NETLOG_PORT;
+#else
 const unsigned short kPort = 9999;
+#endif
 SOCKET s_socket = INVALID_SOCKET;
 sockaddr_in s_target = {};
 }
