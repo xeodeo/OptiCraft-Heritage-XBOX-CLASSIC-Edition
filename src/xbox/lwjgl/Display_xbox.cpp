@@ -25,6 +25,10 @@ namespace Display {
 
 namespace {
     DisplayMode g_mode(640, 480);
+    // 0 = do not call Direct3D_SetPushBufferSize (XDK default 512 KB / 32 KB
+    // kickoff); see create() for why the default is kept.
+    const unsigned long kPushBufferKb = 0;
+    const unsigned long kKickoffKb = 0;
 }
 
 void setDisplayMode(const DisplayMode &display_mode) {
@@ -180,11 +184,40 @@ void create() {
     // vblank and the game sat locked at 30.0 fps; now it shows at ~55 with a possible tear line.
     d3dpp.FullScreen_PresentationInterval = D3DPRESENT_INTERVAL_ONE_OR_IMMEDIATE;
 
+    // Push buffer: XDK default is 512 KB with a 32 KB kickoff. Other Xbox ports
+    // (TheForceEngine, Perfect Dark X) use 1 MB. Measured 25-12 in xemu, 64
+    // animals and then split screen: 1 MB and 2 MB, kickoff 16 or 32 KB, all
+    // within run-to-run noise of the default (present ~0 ms: the CPU never
+    // waits for push-buffer space; the frame is CPU-bound), while every extra
+    // MB of push buffer is contiguous memory the chunks lose (device: 4072 KB
+    // default, 4584 KB at 1 MB, 5608 KB at 2 MB). So the default stays.
+    unsigned long pushKb = kPushBufferKb, kickoffKb = kKickoffKb;
+#if XBOX_AUTOPILOT
+    // Test builds: D:\bench.txt "<world> <pushKB> <kickoffKB>" picks the size per run
+    // (0 0 = leave the XDK default), so one build measures every size in xemu.
+    if (FILE *f = std::fopen("D:\\bench.txt", "r"))
+    {
+        char world[64] = {0};
+        unsigned long p = 0, k = 0;
+        if (std::fscanf(f, "%63s %lu %lu", world, &p, &k) == 3)
+        {
+            pushKb = p;
+            kickoffKb = k;
+        }
+        std::fclose(f);
+    }
+#endif
+    const long freeBeforeKb = platformHeapFreeKb();
+    if (pushKb != 0 && kickoffKb != 0)
+        Direct3D_SetPushBufferSize(pushKb * 1024, kickoffKb * 1024);
+
     const HRESULT hr = pD3D->CreateDevice(0, D3DDEVTYPE_HAL, NULL,
                        D3DCREATE_HARDWARE_VERTEXPROCESSING,
                        &d3dpp, &g_pD3DDevice);
     MC_LOG_INFO("xbox", "CreateDevice hr=%08lx device=%p video=%08lx\n", (unsigned long)hr,
                 (void*)g_pD3DDevice, (unsigned long)XGetVideoFlags());
+    MC_LOG_INFO("xbox", "push buffer %luKB kickoff %luKB (0 = XDK default 512/32); device took %ldKB\n",
+                pushKb, kickoffKb, freeBeforeKb - platformHeapFreeKb());
     pD3D->Release();
 
     // Like desktop D3D, device creation can leave the x87 unit in 24-bit
