@@ -141,6 +141,10 @@ void GameSettings::loadOptions()
 					musicVolume = parseFloat(value);
 				if (key == "sound")
 					soundVolume = parseFloat(value);
+				if (key.compare(0, 14, "soundCategory_") == 0)
+					for (int c = 0; c < SOUND_CATEGORY_COUNT; ++c)
+						if (key.compare(14, std::string::npos, soundCategoryName(c)) == 0)
+							soundCategoryVolume[c] = parseFloat(value);
 				if (key == "mouseSensitivity")
 					mouseSensitivity = parseFloat(value);
 				if (key == "fov")
@@ -157,6 +161,12 @@ void GameSettings::loadOptions()
 					fullbright = value == "true";
 				if (key == "animatedCharacter")
 					animatedCharacter = value == "true";
+				if (key == "ofFastRender")
+					ofFastRender = value == "true";
+				if (key == "ofDynamicFov")
+					ofDynamicFov = value == "true";
+				if (key == "ofVignette")
+					ofVignette = std::max<int_t>(0, std::min<int_t>(2, parseIntJava(value)));
 				if (key == "hudSafeArea")
 					hudSafeArea = Config::limit((int_t)parseIntJava(value), 0, 10);
 				if (key == "viewDistance")
@@ -485,11 +495,13 @@ void GameSettings::flushPendingSave(bool force)
 void GameSettings::saveOptionsNow()
 {
 	std::unordered_set<std::string> knownKeys = {
-		"music", "sound", "invertYMouse", "mouseSensitivity", "fov", "viewDistance",
+		"music", "sound", "soundCategory_record", "soundCategory_weather", "soundCategory_block",
+		"soundCategory_hostile", "soundCategory_neutral", "soundCategory_player", "soundCategory_ambient",
+		"invertYMouse", "mouseSensitivity", "fov", "viewDistance",
 		"guiScale", "particles", "bobView", "anaglyph3d", "advancedOpengl", "fpsLimit",
 		"difficulty", "fancyGraphics", "ao", "skin", "lastServer", "lang", "playerName", "playerName2", "selectedSkin", "selectedSkinP2", "legacyUI",
 		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "newMainMenu", "welcome101Seen", "performanceMode", "unlockFps", "legacyGuiScaleRestore",
-		"showCoordinates", "fullbright", "hudSafeArea", "animatedCharacter",
+		"showCoordinates", "fullbright", "hudSafeArea", "animatedCharacter", "ofFastRender", "ofDynamicFov", "ofVignette",
 		"alternativeControllerLayout", "wiiAlternativeControls", "controllerDeadzone", "wiiStickDeadzone",
 		"ofFogFancy", "ofFogOff", "ofFogStart", "ofLoadFar", "ofPreloadedChunks", "ofOcclusionFancy",
 		"ofSmoothFps", "ofSmoothInput", "ofBrightness", "ofAoLevel", "ofClouds",
@@ -544,12 +556,17 @@ void GameSettings::saveOptionsNow()
 #endif
 	printwriter << "music:" << musicVolume << "\n";
 	printwriter << "sound:" << soundVolume << "\n";
+	for (int c = 0; c < SOUND_CATEGORY_COUNT; ++c)
+		printwriter << "soundCategory_" << soundCategoryName(c) << ":" << soundCategoryVolume[c] << "\n";
 	printwriter << "invertYMouse:" << (invertMouse ? "true" : "false") << "\n";
 	printwriter << "toggleSneak:" << (toggleSneak ? "true" : "false") << "\n";
 	printwriter << "dolbyDigital:" << (dolbyDigital ? "true" : "false") << "\n";
 	printwriter << "showCoordinates:" << (showCoordinates ? "true" : "false") << "\n";
 	printwriter << "fullbright:" << (fullbright ? "true" : "false") << "\n";
 	printwriter << "animatedCharacter:" << (animatedCharacter ? "true" : "false") << "\n";
+	printwriter << "ofFastRender:" << (ofFastRender ? "true" : "false") << "\n";
+	printwriter << "ofDynamicFov:" << (ofDynamicFov ? "true" : "false") << "\n";
+	printwriter << "ofVignette:" << ofVignette << "\n";
 	printwriter << "hudSafeArea:" << Config::limit(hudSafeArea, 0, 10) << "\n";
 	printwriter << "mouseSensitivity:" << mouseSensitivity << "\n";
 	printwriter << "fov:" << fovSetting << "\n";

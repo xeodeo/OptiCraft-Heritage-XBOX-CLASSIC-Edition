@@ -775,7 +775,10 @@ void SoundManager::playStreaming(const jstring &s, float x, float y, float z, fl
     if (attenuation <= 0.0f)
         return;
     SoundPoolEntry *entry = soundPoolStreaming.getRandomSoundFromSoundPool(s);
-    if (entry && startStream(entry->soundUrl, 0.5f * attenuation * options->soundVolume, StreamKind::Streaming))
+    // Java 1.7.10: jukebox discs follow the Records slider.
+    if (entry && startStream(entry->soundUrl,
+                             0.5f * attenuation * options->soundVolume * options->soundCategoryVolume[GameSettings::SOUND_RECORDS],
+                             StreamKind::Streaming))
         ticksBeforeMusic = rand.nextInt(12000) + 12000;
 }
 
@@ -791,7 +794,7 @@ void SoundManager::playSound(const jstring &s, float x, float y, float z, float 
             return;
         const float attenuation = audioSpatialAttenuationRange(s_listener, x, y, z, range);
         if (attenuation > 0.0f)
-            playSfx(url, std::min(volume, 1.0f) * attenuation * options->soundVolume, pitch);
+            playSfx(url, std::min(volume, 1.0f) * attenuation * options->soundLevelFor(s), pitch);
         return;
     }
     SoundPoolEntry *entry = soundPoolSounds.getRandomSoundFromSoundPool(s);
@@ -800,7 +803,7 @@ void SoundManager::playSound(const jstring &s, float x, float y, float z, float 
         const float attenuation = audioSpatialAttenuation(s_listener, x, y, z, volume);
         if (attenuation <= 0.0f)
             return;
-        playSfx(entry->soundUrl, std::min(volume, 1.0f) * attenuation * options->soundVolume, pitch);
+        playSfx(entry->soundUrl, std::min(volume, 1.0f) * attenuation * options->soundLevelFor(s), pitch);
     }
 }
 
@@ -813,12 +816,12 @@ void SoundManager::playSoundFX(const jstring &s, float volume, float pitch)
     if (resolveSound1165(s, volume, pitch, range, url))
     {
         if (!url.empty())
-            playSfx(url, std::min(volume, 1.0f) * 0.25f * options->soundVolume, pitch);
+            playSfx(url, std::min(volume, 1.0f) * 0.25f * options->soundLevelFor(s), pitch);
         return;
     }
     SoundPoolEntry *entry = soundPoolSounds.getRandomSoundFromSoundPool(s);
     if (entry)
-        playSfx(entry->soundUrl, std::min(volume, 1.0f) * 0.25f * options->soundVolume, pitch);
+        playSfx(entry->soundUrl, std::min(volume, 1.0f) * 0.25f * options->soundLevelFor(s), pitch);
 }
 
 #endif
