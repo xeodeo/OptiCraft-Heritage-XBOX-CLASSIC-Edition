@@ -140,23 +140,62 @@ bool ItemDye::applyBonemeal(ItemStack* itemstack, World* world, int i, int j, in
         }
         return true;
     }
+    // Java 1.7.10 BlockTallGrass.fertilize (IGrowable): grass and fern grow into the two-block
+    // tall grass (double plant 2) and large fern (3); the dead bush (meta 0) cannot be fertilized.
+    if (Block::tallGrass != nullptr && blockId == Block::tallGrass->blockID && Block::doublePlant != nullptr) {
+        const int meta = world->getBlockMetadata(i, j, k);
+        if (meta == 0) {
+            return false;
+        }
+        if (!world->multiplayerWorld) {
+            if (Block::doublePlant->canPlaceBlockAt(world, i, j, k)) {
+                // BlockDoublePlant.func_149889_c: bottom half with the type, top half meta 8.
+                world->setBlockAndMetadataWithNotify(i, j, k, Block::doublePlant->blockID, meta == 2 ? 3 : 2);
+                world->setBlockAndMetadataWithNotify(i, j + 1, k, Block::doublePlant->blockID, 8);
+            }
+            --itemstack->stackSize;
+        }
+        return true;
+    }
+    // Java 1.7.10 BlockDoublePlant.fertilize: sunflower, lilac, rose bush and peony drop a copy;
+    // the double grass and large fern (2, 3) cannot be fertilized.
+    if (Block::doublePlant != nullptr && blockId == Block::doublePlant->blockID) {
+        int y = j;
+        if ((world->getBlockMetadata(i, j, k) & 8) != 0 && world->getBlockId(i, j - 1, k) == blockId) {
+            y = j - 1; // func_149885_e reads the type from the bottom half
+        }
+        const int type = world->getBlockMetadata(i, y, k) & 7;
+        if (type == 2 || type == 3) {
+            return false;
+        }
+        if (!world->multiplayerWorld) {
+            // dropBlockAsItem with the bare type = one ItemStack(double_plant, 1, type).
+            Block::doublePlant->dropBlockAsItem(world, i, j, k, type, 0);
+            --itemstack->stackSize;
+        }
+        return true;
+    }
     if (blockId != Block::grass->blockID) {
         return false;
     }
 
     if (!world->multiplayerWorld) {
         --itemstack->stackSize;
+        // Java 1.7.10 BlockGrass.fertilize: 128 tries with the world random; 7 in 8 place grass
+        // (only where it can stay), else the biome's flower. BiomeGenBase.func_150572_a gives
+        // dandelion 2/3, poppy 1/3; the biome-specific choices (plains, flower forest, swamp)
+        // live in Decorate1710 with world generation and are not used here.
+        Random &rand = world->rand;
         for (int attempt = 0; attempt < 128; ++attempt) {
             int x = i;
             int y = j + 1;
             int z = k;
             bool valid = true;
             for (int step = 0; step < attempt / 16; ++step) {
-                x = JavaArithmetic::intAdd(x, itemRand.nextIntDifference(3));
-                const int yDirection = itemRand.nextInt(3) - 1;
-                const int yScale = itemRand.nextInt(3);
-                y += yDirection * yScale / 2;
-                z = JavaArithmetic::intAdd(z, itemRand.nextIntDifference(3));
+                x += rand.nextInt(3) - 1;
+                const int yDirection = rand.nextInt(3) - 1;
+                y += yDirection * rand.nextInt(3) / 2;
+                z += rand.nextInt(3) - 1;
                 if (world->getBlockId(x, y - 1, z) != Block::grass->blockID || world->isBlockNormalCube(x, y, z)) {
                     valid = false;
                     break;
@@ -165,12 +204,15 @@ bool ItemDye::applyBonemeal(ItemStack* itemstack, World* world, int i, int j, in
             if (!valid || world->getBlockId(x, y, z) != 0) {
                 continue;
             }
-            if (itemRand.nextInt(10) != 0) {
-                world->setBlockAndMetadataWithNotify(x, y, z, Block::tallGrass->blockID, 1);
-            } else if (itemRand.nextInt(3) != 0) {
-                world->setBlockWithNotify(x, y, z, Block::plantYellow->blockID);
+            if (rand.nextInt(8) != 0) {
+                if (Block::tallGrass->canBlockStay(world, x, y, z)) {
+                    world->setBlockAndMetadataWithNotify(x, y, z, Block::tallGrass->blockID, 1);
+                }
             } else {
-                world->setBlockWithNotify(x, y, z, Block::plantRed->blockID);
+                Block *flower = rand.nextInt(3) > 0 ? Block::plantYellow : Block::plantRed;
+                if (flower->canBlockStay(world, x, y, z)) {
+                    world->setBlockWithNotify(x, y, z, flower->blockID);
+                }
             }
         }
     }
