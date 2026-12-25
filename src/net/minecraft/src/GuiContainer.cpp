@@ -1,3 +1,4 @@
+#include "platform/XboxFrameSlots.h"
 #include "GuiContainer.h"
 #include "mods/ModManager.h"
 #include "java/String.h"
@@ -132,7 +133,9 @@ void GuiContainer::initGui()
 
 void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 {
+	XBOX_FRAME_SLOT_BEGIN(xboxGuiBackground);
 	drawDefaultBackground();
+	XBOX_FRAME_SLOT_END(4, xboxGuiBackground);
 	int_t guiX = guiLeft;
 	int_t guiY = guiTop;
 
@@ -236,7 +239,9 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	}
 #endif
 
+	XBOX_FRAME_SLOT_BEGIN(xboxGuiLayer);
 	drawGuiContainerBackgroundLayer(partialTick);
+	XBOX_FRAME_SLOT_END(4, xboxGuiLayer);
 
 	// Match Java 1.5.2 GuiContainer.drawScreen(): draw controlList buttons
 	// (e.g. GuiBeacon power/confirm/cancel buttons, GuiMerchant arrows) after
@@ -268,6 +273,7 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
 
 	Slot *hoveredSlot = nullptr;
+	XBOX_FRAME_SLOT_BEGIN(xboxGuiItems);
 	for (int_t i = 0; i < (int_t)inventorySlots->slots.size(); i++)
 	{
 		Slot *slot = inventorySlots->slots[i];
@@ -332,6 +338,8 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	}
 #endif
 
+	XBOX_FRAME_SLOT_END(5, xboxGuiItems);
+	XBOX_FRAME_SLOT_BEGIN(xboxGuiForeground);
 	renderDisable(RenderCapability::RescaleNormal);
 	RenderHelper::disableStandardItemLighting();
 	renderDisable(RenderCapability::Lighting);
@@ -407,6 +415,7 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 	renderDisable(RenderCapability::Lighting);
 	renderDisable(RenderCapability::DepthTest);
 	drawPlatformCursor(mouseX, mouseY, 400.0f);
+	XBOX_FRAME_SLOT_END(6, xboxGuiForeground);
 
 	renderEnable(RenderCapability::Lighting);
 	renderEnable(RenderCapability::DepthTest);
