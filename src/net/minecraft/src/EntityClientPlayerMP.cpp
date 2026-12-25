@@ -127,7 +127,10 @@ void EntityClientPlayerMP::sendMotionUpdatesInner()
 			input->vehicleX = ridingEntity->posX;
 			input->vehicleY = ridingEntity->boundingBox != nullptr ? ridingEntity->boundingBox->minY : ridingEntity->posY;
 			input->vehicleZ = ridingEntity->posZ;
-			input->vehicleYaw = ridingEntity->rotationYaw;
+			// The boat keeps the 1.6.4 yaw; Vehicle Move wants the 1.9+ one (EntityBoat.h).
+			input->vehicleYaw = dynamic_cast<EntityBoat *>(ridingEntity) != nullptr
+				? EntityBoat::modernYawFromLegacy(ridingEntity->rotationYaw)
+				: ridingEntity->rotationYaw;
 			input->vehiclePitch = ridingEntity->rotationPitch;
 			input->vehicleOnGround = ridingEntity->onGround;
 		}

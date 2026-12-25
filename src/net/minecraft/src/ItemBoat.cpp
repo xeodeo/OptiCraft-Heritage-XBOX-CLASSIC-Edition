@@ -69,6 +69,10 @@ ItemStack* ItemBoat::onItemRightClick(ItemStack* itemstack, World* world, Entity
                 j--;
             }
             EntityBoat *boat = new EntityBoat(world, (float)i + 0.5f, (float)j + 1.0f, (float)k + 0.5f);
+            // Java 1.16.5 BoatItem: the boat faces where the player looks
+            // (boat.yRot = player.yRot), stored in the 1.6.4 yaw (see EntityBoat.h).
+            boat->rotationYaw = EntityBoat::legacyYawFromModern(entityplayer->rotationYaw);
+            boat->prevRotationYaw = boat->rotationYaw;
             if (!world->entityJoinedWorld(boat))
                 delete boat;
         }

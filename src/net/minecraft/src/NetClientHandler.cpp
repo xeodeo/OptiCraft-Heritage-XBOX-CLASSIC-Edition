@@ -497,6 +497,10 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
         {
             entity->rotationPitch = static_cast<float>(packet->pitch * 360) / 256.0f;
             entity->rotationYaw = static_cast<float>(packet->yaw * 360) / 256.0f;
+            // A 1.9+ server sends the modern boat yaw, 90 degrees off the 1.6.4 one
+            // the boat keeps (EntityBoat.h); later packets go through setPositionAndRotation2.
+            if (packet->type == 1 && Packet::clientDrivesVehicle())
+                entity->rotationYaw = EntityBoat::legacyYawFromModern(entity->rotationYaw);
         }
 
         const std::vector<Entity *> parts = entity->getParts();
@@ -1348,6 +1352,20 @@ void NetClientHandler::handleAttachEntity(Packet39AttachEntity* packet)
     if (entity == nullptr)
     {
         return;
+    }
+    
+    // 1.9+ servers (translator) send the whole passenger list each time, so the
+    // modern boat's two seats are filled in order and someone already aboard is
+    // left alone (mountEntity on the same vehicle would get him off). A 1.6.4
+    // server has one rider per vehicle: the old path below.
+    if (EntityBoat *boat = dynamic_cast<EntityBoat *>(vehicle))
+    {
+        if (Packet::clientDrivesVehicle())
+        {
+            if (entity->ridingEntity != boat && !boat->addPassenger(entity))
+                entity->mountEntity(vehicle);
+            return;
+        }
     }
     
     entity->mountEntity(vehicle);
