@@ -1,6 +1,9 @@
 #include "BiomeGenBase.h"
 
 #include "BiomeDecorator.h"
+#include "Biome1710.h"
+#include <cstring>
+#include <string>
 
 #include "BiomeGenBeach.h"
 #include "BiomeGenHills.h"
@@ -405,12 +408,66 @@ void BiomeGenBase::initialize()
     warpedForest = new BiomeGenNether1165(3);
     basaltDeltas = new BiomeGenNether1165(4);
 
+    register1710Biomes();
+}
+
+void BiomeGenBase::register1710Biomes()
+{
+    // The 1.7.10 terrain reads its numbers straight from Biome1710 (Terrain1710.cpp); these
+    // objects carry the same values for everything else the engine asks a biome (rain, snow,
+    // colours, name, top/filler for the decorators). Classes without a port yet borrow the
+    // closest one: Savanna -> Plains, Mesa -> Desert, Stone Beach -> Beach (top stone).
+    // BiomeGenBase.java:30-115 (registry) and :540-560 (mutations).
+    for (int_t id = 0; id < BIOME_REGISTRY_SIZE; ++id)
+    {
+        const Biome1710::Info *info = Biome1710::get(id);
+        if (info == nullptr || id == Biome1710::HELL || id == Biome1710::SKY)
+            continue;
+        if (id == 161)
+        {
+            // BiomeGenBase.java:557: slot 161 holds the Mega Spruce Taiga object (biomeID 160).
+            biomeList[161] = biomeList[160];
+            continue;
+        }
+        BiomeGenBase *biome = biomeList[id];
+        if (biome == nullptr)
+        {
+            const Biome1710::Info *cls = info->base >= 0 && std::strcmp(info->instanceClass, "BiomeGenSavanna$Mutated") != 0
+                ? Biome1710::get(info->base) : info;
+            const std::string c = cls->instanceClass;
+            if (c == "BiomeGenJungle") biome = new BiomeGenJungle();
+            else if (c == "BiomeGenTaiga") biome = new BiomeGenTaiga();
+            else if (c.compare(0, 14, "BiomeGenForest") == 0) biome = new BiomeGenForest();
+            else if (c == "BiomeGenHills") biome = new BiomeGenHills();
+            else if (c == "BiomeGenDesert" || c == "BiomeGenMesa") biome = new BiomeGenDesert();
+            else if (c == "BiomeGenSnow") biome = new BiomeGenSnow();
+            else if (c == "BiomeGenSwamp") biome = new BiomeGenSwamp();
+            else if (c == "BiomeGenOcean") biome = new BiomeGenOcean();
+            else if (c == "BiomeGenRiver") biome = new BiomeGenRiver();
+            else if (c == "BiomeGenBeach" || c == "BiomeGenStoneBeach") biome = new BiomeGenBeach();
+            else if (c == "BiomeGenMushroomIsland") biome = new BiomeGenMushroomIsland();
+            else biome = new BiomeGenPlains(); // BiomeGenPlains, BiomeGenSavanna(+$Mutated)
+            biome->registerBiome(id);
+        }
+        biome->setColor(info->color)->setBiomeName(std::string(info->name));
+        biome->setTemperatureRainfall(info->temperature, info->rainfall);
+        biome->setMinMaxHeight(info->minHeight, info->maxHeight);
+        biome->enableSnow = info->enableSnow;
+        biome->enableRain = info->enableRain;
+        biome->topBlock = static_cast<byte_t>(info->topBlock);
+        biome->fillerBlock = static_cast<byte_t>(info->fillerBlock);
+        biome->waterColorMultiplier = info->waterColor;
+    }
 }
 
 void BiomeGenBase::cleanup()
 {
     for (int_t i = 0; i < BIOME_REGISTRY_SIZE; ++i)
     {
+        // One object can sit in two slots (1.7.10: 160 and 161); delete it once.
+        for (int_t j = i + 1; j < BIOME_REGISTRY_SIZE; ++j)
+            if (biomeList[j] == biomeList[i])
+                biomeList[j] = nullptr;
         delete biomeList[i];
         biomeList[i] = nullptr;
     }

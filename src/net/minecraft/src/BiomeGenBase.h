@@ -53,6 +53,9 @@ public:
 
     static void initialize();
     static void cleanup();
+    // Java 1.7.10 biomes 23-39 and the M variants (id + 128), and the 1.7.10 values for 0-22,
+    // from Biome1710Table.inc. Called by initialize().
+    static void register1710Biomes();
 
     virtual WorldGenerator *getRandomWorldGenForTrees(Random &random);
     void releaseWorldGenForTrees(WorldGenerator *generator);
