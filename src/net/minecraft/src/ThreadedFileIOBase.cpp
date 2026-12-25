@@ -26,6 +26,12 @@ ThreadedFileIOBase::~ThreadedFileIOBase()
 		worker.join();
 }
 
+bool ThreadedFileIOBase::isBusy()
+{
+	std::lock_guard<std::mutex> guard(queueMutex);
+	return activeTask != nullptr || !threadedIOQueue.empty();
+}
+
 void ThreadedFileIOBase::run()
 {
 	for (;;)

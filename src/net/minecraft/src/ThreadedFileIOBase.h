@@ -23,6 +23,10 @@ public:
 	void queueIO(IThreadedFileIO *task);
 	void waitForFinish();
 	void cancelTask(IThreadedFileIO *task);
+	// True while a write is queued or running. A game thread that sleeps then
+	// hands the CPU to this (normal priority) thread for as long as the write
+	// takes, not for the 1 ms it asked for.
+	bool isBusy();
 
 private:
 	ThreadedFileIOBase();
