@@ -11,6 +11,8 @@ class GuiCommandBlock : public GuiScreen
 {
 public:
 	explicit GuiCommandBlock(TileEntityCommandBlock *tile);
+	// Java 1.7.10 GuiCommandBlock(CommandBlockLogic) for the command block minecart.
+	explicit GuiCommandBlock(class EntityMinecartCommandBlock *cart);
 	~GuiCommandBlock() override;
 
 	void initGui() override;
@@ -26,6 +28,7 @@ protected:
 private:
 	GuiTextField *commandTextField;
 	TileEntityCommandBlock *commandBlock;
+	class EntityMinecartCommandBlock *commandCart = nullptr;
 	GuiButton *doneBtn;
 	GuiButton *cancelBtn;
 };

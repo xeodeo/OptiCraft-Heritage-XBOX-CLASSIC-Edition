@@ -40,6 +40,7 @@
 #include "EntityMinecartFurnace.h"
 #include "EntityMinecartTNT.h"
 #include "EntityMinecartHopper.h"
+#include "EntityMinecartCommandBlock.h"
 #include "EntityMinecartMobSpawner.h"
 #include "EntityOcelot.h"
 #include "EntityMob.h"
@@ -251,6 +252,8 @@ static struct EntityListInit
         EntityList::addMapping<EntityMinecartTNT>("MinecartTNT", 45);
         EntityList::addMapping<EntityMinecartHopper>("MinecartHopper", 46);
         EntityList::addMapping<EntityMinecartMobSpawner>("MinecartSpawner", 47);
+        // Java 1.7.10 EntityList.java:~70.
+        EntityList::addMapping<EntityMinecartCommandBlock>("MinecartCommandBlock", 40);
         EntityList::addMapping<EntityBoat>("Boat", 41);
 
         // 1.5.2 Mobs: Bat, Witch
