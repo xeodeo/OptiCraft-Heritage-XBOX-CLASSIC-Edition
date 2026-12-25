@@ -52,7 +52,10 @@ set(XBOX_TITLE_NAME "OptiCraft by xeodeo" CACHE STRING "Title name embedded in t
 # 1.6.4 shares the title id (so E:\\TDATA\\FFFF4F43: worlds, options, servers, skins, packs) with
 # 1.2.5 and 1.5.2 (user 15-12: "incluso la config y todo"). Like Java, a world stays openable both
 # ways: 1.6.4 also writes the old short "Health"; a 1.5.2 client sees 1.6.4-only blocks as unknown ids.
-set(XBOX_TITLE_ID "0xFFFF4F43" CACHE STRING "Test title ID embedded in the XBE ('OC')")
+# 1.7.10 (port1710): its own title id (E:\\TDATA\\FFFF4F47) and launcher folder OptiCraft\\1.7.10.
+# The same seed gives different terrain in 1.7.10 (new GenLayer chain and terrain noise), so a world
+# opened by both builds would get seams between old and new chunks, as in Java.
+set(XBOX_TITLE_ID "0xFFFF4F47" CACHE STRING "Test title ID embedded in the XBE ('OC')")
 set(XBOX_STACK_SIZE "0x40000" CACHE STRING "Main thread stack size")
 set(XBOX_NETLOG_HOST "" CACHE STRING
     "Debug: also send every log line over UDP (port 9999) to this PC IPv4 address; empty = off")
@@ -145,7 +148,7 @@ endif()
 # --- Target -------------------------------------------------------------------
 # Build stamp (version, time, commit) regenerated at every build; see
 # cmake/xbox_build_stamp.cmake and src/xbox/system/XboxBuildStamp.h.
-set(XBOX_VERSION_LABEL "1.6.4" CACHE STRING "Game version shown in the build stamp")
+set(XBOX_VERSION_LABEL "1.7.10" CACHE STRING "Game version shown in the build stamp")
 set(_xbox_stamp_cpp "${CMAKE_BINARY_DIR}/generated/XboxBuildStamp.cpp")
 if(NOT XBOX_LAUNCHER)
     file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/generated")
