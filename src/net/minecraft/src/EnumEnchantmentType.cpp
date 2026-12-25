@@ -4,6 +4,7 @@
 #include "ItemArmor.h"
 #include "ItemBow.h"
 #include "ItemCrossbow.h"
+#include "ItemFishingRod.h"
 #include "ItemSword.h"
 #include "ItemTool.h"
 
@@ -36,5 +37,7 @@ bool EnumEnchantmentTypeHelper::canEnchantItem(EnumEnchantmentType type, Item *i
         return type == EnumEnchantmentType::bow;
     if (dynamic_cast<ItemCrossbow *>(item) != nullptr)
         return type == EnumEnchantmentType::crossbow;
+    if (dynamic_cast<ItemFishingRod *>(item) != nullptr)
+        return type == EnumEnchantmentType::fishing_rod;
     return false;
 }

@@ -2,6 +2,8 @@
 
 #include "Enchantment.h"
 #include "EnchantmentData.h"
+#include "EnchantmentHelper.h"
+#include "Item.h"
 #include "EnumRarity.h"
 #include "ItemStack.h"
 #include "MathHelper.h"
@@ -150,16 +152,12 @@ WeightedRandomChestContent ItemEnchantedBook::func_92114_b(Random &random)
 
 WeightedRandomChestContent ItemEnchantedBook::func_92112_a(Random &random, int minCount, int maxCount, int weight)
 {
+    // Java 1.7.10 ItemEnchantedBook.func_92112_a: a plain book enchanted as if at level 30
+    // (EnchantmentHelper.addRandomEnchantment), so chest books can carry several enchantments.
+    // 1.6.4 picked one book enchantment and a level; the draw count differs, which shifted the
+    // world-gen RNG after every dungeon chest.
     Enchantment::initEnchantments();
-    if (Enchantment::field_92090_c.empty())
-    {
-        ItemStack fallback(this->itemID, 1, 0);
-        return WeightedRandomChestContent(fallback, minCount, maxCount, weight);
-    }
-
-    Enchantment *ench = Enchantment::field_92090_c[static_cast<size_t>(random.nextInt(static_cast<int_t>(Enchantment::field_92090_c.size())))];
-    ItemStack stack(this->itemID, 1, 0);
-    int_t lvl = MathHelper::getRandomIntegerInRange(random, ench->getMinLevel(), ench->getMaxLevel());
-    func_92115_a(&stack, EnchantmentData(ench, lvl));
+    ItemStack stack(Item::book->shiftedIndex, 1, 0);
+    EnchantmentHelper::addRandomEnchantment(random, &stack, 30);
     return WeightedRandomChestContent(stack, minCount, maxCount, weight);
 }

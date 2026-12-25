@@ -72,7 +72,9 @@ bool BlockMushroom::canBlockStay(World *world, int_t i, int_t j, int_t k)
 		return false;
 
 	int_t blockBelow = world->getBlockId(i, j - 1, k);
+	// 1.7.10 also lets mushrooms stand on podzol in any light (BlockMushroom.java 1.7.10:69-71).
 	return blockBelow == Block::mycelium->blockID ||
+	       (blockBelow == Block::dirt->blockID && world->getBlockMetadata(i, j - 1, k) == 2) ||
 	       (world->getFullBlockLightValue(i, j, k) < 13 && canThisPlantGrowOnThisBlockID(blockBelow));
 }
 

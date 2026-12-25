@@ -56,6 +56,9 @@ public:
     static Enchantment *punch;
     static Enchantment *flame;
     static Enchantment *infinity;
+    // Java 1.7.10 Enchantment.field_151370_z / field_151369_A (ids 61, 62).
+    static Enchantment *luckOfTheSea;
+    static Enchantment *lure;
 
     const int effectId;
     EnumEnchantmentType type;

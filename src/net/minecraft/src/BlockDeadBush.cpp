@@ -15,7 +15,9 @@ BlockDeadBush::BlockDeadBush(int_t i, int_t j) : BlockFlower(i, j, Material::vin
 
 bool BlockDeadBush::canThisPlantGrowOnThisBlockID(int_t i)
 {
-    return i == Block::sand->blockID;
+    // 1.7.10: also hardened clay (172), stained clay (159) and dirt (BlockDeadBush.java 1.7.10:21-23),
+    // which is what puts dead bushes on Mesa terracotta.
+    return i == Block::sand->blockID || i == 172 || i == 159 || i == Block::dirt->blockID;
 }
 
 int_t BlockDeadBush::getBlockTextureFromSideAndMetadata(int_t i, int_t j)

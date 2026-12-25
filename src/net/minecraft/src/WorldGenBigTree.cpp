@@ -8,6 +8,8 @@
 #include "MathHelper.h"
 #include "Block.h"
 #include "World.h"
+#include "Material.h"
+#include "WorldGen1710.h"
 
 const byte_t WorldGenBigTree::field_882_a[6] = { 2, 0, 0, 1, 2, 1 };
 
@@ -33,6 +35,26 @@ static BigTreeGenReal treeCos(BigTreeGenReal value) { return JavaMath::cos(value
 WorldGenBigTree::WorldGenBigTree()
     : WorldGenBigTree(false)
 {
+}
+
+WorldGenBigTree::WorldGenBigTree(bool notify, bool java1710)
+    : WorldGenBigTree(notify)
+{
+	rules1710 = java1710;
+}
+
+bool WorldGenBigTree::leafCanReplace(int_t blockId) const
+{
+	if (!rules1710)
+		return Block::treeReplaceableLookup[blockId];
+	// func_150529_a (1.7.10:120): material air or leaves.
+	Block *b = blockId > 0 ? Block::blocksList[blockId] : nullptr;
+	return b == nullptr || b->blockMaterial == Material::air || b->blockMaterial == Material::leaves;
+}
+
+bool WorldGenBigTree::lineCanPass(int_t blockId) const
+{
+	return rules1710 ? Gen1710::treeCanReplace(blockId) : Block::treeReplaceableLookup[blockId];
 }
 
 WorldGenBigTree::WorldGenBigTree(bool notify)
@@ -138,7 +160,7 @@ void WorldGenBigTree::placeLeafCircle(int_t i, int_t j, int_t k, float f, byte_t
 			{
 				ai1[byte2] = JavaArithmetic::intAdd(ai[byte2], l1);
 				int_t i2 = worldObj->getBlockId(ai1[0], ai1[1], ai1[2]);
-				if (!Block::treeReplaceableLookup[i2])
+				if (!leafCanReplace(i2))
 				{
 					l1++;
 				}
@@ -293,7 +315,7 @@ int_t WorldGenBigTree::checkBlockLine(std::array<int_t, 3> ai, std::array<int_t,
 		ai3[byte1] = treeFloor(static_cast<BigTreeGenReal>(ai[byte1]) + static_cast<BigTreeGenReal>(j) * d);
 		ai3[byte2] = treeFloor(static_cast<BigTreeGenReal>(ai[byte2]) + static_cast<BigTreeGenReal>(j) * d1);
 		int_t l = worldObj->getBlockId(ai3[0], ai3[1], ai3[2]);
-		if (!Block::treeReplaceableLookup[l])
+		if (!lineCanPass(l))
 			break;
 		j = JavaArithmetic::intAdd(j, byte3);
 	} while (true);
@@ -307,7 +329,7 @@ bool WorldGenBigTree::validTreeLocation()
 	std::array<int_t, 3> ai = { basePos[0], basePos[1], basePos[2] };
 	std::array<int_t, 3> ai1 = { basePos[0], JavaArithmetic::intSub(JavaArithmetic::intAdd(basePos[1], field_878_e), 1), basePos[2] };
 	int_t i = worldObj->getBlockId(basePos[0], JavaArithmetic::intSub(basePos[1], 1), basePos[2]);
-	if (i != 2 && i != 3)
+	if (i != 2 && i != 3 && !(rules1710 && i == Block::tilledField->blockID))
 		return false;
 	int_t j = checkBlockLine(ai, ai1);
 	if (j == -1)

@@ -1,7 +1,9 @@
 #include "EnchantmentLootBonus.h"
 EnchantmentLootBonus::EnchantmentLootBonus(int id, int weight, EnumEnchantmentType typeValue) : Enchantment(id, weight, typeValue)
 {
-    setName(typeValue == EnumEnchantmentType::digger ? "lootBonusDigger" : "lootBonus");
+    // Java 1.7.10 EnchantmentLootBonus: the fishing rod one is Luck of the Sea.
+    setName(typeValue == EnumEnchantmentType::digger ? "lootBonusDigger"
+        : typeValue == EnumEnchantmentType::fishing_rod ? "lootBonusFishing" : "lootBonus");
 }
 int EnchantmentLootBonus::getMinEnchantability(int level) const { return 15 + (level - 1) * 9; }
 int EnchantmentLootBonus::getMaxEnchantability(int level) const { return Enchantment::getMinEnchantability(level) + 50; }
