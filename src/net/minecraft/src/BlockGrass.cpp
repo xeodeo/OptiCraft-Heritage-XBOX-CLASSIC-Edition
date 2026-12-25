@@ -74,7 +74,9 @@ void BlockGrass::updateTick(World *world, int_t i, int_t j, int_t k, Random &ran
 			int_t y = j + random.nextInt(5) - 3;
 			int_t z = k + random.nextInt(3) - 1;
 			int_t above = world->getBlockId(x, y + 1, z);
-			if (world->getBlockId(x, y, z) == Block::dirt->blockID &&
+			// Java 1.7.10 BlockGrass.updateTick: only plain dirt (metadata 0)
+			// turns to grass; coarse dirt and podzol stay.
+			if (world->getBlockId(x, y, z) == Block::dirt->blockID && world->getBlockMetadata(x, y, z) == 0 &&
 			    world->getBlockLightValue(x, y + 1, z) >= 4 &&
 			    Block::lightOpacity[above] <= 2)
 			{

@@ -161,6 +161,14 @@ void ItemStack::readFromNBT(NBTTagCompound* nbttagcompound) {
     if (java164 >= 0) {
         itemID = java164 >> 4;
         itemDamage = java164 & 0xf;
+    } else if (itemID >= NewFeatures::STAIR_DISPLAY_FIRST_ID &&
+               itemID < NewFeatures::STAIR_DISPLAY_FIRST_ID + NewFeatures::STAIR_DISPLAY_COUNT) {
+        // 1.7.10: NewFeatures acacia/dark oak stairs items -> Java 163/164.
+        const int stairJava = NewFeatures::java164ForStairItem(itemID, itemDamage);
+        if (stairJava >= 0) {
+            itemID = stairJava >> 4;
+            itemDamage = 0;
+        }
     }
     delete stackTagCompound;
     stackTagCompound = nullptr;

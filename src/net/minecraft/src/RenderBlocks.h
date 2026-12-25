@@ -135,6 +135,7 @@ public:
 	bool renderBlockLadder(Block *block, int_t i, int_t j, int_t k);
 	bool renderCrossedSquares(Block *block, int_t i, int_t j, int_t k);
 	bool renderBlockReed(Block *block, int_t i, int_t j, int_t k);
+	bool renderBlockDoublePlant(Block *block, int_t i, int_t j, int_t k);
 	bool renderBlockCrops(Block *block, int_t i, int_t j, int_t k);
 	bool renderBlockStem(Block *block, int_t i, int_t j, int_t k);
 	bool renderBlockPane(Block *block, int_t i, int_t j, int_t k);
@@ -168,6 +169,7 @@ public:
 	void renderBlockStemBig(Block *block, int_t metadata, int_t direction, double height, double x, double y, double z);
 	void renderTorchAtAngle(Block *block, tess_coord_t d, tess_coord_t d1, tess_coord_t d2, tess_coord_t d3, tess_coord_t d4);
 	void renderCrossedSquares(Block *block, int_t i, tess_coord_t d, tess_coord_t d1, tess_coord_t d2);
+	void drawCrossedTile(Tessellator *tessellator, int_t tile, tess_coord_t d, tess_coord_t d1, tess_coord_t d2);
 	void drawCrossedSquares(Block *block, int_t i, double d, double d1, double d2) { renderCrossedSquares(block, i, d, d1, d2); }
 	// Renombrado de func_1245_b: renderiza cultivos cruzados (crops)
 	void renderCropsCrossed(Block *block, int_t i, tess_coord_t d, tess_coord_t d1, tess_coord_t d2);
@@ -175,7 +177,7 @@ public:
 	bool renderBlockFluids(Block *block, int_t i, int_t j, int_t k);
 	// Renombrado de func_1224_a: calcula altura de fluido
 	float getFluidHeight(int_t i, int_t j, int_t k, Material *material);
-	void renderBlockFallingSand(Block *block, World *world, int_t i, int_t j, int_t k);
+	void renderBlockFallingSand(Block *block, World *world, int_t i, int_t j, int_t k, int_t metadata = 0);
 	bool renderStandardBlock(Block *block, int_t i, int_t j, int_t k);
 	bool renderStandardBlockWithAmbientOcclusion(Block *block, int_t i, int_t j, int_t k, float f, float f1, float f2);
 	bool renderStandardBlockWithColorMultiplier(Block *block, int_t i, int_t j, int_t k, float f, float f1, float f2);

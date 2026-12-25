@@ -13,6 +13,7 @@ EntityDiggingFX::EntityDiggingFX(World *world, double d, double d1, double d2,
 {
 	field_32001_o = 0;
 	field_4082_a = block;
+	blockMetadata = j;
 	// From erluza 997144c6: NewFeatures coloured beds sample their tile in the bed atlas.
 	particleTextureIndex = NewFeatures::isBedBlock(block->blockID)
 		? NewFeatures::bedParticleTile(block->blockID)
@@ -39,7 +40,7 @@ EntityDiggingFX *EntityDiggingFX::applyColourMultiplier(int_t i, int_t j, int_t 
 int_t EntityDiggingFX::getFXLayer()
 {
 	// Java 1.6.4 blocks: their particle cells are in /blocks164.png (layer 8).
-	if (field_4082_a != nullptr && Blocks164::textureId() > 0 && Blocks164::usesAtlas(field_4082_a))
+	if (field_4082_a != nullptr && Blocks164::textureId() > 0 && Blocks164::usesAtlasFor(field_4082_a, blockMetadata))
 		return 8;
 	if (field_4082_a != nullptr && NewFeatures::available())
 	{

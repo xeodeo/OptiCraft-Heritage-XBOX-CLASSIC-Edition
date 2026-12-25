@@ -26,4 +26,7 @@ public:
 private:
 	Block *field_4082_a;
 	int_t  field_32001_o;
+	// Metadata of the broken block: Java 1.7.10 metadata on /blocks164.png
+	// (podzol, red sand...) take their particles from that atlas.
+	int_t  blockMetadata = 0;
 };

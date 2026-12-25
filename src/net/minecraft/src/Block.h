@@ -199,6 +199,10 @@ public:
 	virtual int_t getComparatorInputOverride(World *world, int_t x, int_t y, int_t z, int_t side);
 	virtual const char *getItemIconName() const { return nullptr; }
 	virtual const char *getTextureFile() const { return "/terrain.png"; }
+	// Java 1.7.10: true when this metadata draws from /blocks164.png although
+	// the block's other metadata use getTextureFile(). Only asked for blocks
+	// registered with Blocks164::markMetaBlock.
+	virtual bool usesBlocks164Meta(int_t metadata) const { (void)metadata; return false; }
 	virtual TileEntity *getBlockEntity();
 
 	static bool isAssociatedBlockID(int_t blockId, int_t otherBlockId);
@@ -410,6 +414,15 @@ public:
 	static Block *carpet;        // 171
 	static Block *hardenedClay;  // 172
 	static Block *coalBlock;     // 173
+	// Java 1.7.10 (Blocks1710.h); 95 replaces the 1.2-1.6 locked chest.
+	static Block *stainedGlass; // 95
+	static Block *stainedGlassPane; // 160
+	static Block *leaves2; // 161
+	static Block *wood2; // 162
+	static Block *stairsWoodAcacia; // 163
+	static Block *stairsWoodDarkOak; // 164
+	static Block *icePacked; // 174
+	static Block *doublePlant; // 175
 	// From erluza 997144c6: optional 26.3 NewFeatures ore/netherite blocks.
 	static Block *oreCopper;
 	static Block *ancientDebris;

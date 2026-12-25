@@ -18,6 +18,7 @@ public:
 	int_t onBlockPlaced(World *world, int_t i, int_t j, int_t k, int_t side, float hitX, float hitY, float hitZ, int_t metadata);
 	int_t getBlockTextureFromSideAndMetadata(int_t i, int_t j) override;
 	static int_t limitToValidMetadata(int_t metadata) { return metadata & 3; }
+	bool usesBlocks164Meta(int_t metadata) const override { return (metadata & 3) != 0; }
 	void getSubBlocks(int_t id, CreativeTabs *tab, std::vector<ItemStack *> &list) override;
 
 protected:

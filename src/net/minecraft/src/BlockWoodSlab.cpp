@@ -4,7 +4,7 @@
 #include "ItemStack.h"
 #include "Material.h"
 
-const char *const BlockWoodSlab::woodType[4] = {"oak", "spruce", "birch", "jungle"};
+const char *const BlockWoodSlab::woodType[6] = {"oak", "spruce", "birch", "jungle", "acacia", "big_oak"};
 
 BlockWoodSlab::BlockWoodSlab(int_t id, bool isDouble)
 	: BlockHalfSlab(id, isDouble, Material::wood)
@@ -31,7 +31,7 @@ int_t BlockWoodSlab::idDropped(int_t i, Random &random)
 std::string BlockWoodSlab::getFullSlabName(int_t metadata)
 {
 	int_t damage = metadata & 7;
-	if (damage < 0 || damage >= 4)
+	if (damage < 0 || damage >= 6)
 	{
 		damage = 0;
 	}
@@ -48,7 +48,7 @@ void BlockWoodSlab::getSubBlocks(int_t id, CreativeTabs *tab, std::vector<ItemSt
 	(void)tab;
 	if (Block::woodDoubleSlab != nullptr && id != Block::woodDoubleSlab->blockID)
 	{
-		for (int_t i = 0; i < 4; ++i)
+		for (int_t i = 0; i < 6; ++i)
 		{
 			list.push_back(new ItemStack(id, 1, i));
 		}

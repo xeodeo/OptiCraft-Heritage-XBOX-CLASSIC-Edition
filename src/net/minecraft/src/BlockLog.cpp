@@ -5,6 +5,7 @@
 #include "Block.h"
 #include "EntityPlayer.h"
 #include "BlockLeaves.h"
+#include "Blocks164.h"
 
 BlockLog::BlockLog(int_t i) : Block(i, Material::wood)
 {
@@ -36,7 +37,7 @@ void BlockLog::onBlockRemoval(World *world, int_t i, int_t j, int_t k)
 				for (int_t k1 = -byte0; k1 <= byte0; k1++)
 				{
 					int_t l1 = world->getBlockId(i + i1, j + j1, k + k1);
-					if (l1 != Block::leaves->blockID) continue;
+					if (!BlockLeaves::isLeavesId(l1)) continue;
 					int_t i2 = world->getBlockMetadata(i + i1, j + j1, k + k1);
 					if ((i2 & 8) == 0)
 					{
@@ -85,11 +86,17 @@ int_t BlockLog::getBlockTextureFromSideAndMetadata(int_t i, int_t j)
 	    (dir == 4 && (i == 5 || i == 4)) ||
 	    (dir == 8 && (i == 2 || i == 3)))
 	{
+		if (type == 1) return Blocks164::CELL_LOG_SPRUCE_TOP;
+		if (type == 2) return Blocks164::CELL_LOG_BIRCH_TOP;
+		if (type == 3) return Blocks164::CELL_LOG_JUNGLE_TOP;
 		return 21;
 	}
-	if (type == 1) return 116;
-	if (type == 2) return 117;
-	if (type == 3) return 153;
+	// Java 1.7.10 BlockOldLog: spruce, birch and jungle have their own end
+	// grain (log_<type>_top), so those three moved whole to /blocks164.png
+	// (usesBlocks164Meta) with their bark; oak stays on terrain.png 20/21.
+	if (type == 1) return Blocks164::CELL_LOG_SPRUCE;
+	if (type == 2) return Blocks164::CELL_LOG_BIRCH;
+	if (type == 3) return Blocks164::CELL_LOG_JUNGLE;
 	return 20;
 }
 

@@ -44,6 +44,11 @@ int_t BlockLeaves::colorMultiplier(IBlockAccess *iblockaccess, int_t i, int_t j,
 	int_t metadata = iblockaccess->getBlockMetadata(i, j, k);
 	if ((metadata & 3) == 1) return ColorizerFoliage::getFoliageColorPine();
 	if ((metadata & 3) == 2) return ColorizerFoliage::getFoliageColorBirch();
+	return biomeFoliageColor(iblockaccess, i, k);
+}
+
+int_t BlockLeaves::biomeFoliageColor(IBlockAccess *iblockaccess, int_t i, int_t k)
+{
 	if (!Config::isSmoothBiomes())
 		return iblockaccess->getBiomeGenForCoords(i, k)->getBiomeFoliageColor();
 	int_t red = 0;
@@ -75,7 +80,7 @@ void BlockLeaves::onBlockRemoval(World *world, int_t i, int_t j, int_t k)
 				for (int_t l1 = -l; l1 <= l; l1++)
 				{
 					int_t i2 = world->getBlockId(JavaArithmetic::intAdd(i, j1), JavaArithmetic::intAdd(j, k1), JavaArithmetic::intAdd(k, l1));
-					if (i2 == Block::leaves->blockID)
+					if (isLeavesId(i2))
 					{
 						int_t j2 = world->getBlockMetadata(JavaArithmetic::intAdd(i, j1), JavaArithmetic::intAdd(j, k1), JavaArithmetic::intAdd(k, l1));
 						world->setBlockMetadata(JavaArithmetic::intAdd(i, j1), JavaArithmetic::intAdd(j, k1), JavaArithmetic::intAdd(k, l1), j2 | 8);
@@ -110,9 +115,9 @@ void BlockLeaves::updateTick(World *world, int_t i, int_t j, int_t k, Random &ra
 					for (int_t i3 = -byte0; i3 <= byte0; i3++)
 					{
 						int_t k3 = world->getBlockId(JavaArithmetic::intAdd(i, l1), JavaArithmetic::intAdd(j, k2), JavaArithmetic::intAdd(k, i3));
-						if (k3 == Block::wood->blockID)
+						if (sustainsLeaves(k3))
 							adjacentTreeBlocks[(l1 + k1) * j1 + (k2 + k1) * byte1 + (i3 + k1)] = 0;
-						else if (k3 == Block::leaves->blockID)
+						else if (isLeavesId(k3))
 							adjacentTreeBlocks[(l1 + k1) * j1 + (k2 + k1) * byte1 + (i3 + k1)] = -2;
 						else
 							adjacentTreeBlocks[(l1 + k1) * j1 + (k2 + k1) * byte1 + (i3 + k1)] = -1;
@@ -189,7 +194,7 @@ void BlockLeaves::dropBlockAsItemWithChance(World *world, int_t i, int_t j, int_
 	(void)f;
 	if (world->multiplayerWorld)
 		return;
-	int_t chance = (l & 3) == 3 ? 40 : 20;
+	int_t chance = saplingChance(l);
 	if (fortune > 0)
 	{
 		chance -= 2 << fortune;
@@ -208,7 +213,7 @@ void BlockLeaves::dropBlockAsItemWithChance(World *world, int_t i, int_t j, int_
 		if (chance < 40)
 			chance = 40;
 	}
-	if ((l & 3) == 0 && world->rand.nextInt(chance) == 0)
+	if (dropsApple(l) && world->rand.nextInt(chance) == 0)
 		dropBlockAsItem_do(world, i, j, k, new ItemStack(Item::appleRed, 1, 0));
 }
 
@@ -218,7 +223,7 @@ void BlockLeaves::harvestBlock(World *world, EntityPlayer *entityplayer, int_t i
 	    entityplayer->getCurrentEquippedItem()->itemID == Item::shears->shiftedIndex)
 	{
 		entityplayer->addStat(StatList::mineBlockStatArray[blockID], 1);
-		dropBlockAsItem_do(world, i, j, k, new ItemStack(Block::leaves->blockID, 1, l & 3));
+		dropBlockAsItem_do(world, i, j, k, new ItemStack(blockID, 1, l & 3));
 	}
 	else
 	{
@@ -227,6 +232,16 @@ void BlockLeaves::harvestBlock(World *world, EntityPlayer *entityplayer, int_t i
 }
 
 int_t BlockLeaves::damageDropped(int_t i) { return i & 3; }
+
+bool BlockLeaves::sustainsLeaves(int_t blockId)
+{
+	return blockId == Block::wood->blockID || (Block::wood2 != nullptr && blockId == Block::wood2->blockID);
+}
+
+bool BlockLeaves::isLeavesId(int_t blockId)
+{
+	return blockId == Block::leaves->blockID || (Block::leaves2 != nullptr && blockId == Block::leaves2->blockID);
+}
 
 ItemStack *BlockLeaves::createStackedBlock(int_t metadata)
 {

@@ -137,6 +137,10 @@ bool BlockPane::canThisPaneConnectToThisBlockID(int_t id) const
 	}
 	// Mojang 1.16.5 IronBarsBlock.attachsTo also takes BlockTags.WALLS; only
 	// the 1.16.5 walls (NewFeatures worlds) use it, so 1.5.2 worlds are unchanged.
+	// Java 1.7.10 BlockPane.canPaneConnectToBlock: also stained glass and any
+	// pane (iron bars, glass and stained panes join each other).
 	return opaqueCubeLookup[id] || id == blockID || (glass != nullptr && id == glass->blockID) ||
+		(stainedGlass != nullptr && id == stainedGlass->blockID) ||
+		(blocksList[id] != nullptr && dynamic_cast<BlockPane *>(blocksList[id]) != nullptr) ||
 		(blocksList[id] != nullptr && dynamic_cast<NewFeatureWall *>(blocksList[id]) != nullptr);
 }

@@ -16,6 +16,8 @@
 #include "Block.h"
 #include "NewFeatures.h"
 #include "Blocks164.h"
+#include "Blocks1710.h"
+#include <cmath>
 #include "NewFeature1165Blocks.h"
 #include "BlockBed.h"
 #include "BlockDoor.h"
@@ -829,6 +831,10 @@ bool RenderBlocks::renderBlockByRenderType(Block *block, int_t i, int_t j, int_t
 	if (l == 18)
 	{
 		return renderBlockPane(block, i, j, k);
+	}
+	if (l == 40)
+	{
+		return renderBlockDoublePlant(block, i, j, k);
 	}
 	if (l == 19)
 	{
@@ -2399,6 +2405,88 @@ bool RenderBlocks::renderBlockReed(Block *block, int_t i, int_t j, int_t k)
 	return renderCrossedSquares(block, i, j, k);
 }
 
+// Java 1.7.10 RenderBlocks.renderBlockDoublePlant (RenderBlocks.java 1.7.10:3415-3489):
+// a crossed sprite per half, shifted by a position hash, plus the sunflower's
+// tilted head (front and back) on the upper half.
+bool RenderBlocks::renderBlockDoublePlant(Block *block, int_t i, int_t j, int_t k)
+{
+	BlockDoublePlant *plant = static_cast<BlockDoublePlant *>(block);
+	Tessellator *tessellator = &Tessellator::instance;
+	tessellator->setBrightness(block->getMixedBrightnessForBlock(blockAccess, i, j, k));
+	const int_t color = block->colorMultiplier(blockAccess, i, j, k);
+	float f1 = (float)(color >> 16 & 0xff) / 255.0f;
+	float f2 = (float)(color >> 8 & 0xff) / 255.0f;
+	float f3 = (float)(color & 0xff) / 255.0f;
+	if (EntityRenderer::anaglyphEnabled)
+	{
+		const float f4 = (f1 * 30.0f + f2 * 59.0f + f3 * 11.0f) / 100.0f;
+		const float f5 = (f1 * 30.0f + f2 * 70.0f) / 100.0f;
+		const float f6 = (f1 * 30.0f + f3 * 70.0f) / 100.0f;
+		f1 = f4;
+		f2 = f5;
+		f3 = f6;
+	}
+	tessellator->setColorOpaque_F(f1, f2, f3);
+	// var58 = (long)(x * 3129871) ^ (long)z * 116129781L, then var58^2 * 42317861 + var58 * 11:
+	// the int product wraps first, then the long math wraps, as in Java.
+	const int_t xTerm = JavaArithmetic::intFromBits(static_cast<uint_t>(i) * 0x2fc20fu);
+	const ulong_t initialBits = static_cast<ulong_t>(static_cast<long_t>(xTerm))
+	                          ^ static_cast<ulong_t>(static_cast<long_t>(k)) * 0x6ebfff5ULL;
+	const ulong_t hashBits = initialBits * initialBits * 0x285b825ULL + initialBits * 11ULL;
+	const long_t hash = JavaArithmetic::longFromBits(hashBits);
+	tess_coord_t x = (tess_coord_t)i;
+	const tess_coord_t y = (tess_coord_t)j;
+	tess_coord_t z = (tess_coord_t)k;
+	x += (tess_coord_t)(((double)((float)(hash >> 16 & 15LL) / 15.0f) - 0.5) * 0.3);
+	z += (tess_coord_t)(((double)((float)(hash >> 24 & 15LL) / 15.0f) - 0.5) * 0.3);
+
+	const int_t metadata = accessGetBlockMetadata(i, j, k);
+	const bool top = BlockDoublePlant::isTop(metadata);
+	int_t type = 0;
+	if (top)
+	{
+		if (accessGetBlockId(i, j - 1, k) != block->blockID)
+			return false;
+		type = BlockDoublePlant::typeOf(accessGetBlockMetadata(i, j - 1, k));
+	}
+	else
+	{
+		type = BlockDoublePlant::typeOf(metadata);
+	}
+	(void)plant;
+
+	if (overrideBlockTexture < 0 && Blocks164::textureId() > 0)
+		tessellator = Tessellator::instance.getSubTessellator(Blocks164::textureId());
+	const int_t tile = overrideBlockTexture >= 0 ? overrideBlockTexture : BlockDoublePlant::halfTexture(top, type);
+	drawCrossedTile(tessellator, tile, x, y, z);
+	if (top && type == 0 && overrideBlockTexture < 0)
+	{
+		const double angle = std::cos((double)hash * 0.8) * 3.141592653589793 * 0.1;
+		const double c = std::cos(angle);
+		const double s = std::sin(angle);
+		const double a1x = 0.5 + 0.3 * c - 0.5 * s, a1z = 0.5 + 0.5 * c + 0.3 * s;
+		const double a2x = 0.5 + 0.3 * c + 0.5 * s, a2z = 0.5 + -0.5 * c + 0.3 * s;
+		const double b1x = 0.5 + -0.05 * c + 0.5 * s, b1z = 0.5 + -0.5 * c + -0.05 * s;
+		const double b2x = 0.5 + -0.05 * c - 0.5 * s, b2z = 0.5 + 0.5 * c + -0.05 * s;
+		const int_t front = Blocks164::CELL_SUNFLOWER_FRONT;
+		const int_t back = Blocks164::CELL_SUNFLOWER_BACK;
+		const tess_coord_t fu0 = (float)((front & 0xf) << 4) / 256.0f, fu1 = ((float)((front & 0xf) << 4) + 15.99f) / 256.0f;
+		const tess_coord_t fv0 = (float)(front & 0xf0) / 256.0f, fv1 = ((float)(front & 0xf0) + 15.99f) / 256.0f;
+		const tess_coord_t bu0 = (float)((back & 0xf) << 4) / 256.0f, bu1 = ((float)((back & 0xf) << 4) + 15.99f) / 256.0f;
+		const tess_coord_t bv0 = (float)(back & 0xf0) / 256.0f, bv1 = ((float)(back & 0xf0) + 15.99f) / 256.0f;
+		const tess_coord_t y1 = y + 1.0f;
+		tessellator->addVertexWithUV(x + (tess_coord_t)b1x, y1, z + (tess_coord_t)b1z, fu0, fv1);
+		tessellator->addVertexWithUV(x + (tess_coord_t)b2x, y1, z + (tess_coord_t)b2z, fu1, fv1);
+		tessellator->addVertexWithUV(x + (tess_coord_t)a1x, y, z + (tess_coord_t)a1z, fu1, fv0);
+		tessellator->addVertexWithUV(x + (tess_coord_t)a2x, y, z + (tess_coord_t)a2z, fu0, fv0);
+		tessellator->addVertexWithUV(x + (tess_coord_t)b2x, y1, z + (tess_coord_t)b2z, bu0, bv1);
+		tessellator->addVertexWithUV(x + (tess_coord_t)b1x, y1, z + (tess_coord_t)b1z, bu1, bv1);
+		tessellator->addVertexWithUV(x + (tess_coord_t)a2x, y, z + (tess_coord_t)a2z, bu1, bv0);
+		tessellator->addVertexWithUV(x + (tess_coord_t)a1x, y, z + (tess_coord_t)a1z, bu0, bv0);
+	}
+	return true;
+}
+
 
 bool RenderBlocks::renderBlockCrops(Block *block, int_t i, int_t j, int_t k)
 {
@@ -2477,11 +2565,22 @@ void RenderBlocks::renderCrossedSquares(Block *block, int_t i, tess_coord_t d, t
 		if (texId > 0)
 			tessellator = Tessellator::instance.getSubTessellator(texId);
 	}
+	// Java 1.6.4/1.7.10 plants on /blocks164.png (new saplings and flowers).
+	// Only in the world: items bind their atlas themselves and draw the main
+	// tessellator (blockAccess is null there).
+	if (overrideBlockTexture < 0 && blockAccess != nullptr && Blocks164::textureId() > 0 &&
+		Blocks164::usesAtlasFor(block, i))
+		tessellator = Tessellator::instance.getSubTessellator(Blocks164::textureId());
 	int_t j = block->getBlockTextureFromSideAndMetadata(0, i);
 	if (overrideBlockTexture >= 0)
 	{
 		j = overrideBlockTexture;
 	}
+	drawCrossedTile(tessellator, j, d, d1, d2);
+}
+
+void RenderBlocks::drawCrossedTile(Tessellator *tessellator, int_t j, tess_coord_t d, tess_coord_t d1, tess_coord_t d2)
+{
 	int_t k = (j & 0xf) << 4;
 	int_t l = j & 0xf0;
 	tess_coord_t d3 = (float)k / 256.0f;
@@ -2807,21 +2906,33 @@ float RenderBlocks::getFluidHeight(int_t i, int_t j, int_t k, Material *material
 	return 1.0f - f / (float)l;
 }
 
-void RenderBlocks::renderBlockFallingSand(Block *block, World *world, int_t i, int_t j, int_t k)
+void RenderBlocks::renderBlockFallingSand(Block *block, World *world, int_t i, int_t j, int_t k, int_t metadata)
 {
+	// Java 1.6.4+ renders the falling block with its metadata (red sand). The
+	// faces are passed as overrideBlockTexture so resolveFaceTexture never
+	// sends them to a chunk texture group: the caller binds the atlas and this
+	// draws the main tessellator.
+	const int_t savedOverride = overrideBlockTexture;
 	Tessellator *tessellator = &Tessellator::instance;
 	tessellator->startDrawingQuads();
 	tessellator->setBrightness(block->getMixedBrightnessForBlock(world, i, j, k));
 	tessellator->setColorOpaque_F(0.5f, 0.5f, 0.5f);
-	renderBottomFace(block, -0.5, -0.5, -0.5, block->getBlockTextureFromSide(0));
+	overrideBlockTexture = block->getBlockTextureFromSideAndMetadata(0, metadata);
+	renderBottomFace(block, -0.5, -0.5, -0.5, overrideBlockTexture);
 	tessellator->setColorOpaque_F(1.0f, 1.0f, 1.0f);
-	renderTopFace(block, -0.5, -0.5, -0.5, block->getBlockTextureFromSide(1));
+	overrideBlockTexture = block->getBlockTextureFromSideAndMetadata(1, metadata);
+	renderTopFace(block, -0.5, -0.5, -0.5, overrideBlockTexture);
 	tessellator->setColorOpaque_F(0.8f, 0.8f, 0.8f);
-	renderEastFace(block, -0.5, -0.5, -0.5, block->getBlockTextureFromSide(2));
-	renderWestFace(block, -0.5, -0.5, -0.5, block->getBlockTextureFromSide(3));
+	overrideBlockTexture = block->getBlockTextureFromSideAndMetadata(2, metadata);
+	renderEastFace(block, -0.5, -0.5, -0.5, overrideBlockTexture);
+	overrideBlockTexture = block->getBlockTextureFromSideAndMetadata(3, metadata);
+	renderWestFace(block, -0.5, -0.5, -0.5, overrideBlockTexture);
 	tessellator->setColorOpaque_F(0.6f, 0.6f, 0.6f);
-	renderNorthFace(block, -0.5, -0.5, -0.5, block->getBlockTextureFromSide(4));
-	renderSouthFace(block, -0.5, -0.5, -0.5, block->getBlockTextureFromSide(5));
+	overrideBlockTexture = block->getBlockTextureFromSideAndMetadata(4, metadata);
+	renderNorthFace(block, -0.5, -0.5, -0.5, overrideBlockTexture);
+	overrideBlockTexture = block->getBlockTextureFromSideAndMetadata(5, metadata);
+	renderSouthFace(block, -0.5, -0.5, -0.5, overrideBlockTexture);
+	overrideBlockTexture = savedOverride;
 	tessellator->draw();
 }
 
@@ -4173,6 +4284,11 @@ Tessellator *RenderBlocks::resolveFaceTexture(Block *block, int_t side, int_t x,
 	// Java 1.6.4 blocks (stained clay, hay...) draw from /blocks164.png: their
 	// own texture group in the chunk mesh, like the NewFeatures atlases below.
 	if (Blocks164::textureId() > 0 && Blocks164::usesAtlas(block))
+		return Tessellator::instance.getSubTessellator(Blocks164::textureId());
+	// Java 1.7.10 metadata of old blocks (podzol, red sand, acacia planks...).
+	// Only marked blocks pay for the metadata read.
+	if (Blocks164::textureId() > 0 && Blocks164::hasMetaCells(block->blockID) &&
+		block->usesBlocks164Meta(blockAccess->getBlockMetadata(x, y, z)))
 		return Tessellator::instance.getSubTessellator(Blocks164::textureId());
 
 	// From erluza 997144c6: route NewFeatures blocks through sub-tessellator texture groups.

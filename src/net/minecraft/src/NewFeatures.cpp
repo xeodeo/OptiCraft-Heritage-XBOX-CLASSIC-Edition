@@ -1,4 +1,5 @@
 #include "NewFeatures.h"
+#include "Blocks164.h"
 
 #include <algorithm>
 #include <cstring>
@@ -121,6 +122,19 @@ int s_skippedFor164 = 0;
 // Stained clay metadata is the wool colour order (BlockColored, 0 = white).
 int java164ForKey(const char *key)
 {
+    // Java 1.7.10 (buzon-xbox 227): the blocks it made vanilla. Stairs keep
+    // their saved facing (remapSectionToJava164); logs/leaves had no axis or
+    // decay bits in NewFeatures, so their metadata is just the type.
+    static const struct { const char *key; int packed; } k1710[] = {
+        {"acacia_log", 162 << 4 | 0}, {"dark_oak_log", 162 << 4 | 1},
+        {"acacia_leaves", 161 << 4 | 0}, {"dark_oak_leaves", 161 << 4 | 1},
+        {"acacia_planks", 5 << 4 | 4}, {"dark_oak_planks", 5 << 4 | 5},
+        {"acacia_stairs", 163 << 4}, {"dark_oak_stairs", 164 << 4},
+        {"coarse_dirt", 3 << 4 | 1}, {"podzol", 3 << 4 | 2}, {"red_sand", 12 << 4 | 1},
+    };
+    for (const auto &e : k1710)
+        if (std::strcmp(key, e.key) == 0)
+            return e.packed;
     if (std::strcmp(key, "hay_block") == 0)
         return 170 << 4; // Java BlockHay; NewFeatures hay had no axis, so meta 0 (upright)
     if (std::strcmp(key, "coal_block") == 0)
@@ -131,16 +145,22 @@ int java164ForKey(const char *key)
         "white", "orange", "magenta", "light_blue", "yellow", "lime", "pink", "gray",
         "light_gray", "cyan", "purple", "blue", "brown", "green", "red", "black",
     };
-    static const char kSuffix[] = "_terracotta";
+    // <colour>_terracotta -> 159 stained clay; 1.7.10 <colour>_stained_glass -> 95.
+    static const struct { const char *suffix; int blockId; } kColoured[] = {
+        {"_terracotta", 159}, {"_stained_glass", 95},
+    };
     const std::size_t len = std::strlen(key);
-    const std::size_t suffixLen = sizeof(kSuffix) - 1;
-    if (len <= suffixLen || std::strcmp(key + len - suffixLen, kSuffix) != 0)
-        return -1;
-    for (int m = 0; m < 16; ++m)
+    for (const auto &c : kColoured)
     {
-        const std::size_t colourLen = std::strlen(kColours[m]);
-        if (colourLen == len - suffixLen && std::strncmp(key, kColours[m], colourLen) == 0)
-            return 159 << 4 | m;
+        const std::size_t suffixLen = std::strlen(c.suffix);
+        if (len <= suffixLen || std::strcmp(key + len - suffixLen, c.suffix) != 0)
+            continue;
+        for (int m = 0; m < 16; ++m)
+        {
+            const std::size_t colourLen = std::strlen(kColours[m]);
+            if (colourLen == len - suffixLen && std::strncmp(key, kColours[m], colourLen) == 0)
+                return c.blockId << 4 | m;
+        }
     }
     return -1; // glazed terracotta and the rest stay NewFeatures
 }
@@ -640,6 +660,19 @@ void registerBlocks()
     protocol::g_remapNativePacked = &remapPackedToJava164;
 }
 
+int java164ForStairItem(int itemId, int damage)
+{
+    // A saved StairDisplay item (display block id + variant) whose stair Java
+    // now owns: the matching def's Java block (1.7.10 acacia/dark oak stairs).
+    for (int i = 0; i < kNewFeatureDefCount; ++i)
+    {
+        const NewFeatureDef &def = kNewFeatureDefs[i];
+        if (def.kind == 7 && def.variant == damage && mapErluzaStairDisplayId(def.itemId) == itemId)
+            return java164ForKey(def.key);
+    }
+    return -1;
+}
+
 int java164Replacement(int blockId)
 {
     const int idx = blockId - DEF_FIRST_BLOCK_ID;
@@ -664,8 +697,13 @@ void remapSectionToJava164(std::vector<byte_t> &blocks, std::vector<byte_t> &add
             continue;
         blocks[i] = static_cast<byte_t>(java >> 4);
         add[half] = static_cast<byte_t>(static_cast<std::uint8_t>(add[half]) & (0xf0 >> shift));
+        int newMeta = java & 0xf;
+        // 1.7.10 acacia/dark oak stairs: NewFeatures stairs used BlockStairs'
+        // metadata (facing + upside down), keep it.
+        if ((java >> 4) == 163 || (java >> 4) == 164)
+            newMeta = (static_cast<std::uint8_t>(meta[half]) >> shift) & 0xf;
         meta[half] = static_cast<byte_t>((static_cast<std::uint8_t>(meta[half]) & (0xf0 >> shift)) |
-                                         ((java & 0xf) << shift));
+                                         (newMeta << shift));
     }
 }
 
@@ -900,6 +938,14 @@ ItemStack *nfStack(const char *key, int count, bool ingredient)
     }
     if (Item *item = findCraftItem(key))
         return new ItemStack(item, count, 0);
+    // 1.6.4: a key Java now owns. As an ingredient it is the Java block with
+    // its colour (stained clay -> glazed terracotta in the furnace still
+    // works); as a result it is dropped, because the Java recipe already makes
+    // it (Blocks164: 9 wheat, 9 coal, clay in the furnace, clay + dye). Checked
+    // before the stairs below: 1.7.10 owns the acacia/dark oak stairs.
+    const int java164 = java164ForKey(key);
+    if (java164 >= 0)
+        return ingredient ? new ItemStack(java164 >> 4, count, java164 & 0xf) : nullptr;
     for (int i = 0; i < kNewFeatureDefCount; ++i)
     {
         const NewFeatureDef &def = kNewFeatureDefs[i];
@@ -908,13 +954,6 @@ ItemStack *nfStack(const char *key, int count, bool ingredient)
         // Stairs are carried as a StairDisplay item + variant damage.
         return new ItemStack(mapErluzaStairDisplayId(def.itemId), count, def.variant);
     }
-    // 1.6.4: a key Java now owns. As an ingredient it is the Java block with
-    // its colour (stained clay -> glazed terracotta in the furnace still
-    // works); as a result it is dropped, because the Java recipe already makes
-    // it (Blocks164: 9 wheat, 9 coal, clay in the furnace, clay + dye).
-    const int java164 = java164ForKey(key);
-    if (java164 >= 0)
-        return ingredient ? new ItemStack(java164 >> 4, count, java164 & 0xf) : nullptr;
     Block *block = findBlockByKey(key);
     if (block == nullptr)
         return nullptr;
@@ -1158,10 +1197,12 @@ int signTextureForBlock(int blockID)
     return s_signTextureIds[def->variant];
 }
 
-int textureForBlock(RenderEngine *engine, Block *block)
+int textureForBlock(RenderEngine *engine, Block *block, int metadata)
 {
     if (block == nullptr)
         return -1;
+    if (metadata >= 0 && engine != nullptr && Blocks164::usesAtlasFor(block, metadata))
+        return engine->getTexture(Blocks164::ATLAS_FILE);
     if (isNewFeatureBlock(block->blockID))
     {
         if (available())
@@ -1280,6 +1321,9 @@ const NewFeatureDef *stairDefForDisplay(int displayBlockId, int damage, int *out
         {
             const NewFeatureDef &def = kNewFeatureDefs[i];
             if (def.kind != 7)
+                continue;
+            // Stairs Java now owns (1.7.10 acacia/dark oak) are not offered.
+            if (java164ForKey(def.key) >= 0)
                 continue;
             const int mappedDisplay = mapErluzaStairDisplayId(def.itemId);
             const int slot = mappedDisplay - NewFeatures::STAIR_DISPLAY_FIRST_ID;

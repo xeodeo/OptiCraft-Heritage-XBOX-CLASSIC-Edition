@@ -50,7 +50,9 @@ void BlockMycelium::updateTick(World *world, int_t x, int_t y, int_t z, Random &
         const int_t spreadY = y + random.nextInt(5) - 3;
         const int_t spreadZ = z + random.nextInt(3) - 1;
         const int_t spreadAboveId = world->getBlockId(spreadX, spreadY + 1, spreadZ);
+        // Java 1.7.10 BlockMycelium.updateTick: plain dirt (metadata 0) only.
         if (world->getBlockId(spreadX, spreadY, spreadZ) == Block::dirt->blockID &&
+            world->getBlockMetadata(spreadX, spreadY, spreadZ) == 0 &&
             world->getBlockLightValue(spreadX, spreadY + 1, spreadZ) >= 4 &&
             Block::lightOpacity[spreadAboveId] <= 2)
         {

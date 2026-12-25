@@ -122,7 +122,9 @@ int entityTextureId(int which);
 int craftItemId(const char *key);
 int armorTextureForRenderIndex(int renderIndex, bool leggings);
 int signTextureForBlock(int blockID);
-int textureForBlock(RenderEngine *engine, Block *block);
+// metadata >= 0: a Java 1.7.10 metadata drawn from /blocks164.png binds that
+// atlas (Blocks164::usesAtlasFor), e.g. the podzol or acacia planks item.
+int textureForBlock(RenderEngine *engine, Block *block, int metadata = -1);
 int textureForItem(RenderEngine *engine, Item *item);
 const std::vector<Block *> &blocks();
 Block *findBlockByKey(const char *key);
@@ -139,6 +141,8 @@ Block *findBlockByKey(const char *key);
 // Returns (javaId << 4) | javaMeta, or -1 when the id stays as it is. Valid
 // after registerBlocks() (it fills the table on the main thread at startup).
 int java164Replacement(int blockId);
+// StairDisplay item (id, damage) -> Java (id << 4 | meta) for stairs Java owns, or -1.
+int java164ForStairItem(int itemId, int damage);
 // In place on one Anvil section (Blocks / Add / Data arrays, 4096 entries).
 // Only sections with an Add array can hold ids above 255, so callers skip the
 // rest and the common case costs nothing.

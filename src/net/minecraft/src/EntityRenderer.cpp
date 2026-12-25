@@ -1268,6 +1268,7 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
     RenderBlocks::fancyGrass = Config::isGrassFancy() || Config::isBetterGrassFancy();
     if (Block::leaves != nullptr)
         Block::leaves->setGraphicsLevel(Config::isTreesFancy());
+        if (Block::leaves2 != nullptr) static_cast<BlockLeaves *>(Block::leaves2)->setGraphicsLevel(Config::isTreesFancy());
 
     World *settingsWorld = mc->theWorld;
     if (settingsWorld != nullptr)

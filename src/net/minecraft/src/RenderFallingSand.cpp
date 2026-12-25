@@ -1,6 +1,7 @@
 #include "RenderFallingSand.h"
 #include "EntityFallingSand.h"
 #include "Block.h"
+#include "Blocks164.h"
 #include "BlockAnvil.h"
 #include "World.h"
 #include "MathHelper.h"
@@ -16,8 +17,9 @@ void RenderFallingSand::doRenderFallingSand(EntityFallingSand* entityfallingsand
     (void)f1;
     renderPushMatrix();
     renderTranslate((float)d, (float)d1, (float)d2);
-    loadTexture("/terrain.png");
     Block* block = Block::blocksList[entityfallingsand->blockID];
+    // Red sand (1.7.10 sand metadata 1) falls with its /blocks164.png picture.
+    loadTexture(Blocks164::usesAtlasFor(block, entityfallingsand->metadata) ? Blocks164::ATLAS_FILE : "/terrain.png");
     World* world = entityfallingsand->worldObj;
     const int_t blockX = MathHelper::floor_double(entityfallingsand->posX);
     const int_t blockY = MathHelper::floor_double(entityfallingsand->posY);
@@ -49,7 +51,7 @@ void RenderFallingSand::doRenderFallingSand(EntityFallingSand* entityfallingsand
     }
     else
     {
-        renderBlocks->renderBlockFallingSand(block, world, blockX, blockY, blockZ);
+        renderBlocks->renderBlockFallingSand(block, world, blockX, blockY, blockZ, entityfallingsand->metadata);
     }
     renderEnable(RenderCapability::Lighting);
     renderPopMatrix();

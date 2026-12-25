@@ -1,3 +1,4 @@
+#include "Blocks164.h"
 #include "RenderBlocks.h"
 #include "BlockTripWire.h"
 #include "MathHelper.h"
@@ -531,7 +532,11 @@ bool RenderBlocks::renderBlockPane(Block *block, int_t var2, int_t var3, int_t v
     BlockPane *var1 = static_cast<BlockPane *>(block);
 
     int_t var5 = blockAccess->getHeight();
-    Tessellator &var6 = Tessellator::instance;
+    // Java 1.7.10 stained panes draw from /blocks164.png: the whole pane goes
+    // to that texture group (the break overlay stays on terrain.png).
+    Tessellator &var6 = (overrideBlockTexture < 0 && Blocks164::textureId() > 0 && Blocks164::usesAtlas(block))
+        ? *Tessellator::instance.getSubTessellator(Blocks164::textureId())
+        : Tessellator::instance;
     bool connected = block == Block::thinGlass && ConnectedTextures::isConnectedGlassPanes();
     Tessellator *paneFront = &var6;
     var6.setBrightness(var1->getMixedBrightnessForBlock(blockAccess, var2, var3, var4));
@@ -562,7 +567,7 @@ bool RenderBlocks::renderBlockPane(Block *block, int_t var2, int_t var3, int_t v
     } else {
     	var68 = accessGetBlockMetadata(var2, var3, var4);
     	var65 = var1->getBlockTextureFromSideAndMetadata(0, var68);
-    	var67 = var1->getSideTextureIndex();
+    	var67 = var1->getSideTextureForMeta(var68);
 		if (connected)
 		{
 			const int_t ctmTexture = ConnectedTextures::getCtmTextureId();

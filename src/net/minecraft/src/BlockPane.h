@@ -18,6 +18,8 @@ public:
 	void setBlockBoundsForItemRender() override;
 	void setBlockBoundsBasedOnState(IBlockAccess *iblockaccess, int_t x, int_t y, int_t z) override;
 	int_t getSideTextureIndex() const;
+	// Pane edge picture for a metadata: 1.7.10 stained panes colour it.
+	virtual int_t getSideTextureForMeta(int_t metadata) const { (void)metadata; return sideTextureIndex; }
 	bool canThisPaneConnectToThisBlockID(int_t id) const;
 
 private:

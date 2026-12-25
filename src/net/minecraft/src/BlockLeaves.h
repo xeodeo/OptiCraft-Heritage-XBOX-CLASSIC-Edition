@@ -29,10 +29,20 @@ public:
 	void getSubBlocks(int_t id, CreativeTabs *tab, std::vector<ItemStack *> &list) override;
 	void setGraphicsLevel(bool flag);
 	void onEntityWalking(World *world, int_t i, int_t j, int_t k, Entity *entity) override;
+	// 1.7.10: log2 holds leaves up and leaves2 counts as leaves
+	// (BlockLeaves.updateTick 1.7.10:98-99, BlockLog.breakBlock :43).
+	static bool sustainsLeaves(int_t blockId);
+	static bool isLeavesId(int_t blockId);
 
 protected:
 	int_t damageDropped(int_t i) override;
 	ItemStack *createStackedBlock(int_t metadata) override;
+	// Java 1.7.10 BlockLeaves.func_150124_c / func_150123_b: BlockOldLeaf drops
+	// apples from oak and saplings 1/40 from jungle; BlockNewLeaf overrides.
+	virtual bool dropsApple(int_t metadata) const { return (metadata & 3) == 0; }
+	virtual int_t saplingChance(int_t metadata) const { return (metadata & 3) == 3 ? 40 : 20; }
+	// Biome foliage colour, 3x3 smoothed with OptiFine smooth biomes.
+	int_t biomeFoliageColor(IBlockAccess *iblockaccess, int_t i, int_t k);
 
 private:
 	void removeLeaves(World *world, int_t i, int_t j, int_t k);

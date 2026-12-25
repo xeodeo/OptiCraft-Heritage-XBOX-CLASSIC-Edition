@@ -30,6 +30,9 @@ public:
     int_t getBlockTexture(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k, int_t l) override;
     int_t getBlockTextureFromSideAndMetadata(int_t i, int_t j) override;
     int_t getBlockTextureFromSide(int_t i) override;
+    // Stairs draw the model block's metadata texture: acacia/dark oak (163/164)
+    // follow the planks onto /blocks164.png.
+    bool usesBlocks164Meta(int_t metadata) const override { (void)metadata; return modelBlock->usesBlocks164Meta(modelBlockMetadata); }
     int_t tickRate() override;
     AxisAlignedBB *getSelectedBoundingBoxFromPool(World *world, int_t i, int_t j, int_t k) override;
     void velocityToAddToEntity(World *world, int_t i, int_t j, int_t k, Entity *entity, Vec3D *vec3d) override;

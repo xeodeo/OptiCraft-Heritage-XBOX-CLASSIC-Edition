@@ -490,6 +490,7 @@ void RenderGlobal::changeWorld(World *world)
 void RenderGlobal::loadRenderers()
 {
 	Block::leaves->setGraphicsLevel(Config::isTreesFancy());
+	if (Block::leaves2 != nullptr) static_cast<BlockLeaves *>(Block::leaves2)->setGraphicsLevel(Config::isTreesFancy());
 	renderDistance = mc->gameSettings->renderDistance;
 	worldRenderersToUpdate.clear();
 #if (PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX) && PLATFORM_CENTER_VERTICAL_RENDERERS

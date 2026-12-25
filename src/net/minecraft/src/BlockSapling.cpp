@@ -1,5 +1,6 @@
 #include "BlockSapling.h"
 #include "ItemStack.h"
+#include "Blocks164.h"
 #include "World.h"
 #include "WorldGenTaiga2.h"
 #include "WorldGenForest.h"
@@ -39,7 +40,9 @@ void BlockSapling::markOrGrowMarked(World *world, int_t i, int_t j, int_t k, Ran
 
 int_t BlockSapling::getBlockTextureFromSideAndMetadata(int_t i, int_t j)
 {
-	j &= 3;
+	j &= 7;
+	if (j == 4) return Blocks164::CELL_SAPLING_ACACIA;
+	if (j == 5) return Blocks164::CELL_SAPLING_ROOFED_OAK;
 	if (j == 1) return 63;
 	if (j == 2) return 79;
 	if (j == 3) return 30;
@@ -48,7 +51,11 @@ int_t BlockSapling::getBlockTextureFromSideAndMetadata(int_t i, int_t j)
 
 void BlockSapling::growTree(World *world, int_t i, int_t j, int_t k, Random &random)
 {
-	const int_t metadata = world->getBlockMetadata(i, j, k) & 3;
+	const int_t metadata = world->getBlockMetadata(i, j, k) & 7;
+	// Acacia and dark oak trees (WorldGenSavannaTree / WorldGenCanopyTree)
+	// come with the 1.7.10 tree generators; until then those saplings wait.
+	if (metadata == 4 || metadata == 5)
+		return;
 	WorldGenerator *generator = nullptr;
 	int_t offsetX = 0;
 	int_t offsetZ = 0;
@@ -129,14 +136,14 @@ void BlockSapling::growTree(World *world, int_t i, int_t j, int_t k, Random &ran
 
 bool BlockSapling::isSameSapling(World *world, int_t i, int_t j, int_t k, int_t metadata)
 {
-	return world->getBlockId(i, j, k) == blockID && (world->getBlockMetadata(i, j, k) & 3) == metadata;
+	return world->getBlockId(i, j, k) == blockID && (world->getBlockMetadata(i, j, k) & 7) == metadata;
 }
 
-int_t BlockSapling::damageDropped(int_t i) { return i & 3; }
+int_t BlockSapling::damageDropped(int_t i) { return i & 7; }
 
 void BlockSapling::getSubBlocks(int_t id, CreativeTabs *tab, std::vector<ItemStack *> &list)
 {
 	(void)tab;
-	for (int_t i = 0; i < 4; ++i)
+	for (int_t i = 0; i < 6; ++i)
 		list.push_back(new ItemStack(id, 1, i));
 }

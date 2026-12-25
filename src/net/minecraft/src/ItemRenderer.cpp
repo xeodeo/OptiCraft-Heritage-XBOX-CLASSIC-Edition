@@ -121,7 +121,7 @@ void ItemRenderer::renderItem(EntityLivingBase* entityliving, ItemStack* itemsta
     if (itemstack->itemID >= 0 && itemstack->itemID < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[itemstack->itemID] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[itemstack->itemID]->getRenderType()) && !hasCustomItemIcon(itemstack->getItem())) {
         // From erluza 997144c6: bind external atlas for NewFeatures 3D blocks in hand.
         Block* block = Block::blocksList[itemstack->itemID];
-        const int blockTexture = NewFeatures::textureForBlock(mc->renderEngine, block);
+        const int blockTexture = NewFeatures::textureForBlock(mc->renderEngine, block, itemstack->getItemDamage());
         renderBindTexture(blockTexture > 0 ? blockTexture : mc->renderEngine->getTexture("/terrain.png"));
         // Java 1.7 RenderItem/ItemRenderer blend blocks drawn as items. Without it the
         // half-transparent texels of pass-1 blocks (stained glass, ice) were written opaque, so
@@ -144,7 +144,7 @@ void ItemRenderer::renderItem(EntityLivingBase* entityliving, ItemStack* itemsta
         if (useCustomTex) {
             renderBindTexture(mc->renderEngine->getTexture(customTex));
         } else if (blockAtlas) {
-            const int blockTexture = NewFeatures::textureForBlock(mc->renderEngine, Block::blocksList[itemstack->itemID]);
+            const int blockTexture = NewFeatures::textureForBlock(mc->renderEngine, Block::blocksList[itemstack->itemID], itemstack->getItemDamage());
             renderBindTexture(blockTexture > 0 ? blockTexture : mc->renderEngine->getTexture("/terrain.png"));
         } else {
             const int itemTexture = NewFeatures::textureForItem(mc->renderEngine, item);
@@ -741,9 +741,10 @@ void ItemRenderer::renderOverlays(float f) {
         int i1 = MathHelper::floor_double(mc->thePlayer->posZ);
         int k1 = mc->theWorld->getBlockId(j, l, i1);
         if (mc->theWorld->isBlockNormalCube(j, l, i1) && k1 >= 0 && k1 < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[k1] != nullptr) {
-            const int blockTex = NewFeatures::textureForBlock(mc->renderEngine, Block::blocksList[k1]);
+            const int insideMeta = mc->theWorld->getBlockMetadata(j, l, i1);
+            const int blockTex = NewFeatures::textureForBlock(mc->renderEngine, Block::blocksList[k1], insideMeta);
             renderBindTexture(blockTex > 0 ? blockTex : mc->renderEngine->getTexture("/terrain.png"));
-            renderInsideOfBlock(f, Block::blocksList[k1]->getBlockTextureFromSide(2));
+            renderInsideOfBlock(f, Block::blocksList[k1]->getBlockTextureFromSideAndMetadata(2, insideMeta));
         } else {
             for (int l1 = 0; l1 < 8; l1++) {
                 float f1 = ((float)((l1 >> 0) % 2) - 0.5f) * mc->thePlayer->width * 0.9f;

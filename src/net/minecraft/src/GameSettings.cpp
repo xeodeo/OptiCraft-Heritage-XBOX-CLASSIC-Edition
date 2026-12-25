@@ -374,6 +374,7 @@ void GameSettings::invalidateChunkMeshes()
     if (mc == nullptr || mc->renderGlobal == nullptr)
         return;
     Block::leaves->setGraphicsLevel(Config::isTreesFancy());
+    if (Block::leaves2 != nullptr) static_cast<BlockLeaves *>(Block::leaves2)->setGraphicsLevel(Config::isTreesFancy());
     mc->renderGlobal->markAllRenderersDirty();
 }
 

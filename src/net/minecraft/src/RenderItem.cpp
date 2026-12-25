@@ -173,7 +173,7 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
         // From erluza 997144c6: bind external atlas for NewFeatures 3D blocks.
         Block* block = Block::blocksList[itemstack->itemID];
         const int blockTexture = NewFeatures::textureForBlock(
-            renderManager != nullptr ? renderManager->renderEngine : nullptr, block);
+            renderManager != nullptr ? renderManager->renderEngine : nullptr, block, itemstack->getItemDamage());
         if (blockTexture > 0)
             renderBindTexture(blockTexture);
         else
@@ -230,7 +230,8 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
             if (!useCustomTex && !item->func_46058_c() && itemstack->itemID >= 0 && itemstack->itemID < Block::BLOCK_REGISTRY_SIZE &&
                 Block::blocksList[itemstack->itemID] != nullptr && Block::blocksList[itemstack->itemID]->getItemIconName() == nullptr) {
                 const int blockTexture = NewFeatures::textureForBlock(
-                    renderManager != nullptr ? renderManager->renderEngine : nullptr, Block::blocksList[itemstack->itemID]);
+                    renderManager != nullptr ? renderManager->renderEngine : nullptr, Block::blocksList[itemstack->itemID],
+                    itemstack->getItemDamage());
                 if (blockTexture > 0)
                     renderBindTexture(blockTexture);
                 else
@@ -309,7 +310,7 @@ void RenderItem::drawItemIntoGui(FontRenderer* fontrenderer, RenderEngine* rende
     if (i >= 0 && i < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[i] != nullptr && RenderBlocks::renderItemIn3d(Block::blocksList[i]->getRenderType()) && !hasCustomItemIcon(item)) {
         int j1 = i;
         Block* block = Block::blocksList[j1];
-        const int blockTexture = NewFeatures::textureForBlock(renderengine, block);
+        const int blockTexture = NewFeatures::textureForBlock(renderengine, block, j);
         renderengine->bindTexture(blockTexture > 0 ? blockTexture : renderengine->getTexture("/terrain.png"));
         renderPushMatrix();
         renderTranslate(l - 2, i1 + 3, -3.0f + zLevel);
@@ -383,7 +384,7 @@ void RenderItem::drawItemIntoGui(FontRenderer* fontrenderer, RenderEngine* rende
             tessellator->draw();
         } else {
             if (i >= 0 && i < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[i] != nullptr && Block::blocksList[i]->getItemIconName() == nullptr) {
-                const int blockTexture = NewFeatures::textureForBlock(renderengine, Block::blocksList[i]);
+                const int blockTexture = NewFeatures::textureForBlock(renderengine, Block::blocksList[i], j);
                 renderengine->bindTexture(blockTexture > 0 ? blockTexture : renderengine->getTexture("/terrain.png"));
             } else {
                 const int itemTexture = NewFeatures::textureForItem(renderengine, item);

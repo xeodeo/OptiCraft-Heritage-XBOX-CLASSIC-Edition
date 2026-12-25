@@ -130,6 +130,7 @@
 #include "ItemCloth.h"
 #include "Block164Cube.h"
 #include "Blocks164.h"
+#include "Blocks1710.h"
 #include "ItemLeaves.h"
 #include "ItemLog.h"
 #include "ItemPiston.h"
@@ -348,6 +349,14 @@ Block *Block::hay = nullptr;
 Block *Block::carpet = nullptr;
 Block *Block::hardenedClay = nullptr;
 Block *Block::coalBlock = nullptr;
+Block *Block::stainedGlass = nullptr;
+Block *Block::stainedGlassPane = nullptr;
+Block *Block::leaves2 = nullptr;
+Block *Block::wood2 = nullptr;
+Block *Block::stairsWoodAcacia = nullptr;
+Block *Block::stairsWoodDarkOak = nullptr;
+Block *Block::icePacked = nullptr;
+Block *Block::doublePlant = nullptr;
 Block *Block::oreCopper = nullptr;
 Block *Block::ancientDebris = nullptr;
 Block *Block::netheriteBlock = nullptr;
@@ -1077,7 +1086,7 @@ void Block::initialize()
 	waterStill = (new BlockStationary(9, Material::water))->setHardness(100.0f)->setLightOpacity(3)->setBlockName("water")->disableStats()->setRequiresSelfNotify();
 	lavaMoving = (new BlockFlowing(10, Material::lava))->setHardness(0.0f)->setLightValue(1.0f)->setLightOpacity(255)->setBlockName("lava")->disableStats()->setRequiresSelfNotify();
 	lavaStill = (new BlockStationary(11, Material::lava))->setHardness(100.0f)->setLightValue(1.0f)->setLightOpacity(255)->setBlockName("lava")->disableStats()->setRequiresSelfNotify();
-	sand = (new BlockSand(12, 18))->setHardness(0.5f)->setStepSound(soundSandFootstep)->setBlockName("sand");
+	sand = (new BlockSand1710(12, 18))->setHardness(0.5f)->setStepSound(soundSandFootstep)->setBlockName("sand");
 	gravel = (new BlockGravel(13, 19))->setHardness(0.6f)->setStepSound(soundGravelFootstep)->setBlockName("gravel");
 	oreGold = (new BlockOre(14, 32))->setHardness(3.0f)->setResistance(5.0f)->setStepSound(soundStoneFootstep)->setBlockName("oreGold");
 	oreIron = (new BlockOre(15, 33))->setHardness(3.0f)->setResistance(5.0f)->setStepSound(soundStoneFootstep)->setBlockName("oreIron");
@@ -1102,8 +1111,8 @@ void Block::initialize()
 	pistonExtension = static_cast<BlockPistonExtension *>((new BlockPistonExtension(34, 107))->setRequiresSelfNotify());
 	cloth = (new BlockCloth())->setHardness(0.8f)->setStepSound(soundClothFootstep)->setBlockName("cloth")->setRequiresSelfNotify();
 	pistonMoving = new BlockPistonMoving(36);
-	plantYellow = static_cast<BlockFlower *>((new BlockFlower(37, 13))->setHardness(0.0f)->setStepSound(soundGrassFootstep)->setBlockName("flower"));
-	plantRed = static_cast<BlockFlower *>((new BlockFlower(38, 12))->setHardness(0.0f)->setStepSound(soundGrassFootstep)->setBlockName("rose"));
+	plantYellow = static_cast<BlockFlower *>((new BlockFlower(37, 13))->setHardness(0.0f)->setStepSound(soundGrassFootstep)->setBlockName("flower1"));
+	plantRed = static_cast<BlockFlower *>((new BlockRedFlower1710(38, 12))->setHardness(0.0f)->setStepSound(soundGrassFootstep)->setBlockName("flower2"));
 	mushroomBrown = static_cast<BlockFlower *>((new BlockMushroom(39, 29))->setHardness(0.0f)->setStepSound(soundGrassFootstep)->setLightValue(0.125f)->setBlockName("mushroom"));
 	mushroomRed = static_cast<BlockFlower *>((new BlockMushroom(40, 28))->setHardness(0.0f)->setStepSound(soundGrassFootstep)->setBlockName("mushroom"));
 	blockGold = (new BlockOreStorage(41, 23))->setHardness(3.0f)->setResistance(10.0f)->setStepSound(soundMetalFootstep)->setBlockName("blockGold");
@@ -1161,7 +1170,9 @@ void Block::initialize()
 	cake = (new BlockCake(92, 121))->setHardness(0.5f)->setStepSound(soundClothFootstep)->setBlockName("cake")->disableStats()->setRequiresSelfNotify();
 	redstoneRepeaterIdle = (new BlockRedstoneRepeater(93, false))->setHardness(0.0f)->setStepSound(soundWoodFootstep)->setBlockName("diode")->disableStats()->setRequiresSelfNotify();
 	redstoneRepeaterActive = (new BlockRedstoneRepeater(94, true))->setHardness(0.0f)->setLightValue(0.625f)->setStepSound(soundWoodFootstep)->setBlockName("diode")->disableStats()->setRequiresSelfNotify();
-	lockedChest = (new BlockLockedChest(95))->setHardness(0.0f)->setLightValue(1.0f)->setStepSound(soundWoodFootstep)->setBlockName("lockedchest")->setTickOnLoad(true)->setRequiresSelfNotify();
+	// Java 1.7.10 gave id 95 to stained glass (the 1.2-1.6 locked chest is gone;
+	// a saved one loads as white stained glass, as in Java).
+	stainedGlass = (new BlockStainedGlass1710(95))->setHardness(0.3f)->setStepSound(soundGlassFootstep)->setBlockName("stainedGlass")->setRequiresSelfNotify();
 	trapdoor = (new BlockTrapDoor(96, Material::wood))->setHardness(3.0f)->setStepSound(soundWoodFootstep)->setBlockName("trapdoor")->disableStats()->setRequiresSelfNotify();
 	silverfish = (new BlockSilverfish(97))->setHardness(12.0f / 16.0f)->setBlockName("monsterStoneEgg");
 	stoneBrick = (new BlockStoneBrick(98))->setHardness(1.5f)->setResistance(10.0f)->setStepSound(soundStoneFootstep)->setBlockName("stonebricksmooth");
@@ -1237,6 +1248,18 @@ void Block::initialize()
 	carpet = (new BlockCarpet(171))->setHardness(0.1f)->setStepSound(soundClothFootstep)->setBlockName("woolCarpet")->setLightOpacity(0)->setRequiresSelfNotify();
 	hardenedClay = (new Block164Cube(172, Blocks164::CELL_HARDENED_CLAY, Material::rock))->setHardness(1.25f)->setResistance(7.0f)->setStepSound(soundStoneFootstep)->setBlockName("clayHardened");
 	coalBlock = (new Block164Cube(173, Blocks164::CELL_COAL_BLOCK, Material::rock))->setHardness(5.0f)->setResistance(10.0f)->setStepSound(soundStoneFootstep)->setBlockName("blockCoal");
+	// Java 1.7.10 Block.registerBlocks (Block.java 1.7.10): hardness, sounds and names as there.
+	stainedGlassPane = (new BlockStainedGlassPane1710(160))->setHardness(0.3f)->setStepSound(soundGlassFootstep)->setBlockName("thinStainedGlass")->setRequiresSelfNotify();
+	leaves2 = (new BlockNewLeaf(161))->setHardness(0.2f)->setLightOpacity(1)->setStepSound(soundGrassFootstep)->setBlockName("leaves")->setRequiresSelfNotify();
+	wood2 = (new BlockNewLog(162))->setHardness(2.0f)->setStepSound(soundWoodFootstep)->setBlockName("log")->setRequiresSelfNotify();
+	stairsWoodAcacia = (new BlockStairs(163, planks, 4))->setBlockName("stairsWoodAcacia")->setRequiresSelfNotify();
+	stairsWoodDarkOak = (new BlockStairs(164, planks, 5))->setBlockName("stairsWoodDarkOak")->setRequiresSelfNotify();
+	icePacked = (new BlockPackedIce(174))->setHardness(0.5f)->setStepSound(soundGlassFootstep)->setBlockName("icePacked");
+	doublePlant = (new BlockDoublePlant(175))->setHardness(0.0f)->setStepSound(soundGrassFootstep)->setBlockName("doublePlant")->setRequiresSelfNotify();
+	// Old blocks with 1.7.10 metadata on /blocks164.png (Blocks164::markMetaBlock).
+	Block *const metaBlocks[] = { dirt, sand, planks, sapling, wood, plantRed, woodSingleSlab, woodDoubleSlab, stairsWoodAcacia, stairsWoodDarkOak };
+	for (Block *metaBlock : metaBlocks)
+		Blocks164::markMetaBlock(metaBlock->blockID);
 
 	Item::itemsList[cloth->blockID] = (new ItemCloth(cloth->blockID - 256))->setItemName("cloth");
 	// Java 1.6.4 Block static {}: stained clay and carpet use ItemCloth (metadata = colour,
@@ -1249,7 +1272,29 @@ void Block::initialize()
 	static const char *const s_stoneBrickTypes[4] = { "default", "mossy", "cracked", "chiseled" };
 	static const char *const s_sandStoneTypes[3] = { "default", "chiseled", "smooth" };
 	Item::itemsList[wood->blockID] = (new ItemMultiTextureTile(wood->blockID - 256, wood, s_woodTypes, 4))->setItemName("log");
-	Item::itemsList[planks->blockID] = (new ItemMultiTextureTile(planks->blockID - 256, planks, s_woodTypes, 4))->setItemName("wood");
+	// Java 1.7.10 item names (ItemMultiTexture with each block's name table).
+	static const char *const s_plankTypes[6] = { "oak", "spruce", "birch", "jungle", "acacia", "big_oak" };
+	static const char *const s_saplingTypes[6] = { "oak", "spruce", "birch", "jungle", "acacia", "roofed_oak" };
+	static const char *const s_dirtTypes[3] = { "default", "default", "podzol" };
+	static const char *const s_sandTypes[2] = { "default", "red" };
+	static const char *const s_redFlowerTypes[9] = { "poppy", "blueOrchid", "allium", "houstonia", "tulipRed", "tulipOrange", "tulipWhite", "tulipPink", "oxeyeDaisy" };
+	static const char *const s_newWoodTypes[2] = { "acacia", "big_oak" };
+	static const char *const s_doublePlantTypes[6] = { "sunflower", "syringa", "grass", "fern", "rose", "paeonia" };
+	Item::itemsList[planks->blockID] = (new ItemMultiTextureTile(planks->blockID - 256, planks, s_plankTypes, 6))->setItemName("wood");
+	Item::itemsList[dirt->blockID] = (new ItemMultiTextureTile(dirt->blockID - 256, dirt, s_dirtTypes, 3))->setItemName("dirt");
+	Item::itemsList[sand->blockID] = (new ItemMultiTextureTile(sand->blockID - 256, sand, s_sandTypes, 2))->setItemName("sand");
+	// Item names come from the block name (ItemBlock::getItemName), so both flowers carry the
+	// 1.7.10 block names: tile.flower1.dandelion / tile.flower2.<type> (Blocks.java 1.7.10:52-53,
+	// ItemMultiTexture in Item.java :245-246). With the old "flower"/"rose" names the tooltip
+	// showed the raw key tile.rose.oxeyeDaisy.name.
+	static const char *const s_yellowFlowerTypes[1] = { "dandelion" };
+	Item::itemsList[plantYellow->blockID] = (new ItemMultiTextureTile(plantYellow->blockID - 256, plantYellow, s_yellowFlowerTypes, 1))->setItemName("flower1");
+	Item::itemsList[plantRed->blockID] = (new ItemMultiTextureTile(plantRed->blockID - 256, plantRed, s_redFlowerTypes, 9))->setItemName("flower2");
+	Item::itemsList[wood2->blockID] = (new ItemMultiTextureTile(wood2->blockID - 256, wood2, s_newWoodTypes, 2))->setItemName("log");
+	Item::itemsList[leaves2->blockID] = (new ItemNewLeaves(leaves2->blockID - 256, leaves2, s_newWoodTypes, 2))->setItemName("leaves");
+	Item::itemsList[stainedGlass->blockID] = (new ItemColoured1710(stainedGlass->blockID - 256, stainedGlass))->setItemName("stainedGlass");
+	Item::itemsList[stainedGlassPane->blockID] = (new ItemColoured1710(stainedGlassPane->blockID - 256, stainedGlassPane))->setItemName("thinStainedGlass");
+	Item::itemsList[doublePlant->blockID] = (new ItemDoublePlant(doublePlant->blockID - 256, doublePlant, s_doublePlantTypes, 6))->setItemName("doublePlant");
 	Item::itemsList[silverfish->blockID] = (new ItemMultiTextureTile(silverfish->blockID - 256, silverfish, s_silverfishTypes, 3))->setItemName("monsterStoneEgg");
 	Item::itemsList[stoneBrick->blockID] = (new ItemMultiTextureTile(stoneBrick->blockID - 256, stoneBrick, s_stoneBrickTypes, 4))->setItemName("stonebricksmooth");
 	Item::itemsList[sandStone->blockID] = (new ItemMultiTextureTile(sandStone->blockID - 256, sandStone, s_sandStoneTypes, 3))->setItemName("sandStone");
@@ -1259,7 +1304,7 @@ void Block::initialize()
 	Item::itemsList[woodDoubleSlab->blockID] = (new ItemSlab(woodDoubleSlab->blockID - 256, static_cast<BlockHalfSlab *>(woodSingleSlab), static_cast<BlockHalfSlab *>(woodDoubleSlab), true))->setItemName("woodSlab");
 	Item::itemsList[cobblestoneWall->blockID] = (new ItemMultiTextureTile(cobblestoneWall->blockID - 256, cobblestoneWall, BlockWall::types, 2))->setItemName("cobbleWall");
 	Item::itemsList[anvil->blockID] = (new ItemAnvilBlock(anvil))->setItemName("anvil");
-	Item::itemsList[sapling->blockID] = (new ItemSapling(sapling->blockID - 256))->setItemName("sapling");
+	Item::itemsList[sapling->blockID] = (new ItemMultiTextureTile(sapling->blockID - 256, sapling, s_saplingTypes, 6))->setItemName("sapling");
 	Item::itemsList[leaves->blockID] = (new ItemLeaves(leaves->blockID - 256))->setItemName("leaves");
 	Item::itemsList[vine->blockID] = new ItemColored(vine->blockID - 256, false);
 	Item::itemsList[tallGrass->blockID] = (new ItemColored(tallGrass->blockID - 256, true))->setBlockNames({"shrub", "grass", "fern"});
@@ -1510,6 +1555,14 @@ void Block::cleanup()
 	carpet = nullptr;
 	hardenedClay = nullptr;
 	coalBlock = nullptr;
+	stainedGlass = nullptr;
+	stainedGlassPane = nullptr;
+	leaves2 = nullptr;
+	wood2 = nullptr;
+	stairsWoodAcacia = nullptr;
+	stairsWoodDarkOak = nullptr;
+	icePacked = nullptr;
+	doublePlant = nullptr;
 	oreCopper = nullptr;
 	ancientDebris = nullptr;
 	netheriteBlock = nullptr;
