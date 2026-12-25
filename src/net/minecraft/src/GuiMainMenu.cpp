@@ -33,6 +33,7 @@
 #include "GameSettings.h"
 #if XBOX_AUTOPILOT
 #include "PlayerControllerSP.h"
+#include "PlayerControllerCreative.h"
 #include "WorldSettings.h"
 #include "WorldType.h"
 #endif
@@ -192,6 +193,23 @@ void GuiMainMenu::updateScreen()
             mc->playerController = new PlayerControllerSP(mc);
             WorldSettings settings(20261225LL, 0, false, false, WorldType::FLAT, 0);
             mc->startWorld("barco225", "barco225", &settings);
+            mc->displayGuiScreen(nullptr);
+            return;
+        }
+        // Buzon 235 Nether test: D:\\nether.txt starts a fresh creative NewFeatures
+        // world (1.16.5 Nether) with a fixed seed; Minecraft::autopilotNetherTick
+        // sends the player through to the Nether. The world is deleted first so
+        // every run generates (not loads) the same chunks.
+        if (FILE *f = std::fopen("D:\\nether.txt", "r"))
+        {
+            std::fclose(f);
+            if (mc->saveLoader != nullptr)
+                mc->saveLoader->deleteWorldDirectory("nether235");
+            delete mc->playerController;
+            mc->playerController = new PlayerControllerCreative(mc);
+            WorldSettings settings(2351225LL, 1, true, false, WorldType::DEFAULT, 0);
+            settings.enableNewFeatures(true);
+            mc->startWorld("nether235", "nether235", &settings);
             mc->displayGuiScreen(nullptr);
             return;
         }

@@ -1038,6 +1038,20 @@ bool ChunkProvider::drainPendingNetherGeneration(ChunkProviderHell *hell, int_t 
 	if (hell == nullptr || stepBudget <= 0)
 		return false;
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	// Main-thread Nether cost per published/decorated chunk ("nether.main").
+	struct MainThreadStat
+	{
+		long_t t0 = System::nanoTime();
+		int_t published = 0;
+		int_t populated = 0;
+		~MainThreadStat()
+		{
+			ChunkProviderHell::noteMainThreadWork(System::nanoTime() - t0, published, populated);
+		}
+	} mainStat;
+#endif
+
 	bool didWork = false;
 	int_t steps = 0;
 	PlatformStreamingFrameBudgetScope frameBudgetScope;
@@ -1132,6 +1146,9 @@ bool ChunkProvider::drainPendingNetherGeneration(ChunkProviderHell *hell, int_t 
 				{
 					publishPreparedChunk(taskX, taskZ, completed);
 					publishedChunk = true;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+					++mainStat.published;
+#endif
 				}
 				else
 				{
@@ -1195,6 +1212,9 @@ bool ChunkProvider::drainPendingNetherGeneration(ChunkProviderHell *hell, int_t 
 				{
 					popChunk->isTerrainPopulated = true;
 					popChunk->setChunkModified();
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+					++mainStat.populated;
+#endif
 				}
 			}
 		}
@@ -1674,6 +1694,27 @@ void ChunkProvider::unloadChunk(std::uint64_t key, Chunk *chunk)
 	// Drop the single-entry cache if it points at the chunk being freed.
 	if (lastChunk == chunk)
 		lastChunk = nullptr;
+
+#if XBOX_AUTOPILOT
+	// Test builds only (buzon 235): fingerprint of a Nether column's final
+	// blocks as it leaves memory, to compare whole decorated chunks between
+	// builds for the same seed and walk.
+	if (dynamic_cast<ChunkProviderHell *>(chunkProvider) != nullptr)
+	{
+		std::uint32_t hash = 2166136261u;
+		for (int_t x = 0; x < 16; ++x)
+			for (int_t z = 0; z < 16; ++z)
+				for (int_t y = 0; y < 128; ++y)
+				{
+					const std::uint32_t id = static_cast<std::uint32_t>(chunk->getBlockID(x, y, z));
+					hash = (hash ^ (id & 0xffu)) * 16777619u;
+					hash = (hash ^ (id >> 8)) * 16777619u;
+				}
+		MC_LOG_INFO("nethash", "%d %d %08x pop=%d\n", static_cast<int>(chunk->xPosition),
+		            static_cast<int>(chunk->zPosition), static_cast<unsigned>(hash),
+		            chunk->isTerrainPopulated ? 1 : 0);
+	}
+#endif
 
 #if PLATFORM_SAVE_RUNTIME_CHUNK_EDITS_ON_UNLOAD
 	// PS2 serializes only gameplay-edited chunks here. Generated/lighting-only

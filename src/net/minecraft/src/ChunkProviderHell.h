@@ -9,6 +9,7 @@
 #include "java/String.h"
 #include "NoiseGeneratorOctaves.h"
 #include "platform/PlatformTuning.h"
+#include "platform/Log.h"
 
 class BiomeGenBase;
 class World;
@@ -49,6 +50,12 @@ public:
 	void saveStructureData(bool onlyIfLarge) override;
 
 	bool isModernNether() const { return modernGenerator != nullptr; }
+
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	// Main-thread cost of the Nether (generation + decoration), reported every
+	// few seconds as "nether.main" so builds can be compared per chunk.
+	static void noteMainThreadWork(long_t ns, int_t chunksPublished, int_t chunksPopulated);
+#endif
 
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
 	// Sliced chunk generation (Nether 1.16.5 and classic 1.5.2) for Xbox/console

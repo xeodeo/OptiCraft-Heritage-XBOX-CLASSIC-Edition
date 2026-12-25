@@ -95,6 +95,9 @@ struct ChunkProviderHell::ModernTerrainCache
 		e.cz = cz;
 		e.blocks.resize(16 * 16 * Nether1165::HEIGHT);
 		gen.generateChunk(cx, cz, e.blocks.data(), e.biomes);
+#if XBOX_AUTOPILOT
+		autotestLogNetherTerrain("miss", cx, cz, e.blocks.data(), e.biomes);
+#endif
 		return e;
 	}
 
@@ -126,6 +129,63 @@ struct ChunkProviderHell::ModernTerrainCache
 		return false;
 	}
 };
+
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+namespace
+{
+long_t s_mainNs = 0;
+long_t s_mainMaxNs = 0;
+int_t s_mainChunks = 0;
+int_t s_mainPops = 0;
+long_t s_mainReportNs = 0;
+}
+
+void ChunkProviderHell::noteMainThreadWork(long_t ns, int_t chunksPublished, int_t chunksPopulated)
+{
+	s_mainNs += ns;
+	if (ns > s_mainMaxNs)
+		s_mainMaxNs = ns;
+	s_mainChunks += chunksPublished;
+	s_mainPops += chunksPopulated;
+	const long_t now = System::nanoTime();
+	if (s_mainReportNs == 0)
+		s_mainReportNs = now;
+	if (now - s_mainReportNs < 5000000000LL)
+		return;
+	if (s_mainChunks > 0 || s_mainPops > 0)
+	{
+		const int_t perUnit = s_mainChunks > 0 ? s_mainChunks : 1;
+		MC_LOG_INFO("nether.main",
+		            "5s: chunks=%d pops=%d mainMs=%.1f perChunk=%.1fms maxCall=%.1fms\n",
+		            s_mainChunks, s_mainPops,
+		            static_cast<double>(s_mainNs / 1000LL) / 1000.0,
+		            static_cast<double>(s_mainNs / 1000LL) / 1000.0 / perUnit,
+		            static_cast<double>(s_mainMaxNs / 1000LL) / 1000.0);
+	}
+	s_mainNs = 0;
+	s_mainMaxNs = 0;
+	s_mainChunks = 0;
+	s_mainPops = 0;
+	s_mainReportNs = now;
+}
+#endif
+
+#if XBOX_AUTOPILOT
+// Test builds only: a fingerprint of each freshly generated 1.16.5 Nether
+// terrain column (palette + biomes, before any decoration), so the threaded
+// generator can be checked to give exactly the main thread's terrain.
+static void autotestLogNetherTerrain(const char *where, int_t cx, int_t cz,
+	const std::uint8_t *palette, const std::uint8_t *biomes)
+{
+	std::uint32_t hash = 2166136261u;
+	for (std::size_t i = 0; i < 32768; ++i)
+		hash = (hash ^ palette[i]) * 16777619u;
+	for (std::size_t i = 0; i < 256; ++i)
+		hash = (hash ^ biomes[i]) * 16777619u;
+	MC_LOG_INFO("netherterr", "%d %d %08x %s\n", static_cast<int>(cx), static_cast<int>(cz),
+	            static_cast<unsigned>(hash), where);
+}
+#endif
 
 namespace
 {
@@ -652,6 +712,7 @@ void ChunkProviderHell::populateModern(IChunkProvider *ichunkprovider, int_t i, 
 	BlockSand::fallInstantly = false;
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
 	const long_t tEnd = System::nanoTime();
+	noteMainThreadWork(tEnd - t0, 0, 1);
 	const long_t totalUs = (tEnd - t0) / 1000LL;
 	if (totalUs >= 15000LL)
 	{
@@ -720,6 +781,9 @@ Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 #else
 		modernGenerator->generateChunk(i, j, palette.data(), biomes);
 #endif
+#if XBOX_AUTOPILOT
+		autotestLogNetherTerrain("sync", i, j, palette.data(), biomes);
+#endif
 	}
 
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
@@ -774,6 +838,7 @@ Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 	chunk->resetRelightChecks();
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
 	const long_t tEnd = System::nanoTime();
+	noteMainThreadWork(tEnd - t0, 1, 0);
 	const long_t totalUs = (tEnd - t0) / 1000LL;
 	if (totalUs >= 15000LL)
 	{
@@ -1225,7 +1290,12 @@ bool ChunkProviderHell::advanceGenerationTask()
 	{
 	case IncrementalGenerationTask::Stage::ModernTerrain:
 		if (modernGenerator->advanceChunk(genTask->chunkTask))
+		{
+#if XBOX_AUTOPILOT
+			autotestLogNetherTerrain("slice", genTask->cx, genTask->cz, genTask->palette.data(), genTask->biomes);
+#endif
 			genTask->stage = IncrementalGenerationTask::Stage::ModernStructures;
+		}
 		break;
 
 	case IncrementalGenerationTask::Stage::ModernStructures:
@@ -1479,6 +1549,10 @@ bool ChunkProviderHell::advancePopulateTask(IChunkProvider *ichunkprovider)
 		}
 		if (modernGenerator->advanceChunk(popTask->prewarmTask))
 		{
+#if XBOX_AUTOPILOT
+			autotestLogNetherTerrain("prewarm", popTask->prewarmX, popTask->prewarmZ,
+			                         popTask->prewarmBlocks.data(), popTask->prewarmBiomes);
+#endif
 			Chunk *existing = (ichunkprovider != nullptr && ichunkprovider->chunkExists(popTask->prewarmX, popTask->prewarmZ))
 				? ichunkprovider->getChunkIfExists(popTask->prewarmX, popTask->prewarmZ) : nullptr;
 			if (existing == nullptr || existing->isEmptyChunk())

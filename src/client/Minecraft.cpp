@@ -9,6 +9,8 @@
 #include "client/Minecraft.h"
 #if XBOX_AUTOPILOT
 #include "net/minecraft/src/EntityBoat.h"
+#include "net/minecraft/src/EntityPlayerSP.h"
+#include "net/minecraft/src/WorldProvider.h"
 #endif
 #include "platform/Log.h"
 #include "xbox/system/XboxWatchdog.h"
@@ -1979,6 +1981,58 @@ void Minecraft::startCheckHasPaidThread()
 
 // ─── runTick ─────────────────────────────────────────────────────────────────
 
+#if XBOX_AUTOPILOT
+// Buzon 235 Nether test (D:\\nether.txt, see GuiMainMenu): a few seconds after the
+// "nether235" world opens in the Overworld, send the player to the Nether once,
+// so the autopilot walk measures Nether generation without a portal.
+static void autopilotNetherTick(Minecraft *mc)
+{
+    static World *s_world = nullptr;
+    static int s_tick = 0;
+    static bool s_sent = false;
+    if (mc == nullptr || mc->theWorld == nullptr || mc->thePlayer == nullptr || mc->theWorld->multiplayerWorld)
+        return;
+    WorldInfo *info = mc->theWorld->getWorldInfo();
+    if (info == nullptr || info->getWorldName() != "nether235")
+        return;
+    if (s_world != mc->theWorld)
+    {
+        s_world = mc->theWorld;
+        s_tick = 0;
+    }
+    if (++s_tick == 60 && !s_sent && mc->thePlayer->dimension == 0)
+    {
+        s_sent = true;
+        MC_LOG_INFO("nether.test", "autopilot: travelling to the Nether\n");
+        mc->usePortal(-1);
+        return;
+    }
+    // In the Nether: after 10 s, glide east at 6 blocks/s at y=70 for 120 s,
+    // moved by position (creative, flying), so the path and its timing in
+    // ticks are the same in every run whatever the terrain is.
+    static int s_netherTick = 0;
+    static double s_x = 0.0, s_z = 0.0;
+    if (mc->thePlayer->dimension != -1)
+        return;
+    ++s_netherTick;
+    if (s_netherTick == 200)
+    {
+        s_x = mc->thePlayer->posX;
+        s_z = mc->thePlayer->posZ;
+        MC_LOG_INFO("nether.test", "autopilot: walk start at %.1f %.1f\n", s_x, s_z);
+    }
+    if (s_netherTick > 200 && s_netherTick <= 200 + 2400)
+    {
+        s_x += 0.3;
+        mc->thePlayer->capabilities.isFlying = true;
+        mc->thePlayer->motionX = mc->thePlayer->motionY = mc->thePlayer->motionZ = 0.0;
+        mc->thePlayer->setPosition(s_x, 70.0, s_z);
+        if (s_netherTick == 200 + 2400)
+            MC_LOG_INFO("nether.test", "autopilot: walk end at %.1f %.1f\n", s_x, s_z);
+    }
+}
+#endif
+
 void Minecraft::runTick()
 {
     if (gameSettings != nullptr && gameSettings->savePending)
@@ -2664,6 +2718,7 @@ void Minecraft::runTick()
             XBOX_WATCHDOG_PHASE("entities");
 #if XBOX_AUTOPILOT
             EntityBoat::autopilotTestTick(this); // buzon 225 boat test (D:\\barco.txt)
+            autopilotNetherTick(this); // buzon 235 Nether test (D:\\nether.txt)
 #endif
             theWorld->updateEntities();
             ClientProfiler::tickPhase("entities", System::nanoTime() - clientPhaseStartNs);
