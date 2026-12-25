@@ -79,6 +79,8 @@ public:
     void activateNextShader();
     void deactivateShader();
     bool isShaderActive() const;
+    // Java 1.7.10 ShaderGroup.getShaderGroupName ("shaders/post/notch.json"), for F3.
+    std::string getShaderGroupName() const;
     int shaderIndex;
 
 private:

@@ -3419,3 +3419,8 @@ bool EntityRenderer::isShaderActive() const
 {
     return shaderIndex != postfx::OFF;
 }
+
+std::string EntityRenderer::getShaderGroupName() const
+{
+    return std::string("shaders/post/") + postfx::effectName(shaderIndex) + ".json";
+}

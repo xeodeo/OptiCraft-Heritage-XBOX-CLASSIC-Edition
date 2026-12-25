@@ -86,6 +86,9 @@ float xboxLightmapV();
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
+#include "BiomeGenBase.h"
+#include "Chunk.h"
+#include "EnumSkyBlock.h"
 
 
 namespace
@@ -446,9 +449,49 @@ void GuiIngame::renderDebugOverlay(FontRenderer *fontRenderer, int_t screenWidth
 	drawString(fontRenderer, "x: " + std::to_string(mc->thePlayer->posX), safeLeft, safeTop + 62, 0xe0e0e0);
 	drawString(fontRenderer, "y: " + std::to_string(mc->thePlayer->posY), safeLeft, safeTop + 70, 0xe0e0e0);
 	drawString(fontRenderer, "z: " + std::to_string(mc->thePlayer->posZ), safeLeft, safeTop + 78, 0xe0e0e0);
-	drawString(fontRenderer, "f: " + std::to_string(MathHelper::floor_float((mc->thePlayer->rotationYaw * 4.0f) / 360.0f + 0.5f) & 3), safeLeft, safeTop + 86, 0xe0e0e0);
+	// Java 1.7.10 GuiIngame.renderGameOverlay F3 block: facing with the direction name and yaw,
+	// then light/biome, movement and the active Super Secret Settings shader.
+	const int_t facing = MathHelper::floor_double(mc->thePlayer->rotationYaw * 4.0f / 360.0f + 0.5) & 3;
+	static const char *const kDirections[4] = {"SOUTH", "WEST", "NORTH", "EAST"};
+	char facingLine[64];
+	std::snprintf(facingLine, sizeof(facingLine), "f: %d (%s) / %.1f", static_cast<int>(facing), kDirections[facing],
+		static_cast<double>(MathHelper::wrapAngleTo180_float(mc->thePlayer->rotationYaw)));
+	drawString(fontRenderer, facingLine, safeLeft, safeTop + 86, 0xe0e0e0);
+	int_t debugY = safeTop + 94;
+	{
+		const int_t bx = MathHelper::floor_double(mc->thePlayer->posX);
+		const int_t by = MathHelper::floor_double(mc->thePlayer->posY);
+		const int_t bz = MathHelper::floor_double(mc->thePlayer->posZ);
+		if (mc->theWorld != nullptr && by >= 0 && by < 256 && mc->theWorld->blockExists(bx, by, bz))
+		{
+			Chunk *chunk = mc->theWorld->getChunkFromBlockCoords(bx, bz);
+			BiomeGenBase *biome = mc->theWorld->getBiomeGenForCoords(bx, bz);
+			const int_t lx = bx & 15, lz = bz & 15;
+			char lightLine[160];
+			std::snprintf(lightLine, sizeof(lightLine), "lc: %d b: %s bl: %d sl: %d rl: %d",
+				static_cast<int>(chunk->getTopFilledSegment() + 15), biome != nullptr ? biome->biomeName.c_str() : "?",
+				static_cast<int>(chunk->getSavedLightValue(EnumSkyBlock::Block, lx, by, lz)),
+				static_cast<int>(chunk->getSavedLightValue(EnumSkyBlock::Sky, lx, by, lz)),
+				static_cast<int>(chunk->getBlockLightValue(lx, by, lz, 0)));
+			drawString(fontRenderer, lightLine, safeLeft, debugY, 0xe0e0e0);
+			debugY += 8;
+		}
+		char moveLine[96];
+		std::snprintf(moveLine, sizeof(moveLine), "ws: %.3f, fs: %.3f, g: %s, fl: %d",
+			static_cast<double>(mc->thePlayer->capabilities.walkSpeed),
+			static_cast<double>(mc->thePlayer->capabilities.flySpeed),
+			mc->thePlayer->onGround ? "true" : "false",
+			static_cast<int>(mc->theWorld != nullptr ? mc->theWorld->getHeightValue(bx, bz) : 0));
+		drawString(fontRenderer, moveLine, safeLeft, debugY, 0xe0e0e0);
+		debugY += 8;
+		if (mc->entityRenderer != nullptr && mc->entityRenderer->isShaderActive())
+		{
+			drawString(fontRenderer, "shader: " + mc->entityRenderer->getShaderGroupName(), safeLeft, debugY, 0xe0e0e0);
+			debugY += 8;
+		}
+	}
 #if defined(WII_PLATFORM) || defined(PS2_PLATFORM) || defined(XBOX_PLATFORM)
-	drawString(fontRenderer, platformInputDebugLine(), safeLeft, safeTop + 94, 0xe0e0e0);
+	drawString(fontRenderer, platformInputDebugLine(), safeLeft, debugY, 0xe0e0e0);
 	WorldClient *multiplayerWorld = dynamic_cast<WorldClient *>(mc->theWorld);
 	if (multiplayerWorld != nullptr)
 	{
@@ -464,7 +507,7 @@ void GuiIngame::renderDebugOverlay(FontRenderer *fontRenderer, int_t screenWidth
 			multiplayerWorld->getKnownEntityCount(),
 			multiplayerWorld->getLoadedEntityList().size(),
 			(unsigned long)multiplayerWorld->getDeferredEntityChunkPromotions());
-		drawString(fontRenderer, multiplayerLine, safeLeft, safeTop + 104, 0xe0e0e0);
+		drawString(fontRenderer, multiplayerLine, safeLeft, debugY + 10, 0xe0e0e0);
 
 		EntityClientPlayerMP *multiplayerPlayer = dynamic_cast<EntityClientPlayerMP *>(mc->thePlayer);
 		NetClientHandler *handler = multiplayerPlayer != nullptr ? multiplayerPlayer->sendQueue : nullptr;
@@ -480,7 +523,7 @@ void GuiIngame::renderDebugOverlay(FontRenderer *fontRenderer, int_t screenWidth
 				networkManager->getReadQueuePacketCount(),
 				networkManager->getReadQueueByteLength() / 1024u,
 				networkManager->getReceivedEntityPacketCount());
-			drawString(fontRenderer, packetLine, safeLeft, safeTop + 114, 0xe0e0e0);
+			drawString(fontRenderer, packetLine, safeLeft, debugY + 20, 0xe0e0e0);
 
 			char socketLine[112];
 			std::snprintf(socketLine, sizeof(socketLine),
@@ -489,7 +532,7 @@ void GuiIngame::renderDebugOverlay(FontRenderer *fontRenderer, int_t screenWidth
 				networkManager->getSocketSentByteCount() / 1024u,
 				networkManager->isReadThreadActive() ? 1 : 0,
 				networkManager->isWriteThreadActive() ? 1 : 0);
-			drawString(fontRenderer, socketLine, safeLeft, safeTop + 124, 0xe0e0e0);
+			drawString(fontRenderer, socketLine, safeLeft, debugY + 30, 0xe0e0e0);
 		}
 	}
 #endif
