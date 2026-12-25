@@ -3,6 +3,8 @@
 // never part of a console build.
 //
 //   dump_cpp biomes <seed> <out.bin> [blockMin=-256] [size=512]
+//   dump_cpp bench <seed> <chunkMin> <count>   per-chunk biome calls as ChunkProviderGenerate makes
+//                                               them; prints the time and an FNV hash of every result
 //   dump_cpp terrain <seed> <out.bin> [chunkMin=-8] [count=16] [0|shape|surface] [chunkMinZ]
 #include "Biome1710.h"
 #include "GenLayer.h"
@@ -10,6 +12,7 @@
 #include "Terrain1710.h"
 #include "java/Random.h"
 
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -50,6 +53,29 @@ int main(int argc, char **argv)
 	}
 	const std::string mode = argv[1];
 	const long long seed = std::strtoll(argv[2], nullptr, 10);
+	if (mode == "bench")
+	{
+		// Same two calls per chunk as ChunkProviderGenerate's 1.7.10 path (coarse 10x10 for the
+		// density field, Voronoi 16x16 for the surface), in row order like a player walking.
+		const int cmin = std::atoi(argv[3]);
+		const int count = argc > 4 ? std::atoi(argv[4]) : 32;
+		std::array<GenLayer::Ptr, 3> g = GenLayer::initializeAllBiomeGenerators(seed, GenLayer::KIND_DEFAULT);
+		unsigned int hash = 2166136261u;
+		const auto t0 = std::chrono::steady_clock::now();
+		for (int cz = cmin; cz < cmin + count; ++cz)
+			for (int cx = cmin; cx < cmin + count; ++cx)
+			{
+				IntCache::resetIntCache();
+				const std::vector<int_t> &a = g[0]->getInts(cx * 4 - 2, cz * 4 - 2, 10, 10);
+				for (int i = 0; i < 100; ++i) hash = (hash ^ static_cast<unsigned int>(a[i])) * 16777619u;
+				IntCache::resetIntCache();
+				const std::vector<int_t> &v = g[1]->getInts(cx * 16, cz * 16, 16, 16);
+				for (int i = 0; i < 256; ++i) hash = (hash ^ static_cast<unsigned int>(v[i])) * 16777619u;
+			}
+		const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+		std::printf("bench %d chunks: %.1f ms (%.3f ms/chunk) hash %08x\n", count * count, ms, ms / (count * count), hash);
+		return 0;
+	}
 	if (mode == "biomes")
 	{
 		const int min = argc > 4 ? std::atoi(argv[4]) : -256;

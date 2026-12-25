@@ -6,6 +6,7 @@
 #include "Biome1710.h"
 #include "IntCache.h"
 
+#include <algorithm>
 #include <cstring>
 
 namespace GenLayer1710
@@ -681,6 +682,62 @@ GenLayer::IntArray &VoronoiZoom::getInts(int_t x, int_t z, int_t w, int_t h)
     IntArray &out = cache(w, h);
     for (int_t j = 0; j < h; ++j)
         std::memcpy(&out[j * w], &zoomed[(j + (z & 3)) * zw + (x & 3)], sizeof(int_t) * w);
+    return out;
+}
+
+// TileCache (see GenLayer1710.h).
+void TileCache::initWorldGenSeed(long_t worldSeed)
+{
+    source->initWorldGenSeed(worldSeed);
+    for (Slot &slot : slots)
+        slot.lastUse = 0;
+}
+
+const int_t *TileCache::tile(int_t tx, int_t tz)
+{
+    Slot *victim = &slots[0];
+    for (Slot &slot : slots)
+    {
+        if (slot.lastUse != 0 && slot.tx == tx && slot.tz == tz)
+        {
+            slot.lastUse = ++clock;
+            return slot.cells;
+        }
+        if (slot.lastUse < victim->lastUse)
+            victim = &slot;
+    }
+    // The source result lives in an IntCache array until the caller's next reset, which is
+    // fine: it is copied out at once.
+    const IntArray &in = source->getInts(tx << TILE_SHIFT, tz << TILE_SHIFT, TILE, TILE);
+    std::memcpy(victim->cells, in.data(), sizeof(victim->cells));
+    victim->tx = tx;
+    victim->tz = tz;
+    victim->lastUse = ++clock;
+    return victim->cells;
+}
+
+GenLayer::IntArray &TileCache::getInts(int_t x, int_t z, int_t w, int_t h)
+{
+    // Big windows (spawn search, structure biome checks) would cycle the whole cache for one
+    // use: hand them to the chain directly.
+    if (w > 2 * TILE || h > 2 * TILE)
+        return source->getInts(x, z, w, h);
+    IntArray &out = cache(w, h);
+    for (int_t tz = z >> TILE_SHIFT; tz <= (z + h - 1) >> TILE_SHIFT; ++tz)
+    {
+        for (int_t tx = x >> TILE_SHIFT; tx <= (x + w - 1) >> TILE_SHIFT; ++tx)
+        {
+            const int_t *cells = tile(tx, tz);
+            const int_t x0 = std::max(x, tx << TILE_SHIFT);
+            const int_t x1 = std::min(x + w, (tx + 1) << TILE_SHIFT);
+            const int_t z0 = std::max(z, tz << TILE_SHIFT);
+            const int_t z1 = std::min(z + h, (tz + 1) << TILE_SHIFT);
+            for (int_t zz = z0; zz < z1; ++zz)
+                std::memcpy(&out[(zz - z) * w + (x0 - x)],
+                            &cells[(zz - (tz << TILE_SHIFT)) * TILE + (x0 - (tx << TILE_SHIFT))],
+                            sizeof(int_t) * (x1 - x0));
+        }
+    }
     return out;
 }
 }
