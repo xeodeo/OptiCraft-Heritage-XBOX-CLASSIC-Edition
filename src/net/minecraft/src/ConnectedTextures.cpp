@@ -58,8 +58,11 @@ void ConnectedTextures::setRenderEngine(RenderEngine *engine)
 	renderEngine = engine;
 }
 
+bool ConnectedTextures::updated = false;
+
 void ConnectedTextures::update(RenderEngine *engine)
 {
+	updated = true;
 	renderEngine = engine;
 	blockProperties.clear();
 	terrainProperties.clear();

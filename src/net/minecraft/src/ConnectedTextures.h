@@ -14,6 +14,11 @@ class ConnectedTextures
 public:
 	static void setRenderEngine(RenderEngine *engine);
 	static void update(RenderEngine *engine);
+	// update() only ran from RenderEngine::refreshTextures (changing a pack or an OptiFine option),
+	// so with the default pack the connected textures never existed after boot even though the
+	// Xbox default is Fancy. Called with the first world; a no-op once update() has run.
+	// Same fix as port1710-juego 6692cfea.
+	static void ensureUpdated(RenderEngine *engine) { if (!updated) update(engine); }
 	static int_t getConnectedTexture(IBlockAccess *blockAccess, Block *block, int_t x, int_t y, int_t z, int_t side, int_t tileNum);
 	static bool isConnectedGlassPanes();
 	static int_t getTerrainTextureId();
@@ -28,6 +33,7 @@ private:
 	static bool matchingCtmPng;
 	static bool hasBlockProperties;
 	static bool hasTerrainProperties;
+	static bool updated;
 
 	static void readConnectedProperties(const std::string &prefix, std::vector<std::vector<ConnectedProperties>> &out, int_t defaultConnect);
 	static int_t getConnectedTexture(const ConnectedProperties &cp, IBlockAccess *blockAccess, Block *block, int_t x, int_t y, int_t z, int_t side, int_t tileNum);

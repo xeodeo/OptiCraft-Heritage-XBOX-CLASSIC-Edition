@@ -5,6 +5,7 @@
 #include "net/minecraft/src/WorldInfo.h"
 #include "net/minecraft/src/NewFeatures.h"
 #include "net/minecraft/src/Blocks164.h"
+#include "net/minecraft/src/ConnectedTextures.h"
 #include "net/minecraft/src/NBTTagCompound.h"
 #include "client/Minecraft.h"
 #if XBOX_AUTOPILOT
@@ -3185,7 +3186,12 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
     // Java 1.6.4 blocks atlas: its texture id must be known before the chunk
     // workers mesh this world (they cannot call RenderEngine themselves).
     if (world != nullptr && renderEngine != nullptr)
+    {
         Blocks164::loadTexture(renderEngine);
+        // Connected textures were only built on a pack/option change; build them with the
+        // first world so the default Fancy setting really applies (same as 1.7.10 6692cfea).
+        ConnectedTextures::ensureUpdated(renderEngine);
+    }
     if (renderEngine != nullptr && world == nullptr)
         renderEngine->setBackgroundTextureLoadingEnabled(false);
 
