@@ -22,6 +22,7 @@ FurnaceRecipes::FurnaceRecipes()
     addSmelting(Item::clay->shiftedIndex,        new ItemStack(Item::brick),             0.3f);
     addSmelting(Block::cactus->blockID,          new ItemStack(Item::dyePowder, 1, 2),   0.2f);
     addSmelting(Block::wood->blockID,            new ItemStack(Item::coal, 1, 1),        0.15f);
+    addSmelting(Block::wood2->blockID,           new ItemStack(Item::coal, 1, 1),        0.15f); // Java 1.7.10 log2
     addSmelting(Item::potato->shiftedIndex,      new ItemStack(Item::bakedPotato),       0.35f);
     addSmelting(Block::netherrack->blockID,      new ItemStack(Item::netherrackBrick),   0.1f);
     addSmelting(Block::oreCoal->blockID,         new ItemStack(Item::coal),              0.1f);

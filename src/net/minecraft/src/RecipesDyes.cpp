@@ -25,10 +25,19 @@ void RecipesDyes::addRecipes(CraftingManager *craftingmanager)
 		craftingmanager->addRecipe(
 			new ItemStack(Block::stainedClay, 8, BlockCloth::getDyeFromBlock(i)),
 			{ "###", "#X#", "###", '#', new ItemStack(Block::hardenedClay), 'X', new ItemStack(Item::dyePowder, 1, i) });
+		// Java 1.7.10 RecipesDyes: 8 glass around a dye -> 8 stained glass; 6 stained glass -> 16 panes.
+		craftingmanager->addRecipe(
+			new ItemStack(Block::stainedGlass, 8, BlockCloth::getDyeFromBlock(i)),
+			{ "###", "#X#", "###", '#', new ItemStack(Block::glass), 'X', new ItemStack(Item::dyePowder, 1, i) });
+		craftingmanager->addRecipe(
+			new ItemStack(Block::stainedGlassPane, 16, i),
+			{ "###", "###", '#', new ItemStack(Block::stainedGlass, 1, i) });
 	}
 
-	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 2, 11), { Block::plantYellow });
-	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 2,  1), { Block::plantRed });
+	// Java 1.7.10: one dye per small flower (1.6.4 and before gave two), and the
+	// flower metadata matters now that red_flower has nine kinds.
+	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 1, 11), { new ItemStack(Block::plantYellow, 1, 0) });
+	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 1,  1), { new ItemStack(Block::plantRed, 1, 0) });
 	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 3, 15), { Item::bone });
 	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 2,  9),
 	                                    { new ItemStack(Item::dyePowder, 1, 1),  new ItemStack(Item::dyePowder, 1, 15) });
@@ -56,6 +65,16 @@ void RecipesDyes::addRecipes(CraftingManager *craftingmanager)
 	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 4, 13),
 	                                    { new ItemStack(Item::dyePowder, 1, 4),  new ItemStack(Item::dyePowder, 1, 1),
 	                                      new ItemStack(Item::dyePowder, 1, 1),  new ItemStack(Item::dyePowder, 1, 15) });
+
+	// Java 1.7.10 RecipesDyes: the new flowers and the double plants.
+	static const int_t kRedFlowerDye[9] = { 1, 12, 13, 7, 1, 14, 7, 9, 7 };
+	for (int_t meta = 1; meta < 9; ++meta)
+		craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 1, kRedFlowerDye[meta]),
+		                                    { new ItemStack(Block::plantRed, 1, meta) });
+	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 2, 11), { new ItemStack(Block::doublePlant, 1, 0) });
+	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 2, 13), { new ItemStack(Block::doublePlant, 1, 1) });
+	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 2,  1), { new ItemStack(Block::doublePlant, 1, 4) });
+	craftingmanager->addShapelessRecipe(new ItemStack(Item::dyePowder, 2,  9), { new ItemStack(Block::doublePlant, 1, 5) });
 
 	// Java 1.6.4 RecipesDyes: two wool of a colour side by side -> 3 carpets of that colour.
 	for (int_t i = 0; i < 16; i++)

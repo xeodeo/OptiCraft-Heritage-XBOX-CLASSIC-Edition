@@ -86,6 +86,9 @@ CraftingManager::CraftingManager()
 	addRecipe(new ItemStack(Block::woodSingleSlab, 6, 1),     { "###", '#', new ItemStack(Block::planks, 1, 1) });
 	addRecipe(new ItemStack(Block::woodSingleSlab, 6, 2),     { "###", '#', new ItemStack(Block::planks, 1, 2) });
 	addRecipe(new ItemStack(Block::woodSingleSlab, 6, 3),     { "###", '#', new ItemStack(Block::planks, 1, 3) });
+	// Java 1.7.10 CraftingManager: acacia and dark oak slabs, planks and stairs.
+	addRecipe(new ItemStack(Block::woodSingleSlab, 6, 4),     { "###", '#', new ItemStack(Block::planks, 1, 4) });
+	addRecipe(new ItemStack(Block::woodSingleSlab, 6, 5),     { "###", '#', new ItemStack(Block::planks, 1, 5) });
 	addRecipe(new ItemStack(Block::stairSingle, 6, 4),        { "###", '#', Block::brick });
 	addRecipe(new ItemStack(Block::stairSingle, 6, 5),        { "###", '#', Block::stoneBrick });
 	addRecipe(new ItemStack(Block::stairSingle, 6, 6),        { "###", '#', Block::netherBrick });
@@ -102,6 +105,8 @@ CraftingManager::CraftingManager()
 	addRecipe(new ItemStack(Block::planks, 4, 1),             { "#", '#', new ItemStack(Block::wood, 1, 1) });
 	addRecipe(new ItemStack(Block::planks, 4, 2),             { "#", '#', new ItemStack(Block::wood, 1, 2) });
 	addRecipe(new ItemStack(Block::planks, 4, 3),             { "#", '#', new ItemStack(Block::wood, 1, 3) });
+	addRecipe(new ItemStack(Block::planks, 4, 4),             { "#", '#', new ItemStack(Block::wood2, 1, 0) });
+	addRecipe(new ItemStack(Block::planks, 4, 5),             { "#", '#', new ItemStack(Block::wood2, 1, 1) });
 	addRecipe(new ItemStack(Item::stick, 4),                  { "#", "#", '#', Block::planks });
 	addRecipe(new ItemStack(Block::torchWood, 4),             { "X", "#", 'X', Item::coal, '#', Item::stick });
 	addRecipe(new ItemStack(Block::torchWood, 4),             { "X", "#", 'X', new ItemStack(Item::coal, 1, 1), '#', Item::stick });
@@ -126,6 +131,8 @@ CraftingManager::CraftingManager()
 	addRecipe(new ItemStack(Block::stairsWoodSpruce, 4),      { "#  ", "## ", "###", '#', new ItemStack(Block::planks, 1, 1) });
 	addRecipe(new ItemStack(Block::stairsWoodBirch, 4),       { "#  ", "## ", "###", '#', new ItemStack(Block::planks, 1, 2) });
 	addRecipe(new ItemStack(Block::stairsWoodJungle, 4),      { "#  ", "## ", "###", '#', new ItemStack(Block::planks, 1, 3) });
+	addRecipe(new ItemStack(Block::stairsWoodAcacia, 4),      { "#  ", "## ", "###", '#', new ItemStack(Block::planks, 1, 4) });
+	addRecipe(new ItemStack(Block::stairsWoodDarkOak, 4),     { "#  ", "## ", "###", '#', new ItemStack(Block::planks, 1, 5) });
 	addRecipe(new ItemStack(Item::fishingRod, 1),             { "  #", " #X", "# X", '#', Item::stick, 'X', Item::silk });
 	addRecipe(new ItemStack(Block::stairCompactCobblestone, 4), { "#  ", "## ", "###", '#', Block::cobblestone });
 	addRecipe(new ItemStack(Block::stairsBrick, 4),           { "#  ", "## ", "###", '#', Block::brick });

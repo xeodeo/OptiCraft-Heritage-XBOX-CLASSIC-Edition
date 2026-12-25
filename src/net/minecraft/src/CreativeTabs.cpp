@@ -435,6 +435,15 @@ void CreativeTabs::initTabsForBlocksAndItems()
         { 171,  1 }, // carpet -> tabDecorations
         { 172,  0 }, // hardenedClay -> tabBlock
         { 173,  0 }, // coalBlock -> tabBlock
+        // Java 1.7.10 Blocks: panes, leaves and plants in decorations.
+        {  95,  0 }, // stainedGlass -> tabBlock
+        { 160,  1 }, // stainedGlassPane -> tabDecorations
+        { 161,  1 }, // leaves2 -> tabDecorations
+        { 162,  0 }, // wood2 -> tabBlock
+        { 163,  0 }, // stairsWoodAcacia -> tabBlock
+        { 164,  0 }, // stairsWoodDarkOak -> tabBlock
+        { 174,  0 }, // icePacked -> tabBlock
+        { 175,  1 }, // doublePlant -> tabDecorations
     };
     for (const auto &e : s_blocks)
     {

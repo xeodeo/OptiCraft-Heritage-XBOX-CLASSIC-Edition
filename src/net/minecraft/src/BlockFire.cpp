@@ -48,6 +48,19 @@ void BlockFire::initializeBlock()
 		setBurnRate(Block::coalBlock->blockID, 5, 5);
 	if (Block::hay != nullptr)
 		setBurnRate(Block::hay->blockID, 60, 20);
+	// Java 1.7.10 BlockFire.func_149843_e (BlockFire.java 1.7.10:34-47): log2, leaves2,
+	// the flowers, double plants and carpet burn; the acacia/dark oak stairs do
+	// not (Mojang left them out in 1.7).
+	if (Block::wood2 != nullptr)
+		setBurnRate(Block::wood2->blockID, 5, 5);
+	if (Block::leaves2 != nullptr)
+		setBurnRate(Block::leaves2->blockID, 30, 60);
+	if (Block::doublePlant != nullptr)
+		setBurnRate(Block::doublePlant->blockID, 60, 100);
+	setBurnRate(Block::plantYellow->blockID, 60, 100);
+	setBurnRate(Block::plantRed->blockID, 60, 100);
+	if (Block::carpet != nullptr)
+		setBurnRate(Block::carpet->blockID, 60, 20);
 	NewFeatures::registerFlammableBlocks(this);
 }
 
