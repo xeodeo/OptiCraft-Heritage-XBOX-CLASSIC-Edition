@@ -74,6 +74,13 @@
 #include "java/Math.h"
 #include "MathHelper.h"
 #include "EntityPig.h"
+#include "ItemDye.h"
+#include "ItemStack.h"
+#include "TileEntityFlowerPot.h"
+#include "BlockDeadBush.h"
+#include "BlockFlower.h"
+#include "BlockGrass.h"
+#include "BlockTallGrass.h"
 #include "platform/PlatformCompat.h"
 #include "platform/Profiler.h"
 #include "platform/ExtendedProfiler.h"
@@ -685,6 +692,67 @@ void EntityRenderer::updateRenderer()
             World::farSkipEnabled = ((rendererUpdateCount / 600) & 1) == 0;
             MC_LOG_INFO("game", "perfab farSkip=%d entities=%d\n", World::farSkipEnabled ? 1 : 0,
                 static_cast<int>(mc->theWorld->loadedEntityList.size()));
+        }
+        // D:\pots.txt: 1.7 flower pots with every plant in a row 3 blocks ahead, and bonemeal on
+        // grass, fern and a sunflower 5 blocks ahead (the log says what each became).
+        static int s_pots = -1;
+        if (s_pots < 0)
+        {
+            FILE *f = std::fopen("D:\\pots.txt", "r");
+            s_pots = f != nullptr ? 1 : 0;
+            if (f != nullptr)
+                std::fclose(f);
+        }
+        if (s_pots == 1 && mc->theWorld != nullptr && mc->thePlayer != nullptr && !mc->theWorld->multiplayerWorld &&
+            rendererUpdateCount == 300)
+        {
+            World *w = mc->theWorld;
+            const int_t bx = MathHelper::floor_double(mc->thePlayer->posX);
+            const int_t by = MathHelper::floor_double(mc->thePlayer->boundingBox->minY);
+            const int_t bz = MathHelper::floor_double(mc->thePlayer->posZ);
+            mc->thePlayer->rotationYaw = mc->thePlayer->prevRotationYaw = 0.0f;
+            mc->thePlayer->rotationPitch = mc->thePlayer->prevRotationPitch = 30.0f;
+            const int_t plants[][2] = {
+                {Block::plantRed->blockID, 0}, {Block::plantRed->blockID, 1}, {Block::plantRed->blockID, 2},
+                {Block::plantRed->blockID, 3}, {Block::plantRed->blockID, 4}, {Block::plantRed->blockID, 5},
+                {Block::plantRed->blockID, 6}, {Block::plantRed->blockID, 7}, {Block::plantRed->blockID, 8},
+                {Block::plantYellow->blockID, 0}, {Block::sapling->blockID, 0}, {Block::sapling->blockID, 1},
+                {Block::sapling->blockID, 2}, {Block::sapling->blockID, 3}, {Block::sapling->blockID, 4},
+                {Block::sapling->blockID, 5}, {Block::tallGrass->blockID, 2}, {Block::cactus->blockID, 0},
+                {Block::deadBush->blockID, 0}, {Block::mushroomRed->blockID, 0}};
+            const int n = static_cast<int>(sizeof(plants) / sizeof(plants[0]));
+            for (int p = 0; p < n; ++p)
+            {
+                const int_t x = bx - n / 2 + p;
+                w->setBlockWithNotify(x, by - 1, bz + 3, Block::stone->blockID);
+                w->setBlockWithNotify(x, by, bz + 3, Block::flowerPot->blockID);
+                if (TileEntityFlowerPot *pot = dynamic_cast<TileEntityFlowerPot *>(w->getBlockTileEntity(x, by, bz + 3)))
+                {
+                    pot->setPlant(plants[p][0], plants[p][1]);
+                    w->setBlockMetadataWithNotify(x, by, bz + 3, plants[p][1]);
+                    w->markBlockNeedsUpdate(x, by, bz + 3);
+                }
+            }
+            ItemStack bonemeal(Item::dyePowder->shiftedIndex, 64, 15);
+            const int_t gz = bz + 5;
+            for (int_t k = 0; k < 3; ++k)
+            {
+                const int_t x = bx - 2 + k * 2;
+                w->setBlockWithNotify(x, by - 1, gz, Block::grass->blockID);
+                w->setBlockWithNotify(x, by + 1, gz, 0);
+                if (k < 2)
+                    w->setBlockAndMetadataWithNotify(x, by, gz, Block::tallGrass->blockID, k + 1);
+                else
+                {
+                    w->setBlockAndMetadataWithNotify(x, by, gz, Block::doublePlant->blockID, 0);
+                    w->setBlockAndMetadataWithNotify(x, by + 1, gz, Block::doublePlant->blockID, 8);
+                }
+                const bool used = ItemDye::applyBonemeal(&bonemeal, w, x, by, gz);
+                MC_LOG_INFO("game", "pots bonemeal %d used=%d -> id=%d meta=%d top=%d/%d\n", static_cast<int>(k), used ? 1 : 0,
+                    static_cast<int>(w->getBlockId(x, by, gz)), static_cast<int>(w->getBlockMetadata(x, by, gz)),
+                    static_cast<int>(w->getBlockId(x, by + 1, gz)), static_cast<int>(w->getBlockMetadata(x, by + 1, gz)));
+            }
+            MC_LOG_INFO("game", "pots placed=%d bonemeal left=%d\n", n, static_cast<int>(bonemeal.stackSize));
         }
     }
 #endif
