@@ -232,6 +232,11 @@ int_t heightAt(World *world, int_t x, int_t z)
         Random peek = *g_autotestTraceRand;
         MC_LOG_INFO("gentr", "h %d %d %d %08x\n", static_cast<int>(x), static_cast<int>(z), static_cast<int>(h),
             static_cast<unsigned>(peek.nextInt()));
+        // Console only (the replay has no "b" lines): what stands at and under the height.
+        MC_LOG_INFO("gentr", "b %d %d %d:%d %d:%d %d:%d\n", static_cast<int>(x), static_cast<int>(z),
+            static_cast<int>(world->getBlockId(x, h + 1, z)), static_cast<int>(world->getBlockMetadata(x, h + 1, z)),
+            static_cast<int>(world->getBlockId(x, h, z)), static_cast<int>(world->getBlockMetadata(x, h, z)),
+            static_cast<int>(world->getBlockId(x, h - 1, z)), static_cast<int>(world->getBlockMetadata(x, h - 1, z)));
     }
 #endif
     return h;
@@ -791,6 +796,17 @@ void decorate(World *world, Random &rand, int_t biomeId, int_t cx, int_t cz)
         genDecorations(b, c, world, rand, cx, cz);
         return;
     }
+}
+
+void initNoise()
+{
+    init();
+}
+
+double plantNoiseAt(double x, double z)
+{
+    init();
+    return g_plantNoise->sample(x, z);
 }
 
 float temperatureAt(int_t biomeId, int_t x, int_t y, int_t z)

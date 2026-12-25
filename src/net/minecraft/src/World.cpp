@@ -786,6 +786,12 @@ IChunkProvider* World::getChunkProvider()
     return new ChunkProvider(this, chunkLoader, worldProvider->getChunkProvider());
 }
 
+#if XBOX_AUTOPILOT
+bool g_autotestSpawnSet = false;
+int_t g_autotestSpawnX = 0;
+int_t g_autotestSpawnZ = 0;
+#endif
+
 void World::generateSpawnPoint()
 {
     if (!worldProvider->canRespawnHere())
@@ -967,6 +973,16 @@ void World::generateSpawnPoint()
     }
 #endif
 
+#if XBOX_AUTOPILOT
+    // Autotest only: D:\autoworld.txt can name the spawn ("seed structures x z"), so the Java
+    // replay can be pointed at a given biome (mesa, mega taiga...) instead of the vanilla spawn.
+    if (g_autotestSpawnSet)
+    {
+        spawnX = g_autotestSpawnX;
+        spawnZ = g_autotestSpawnZ;
+        spawnY = getHeightValue(spawnX, spawnZ) + 1;
+    }
+#endif
     worldInfo->setSpawn(spawnX, spawnY, spawnZ);
     findingSpawnPoint = false;
     if (worldInfo->isBonusChestEnabled())
@@ -3761,7 +3777,9 @@ Vec3D* World::getSkyColor(Entity* entity, float partialTicks)
     int i = MathHelper::floor_double(entity->posX);
     int j = MathHelper::floor_double(entity->posZ);
     BiomeGenBase *biome = getBiomeGenForCoords(i, j);
-    float f3 = biome != nullptr ? biome->getFloatTemperature() : BiomeGenBase::plains->getFloatTemperature();
+    // 1.7.10 World.getSkyColor (:1064-1069): the temperature at the viewer's height.
+    float f3 = biome != nullptr ? Decorate1710::temperatureAt(biome->biomeID, i, MathHelper::floor_double(entity->posY), j)
+                                : BiomeGenBase::plains->getFloatTemperature();
     int k = (biome != nullptr ? biome : BiomeGenBase::plains)->getSkyColorByTemp(f3);
     
     float f4 = (float)(k >> 16 & 0xff) / 255.0f;

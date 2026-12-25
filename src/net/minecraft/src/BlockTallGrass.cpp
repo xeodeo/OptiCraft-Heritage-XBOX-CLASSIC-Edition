@@ -43,7 +43,7 @@ int_t BlockTallGrass::colorMultiplier(IBlockAccess *iblockaccess, int_t i, int_t
 	if (metadata == 0)
 		return 0xffffff;
 	if (!Config::isSmoothBiomes())
-		return iblockaccess->getBiomeGenForCoords(i, k)->getBiomeGrassColor();
+		return iblockaccess->getBiomeGenForCoords(i, k)->getBiomeGrassColor(i, j, k);
 
 	int_t red = 0;
 	int_t green = 0;
@@ -52,7 +52,7 @@ int_t BlockTallGrass::colorMultiplier(IBlockAccess *iblockaccess, int_t i, int_t
 	{
 		for (int_t dx = -1; dx <= 1; ++dx)
 		{
-			const int_t color = iblockaccess->getBiomeGenForCoords(i + dx, k + dz)->getBiomeGrassColor();
+			const int_t color = iblockaccess->getBiomeGenForCoords(i + dx, k + dz)->getBiomeGrassColor(i + dx, j, k + dz);
 			red += color >> 16 & 255;
 			green += color >> 8 & 255;
 			blue += color & 255;

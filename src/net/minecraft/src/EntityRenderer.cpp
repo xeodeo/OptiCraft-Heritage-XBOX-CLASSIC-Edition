@@ -1,4 +1,5 @@
 #include "EntityRenderer.h"
+#include "Decorate1710.h"
 #include "platform/world/ViewDistancePolicy.h"
 #include "mods/adminmode/AdminHooks.h"
 #include "BossStatus.h"
@@ -2476,7 +2477,9 @@ void EntityRenderer::addRainParticles()
         BiomeGenBase* biome = world->getBiomeGenForCoords(x, z);
 
         if (precipitationY > centerY + range || precipitationY < centerY - range ||
-            biome == nullptr || !biome->canSpawnLightningBolt() || biome->getFloatTemperature() <= 0.2f)
+            biome == nullptr || !biome->canSpawnLightningBolt() ||
+            // 1.7.10 EntityRenderer.java:1155: temperature at the drop's height, splash only if >= 0.15.
+            Decorate1710::temperatureAt(biome->biomeID, x, precipitationY, z) < 0.15f)
         {
             continue;
         }
@@ -2734,8 +2737,10 @@ void EntityRenderer::renderRainSnow(float partialTicks)
             random.setSeed(static_cast<long_t>(xSeed ^ zSeed));
 #endif
 
+            // 1.7.10 EntityRenderer.java:1277: the column's temperature at its lowest drawn y, so
+            // high mountains snow while their foot rains.
             const float temperature = world->getWorldChunkManager()->getTemperatureAtHeight(
-                biome->getFloatTemperature(), precipitationY);
+                Decorate1710::temperatureAt(biome->biomeID, x, minY, z), precipitationY);
 
             if (temperature >= 0.15f)
             {

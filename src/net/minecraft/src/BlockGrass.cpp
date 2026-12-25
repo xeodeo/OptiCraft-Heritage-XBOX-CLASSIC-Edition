@@ -38,10 +38,10 @@ int_t BlockGrass::getBlockTexture(IBlockAccess *iblockaccess, int_t i, int_t j, 
 	return material != Material::snow && material != Material::builtSnow ? 3 : 68;
 }
 
-int_t BlockGrass::colorMultiplier(IBlockAccess *iblockaccess, int_t i, int_t, int_t k)
+int_t BlockGrass::colorMultiplier(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k)
 {
 	if (!Config::isSmoothBiomes())
-		return iblockaccess->getBiomeGenForCoords(i, k)->getBiomeGrassColor();
+		return iblockaccess->getBiomeGenForCoords(i, k)->getBiomeGrassColor(i, j, k);
 
 	int_t red = 0;
 	int_t green = 0;
@@ -50,7 +50,7 @@ int_t BlockGrass::colorMultiplier(IBlockAccess *iblockaccess, int_t i, int_t, in
 	{
 		for (int_t dx = -1; dx <= 1; ++dx)
 		{
-			int_t color = iblockaccess->getBiomeGenForCoords(i + dx, k + dz)->getBiomeGrassColor();
+			int_t color = iblockaccess->getBiomeGenForCoords(i + dx, k + dz)->getBiomeGrassColor(i + dx, j, k + dz);
 			red += color >> 16 & 255;
 			green += color >> 8 & 255;
 			blue += color & 255;

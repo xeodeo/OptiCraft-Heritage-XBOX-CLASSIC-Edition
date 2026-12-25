@@ -42,7 +42,7 @@ protected:
 	virtual bool dropsApple(int_t metadata) const { return (metadata & 3) == 0; }
 	virtual int_t saplingChance(int_t metadata) const { return (metadata & 3) == 3 ? 40 : 20; }
 	// Biome foliage colour, 3x3 smoothed with OptiFine smooth biomes.
-	int_t biomeFoliageColor(IBlockAccess *iblockaccess, int_t i, int_t k);
+	int_t biomeFoliageColor(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k);
 
 private:
 	void removeLeaves(World *world, int_t i, int_t j, int_t k);

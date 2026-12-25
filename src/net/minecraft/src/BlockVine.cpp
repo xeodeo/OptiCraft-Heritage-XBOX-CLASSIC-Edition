@@ -182,7 +182,7 @@ int_t BlockVine::colorMultiplier(IBlockAccess *blockAccess, int_t x, int_t y, in
     if (!Config::isSmoothBiomes())
     {
         BiomeGenBase *biome = manager->getBiomeGenAt(x, z);
-        return biome != nullptr ? biome->getBiomeFoliageColor() : ColorizerFoliage::getFoliageColorBasic();
+        return biome != nullptr ? biome->getBiomeFoliageColor(x, y, z) : ColorizerFoliage::getFoliageColorBasic();
     }
 
     int_t red = 0;
@@ -196,7 +196,7 @@ int_t BlockVine::colorMultiplier(IBlockAccess *blockAccess, int_t x, int_t y, in
             BiomeGenBase *biome = manager->getBiomeGenAt(x + dx, z + dz);
             if (biome == nullptr)
                 continue;
-            const int_t color = biome->getBiomeFoliageColor();
+            const int_t color = biome->getBiomeFoliageColor(x + dx, y, z + dz);
             red += color >> 16 & 255;
             green += color >> 8 & 255;
             blue += color & 255;

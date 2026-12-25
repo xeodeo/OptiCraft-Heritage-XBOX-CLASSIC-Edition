@@ -1,6 +1,7 @@
 #include "AttributeInstance.h"
 #include "SharedMonsterAttributes.h"
 #include "EntitySnowman.h"
+#include "Decorate1710.h"
 
 #include <typeinfo>
 
@@ -59,7 +60,8 @@ void EntitySnowman::onLivingUpdate()
 	int_t x = MathHelper::floor_double(posX);
 	int_t z = MathHelper::floor_double(posZ);
 	BiomeGenBase *biome = worldObj->getBiomeGenForCoords(x, z);
-	if (biome != nullptr && biome->getFloatTemperature() > 1.0f)
+	// 1.7.10 EntitySnowman.java:56,65: temperature at the snowman's height.
+	if (biome != nullptr && Decorate1710::temperatureAt(biome->biomeID, x, MathHelper::floor_double(posY), z) > 1.0f)
 		attackEntityFrom(DamageSource::onFire, 1);
 
 	for (int_t i = 0; i < 4; ++i)
@@ -68,7 +70,7 @@ void EntitySnowman::onLivingUpdate()
 		const int_t y = MathHelper::floor_double(posY);
 		z = MathHelper::floor_double(posZ + static_cast<double>(static_cast<float>(i / 2 % 2 * 2 - 1) * 0.25f));
 		biome = worldObj->getBiomeGenForCoords(x, z);
-		if (worldObj->getBlockId(x, y, z) == 0 && biome != nullptr && biome->getFloatTemperature() < 0.8f &&
+		if (worldObj->getBlockId(x, y, z) == 0 && biome != nullptr && Decorate1710::temperatureAt(biome->biomeID, x, y, z) < 0.8f &&
 			Block::snow != nullptr && Block::snow->canPlaceBlockAt(worldObj, x, y, z))
 		{
 			worldObj->setBlockWithNotify(x, y, z, Block::snow->blockID);

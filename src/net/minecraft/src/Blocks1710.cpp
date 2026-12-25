@@ -20,17 +20,17 @@
 namespace
 {
 // Biome grass colour, smoothed over 3x3 like BlockTallGrass/BlockGrass here
-// (OptiFine smooth biomes). Client colours by height come with step 6.
-int_t grassColourAt(IBlockAccess *iblockaccess, int_t i, int_t k)
+// (OptiFine smooth biomes), with the 1.7.10 colour at that height.
+int_t grassColourAt(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k)
 {
 	if (!Config::isSmoothBiomes())
-		return iblockaccess->getBiomeGenForCoords(i, k)->getBiomeGrassColor();
+		return iblockaccess->getBiomeGenForCoords(i, k)->getBiomeGrassColor(i, j, k);
 	int_t red = 0, green = 0, blue = 0;
 	for (int_t dz = -1; dz <= 1; ++dz)
 		for (int_t dx = -1; dx <= 1; ++dx)
 		{
 			const int_t color = iblockaccess->getBiomeGenForCoords(JavaArithmetic::intAdd(i, dx),
-				JavaArithmetic::intAdd(k, dz))->getBiomeGrassColor();
+				JavaArithmetic::intAdd(k, dz))->getBiomeGrassColor(JavaArithmetic::intAdd(i, dx), j, JavaArithmetic::intAdd(k, dz));
 			red += color >> 16 & 255;
 			green += color >> 8 & 255;
 			blue += color & 255;
@@ -143,7 +143,7 @@ int_t BlockNewLeaf::getRenderColor(int_t metadata)
 int_t BlockNewLeaf::colorMultiplier(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k)
 {
 	(void)j;
-	return biomeFoliageColor(iblockaccess, i, k);
+	return biomeFoliageColor(iblockaccess, i, j, k);
 }
 
 int_t BlockNewLeaf::getBlockTextureFromSideAndMetadata(int_t side, int_t metadata)
@@ -315,7 +315,7 @@ int_t BlockDoublePlant::getBlockTextureFromSideAndMetadata(int_t side, int_t met
 int_t BlockDoublePlant::colorMultiplier(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k)
 {
 	const int_t type = typeAt(iblockaccess, i, j, k);
-	return type != 2 && type != 3 ? 0xffffff : grassColourAt(iblockaccess, i, k);
+	return type != 2 && type != 3 ? 0xffffff : grassColourAt(iblockaccess, i, j, k);
 }
 
 void BlockDoublePlant::onBlockPlacedBy(World *world, int_t i, int_t j, int_t k, EntityLivingBase *entityliving)

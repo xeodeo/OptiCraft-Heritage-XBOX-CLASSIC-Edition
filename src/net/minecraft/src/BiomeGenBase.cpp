@@ -2,6 +2,7 @@
 
 #include "BiomeDecorator.h"
 #include "Biome1710.h"
+#include "Decorate1710.h"
 #include <cstring>
 #include <string>
 
@@ -39,6 +40,10 @@
 #include "EntitySpider.h"
 #include "EntitySquid.h"
 #include "EntityZombie.h"
+#include "EntityHorse.h"
+#include "EntityMooshroom.h"
+#include "EntityOcelot.h"
+#include "EntityWolf.h"
 #include "MathHelper.h"
 #include "WorldGenBigTree.h"
 #include "WorldGenForest.h"
@@ -372,6 +377,54 @@ int_t BiomeGenBase::getBiomeFoliageColor() const
 #endif
 }
 
+namespace
+{
+// Returns false for ids the 1.7.10 overworld table does not cover (Nether, End, 1.16.5 Nether).
+bool colour1710(int_t id, int_t x, int_t y, int_t z, bool foliage, int_t &out)
+{
+    const Biome1710::Info *info = Biome1710::get(id);
+    if (info == nullptr || id == Biome1710::HELL || id == Biome1710::SKY)
+        return false;
+    // BiomeGenMutated.java:58-64 asks its base biome with (x, y, y): the z it passes is y.
+    if (info->base >= 0)
+        return colour1710(info->base, x, y, y, foliage, out);
+    const char *cls = info->instanceClass;
+    if (std::strcmp(cls, "BiomeGenSwamp") == 0)
+    {
+        // BiomeGenSwamp.java:35-44.
+        out = foliage ? 6975545
+            : (Decorate1710::plantNoiseAt(static_cast<double>(x) * 0.0225, static_cast<double>(z) * 0.0225) < -0.1
+                ? 5011004 : 6975545);
+        return true;
+    }
+    if (std::strcmp(cls, "BiomeGenMesa") == 0)
+    {
+        out = foliage ? 10387789 : 9470285; // BiomeGenMesa.java:48-56
+        return true;
+    }
+    // BiomeGenBase.java:414-424.
+    const double t = static_cast<double>(MathHelper::clamp_float(Decorate1710::temperatureAt(id, x, y, z), 0.0f, 1.0f));
+    const double r = static_cast<double>(MathHelper::clamp_float(info->rainfall, 0.0f, 1.0f));
+    out = foliage ? ColorizerFoliage::getFoliageColor(t, r) : ColorizerGrass::getGrassColor(t, r);
+    // BiomeGenForest.java:137-140: the roofed forest (type 3) darkens its grass.
+    if (!foliage && id == Biome1710::ROOFED_FOREST)
+        out = ((out & 16711422) + 2634762) >> 1;
+    return true;
+}
+}
+
+int_t BiomeGenBase::getBiomeGrassColor(int_t x, int_t y, int_t z) const
+{
+    int_t c;
+    return colour1710(biomeID, x, y, z, false, c) ? c : getBiomeGrassColor();
+}
+
+int_t BiomeGenBase::getBiomeFoliageColor(int_t x, int_t y, int_t z) const
+{
+    int_t c;
+    return colour1710(biomeID, x, y, z, true, c) ? c : getBiomeFoliageColor();
+}
+
 void BiomeGenBase::initialize()
 {
     if (ocean != nullptr)
@@ -413,6 +466,10 @@ void BiomeGenBase::initialize()
 
 void BiomeGenBase::register1710Biomes()
 {
+    // The 1.7.10 noises are built here, at start-up on the main thread, before the renderer and
+    // the chunk thread both read them (Decorate1710 would otherwise build them lazily, racing).
+    Decorate1710::initNoise();
+
     // The 1.7.10 terrain reads its numbers straight from Biome1710 (Terrain1710.cpp); these
     // objects carry the same values for everything else the engine asks a biome (rain, snow,
     // colours, name, top/filler for the decorators). Classes without a port yet borrow the
@@ -457,6 +514,67 @@ void BiomeGenBase::register1710Biomes()
         biome->topBlock = static_cast<byte_t>(info->topBlock);
         biome->fillerBlock = static_cast<byte_t>(info->fillerBlock);
         biome->waterColorMultiplier = info->waterColor;
+    }
+
+    // Spawn lists, rebuilt per biome as the 1.7.10 constructors leave them, in Java order (the
+    // weighted pick walks the list). The borrowed classes above would give a savanna plains'
+    // horses, every forest wolves and a jungle edge ocelots; 1.7.10 also spawns witches
+    // everywhere and uses weights 100 (enderman 10) for the base monsters.
+    // BiomeGenBase.java:264-276; constructors of BiomeGenBeach/StoneBeach/Desert/Mesa/Ocean/River/
+    // Snow (clear the creatures), Forest:38-40, Jungle:31-35, MushroomIsland:15-18, Plains:15,
+    // Savanna:14, Swamp:26, Taiga:27. BiomeGenMutated (:26-29) copies its base biome's lists.
+    auto entry = [](const std::type_info &type, int_t weight, int_t minGroup, int_t maxGroup) {
+        return SpawnListEntry(std::type_index(type), weight, minGroup, maxGroup);
+    };
+    for (int_t id = 0; id < BIOME_REGISTRY_SIZE; ++id)
+    {
+        const Biome1710::Info *info = Biome1710::get(id);
+        BiomeGenBase *biome = biomeList[id];
+        if (info == nullptr || biome == nullptr || id == Biome1710::HELL || id == Biome1710::SKY || id == 161)
+            continue;
+        const Biome1710::Info *src = info->base >= 0 ? Biome1710::get(info->base) : info;
+        const std::string c = src->instanceClass;
+        const int_t sid = src->id;
+
+        std::vector<SpawnListEntry> &creatures = biome->spawnableCreatureList;
+        std::vector<SpawnListEntry> &monsters = biome->spawnableMonsterList;
+        std::vector<SpawnListEntry> &water = biome->spawnableWaterCreatureList;
+        std::vector<SpawnListEntry> &cave = biome->spawnableCaveCreatureList;
+        creatures = {entry(typeid(EntitySheep), 12, 4, 4), entry(typeid(EntityPig), 10, 4, 4),
+                     entry(typeid(EntityChicken), 10, 4, 4), entry(typeid(EntityCow), 8, 4, 4)};
+        monsters = {entry(typeid(EntitySpider), 100, 4, 4), entry(typeid(EntityZombie), 100, 4, 4),
+                    entry(typeid(EntitySkeleton), 100, 4, 4), entry(typeid(EntityCreeper), 100, 4, 4),
+                    entry(typeid(EntitySlime), 100, 4, 4), entry(typeid(EntityEnderman), 10, 1, 4),
+                    entry(typeid(EntityWitch), 5, 1, 1)};
+        water = {entry(typeid(EntitySquid), 10, 4, 4)};
+        cave = {entry(typeid(EntityBat), 10, 8, 8)};
+
+        if (c == "BiomeGenBeach" || c == "BiomeGenStoneBeach" || c == "BiomeGenDesert" || c == "BiomeGenMesa" ||
+            c == "BiomeGenOcean" || c == "BiomeGenRiver" || c == "BiomeGenSnow")
+            creatures.clear();
+        else if (c == "BiomeGenForest" && (sid == Biome1710::FOREST || sid == Biome1710::FOREST_HILLS))
+            creatures.push_back(entry(typeid(EntityWolf), 5, 4, 4)); // only field_150632_aF == 0
+        else if (c == "BiomeGenJungle")
+        {
+            if (sid != Biome1710::JUNGLE_EDGE)
+                monsters.push_back(entry(typeid(EntityOcelot), 2, 1, 1));
+            creatures.push_back(entry(typeid(EntityChicken), 10, 4, 4));
+        }
+        else if (c == "BiomeGenMushroomIsland")
+        {
+            monsters.clear();
+            creatures.clear();
+            water.clear();
+            creatures.push_back(entry(typeid(EntityMooshroom), 8, 4, 8));
+        }
+        else if (c == "BiomeGenPlains")
+            creatures.push_back(entry(typeid(EntityHorse), 5, 2, 6));
+        else if (c == "BiomeGenSavanna")
+            creatures.push_back(entry(typeid(EntityHorse), 1, 2, 6));
+        else if (c == "BiomeGenSwamp")
+            monsters.push_back(entry(typeid(EntitySlime), 1, 1, 1));
+        else if (c == "BiomeGenTaiga")
+            creatures.push_back(entry(typeid(EntityWolf), 8, 4, 4));
     }
 }
 

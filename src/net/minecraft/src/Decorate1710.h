@@ -17,6 +17,10 @@ void decorate(World *world, Random &random, int_t biomeId, int_t blockX, int_t b
 
 // BiomeGenBase.getFloatTemperature(x, y, z): colder above y 64 (BiomeGenBase.java 1.7.10:401-408).
 float temperatureAt(int_t biomeId, int_t x, int_t y, int_t z);
+// BiomeGenBase.plantNoise (Perlin, Random(2345)), for the swamp grass colour.
+double plantNoiseAt(double x, double z);
+// Builds the temperature/plant noises; BiomeGenBase::register1710Biomes calls it at start-up.
+void initNoise();
 
 // World.isBlockFreezable / canSnowAt(x, y, z, true) with the 1.7.10 height-aware temperature,
 // for the snow pass at the end of populate (ChunkProviderGenerate 1.7.10:337-348).

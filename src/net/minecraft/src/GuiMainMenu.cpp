@@ -197,7 +197,7 @@ void GuiMainMenu::updateScreen()
                 return;
             }
         }
-        // D:\autoworld.txt ("seed structures") creates a fresh creative world straight away,
+        // D:\autoworld.txt ("seed structures [spawnX spawnZ]") creates a fresh creative world straight away,
         // so the generator can be compared against Java (tools/gen1710/Replay1710) without
         // driving the create-world menu by pad. The folder name is new every run: an old
         // world would load its saved chunks instead of generating them.
@@ -205,7 +205,15 @@ void GuiMainMenu::updateScreen()
         {
             long long seed = 20261008LL;
             int structures = 0;
-            std::fscanf(f, "%lld %d", &seed, &structures);
+            int spawnX = 0, spawnZ = 0;
+            extern bool g_autotestSpawnSet;
+            extern int_t g_autotestSpawnX, g_autotestSpawnZ;
+            if (std::fscanf(f, "%lld %d %d %d", &seed, &structures, &spawnX, &spawnZ) == 4)
+            {
+                g_autotestSpawnSet = true;
+                g_autotestSpawnX = spawnX;
+                g_autotestSpawnZ = spawnZ;
+            }
             std::fclose(f);
             Random random;
             char folder[32];

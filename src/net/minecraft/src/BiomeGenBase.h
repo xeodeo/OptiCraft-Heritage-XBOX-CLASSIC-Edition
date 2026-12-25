@@ -73,6 +73,11 @@ public:
     float getFloatTemperature() const { return temperature; }
     virtual int_t getBiomeGrassColor() const;
     virtual int_t getBiomeFoliageColor() const;
+    // Java 1.7.10 BiomeGenBase.getBiomeGrassColor/getBiomeFoliageColor(x, y, z): colour from the
+    // temperature at that height, plus the class overrides (swamp, mesa, roofed forest, mutated).
+    // Biomes outside the 1.7.10 overworld table fall back to the colours above.
+    int_t getBiomeGrassColor(int_t x, int_t y, int_t z) const;
+    int_t getBiomeFoliageColor(int_t x, int_t y, int_t z) const;
     virtual void decorate(World *world, Random &random, int_t chunkX, int_t chunkZ);
     virtual bool advanceDecorationExtra(World *world, Random &random, int_t chunkX, int_t chunkZ, int_t &index);
 

@@ -44,13 +44,13 @@ int_t BlockLeaves::colorMultiplier(IBlockAccess *iblockaccess, int_t i, int_t j,
 	int_t metadata = iblockaccess->getBlockMetadata(i, j, k);
 	if ((metadata & 3) == 1) return ColorizerFoliage::getFoliageColorPine();
 	if ((metadata & 3) == 2) return ColorizerFoliage::getFoliageColorBirch();
-	return biomeFoliageColor(iblockaccess, i, k);
+	return biomeFoliageColor(iblockaccess, i, j, k);
 }
 
-int_t BlockLeaves::biomeFoliageColor(IBlockAccess *iblockaccess, int_t i, int_t k)
+int_t BlockLeaves::biomeFoliageColor(IBlockAccess *iblockaccess, int_t i, int_t j, int_t k)
 {
 	if (!Config::isSmoothBiomes())
-		return iblockaccess->getBiomeGenForCoords(i, k)->getBiomeFoliageColor();
+		return iblockaccess->getBiomeGenForCoords(i, k)->getBiomeFoliageColor(i, j, k);
 	int_t red = 0;
 	int_t green = 0;
 	int_t blue = 0;
@@ -58,7 +58,7 @@ int_t BlockLeaves::biomeFoliageColor(IBlockAccess *iblockaccess, int_t i, int_t 
 	{
 		for (int_t dx = -1; dx <= 1; ++dx)
 		{
-			int_t color = iblockaccess->getBiomeGenForCoords(JavaArithmetic::intAdd(i, dx), JavaArithmetic::intAdd(k, dz))->getBiomeFoliageColor();
+			int_t color = iblockaccess->getBiomeGenForCoords(JavaArithmetic::intAdd(i, dx), JavaArithmetic::intAdd(k, dz))->getBiomeFoliageColor(JavaArithmetic::intAdd(i, dx), j, JavaArithmetic::intAdd(k, dz));
 			red += color >> 16 & 255;
 			green += color >> 8 & 255;
 			blue += color & 255;

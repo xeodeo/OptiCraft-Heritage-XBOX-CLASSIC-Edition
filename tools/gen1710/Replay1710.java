@@ -8,6 +8,7 @@
 // population touches: lighting lists, tile entities, a chunk provider that generates on demand,
 // and WorldServer's "immediate" scheduled updates that WorldGenLiquids relies on. Structures are
 // off (mapFeaturesEnabled false): the console's are still 1.6.4, so chunks with them differ.
+import net.minecraft.world.gen.structure.MapGenStructure;
 import java.io.*;
 import java.lang.reflect.Field;
 import java.util.*;
@@ -54,6 +55,11 @@ public class Replay1710 {
                         for (int dx = -1; dx <= 1; dx++)
                             cells.append(Block.getIdFromBlock(getBlock(x + dx, h + dy, z + dz))).append(',');
                 System.out.println(cells);
+                // Same as the console's "b" line: id:meta at h+1, h, h-1.
+                System.out.println(String.format("b %d %d %d:%d %d:%d %d:%d", x, z,
+                    Block.getIdFromBlock(getBlock(x, h + 1, z)), getBlockMetadata(x, h + 1, z),
+                    Block.getIdFromBlock(getBlock(x, h, z)), getBlockMetadata(x, h, z),
+                    Block.getIdFromBlock(getBlock(x, h - 1, z)), getBlockMetadata(x, h - 1, z)));
             }
             return h;
         }
@@ -178,6 +184,9 @@ public class Replay1710 {
 
     // ChunkProviderGenerate.populate (1.7.10:292-351) with structures off, copied so the RNG can
     // be checkpointed where the console logs it.
+    // Structures on (env STRUCTS=1, the console world made with "seed 1" in autoworld.txt): the
+    // generator's own MapGen objects, reached by reflection, in ChunkProviderGenerate's order.
+    static MapGenStructure[] structGens;
     static int[] populate(World w, Random rand, int x, int z) throws Exception {
         int[] ck = new int[4];
         BlockFalling.fallInstantly = true;
@@ -187,12 +196,19 @@ public class Replay1710 {
         long a1 = rand.nextLong() / 2L * 2L + 1L;
         long a2 = rand.nextLong() / 2L * 2L + 1L;
         rand.setSeed((long) x * a1 + (long) z * a2 ^ w.getSeed());
+        boolean village = false;
+        if (structGens != null) {
+            structGens[0].generateStructuresInChunk(w, rand, x, z);
+            village = structGens[1].generateStructuresInChunk(w, rand, x, z);
+            structGens[2].generateStructuresInChunk(w, rand, x, z);
+            structGens[3].generateStructuresInChunk(w, rand, x, z);
+        }
         ck[0] = peek(rand);
-        if (b != BiomeGenBase.desert && b != BiomeGenBase.desertHills && rand.nextInt(4) == 0) {
+        if (b != BiomeGenBase.desert && b != BiomeGenBase.desertHills && !village && rand.nextInt(4) == 0) {
             int px = k + rand.nextInt(16) + 8, py = rand.nextInt(256), pz = l + rand.nextInt(16) + 8;
             new WorldGenLakes(Blocks.water).generate(w, rand, px, py, pz);
         }
-        if (rand.nextInt(8) == 0) {
+        if (!village && rand.nextInt(8) == 0) {
             int px = k + rand.nextInt(16) + 8, py = rand.nextInt(rand.nextInt(248) + 8), pz = l + rand.nextInt(16) + 8;
             if (py < 63 || rand.nextInt(10) == 0)
                 new WorldGenLakes(Blocks.lava).generate(w, rand, px, py, pz);
@@ -325,11 +341,23 @@ public class Replay1710 {
         set(w, "activeChunkSet", new HashSet());
         set(w, "collidingBoundingBoxes", new ArrayList());
         set(w, "lightUpdateBlockList", new int[32768]);
+        // MapGenStructure keeps its starts in per-world storage (no save handler: memory only).
+        set(w, "mapStorage", new net.minecraft.world.storage.MapStorage(null));
         WorldProvider prov = WorldProvider.getProviderForDimension(0);
         set(w, "provider", prov);
         prov.registerWorld(w);
-        ChunkProviderGenerate gen = new ChunkProviderGenerate(w, seed, false);
+        boolean structs = "1".equals(System.getenv("STRUCTS"));
+        ChunkProviderGenerate gen = new ChunkProviderGenerate(w, seed, structs);
         mp.gen = gen;
+        if (structs) {
+            structGens = new MapGenStructure[4];
+            String[] names = {"mineshaftGenerator", "villageGenerator", "strongholdGenerator", "scatteredFeatureGenerator"};
+            for (int q = 0; q < 4; q++) {
+                Field f = ChunkProviderGenerate.class.getDeclaredField(names[q]);
+                f.setAccessible(true);
+                structGens[q] = (MapGenStructure) f.get(gen);
+            }
+        }
 
         int pops = 0, decs = 0, same = 0, reported = 0, ckBad = 0, ckShown = 0;
         Random popRand = new PeekRandom();
@@ -344,6 +372,20 @@ public class Replay1710 {
                 mp.provideChunk(i + 1, j + 1);
                 ReplayWorld.curPop = i + " " + j;
                 if (traceSet.contains(i + " " + j)) { ReplayWorld.traceRand = popRand; System.out.println("p " + i + " " + j); }
+                if (structGens != null && traceSet.contains(i + " " + j)) {
+                    // Which structure starts reach this chunk (decides who draws from rand first).
+                    Field mf = MapGenStructure.class.getDeclaredField("structureMap");
+                    mf.setAccessible(true);
+                    for (MapGenStructure g : structGens) {
+                        for (Object o : ((Map) mf.get(g)).values()) {
+                            net.minecraft.world.gen.structure.StructureStart st = (net.minecraft.world.gen.structure.StructureStart) o;
+                            net.minecraft.world.gen.structure.StructureBoundingBox bb = st.getBoundingBox();
+                            if (bb.intersectsWith(i * 16, j * 16, i * 16 + 15, j * 16 + 15))
+                                System.out.println("struct " + g.getClass().getSimpleName() + " " + st.getClass().getSimpleName() + " " + bb
+                                    + " pieces " + st.getComponents().size());
+                        }
+                    }
+                }
                 int[] ck = populate(w, popRand, i, j);
                 ReplayWorld.traceRand = null;
                 String[] cc = consoleCk.get(i + " " + j);
