@@ -1,4 +1,5 @@
 #include "Entity.h"
+#include "EntityBoat.h"
 #include "mods/adminmode/AdminHooks.h"
 #include "EnchantmentProtection.h"
 #include "java/Arithmetic.h"
@@ -1145,14 +1146,37 @@ bool Entity::isInWater()
 	return inWater;
 }
 
+// Java 1.16.5 Entity.updateInWaterStateAndDoWaterCurrentPushing / updateFluidOnEyes:
+// a passenger of a (modern) boat is not in the water, nor are its eyes while the
+// boat floats and its hull reaches them. Mobs sit 0.1 below the hull's bottom, so
+// without this a baby animal in a boat would drown.
+static EntityBoat *modernBoatCarrying(const Entity *entity)
+{
+	EntityBoat *boat = entity->ridingEntity != nullptr ? dynamic_cast<EntityBoat *>(entity->ridingEntity) : nullptr;
+	return (boat != nullptr && boat->usesModernPhysics()) ? boat : nullptr;
+}
+
 bool Entity::handleWaterMovement()
 {
+	if (ridingEntity != nullptr && modernBoatCarrying(this) != nullptr)
+	{
+		return false;
+	}
 	return worldObj->handleMaterialAcceleration(boundingBox->expand(0.0, static_cast<double>(-0.4f), 0.0)->contract(0.001, 0.001, 0.001), Material::water, this);
 }
 
 bool Entity::isInsideOfMaterial(Material *material)
 {
 	double d = posY + (double)getEyeHeight();
+	if (material == Material::water && ridingEntity != nullptr)
+	{
+		EntityBoat *boat = modernBoatCarrying(this);
+		if (boat != nullptr && !boat->isBoatUnderWater() &&
+		    boat->boundingBox->maxY >= d && boat->boundingBox->minY <= d)
+		{
+			return false;
+		}
+	}
 	int_t i = MathHelper::floor_double(posX);
 	int_t j = MathHelper::floor_float((float)MathHelper::floor_double(d));
 	int_t k = MathHelper::floor_double(posZ);
@@ -1279,6 +1303,10 @@ void Entity::turnEntity(float yaw, float pitch)
 	if (rotationPitch >  90.0f) rotationPitch =  90.0f;
 	prevRotationPitch += rotationPitch - prevPitch;
 	prevRotationYaw   += rotationYaw   - prevYaw;
+	// Java 1.16.5 Entity.turn: the modern boat keeps its passengers' look
+	// within 105 degrees of the bow every frame, not only once per tick.
+	if (ridingEntity != nullptr)
+		ridingEntity->onPassengerTurned(this);
 }
 
 void Entity::setLocationAndAngles(double d, double d1, double d2, float f, float f1)
@@ -1354,7 +1382,7 @@ void Entity::onCollideWithPlayer(EntityPlayer *entityplayer)
 
 void Entity::applyEntityCollision(Entity *entity)
 {
-	if (entity->riddenByEntity == this || entity->ridingEntity == this)
+	if (entity->isRiddenBy(this) || entity->ridingEntity == this)
 	{
 		return;
 	}
@@ -1644,7 +1672,7 @@ void Entity::updateRidden()
 	{
 		return;
 	}
-	ridingEntity->updateRiderPosition();
+	ridingEntity->updatePassengerPosition(this);
 	if (!ridingEntity->turnsRiderView())
 	{
 		// Strider (user 10-12): putting the warped fungus stick away handed the
@@ -1698,21 +1726,21 @@ void Entity::mountEntity(Entity *entity)
 		if (ridingEntity != nullptr)
 		{
 			setLocationAndAngles(ridingEntity->posX, ridingEntity->boundingBox->minY + (double)ridingEntity->height, ridingEntity->posZ, rotationYaw, rotationPitch);
-			ridingEntity->riddenByEntity = nullptr;
+			ridingEntity->detachRider(this);
 		}
 		ridingEntity = nullptr;
 		return;
 	}
 	if (ridingEntity == entity)
 	{
-		ridingEntity->riddenByEntity = nullptr;
+		ridingEntity->detachRider(this);
 		ridingEntity = nullptr;
 		setLocationAndAngles(entity->posX, entity->boundingBox->minY + (double)entity->height, entity->posZ, rotationYaw, rotationPitch);
 		return;
 	}
 	if (ridingEntity != nullptr)
 	{
-		ridingEntity->riddenByEntity = nullptr;
+		ridingEntity->detachRider(this);
 	}
 	if (entity->riddenByEntity != nullptr)
 	{

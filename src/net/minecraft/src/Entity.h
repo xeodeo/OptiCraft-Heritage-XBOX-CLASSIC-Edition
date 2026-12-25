@@ -186,6 +186,23 @@ public:
 	// Java 1.5.2 mounts (pig, minecart, boat) turn their rider's view with them.
 	// 1.16.5 mobs such as the strider never do: the passenger's camera is its own.
 	virtual bool turnsRiderView() const { return true; }
+	// Java 1.9+ vehicles hold a passenger list; this engine keeps the 1.6.4 single
+	// riddenByEntity (Packet39, saves, every mount). The modern boat (Java 1.16.5
+	// Boat, buzon 225) adds a second seat on top of it, and these hooks let World,
+	// mountEntity and updateRidden treat that seat as a rider. For every other
+	// entity they do exactly what the old riddenByEntity code did.
+	virtual Entity *getSecondPassenger() const { return nullptr; }
+	bool isRiddenBy(const Entity *entity) const
+	{
+		return entity != nullptr && (riddenByEntity == entity || getSecondPassenger() == entity);
+	}
+	// Called when `rider` leaves this vehicle (the old code cleared riddenByEntity).
+	virtual void detachRider(Entity *rider) { (void)rider; riddenByEntity = nullptr; }
+	// Java 1.16.5 Entity.positionRider(passenger): updateRidden asks for the seat of
+	// this one passenger; the default places riddenByEntity as 1.6.4 did.
+	virtual void updatePassengerPosition(Entity *passenger) { (void)passenger; updateRiderPosition(); }
+	// Java 1.16.5 Entity.turn -> vehicle.onPassengerTurned (the boat clamps the look).
+	virtual void onPassengerTurned(Entity *passenger) { (void)passenger; }
 	virtual double getYOffset();
 	virtual double getMountedYOffset();
 	virtual void mountEntity(Entity *entity);
