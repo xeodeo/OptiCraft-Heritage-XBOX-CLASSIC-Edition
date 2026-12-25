@@ -37,6 +37,11 @@ private:
 	void collectAutocompleteCandidates(std::vector<std::string> &out, int_t &outWordStart) const;
 	void updateLiveSuggestions();
 	void submitCurrentMessage();
+	// Java 1.7.10 GuiChat.mouseClicked: ClickEvent of a chat component.
+	bool handleComponentClick(int_t rawMouseX, int_t rawMouseY);
+	// Java 1.7.10 GuiChat.drawScreen: HoverEvent tooltip of a chat component.
+	void drawComponentHover(int_t mouseX, int_t mouseY);
+	void drawHoveringLines(const std::vector<std::string> &lines, int_t x, int_t y);
 
 	std::string historyBuffer;
 	int_t sentHistoryCursor;

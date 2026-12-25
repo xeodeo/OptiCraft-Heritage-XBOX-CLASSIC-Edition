@@ -8,6 +8,7 @@
 class Minecraft;
 class RenderItem;
 class ChatLine;
+#include "ChatComponent.h"
 class Random;
 class FontRenderer;
 class ChatClickData;
@@ -57,6 +58,11 @@ public:
 	void updateTick();
 	void clearChatMessages();
 	void addChatMessage(const std::string &msg);
+	// Java 1.7.10 GuiNewChat.printChatMessage(IChatComponent): styled text whose click
+	// and hover events stay usable on every wrapped line.
+	void addChatComponent(const chat::ComponentPtr &component);
+	// The event span under the (raw) mouse position in the open chat, or null.
+	const chat::Span *getChatSpanAt(int_t rawMouseX, int_t rawMouseY);
 	void setRecordPlayingMessage(const std::string &record);
 	// Java 1.6.4 GuiIngame.func_110326_a: the line above the hotbar, used for
 	// "Now playing" (colour-cycling) and for "mount.onboard" (plain white).
@@ -77,6 +83,7 @@ public:
 	ChatClickData *func_50012_a(int_t x, int_t y) { return getChatClickData(x, y); }
 
 private:
+	void addChatLines(const std::string &msg, const std::vector<chat::Span> &spans);
 	static RenderItem *itemRenderer;
 	std::vector<ChatLine *> chatMessageList;
 	std::vector<std::string> sentMessages;

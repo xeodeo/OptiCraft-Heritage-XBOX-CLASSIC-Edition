@@ -26,6 +26,7 @@ Achievement::Achievement(int_t i, const std::string &s, int_t j, int_t k, ItemSt
     statStringFormatter(nullptr),
     isSpecialAchievement(false)
 {
+    statKey = "achievement." + s;
     achievementDescription = StatCollector::translateToLocal("achievement." + s + ".desc");
 
     if (j < AchievementList::minDisplayColumn)

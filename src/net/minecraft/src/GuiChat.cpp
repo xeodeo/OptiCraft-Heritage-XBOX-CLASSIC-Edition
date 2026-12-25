@@ -3,6 +3,15 @@
 #include <algorithm>
 
 #include "ChatClickData.h"
+#include "Achievement.h"
+#include "AchievementList.h"
+#include "ChatComponent.h"
+#include "ItemStack.h"
+#include "JsonToNBT.h"
+#include "NBTTagCompound.h"
+#include "StatCollector.h"
+#include <memory>
+#include "platform/RenderAPI.h"
 #include "EntityClientPlayerMP.h"
 #include "EntityPlayerSP.h"
 #include "FontRenderer.h"
@@ -309,6 +318,8 @@ void GuiChat::handleMouseInput()
 
 void GuiChat::mouseClicked(int_t x, int_t y, int_t button)
 {
+    if (button == 0 && handleComponentClick(lwjgl::Mouse::getX(), lwjgl::Mouse::getY()))
+        return;
     if (button == 0)
     {
         ChatClickData *click = mc->ingameGUI->getChatClickData(lwjgl::Mouse::getX(), lwjgl::Mouse::getY());
@@ -583,7 +594,158 @@ void GuiChat::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
         }
     }
 #endif
+    drawComponentHover(mouseX, mouseY);
     GuiScreen::drawScreen(mouseX, mouseY, partialTick);
+}
+
+bool GuiChat::handleComponentClick(int_t rawMouseX, int_t rawMouseY)
+{
+    if (mc == nullptr || mc->ingameGUI == nullptr)
+        return false;
+    const chat::Span *span = mc->ingameGUI->getChatSpanAt(rawMouseX, rawMouseY);
+    if (span == nullptr || span->style.clickAction.empty())
+        return false;
+    const std::string &action = span->style.clickAction;
+    const std::string &value = span->style.clickValue;
+    if (action == "open_url")
+    {
+        // Java checks the scheme against {http, https} (supportedProtocols) and asks first
+        // (chatLinksPrompt defaults to on).
+        if (value.compare(0, 7, "http://") != 0 && value.compare(0, 8, "https://") != 0)
+            return true;
+        pendingUrl = value;
+        mc->displayGuiScreen(new GuiChatConfirmLink(this, this, value, 0, nullptr));
+    }
+    else if (action == "suggest_command")
+    {
+        if (messageField != nullptr)
+            messageField->setText(value);
+    }
+    else if (action == "run_command")
+    {
+        // GuiChat.submitChatMessage: goes to the history and is sent as if typed; in
+        // single player lineIsCommand runs it locally.
+        if (mc->ingameGUI != nullptr)
+            mc->ingameGUI->getSentMessages().push_back(value);
+        if (!mc->lineIsCommand(value) && mc->thePlayer != nullptr)
+            mc->thePlayer->sendChatMessage(value);
+    }
+    return true;
+}
+
+void GuiChat::drawHoveringLines(const std::vector<std::string> &lines, int_t x, int_t y)
+{
+    // Java 1.7.10 GuiScreen.drawHoveringText (the item tooltip frame).
+    if (lines.empty() || fontRenderer == nullptr)
+        return;
+    int_t w = 0;
+    for (const std::string &l : lines)
+        w = std::max<int_t>(w, fontRenderer->getStringWidth(l));
+    int_t tx = x + 12;
+    int_t ty = y - 12;
+    int_t h = 8;
+    if (lines.size() > 1)
+        h += 2 + static_cast<int_t>(lines.size() - 1) * 10;
+    if (tx + w > width)
+        tx -= 28 + w;
+    if (ty + h + 6 > height)
+        ty = height - h - 6;
+    renderDisable(RenderCapability::DepthTest);
+    const float_t savedZ = zLevel;
+    zLevel = 300.0f;
+    const int_t bg = static_cast<int_t>(0xF0100010);
+    drawGradientRect(tx - 3, ty - 4, tx + w + 3, ty - 3, bg, bg);
+    drawGradientRect(tx - 3, ty + h + 3, tx + w + 3, ty + h + 4, bg, bg);
+    drawGradientRect(tx - 3, ty - 3, tx + w + 3, ty + h + 3, bg, bg);
+    drawGradientRect(tx - 4, ty - 3, tx - 3, ty + h + 3, bg, bg);
+    drawGradientRect(tx + w + 3, ty - 3, tx + w + 4, ty + h + 3, bg, bg);
+    const int_t b1 = 0x505000FF;
+    const int_t b2 = (b1 & 0xFEFEFE) >> 1 | (b1 & static_cast<int_t>(0xFF000000));
+    drawGradientRect(tx - 3, ty - 2, tx - 2, ty + h + 2, b1, b2);
+    drawGradientRect(tx + w + 2, ty - 2, tx + w + 3, ty + h + 2, b1, b2);
+    drawGradientRect(tx - 3, ty - 3, tx + w + 3, ty - 2, b1, b1);
+    drawGradientRect(tx - 3, ty + h + 2, tx + w + 3, ty + h + 3, b2, b2);
+    for (size_t i = 0; i < lines.size(); ++i)
+    {
+        fontRenderer->drawStringWithShadow(lines[i], tx, ty, -1);
+        ty += (i == 0) ? 12 : 10;
+    }
+    zLevel = savedZ;
+    renderEnable(RenderCapability::DepthTest);
+}
+
+void GuiChat::drawComponentHover(int_t mouseX, int_t mouseY)
+{
+    if (mc == nullptr || mc->ingameGUI == nullptr)
+        return;
+    const chat::Span *span = mc->ingameGUI->getChatSpanAt(lwjgl::Mouse::getX(), lwjgl::Mouse::getY());
+    if (span == nullptr || span->style.hoverAction.empty() || !span->style.hoverValue)
+        return;
+    const std::string &action = span->style.hoverAction;
+    std::vector<std::string> lines;
+    if (action == "show_text")
+    {
+        const std::string text = chat::formattedText(span->style.hoverValue);
+        size_t start = 0;
+        for (;;)
+        {
+            const size_t nl = text.find('\n', start);
+            lines.push_back(text.substr(start, nl == std::string::npos ? std::string::npos : nl - start));
+            if (nl == std::string::npos) break;
+            start = nl + 1;
+        }
+    }
+    else if (action == "show_item")
+    {
+        ItemStack *stack = nullptr;
+        try
+        {
+            std::unique_ptr<NBTBase> tag(JsonToNBT::parse(chat::unformattedText(span->style.hoverValue)));
+            if (NBTTagCompound *compound = dynamic_cast<NBTTagCompound *>(tag.get()))
+                stack = ItemStack::loadItemStackFromNBT(compound);
+        }
+        catch (const NBTException &)
+        {
+        }
+        if (stack != nullptr)
+        {
+            lines = stack->getItemNameandInformation();
+            delete stack;
+        }
+        else
+            lines.push_back("\xc2\xa7" "cInvalid Item!");
+    }
+    else if (action == "show_achievement")
+    {
+        const std::string key = chat::unformattedText(span->style.hoverValue);
+        Achievement *found = nullptr;
+        for (Achievement *a : AchievementList::achievementList)
+            if (a != nullptr && a->statKey == key)
+                found = a;
+        if (found != nullptr)
+        {
+            lines.push_back((found->getSpecial() ? "\xc2\xa7" "d" : "\xc2\xa7" "a") + found->statName);
+            lines.push_back("\xc2\xa7" "o" + StatCollector::translateToLocal("stats.tooltip.type.achievement"));
+            // FontRenderer.listFormattedStringToWidth(desc, 150): greedy word wrap.
+            std::string line;
+            for (const jstring &word : String::splitJava(found->getDescription(), ' '))
+            {
+                const std::string candidate = line.empty() ? word : line + " " + word;
+                if (!line.empty() && fontRenderer->getStringWidth(candidate) > 150)
+                {
+                    lines.push_back(line);
+                    line = word;
+                }
+                else
+                    line = candidate;
+            }
+            if (!line.empty())
+                lines.push_back(line);
+        }
+        else
+            lines.push_back("\xc2\xa7" "cInvalid statistic/achievement!");
+    }
+    drawHoveringLines(lines, mouseX, mouseY);
 }
 
 std::string GuiChat::getMessage() const

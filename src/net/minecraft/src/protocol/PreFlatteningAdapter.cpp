@@ -950,10 +950,17 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 	}
 	case 0x02: // Chat
 	{
-		const std::string txt = chatJsonToLegacy(c.utf8String());
+		const std::string json = c.utf8String();
 		if (!c.ok) break;
 		ByteWriter w;
-		w.str16BE(truncateUtf8Safe(txt, 119));
+		// Java 1.7.10 S02PacketChat carries an IChatComponent. The 1.7 client keeps its
+		// click/hover events and colours (chat::Component), so hand the JSON through behind
+		// a \x01 marker (not a valid chat character) instead of flattening it; the native
+		// Packet3Chat reader allows 32767 chars. Over that, fall back to plain text.
+		if (json.size() < 32000)
+			w.str16BE("\x01" + json);
+		else
+			w.str16BE(truncateUtf8Safe(chatJsonToLegacy(json), 119));
 		pushNative(3, w.buf);
 		break;
 	}

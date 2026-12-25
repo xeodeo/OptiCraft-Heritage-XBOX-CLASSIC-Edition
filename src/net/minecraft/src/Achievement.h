@@ -31,6 +31,9 @@ public:
     const int_t displayRow;
     Achievement *parentAchievement;
     ItemStack *theItemStack;
+    // Java 1.7.10 StatBase.statId string ("achievement.mineWood"): what /achievement and the
+    // chat show_achievement hover name achievements by.
+    std::string statKey;
 
 private:
     std::string achievementDescription;
