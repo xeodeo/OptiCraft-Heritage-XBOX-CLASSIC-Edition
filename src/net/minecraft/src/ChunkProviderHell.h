@@ -11,6 +11,16 @@
 #include "platform/PlatformTuning.h"
 #include "platform/Log.h"
 
+// Experimental Xbox build only (XBOX_ASYNC_CHUNK_IO): the 1.16.5 Nether terrain
+// (biomes, noise, surfaces, carvers -- 20-35 ms a column on the console) and
+// the Chunk built from it run on a background thread. Structures, decoration,
+// publication and lighting stay on the game thread. Off everywhere else.
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO && PLATFORM_INCREMENTAL_CHUNK_GENERATION
+#  define NETHER_ASYNC_TERRAIN 1
+#else
+#  define NETHER_ASYNC_TERRAIN 0
+#endif
+
 class BiomeGenBase;
 class World;
 class Chunk;
@@ -78,6 +88,24 @@ public:
 	int_t populateTaskZ() const;
 #endif
 
+#if NETHER_ASYNC_TERRAIN
+	// Threaded terrain (see NETHER_ASYNC_TERRAIN). All of these are called on
+	// the game thread; only the worker inside touches its own generator.
+	bool asyncTerrainActive() const;
+	void setAsyncTerrainFocus(int_t chunkX, int_t chunkZ);
+	// Asks the worker for the terrain of (i, j) unless it is already in the
+	// terrain cache or on its way. `buildChunk` also has the worker construct
+	// the Chunk (for columns about to be published, not decoration-only
+	// neighbours). Returns true when the terrain is in the cache now.
+	bool requestAsyncTerrain(int_t i, int_t j, bool buildChunk);
+	// Moves finished worker columns into the terrain cache. Columns that were
+	// published meanwhile (by the synchronous path) are dropped.
+	void adoptAsyncTerrain(IChunkProvider *loaded, int_t budget);
+	// True when the whole 3x3 area the 1.16.5 decoration of (i, j) reads and
+	// writes is loaded or cached; asks the worker for the missing columns.
+	bool decorationFootprintReady(IChunkProvider *loaded, int_t i, int_t j);
+#endif
+
 private:
 	void generateAncientDebris(Chunk *chunk, int_t chunkX, int_t chunkZ);
 	Chunk *provideModernChunk(int_t i, int_t j);
@@ -123,6 +151,16 @@ public:
 
 private:
 	ModernTerrainCache *modernCache;
+#if NETHER_ASYNC_TERRAIN
+	struct AsyncTerrain; // ChunkProviderHell.cpp
+	AsyncTerrain *asyncTerrain;
+	void startAsyncTerrain(World *world, long_t seed);
+public:
+	// Game thread, once per drain: sleeps a little so the worker gets the CPU.
+	void lendAsyncTerrainTime(bool urgent);
+private:
+	void stopAsyncTerrain();
+#endif
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
 	struct IncrementalGenerationTask;
 	struct IncrementalPopulateTask;

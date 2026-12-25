@@ -876,6 +876,25 @@ void ChunkProvider::serviceFrameGeneration()
 	bool publishedChunk = false;
 	drainPendingGeneration(PLATFORM_GENERATION_STEPS_PER_FRAME,
 		static_cast<long_t>(PLATFORM_GENERATION_FRAME_BUDGET_US) * 1000LL, publishedChunk);
+#if NETHER_ASYNC_TERRAIN
+	// Once per frame (not from the tick drain, so the frame-time sums in
+	// lendAsyncTerrainTime hold): give the Nether terrain worker its CPU.
+	if (ChunkProviderHell *hell = dynamic_cast<ChunkProviderHell *>(chunkProvider))
+	{
+		bool urgent = false;
+		auto near = [this](int_t x, int_t z)
+		{
+			const long_t dx = static_cast<long_t>(x) - static_cast<long_t>(curChunkX);
+			const long_t dz = static_cast<long_t>(z) - static_cast<long_t>(curChunkZ);
+			return dx >= -1 && dx <= 1 && dz >= -1 && dz <= 1;
+		};
+		for (const std::pair<int_t, int_t> &coord : generationQueue)
+			urgent = urgent || near(coord.first, coord.second);
+		for (const std::pair<int_t, int_t> &coord : netherPopulateQueue)
+			urgent = urgent || near(coord.first, coord.second);
+		hell->lendAsyncTerrainTime(urgent);
+	}
+#endif
 }
 
 bool ChunkProvider::drainPendingGeneration(int_t stepBudget, long_t budgetNs, bool &publishedChunk)
@@ -1067,15 +1086,116 @@ bool ChunkProvider::drainPendingNetherGeneration(ChunkProviderHell *hell, int_t 
 		return dx > dz ? dx : dz;
 	};
 
+#if NETHER_ASYNC_TERRAIN
+	// Experimental build: the terrain of queued columns (and of the neighbours
+	// their decoration reads) comes from ChunkProviderHell's worker. A column
+	// starts here only once its terrain is cached -- then it costs the
+	// structure starts and, when the worker built it, nothing else -- and a
+	// chunk is decorated only once its whole 3x3 footprint is loaded or cached,
+	// so the decoration never generates a neighbour on this thread. Columns
+	// still on the worker are skipped, not waited for.
+	const bool asyncTerrain = hell->asyncTerrainActive();
+	if (asyncTerrain)
+	{
+		hell->setAsyncTerrainFocus(curChunkX, curChunkZ);
+		hell->adoptAsyncTerrain(this, 8);
+	}
+	bool terrainBlocked = false;
+	bool populateBlocked = false;
+	auto beginReadyTerrain = [&]() -> bool
+	{
+		for (auto it = generationQueue.begin(); it != generationQueue.end();)
+		{
+			const std::uint64_t key = chunkKey(it->first, it->second);
+			if (generationQueued.count(key) == 0)
+			{
+				it = generationQueue.erase(it);
+				continue;
+			}
+			const bool wanted = chunkMap.count(key) == 0
+				&& (worldObj == nullptr || worldObj->findingSpawnPoint || canChunkExist(it->first, it->second));
+			if (!wanted)
+			{
+				generationQueued.erase(key);
+				it = generationQueue.erase(it);
+				continue;
+			}
+			++it;
+		}
+		bool found = false;
+		std::pair<int_t, int_t> best(0, 0);
+		long_t bestDist = 0;
+		for (const std::pair<int_t, int_t> &coord : generationQueue)
+		{
+			if (!hell->requestAsyncTerrain(coord.first, coord.second, true))
+				continue;
+			const long_t d = chebDist(coord.first, coord.second);
+			if (!found || d < bestDist)
+			{
+				found = true;
+				best = coord;
+				bestDist = d;
+			}
+		}
+		if (!found)
+			return false;
+		generationQueue.erase(std::find(generationQueue.begin(), generationQueue.end(), best));
+		hell->beginGenerationTask(best.first, best.second);
+		return true;
+	};
+	auto beginReadyPopulate = [&]() -> bool
+	{
+		for (auto it = netherPopulateQueue.begin(); it != netherPopulateQueue.end();)
+		{
+			if (!canPopulateNetherChunk(it->first, it->second))
+			{
+				netherPopulateQueued.erase(chunkKey(it->first, it->second));
+				it = netherPopulateQueue.erase(it);
+				continue;
+			}
+			++it;
+		}
+		bool found = false;
+		std::pair<int_t, int_t> best(0, 0);
+		long_t bestDist = 0;
+		for (const std::pair<int_t, int_t> &coord : netherPopulateQueue)
+		{
+			if (!hell->decorationFootprintReady(this, coord.first, coord.second))
+				continue;
+			const long_t d = chebDist(coord.first, coord.second);
+			if (!found || d < bestDist)
+			{
+				found = true;
+				best = coord;
+				bestDist = d;
+			}
+		}
+		if (!found)
+			return false;
+		netherPopulateQueue.erase(std::find(netherPopulateQueue.begin(), netherPopulateQueue.end(), best));
+		netherPopulateQueued.erase(chunkKey(best.first, best.second));
+		hell->beginPopulateTask(this, best.first, best.second);
+		return true;
+	};
+#endif
+
 	while (steps < stepBudget)
 	{
+		bool terrainQueued = !generationQueue.empty();
+		bool populateQueued = !netherPopulateQueue.empty();
+#if NETHER_ASYNC_TERRAIN
+		if (terrainBlocked)
+			terrainQueued = false;
+		if (populateBlocked)
+			populateQueued = false;
+#endif
 		// Prioritize nearby terrain (cheb <= 2) or an in-flight terrain task so
 		// solid ground around the player arrives promptly, then interleave
 		// sliced Nether decoration and further terrain under the same budget.
 		bool preferTerrain = hell->hasGenerationTask();
-		if (!preferTerrain && !generationQueue.empty())
+		if (!preferTerrain && terrainQueued)
 		{
-			if (!hell->hasPopulateTask() && netherPopulateQueue.empty())
+			if (!hell->hasPopulateTask() && !populateQueued)
 			{
 				preferTerrain = true;
 			}
@@ -1092,7 +1212,18 @@ bool ChunkProvider::drainPendingNetherGeneration(ChunkProviderHell *hell, int_t 
 			if (!hell->hasGenerationTask())
 			{
 				bool started = false;
-				while (!generationQueue.empty())
+#if NETHER_ASYNC_TERRAIN
+				if (asyncTerrain)
+				{
+					if (!beginReadyTerrain())
+					{
+						terrainBlocked = true;
+						continue;
+					}
+					started = true;
+				}
+#endif
+				while (!started && !generationQueue.empty())
 				{
 					auto coordIt = selectNextGenerationCoordinate();
 					if (coordIt == generationQueue.end())
@@ -1156,12 +1287,23 @@ bool ChunkProvider::drainPendingNetherGeneration(ChunkProviderHell *hell, int_t 
 				}
 			}
 		}
-		else if (hell->hasPopulateTask() || !netherPopulateQueue.empty())
+		else if (hell->hasPopulateTask() || populateQueued)
 		{
 			if (!hell->hasPopulateTask())
 			{
 				bool started = false;
-				while (!netherPopulateQueue.empty())
+#if NETHER_ASYNC_TERRAIN
+				if (asyncTerrain)
+				{
+					if (!beginReadyPopulate())
+					{
+						populateBlocked = true;
+						continue;
+					}
+					started = true;
+				}
+#endif
+				while (!started && !netherPopulateQueue.empty())
 				{
 					auto bestIt = netherPopulateQueue.begin();
 					long_t bestDist = chebDist(bestIt->first, bestIt->second);
@@ -1202,7 +1344,18 @@ bool ChunkProvider::drainPendingNetherGeneration(ChunkProviderHell *hell, int_t 
 				continue;
 			}
 
-			const bool popDone = hell->advancePopulateTask(this);
+			bool popDone = hell->advancePopulateTask(this);
+#if NETHER_ASYNC_TERRAIN
+			// The 3x3 around the player is decorated in one go rather than
+			// over several frames: its footprint is ready, so this is the
+			// structures plus ~5-10 ms of features, and a fungus or basalt
+			// column the player is looking at never appears late.
+			if (asyncTerrain && !popDone && chebDist(popX, popZ) <= 1)
+			{
+				while (!popDone)
+					popDone = hell->advancePopulateTask(this);
+			}
+#endif
 			didWork = true;
 			++steps;
 			if (popDone)

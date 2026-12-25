@@ -5,6 +5,7 @@
 #include "java/System.h"
 
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <stdexcept>
 
@@ -38,6 +39,17 @@
 #include <typeindex>
 
 #include <list>
+#include <memory>
+#if NETHER_ASYNC_TERRAIN
+#include <atomic>
+#include <condition_variable>
+#include <deque>
+#include <float.h>
+#include <mutex>
+#include <unordered_set>
+#include "platform/Thread.h"
+#include "ThreadedFileIOBase.h"
+#endif
 
 #if XBOX_AUTOPILOT
 // Test builds only: a fingerprint of each freshly generated 1.16.5 Nether
@@ -67,7 +79,17 @@ static void autotestLogNetherTerrain(const char *where, int_t cx, int_t cz,
 // loaded from there instead), the writes into it are lost.
 struct ChunkProviderHell::ModernTerrainCache
 {
+#if NETHER_ASYNC_TERRAIN
+	// Also holds the columns the worker generated ahead of publication and the
+	// decoration neighbours it prewarmed.
+	// 32: with 16 the cache could not hold the east neighbours of a whole
+	// frontier row (~17 columns at this view distance), so footprints kept
+	// being evicted and regenerated (706 worker columns for 414 chunks) and
+	// decoration fell behind to the player's own 3x3 (buzon 235, fifth run).
+	static const std::size_t MAX_ENTRIES = 32; // 32 x 32.25 KB (+ prebuilt chunks, taken within frames)
+#else
 	static const std::size_t MAX_ENTRIES = 8; // 8 x 32.25 KB
+#endif
 	struct HighBlock
 	{
 		std::uint8_t x, y, z, block; // y - 128 (roof mushrooms)
@@ -78,12 +100,32 @@ struct ChunkProviderHell::ModernTerrainCache
 		std::vector<std::uint8_t> blocks; // 16x16x128 palette, Nether1165::blockIndex
 		std::uint8_t biomes[256];
 		std::vector<HighBlock> high;
+		// A neighbour's decoration wrote into this entry: dropping it would cut
+		// that feature at the chunk edge, so eviction takes clean entries first.
+		bool written = false;
+		// NETHER_ASYNC_TERRAIN: the Chunk the worker built from `blocks`; it
+		// only stands for the entry while nothing has written into it.
+		std::unique_ptr<Chunk> prebuilt;
 	};
 	std::list<Entry> entries; // most recently used first
 	// 1.5.2 block id <-> palette, built on first use (the blocks exist by then).
 	std::vector<std::uint8_t> paletteOfId;
 	int_t idOfPalette[Nether1165::PALETTE_COUNT];
 	int_t missCount = 0;
+	// NETHER_ASYNC_TERRAIN: the player's chunk (set every frame by the drain)
+	// and how many entries holding decoration writes had to go.
+	bool hasFocus = false;
+	int_t focusX = 0, focusZ = 0;
+	int_t writtenEvicted = 0;
+
+	long_t distanceToFocus(int_t cx, int_t cz) const
+	{
+		long_t dx = static_cast<long_t>(cx) - focusX;
+		long_t dz = static_cast<long_t>(cz) - focusZ;
+		if (dx < 0) dx = -dx;
+		if (dz < 0) dz = -dz;
+		return dx > dz ? dx : dz;
+	}
 
 	Entry *find(int_t cx, int_t cz)
 	{
@@ -99,13 +141,62 @@ struct ChunkProviderHell::ModernTerrainCache
 		return nullptr;
 	}
 
+	// Makes room for one entry: the least recently used clean entry goes
+	// first (it is plain terrain, rebuilt identically if needed again). Only
+	// when every entry holds decoration writes does one of those go, which is
+	// what the cache always did (the oldest). With a focus, the one farthest
+	// from the player goes instead: those are the columns beside or behind the
+	// explored strip that may never be generated, while the near ones are
+	// about to be. When `keepWritten`, a written entry goes only if it is
+	// farther than `incomingDistance` (the column asking for room); otherwise
+	// nothing is evicted and false is returned. Without that, the async run
+	// filled the cache with side columns and every worker result after that
+	// was dropped (buzon 235, second run).
+	bool makeRoom(bool keepWritten, long_t incomingDistance = -1)
+	{
+		if (entries.size() < MAX_ENTRIES)
+			return true;
+		for (auto it = entries.end(); it != entries.begin();)
+		{
+			--it;
+			if (!it->written)
+			{
+				entries.erase(it);
+				return true;
+			}
+		}
+		if (hasFocus)
+		{
+			auto farthest = entries.begin();
+			long_t farthestDistance = -1;
+			for (auto it = entries.begin(); it != entries.end(); ++it)
+			{
+				const long_t d = distanceToFocus(it->cx, it->cz);
+				if (d > farthestDistance)
+				{
+					farthest = it;
+					farthestDistance = d;
+				}
+			}
+			if (keepWritten && farthestDistance <= incomingDistance)
+				return false;
+			entries.erase(farthest);
+			++writtenEvicted;
+			return true;
+		}
+		if (keepWritten)
+			return false;
+		entries.pop_back();
+		++writtenEvicted;
+		return true;
+	}
+
 	Entry &obtain(Nether1165::Generator &gen, int_t cx, int_t cz)
 	{
 		if (Entry *e = find(cx, cz))
 			return *e;
 		++missCount;
-		if (entries.size() >= MAX_ENTRIES)
-			entries.pop_back();
+		makeRoom(false);
 		entries.emplace_front();
 		Entry &e = entries.front();
 		e.cx = cx;
@@ -118,18 +209,34 @@ struct ChunkProviderHell::ModernTerrainCache
 		return e;
 	}
 
-	void insertPrewarmed(int_t cx, int_t cz, std::vector<std::uint8_t> &blocks, const std::uint8_t biomes[256])
+	// A prewarmed column never pushes out an entry holding decoration writes:
+	// it is only terrain and can be generated again. Returns false if dropped.
+	bool insertPrewarmed(int_t cx, int_t cz, std::vector<std::uint8_t> &blocks, const std::uint8_t biomes[256],
+	                     Chunk *prebuilt = nullptr)
 	{
-		if (find(cx, cz) != nullptr)
-			return;
-		if (entries.size() >= MAX_ENTRIES)
-			entries.pop_back();
+		if (Entry *existing = find(cx, cz))
+		{
+			if (prebuilt != nullptr && !existing->written && existing->prebuilt == nullptr)
+			{
+				existing->prebuilt.reset(prebuilt);
+				return true;
+			}
+			delete prebuilt;
+			return false;
+		}
+		if (!makeRoom(true, hasFocus ? distanceToFocus(cx, cz) : -1))
+		{
+			delete prebuilt;
+			return false;
+		}
 		entries.emplace_front();
 		Entry &e = entries.front();
 		e.cx = cx;
 		e.cz = cz;
 		e.blocks.swap(blocks);
 		std::memcpy(e.biomes, biomes, sizeof e.biomes);
+		e.prebuilt.reset(prebuilt);
+		return true;
 	}
 
 	bool take(int_t cx, int_t cz, Entry &out)
@@ -246,6 +353,9 @@ ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 	, modernGenerator(nullptr)
 	, modernDecorator(nullptr)
 	, modernCache(nullptr)
+#if NETHER_ASYNC_TERRAIN
+	, asyncTerrain(nullptr)
+#endif
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
 	, genTask(nullptr)
 	, popTask(nullptr)
@@ -265,11 +375,18 @@ ChunkProviderHell::ChunkProviderHell(World *world, long_t l)
 		modernCache = new ModernTerrainCache();
 		ruinedPortalGenerator = new MapGenRuinedPortal(true);
 		bastionGenerator = new MapGenBastion(modernGenerator);
+#if NETHER_ASYNC_TERRAIN
+		startAsyncTerrain(world, l);
+#endif
 	}
 }
 
 ChunkProviderHell::~ChunkProviderHell()
 {
+#if NETHER_ASYNC_TERRAIN
+	// Before the cache and generators go: the worker must not be mid-column.
+	stopAsyncTerrain();
+#endif
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
 	cancelGenerationTask();
 	cancelPopulateTask();
@@ -597,6 +714,24 @@ std::uint8_t paletteOfBlockId(int_t id)
 	return block->isOpaqueCube() ? Nether1165::OTHER_SOLID : Nether1165::OTHER_NONSOLID;
 }
 
+#if XBOX_AUTOPILOT
+// Test builds (buzon 235): every block one chunk's decoration writes, folded
+// into a hash logged as "netherpop" when that decoration ends. Same seed and
+// same reads -> same hash, whichever path or thread made the terrain; unlike
+// a whole-chunk hash it is not moved by lava/fire ticks or unload timing.
+std::uint32_t s_decorationWriteHash = 2166136261u;
+int_t s_decorationWrites = 0;
+void resetDecorationWriteHash()
+{
+	s_decorationWriteHash = 2166136261u;
+	s_decorationWrites = 0;
+}
+void logDecorationWriteHash(int_t cx, int_t cz)
+{
+	MC_LOG_INFO("netherpop", "%d %d %08x n=%d\n", cx, cz, s_decorationWriteHash, s_decorationWrites);
+}
+#endif
+
 // What Nether1165::Decorator sees: loaded chunks through the World, the rest
 // through the terrain cache.
 class ModernDecorationLevel : public Nether1165::DecorationLevel
@@ -639,6 +774,16 @@ public:
 		// SpringFeature schedules a liquid tick: flowing lava does that in onBlockAdded.
 		if (block == Nether1165::LAVA && age == 1 && Block::lavaMoving != nullptr)
 			id = Block::lavaMoving->blockID;
+#if XBOX_AUTOPILOT
+		{
+			const std::uint32_t words[4] = {static_cast<std::uint32_t>(x), static_cast<std::uint32_t>(y),
+			                                static_cast<std::uint32_t>(z), static_cast<std::uint32_t>(id)};
+			for (std::uint32_t w : words)
+				for (int_t b = 0; b < 4; ++b)
+					s_decorationWriteHash = (s_decorationWriteHash ^ ((w >> (b * 8)) & 0xFFu)) * 16777619u;
+			++s_decorationWrites;
+		}
+#endif
 		select(x >> 4, z >> 4);
 		if (chunk != nullptr)
 		{
@@ -646,6 +791,7 @@ public:
 			world->setBlockAndMetadataForPopulation(x, y, z, id, 0);
 			return;
 		}
+		markWritten();
 		if (y < Nether1165::HEIGHT)
 		{
 			entry->blocks[Nether1165::blockIndex(x & 15, y, z & 15)] = block;
@@ -664,6 +810,15 @@ public:
 	}
 
 private:
+	void markWritten()
+	{
+		if (entry->written)
+			return;
+		entry->written = true;
+		// The worker's Chunk was built from the terrain before this write.
+		entry->prebuilt.reset();
+	}
+
 	void select(int_t cx, int_t cz)
 	{
 		if (valid && cx == lastCx && cz == lastCz)
@@ -688,6 +843,18 @@ private:
 };
 }
 
+namespace
+{
+// The Chunk of a 1.16.5 column from its palette, biomes and the roof blocks a
+// neighbour's decoration placed above y=127. The 16-bit ids (26.3 blocks) go
+// in as netherrack first and are swapped in place afterwards, because the
+// byte array the Chunk is built from only holds 8-bit ids. Touches no shared
+// state (Block statics are read-only by now), so the worker can call it too.
+Chunk *buildModernChunk(World *world, int_t cx, int_t cz, const std::vector<std::uint8_t> &palette,
+                        const std::uint8_t biomes[256],
+                        const std::vector<ChunkProviderHell::ModernTerrainCache::HighBlock> *high);
+}
+
 // From Mojang 1.16.5 ChunkGenerator.applyBiomeDecoration (NewFeatures worlds
 // only): the 1.5.2 Nether decoration (WorldGenHellLava, WorldGenFire,
 // glowstone, mushrooms, quartz) is replaced by Nether1165::Decorator, checked
@@ -709,7 +876,13 @@ void ChunkProviderHell::populateModern(IChunkProvider *ichunkprovider, int_t i, 
 	const long_t tStruct = System::nanoTime();
 #endif
 	ModernDecorationLevel level(worldObj, ichunkprovider, *modernGenerator, *modernCache);
+#if XBOX_AUTOPILOT
+	resetDecorationWriteHash();
+#endif
 	modernDecorator->decorate(level, i, j);
+#if XBOX_AUTOPILOT
+	logDecorationWriteHash(i, j);
+#endif
 	BlockSand::fallInstantly = false;
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
 	const long_t tEnd = System::nanoTime();
@@ -790,53 +963,19 @@ Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
 	const long_t tAfterTerrain = System::nanoTime();
 #endif
-	int_t ids[Nether1165::PALETTE_COUNT];
-	for (int_t p = 0; p < Nether1165::PALETTE_COUNT; ++p)
-		ids[p] = modernBlockId(p);
-	const int_t placeholder = Block::netherrack->blockID;
-
-	std::vector<byte_t> abyte0(32768, 0);
-	bool hasWideIds = false;
-	for (std::size_t n = 0; n < palette.size(); ++n)
-	{
-		const int_t id = ids[palette[n]];
-		if (id > 255)
-		{
-			abyte0[n] = static_cast<byte_t>(placeholder);
-			hasWideIds = true;
-		}
-		else
-			abyte0[n] = static_cast<byte_t>(id);
-	}
-	netherBridgeGenerator->generate(this, worldObj, i, j, abyte0.data());
+	// Structure starts only: MapGenStructure::generateChunk never writes into
+	// the block array, so the starts can be recorded before the Chunk exists.
+	netherBridgeGenerator->generate(this, worldObj, i, j, nullptr);
 	if (bastionGenerator != nullptr)
-		bastionGenerator->generate(this, worldObj, i, j, abyte0.data());
+		bastionGenerator->generate(this, worldObj, i, j, nullptr);
 	if (ruinedPortalGenerator != nullptr)
-		ruinedPortalGenerator->generate(this, worldObj, i, j, abyte0.data());
+		ruinedPortalGenerator->generate(this, worldObj, i, j, nullptr);
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
 	const long_t tAfterStruct = System::nanoTime();
 #endif
-	Chunk *chunk = new Chunk(worldObj, abyte0, i, j);
-	if (hasWideIds)
-	{
-		for (std::size_t n = 0; n < palette.size(); ++n)
-		{
-			const int_t id = ids[palette[n]];
-			if (id > 255)
-				chunk->replaceBlockIDForPopulation(static_cast<int_t>(n >> 11), static_cast<int_t>(n & 127),
-				                                   static_cast<int_t>((n >> 7) & 15), placeholder, id);
-		}
-	}
-	for (const ModernTerrainCache::HighBlock &h : cached.high)
-	{
-		const int_t id = modernBlockId(h.block);
-		if (id > 0)
-			chunk->setBlockIDWithMetadata(h.x, h.y + Nether1165::HEIGHT, h.z, id, 0);
-	}
-	std::vector<byte_t> &biomeArray = chunk->getBiomeArray();
-	for (std::size_t index = 0; index < biomeArray.size() && index < 256; ++index)
-		biomeArray[index] = static_cast<byte_t>(biomes[index]);
-	chunk->resetRelightChecks();
+	Chunk *chunk = (fromCache && cached.prebuilt != nullptr && !cached.written)
+		? cached.prebuilt.release()
+		: buildModernChunk(worldObj, i, j, palette, biomes, &cached.high);
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
 	const long_t tEnd = System::nanoTime();
 	noteMainThreadWork(tEnd - t0, 1, 0);
@@ -858,6 +997,250 @@ Chunk *ChunkProviderHell::provideModernChunk(int_t i, int_t j)
 #endif
 	return chunk;
 }
+
+namespace
+{
+Chunk *buildModernChunk(World *world, int_t cx, int_t cz, const std::vector<std::uint8_t> &palette,
+                        const std::uint8_t biomes[256],
+                        const std::vector<ChunkProviderHell::ModernTerrainCache::HighBlock> *high)
+{
+	int_t ids[Nether1165::PALETTE_COUNT];
+	for (int_t p = 0; p < Nether1165::PALETTE_COUNT; ++p)
+		ids[p] = modernBlockId(p);
+	const int_t placeholder = Block::netherrack->blockID;
+
+	std::vector<byte_t> abyte0(32768, 0);
+	bool hasWideIds = false;
+	for (std::size_t n = 0; n < palette.size(); ++n)
+	{
+		const int_t id = ids[palette[n]];
+		if (id > 255)
+		{
+			abyte0[n] = static_cast<byte_t>(placeholder);
+			hasWideIds = true;
+		}
+		else
+			abyte0[n] = static_cast<byte_t>(id);
+	}
+	Chunk *chunk = new Chunk(world, abyte0, cx, cz);
+	if (hasWideIds)
+	{
+		for (std::size_t n = 0; n < palette.size(); ++n)
+		{
+			const int_t id = ids[palette[n]];
+			if (id > 255)
+				chunk->replaceBlockIDForPopulation(static_cast<int_t>(n >> 11), static_cast<int_t>(n & 127),
+				                                   static_cast<int_t>((n >> 7) & 15), placeholder, id);
+		}
+	}
+	if (high != nullptr)
+	{
+		for (const ChunkProviderHell::ModernTerrainCache::HighBlock &h : *high)
+		{
+			const int_t id = modernBlockId(h.block);
+			if (id > 0)
+				chunk->setBlockIDWithMetadata(h.x, h.y + Nether1165::HEIGHT, h.z, id, 0);
+		}
+	}
+	std::vector<byte_t> &biomeArray = chunk->getBiomeArray();
+	for (std::size_t index = 0; index < biomeArray.size() && index < 256; ++index)
+		biomeArray[index] = static_cast<byte_t>(biomes[index]);
+	chunk->resetRelightChecks();
+	return chunk;
+}
+}
+
+#if NETHER_ASYNC_TERRAIN
+// The background half of NETHER_ASYNC_TERRAIN. The worker owns a second
+// Nether1165::Generator (same seed, so the same terrain: the generator is a
+// pure function of seed and coordinates, and its column caches are per
+// instance), built here on the game thread so the shared Mth.SIN table is
+// already initialised. Results wait in `results` until the game thread moves
+// them into the terrain cache; nothing else is shared.
+struct ChunkProviderHell::AsyncTerrain
+{
+	static const std::size_t QUEUE_LIMIT = 10; // jobs + finished columns waiting
+
+	struct Job
+	{
+		int_t cx, cz;
+		bool build;
+	};
+	struct Result
+	{
+		int_t cx = 0, cz = 0;
+		std::vector<std::uint8_t> blocks;
+		std::uint8_t biomes[256] = {};
+		Chunk *chunk = nullptr;
+	};
+
+	explicit AsyncTerrain(World *w, long_t seed) : world(w), gen(seed) {}
+
+	World *world;
+	Nether1165::Generator gen;
+	std::mutex mutex;
+	std::condition_variable wake;
+	std::deque<Job> jobs;
+	std::deque<Result> results;
+	bool stop = false;
+	std::atomic<int_t> focusX{0};
+	std::atomic<int_t> focusZ{0};
+	std::atomic<bool> busy{false}; // a column is being generated right now
+	PlatformThread thread;
+	bool started = false;
+	// Game thread only: coordinates asked for and not yet adopted.
+	std::unordered_set<std::uint64_t> requested;
+	// Diagnostics (MC_LOG_LEVEL > 0).
+	std::atomic<long_t> workerNs{0};
+	std::atomic<int_t> workerJobs{0};
+	int_t adopted = 0, dropped = 0, footprintWaits = 0;
+	long_t lastReportNs = 0;
+	// Game thread: CPU lent to the worker (see lendAsyncTerrainTime).
+	long_t lastLendEndNs = 0, lastLendNs = 0, lentNs = 0;
+	int_t lendSkipped = 0;
+
+	static std::uint64_t key(int_t x, int_t z)
+	{
+		return (static_cast<std::uint64_t>(static_cast<std::uint32_t>(x)) << 32) | static_cast<std::uint32_t>(z);
+	}
+
+	static void *entry(void *self)
+	{
+		static_cast<AsyncTerrain *>(self)->run();
+		return nullptr;
+	}
+
+	void run()
+	{
+#if PLATFORM_XBOX
+		// x87 precision is per thread. The game thread runs at 53-bit (see
+		// Display_xbox.cpp); the terrain must come out of the same double math.
+		unsigned int control = 0;
+		_controlfp_s(&control, _PC_53, _MCW_PC);
+#endif
+		for (;;)
+		{
+			Job job;
+			{
+				std::unique_lock<std::mutex> lock(mutex);
+				wake.wait(lock, [this]() { return stop || !jobs.empty(); });
+				if (stop)
+					break;
+				// Nearest to the player first (Chebyshev, the ring metric).
+				const int_t fx = focusX.load(std::memory_order_relaxed);
+				const int_t fz = focusZ.load(std::memory_order_relaxed);
+				auto best = jobs.begin();
+				long_t bestDistance = -1;
+				for (auto it = jobs.begin(); it != jobs.end(); ++it)
+				{
+					long_t dx = static_cast<long_t>(it->cx) - fx;
+					long_t dz = static_cast<long_t>(it->cz) - fz;
+					if (dx < 0) dx = -dx;
+					if (dz < 0) dz = -dz;
+					const long_t d = dx > dz ? dx : dz;
+					if (bestDistance < 0 || d < bestDistance || (d == bestDistance && it->build && !best->build))
+					{
+						best = it;
+						bestDistance = d;
+					}
+				}
+				job = *best;
+				jobs.erase(best);
+				busy.store(true);
+			}
+
+			const long_t t0 = System::nanoTime();
+			Result result;
+			result.cx = job.cx;
+			result.cz = job.cz;
+			try
+			{
+				result.blocks.resize(32768);
+				gen.generateChunk(job.cx, job.cz, result.blocks.data(), result.biomes);
+				if (job.build)
+					result.chunk = buildModernChunk(world, job.cx, job.cz, result.blocks, result.biomes, nullptr);
+			}
+			catch (...)
+			{
+				delete result.chunk;
+				result.chunk = nullptr;
+				result.blocks.clear();
+			}
+			workerNs += System::nanoTime() - t0;
+			++workerJobs;
+			std::lock_guard<std::mutex> guard(mutex);
+			results.push_back(std::move(result));
+			busy.store(false);
+		}
+	}
+
+	// Game thread.
+	bool hasWork()
+	{
+		if (busy.load())
+			return true;
+		std::lock_guard<std::mutex> guard(mutex);
+		return !jobs.empty();
+	}
+
+	bool startThread()
+	{
+		// Below normal (32 -> THREAD_PRIORITY_BELOW_NORMAL): the game thread
+		// lends this worker its CPU on purpose (lendAsyncTerrainTime), and
+		// must get it back the moment its Sleep(1) ends, not after the
+		// worker's whole time slice. The overworld worker tried below normal
+		// without lending and starved (9bb1ec47, reverted); here the lending
+		// is what feeds it.
+		started = thread.start(&AsyncTerrain::entry, this, 64 * 1024, 32,
+		                       PLATFORM_ASYNC_GENERATION_AFFINITY_MASK);
+		return started;
+	}
+
+	void stopThread()
+	{
+		{
+			std::lock_guard<std::mutex> guard(mutex);
+			stop = true;
+		}
+		wake.notify_all();
+		if (started && thread.joinable() && !thread.isCurrent())
+			thread.join();
+		started = false;
+		for (Result &r : results)
+			delete r.chunk;
+		results.clear();
+		jobs.clear();
+		requested.clear();
+	}
+
+	// Game thread.
+	bool enqueue(int_t cx, int_t cz, bool build)
+	{
+		const std::uint64_t k = key(cx, cz);
+		if (requested.count(k) != 0)
+			return true;
+		{
+			std::lock_guard<std::mutex> guard(mutex);
+			if (jobs.size() + results.size() >= QUEUE_LIMIT)
+				return false;
+			jobs.push_back({cx, cz, build});
+		}
+		requested.insert(k);
+		wake.notify_one();
+		return true;
+	}
+
+	bool pop(Result &out)
+	{
+		std::lock_guard<std::mutex> guard(mutex);
+		if (results.empty())
+			return false;
+		out = std::move(results.front());
+		results.pop_front();
+		return true;
+	}
+};
+#endif
 
 // From erluza 997144c6: generates ancient debris on 16-bit ExtendedBlockStorage
 // (blockID >= 512) with its own deterministic RNG so vanilla Nether generation
@@ -1198,6 +1581,9 @@ struct ChunkProviderHell::IncrementalGenerationTask
 	std::vector<ModernTerrainCache::HighBlock> high;
 	Nether1165::Generator::ChunkTask chunkTask;
 	Chunk *resultChunk = nullptr;
+	// NETHER_ASYNC_TERRAIN: the worker's Chunk for this column, if the cache
+	// entry it came from was never written into.
+	std::unique_ptr<Chunk> prebuilt;
 
 	void releaseScratch()
 	{
@@ -1205,6 +1591,7 @@ struct ChunkProviderHell::IncrementalGenerationTask
 		std::vector<byte_t>().swap(abyte0);
 		high.clear();
 		chunkTask.reset();
+		prebuilt.reset();
 	}
 };
 
@@ -1253,6 +1640,7 @@ void ChunkProviderHell::beginGenerationTask(int_t i, int_t j)
 	genTask->hasWideIds = false;
 	genTask->resultChunk = nullptr;
 	genTask->high.clear();
+	genTask->prebuilt.reset();
 
 	if (modernGenerator != nullptr)
 	{
@@ -1262,6 +1650,8 @@ void ChunkProviderHell::beginGenerationTask(int_t i, int_t j)
 			genTask->palette.swap(cached.blocks);
 			std::memcpy(genTask->biomes, cached.biomes, sizeof genTask->biomes);
 			genTask->high.swap(cached.high);
+			if (!cached.written)
+				genTask->prebuilt = std::move(cached.prebuilt);
 			genTask->stage = IncrementalGenerationTask::Stage::ModernStructures;
 		}
 		else
@@ -1313,69 +1703,39 @@ bool ChunkProviderHell::advanceGenerationTask()
 				genTask->palette.swap(cached.blocks);
 				std::memcpy(genTask->biomes, cached.biomes, sizeof genTask->biomes);
 				genTask->high.swap(cached.high);
+				genTask->prebuilt.reset();
+				if (!cached.written)
+					genTask->prebuilt = std::move(cached.prebuilt);
 			}
 		}
 		const ulong_t chunkSeedBits = static_cast<ulong_t>(static_cast<long_t>(genTask->cx)) * 0x4f9939f508ULL
 		                            + static_cast<ulong_t>(static_cast<long_t>(genTask->cz)) * 0x1ef1565bd5ULL;
 		hellRNG.setSeed(JavaArithmetic::longFromBits(chunkSeedBits));
 
-		int_t ids[Nether1165::PALETTE_COUNT];
-		for (int_t p = 0; p < Nether1165::PALETTE_COUNT; ++p)
-			ids[p] = modernBlockId(p);
-		const int_t placeholder = Block::netherrack->blockID;
-
-		genTask->abyte0.assign(32768, 0);
-		genTask->hasWideIds = false;
-		for (std::size_t n = 0; n < genTask->palette.size(); ++n)
-		{
-			const int_t id = ids[genTask->palette[n]];
-			if (id > 255)
-			{
-				genTask->abyte0[n] = static_cast<byte_t>(placeholder);
-				genTask->hasWideIds = true;
-			}
-			else
-			{
-				genTask->abyte0[n] = static_cast<byte_t>(id);
-			}
-		}
-		netherBridgeGenerator->generate(this, worldObj, genTask->cx, genTask->cz, genTask->abyte0.data());
+		// Structure starts only: MapGenStructure::generateChunk never writes
+		// into the block array, so the starts go first and the Chunk is built
+		// (or taken from the worker) afterwards.
+		netherBridgeGenerator->generate(this, worldObj, genTask->cx, genTask->cz, nullptr);
 		if (bastionGenerator != nullptr)
-			bastionGenerator->generate(this, worldObj, genTask->cx, genTask->cz, genTask->abyte0.data());
+			bastionGenerator->generate(this, worldObj, genTask->cx, genTask->cz, nullptr);
 		if (ruinedPortalGenerator != nullptr)
-			ruinedPortalGenerator->generate(this, worldObj, genTask->cx, genTask->cz, genTask->abyte0.data());
+			ruinedPortalGenerator->generate(this, worldObj, genTask->cx, genTask->cz, nullptr);
+		if (genTask->prebuilt != nullptr)
+		{
+			genTask->resultChunk = genTask->prebuilt.release();
+			genTask->releaseScratch();
+			genTask->stage = IncrementalGenerationTask::Stage::Done;
+			finished = true;
+			break;
+		}
 		genTask->stage = IncrementalGenerationTask::Stage::ModernBuildChunk;
 		break;
 	}
 
 	case IncrementalGenerationTask::Stage::ModernBuildChunk:
 	{
-		Chunk *chunk = new Chunk(worldObj, genTask->abyte0, genTask->cx, genTask->cz);
-		if (genTask->hasWideIds)
-		{
-			int_t ids[Nether1165::PALETTE_COUNT];
-			for (int_t p = 0; p < Nether1165::PALETTE_COUNT; ++p)
-				ids[p] = modernBlockId(p);
-			const int_t placeholder = Block::netherrack->blockID;
-			for (std::size_t n = 0; n < genTask->palette.size(); ++n)
-			{
-				const int_t id = ids[genTask->palette[n]];
-				if (id > 255)
-					chunk->replaceBlockIDForPopulation(static_cast<int_t>(n >> 11), static_cast<int_t>(n & 127),
-					                                   static_cast<int_t>((n >> 7) & 15), placeholder, id);
-			}
-		}
-		for (const ModernTerrainCache::HighBlock &h : genTask->high)
-		{
-			const int_t id = modernBlockId(h.block);
-			if (id > 0)
-				chunk->setBlockIDWithMetadata(h.x, h.y + Nether1165::HEIGHT, h.z, id, 0);
-		}
-		std::vector<byte_t> &biomeArray = chunk->getBiomeArray();
-		for (std::size_t index = 0; index < biomeArray.size() && index < 256; ++index)
-			biomeArray[index] = static_cast<byte_t>(genTask->biomes[index]);
-		chunk->resetRelightChecks();
-		genTask->resultChunk = chunk;
+		genTask->resultChunk = buildModernChunk(worldObj, genTask->cx, genTask->cz, genTask->palette,
+		                                        genTask->biomes, &genTask->high);
 		genTask->releaseScratch();
 		genTask->stage = IncrementalGenerationTask::Stage::Done;
 		finished = true;
@@ -1576,9 +1936,15 @@ bool ChunkProviderHell::advancePopulateTask(IChunkProvider *ichunkprovider)
 			ruinedPortalGenerator->generateStructuresInChunk(worldObj, hellRNG, popTask->cx, popTask->cz);
 		BlockSand::fallInstantly = prevFall;
 
+#if XBOX_AUTOPILOT
+		resetDecorationWriteHash();
+#endif
 		modernDecorator->beginDecorate(popTask->decTask, popTask->cx, popTask->cz);
 		if (popTask->decTask.isDone())
 		{
+#if XBOX_AUTOPILOT
+			logDecorationWriteHash(popTask->cx, popTask->cz);
+#endif
 			popTask->releaseScratch();
 			popTask->active = false;
 			popTask->stage = IncrementalPopulateTask::Stage::Done;
@@ -1601,6 +1967,9 @@ bool ChunkProviderHell::advancePopulateTask(IChunkProvider *ichunkprovider)
 		BlockSand::fallInstantly = prevFall;
 		if (done)
 		{
+#if XBOX_AUTOPILOT
+			logDecorationWriteHash(popTask->cx, popTask->cz);
+#endif
 			popTask->releaseScratch();
 			popTask->active = false;
 			popTask->stage = IncrementalPopulateTask::Stage::Done;
@@ -1652,3 +2021,203 @@ int_t ChunkProviderHell::populateTaskZ() const
 }
 
 #endif // PLATFORM_INCREMENTAL_CHUNK_GENERATION
+
+#if NETHER_ASYNC_TERRAIN
+void ChunkProviderHell::startAsyncTerrain(World *world, long_t l)
+{
+	bool useWorker = true;
+#if XBOX_AUTOPILOT
+	// Test builds: D:\\nether_sync.txt keeps the old main-thread path, for
+	// before/after runs of the same binary (buzon 235).
+	if (FILE *f = std::fopen("D:\\nether_sync.txt", "r"))
+	{
+		std::fclose(f);
+		useWorker = false;
+	}
+	MC_LOG_INFO("nether.async", "terrain worker %s\n", useWorker ? "on" : "off (nether_sync.txt)");
+#endif
+	asyncTerrain = useWorker ? new AsyncTerrain(world, l) : nullptr;
+	if (asyncTerrain != nullptr && !asyncTerrain->startThread())
+	{
+		delete asyncTerrain;
+		asyncTerrain = nullptr;
+	}
+}
+
+void ChunkProviderHell::stopAsyncTerrain()
+{
+	if (asyncTerrain == nullptr)
+		return;
+	asyncTerrain->stopThread();
+	delete asyncTerrain;
+	asyncTerrain = nullptr;
+}
+
+#if PLATFORM_XBOX
+extern "C" void __stdcall Sleep(unsigned long milliseconds);
+#endif
+
+void ChunkProviderHell::lendAsyncTerrainTime(bool urgent)
+{
+	// One CPU: the worker only runs when the game thread blocks. In xemu the
+	// game thread free-ran at 80-90 fps with present=0 and a single column
+	// took 48 s on the worker (buzon 235, first run). So while the worker has
+	// Nether columns to do, the game thread sleeps for part of each frame:
+	// enough to bring the frame up to 60 fps when it is faster than that (the
+	// 1.5.2 reference), and at least 2 ms (4 ms when the player is waiting
+	// for a column next to them). The old path spent 25-35 ms in one go per
+	// column; this spreads the same work in 1 ms slices across frames.
+	if (!asyncTerrainActive())
+		return;
+	AsyncTerrain &a = *asyncTerrain;
+	// While the file IO thread has a write, a Sleep(1) here gave it the CPU
+	// until it blocked: 100-120 ms frames in xemu (third run). Skip the frame;
+	// the worker gets the next one.
+	if (ThreadedFileIOBase::threadedIOInstance.isBusy())
+	{
+		++a.lendSkipped;
+		a.lastLendEndNs = System::nanoTime();
+		a.lastLendNs = 0;
+		return;
+	}
+	const long_t start = System::nanoTime();
+	long_t budget = urgent ? 4000000LL : 2000000LL;
+	if (a.lastLendEndNs != 0)
+	{
+		// Everything the game did since the last lend: one frame, as the
+		// drain runs once per frame.
+		const long_t frameWork = start - a.lastLendEndNs;
+		const long_t target = 16666667LL;
+		if (frameWork > 0 && target - frameWork > budget)
+			budget = target - frameWork;
+	}
+	const long_t cap = urgent ? 12000000LL : 8000000LL;
+	if (budget > cap)
+		budget = cap;
+	long_t now = start;
+#if PLATFORM_XBOX
+	int_t sleeps = 0;
+	long_t longestSleep = 0;
+	while (now - start < budget && a.hasWork())
+	{
+		Sleep(1);
+		const long_t after = System::nanoTime();
+		if (after - now > longestSleep)
+			longestSleep = after - now;
+		now = after;
+		++sleeps;
+	}
+#if MC_LOG_LEVEL > 0
+	if (now - start > budget + 20000000LL)
+		MC_LOG_WARN("nether.async", "lend overshoot %.1fms (budget %.1f, %d sleeps, longest %.1f)\n",
+		            static_cast<double>(now - start) / 1.0e6, static_cast<double>(budget) / 1.0e6, sleeps,
+		            static_cast<double>(longestSleep) / 1.0e6);
+#endif
+#endif
+	a.lastLendNs = now - start;
+	a.lentNs += a.lastLendNs;
+	a.lastLendEndNs = now;
+}
+
+bool ChunkProviderHell::asyncTerrainActive() const
+{
+	return asyncTerrain != nullptr && asyncTerrain->started && modernCache != nullptr;
+}
+
+void ChunkProviderHell::setAsyncTerrainFocus(int_t chunkX, int_t chunkZ)
+{
+	if (asyncTerrain == nullptr || modernCache == nullptr)
+		return;
+	asyncTerrain->focusX.store(chunkX, std::memory_order_relaxed);
+	asyncTerrain->focusZ.store(chunkZ, std::memory_order_relaxed);
+	modernCache->hasFocus = true;
+	modernCache->focusX = chunkX;
+	modernCache->focusZ = chunkZ;
+}
+
+bool ChunkProviderHell::requestAsyncTerrain(int_t i, int_t j, bool buildChunk)
+{
+	if (!asyncTerrainActive())
+		return false;
+	if (modernCache->find(i, j) != nullptr)
+		return true;
+	asyncTerrain->enqueue(i, j, buildChunk);
+	return false;
+}
+
+void ChunkProviderHell::adoptAsyncTerrain(IChunkProvider *loaded, int_t budget)
+{
+	if (!asyncTerrainActive())
+		return;
+	for (int_t n = 0; n < budget; ++n)
+	{
+		AsyncTerrain::Result result;
+		if (!asyncTerrain->pop(result))
+			break;
+		asyncTerrain->requested.erase(AsyncTerrain::key(result.cx, result.cz));
+		Chunk *existing = (loaded != nullptr && loaded->chunkExists(result.cx, result.cz))
+			? loaded->getChunkIfExists(result.cx, result.cz) : nullptr;
+		if (result.blocks.size() != 32768 || (existing != nullptr && !existing->isEmptyChunk()))
+		{
+			// Published meanwhile by the synchronous path (or the job failed).
+			delete result.chunk;
+			++asyncTerrain->dropped;
+			continue;
+		}
+#if XBOX_AUTOPILOT
+		autotestLogNetherTerrain("worker", result.cx, result.cz, result.blocks.data(), result.biomes);
+#endif
+		if (modernCache->insertPrewarmed(result.cx, result.cz, result.blocks, result.biomes, result.chunk))
+			++asyncTerrain->adopted;
+		else
+			++asyncTerrain->dropped;
+	}
+#if MC_LOG_LEVEL > 0
+	const long_t now = System::nanoTime();
+	if (asyncTerrain->lastReportNs == 0)
+		asyncTerrain->lastReportNs = now;
+	if (now - asyncTerrain->lastReportNs >= 5000000000LL)
+	{
+		const int_t jobs = asyncTerrain->workerJobs.exchange(0);
+		const long_t ns = asyncTerrain->workerNs.exchange(0);
+		if (jobs > 0 || asyncTerrain->footprintWaits > 0)
+			MC_LOG_INFO("nether.async", "5s: worker jobs=%d ms=%d (%.1f/col) lent=%dms adopted=%d dropped=%d footprintWaits=%d cache=%d writtenEvicted=%d ioSkips=%d\n",
+			            jobs, static_cast<int_t>(ns / 1000000LL),
+			            jobs > 0 ? static_cast<double>(ns / 1000LL) / 1000.0 / jobs : 0.0,
+			            static_cast<int_t>(asyncTerrain->lentNs / 1000000LL),
+			            asyncTerrain->adopted, asyncTerrain->dropped, asyncTerrain->footprintWaits,
+			            static_cast<int_t>(modernCache->entries.size()), modernCache->writtenEvicted,
+			            asyncTerrain->lendSkipped);
+		asyncTerrain->lendSkipped = 0;
+		asyncTerrain->adopted = asyncTerrain->dropped = asyncTerrain->footprintWaits = 0;
+		modernCache->writtenEvicted = 0;
+		asyncTerrain->lentNs = 0;
+		asyncTerrain->lastReportNs = now;
+	}
+#endif
+}
+
+bool ChunkProviderHell::decorationFootprintReady(IChunkProvider *loaded, int_t i, int_t j)
+{
+	if (!asyncTerrainActive())
+		return true;
+	bool ready = true;
+	for (int_t dz = -1; dz <= 1; ++dz)
+	{
+		for (int_t dx = -1; dx <= 1; ++dx)
+		{
+			const int_t nx = JavaArithmetic::intAdd(i, dx);
+			const int_t nz = JavaArithmetic::intAdd(j, dz);
+			// Same test as ModernDecorationLevel::select().
+			Chunk *existing = (loaded != nullptr && loaded->chunkExists(nx, nz)) ? loaded->getChunkIfExists(nx, nz) : nullptr;
+			if (existing != nullptr && !existing->isEmptyChunk())
+				continue;
+			if (!requestAsyncTerrain(nx, nz, false))
+				ready = false;
+		}
+	}
+	if (!ready)
+		++asyncTerrain->footprintWaits;
+	return ready;
+}
+#endif
