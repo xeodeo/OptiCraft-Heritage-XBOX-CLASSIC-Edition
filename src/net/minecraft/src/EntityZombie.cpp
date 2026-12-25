@@ -1,6 +1,8 @@
 #include "AttributeInstance.h"
 #include "AttributeModifier.h"
 #include "EntityZombie.h"
+#include "EntityChicken.h"
+#include <typeinfo>
 #include "SharedMonsterAttributes.h"
 #include "RangedAttribute.h"
 #include "BaseAttributeMap.h"
@@ -125,6 +127,12 @@ void EntityZombie::onLivingUpdate()
 			}
 		}
 	}
+
+	// Java 1.7.10 EntityZombie.java:180-182: a jockey steers its chicken along its own path.
+	if (isRiding() && getAttackTarget() != nullptr)
+		if (EntityChicken *chicken = dynamic_cast<EntityChicken *>(ridingEntity))
+			if (chicken->getNavigator() != nullptr && getNavigator() != nullptr)
+				chicken->getNavigator()->setPath(getNavigator()->getPath(), 1.5f);
 
 	EntityMob::onLivingUpdate();
 }
@@ -359,7 +367,43 @@ void EntityZombie::onSpawnWithEgg(EntityLivingData &data)
 		if (data.zombieVillager)
 			setVillager(true);
 		if (data.zombieChild)
+		{
 			setChild(true);
+			// Java 1.7.10 EntityZombie.java:389-403 (chicken jockey): 5 % of baby zombies take a
+			// free chicken within 5/3/5 blocks, else 5 % bring their own.
+			if (!worldObj->multiplayerWorld && worldObj->rand.nextFloat() < 0.05f)
+			{
+				AxisAlignedBB *box = boundingBox != nullptr ? boundingBox->expand(5.0, 3.0, 5.0) : nullptr;
+				EntityChicken *mount = nullptr;
+				if (box != nullptr)
+				{
+					// IEntitySelector.field_152785_b: alive and nobody riding it.
+					const std::vector<Entity *> &chickens = worldObj->getEntitiesWithinAABB(typeid(EntityChicken), box);
+					for (Entity *e : chickens)
+						if (e != nullptr && e->isEntityAlive() && e->riddenByEntity == nullptr)
+						{
+							mount = static_cast<EntityChicken *>(e);
+							break;
+						}
+				}
+				if (mount != nullptr)
+				{
+					mount->setChickenJockey(true);
+					mountEntity(mount);
+				}
+			}
+			else if (!worldObj->multiplayerWorld && worldObj->rand.nextFloat() < 0.05f)
+			{
+				EntityChicken *chicken = new EntityChicken(worldObj);
+				chicken->setLocationAndAngles(posX, posY, posZ, rotationYaw, 0.0f);
+				chicken->onSpawnWithEgg();
+				chicken->setChickenJockey(true);
+				if (worldObj->spawnEntityInWorld(chicken))
+					mountEntity(chicken);
+				else
+					delete chicken;
+			}
+		}
 	}
 
 	addRandomArmor();
@@ -368,8 +412,14 @@ void EntityZombie::onSpawnWithEgg(EntityLivingData &data)
 
 	if (AttributeInstance *knockback = getEntityAttribute(SharedMonsterAttributes::knockbackResistance))
 		knockback->applyModifier(AttributeModifier("Random spawn bonus", rand.nextDouble() * static_cast<double>(0.05f), 0));
-	if (AttributeInstance *range = getEntityAttribute(SharedMonsterAttributes::followRange))
-		range->applyModifier(AttributeModifier("Random zombie-spawn bonus", rand.nextDouble() * 1.5, 2));
+	// Java 1.7.10 EntityZombie.java:420-423: the follow range bonus scales with regional
+	// tension and only applies above x1 (1.6.4 always added rand*1.5).
+	{
+		const double bonus = rand.nextDouble() * 1.5 * static_cast<double>(tension);
+		if (bonus > 1.0)
+			if (AttributeInstance *range = getEntityAttribute(SharedMonsterAttributes::followRange))
+				range->applyModifier(AttributeModifier("Random zombie-spawn bonus", bonus, 2));
+	}
 	if (rand.nextFloat() < tension * 0.05f)
 	{
 		// Leader zombie: +50-75 % reinforcement chance and x2-x4 max health.
