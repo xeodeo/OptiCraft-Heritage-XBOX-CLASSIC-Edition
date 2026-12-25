@@ -13,6 +13,7 @@
 #include "EnchantmentFireAspect.h"
 #include "EnchantmentKnockback.h"
 #include "EnchantmentLootBonus.h"
+#include "EnchantmentFishingSpeed.h"
 #include "EnchantmentOxygen.h"
 #include "EnchantmentProtection.h"
 #include "EnchantmentThorns.h"
@@ -45,6 +46,8 @@ Enchantment *Enchantment::power = nullptr;
 Enchantment *Enchantment::punch = nullptr;
 Enchantment *Enchantment::flame = nullptr;
 Enchantment *Enchantment::infinity = nullptr;
+Enchantment *Enchantment::luckOfTheSea = nullptr;
+Enchantment *Enchantment::lure = nullptr;
 
 Enchantment::Enchantment(int id, int itemWeight, EnumEnchantmentType enchantmentType)
     : effectId(id), type(enchantmentType), weight(itemWeight)
@@ -100,6 +103,11 @@ void Enchantment::initEnchantments()
     punch = new EnchantmentArrowKnockback(49, 2);
     flame = new EnchantmentArrowFire(50, 2);
     infinity = new EnchantmentArrowInfinite(51, 1);
+    // 1.7.10 adds the two fishing rod enchantments. Books accept every enchantment, so they
+    // also change which enchantments (and how many random draws) a dungeon book takes:
+    // without them the world-gen RNG drifts after every dungeon chest.
+    luckOfTheSea = new EnchantmentLootBonus(61, 2, EnumEnchantmentType::fishing_rod);
+    lure = new EnchantmentFishingSpeed(62, 2, EnumEnchantmentType::fishing_rod);
     Mojang1165Enchantments::init();
 
     // The Mojang 1.16.5 ones stay out: this is the 1.5.2 list of random
@@ -124,5 +132,6 @@ void Enchantment::cleanup() {
     sharpness = smite = baneOfArthropods = knockback = fireAspect = looting = nullptr;
     efficiency = silkTouch = unbreaking = fortune = nullptr;
     power = punch = flame = infinity = nullptr;
+    luckOfTheSea = lure = nullptr;
     Mojang1165Enchantments::clear();
 }

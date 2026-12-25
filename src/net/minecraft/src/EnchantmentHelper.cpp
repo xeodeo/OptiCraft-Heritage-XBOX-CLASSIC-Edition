@@ -46,54 +46,28 @@ void applyEnchantmentModifier(IEnchantmentModifier &modifier, ItemStack *stack)
 }
 
 
-std::uint32_t javaHashMapHash(std::uint32_t hash)
-{
-    hash ^= (hash >> 20) ^ (hash >> 12);
-    return hash ^ (hash >> 7) ^ (hash >> 4);
-}
 
 void reorderLikeJavaIntegerHashMap(std::vector<EnchantmentData> &data)
 {
     if (data.size() <= 1)
         return;
 
-    // Minecraft 1.2.5 used java.util.HashMap with the default capacity/load
-    // factor. Iteration walks table buckets from low to high and each bucket's
-    // linked list from head to tail. New entries are inserted at the head; the
-    // JDK 6 transfer routine also reverses chains while resizing. Enchantment
-    // selection consumes Random through WeightedRandom over map.values(), so
-    // preserving this order is required for deterministic Java-equivalent
-    // enchantment results.
+    // Enchantment selection draws through WeightedRandom over HashMap.values(), so the
+    // iteration order decides which enchantment wins and, when conflicts empty the map,
+    // how many draws happen (dungeon chest books are part of world generation).
+    // 1.7.10 is matched against Java 8+ HashMap (what it runs on today and what
+    // tools/gen1710 uses): keys hash to themselves (h ^ h >>> 16, ids < 256), entries are
+    // appended to their bucket and a resize keeps their relative order, so the result is
+    // bucket order at the final capacity, insertion (id) order inside a bucket. The 1.2.5
+    // code this replaces emulated JDK 6 (head insertion, another hash spread).
     std::size_t capacity = 16;
-    std::size_t threshold = 12;
-    std::size_t size = 0;
+    while (data.size() > capacity * 3u / 4u)
+        capacity *= 2u;
     std::vector<std::vector<std::size_t>> buckets(capacity);
-
-    auto transfer = [&](std::size_t newCapacity)
-    {
-        std::vector<std::vector<std::size_t>> next(newCapacity);
-        for (const auto &bucket : buckets)
-        {
-            for (std::size_t dataIndex : bucket)
-            {
-                const std::uint32_t key = static_cast<std::uint32_t>(data[dataIndex].enchantmentobj->effectId);
-                const std::size_t bucketIndex = javaHashMapHash(key) & (newCapacity - 1u);
-                next[bucketIndex].insert(next[bucketIndex].begin(), dataIndex);
-            }
-        }
-        buckets.swap(next);
-        capacity = newCapacity;
-        threshold = capacity * 3u / 4u;
-    };
-
     for (std::size_t dataIndex = 0; dataIndex < data.size(); ++dataIndex)
     {
         const std::uint32_t key = static_cast<std::uint32_t>(data[dataIndex].enchantmentobj->effectId);
-        const std::size_t bucketIndex = javaHashMapHash(key) & (capacity - 1u);
-        buckets[bucketIndex].insert(buckets[bucketIndex].begin(), dataIndex);
-        const std::size_t previousSize = size++;
-        if (previousSize >= threshold)
-            transfer(capacity * 2u);
+        buckets[(key ^ (key >> 16)) & (capacity - 1u)].push_back(dataIndex);
     }
 
     std::vector<EnchantmentData> ordered;

@@ -14,7 +14,9 @@ enum class EnumEnchantmentType
     digger,
     bow,
     // from Mojang 1.16.5 EnchantmentCategory.CROSSBOW (appended).
-    crossbow
+    crossbow,
+    // Java 1.7.10 EnumEnchantmentType.fishing_rod (Luck of the Sea, Lure).
+    fishing_rod
 };
 
 namespace EnumEnchantmentTypeHelper
