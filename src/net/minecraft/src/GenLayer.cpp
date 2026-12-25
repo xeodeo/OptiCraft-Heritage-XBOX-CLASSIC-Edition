@@ -1,21 +1,6 @@
 #include "GenLayer.h"
 
-#include "GenLayerAddIsland.h"
-#include "GenLayerAddMushroomIsland.h"
-#include "GenLayerAddSnow.h"
-#include "GenLayerBiome.h"
-#include "GenLayerFuzzyZoom.h"
-#include "GenLayerHills.h"
-#include "GenLayerIsland.h"
-#include "GenLayerRiver.h"
-#include "GenLayerRiverInit.h"
-#include "GenLayerRiverMix.h"
-#include "GenLayerShore.h"
-#include "GenLayerSmooth.h"
-#include "GenLayerSwampRivers.h"
-#include "GenLayerVoronoiZoom.h"
-#include "GenLayerZoom.h"
-#include "WorldType.h"
+#include "GenLayer1710.h"
 #include "java/Arithmetic.h"
 
 namespace
@@ -72,49 +57,90 @@ int_t GenLayer::nextInt(int_t bound)
     return value;
 }
 
-std::array<GenLayer::Ptr, 3> GenLayer::func_48425_a(long_t worldSeed, WorldType *worldType)
+int_t GenLayer::selectRandom(int_t a, int_t b)
 {
-    Ptr layer = std::make_shared<GenLayerIsland>(1LL);
-    layer = std::make_shared<GenLayerFuzzyZoom>(2000LL, layer);
-    layer = std::make_shared<GenLayerAddIsland>(1LL, layer);
-    layer = std::make_shared<GenLayerZoom>(2001LL, layer);
-    layer = std::make_shared<GenLayerAddIsland>(2LL, layer);
-    layer = std::make_shared<GenLayerAddSnow>(2LL, layer);
-    layer = std::make_shared<GenLayerZoom>(2002LL, layer);
-    layer = std::make_shared<GenLayerAddIsland>(3LL, layer);
-    layer = std::make_shared<GenLayerZoom>(2003LL, layer);
-    layer = std::make_shared<GenLayerAddIsland>(4LL, layer);
-    Ptr mushroomLayer = std::make_shared<GenLayerAddMushroomIsland>(5LL, layer);
+    return nextInt(2) == 0 ? a : b;
+}
 
-    const int_t biomeSize = (worldType == WorldType::LARGE_BIOMES) ? 6 : 4;
+int_t GenLayer::selectRandom(int_t a, int_t b, int_t c, int_t d)
+{
+    const int_t pick = nextInt(4);
+    return pick == 0 ? a : pick == 1 ? b : pick == 2 ? c : d;
+}
 
-    Ptr riverLayer = GenLayerZoom::func_35515_a(1000LL, mushroomLayer, 0);
-    riverLayer = std::make_shared<GenLayerRiverInit>(100LL, riverLayer);
-    riverLayer = GenLayerZoom::func_35515_a(1000LL, riverLayer, biomeSize + 2);
-    riverLayer = std::make_shared<GenLayerRiver>(1LL, riverLayer);
-    riverLayer = std::make_shared<GenLayerSmooth>(1000LL, riverLayer);
+// GenLayer.java:159-181.
+int_t GenLayer::selectModeOrRandom(int_t a, int_t b, int_t c, int_t d)
+{
+    if (b == c && c == d) return b;
+    if (a == b && a == c) return a;
+    if (a == b && a == d) return a;
+    if (a == c && a == d) return a;
+    if (a == b && c != d) return a;
+    if (a == c && b != d) return a;
+    if (a == d && b != c) return a;
+    if (b == c && a != d) return b;
+    if (b == d && a != c) return b;
+    if (c == d && a != b) return c;
+    return selectRandom(a, b, c, d);
+}
 
-    Ptr biomeLayer = GenLayerZoom::func_35515_a(1000LL, mushroomLayer, 0);
-    biomeLayer = std::make_shared<GenLayerBiome>(200LL, biomeLayer, worldType);
-    biomeLayer = GenLayerZoom::func_35515_a(1000LL, biomeLayer, 2);
-    biomeLayer = std::make_shared<GenLayerHills>(1000LL, biomeLayer);
+// GenLayer.java:15-80 (initializeAllBiomeGenerators). The 1.6.4 chain (no edge/deep ocean/rare
+// layers, GenLayerSwampRivers, the old hills layer) is gone: 1.7.10 gives a different biome map
+// for the same seed, as in Java.
+std::array<GenLayer::Ptr, 3> GenLayer::initializeAllBiomeGenerators(long_t worldSeed, WorldKind kind)
+{
+    using namespace GenLayer1710;
+    Ptr layer = std::make_shared<Island>(1LL);
+    layer = std::make_shared<FuzzyZoom>(2000LL, layer);
+    layer = std::make_shared<AddIsland>(1LL, layer);
+    layer = std::make_shared<Zoom>(2001LL, layer);
+    layer = std::make_shared<AddIsland>(2LL, layer);
+    layer = std::make_shared<AddIsland>(50LL, layer);
+    layer = std::make_shared<AddIsland>(70LL, layer);
+    layer = std::make_shared<RemoveTooMuchOcean>(2LL, layer);
+    layer = std::make_shared<AddSnow>(2LL, layer);
+    layer = std::make_shared<AddIsland>(3LL, layer);
+    layer = std::make_shared<Edge>(2LL, layer, Edge::COOL_WARM);
+    layer = std::make_shared<Edge>(2LL, layer, Edge::HEAT_ICE);
+    layer = std::make_shared<Edge>(3LL, layer, Edge::SPECIAL);
+    layer = std::make_shared<Zoom>(2002LL, layer);
+    layer = std::make_shared<Zoom>(2003LL, layer);
+    layer = std::make_shared<AddIsland>(4LL, layer);
+    layer = std::make_shared<AddMushroomIsland>(5LL, layer);
+    layer = std::make_shared<DeepOcean>(4LL, layer);
+    const Ptr base = Zoom::magnify(1000LL, layer, 0);
 
+    const int_t biomeSize = kind == KIND_LARGE_BIOMES ? 6 : 4;
+
+    Ptr river = Zoom::magnify(1000LL, base, 0);
+    const Ptr riverInit = std::make_shared<RiverInit>(100LL, river);
+
+    Ptr biomes = std::make_shared<Biome>(200LL, base, kind == KIND_DEFAULT_1_1);
+    biomes = Zoom::magnify(1000LL, biomes, 2);
+    biomes = std::make_shared<BiomeEdge>(1000LL, biomes);
+
+    const Ptr hillsNoise = Zoom::magnify(1000LL, riverInit, 2);
+    biomes = std::make_shared<Hills>(1000LL, biomes, hillsNoise);
+
+    river = Zoom::magnify(1000LL, riverInit, 2);
+    river = Zoom::magnify(1000LL, river, biomeSize);
+    river = std::make_shared<River>(1LL, river);
+    river = std::make_shared<Smooth>(1000LL, river);
+
+    biomes = std::make_shared<RareBiome>(1001LL, biomes);
     for (int_t i = 0; i < biomeSize; ++i)
     {
-        biomeLayer = std::make_shared<GenLayerZoom>(1000LL + i, biomeLayer);
+        biomes = std::make_shared<Zoom>(static_cast<long_t>(1000 + i), biomes);
         if (i == 0)
-            biomeLayer = std::make_shared<GenLayerAddIsland>(3LL, biomeLayer);
+            biomes = std::make_shared<AddIsland>(3LL, biomes);
         if (i == 1)
-            biomeLayer = std::make_shared<GenLayerShore>(1000LL, biomeLayer);
-        if (i == 1)
-            biomeLayer = std::make_shared<GenLayerSwampRivers>(1000LL, biomeLayer);
+            biomes = std::make_shared<Shore>(1000LL, biomes);
     }
 
-    biomeLayer = std::make_shared<GenLayerSmooth>(1000LL, biomeLayer);
-    Ptr riverMix = std::make_shared<GenLayerRiverMix>(100LL, biomeLayer, riverLayer);
-    Ptr voronoi = std::make_shared<GenLayerVoronoiZoom>(10LL, riverMix);
-    riverMix->initWorldGenSeed(worldSeed);
+    biomes = std::make_shared<Smooth>(1000LL, biomes);
+    biomes = std::make_shared<RiverMix>(100LL, biomes, river);
+    const Ptr voronoi = std::make_shared<VoronoiZoom>(10LL, biomes);
+    biomes->initWorldGenSeed(worldSeed);
     voronoi->initWorldGenSeed(worldSeed);
-
-    return {riverMix, voronoi, riverMix};
+    return {biomes, voronoi, biomes};
 }

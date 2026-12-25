@@ -98,10 +98,11 @@ public class Gen1710Dump {
             DataOutputStream o = out(args[2], "B171", seed, min, size);
             IntCache.resetIntCache();
             int[] q = g[0].getInts(min >> 2, min >> 2, size >> 2, size >> 2);
-            for (int v : q) o.writeByte(v);
+            // IntCache arrays can be longer than the area: write only w*h values.
+            for (int i = 0; i < (size >> 2) * (size >> 2); i++) o.writeByte(q[i]);
             IntCache.resetIntCache();
             int[] f = g[1].getInts(min, min, size, size);
-            for (int v : f) o.writeByte(v);
+            for (int i = 0; i < size * size; i++) o.writeByte(f[i]);
             o.close();
             return;
         }

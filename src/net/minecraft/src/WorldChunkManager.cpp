@@ -60,7 +60,11 @@ WorldChunkManager::WorldChunkManager(long_t worldSeed, WorldType *worldType)
 {
     if (worldType == nullptr)
         worldType = WorldType::DEFAULT;
-    const std::array<GenLayer::Ptr, 3> layers = GenLayer::func_48425_a(worldSeed, worldType);
+    // 1.7.10: GenLayer.initializeAllBiomeGenerators(seed, worldType) (GenLayer.java:15-80) only
+    // reads whether the type is LARGE_BIOMES or DEFAULT_1_1.
+    const GenLayer::WorldKind kind = worldType == WorldType::LARGE_BIOMES ? GenLayer::KIND_LARGE_BIOMES
+        : worldType == WorldType::DEFAULT_1_1 ? GenLayer::KIND_DEFAULT_1_1 : GenLayer::KIND_DEFAULT;
+    const std::array<GenLayer::Ptr, 3> layers = GenLayer::initializeAllBiomeGenerators(worldSeed, kind);
     genBiomes = layers[0];
     biomeIndexLayer = layers[1];
 #if PLATFORM_FAST_BIOME_SOURCE
