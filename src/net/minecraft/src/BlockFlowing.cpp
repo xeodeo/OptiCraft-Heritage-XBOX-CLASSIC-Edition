@@ -93,10 +93,13 @@ void BlockFlowing::updateTick(World *world, int_t i, int_t j, int_t k, Random &r
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
         if (blockMaterial == Material::lava) ++g_rtLavaTicks;
 #endif
+        // Java 1.6.4 BlockFlowing.java:63-65,77: lava that has to drop a level still drops,
+        // only 3 times in 4 it waits 4x longer for the next step. The 1.5.2 rule (skip the
+        // decay and stop ticking) left lava rivers half-drained after removing the source.
+        int decayDelay = tickRate();
         if (blockMaterial == Material::lava && l < 8 && j1 < 8 && j1 > l && random.nextInt(4) != 0)
         {
-            j1 = l;
-            flag = false;
+            decayDelay *= 4;
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
             ++g_rtLavaSkips;
 #endif
@@ -113,7 +116,7 @@ void BlockFlowing::updateTick(World *world, int_t i, int_t j, int_t k, Random &r
             else
             {
                 world->setBlockMetadataWithNotify(i, j, k, l);
-                world->scheduleBlockUpdate(i, j, k, blockID, tickRate());
+                world->scheduleBlockUpdate(i, j, k, blockID, decayDelay);
                 world->notifyBlocksOfNeighborChange(i, j, k, blockID);
             }
         }
