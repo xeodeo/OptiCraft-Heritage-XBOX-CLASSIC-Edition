@@ -262,9 +262,11 @@ endif()
 # Java StrictMath/fdlibm must keep the exact operation ordering (see the
 # desktop branch in CMakeLists.txt). The UCRT's legacy non-standard names
 # (`extern double HUGE`, DOMAIN, ...) collide with fdlibm's own macros.
+# Terrain1710/GenLayer1710 are checked bit for bit against the 1.7.10 jar with
+# /fp:strict (tools/gen1710/build_host.bat x86), so they get it here too.
 if(NOT XBOX_BRINGUP AND NOT XBOX_LAUNCHER)
     set(XBOX_STRICT_MATH_SOURCES ${XBOX_SOURCES})
-    list(FILTER XBOX_STRICT_MATH_SOURCES INCLUDE REGEX "([/\\]java[/\\]fdlibm[/\\].*\\.c|[/\\]java[/\\]StrictMathCompat\\.cpp|[/\\]Nether1165(Noise|Generator|Features)\\.cpp)$")
+    list(FILTER XBOX_STRICT_MATH_SOURCES INCLUDE REGEX "([/\\]java[/\\]fdlibm[/\\].*\\.c|[/\\]java[/\\]StrictMathCompat\\.cpp|[/\\]Nether1165(Noise|Generator|Features)\\.cpp|[/\\](Terrain1710|GenLayer1710)\\.cpp)$")
     set_property(SOURCE ${XBOX_STRICT_MATH_SOURCES} APPEND PROPERTY COMPILE_OPTIONS "/fp:strict")
     set_property(SOURCE ${XBOX_STRICT_MATH_SOURCES} APPEND PROPERTY COMPILE_DEFINITIONS "_CRT_DECLARE_NONSTDC_NAMES=0")
 endif()

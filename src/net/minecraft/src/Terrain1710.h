@@ -73,6 +73,10 @@ public:
 	// MapGenCaves then MapGenRavine (MapGenBase.generate, range 8) on the chunk buffer, after
 	// replaceBlocksForBiome. biomes16x16 as for replaceBlocksForBiome.
 	void carve(int_t chunkX, int_t chunkZ, const int_t *biomes16x16, byte_t *blocks);
+	// The same sweep in slices of at most budget source columns (<= 0: all). cursor starts at 0
+	// and belongs to the caller with the block buffer; returns true once the sweep is complete.
+	bool carveRange(int_t chunkX, int_t chunkZ, const int_t *biomes16x16, byte_t *blocks,
+		int_t &cursor, int_t budget);
 
 	// The three Octaves the populate step and mob spawning still use (noiseGen5, noiseGen6 is
 	// internal, mobSpawnerNoise), in Java's creation order.

@@ -71,6 +71,13 @@ void genTimingChunkDone()
 #endif
 #include "platform/Diagnostics.h"
 
+// The 1.7.10 overworld (Terrain1710) is only wired into the plain provideChunk/async path that
+// the Xbox (sliced) and PC use. The heightmap and chunk-local-decoration profiles (PS2, PC
+// legacy) would still build 1.6.4 shapes around 1.7.10 biomes, so refuse them until ported.
+#if PLATFORM_USE_HEIGHTMAP_TERRAIN || PLATFORM_CHUNK_LOCAL_DECORATION
+#error "port1710: 1.7.10 terrain is not wired into this platform profile yet"
+#endif
+
 #if PLATFORM_PS2 && defined(PS2_RENDER_STATS)
 #include "java/System.h"
 #include "platform/Profiler.h"
@@ -105,11 +112,11 @@ ChunkProviderGenerate::ChunkProviderGenerate(World *world, long_t seed, bool map
 		? std::make_unique<WorldChunkManager>(world) : nullptr)
 	, mapFeaturesEnabled(platformMapFeaturesEnabled(mapFeaturesEnabledValue))
 	, blocksScratch(32768, 0)
-#if PLATFORM_CHUNK_LOCAL_DECORATION
 	, metadataScratch(32768, 0)
-#endif
+	, terrain1710(new Terrain1710::Generator(seed))
 	, biomesForGeneration()
 {
+	std::fill(terrainBiomes1710, terrainBiomes1710 + 256, 0);
 	stoneNoise.resize(256);
 	caveGenerator = new MapGenCaves();
 	ravineGenerator = new MapGenRavine();
@@ -402,35 +409,47 @@ void ChunkProviderGenerate::seedChunkGeneration(int_t chunkX, int_t chunkZ)
 	rand.setSeed(JavaArithmetic::longFromBits(chunkSeedBits));
 }
 
+// Java 1.7.10 ChunkProviderGenerate.provideChunk up to the carvers (ChunkProviderGenerate.java:158-165).
+// Biomes go through WorldChunkManager so small worlds keep their ocean border.
 void ChunkProviderGenerate::generateBaseTerrain(int_t chunkX, int_t chunkZ, byte_t *blocks,
-	byte_t biomeIds[256])
+	byte_t *metadata, byte_t biomeIds[256])
 {
 	seedChunkGeneration(chunkX, chunkZ);
 	WorldLoadTrace::step("terrain");
 	std::fill(blocks, blocks + 32768, static_cast<byte_t>(0));
-#if PLATFORM_USE_HEIGHTMAP_TERRAIN
-	generateTerrainHeightmap(chunkX, chunkZ, blocks);
-#else
-	generateTerrain(chunkX, chunkZ, blocks, nullptr, nullptr);
-#endif
-
-	WorldLoadTrace::step("biomes");
-#if !PLATFORM_USE_HEIGHTMAP_TERRAIN
+	std::fill(metadata, metadata + 32768, static_cast<byte_t>(0));
+	WorldChunkManager *manager = generationWorldChunkManager();
+	int_t coarse[100];
 	{
 		GEN_TIME(biomes);
-		generationWorldChunkManager()->loadBlockGeneratorData(
-			biomesForGeneration,
-			JavaArithmetic::intMul(chunkX, 16),
-			JavaArithmetic::intMul(chunkZ, 16), 16, 16);
+		manager->getBiomesForGeneration(biomesForGeneration,
+			JavaArithmetic::intSub(JavaArithmetic::intMul(chunkX, 4), 2),
+			JavaArithmetic::intSub(JavaArithmetic::intMul(chunkZ, 4), 2), 10, 10);
+		for (int_t i = 0; i < 100; ++i)
+			coarse[i] = biomesForGeneration[static_cast<std::size_t>(i)]->biomeID;
 	}
-#endif
 	{
-		GEN_TIME(surface);
-		replaceBlocksForBiome(chunkX, chunkZ, blocks, biomesForGeneration.data());
+		GEN_TIME(noise);
+		terrain1710->generateTerrain(chunkX, chunkZ, coarse, blocks);
 	}
 
-	for (std::size_t index = 0; index < 256 && index < biomesForGeneration.size(); ++index)
-		biomeIds[index] = static_cast<byte_t>(biomesForGeneration[index]->biomeID);
+	WorldLoadTrace::step("biomes");
+	{
+		GEN_TIME(biomes);
+		manager->loadBlockGeneratorData(biomesForGeneration,
+			JavaArithmetic::intMul(chunkX, 16),
+			JavaArithmetic::intMul(chunkZ, 16), 16, 16);
+		for (int_t i = 0; i < 256; ++i)
+			terrainBiomes1710[i] = biomesForGeneration[static_cast<std::size_t>(i)]->biomeID;
+	}
+	{
+		GEN_TIME(surface);
+		terrain1710->replaceBlocksForBiome(chunkX, chunkZ, rand, terrainBiomes1710, blocks, metadata);
+	}
+
+	// Java stores object.biomeID (161 columns become 160), which biomeID already is here.
+	for (int_t index = 0; index < 256; ++index)
+		biomeIds[index] = static_cast<byte_t>(terrainBiomes1710[index]);
 }
 
 void ChunkProviderGenerate::generateCaves(int_t chunkX, int_t chunkZ, byte_t *blocks)
@@ -438,7 +457,8 @@ void ChunkProviderGenerate::generateCaves(int_t chunkX, int_t chunkZ, byte_t *bl
 #if !PLATFORM_SKIP_CAVE_GENERATION
 	WorldLoadTrace::step("caves");
 	GEN_TIME(caves);
-	caveGenerator->generate(this, worldObj, chunkX, chunkZ, blocks);
+	// Java 1.7.10 MapGenCaves and MapGenRavine, both (Terrain1710::Generator::carve).
+	terrain1710->carve(chunkX, chunkZ, terrainBiomes1710, blocks);
 #else
 	(void)chunkX;
 	(void)chunkZ;
@@ -451,8 +471,8 @@ void ChunkProviderGenerate::generateRavines(int_t chunkX, int_t chunkZ, byte_t *
 #if !PLATFORM_SKIP_RAVINE_GENERATION
 	WorldLoadTrace::step("ravines");
 	{
+		// Done with the caves in Terrain1710::carve (Java runs both before the structures).
 		GEN_TIME(ravines);
-		ravineGenerator->generate(this, worldObj, chunkX, chunkZ, blocks);
 	}
 #else
 	(void)chunkX;
@@ -467,7 +487,8 @@ bool ChunkProviderGenerate::generateCavesStep(int_t chunkX, int_t chunkZ, byte_t
 #if !PLATFORM_SKIP_CAVE_GENERATION
 	WorldLoadTrace::step("caves");
 	GEN_TIME(caves);
-	return caveGenerator->generateRange(worldObj, chunkX, chunkZ, blocks, cursor,
+	// Caves and ravines in one sliced sweep (Terrain1710::Generator::carveRange); exact per slice.
+	return terrain1710->carveRange(chunkX, chunkZ, generationTask.biomes1710, blocks, cursor,
 		PLATFORM_GENERATION_SOURCE_COLUMNS_PER_STEP);
 #else
 	(void)chunkX;
@@ -483,8 +504,12 @@ bool ChunkProviderGenerate::generateRavinesStep(int_t chunkX, int_t chunkZ, byte
 #if !PLATFORM_SKIP_RAVINE_GENERATION
 	WorldLoadTrace::step("ravines");
 	GEN_TIME(ravines);
-	return ravineGenerator->generateRange(worldObj, chunkX, chunkZ, blocks, cursor,
-		PLATFORM_GENERATION_SOURCE_COLUMNS_PER_STEP);
+	// Already carved in generateCavesStep (Terrain1710 sweeps caves then ravines).
+	(void)chunkX;
+	(void)chunkZ;
+	(void)blocks;
+	(void)cursor;
+	return true;
 #else
 	(void)chunkX;
 	(void)chunkZ;
@@ -653,13 +678,15 @@ void ChunkProviderGenerate::finishGeneratedChunkLighting(Chunk *chunk)
 
 bool ChunkProviderGenerate::generateAsyncChunkData(int_t chunkX, int_t chunkZ, std::vector<byte_t> &data)
 {
+	// Layout: blocks, biome bytes, then the 1.7.10 metadata.
 	static constexpr std::size_t blockCount = 32768;
 	static constexpr std::size_t biomeCount = 256;
-	data.assign(blockCount + biomeCount, 0);
+	data.assign(blockCount + biomeCount + blockCount, 0);
 
 	byte_t *blocks = data.data();
 	byte_t *biomeIds = data.data() + blockCount;
-	generateBaseTerrain(chunkX, chunkZ, blocks, biomeIds);
+	byte_t *metadata = data.data() + blockCount + biomeCount;
+	generateBaseTerrain(chunkX, chunkZ, blocks, metadata, biomeIds);
 	generateCaves(chunkX, chunkZ, blocks);
 	generateRavines(chunkX, chunkZ, blocks);
 #if XBOX_AUTOPILOT
@@ -672,11 +699,12 @@ Chunk *ChunkProviderGenerate::finishAsyncChunkData(int_t chunkX, int_t chunkZ, s
 {
 	static constexpr std::size_t blockCount = 32768;
 	static constexpr std::size_t biomeCount = 256;
-	if (data.size() < blockCount + biomeCount)
+	if (data.size() < blockCount + biomeCount + blockCount)
 		return nullptr;
 
 	byte_t *blocks = data.data();
 	const byte_t *biomeIds = data.data() + blockCount;
+	const byte_t *metadata = data.data() + blockCount + biomeCount;
 	generateStructures(chunkX, chunkZ, blocks);
 	trimStructureStarts(chunkX, chunkZ);
 
@@ -685,7 +713,7 @@ Chunk *ChunkProviderGenerate::finishAsyncChunkData(int_t chunkX, int_t chunkZ, s
 	Chunk *chunk = buildGeneratedChunk(chunkX, chunkZ, biomeIds, blocks, blockCount,
 		metadataScratch.data());
 #else
-	Chunk *chunk = buildGeneratedChunk(chunkX, chunkZ, biomeIds, blocks, blockCount);
+	Chunk *chunk = buildGeneratedChunk(chunkX, chunkZ, biomeIds, blocks, blockCount, metadata);
 #endif
 	finishGeneratedChunkLighting(chunk);
 	return chunk;
@@ -698,7 +726,7 @@ Chunk *ChunkProviderGenerate::provideChunk(int_t chunkX, int_t chunkZ)
 		MC_LOG_DEBUG("worldload", "provideChunk %d,%d\n", (int)chunkX, (int)chunkZ);
 
 	byte_t biomeIds[256] = {};
-	generateBaseTerrain(chunkX, chunkZ, blocksScratch.data(), biomeIds);
+	generateBaseTerrain(chunkX, chunkZ, blocksScratch.data(), metadataScratch.data(), biomeIds);
 	generateCaves(chunkX, chunkZ, blocksScratch.data());
 	generateRavines(chunkX, chunkZ, blocksScratch.data());
 	generateStructures(chunkX, chunkZ, blocksScratch.data());
@@ -709,7 +737,7 @@ Chunk *ChunkProviderGenerate::provideChunk(int_t chunkX, int_t chunkZ)
 		chunkX, chunkZ, biomeIds, blocksScratch.data(), blocksScratch.size(), metadataScratch.data());
 #else
 	Chunk *chunk = buildGeneratedChunk(
-		chunkX, chunkZ, biomeIds, blocksScratch.data(), blocksScratch.size());
+		chunkX, chunkZ, biomeIds, blocksScratch.data(), blocksScratch.size(), metadataScratch.data());
 #endif
 	finishGeneratedChunkLighting(chunk);
 	return chunk;
@@ -726,10 +754,8 @@ bool ChunkProviderGenerate::beginGenerationTask(int_t chunkX, int_t chunkZ)
 	generationTask.chunk = nullptr;
 	if (generationTask.blocks.size() != 32768)
 		generationTask.blocks.resize(32768);
-#if PLATFORM_CHUNK_LOCAL_DECORATION
 	if (generationTask.metadata.size() != 32768)
 		generationTask.metadata.resize(32768);
-#endif
 	std::memset(generationTask.biomeIds, 0, sizeof(generationTask.biomeIds));
 	generationTask.chunkX = chunkX;
 	generationTask.chunkZ = chunkZ;
@@ -756,7 +782,9 @@ bool ChunkProviderGenerate::advanceGenerationTask()
 	switch (generationTask.stage)
 	{
 	case GenerationStage::BaseTerrain:
-		generateBaseTerrain(generationTask.chunkX, generationTask.chunkZ, blocks, generationTask.biomeIds);
+		generateBaseTerrain(generationTask.chunkX, generationTask.chunkZ, blocks,
+			generationTask.metadata.data(), generationTask.biomeIds);
+		std::copy(terrainBiomes1710, terrainBiomes1710 + 256, generationTask.biomes1710);
 		generationTask.stage = GenerationStage::Caves;
 		break;
 	case GenerationStage::Caves:
@@ -803,11 +831,7 @@ bool ChunkProviderGenerate::advanceGenerationTask()
 	case GenerationStage::BuildChunk:
 		generationTask.chunk = buildGeneratedChunk(
 			generationTask.chunkX, generationTask.chunkZ, generationTask.biomeIds,
-			blocks, generationTask.blocks.size()
-#if PLATFORM_CHUNK_LOCAL_DECORATION
-			, generationTask.metadata.data()
-#endif
-			);
+			blocks, generationTask.blocks.size(), generationTask.metadata.data());
 		generationTask.stage = GenerationStage::Skylight;
 		break;
 	case GenerationStage::Skylight:

@@ -93,7 +93,14 @@ int main(int argc, char **argv)
 				if (surface)
 					gen.replaceBlocksForBiome(cx, cz, rand, b16.data(), blocks.data(), meta.data());
 				if (carvers)
-					gen.carve(cx, cz, b16.data(), blocks.data());
+				{
+					// DUMP_CARVE_BUDGET=n runs the carvers in slices of n source columns, the way
+					// the Xbox's incremental generation does; the dump must not change.
+					const char *budgetEnv = std::getenv("DUMP_CARVE_BUDGET");
+					const int budget = budgetEnv != nullptr ? std::atoi(budgetEnv) : 0;
+					int_t cursor = 0;
+					while (!gen.carveRange(cx, cz, b16.data(), blocks.data(), cursor, budget)) {}
+				}
 				char bio[256];
 				for (int i = 0; i < 256; ++i)
 					bio[i] = static_cast<char>(Biome1710::chunkBiomeId(b16[i]));

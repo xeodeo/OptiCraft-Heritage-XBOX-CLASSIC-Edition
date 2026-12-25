@@ -10,6 +10,7 @@
 #include "java/Random.h"
 #include "java/String.h"
 #include "NoiseGeneratorOctaves.h"
+#include "Terrain1710.h"
 #include "platform/PlatformTuning.h"
 
 #if PLATFORM_USE_HEIGHTMAP_TERRAIN
@@ -87,7 +88,9 @@ private:
 #endif
 
 	void seedChunkGeneration(int_t chunkX, int_t chunkZ);
-	void generateBaseTerrain(int_t chunkX, int_t chunkZ, byte_t *blocks, byte_t biomeIds[256]);
+	// Java 1.7.10 shape + surface into blocks/metadata (32768 each, x << 11 | z << 7 | y);
+	// biomeIds gets the chunk's biome bytes.
+	void generateBaseTerrain(int_t chunkX, int_t chunkZ, byte_t *blocks, byte_t *metadata, byte_t biomeIds[256]);
 	void generateCaves(int_t chunkX, int_t chunkZ, byte_t *blocks);
 	void generateRavines(int_t chunkX, int_t chunkZ, byte_t *blocks);
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
@@ -146,9 +149,15 @@ private:
 	std::unique_ptr<WorldChunkManager> isolatedWorldChunkManager;
 	bool mapFeaturesEnabled;
 	std::vector<byte_t> blocksScratch;
-#if PLATFORM_CHUNK_LOCAL_DECORATION
+	// 1.7.10 terrain writes metadata (podzol, coarse dirt, red sand, stained clay), so the
+	// buffer exists on every profile now, not only with chunk-local decoration.
 	std::vector<byte_t> metadataScratch;
-#endif
+	// Java 1.7.10 terrain (Terrain1710.cpp): replaces the 1.6.4 noise above for overworld
+	// shape, surface, caves and ravines. Built from the world seed like Java's own generators.
+	std::unique_ptr<Terrain1710::Generator> terrain1710;
+	// The 1:1 biomes of the chunk generateBaseTerrain() just did; generateCaves() hands them
+	// to the carvers (dirt under carved grass takes the biome's top block).
+	int_t terrainBiomes1710[256];
 
 	TerrainNoiseBuffer field_4180_q;
 	TerrainNoiseBuffer stoneNoise;
@@ -208,10 +217,11 @@ private:
 		// a sweep stage is entered; see MapGenBase::generateRange.
 		int_t sourceCursor = 0;
 		std::vector<byte_t> blocks;
-#if PLATFORM_CHUNK_LOCAL_DECORATION
-		std::vector<byte_t> metadata;
-#endif
+		std::vector<byte_t> metadata; // 1.7.10 surface metadata, every profile
 		byte_t biomeIds[256] = {};
+		// This task's 1:1 biomes for the carvers; kept here, not in terrainBiomes1710, because
+		// another chunk may run generateBaseTerrain() between two slices.
+		int_t biomes1710[256] = {};
 		Chunk *chunk = nullptr;
 	};
 

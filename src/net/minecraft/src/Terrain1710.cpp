@@ -930,25 +930,46 @@ constexpr float PI_F = 3.14159265358979323846f; // (float) Math.PI
 
 void Generator::carve(int_t chunkX, int_t chunkZ, const int_t *biomes16x16, byte_t *blocks)
 {
-	carveBiomes = biomes16x16;
+	int_t cursor = 0;
+	carveRange(chunkX, chunkZ, biomes16x16, blocks, cursor, 0);
+}
+
+// MapGenBase.generate, once for MapGenCaves and once for MapGenRavine (provideChunk order), as one
+// sweep of 2 x 17 x 17 source columns that can stop after any column: each column reseeds the
+// Random from (column, world seed) alone, so slicing never changes a block.
+bool Generator::carveRange(int_t chunkX, int_t chunkZ, const int_t *biomes16x16, byte_t *blocks,
+	int_t &cursor, int_t budget)
+{
 	constexpr int_t RANGE = 8;
-	// MapGenBase.generate, once for MapGenCaves and once for MapGenRavine (provideChunk order).
-	for (int_t pass = 0; pass < 2; ++pass)
+	constexpr int_t SIDE = RANGE * 2 + 1;
+	constexpr int_t PER_PASS = SIDE * SIDE;
+	carveBiomes = biomes16x16;
+	Random rand(worldSeed);
+	const long_t a = rand.nextLong();
+	const long_t b = rand.nextLong();
+	int_t done = 0;
+	while (cursor < 2 * PER_PASS)
 	{
-		Random rand(worldSeed);
-		const long_t a = rand.nextLong();
-		const long_t b = rand.nextLong();
-		for (int_t sx = chunkX - RANGE; sx <= chunkX + RANGE; ++sx)
-			for (int_t sz = chunkZ - RANGE; sz <= chunkZ + RANGE; ++sz)
-			{
-				rand.setSeed(mulWrap(static_cast<long_t>(sx), a) ^ mulWrap(static_cast<long_t>(sz), b) ^ worldSeed);
-				if (pass == 0)
-					caveSource(rand, sx, sz, chunkX, chunkZ, blocks);
-				else
-					ravineSource(rand, sx, sz, chunkX, chunkZ, blocks);
-			}
+		if (budget > 0 && done >= budget)
+		{
+			carveBiomes = nullptr;
+			return false;
+		}
+		const int_t pass = cursor / PER_PASS;
+		const int_t column = cursor % PER_PASS;
+		// Java loops x outer, z inner.
+		const int_t sx = chunkX - RANGE + column / SIDE;
+		const int_t sz = chunkZ - RANGE + column % SIDE;
+		rand.setSeed(mulWrap(static_cast<long_t>(sx), a) ^ mulWrap(static_cast<long_t>(sz), b) ^ worldSeed);
+		if (pass == 0)
+			caveSource(rand, sx, sz, chunkX, chunkZ, blocks);
+		else
+			ravineSource(rand, sx, sz, chunkX, chunkZ, blocks);
+		++cursor;
+		++done;
 	}
 	carveBiomes = nullptr;
+	return true;
 }
 
 // MapGenCaves.func_151538_a. Java evaluates nested calls inside out and arguments left to
