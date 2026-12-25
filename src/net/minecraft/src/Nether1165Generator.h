@@ -82,7 +82,13 @@ enum Biome : std::uint8_t
 	BASALT_DELTAS,
 	BIOME_COUNT
 };
-constexpr int_t BIOME_ID_BASE = 23;
+// 1.7.10: was 23 in the 1.6.4 build, but Java 1.7.10 uses 23-27 for Jungle Edge, Deep Ocean,
+// Stone Beach, Cold Beach and Birch Forest (BiomeGenBase.java:156-173). 169..173 is free in
+// 1.7.10 (its mutated biomes stop at 167) and makes soul sand valley .. basalt deltas land on
+// their real 1.16.5 ids 170..173. Old Nether chunks are converted on load (AnvilChunkLoader).
+constexpr int_t BIOME_ID_BASE = 169;
+// Base used by the 1.6.4 build; only for converting saved chunks.
+constexpr int_t OLD_BIOME_ID_BASE_164 = 23;
 constexpr int_t HEIGHT = 128;
 constexpr int_t SEA_LEVEL = 32;
 // The 2D chunk biome array stores the 3D 1.16.5 biome sampled at this height.

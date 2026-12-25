@@ -24,6 +24,7 @@
 #include "IMob.h"
 #include "NBTTagCompound.h"
 #include "NBTTagList.h"
+#include "Nether1165Generator.h"
 #include "NextTickListEntry.h"
 #include "RegionFile.h"
 #include "RegionFileCache.h"
@@ -615,7 +616,24 @@ Chunk *AnvilChunkLoader::readChunkFromLevel(World *world, NBTTagCompound *level)
     }
 
     if (level->hasKey("Biomes"))
-        chunk->setBiomeArray(level->getByteArray("Biomes"));
+    {
+        std::vector<byte_t> biomes = level->getByteArray("Biomes");
+        // 1.7.10: Nether chunks saved by the 1.6.4 build hold the 1.16.5 Nether biomes as
+        // 23..27, which 1.7.10 gives to overworld biomes (BiomeGenBase.java:156-173). Those
+        // ids never appear in a 1.7.10 Nether, so any of them there is an old chunk: move it
+        // to the new base. Safe to run again on an already converted chunk.
+        if (world != nullptr && world->worldProvider != nullptr && world->worldProvider->isHellWorld)
+        {
+            for (byte_t &b : biomes)
+            {
+                const int_t id = b & 0xff;
+                if (id >= Nether1165::OLD_BIOME_ID_BASE_164 &&
+                    id < Nether1165::OLD_BIOME_ID_BASE_164 + Nether1165::BIOME_COUNT)
+                    b = static_cast<byte_t>(id - Nether1165::OLD_BIOME_ID_BASE_164 + Nether1165::BIOME_ID_BASE);
+            }
+        }
+        chunk->setBiomeArray(std::move(biomes));
+    }
 #if PLATFORM_PS2 && MC_LOG_LEVEL > 2
     platformProfileChunkDecode(blocksStart, PlatformChunkDecodeStage::Blocks);
 #endif
