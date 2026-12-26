@@ -261,6 +261,21 @@ public class Replay1710 {
         return h;
     }
 
+    static class LogBigTree extends net.minecraft.world.gen.feature.WorldGenBigTree {
+        final int biome;
+        static Field hl;
+        LogBigTree(int biome) { super(false); this.biome = biome; }
+        @Override public boolean generate(World w, java.util.Random r, int x, int y, int z) {
+            try {
+                if (hl == null) { hl = net.minecraft.world.gen.feature.WorldGenBigTree.class.getDeclaredField("heightLimit"); hl.setAccessible(true); }
+                int before = hl.getInt(this);
+                boolean ok = super.generate(w, r, x, y, z);
+                System.out.println("B " + x + " " + y + " " + z + " " + biome + " " + before + " " + hl.getInt(this));
+                return ok;
+            } catch (ReflectiveOperationException e) { throw new RuntimeException(e); }
+        }
+    }
+
     public static void main(String[] args) throws Exception {
         Bootstrap.register();
         List<String[]> events = new ArrayList<>();
@@ -359,6 +374,14 @@ public class Replay1710 {
             }
         }
 
+        if ("1".equals(System.getenv("BIGLOG"))) {
+            // Same as the console's [genbig] lines: every decorator big tree with heightLimit
+            // before and after (it carries over between trees of one biome object).
+            Field bf = BiomeGenBase.class.getDeclaredField("worldGeneratorBigTree");
+            bf.setAccessible(true);
+            for (BiomeGenBase bb : BiomeGenBase.getBiomeGenArray())
+                if (bb != null) bf.set(bb, new LogBigTree(bb.biomeID));
+        }
         int pops = 0, decs = 0, same = 0, reported = 0, ckBad = 0, ckShown = 0;
         Random popRand = new PeekRandom();
         int[] badSection = new int[8];
