@@ -1207,6 +1207,76 @@ bool World::quickSaveWorld(int_t progressStage)
 }
 
 
+// While a populate runs, the 2x2 chunks it decorates answer their own lookups. The provider would
+// return the same pointers after a load-radius test and usually a hash lookup, and a populate asks
+// tens of thousands of times, jumping between the four. Nothing in a populate unloads a chunk or
+// moves the load centre, so the answer cannot change halfway. This is only a lookup cache: unlike
+// the population fast path it defers no light, height or mesh work.
+inline Chunk *World::squareChunk(int_t chunkX, int_t chunkZ) const
+{
+    if (!populationSquare.bound)
+        return nullptr;
+    const std::uint32_t dx = static_cast<std::uint32_t>(chunkX) - static_cast<std::uint32_t>(populationSquare.baseX);
+    const std::uint32_t dz = static_cast<std::uint32_t>(chunkZ) - static_cast<std::uint32_t>(populationSquare.baseZ);
+    return dx < 2u && dz < 2u ? populationSquare.chunks[dz * 2 + dx] : nullptr;
+}
+
+World::PopulationSquare World::bindPopulationSquare(int_t chunkX, int_t chunkZ)
+{
+    const PopulationSquare previous = populationSquare;
+    populationSquare.bound = false;
+    PopulationSquare next;
+    next.baseX = chunkX;
+    next.baseZ = chunkZ;
+    for (int_t index = 0; index < 4; ++index)
+    {
+        // A chunk outside the load radius reads as the blank one even when it is in the map: leave
+        // the square unbound then, so every lookup keeps giving what it gives today.
+        const int_t cx = chunkX + (index & 1);
+        const int_t cz = chunkZ + (index >> 1);
+        Chunk *chunk = chunkExists(cx, cz) ? getChunkFromChunkCoords(cx, cz) : nullptr;
+        if (chunk == nullptr || chunk->isEmptyChunk())
+            return previous;
+        // provideChunk() stamps this on a map hit, which the lookups below no longer reach.
+        chunk->lastAccessTick = getTotalWorldTime();
+        next.chunks[index] = chunk;
+    }
+    next.bound = true;
+    populationSquare = next;
+    chunkTopologyChanged();
+    return previous;
+}
+
+void World::restorePopulationSquare(const PopulationSquare &previous)
+{
+    populationSquare = previous;
+    chunkTopologyChanged(); // a nested populate means a chunk was loaded since
+}
+
+const World::PopulationSquare *World::boundPopulationSquare() const
+{
+    return populationSquare.bound && !chunkLocalDecoration.isActive() && !populationFastPathActive ? &populationSquare : nullptr;
+}
+
+// doChunksNearChunkExist(x, 0, z, 16): the 3 x 3 chunks around the column's own. A tree asks it five
+// times for every column it raises, so a populate keeps the answers until a chunk comes or goes.
+bool World::skylightChunksLoaded(int_t x, int_t z)
+{
+    const std::uint32_t dx = static_cast<std::uint32_t>(JavaArithmetic::intShr(x, 4)) - static_cast<std::uint32_t>(populationSquare.baseX) + 1u;
+    const std::uint32_t dz = static_cast<std::uint32_t>(JavaArithmetic::intShr(z, 4)) - static_cast<std::uint32_t>(populationSquare.baseZ) + 1u;
+    if (!populationSquare.bound || dx >= 4u || dz >= 4u)
+        return doChunksNearChunkExist(x, 0, z, 16);
+    signed char &known = populationSquare.nearLoaded[dz * 4 + dx];
+    if (known < 0)
+        known = doChunksNearChunkExist(x, 0, z, 16) ? 1 : 0;
+    return known != 0;
+}
+
+void World::chunkTopologyChanged()
+{
+    std::fill(populationSquare.nearLoaded, populationSquare.nearLoaded + 16, static_cast<signed char>(-1));
+}
+
 Chunk *World::getPopulationFastChunk(int_t x, int_t y, int_t z) const
 {
     if (!populationFastPathActive)
@@ -1314,6 +1384,8 @@ bool World::checkChunksExist(int minX, int minY, int minZ, int maxX, int maxY, i
 
 bool World::chunkExists(int chunkX, int chunkZ)
 {
+    if (squareChunk(chunkX, chunkZ) != nullptr)
+        return true;
     if (isLimitedWorld() && (worldProvider == nullptr || worldProvider->worldType == 0))
     {
         const WorldInfo *info = getWorldInfo();
@@ -1427,6 +1499,8 @@ Chunk* World::getChunkFromBlockCoords(int x, int z)
 
 Chunk* World::getChunkFromChunkCoords(int chunkX, int chunkZ)
 {
+    if (Chunk *bound = squareChunk(chunkX, chunkZ))
+        return bound;
     return chunkProvider->provideChunk(chunkX, chunkZ);
 }
 
