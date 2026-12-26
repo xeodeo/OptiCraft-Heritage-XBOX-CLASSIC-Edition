@@ -7,6 +7,7 @@
 #include "java/Random.h"
 #include "java/String.h"
 #include "SoundPool.h"
+#include "platform/PlatformConfig.h"
 
 class GameSettings;
 class EntityLivingBase;
@@ -38,6 +39,16 @@ public:
 	void stopMusicTrack();
 	std::string currentMusicTrack() const;
 #endif
+#if PLATFORM_XBOX
+	// Java 1.7.10 MusicTicker$MusicType, same order. Minecraft::getAmbientMusicType
+	// picks one each tick and updateMusicTicker plays from the matching pool.
+	enum MusicType { MUSIC_MENU, MUSIC_GAME, MUSIC_CREATIVE, MUSIC_CREDITS, MUSIC_NETHER, MUSIC_END_BOSS, MUSIC_END };
+	// Java 1.7.10 MusicTicker.update(), called by Minecraft::runTick while the
+	// game is not paused (menu included). On the Xbox it replaces the 1.2.5
+	// music timer: that one only counted inside PlayerControllerSP/MP, so a
+	// creative world (PlayerControllerCreative) never played a song (buzon 239).
+	void updateMusicTicker(int musicType);
+#endif
 	void setListenerPosition(EntityLivingBase *entityliving, float f);
 	void playStreaming(const jstring &s, float f, float f1, float f2, float f3, float f4);
 	void playSound(const jstring &s, float f, float f1, float f2, float f3, float f4);
@@ -64,4 +75,16 @@ private:
 	static bool loaded;
 	Random rand;
 	int_t ticksBeforeMusic;
+#if PLATFORM_XBOX
+	// 1.7.10 sounds.json events that have their own songs: resources/music/<event>/
+	// (menu, creative, nether, end, boss). Game songs stay in soundPoolMusic.
+	SoundPool soundPoolMusicMenu;
+	SoundPool soundPoolMusicCreative;
+	SoundPool soundPoolMusicNether;
+	SoundPool soundPoolMusicEnd;
+	SoundPool soundPoolMusicBoss;
+	int currentMusicType;      // type of the song the ticker started, -1 none
+	int_t timeUntilNextMusic;  // MusicTicker.timeUntilNextMusic
+	SoundPoolEntry *pickMusic(int musicType);
+#endif
 };

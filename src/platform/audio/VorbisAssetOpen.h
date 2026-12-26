@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <string>
 
 inline stb_vorbis *platformOpenVorbis(const std::string &path, int *error)
@@ -35,6 +36,37 @@ inline stb_vorbis *platformOpenVorbis(const std::string &path, int *error)
     if (vorbis == nullptr)
         std::fclose(file);
     return vorbis;
+}
+
+// True unless the first Ogg page carries an Opus header. stb_vorbis cannot
+// decode Opus, and an .ogg name says nothing about the codec inside. Anything
+// unreadable counts as Vorbis so the old behaviour (try it) is kept.
+inline bool platformOggIsVorbis(const std::string &path)
+{
+    std::FILE *file = nullptr;
+    if (AssetPak::isPakPath(path))
+    {
+        std::uint32_t dataOffset = 0, size = 0;
+        if (!AssetPak::locate(AssetPak::keyOf(path), &dataOffset, &size))
+            return true;
+        file = std::fopen(AssetPak::archivePath().c_str(), "rb");
+        if (file != nullptr && std::fseek(file, static_cast<long>(dataOffset), SEEK_SET) != 0)
+        {
+            std::fclose(file);
+            return true;
+        }
+    }
+    else
+        file = std::fopen(path.c_str(), "rb");
+    if (file == nullptr)
+        return true;
+    char head[64] = {};
+    const std::size_t got = std::fread(head, 1, sizeof head, file);
+    std::fclose(file);
+    for (std::size_t i = 0; i + 8 <= got; ++i)
+        if (std::memcmp(head + i, "OpusHead", 8) == 0)
+            return false;
+    return true;
 }
 
 // Effects can ship already decoded ("MCPC" header + interleaved 16-bit PCM)

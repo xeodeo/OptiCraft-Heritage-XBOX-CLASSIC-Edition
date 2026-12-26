@@ -190,12 +190,21 @@ void ItemRenderer::renderItem(EntityLivingBase* entityliving, ItemStack* itemsta
             renderRotate(335.0f, 0.0f, 0.0f, 1.0f);
             renderTranslate(-0.9375f, -0.0625f, 0.0f);
         }
+        // Java 1.7.10 ItemRenderer.renderItem blends any block item of render pass 1, flat ones too:
+        // the stained glass pane in the hand was opaque like in the inventory (user 26-12).
+        const bool translucentFlat = blockAtlas && Block::blocksList[itemstack->itemID]->getRenderBlockPass() == 1;
+        if (translucentFlat) {
+            renderEnable(RenderCapability::Blend);
+            renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
+        }
 #ifdef PS2_PLATFORM
         const bool renderedCachedBow = Item::bow != nullptr && itemstack->itemID == Item::bow->shiftedIndex &&
             renderCachedBowIn2D(tessellator, icon, maxU, minV, minU, maxV);
         if (!renderedCachedBow)
 #endif
             renderItemIn2D(tessellator, maxU, minV, minU, maxV);
+        if (translucentFlat)
+            renderDisable(RenderCapability::Blend);
 
 #ifndef PS2_PLATFORM
         // Enchantment glint, see RenderItem::renderItemIntoGUI.

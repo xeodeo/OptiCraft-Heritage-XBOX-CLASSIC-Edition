@@ -273,6 +273,8 @@ extern "C" long ps2_dbg_malloc_free_kb();
 #endif
 #define PLATFORM_BOOT_PREFIX "[CLIENT]"
 #include "net/minecraft/src/WorldProvider.h"
+#include "net/minecraft/src/GuiWinGame.h"
+#include "net/minecraft/src/IntCache.h"
 #include "net/minecraft/src/WorldRenderer.h"
 #include "net/minecraft/src/WorldClient.h"
 
@@ -1198,7 +1200,9 @@ void Minecraft::run()
             {
                 // Java: catch(OutOfMemoryError)
                 platformCaptureBadAlloc();
+                MC_LOG_ERROR("memory", "out of memory in stage '%s'\n", WorldLoadTrace::takeFailedStage());
                 freeMemoryForCrash();
+                MC_LOG_ERROR("memory", "after OOM cleanup: free=%ldKB\n", platformHeapFreeKb());
                 try
                 {
 #if PLATFORM_RETURN_TO_MENU_ON_OOM
@@ -1323,6 +1327,7 @@ void Minecraft::freeMemoryForCrash()
     {
         AxisAlignedBB::trimBoundingBoxPool();
         Vec3D::trimVectorPool();
+        IntCache::releaseAll();
     }
     catch (...) {}
 }
@@ -1977,10 +1982,39 @@ void Minecraft::startCheckHasPaidThread()
 
 // ─── runTick ─────────────────────────────────────────────────────────────────
 
+#if XBOX_AUTOPILOT
+// Autotest world cycle (D:\autocycle.txt, read by GuiMainMenu): rounds left,
+// ticks to stay in each world, rounds done.
+int g_autocycleLeft = 0;
+int g_autocycleWorldTicks = 0;
+int g_autocycleRound = 0;
+#endif
+
 void Minecraft::runTick()
 {
     if (gameSettings != nullptr && gameSettings->savePending)
         gameSettings->flushPendingSave(false);
+#if XBOX_AUTOPILOT
+    // Same steps as GuiIngameMenu's "Save and Quit" so the cycle measures the
+    // real leave-world path.
+    {
+        static World *s_cycleWorld = nullptr;
+        static int s_cycleTicks = 0;
+        if (theWorld != s_cycleWorld)
+        {
+            s_cycleWorld = theWorld;
+            s_cycleTicks = 0;
+        }
+        else if (g_autocycleWorldTicks > 0 && theWorld != nullptr && ++s_cycleTicks == g_autocycleWorldTicks)
+        {
+            MC_LOG_INFO("memory", "autocycle quit round=%d free=%ldKB\n", g_autocycleRound, platformHeapFreeKb());
+            statFileWriter->readStat(StatList::leaveGameStat, 1);
+            changeWorld1(nullptr);
+            displayGuiScreen(new GuiMainMenu());
+            return;
+        }
+    }
+#endif
 #if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
     // Log builds: what textures are still resident 10 s into a world (menu art,
     // online leftovers), once per world or dimension.
@@ -2111,6 +2145,14 @@ void Minecraft::runTick()
         {
             AxisAlignedBB::trimBoundingBoxPool();
             Vec3D::trimVectorPool();
+            // The biome layers' scratch pool is static: without this the arrays
+            // of the last world's searches stayed allocated in the menu and the
+            // next world started that much shorter (buzon 239).
+            IntCache::releaseAll();
+#if PLATFORM_XBOX
+            if (renderEngine != nullptr)
+                renderEngine->releaseWorldOnlyTextures();
+#endif
             platformMemoryCheckpoint("back-to-menu post-trim");
 
             // WorldClient only borrows NetClientHandler. Once its old world is gone,
@@ -2700,6 +2742,32 @@ void Minecraft::runTick()
         // keep that, so only GuiMainMenu drives it on the other platforms.
         if (sndManager != nullptr)
             sndManager->playRandomMusicIfReady();
+    }
+#endif
+#if PLATFORM_XBOX
+    // Java 1.7.10 Minecraft.runTick: mcMusicTicker.update() whenever the game
+    // is not paused, in a world or in the menu, with the type from
+    // getAmbientMusicType(). The 1.2.5 timer it replaces only ran inside
+    // PlayerControllerSP/MP, so creative worlds were silent (buzon 239).
+    if (!isGamePaused && sndManager != nullptr)
+    {
+        int musicType = SoundManager::MUSIC_MENU;
+        if (dynamic_cast<GuiWinGame *>(currentScreen) != nullptr)
+            musicType = SoundManager::MUSIC_CREDITS;
+        else if (thePlayer != nullptr && thePlayer->worldObj != nullptr &&
+                 thePlayer->worldObj->worldProvider != nullptr)
+        {
+            const WorldProvider *provider = thePlayer->worldObj->worldProvider;
+            if (provider->isHellWorld)
+                musicType = SoundManager::MUSIC_NETHER;
+            else if (provider->worldType == 1)
+                musicType = !BossStatus::bossName.empty() && BossStatus::statusBarLength > 0
+                                ? SoundManager::MUSIC_END_BOSS : SoundManager::MUSIC_END;
+            else
+                musicType = thePlayer->capabilities.isCreativeMode && thePlayer->capabilities.allowFlying
+                                ? SoundManager::MUSIC_CREATIVE : SoundManager::MUSIC_GAME;
+        }
+        sndManager->updateMusicTicker(musicType);
     }
 #endif
 

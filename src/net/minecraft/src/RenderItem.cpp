@@ -222,6 +222,14 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
             else
                 loadTexture("/gui/items.png");
         }
+        // Java 1.7.10 RenderItem.doRender blends the flat dropped item of ItemCloth blocks (stained
+        // glass panes): without it the pane on the ground was an opaque coloured square.
+        const bool translucentFlat = !useCustomTex && itemstack->itemID >= 0 && itemstack->itemID < Block::BLOCK_REGISTRY_SIZE &&
+            Block::blocksList[itemstack->itemID] != nullptr && Block::blocksList[itemstack->itemID]->getRenderBlockPass() == 1;
+        if (translucentFlat) {
+            renderEnable(RenderCapability::Blend);
+            renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
+        }
         const int renderPasses = (!useCustomTex && item->func_46058_c()) ? 2 : 1;
         for (int renderPass = 0; renderPass < renderPasses; ++renderPass) {
             const int icon = (!useCustomTex && item->func_46058_c())
@@ -279,6 +287,8 @@ void RenderItem::doRenderItem(EntityItem* entityitem, double d, double d1, doubl
                 renderPopMatrix();
             }
         }
+        if (translucentFlat)
+            renderDisable(RenderCapability::Blend);
     }
     renderDisable(RenderCapability::RescaleNormal);
     renderPopMatrix();
@@ -397,7 +407,19 @@ void RenderItem::drawItemIntoGui(FontRenderer* fontrenderer, RenderEngine* rende
             if (field_27004_a) {
                 renderColor4f(f, f1, f3, 1.0f);
             }
+            // Java 1.7.10 RenderItem.renderItemIntoGUI blends every flat icon. Here only the flat items
+            // of pass-1 blocks (stained glass panes) need it: their icon is the half-transparent glass
+            // picture, which was written opaque, so the pane looked like a solid coloured square in the
+            // inventory (user 26-12), the bug stained glass blocks had (6a78a197).
+            const bool translucent = i >= 0 && i < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[i] != nullptr &&
+                Block::blocksList[i]->getRenderBlockPass() == 1;
+            if (translucent) {
+                renderEnable(RenderCapability::Blend);
+                renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
+            }
             renderTexturedQuad(l, i1, (k % 16) * 16, (k / 16) * 16, 16, 16);
+            if (translucent)
+                renderDisable(RenderCapability::Blend);
         }
         renderEnable(RenderCapability::Lighting);
     }

@@ -527,8 +527,434 @@ bool RenderBlocks::renderBlockDragonEgg(Block *block, int_t x, int_t y, int_t z)
     return true;
 }
 
+// Java 1.7.10 RenderBlocks.renderBlockStainedGlassPane (render type 41), with the OptiFine 1.7.10 CTM
+// changes (drawTop/drawBottom). The 1.2.5 renderBlockPane above draws each pane face twice at the same
+// place, once per winding. Stained panes are pass 1, drawn with culling off and a depth-only pre-pass
+// (fancy water), so both copies passed the depth test or not depending on how NV2A rounded each
+// triangle's depth: placed stained panes flickered between one layer of colour and two (user 26-12).
+// Java 1.7.10 draws them as a 2/16 thick box instead: every face once, no two faces in the same plane.
+bool RenderBlocks::renderBlockStainedGlassPane1710(Block *block, int_t x, int_t y, int_t z)
+{
+	BlockPane *pane = static_cast<BlockPane *>(block);
+	// Same texture groups as renderBlockPane: the pane goes to /blocks164.png, the break overlay to
+	// terrain.png.
+	Tessellator &edge = (overrideBlockTexture < 0 && Blocks164::textureId() > 0 && Blocks164::usesAtlas(block))
+		? *Tessellator::instance.getSubTessellator(Blocks164::textureId())
+		: Tessellator::instance;
+	Tessellator *face = &edge;
+	const int_t brightness = pane->getMixedBrightnessForBlock(blockAccess, x, y, z);
+	edge.setBrightness(brightness);
+	const int_t colour = pane->colorMultiplier(blockAccess, x, y, z);
+	float red = (float)(colour >> 16 & 255) / 255.0F;
+	float green = (float)(colour >> 8 & 255) / 255.0F;
+	float blue = (float)(colour & 255) / 255.0F;
+	if (EntityRenderer::anaglyphEnabled)
+	{
+		const float r = (red * 30.0F + green * 59.0F + blue * 11.0F) / 100.0F;
+		const float g = (red * 30.0F + green * 70.0F) / 100.0F;
+		const float b = (red * 30.0F + blue * 70.0F) / 100.0F;
+		red = r;
+		green = g;
+		blue = b;
+	}
+	edge.setColorOpaque_F(red, green, blue);
+
+	const int_t metadata = accessGetBlockMetadata(x, y, z);
+	int_t glassCell;
+	int_t topCell;
+	if (overrideBlockTexture >= 0)
+	{
+		glassCell = overrideBlockTexture;
+		topCell = overrideBlockTexture;
+	}
+	else
+	{
+		glassCell = pane->getBlockTextureFromSideAndMetadata(0, metadata);
+		topCell = pane->getSideTextureForMeta(metadata);
+	}
+	// iconGlass (faces at a constant x, u along z) and iconZ (faces at a constant z, u along x).
+	int_t cellXFaces = glassCell;
+	int_t cellZFaces = glassCell;
+	bool drawTop = true;
+	bool drawBottom = true;
+	if (overrideBlockTexture < 0 && block == Block::stainedGlassPane && Config::isConnectedTextures() &&
+		ConnectedTextures::getStainedGlassCtmTexture() >= 0)
+	{
+		// OptiFine joins panes of the same colour with the glass_pane_<colour> CTM set: white tiles in
+		// their own texture group, tinted like the stained glass block. Taken from the main tessellator:
+		// only top-level groups are captured into the chunk mesh. The edges keep their coloured picture.
+		face = Tessellator::instance.getSubTessellator(ConnectedTextures::getStainedGlassCtmTexture());
+		face->setBrightness(brightness);
+		const int_t tint = ConnectedTextures::stainedGlassColor(metadata);
+		face->setColorOpaque_F((float)(tint >> 16 & 255) / 255.0F, (float)(tint >> 8 & 255) / 255.0F, (float)(tint & 255) / 255.0F);
+		auto same = [&](int_t px, int_t py, int_t pz)
+		{
+			return accessGetBlockId(px, py, pz) == block->blockID && accessGetBlockMetadata(px, py, pz) == metadata;
+		};
+		const bool up = same(x, y + 1, z);
+		const bool down = same(x, y - 1, z);
+		// The tile is picked from the neighbours along u: +x/-x for faces at a constant z, +z/-z for
+		// faces at a constant x (u grows with the coordinate in both, as in renderBlockPane).
+		cellZFaces = ConnectedTextures::getGlassPaneTexture(same(x + 1, y, z), same(x - 1, y, z), up, down);
+		cellXFaces = ConnectedTextures::getGlassPaneTexture(same(x, y, z + 1), same(x, y, z - 1), up, down);
+		// OptiFine: no top/bottom strip between two joined panes, and the faces reach the block edge.
+		drawTop = !up;
+		drawBottom = !down;
+	}
+
+	auto cellU = [](int_t cell, float px) { return (tess_coord_t)(((float)((cell & 15) << 4) + px) / 256.0F); };
+	auto cellV = [](int_t cell, float px) { return (tess_coord_t)(((float)(cell & 240) + px) / 256.0F); };
+	const tess_coord_t gMinU = cellU(cellXFaces, 0.0F);
+	const tess_coord_t gHalf7U = cellU(cellXFaces, 7.0F);
+	const tess_coord_t gHalf9U = cellU(cellXFaces, 9.0F);
+	const tess_coord_t gMaxU = cellU(cellXFaces, 15.99F);
+	const tess_coord_t gMinV = cellV(cellXFaces, 0.0F);
+	const tess_coord_t gMaxV = cellV(cellXFaces, 15.99F);
+	const tess_coord_t gMinUz = cellU(cellZFaces, 0.0F);
+	const tess_coord_t gHalf7Uz = cellU(cellZFaces, 7.0F);
+	const tess_coord_t gHalf9Uz = cellU(cellZFaces, 9.0F);
+	const tess_coord_t gMaxUz = cellU(cellZFaces, 15.99F);
+	const tess_coord_t gMinVz = cellV(cellZFaces, 0.0F);
+	const tess_coord_t gMaxVz = cellV(cellZFaces, 15.99F);
+	const tess_coord_t var26 = cellU(topCell, 7.0F);
+	const tess_coord_t var28 = cellU(topCell, 9.0F);
+	const tess_coord_t var30 = cellV(topCell, 0.0F);
+	const tess_coord_t var32 = cellV(topCell, 15.99F);
+	const tess_coord_t var34 = cellV(topCell, 7.0F);
+	const tess_coord_t var36 = cellV(topCell, 9.0F);
+	const tess_coord_t x0 = (tess_coord_t)x;
+	const tess_coord_t x1 = (tess_coord_t)(x + 1);
+	const tess_coord_t z0 = (tess_coord_t)z;
+	const tess_coord_t z1 = (tess_coord_t)(z + 1);
+	const tess_coord_t xHalfMin = (tess_coord_t)x + (tess_coord_t)(0.5 - 0.0625);
+	const tess_coord_t xHalfMax = (tess_coord_t)x + (tess_coord_t)(0.5 + 0.0625);
+	const tess_coord_t zHalfMin = (tess_coord_t)z + (tess_coord_t)(0.5 - 0.0625);
+	const tess_coord_t zHalfMax = (tess_coord_t)z + (tess_coord_t)(0.5 + 0.0625);
+	const bool connZNeg = pane->canThisPaneConnectToThisBlockID(accessGetBlockId(x, y, z - 1));
+	const bool connZPos = pane->canThisPaneConnectToThisBlockID(accessGetBlockId(x, y, z + 1));
+	const bool connXNeg = pane->canThisPaneConnectToThisBlockID(accessGetBlockId(x - 1, y, z));
+	const bool connXPos = pane->canThisPaneConnectToThisBlockID(accessGetBlockId(x + 1, y, z));
+	const bool disconnected = !connZNeg && !connZPos && !connXNeg && !connXPos;
+	const tess_coord_t yTop = drawTop ? (tess_coord_t)y + (tess_coord_t)0.999 : (tess_coord_t)(y + 1);
+	const tess_coord_t yBottom = drawBottom ? (tess_coord_t)y + (tess_coord_t)0.001 : (tess_coord_t)y;
+
+	if (!connXNeg && !disconnected) {
+		if (!connZNeg && !connZPos) {
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMin, gHalf7U, gMinV);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMin, gHalf7U, gMaxV);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMax, gHalf9U, gMaxV);
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMax, gHalf9U, gMinV);
+		}
+	} else if (connXNeg && connXPos) {
+		if (!connZNeg) {
+			face->addVertexWithUV(x1, yTop, zHalfMin, gMaxUz, gMinVz);
+			face->addVertexWithUV(x1, yBottom, zHalfMin, gMaxUz, gMaxVz);
+			face->addVertexWithUV(x0, yBottom, zHalfMin, gMinUz, gMaxVz);
+			face->addVertexWithUV(x0, yTop, zHalfMin, gMinUz, gMinVz);
+		} else {
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMin, gHalf7Uz, gMinVz);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMin, gHalf7Uz, gMaxVz);
+			face->addVertexWithUV(x0, yBottom, zHalfMin, gMinUz, gMaxVz);
+			face->addVertexWithUV(x0, yTop, zHalfMin, gMinUz, gMinVz);
+			face->addVertexWithUV(x1, yTop, zHalfMin, gMaxUz, gMinVz);
+			face->addVertexWithUV(x1, yBottom, zHalfMin, gMaxUz, gMaxVz);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMin, gHalf9Uz, gMaxVz);
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMin, gHalf9Uz, gMinVz);
+		}
+
+		if (!connZPos) {
+			face->addVertexWithUV(x0, yTop, zHalfMax, gMinUz, gMinVz);
+			face->addVertexWithUV(x0, yBottom, zHalfMax, gMinUz, gMaxVz);
+			face->addVertexWithUV(x1, yBottom, zHalfMax, gMaxUz, gMaxVz);
+			face->addVertexWithUV(x1, yTop, zHalfMax, gMaxUz, gMinVz);
+		} else {
+			face->addVertexWithUV(x0, yTop, zHalfMax, gMinUz, gMinVz);
+			face->addVertexWithUV(x0, yBottom, zHalfMax, gMinUz, gMaxVz);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMax, gHalf7Uz, gMaxVz);
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMax, gHalf7Uz, gMinVz);
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMax, gHalf9Uz, gMinVz);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMax, gHalf9Uz, gMaxVz);
+			face->addVertexWithUV(x1, yBottom, zHalfMax, gMaxUz, gMaxVz);
+			face->addVertexWithUV(x1, yTop, zHalfMax, gMaxUz, gMinVz);
+		}
+
+		if (drawTop) {
+			edge.addVertexWithUV(x0, yTop, zHalfMax, var28, var30);
+			edge.addVertexWithUV(x1, yTop, zHalfMax, var28, var32);
+			edge.addVertexWithUV(x1, yTop, zHalfMin, var26, var32);
+			edge.addVertexWithUV(x0, yTop, zHalfMin, var26, var30);
+		}
+
+		if (drawBottom) {
+			edge.addVertexWithUV(x1, yBottom, zHalfMax, var26, var32);
+			edge.addVertexWithUV(x0, yBottom, zHalfMax, var26, var30);
+			edge.addVertexWithUV(x0, yBottom, zHalfMin, var28, var30);
+			edge.addVertexWithUV(x1, yBottom, zHalfMin, var28, var32);
+		}
+	} else {
+		if (!connZNeg && !disconnected) {
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMin, gHalf9Uz, gMinVz);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMin, gHalf9Uz, gMaxVz);
+			face->addVertexWithUV(x0, yBottom, zHalfMin, gMinUz, gMaxVz);
+			face->addVertexWithUV(x0, yTop, zHalfMin, gMinUz, gMinVz);
+		} else {
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMin, gHalf7Uz, gMinVz);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMin, gHalf7Uz, gMaxVz);
+			face->addVertexWithUV(x0, yBottom, zHalfMin, gMinUz, gMaxVz);
+			face->addVertexWithUV(x0, yTop, zHalfMin, gMinUz, gMinVz);
+		}
+
+		if (!connZPos && !disconnected) {
+			face->addVertexWithUV(x0, yTop, zHalfMax, gMinUz, gMinVz);
+			face->addVertexWithUV(x0, yBottom, zHalfMax, gMinUz, gMaxVz);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMax, gHalf9Uz, gMaxVz);
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMax, gHalf9Uz, gMinVz);
+		} else {
+			face->addVertexWithUV(x0, yTop, zHalfMax, gMinUz, gMinVz);
+			face->addVertexWithUV(x0, yBottom, zHalfMax, gMinUz, gMaxVz);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMax, gHalf7Uz, gMaxVz);
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMax, gHalf7Uz, gMinVz);
+		}
+
+		if (drawTop) {
+			edge.addVertexWithUV(x0, yTop, zHalfMax, var28, var30);
+			edge.addVertexWithUV(xHalfMin, yTop, zHalfMax, var28, var34);
+			edge.addVertexWithUV(xHalfMin, yTop, zHalfMin, var26, var34);
+			edge.addVertexWithUV(x0, yTop, zHalfMin, var26, var30);
+		}
+
+		if (drawBottom) {
+			edge.addVertexWithUV(xHalfMin, yBottom, zHalfMax, var26, var34);
+			edge.addVertexWithUV(x0, yBottom, zHalfMax, var26, var30);
+			edge.addVertexWithUV(x0, yBottom, zHalfMin, var28, var30);
+			edge.addVertexWithUV(xHalfMin, yBottom, zHalfMin, var28, var34);
+		}
+	}
+
+	if ((connXPos || disconnected) && !connXNeg) {
+		if (!connZPos && !disconnected) {
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMax, gHalf7Uz, gMinVz);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMax, gHalf7Uz, gMaxVz);
+			face->addVertexWithUV(x1, yBottom, zHalfMax, gMaxUz, gMaxVz);
+			face->addVertexWithUV(x1, yTop, zHalfMax, gMaxUz, gMinVz);
+		} else {
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMax, gHalf9Uz, gMinVz);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMax, gHalf9Uz, gMaxVz);
+			face->addVertexWithUV(x1, yBottom, zHalfMax, gMaxUz, gMaxVz);
+			face->addVertexWithUV(x1, yTop, zHalfMax, gMaxUz, gMinVz);
+		}
+
+		if (!connZNeg && !disconnected) {
+			face->addVertexWithUV(x1, yTop, zHalfMin, gMaxUz, gMinVz);
+			face->addVertexWithUV(x1, yBottom, zHalfMin, gMaxUz, gMaxVz);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMin, gHalf7Uz, gMaxVz);
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMin, gHalf7Uz, gMinVz);
+		} else {
+			face->addVertexWithUV(x1, yTop, zHalfMin, gMaxUz, gMinVz);
+			face->addVertexWithUV(x1, yBottom, zHalfMin, gMaxUz, gMaxVz);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMin, gHalf9Uz, gMaxVz);
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMin, gHalf9Uz, gMinVz);
+		}
+
+		if (drawTop) {
+			edge.addVertexWithUV(xHalfMax, yTop, zHalfMax, var28, var36);
+			edge.addVertexWithUV(x1, yTop, zHalfMax, var28, var30);
+			edge.addVertexWithUV(x1, yTop, zHalfMin, var26, var30);
+			edge.addVertexWithUV(xHalfMax, yTop, zHalfMin, var26, var36);
+		}
+
+		if (drawBottom) {
+			edge.addVertexWithUV(x1, yBottom, zHalfMax, var26, var32);
+			edge.addVertexWithUV(xHalfMax, yBottom, zHalfMax, var26, var36);
+			edge.addVertexWithUV(xHalfMax, yBottom, zHalfMin, var28, var36);
+			edge.addVertexWithUV(x1, yBottom, zHalfMin, var28, var32);
+		}
+	} else if (!connXPos && !connZNeg && !connZPos) {
+		face->addVertexWithUV(xHalfMax, yTop, zHalfMax, gHalf7U, gMinV);
+		face->addVertexWithUV(xHalfMax, yBottom, zHalfMax, gHalf7U, gMaxV);
+		face->addVertexWithUV(xHalfMax, yBottom, zHalfMin, gHalf9U, gMaxV);
+		face->addVertexWithUV(xHalfMax, yTop, zHalfMin, gHalf9U, gMinV);
+	}
+
+	if (!connZNeg && !disconnected) {
+		if (!connXPos && !connXNeg) {
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMin, gHalf9Uz, gMinVz);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMin, gHalf9Uz, gMaxVz);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMin, gHalf7Uz, gMaxVz);
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMin, gHalf7Uz, gMinVz);
+		}
+	} else if (connZNeg && connZPos) {
+		if (!connXNeg) {
+			face->addVertexWithUV(xHalfMin, yTop, z0, gMinU, gMinV);
+			face->addVertexWithUV(xHalfMin, yBottom, z0, gMinU, gMaxV);
+			face->addVertexWithUV(xHalfMin, yBottom, z1, gMaxU, gMaxV);
+			face->addVertexWithUV(xHalfMin, yTop, z1, gMaxU, gMinV);
+		} else {
+			face->addVertexWithUV(xHalfMin, yTop, z0, gMinU, gMinV);
+			face->addVertexWithUV(xHalfMin, yBottom, z0, gMinU, gMaxV);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMin, gHalf7U, gMaxV);
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMin, gHalf7U, gMinV);
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMax, gHalf9U, gMinV);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMax, gHalf9U, gMaxV);
+			face->addVertexWithUV(xHalfMin, yBottom, z1, gMaxU, gMaxV);
+			face->addVertexWithUV(xHalfMin, yTop, z1, gMaxU, gMinV);
+		}
+
+		if (!connXPos) {
+			face->addVertexWithUV(xHalfMax, yTop, z1, gMaxU, gMinV);
+			face->addVertexWithUV(xHalfMax, yBottom, z1, gMaxU, gMaxV);
+			face->addVertexWithUV(xHalfMax, yBottom, z0, gMinU, gMaxV);
+			face->addVertexWithUV(xHalfMax, yTop, z0, gMinU, gMinV);
+		} else {
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMin, gHalf7U, gMinV);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMin, gHalf7U, gMaxV);
+			face->addVertexWithUV(xHalfMax, yBottom, z0, gMinU, gMaxV);
+			face->addVertexWithUV(xHalfMax, yTop, z0, gMinU, gMinV);
+			face->addVertexWithUV(xHalfMax, yTop, z1, gMaxU, gMinV);
+			face->addVertexWithUV(xHalfMax, yBottom, z1, gMaxU, gMaxV);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMax, gHalf9U, gMaxV);
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMax, gHalf9U, gMinV);
+		}
+
+		if (drawTop) {
+			edge.addVertexWithUV(xHalfMax, yTop, z0, var28, var30);
+			edge.addVertexWithUV(xHalfMin, yTop, z0, var26, var30);
+			edge.addVertexWithUV(xHalfMin, yTop, z1, var26, var32);
+			edge.addVertexWithUV(xHalfMax, yTop, z1, var28, var32);
+		}
+
+		if (drawBottom) {
+			edge.addVertexWithUV(xHalfMin, yBottom, z0, var26, var30);
+			edge.addVertexWithUV(xHalfMax, yBottom, z0, var28, var30);
+			edge.addVertexWithUV(xHalfMax, yBottom, z1, var28, var32);
+			edge.addVertexWithUV(xHalfMin, yBottom, z1, var26, var32);
+		}
+	} else {
+		if (!connXNeg && !disconnected) {
+			face->addVertexWithUV(xHalfMin, yTop, z0, gMinU, gMinV);
+			face->addVertexWithUV(xHalfMin, yBottom, z0, gMinU, gMaxV);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMax, gHalf9U, gMaxV);
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMax, gHalf9U, gMinV);
+		} else {
+			face->addVertexWithUV(xHalfMin, yTop, z0, gMinU, gMinV);
+			face->addVertexWithUV(xHalfMin, yBottom, z0, gMinU, gMaxV);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMin, gHalf7U, gMaxV);
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMin, gHalf7U, gMinV);
+		}
+
+		if (!connXPos && !disconnected) {
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMax, gHalf9U, gMinV);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMax, gHalf9U, gMaxV);
+			face->addVertexWithUV(xHalfMax, yBottom, z0, gMinU, gMaxV);
+			face->addVertexWithUV(xHalfMax, yTop, z0, gMinU, gMinV);
+		} else {
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMin, gHalf7U, gMinV);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMin, gHalf7U, gMaxV);
+			face->addVertexWithUV(xHalfMax, yBottom, z0, gMinU, gMaxV);
+			face->addVertexWithUV(xHalfMax, yTop, z0, gMinU, gMinV);
+		}
+
+		if (drawTop) {
+			edge.addVertexWithUV(xHalfMax, yTop, z0, var28, var30);
+			edge.addVertexWithUV(xHalfMin, yTop, z0, var26, var30);
+			edge.addVertexWithUV(xHalfMin, yTop, zHalfMin, var26, var34);
+			edge.addVertexWithUV(xHalfMax, yTop, zHalfMin, var28, var34);
+		}
+
+		if (drawBottom) {
+			edge.addVertexWithUV(xHalfMin, yBottom, z0, var26, var30);
+			edge.addVertexWithUV(xHalfMax, yBottom, z0, var28, var30);
+			edge.addVertexWithUV(xHalfMax, yBottom, zHalfMin, var28, var34);
+			edge.addVertexWithUV(xHalfMin, yBottom, zHalfMin, var26, var34);
+		}
+	}
+
+	if ((connZPos || disconnected) && !connZNeg) {
+		if (!connXNeg && !disconnected) {
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMin, gHalf7U, gMinV);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMin, gHalf7U, gMaxV);
+			face->addVertexWithUV(xHalfMin, yBottom, z1, gMaxU, gMaxV);
+			face->addVertexWithUV(xHalfMin, yTop, z1, gMaxU, gMinV);
+		} else {
+			face->addVertexWithUV(xHalfMin, yTop, zHalfMax, gHalf9U, gMinV);
+			face->addVertexWithUV(xHalfMin, yBottom, zHalfMax, gHalf9U, gMaxV);
+			face->addVertexWithUV(xHalfMin, yBottom, z1, gMaxU, gMaxV);
+			face->addVertexWithUV(xHalfMin, yTop, z1, gMaxU, gMinV);
+		}
+
+		if (!connXPos && !disconnected) {
+			face->addVertexWithUV(xHalfMax, yTop, z1, gMaxU, gMinV);
+			face->addVertexWithUV(xHalfMax, yBottom, z1, gMaxU, gMaxV);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMin, gHalf7U, gMaxV);
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMin, gHalf7U, gMinV);
+		} else {
+			face->addVertexWithUV(xHalfMax, yTop, z1, gMaxU, gMinV);
+			face->addVertexWithUV(xHalfMax, yBottom, z1, gMaxU, gMaxV);
+			face->addVertexWithUV(xHalfMax, yBottom, zHalfMax, gHalf9U, gMaxV);
+			face->addVertexWithUV(xHalfMax, yTop, zHalfMax, gHalf9U, gMinV);
+		}
+
+		if (drawTop) {
+			edge.addVertexWithUV(xHalfMax, yTop, zHalfMax, var28, var36);
+			edge.addVertexWithUV(xHalfMin, yTop, zHalfMax, var26, var36);
+			edge.addVertexWithUV(xHalfMin, yTop, z1, var26, var32);
+			edge.addVertexWithUV(xHalfMax, yTop, z1, var28, var32);
+		}
+
+		if (drawBottom) {
+			edge.addVertexWithUV(xHalfMin, yBottom, zHalfMax, var26, var36);
+			edge.addVertexWithUV(xHalfMax, yBottom, zHalfMax, var28, var36);
+			edge.addVertexWithUV(xHalfMax, yBottom, z1, var28, var32);
+			edge.addVertexWithUV(xHalfMin, yBottom, z1, var26, var32);
+		}
+	} else if (!connZPos && !connXPos && !connXNeg) {
+		face->addVertexWithUV(xHalfMin, yTop, zHalfMax, gHalf7Uz, gMinVz);
+		face->addVertexWithUV(xHalfMin, yBottom, zHalfMax, gHalf7Uz, gMaxVz);
+		face->addVertexWithUV(xHalfMax, yBottom, zHalfMax, gHalf9Uz, gMaxVz);
+		face->addVertexWithUV(xHalfMax, yTop, zHalfMax, gHalf9Uz, gMinVz);
+	}
+
+	if (drawTop) {
+		edge.addVertexWithUV(xHalfMax, yTop, zHalfMin, var28, var34);
+		edge.addVertexWithUV(xHalfMin, yTop, zHalfMin, var26, var34);
+		edge.addVertexWithUV(xHalfMin, yTop, zHalfMax, var26, var36);
+		edge.addVertexWithUV(xHalfMax, yTop, zHalfMax, var28, var36);
+	}
+
+	if (drawBottom) {
+		edge.addVertexWithUV(xHalfMin, yBottom, zHalfMin, var26, var34);
+		edge.addVertexWithUV(xHalfMax, yBottom, zHalfMin, var28, var34);
+		edge.addVertexWithUV(xHalfMax, yBottom, zHalfMax, var28, var36);
+		edge.addVertexWithUV(xHalfMin, yBottom, zHalfMax, var26, var36);
+	}
+
+	if (disconnected) {
+		face->addVertexWithUV(x0, yTop, zHalfMin, gHalf7U, gMinV);
+		face->addVertexWithUV(x0, yBottom, zHalfMin, gHalf7U, gMaxV);
+		face->addVertexWithUV(x0, yBottom, zHalfMax, gHalf9U, gMaxV);
+		face->addVertexWithUV(x0, yTop, zHalfMax, gHalf9U, gMinV);
+		face->addVertexWithUV(x1, yTop, zHalfMax, gHalf7U, gMinV);
+		face->addVertexWithUV(x1, yBottom, zHalfMax, gHalf7U, gMaxV);
+		face->addVertexWithUV(x1, yBottom, zHalfMin, gHalf9U, gMaxV);
+		face->addVertexWithUV(x1, yTop, zHalfMin, gHalf9U, gMinV);
+		face->addVertexWithUV(xHalfMax, yTop, z0, gHalf9Uz, gMinVz);
+		face->addVertexWithUV(xHalfMax, yBottom, z0, gHalf9Uz, gMaxVz);
+		face->addVertexWithUV(xHalfMin, yBottom, z0, gHalf7Uz, gMaxVz);
+		face->addVertexWithUV(xHalfMin, yTop, z0, gHalf7Uz, gMinVz);
+		face->addVertexWithUV(xHalfMin, yTop, z1, gHalf7Uz, gMinVz);
+		face->addVertexWithUV(xHalfMin, yBottom, z1, gHalf7Uz, gMaxVz);
+		face->addVertexWithUV(xHalfMax, yBottom, z1, gHalf9Uz, gMaxVz);
+		face->addVertexWithUV(xHalfMax, yTop, z1, gHalf9Uz, gMinVz);
+	}
+
+	return true;
+}
+
 bool RenderBlocks::renderBlockPane(Block *block, int_t var2, int_t var3, int_t var4)
 {
+    // Java 1.7.10: stained panes (pass 1) use the thick render type 41, see renderBlockStainedGlassPane1710.
+    if (block == Block::stainedGlassPane)
+        return renderBlockStainedGlassPane1710(block, var2, var3, var4);
     BlockPane *var1 = static_cast<BlockPane *>(block);
 
     int_t var5 = blockAccess->getHeight();

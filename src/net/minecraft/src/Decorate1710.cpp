@@ -226,6 +226,17 @@ const Biome &biomeOf(int_t id)
 int_t heightAt(World *world, int_t x, int_t z)
 {
     const int_t h = world->getHeightValue(x, z);
+    // No normal Java column has height 0, and nextInt(0) here does not use up a random number, so
+    // from that point on this chunk's plants differ from Java. Seen on the console on 26-12 while
+    // flying; this says which chunk was not ready.
+    if (h <= 0)
+    {
+        const int_t kx = x >> 4, kz = z >> 4;
+        const bool exists = world->chunkExists(kx, kz);
+        MC_LOG_ERROR("gen", "decorate: height 0 at %d %d, chunk %d,%d exists=%d bedrock=%d\n", static_cast<int>(x),
+            static_cast<int>(z), static_cast<int>(kx), static_cast<int>(kz), exists ? 1 : 0,
+            exists ? static_cast<int>(world->getBlockId(x, 0, z)) : -1);
+    }
 #if XBOX_AUTOPILOT
     if (g_autotestTraceRand != nullptr)
     {
