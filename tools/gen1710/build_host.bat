@@ -12,7 +12,7 @@ if not exist "%OUT%" mkdir "%OUT%"
 set "FPFLAGS=/fp:precise"
 set "EXE=dump_cpp.exe"
 set "VCVARS=vcvars64.bat"
-if /i "%~2"=="x86" set "FPFLAGS=/arch:SSE /fp:strict /D_M_FP_FAST"
+if /i "%~2"=="x86" set "FPFLAGS=/arch:SSE /fp:strict /D_M_FP_FAST /DPLATFORM_RANDOM_SPLIT_MULTIPLY=1"
 if /i "%~2"=="x86" set "EXE=dump_cpp_x86.exe"
 if /i "%~2"=="x86" set "VCVARS=vcvars32.bat"
 call "C:\Program Files\Microsoft Visual Studio\2022\Community\VC\Auxiliary\Build\%VCVARS%" >nul || exit /b 1

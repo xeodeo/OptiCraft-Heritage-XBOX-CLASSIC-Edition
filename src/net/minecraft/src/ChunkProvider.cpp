@@ -12,6 +12,7 @@
 #include "WorldProvider.h"
 #include "Chunk.h"
 #include "EmptyChunk.h"
+#include "EnumSkyBlock.h"
 #include "IChunkLoader.h"
 #include "IProgressUpdate.h"
 #include "ThreadedFileIOBase.h"
@@ -211,6 +212,8 @@ void ChunkProvider::markChunkTopologyChanged()
 	++chunkTopologyVersion;
 	if (chunkTopologyVersion == 0)
 		++chunkTopologyVersion;
+	if (worldObj != nullptr)
+		worldObj->chunkTopologyChanged();
 }
 
 void ChunkProvider::setCurrentChunkOver(int_t i, int_t j)
@@ -1665,6 +1668,71 @@ static long_t s_unloadSaveNs = 0;
 static long_t s_unloadFreeNs = 0;
 #endif
 
+#if XBOX_AUTOPILOT
+// Test builds: D:\\gentest.txt lists chunk regions ("cx cz size" per line). Each one is generated and
+// populated here, on the main thread, in row order, with no ticks and no worker in between: the only
+// way to get (a) CPU time per phase that no other thread interrupts and (b) the same populate order in
+// two builds, so every block, metadata, height and light byte can be compared between them. World
+// sets findingSpawnPoint around the call, which makes the provider generate synchronously anywhere.
+extern void autotestGenPhasesReset();
+extern void autotestGenPhasesLog(const char *label, int chunks, int populates);
+
+void ChunkProvider::autotestGenRegions()
+{
+	FILE *f = std::fopen("D:\\gentest.txt", "r");
+	if (f == nullptr)
+		return;
+	int cx0 = 0, cz0 = 0, size = 0;
+	while (std::fscanf(f, "%d %d %d", &cx0, &cz0, &size) == 3)
+	{
+		autotestGenPhasesReset();
+		const long_t start = System::nanoTime();
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+				prepareChunk(x, z);
+		const long_t total = System::nanoTime() - start;
+		MC_LOG_INFO("gentest", "region %d %d size %d: total=%.1fms\n", cx0, cz0, size, total / 1e6);
+		char label[48];
+		std::snprintf(label, sizeof(label), "%d %d", cx0, cz0);
+		autotestGenPhasesLog(label, size * size, (size - 1) * (size - 1));
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+			{
+				Chunk *chunk = provideChunk(x, z);
+				std::uint32_t blocks = 2166136261u, light = 2166136261u;
+				for (int_t y = 0; y < 256; ++y)
+					for (int_t bz = 0; bz < 16; ++bz)
+						for (int_t bx = 0; bx < 16; ++bx)
+						{
+							blocks = (blocks ^ static_cast<std::uint32_t>(chunk->getBlockID(bx, y, bz))) * 16777619u;
+							blocks = (blocks ^ static_cast<std::uint32_t>(chunk->getBlockMetadata(bx, y, bz))) * 16777619u;
+							light = (light ^ static_cast<std::uint32_t>(chunk->getSavedLightValue(EnumSkyBlock::Sky, bx, y, bz))) * 16777619u;
+							light = (light ^ static_cast<std::uint32_t>(chunk->getSavedLightValue(EnumSkyBlock::Block, bx, y, bz))) * 16777619u;
+						}
+				for (int_t i = 0; i < 256; ++i)
+					light = (light ^ static_cast<std::uint32_t>(chunk->heightMap[i])) * 16777619u;
+				MC_LOG_INFO("gentest", "chunk %d %d blocks %08x light %08x\n", (int)x, (int)z, blocks, light);
+			}
+		// Drop the region without writing it to the test console's disk.
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+			{
+				auto it = chunkMap.find(chunkKey(x, z));
+				if (it == chunkMap.end() || it->second == nullptr || it->second == blankChunk)
+					continue;
+				Chunk *chunk = it->second;
+				chunk->neverSave = true;
+				unloadChunk(it->first, chunk);
+				chunkMap.erase(it);
+				chunkList.erase(std::remove(chunkList.begin(), chunkList.end(), chunk), chunkList.end());
+				markChunkTopologyChanged();
+			}
+	}
+	std::fclose(f);
+	MC_LOG_INFO("gentest", "done\n");
+}
+#endif
+
 void ChunkProvider::unloadChunk(std::uint64_t key, Chunk *chunk)
 {
 	(void)key; // no longer needed: last-access tracking moved onto Chunk itself
@@ -1800,6 +1868,21 @@ void ChunkProvider::populate(IChunkProvider *ichunkprovider, int_t i, int_t j)
 		chunk->isTerrainPopulated = true;
 		if (chunkProvider != nullptr)
 		{
+			struct SquareScope
+			{
+				World *world;
+				World::PopulationSquare previous;
+				SquareScope(World *w, int_t x, int_t z) : world(w)
+				{
+					if (world != nullptr)
+						previous = world->bindPopulationSquare(x, z);
+				}
+				~SquareScope()
+				{
+					if (world != nullptr)
+						world->restorePopulationSquare(previous);
+				}
+			} squareScope(worldObj, i, j);
 			chunkProvider->populate(ichunkprovider, i, j);
 			chunk->setChunkModified();
 		}
