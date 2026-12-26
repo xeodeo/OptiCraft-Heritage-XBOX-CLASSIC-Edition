@@ -125,13 +125,20 @@ int_t Random::nextInt()
 	return next(32);
 }
 
+#if defined(XBOX_PLATFORM)
+extern "C" void *_ReturnAddress(void);
+#pragma intrinsic(_ReturnAddress)
+#endif
+
 int_t Random::nextInt(int_t bound)
 {
 	if (bound <= 0)
 	{
 #if defined(XBOX_PLATFORM)
-		MC_LOG_ERROR("random", "Random::nextInt called with non-positive bound=%d; returning 0\n",
-			static_cast<int>(bound));
+		// Java throws here; the 26-12 console log had bursts of these beside chunk decoration and
+		// nothing said who asked. The address is looked up in OptiCraft.exe.map.
+		MC_LOG_ERROR("random", "Random::nextInt called with non-positive bound=%d from %p; returning 0\n",
+			static_cast<int>(bound), _ReturnAddress());
 		return 0;
 #else
 		throw std::invalid_argument("bound must be positive");
