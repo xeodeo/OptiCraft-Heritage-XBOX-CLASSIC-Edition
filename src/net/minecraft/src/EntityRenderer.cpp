@@ -49,6 +49,7 @@
 #include "ScaledResolution.h"
 #include "GuiIngame.h"
 #include "GuiScreen.h"
+#include "ShaderLight.h"
 #include "GuiContainer.h"
 #include "GuiParticle.h"
 #include "ChunkProviderLoadOrGenerate.h"
@@ -460,6 +461,15 @@ void EntityRenderer::updateLightmap()
         return;
 
     const float daylight = world->func_35464_b(1.0f);
+#if PLATFORM_XBOX
+    const bool shaderLight = mc->gameSettings->shaders;
+    ShaderLight::Table shaderTable;
+    if (shaderLight)
+        ShaderLight::build(shaderTable, world->worldProvider->lightBrightnessTable, daylight,
+                           world->getCelestialAngle(1.0f), world->getRainStrength(1.0f), torchFlickerX,
+                           !world->worldProvider->hasNoSky, world->worldProvider->worldType == 1,
+                           world->field_27172_i > 0);
+#endif
     for (int_t i = 0; i < 256; ++i)
     {
         float sky = world->worldProvider->lightBrightnessTable[i / 16] * (daylight * 0.95f + 0.05f);
@@ -477,6 +487,11 @@ void EntityRenderer::updateLightmap()
         red = red * 0.96f + 0.03f;
         green = green * 0.96f + 0.03f;
         blue = blue * 0.96f + 0.03f;
+#if PLATFORM_XBOX
+        // Before the boss tint, night vision and Brightness steps: those work the same on top.
+        if (shaderLight)
+            ShaderLight::combine(shaderTable, i / 16, i % 16, red, green, blue);
+#endif
         if (bossColorModifier > 0.0f)
         {
             red = red * (1.0f - bossColorModifier) + red * 0.7f * bossColorModifier;
@@ -484,7 +499,11 @@ void EntityRenderer::updateLightmap()
             blue = blue * (1.0f - bossColorModifier) + blue * 0.6f * bossColorModifier;
         }
 
+#if PLATFORM_XBOX
+        if (world->worldProvider->worldType == 1 && !shaderLight)
+#else
         if (world->worldProvider->worldType == 1)
+#endif
         {
             red = 0.22f + block * 0.75f;
             green = 0.28f + greenBlock * 0.75f;

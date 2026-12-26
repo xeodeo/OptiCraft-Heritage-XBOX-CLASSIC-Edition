@@ -123,6 +123,8 @@ public:
 	bool ofFastRender;
 	bool ofDynamicFov;
 	int_t ofVignette;
+	// Shader look (ShaderLight.h). Off by default: it changes how Java looks.
+	bool shaders;
 	// HUD safe area margin percentage (0..10%, steps of 1%) for TV overscan.
 	int_t hudSafeArea;
 	int_t renderDistance;

@@ -115,6 +115,7 @@ void GameSettings::setDefaults()
     ofFastRender = false;
     ofDynamicFov = true;
     ofVignette = 0;
+    shaders = false;
     for (float &v : soundCategoryVolume)
         v = 1.0f;
     mouseSensitivity = 0.5f;
@@ -1012,6 +1013,8 @@ void GameSettings::setOptionValue(const EnumOptions *enumoptions, int_t i)
         ofDynamicFov = !ofDynamicFov;
     if (enumoptions == EnumOptions::VIGNETTE)
         ofVignette = (ofVignette + 1) % 3;
+    if (enumoptions == EnumOptions::SHADERS)
+        shaders = !shaders;
     saveOptions();
 }
 
@@ -1328,6 +1331,8 @@ std::string GameSettings::getKeyBinding(const EnumOptions *enumoptions)
         return s + (ofDynamicFov ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::VIGNETTE)
         return s + (ofVignette == 0 ? uiText("Default") : ofVignette == 1 ? uiText("Fast") : uiText("Fancy"));
+    if (enumoptions == EnumOptions::SHADERS)
+        return s + (shaders ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::SWAMP_COLORS)
         return s + (ofSwampColors ? uiText("ON") : uiText("OFF"));
     if (enumoptions == EnumOptions::SMOOTH_BIOMES)
