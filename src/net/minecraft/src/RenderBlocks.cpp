@@ -62,6 +62,22 @@
 
 bool RenderBlocks::fancyGrass = true;
 
+// Java 1.7.10 draws the tinted grass_side_overlay over grass_side only with fancy grass. The console
+// profile forces fast grass (GameSettings ofGrass = 1) to save that extra quad per grass side, so the
+// sides kept the green baked into grass_side.png. In a mesa (grass 0x90814D), savanna, swamp or
+// taiga the top is tinted brown/yellow/blue-green and the sides stayed bright green (user 26-12:
+// "the sides of the cube should be the same colour as the top"). Fast grass now also draws the
+// overlay where the biome colour is clearly not that green; plains and forest (close to the plains
+// tint 0x91BD59) keep the single quad and look as before.
+bool RenderBlocks::grassSideOverlay(float red, float green, float blue)
+{
+	if (fancyGrass)
+		return true;
+	const float limit = 40.0f / 255.0f;
+	return std::fabs(red - 145.0f / 255.0f) > limit || std::fabs(green - 189.0f / 255.0f) > limit ||
+		std::fabs(blue - 89.0f / 255.0f) > limit;
+}
+
 // Epsilon that pulls a face's far UV edge back inside its atlas cell.
 //
 // It has to be a typed constant rather than a literal: 0.01 written as a float
@@ -624,7 +640,7 @@ bool RenderBlocks::renderSimpleOpaqueCubeWithColorMultiplierLegacy(Block *block,
 				texture = Config::getSideSnowGrassTexture(blockAccess, i, j, k, 2);
 		}
 		renderLegacyFace(2, texture);
-		if (fancyGrass && texture == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(red, green, blue) && texture == 3 && overrideBlockTexture < 0)
 		{
 			usedAlphaTestedTexture = true;
 			if (!usePackedWhiteFaceState)
@@ -649,7 +665,7 @@ bool RenderBlocks::renderSimpleOpaqueCubeWithColorMultiplierLegacy(Block *block,
 				texture = Config::getSideSnowGrassTexture(blockAccess, i, j, k, 3);
 		}
 		renderLegacyFace(3, texture);
-		if (fancyGrass && texture == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(red, green, blue) && texture == 3 && overrideBlockTexture < 0)
 		{
 			usedAlphaTestedTexture = true;
 			if (!usePackedWhiteFaceState)
@@ -674,7 +690,7 @@ bool RenderBlocks::renderSimpleOpaqueCubeWithColorMultiplierLegacy(Block *block,
 				texture = Config::getSideSnowGrassTexture(blockAccess, i, j, k, 4);
 		}
 		renderLegacyFace(4, texture);
-		if (fancyGrass && texture == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(red, green, blue) && texture == 3 && overrideBlockTexture < 0)
 		{
 			usedAlphaTestedTexture = true;
 			if (!usePackedWhiteFaceState)
@@ -699,7 +715,7 @@ bool RenderBlocks::renderSimpleOpaqueCubeWithColorMultiplierLegacy(Block *block,
 				texture = Config::getSideSnowGrassTexture(blockAccess, i, j, k, 5);
 		}
 		renderLegacyFace(5, texture);
-		if (fancyGrass && texture == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(red, green, blue) && texture == 3 && overrideBlockTexture < 0)
 		{
 			usedAlphaTestedTexture = true;
 			if (!usePackedWhiteFaceState)
@@ -3423,7 +3439,7 @@ bool RenderBlocks::renderStandardBlockWithAmbientOcclusion(Block *block, int_t i
 		int_t l = block->getBlockTexture(blockAccess, i, j, k, 2);
 		l = fixAoSideGrassTexture(l, i, j, k, 2, f, f1, f2);
 		renderEastFace(block, i, j, k, l);
-		if (fancyGrass && l == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(f, f1, f2) && l == 3 && overrideBlockTexture < 0)
 		{
 			// The grass side overlay (atlas tile 38) is an alpha-cut texture on a
 			// block that IS an opaque cube, so the isOpaqueCube() test in
@@ -3537,7 +3553,7 @@ bool RenderBlocks::renderStandardBlockWithAmbientOcclusion(Block *block, int_t i
 		int_t i1 = block->getBlockTexture(blockAccess, i, j, k, 3);
 		i1 = fixAoSideGrassTexture(i1, i, j, k, 3, f, f1, f2);
 		renderWestFace(block, i, j, k, i1);
-		if (fancyGrass && i1 == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(f, f1, f2) && i1 == 3 && overrideBlockTexture < 0)
 		{
 			// The grass side overlay (atlas tile 38) is an alpha-cut texture on a
 			// block that IS an opaque cube, so the isOpaqueCube() test in
@@ -3651,7 +3667,7 @@ bool RenderBlocks::renderStandardBlockWithAmbientOcclusion(Block *block, int_t i
 		int_t j1 = block->getBlockTexture(blockAccess, i, j, k, 4);
 		j1 = fixAoSideGrassTexture(j1, i, j, k, 4, f, f1, f2);
 		renderNorthFace(block, i, j, k, j1);
-		if (fancyGrass && j1 == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(f, f1, f2) && j1 == 3 && overrideBlockTexture < 0)
 		{
 			// The grass side overlay (atlas tile 38) is an alpha-cut texture on a
 			// block that IS an opaque cube, so the isOpaqueCube() test in
@@ -3765,7 +3781,7 @@ bool RenderBlocks::renderStandardBlockWithAmbientOcclusion(Block *block, int_t i
 		int_t k1 = block->getBlockTexture(blockAccess, i, j, k, 5);
 		k1 = fixAoSideGrassTexture(k1, i, j, k, 5, f, f1, f2);
 		renderSouthFace(block, i, j, k, k1);
-		if (fancyGrass && k1 == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(f, f1, f2) && k1 == 3 && overrideBlockTexture < 0)
 		{
 			// The grass side overlay (atlas tile 38) is an alpha-cut texture on a
 			// block that IS an opaque cube, so the isOpaqueCube() test in
@@ -3864,7 +3880,7 @@ bool RenderBlocks::renderStandardBlockWithColorMultiplier(Block *block, int_t i,
 				l = Config::getSideSnowGrassTexture(blockAccess, i, j, k, 2);
 		}
 		renderEastFace(block, i, j, k, l);
-		if (fancyGrass && l == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(f, f1, f2) && l == 3 && overrideBlockTexture < 0)
 		{
 			// The grass side overlay (atlas tile 38) is an alpha-cut texture on a
 			// block that IS an opaque cube, so the isOpaqueCube() test in
@@ -3892,7 +3908,7 @@ bool RenderBlocks::renderStandardBlockWithColorMultiplier(Block *block, int_t i,
 				i1 = Config::getSideSnowGrassTexture(blockAccess, i, j, k, 3);
 		}
 		renderWestFace(block, i, j, k, i1);
-		if (fancyGrass && i1 == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(f, f1, f2) && i1 == 3 && overrideBlockTexture < 0)
 		{
 			// The grass side overlay (atlas tile 38) is an alpha-cut texture on a
 			// block that IS an opaque cube, so the isOpaqueCube() test in
@@ -3920,7 +3936,7 @@ bool RenderBlocks::renderStandardBlockWithColorMultiplier(Block *block, int_t i,
 				j1 = Config::getSideSnowGrassTexture(blockAccess, i, j, k, 4);
 		}
 		renderNorthFace(block, i, j, k, j1);
-		if (fancyGrass && j1 == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(f, f1, f2) && j1 == 3 && overrideBlockTexture < 0)
 		{
 			// The grass side overlay (atlas tile 38) is an alpha-cut texture on a
 			// block that IS an opaque cube, so the isOpaqueCube() test in
@@ -3948,7 +3964,7 @@ bool RenderBlocks::renderStandardBlockWithColorMultiplier(Block *block, int_t i,
 				k1 = Config::getSideSnowGrassTexture(blockAccess, i, j, k, 5);
 		}
 		renderSouthFace(block, i, j, k, k1);
-		if (fancyGrass && k1 == 3 && overrideBlockTexture < 0)
+		if (grassSideOverlay(f, f1, f2) && k1 == 3 && overrideBlockTexture < 0)
 		{
 			// The grass side overlay (atlas tile 38) is an alpha-cut texture on a
 			// block that IS an opaque cube, so the isOpaqueCube() test in

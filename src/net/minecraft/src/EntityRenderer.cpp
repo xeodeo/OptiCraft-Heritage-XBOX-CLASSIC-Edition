@@ -27,6 +27,7 @@
 #include "World.h"
 #include "WorldInfo.h"
 #include "GameSettings.h"
+#include "EnumOptions.h"
 #include "legacy/LegacyLook.h"
 #include "legacy/LegacyColorGradePass.h"
 #include "KeyBinding.h"
@@ -754,6 +755,90 @@ void EntityRenderer::updateRenderer()
                     static_cast<int>(w->getBlockId(x, by + 1, gz)), static_cast<int>(w->getBlockMetadata(x, by + 1, gz)));
             }
             MC_LOG_INFO("game", "pots placed=%d bonemeal left=%d\n", n, static_cast<int>(bonemeal.stackSize));
+        }
+        // D:\render240.txt (buzon 240): stained/plain glass panes and blocks 4 blocks ahead, a row of
+        // the mesa ground blocks raised 2 ahead so their sides show, and panes in the hotbar and hand,
+        // for before/after screenshots of the pane and mesa fixes.
+        static int s_render240 = -1;
+        if (s_render240 < 0)
+        {
+            FILE *f = std::fopen("D:\\render240.txt", "r");
+            s_render240 = f != nullptr ? 1 : 0;
+            if (f != nullptr)
+                std::fclose(f);
+        }
+        if (s_render240 == 1 && mc->theWorld != nullptr && mc->thePlayer != nullptr && !mc->theWorld->multiplayerWorld &&
+            rendererUpdateCount == 300)
+        {
+            World *w = mc->theWorld;
+            const int_t bx = MathHelper::floor_double(mc->thePlayer->posX);
+            const int_t bz = MathHelper::floor_double(mc->thePlayer->posZ);
+            // The autotest spawn can be taken before its chunk exists (height 15, underground):
+            // stand on the real surface, the scene one block lower so the mesa beyond shows.
+            const int_t by = w->getHeightValue(bx, bz) - 1;
+            w->setBlockWithNotify(bx, by, bz, Block::stone->blockID);
+            w->setBlockWithNotify(bx, by + 1, bz, Block::stone->blockID);
+            w->setBlockWithNotify(bx, by + 2, bz, 0);
+            w->setBlockWithNotify(bx, by + 3, bz, 0);
+            mc->thePlayer->setPosition(bx + 0.5, by + 2 + 1.62, bz + 0.5);
+            mc->thePlayer->rotationYaw = mc->thePlayer->prevRotationYaw = 0.0f;
+            mc->thePlayer->rotationPitch = mc->thePlayer->prevRotationPitch = 25.0f;
+            for (int_t x = bx - 7; x <= bx + 7; ++x)
+                for (int_t z = bz + 1; z <= bz + 6; ++z)
+                {
+                    w->setBlockWithNotify(x, by - 1, z, Block::stone->blockID);
+                    for (int_t y = by; y <= by + 3; ++y)
+                        w->setBlockWithNotify(x, y, z, 0);
+                }
+            const int_t ground[][2] = {
+                {Block::sand->blockID, 1}, {Block::dirt->blockID, 1}, {Block::dirt->blockID, 2}, {Block::grass->blockID, 0},
+                {Block::hardenedClay->blockID, 0}, {Block::stainedClay->blockID, 1}, {Block::stainedClay->blockID, 0},
+                {Block::stainedClay->blockID, 4}, {Block::stainedClay->blockID, 12}, {Block::stainedClay->blockID, 14},
+                {Block::sand->blockID, 0}};
+            const int ng = static_cast<int>(sizeof(ground) / sizeof(ground[0]));
+            for (int p = 0; p < ng; ++p)
+                w->setBlockAndMetadataWithNotify(bx - 5 + p, by, bz + 2, ground[p][0], ground[p][1]);
+            // Grass, red sand, podzol and coarse dirt again right in front, one higher.
+            const int_t front[][2] = {{Block::grass->blockID, 0}, {Block::sand->blockID, 1}, {Block::dirt->blockID, 2}, {Block::dirt->blockID, 1}};
+            for (int p = 0; p < 4; ++p)
+                w->setBlockAndMetadataWithNotify(bx - 1 + p, by + 1, bz + 3, front[p][0], front[p][1]);
+            // Orange panes in a line two high, a lone red pane, an L of lime panes, plain panes,
+            // and stained glass blocks.
+            for (int_t x = bx - 6; x <= bx - 3; ++x)
+                for (int_t y = by; y <= by + 1; ++y)
+                    w->setBlockAndMetadataWithNotify(x, y, bz + 5, Block::stainedGlassPane->blockID, 1);
+            w->setBlockAndMetadataWithNotify(bx - 1, by, bz + 5, Block::stainedGlassPane->blockID, 14);
+            w->setBlockAndMetadataWithNotify(bx + 1, by, bz + 5, Block::stainedGlassPane->blockID, 5);
+            w->setBlockAndMetadataWithNotify(bx + 2, by, bz + 5, Block::stainedGlassPane->blockID, 5);
+            w->setBlockAndMetadataWithNotify(bx + 2, by, bz + 4, Block::stainedGlassPane->blockID, 5);
+            w->setBlockWithNotify(bx + 4, by, bz + 5, Block::thinGlass->blockID);
+            w->setBlockWithNotify(bx + 5, by, bz + 5, Block::thinGlass->blockID);
+            w->setBlockAndMetadataWithNotify(bx + 6, by, bz + 5, Block::stainedGlass->blockID, 1);
+            w->setBlockAndMetadataWithNotify(bx + 6, by + 1, bz + 5, Block::stainedGlass->blockID, 11);
+            InventoryPlayer *inv = mc->thePlayer->inventory;
+            const int_t items[][2] = {
+                {Block::stainedGlassPane->blockID, 1}, {Block::stainedGlassPane->blockID, 14}, {Block::stainedGlassPane->blockID, 3},
+                {Block::stainedGlassPane->blockID, 0}, {Block::thinGlass->blockID, 0}, {Block::stainedGlass->blockID, 1},
+                {Block::stainedGlass->blockID, 11}, {Block::sand->blockID, 1}, {Block::grass->blockID, 0}};
+            for (int s = 0; s < 9; ++s)
+                inv->mainInventory[s] = new ItemStack(items[s][0], 1, items[s][1]);
+            inv->currentItem = 0;
+            MC_LOG_INFO("game", "render240 scene at %d %d %d biome=%d\n", static_cast<int>(bx), static_cast<int>(by),
+                static_cast<int>(bz), static_cast<int>(w->getBiomeGenForCoords(bx, bz)->biomeID));
+        }
+        // Then fancy graphics at 30 s and smooth lighting at 45 s, so one run shows the grass and
+        // ground of the scene in the three graphics setups the console offers.
+        // At 55 s and 65 s turn to the orange pane wall and to the lime L of panes.
+        if (s_render240 == 1 && mc->thePlayer != nullptr && (rendererUpdateCount == 1100 || rendererUpdateCount == 1300))
+        {
+            mc->thePlayer->rotationYaw = mc->thePlayer->prevRotationYaw = rendererUpdateCount == 1100 ? 45.0f : -20.0f;
+            mc->thePlayer->rotationPitch = mc->thePlayer->prevRotationPitch = 12.0f;
+            MC_LOG_INFO("game", "render240 turn %d\n", static_cast<int>(rendererUpdateCount));
+        }
+        if (s_render240 == 1 && mc->theWorld != nullptr && (rendererUpdateCount == 600 || rendererUpdateCount == 900))
+        {
+            mc->gameSettings->setOptionValue(rendererUpdateCount == 600 ? EnumOptions::GRAPHICS : EnumOptions::AMBIENT_OCCLUSION, 1);
+            MC_LOG_INFO("game", "render240 fancy=%d ao=%d\n", mc->gameSettings->fancyGraphics ? 1 : 0, mc->gameSettings->ambientOcclusion ? 1 : 0);
         }
     }
 #endif

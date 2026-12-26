@@ -139,6 +139,7 @@ public:
 	bool renderBlockCrops(Block *block, int_t i, int_t j, int_t k);
 	bool renderBlockStem(Block *block, int_t i, int_t j, int_t k);
 	bool renderBlockPane(Block *block, int_t i, int_t j, int_t k);
+	bool renderBlockStainedGlassPane1710(Block *block, int_t x, int_t y, int_t z);
 	bool renderBlockVine(Block *block, int_t i, int_t j, int_t k);
 	bool renderBlockFenceGate(Block *block, int_t i, int_t j, int_t k);
 	bool renderBlockLilyPad(Block *block, int_t i, int_t j, int_t k);
@@ -275,4 +276,6 @@ public:
 	float colorBlueTopRight;
 
 	static bool fancyGrass;
+	// Whether a grass side gets the tinted grass_side_overlay pass for this biome colour.
+	static bool grassSideOverlay(float red, float green, float blue);
 };
