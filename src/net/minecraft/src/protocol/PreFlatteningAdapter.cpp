@@ -1390,7 +1390,15 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 			}
 			break;
 		}
-		if (type > 5) break;
+		// 6 villager, 7 beacon, 8 anvil, 9 hopper, 10 dropper: same types and slots in 1.6.4.
+		if (type > 10)
+		{
+			// Not one of vanilla's: close it, or the server keeps the player in that window.
+			ByteWriter close;
+			close.u8(wid);
+			(void)writeNettyFrame(os, -1, 0x0D, close.buf.data(), close.buf.size(), true);
+			break;
+		}
 		openWindows_[wid] = (type == 2) ? WindowKind::Furnace : WindowKind::Other;
 		ByteWriter w;
 		w.u8(wid);
@@ -1677,6 +1685,29 @@ void PreFlatteningAdapter::handlePlay17Effects(uint32_t id, ByteCursor &c)
 		w.u8(0);
 		for (int i = 0; i < 3; ++i) w.i32(c.i32());
 		break;
+	case 0x3F: // CustomPayload: only the villager's trades are read by the client
+	{
+		if (c.utf8String() != "MC|TrList") return;
+		(void)c.u16(); // length
+		ByteWriter t;
+		t.i32(c.i32()); // window
+		const uint8_t n = c.u8();
+		t.u8(n);
+		for (uint8_t i = 0; i < n; ++i)
+		{
+			if (!readPreFlatSlotToNative(c, true, t) || !readPreFlatSlotToNative(c, true, t)) return;
+			const uint8_t second = c.u8();
+			t.u8(second);
+			if (second != 0 && !readPreFlatSlotToNative(c, true, t)) return;
+			t.u8(c.u8()); // disabled
+		}
+		if (!c.ok || t.buf.size() >= 32767) return;
+		nativeId = 250;
+		w.str16BE("MC|TrList");
+		w.i16(static_cast<int16_t>(t.buf.size()));
+		w.bytes(t.buf);
+		break;
+	}
 	case 0x39: // PlayerAbilities
 		nativeId = 202;
 		w.u8(c.u8());
@@ -1905,6 +1936,20 @@ void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
 	{
 		ByteWriter w; w.u8(0);
 		(void)writeNettyFrame(os, -1, 0x16, w.buf.data(), w.buf.size());
+		break;
+	}
+	case 250:
+	{
+		// Trade choice, anvil name and beacon buttons: 1.7 reads the same bytes as 1.6.4. The
+		// brand already went out with the join (case 0x01).
+		const std::string channel = c.str16BE(20);
+		const int16_t n = c.i16();
+		if (!c.ok || channel == "MC|Brand" || n < 0 || !c.need(static_cast<std::size_t>(n))) break;
+		ByteWriter w;
+		w.utf8String(channel);
+		w.i16(n);
+		w.bytes(c.p, static_cast<std::size_t>(n));
+		(void)writeNettyFrame(os, -1, 0x17, w.buf.data(), w.buf.size(), true);
 		break;
 	}
 	default:
