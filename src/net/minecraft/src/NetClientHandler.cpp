@@ -3,6 +3,7 @@
 #include "xbox/system/XboxWatchdog.h"
 #include "java/System.h"
 #include "NetClientHandler.h"
+#include "ChatComponent.h"
 #include "GameRules.h"
 #include "java/Arithmetic.h"
 #include <algorithm>
@@ -1077,6 +1078,20 @@ void NetClientHandler::handleChat(Packet3Chat* packet)
     // Mods see the line first (AutoLogin answers AuthMe prompts), from erluza 574be913.
     // Java 1.6.4 (protocol 78) chat is a ChatMessageComponent in JSON; earlier protocols and
     // the translators deliver ready-made text.
+    if (!packet->message.empty() && packet->message[0] == '\x01')
+    {
+        // 1.7 servers (PreFlatteningAdapter case 0x02): the raw IChatComponent JSON. Mods
+        // still get the flat text; the HUD gets the component so its click/hover events
+        // work (Java 1.7.10 NetHandlerPlayClient.handleChat -> printChatMessage).
+        const std::string json = packet->message.substr(1);
+        packet->message = protocol::chatJsonToLegacy(json, &chatPatternFromLang);
+        ModManager::getInstance().onChatMessageReceived(packet->message);
+        if (chat::ComponentPtr component = chat::fromJson(json))
+            mc->ingameGUI->addChatComponent(component);
+        else
+            mc->ingameGUI->addChatMessage(packet->message);
+        return;
+    }
     if (Packet::isWire78())
         packet->message = protocol::chatJsonToLegacy(packet->message, &chatPatternFromLang);
     ModManager::getInstance().onChatMessageReceived(packet->message);

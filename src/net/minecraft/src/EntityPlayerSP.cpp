@@ -1,5 +1,13 @@
 #include "AttributeInstance.h"
 #include "EntityPlayerSP.h"
+#include "scoreboard/Score.h"
+#include "scoreboard/ScoreObjective.h"
+#include "scoreboard/ScoreObjectiveCriteria.h"
+#include "scoreboard/Scoreboard.h"
+#include "BiomeGenBase.h"
+#include "EntityMinecartCommandBlock.h"
+#include "StatFileWriter.h"
+#include <algorithm>
 #include "SharedMonsterAttributes.h"
 #include "mods/adminmode/AdminHooks.h"
 
@@ -111,6 +119,7 @@ void EntityPlayerSP::updatePlayerActionState()
 
 void EntityPlayerSP::onLivingUpdate()
 {
+	updateBiomesExplored();
 	if (sprintingTicksLeft > 0)
 	{
 		--sprintingTicksLeft;
@@ -369,12 +378,45 @@ void EntityPlayerSP::writeEntityToNBT(NBTTagCompound *nbttagcompound)
 {
 	EntityPlayer::writeEntityToNBT(nbttagcompound);
 	nbttagcompound->setInteger("Score", score);
+	if (!biomesExplored.empty())
+		nbttagcompound->setIntArray("BiomesExplored1710", biomesExplored);
+}
+
+// Java 1.7.10 EntityPlayerMP.func_147098_j (achievement exploreAllBiomes): once a second the biome
+// under the player joins the explored set; all of BiomeGenBase.explorationBiomesList (every biome
+// below id 128 but Hell, Sky, Frozen Ocean and Extreme Hills Edge) unlocks it. Java keeps the set
+// in the stat file as names; the 1.5 stat file holds numbers only, so it lives in the player NBT.
+void EntityPlayerSP::updateBiomesExplored()
+{
+	if (worldObj == nullptr || worldObj->multiplayerWorld || ticksExisted % 20 != 0 || mc == nullptr ||
+	    mc->statFileWriter == nullptr || AchievementList::exploreAllBiomes == nullptr)
+		return;
+	if (mc->statFileWriter->hasAchievementUnlocked(AchievementList::exploreAllBiomes))
+		return;
+	BiomeGenBase *biome = worldObj->getBiomeGenForCoords(MathHelper::floor_double(posX), MathHelper::floor_double(posZ));
+	if (biome == nullptr)
+		return;
+	if (std::find(biomesExplored.begin(), biomesExplored.end(), biome->biomeID) == biomesExplored.end())
+		biomesExplored.push_back(biome->biomeID);
+	if (!mc->statFileWriter->canUnlockAchievement(AchievementList::exploreAllBiomes))
+		return;
+	for (int_t id = 0; id < 128; ++id)
+	{
+		BiomeGenBase *b = BiomeGenBase::biomeList[id];
+		if (b == nullptr || b == BiomeGenBase::hell || b == BiomeGenBase::sky || b == BiomeGenBase::frozenOcean ||
+		    b == BiomeGenBase::extremeHillsEdge)
+			continue;
+		if (std::find(biomesExplored.begin(), biomesExplored.end(), id) == biomesExplored.end())
+			return;
+	}
+	triggerAchievement(AchievementList::exploreAllBiomes);
 }
 
 void EntityPlayerSP::readEntityFromNBT(NBTTagCompound *nbttagcompound)
 {
 	EntityPlayer::readEntityFromNBT(nbttagcompound);
 	score = nbttagcompound->getInteger("Score");
+	biomesExplored = nbttagcompound->getIntArray("BiomesExplored1710");
 }
 
 void EntityPlayerSP::closeScreen()
@@ -478,6 +520,16 @@ void EntityPlayerSP::displayGUICommandBlock(TileEntityCommandBlock *tile)
         return;
     }
     mc->displayGuiScreen(new GuiCommandBlock(tile));
+}
+
+void EntityPlayerSP::displayGUICommandBlockMinecart(EntityMinecartCommandBlock *cart)
+{
+    if (mc != nullptr && mc->isSplitScreenActive())
+    {
+        mc->displayPlayerScreen(this == mc->thePlayer2 ? 1 : 0, new GuiCommandBlock(cart));
+        return;
+    }
+    mc->displayGuiScreen(new GuiCommandBlock(cart));
 }
 
 void EntityPlayerSP::displayGUIEditSign(TileEntitySign *tileentitysign)
@@ -707,6 +759,18 @@ void EntityPlayerSP::addStat(StatBase *statbase, int_t i)
 {
 	if (statbase == nullptr)
 		return;
+	// Java 1.7.10 EntityPlayerMP.addStat:703: every objective whose criteria is this stat gets +1
+	// (one per call, whatever the amount). Only in single player, where this world is the server.
+	if (ScoreObjectiveCriteria::statCriteriaCount > 0 && worldObj != nullptr && !worldObj->multiplayerWorld &&
+		worldObj->getScoreboard() != nullptr)
+	{
+		if (ScoreObjectiveCriteria *criteria = ScoreObjectiveCriteria::findExisting(statbase->criteriaName()))
+		{
+			Scoreboard *scoreboard = worldObj->getScoreboard();
+			for (ScoreObjective *objective : scoreboard->getObjectivesByCriteria(criteria))
+				scoreboard->getValueFromObjective(username, objective)->incrementScore();
+		}
+	}
 	if (statbase->isAchievement())
 	{
 		Achievement *achievement = static_cast<Achievement *>(statbase);

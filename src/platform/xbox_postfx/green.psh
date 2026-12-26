@@ -1,0 +1,15 @@
+; green.json passes 2-3: bits (4 levels via LUT(green, blue), saturation 1.5 leaves green x1.205)
+; then scan_pincushion (t2 scanlines, floor, pow). Curve = warped mesh.
+xps.1.1
+def c0, 0.0, 0.6025, 0.0, 0.0
+def c1, 0.95, 0.95, 0.95, 0.95
+def c2, 0.05, 0.05, 0.05, 0.05
+def c3, 0.3, 0.3, 0.3, 0.3
+tex t0
+texreg2gb t1, t0
+tex t2
+mul_x2 r0, t1, c0
+mul r0, r0, t2
+mad r0, r0, c1, c2
+mul r1, r0, 1-r0
+mad r0, r1, c3, r0

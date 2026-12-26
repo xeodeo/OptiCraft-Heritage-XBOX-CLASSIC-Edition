@@ -1,0 +1,8 @@
+; outline.fsh: clamp(c - laplacian), laplacian as in sobel.psh.
+xps.1.1
+tex t0
+tex t1
+tex t2
+add_d2 r0, t1, t2
+sub_x4 r0, t0, r0
+sub r0, t0, r0

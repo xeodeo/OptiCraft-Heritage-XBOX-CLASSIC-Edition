@@ -58,6 +58,14 @@ public:
 	}
 
     static std::map<int_t, EntityEggInfo> entityEggs;
+    // Java 1.7.10 EntityList.func_151515_b: every registered name (for /summon completion).
+    static std::vector<jstring> getEntityNames()
+    {
+        std::vector<jstring> names;
+        for (const auto &entry : stringToClassMapping)
+            names.push_back(entry.first);
+        return names;
+    }
 
 private:
     static JavaHashSet<int_t, EntityEggIdHash, EntityEggIdEqual> entityEggOrder;

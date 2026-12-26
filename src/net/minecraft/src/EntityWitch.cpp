@@ -1,5 +1,6 @@
 #include "AttributeInstance.h"
 #include "EntityWitch.h"
+#include "Material.h"
 #include "SharedMonsterAttributes.h"
 
 #include <vector>
@@ -106,7 +107,14 @@ void EntityWitch::onLivingUpdate()
 		else
 		{
 			short potionDamage = -1;
-			if (rand.nextFloat() < 0.15f && isBurning() && (Potion::fireResistance != nullptr && !isPotionActive(Potion::fireResistance)))
+			// Java 1.7.10 EntityWitch.java:110-112: under water without water breathing, 15 % drink
+			// a potion of water breathing (8237) first.
+			if (rand.nextFloat() < 0.15f && isInsideOfMaterial(Material::water) &&
+				(Potion::waterBreathing != nullptr && !isPotionActive(Potion::waterBreathing)))
+			{
+				potionDamage = 8237;
+			}
+			else if (rand.nextFloat() < 0.15f && isBurning() && (Potion::fireResistance != nullptr && !isPotionActive(Potion::fireResistance)))
 			{
 				potionDamage = 16307;
 			}

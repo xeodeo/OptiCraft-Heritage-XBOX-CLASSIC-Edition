@@ -4,6 +4,10 @@
 #include "Achievement.h"
 #include "Item.h"
 #include "Block.h"
+#include "ItemStack.h"
+#include "AxisAlignedBB.h"
+#include "EntityPlayer.h"
+#include "World.h"
 #include <cstdio>
 
 int_t AchievementList::minDisplayColumn = 0;
@@ -40,6 +44,12 @@ Achievement *AchievementList::theEnd2 = nullptr;
 Achievement *AchievementList::enchantments = nullptr;
 Achievement *AchievementList::overkill = nullptr;
 Achievement *AchievementList::bookcase = nullptr;
+Achievement *AchievementList::diamondsToYou = nullptr;
+Achievement *AchievementList::breedCow = nullptr;
+Achievement *AchievementList::spawnWither = nullptr;
+Achievement *AchievementList::killWither = nullptr;
+Achievement *AchievementList::fullBeacon = nullptr;
+Achievement *AchievementList::exploreAllBiomes = nullptr;
 
 void AchievementList::initialize()
 {
@@ -47,7 +57,7 @@ void AchievementList::initialize()
     mineWood             = (new Achievement(1,  "mineWood",           2,  1,  Block::wood,             openInventory))->registerAchievement();
     buildWorkBench       = (new Achievement(2,  "buildWorkBench",     4, -1,  Block::workbench,        mineWood))->registerAchievement();
     buildPickaxe         = (new Achievement(3,  "buildPickaxe",       4,  2,  Item::pickaxeWood,       buildWorkBench))->registerAchievement();
-    buildFurnace         = (new Achievement(4,  "buildFurnace",       3,  4,  Block::stoneOvenActive,  buildPickaxe))->registerAchievement();
+    buildFurnace         = (new Achievement(4,  "buildFurnace",       3,  4,  Block::stoneOvenIdle,    buildPickaxe))->registerAchievement();
     acquireIron          = (new Achievement(5,  "acquireIron",        1,  4,  Item::ingotIron,         buildFurnace))->registerAchievement();
     buildHoe             = (new Achievement(6,  "buildHoe",           2, -3,  Item::hoeWood,           buildWorkBench))->registerAchievement();
     makeBread            = (new Achievement(7,  "makeBread",         -1, -3,  Item::bread,             buildHoe))->registerAchievement();
@@ -58,9 +68,11 @@ void AchievementList::initialize()
     buildSword           = (new Achievement(12, "buildSword",         6, -1,  Item::swordWood,         buildWorkBench))->registerAchievement();
     killEnemy            = (new Achievement(13, "killEnemy",          8, -1,  Item::bone,              buildSword))->registerAchievement();
     killCow              = (new Achievement(14, "killCow",            7, -3,  Item::leather,           buildSword))->registerAchievement();
-    flyPig               = (new Achievement(15, "flyPig",             8, -4,  Item::saddle,            killCow))->setSpecial()->registerAchievement();
+    // Java 1.7.10 AchievementList.java:38 moved flyPig to (9, -3) to make room for breedCow.
+    flyPig               = (new Achievement(15, "flyPig",             9, -3,  Item::saddle,            killCow))->setSpecial()->registerAchievement();
     snipeSkeleton        = (new Achievement(16, "snipeSkeleton",       7,  0,  Item::bow,               killEnemy))->setSpecial()->registerAchievement();
-    diamonds             = (new Achievement(17, "diamonds",            -1,  5,  Item::diamond,           acquireIron))->registerAchievement();
+    // Java 1.7.10 AchievementList.java:42: the icon is the ore now.
+    diamonds             = (new Achievement(17, "diamonds",            -1,  5,  Block::oreDiamond,       acquireIron))->registerAchievement();
     portal               = (new Achievement(18, "portal",              -1,  7,  Block::obsidian,         diamonds))->registerAchievement();
     ghast                = (new Achievement(19, "ghast",               -4,  8,  Item::ghastTear,         portal))->setSpecial()->registerAchievement();
     blazeRod             = (new Achievement(20, "blazeRod",             0,  9,  Item::blazeRod,          portal))->registerAchievement();
@@ -70,6 +82,14 @@ void AchievementList::initialize()
     enchantments         = (new Achievement(24, "enchantments",        -4,  4,  Block::enchantmentTable, diamonds))->registerAchievement();
     overkill             = (new Achievement(25, "overkill",            -4,  1,  Item::swordDiamond,      enchantments))->setSpecial()->registerAchievement();
     bookcase             = (new Achievement(26, "bookcase",            -3,  6,  Block::bookShelf,        enchantments))->registerAchievement();
+    // Java 1.7.10 additions (AchievementList.java:43, 56-61). The 1.5 stat file keys
+    // achievements by number (0x500000 + n): 27-32 are free.
+    diamondsToYou        = (new Achievement(27, "diamondsToYou",       -1,  2,  Item::diamond,           diamonds))->registerAchievement();
+    breedCow             = (new Achievement(28, "breedCow",             7, -5,  Item::wheat,             killCow))->registerAchievement();
+    spawnWither          = (new Achievement(29, "spawnWither",          7, 12,  new ItemStack(Item::skull, 1, 1), theEnd2))->registerAchievement();
+    killWither           = (new Achievement(30, "killWither",           7, 10,  Item::netherStar,        spawnWither))->registerAchievement();
+    fullBeacon           = (new Achievement(31, "fullBeacon",           7,  8,  Block::beacon,           killWither))->setSpecial()->registerAchievement();
+    exploreAllBiomes     = (new Achievement(32, "exploreAllBiomes",     4,  8,  Item::bootsDiamond,      theEnd))->setSpecial()->registerAchievement();
 
     MC_LOG_INFO("game", "%d achievements\n", (int)achievementList.size());
 }
@@ -109,5 +129,21 @@ void AchievementList::cleanup()
     enchantments = nullptr;
     overkill = nullptr;
     bookcase = nullptr;
+    diamondsToYou = breedCow = spawnWither = killWither = fullBeacon = exploreAllBiomes = nullptr;
 }
 
+
+void AchievementList::triggerForPlayersIn(World *world, double minX, double minY, double minZ,
+                                          double maxX, double maxY, double maxZ, Achievement *achievement)
+{
+    if (world == nullptr || achievement == nullptr || world->multiplayerWorld)
+        return;
+    for (EntityPlayer *player : world->playerEntities)
+    {
+        if (player == nullptr || player->boundingBox == nullptr)
+            continue;
+        const AxisAlignedBB *b = player->boundingBox;
+        if (b->maxX > minX && b->minX < maxX && b->maxY > minY && b->minY < maxY && b->maxZ > minZ && b->minZ < maxZ)
+            player->triggerAchievement(achievement);
+    }
+}

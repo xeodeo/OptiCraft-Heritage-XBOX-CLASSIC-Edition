@@ -14,6 +14,7 @@
 #include "net/minecraft/src/World.h"
 #include "net/minecraft/src/WorldInfo.h"
 #include "LegacyOptionsLayout.h"
+#include "net/minecraft/src/GuiScreenOptionsSounds.h"
 
 namespace
 {
@@ -26,6 +27,7 @@ enum LegacyViewButtonId
     BUTTON_MUSIC = 404,
     BUTTON_SOUND = 405,
     BUTTON_DOLBY = 406,
+    BUTTON_SOUND_CATEGORIES = 407,
     BUTTON_DONE = 499
 };
 
@@ -40,10 +42,12 @@ LegacyViewOptions::LegacyViewOptions(GuiScreen *parent, GameSettings *settingsVa
 
 void LegacyViewOptions::initGui()
 {
+    // +1 row: the 1.7.10 per-category volumes (GuiScreenOptionsSounds) have no LCE screen, so a
+    // button opens the Java one from here too.
 #if PLATFORM_XBOX
-    const int_t rows = 8;
+    const int_t rows = 9;
 #else
-    const int_t rows = 7;
+    const int_t rows = 8;
 #endif
     configureLegacyLayout(rows, true, LegacyOptionsLayoutPreset::Compact);
     const int_t x = legacyLayout.contentX;
@@ -76,9 +80,12 @@ void LegacyViewOptions::initGui()
     controlList.push_back(new LegacyOptionSlider(BUTTON_SOUND, x, legacyLayout.rowY(5), w, h,
         settings, EnumOptions::SOUND));
 
+    controlList.push_back(new LegacyGuiButton(BUTTON_SOUND_CATEGORIES, x, legacyLayout.rowY(6), w, h,
+        StringTranslate::getInstance()->translateKey("options.sounds")));
+
 #if PLATFORM_XBOX
     // Plain stereo by default; Dolby Digital only when the TV/receiver takes it.
-    dolbyCheckbox = new LegacyOptionCheckbox(BUTTON_DOLBY, x, legacyLayout.rowY(6), w, h,
+    dolbyCheckbox = new LegacyOptionCheckbox(BUTTON_DOLBY, x, legacyLayout.rowY(7), w, h,
         uiText("Dolby Digital"), settings->dolbyDigital);
     controlList.push_back(dolbyCheckbox);
 #endif
@@ -109,6 +116,11 @@ void LegacyViewOptions::actionPerformed(GuiButton *button)
             mc->sndManager->onSoundOptionsChanged();   // re-creates DirectSound with the new output
         return;
 #endif
+    case BUTTON_SOUND_CATEGORIES:
+        settings->saveOptions();
+        if (mc != nullptr)
+            mc->displayGuiScreen(new GuiScreenOptionsSounds(this, settings));
+        return;
     case BUTTON_DONE:
         returnToParent();
         return;

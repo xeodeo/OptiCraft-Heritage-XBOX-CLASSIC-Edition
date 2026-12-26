@@ -251,7 +251,13 @@ void GuiScreen::mouseClicked(int_t x, int_t y, int_t button)
 				selectedButton = btn;
 				const char *sound = mc->gameSettings != nullptr && mc->gameSettings->legacyUI
 					? "random.action" : "random.click";
-				mc->sndManager->playSoundFX(sound, 1.0f, 1.0f);
+				float volume = 1.0f;
+				if (const char *own = btn->getPressSound(mc))
+				{
+					sound = own;
+					volume = 0.5f;
+				}
+				mc->sndManager->playSoundFX(sound, volume, 1.0f);
 				actionPerformed(btn);
 
 				// An action is allowed to rebuild this very screen (video/aspect
@@ -506,7 +512,13 @@ bool GuiScreen::activateKeyboardSelection()
 	{
 		const char *sound = mc->gameSettings != nullptr && mc->gameSettings->legacyUI
 			? "random.action" : "random.click";
-		mc->sndManager->playSoundFX(sound, 1.0f, 1.0f);
+		float volume = 1.0f;
+		if (const char *own = button->getPressSound(mc))
+		{
+			sound = own;
+			volume = 0.5f;
+		}
+		mc->sndManager->playSoundFX(sound, volume, 1.0f);
 	}
 	actionPerformed(button);
 	return true;

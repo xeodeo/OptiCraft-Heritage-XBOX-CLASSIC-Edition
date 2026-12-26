@@ -2222,6 +2222,33 @@ void renderSetLegacyPresentationGamma(bool enabled)
 #endif // XBOX_PLATFORM
 
 #ifdef XBOX_PLATFORM
+// Super Secret Settings (XboxPostFx.cpp) drive the device directly, past the redundant-state
+// filter. Afterwards every state the filter believes is set goes to the device again, so the next
+// draws of the game (HUD, screens) see exactly what they expect.
+void xboxRenderReapplyCachedState()
+{
+    IDirect3DDevice8* d = g_pD3DDevice;
+    if (d == nullptr)
+        return;
+    for (unsigned i = 0; i < D3DRS_MAX; ++i)
+        if (s_rsKnown[i])
+            d->SetRenderState(static_cast<D3DRENDERSTATETYPE>(i), s_rsValue[i]);
+    for (unsigned stage = 0; stage < D3DTSS_MAXSTAGES; ++stage)
+    {
+        for (unsigned type = 0; type < D3DTSS_MAX; ++type)
+            if (s_tssKnown[stage][type])
+                d->SetTextureStageState(stage, static_cast<D3DTEXTURESTAGESTATETYPE>(type), s_tssValue[stage][type]);
+        // Textures are forgotten, not re-bound: a cached pointer may belong to a texture deleted
+        // since (renderDeleteTextures only clears units 0 and 1). The game binds before drawing.
+        d->SetTexture(stage, NULL);
+        s_stageTextureKnown[stage] = true;
+        s_stageTexture[stage] = NULL;
+    }
+    s_stageValid = false;
+    if (s_vertexShaderKnown)
+        d->SetVertexShader(s_vertexShader);
+}
+
 // Called once per frame after Present: releases vertex buffers of deleted
 // display lists the GPU no longer reads.
 void xboxRenderEndFrame()

@@ -7,6 +7,7 @@
 
 #include "AxisAlignedBB.h"
 #include "Block.h"
+#include "BlockLilyPad.h"
 #include "EntityItem.h"
 #include "EntityPlayer.h"
 #include "Item.h"
@@ -18,6 +19,10 @@
 #include "StatList.h"
 #include "Vec3D.h"
 #include "World.h"
+#include "Enchantment.h"
+#include "EnchantmentHelper.h"
+#include "EntityXPOrb.h"
+#include <algorithm>
 #include "platform/PlatformTuning.h"
 
 EntityFish::EntityFish(World *world)
@@ -319,45 +324,97 @@ void EntityFish::onUpdate()
             waterFraction += 1.0 / (double)slices;
     }
 
-    if (waterFraction > 0.0)
+    // Java 1.7.10 EntityFishHook.java:262-372: a fish approaches (wake trail), bites
+    // (splash, bubbles, the bobber dips) and stays catchable for 10-30 ticks. Rain speeds it
+    // up, no sky slows it down, Lure takes 5 s per level off the wait. Java does this on the
+    // server and sends the particles; single player here runs it on the world directly.
+    if (!worldObj->multiplayerWorld && waterFraction > 0.0)
     {
+        const int_t bx = MathHelper::floor_double(posX);
+        const int_t by = MathHelper::floor_double(posY) + 1;
+        const int_t bz = MathHelper::floor_double(posZ);
+        int_t speed = 1;
+        if (rand.nextFloat() < 0.25f && worldObj->canLightningStrikeAt(bx, by, bz))
+            speed = 2;
+        if (rand.nextFloat() < 0.5f && !worldObj->canBlockSeeTheSky(bx, by, bz))
+            --speed;
+
         if (ticksCatchable > 0)
         {
             --ticksCatchable;
+            if (ticksCatchable <= 0)
+            {
+                ticksCaughtDelay = 0;
+                ticksCatchableDelay = 0;
+            }
+        }
+        else if (ticksCatchableDelay > 0)
+        {
+            ticksCatchableDelay -= speed;
+            if (ticksCatchableDelay <= 0)
+            {
+                motionY -= 0.20000000298023224;
+                worldObj->playSoundAtEntity(this, "random.splash", 0.25f, 1.0f + rand.nextFloatDifference() * 0.4f);
+                const float surface = (float)MathHelper::floor_double(boundingBox->minY);
+                const int_t count = (int_t)(1.0f + width * 20.0f);
+                spawnServerParticles("bubble", posX, surface + 1.0f, posZ, count, width, 0.0, width, 0.2f);
+                spawnServerParticles("wake", posX, surface + 1.0f, posZ, count, width, 0.0, width, 0.2f);
+                ticksCatchable = MathHelper::getRandomIntegerInRange(rand, 10, 30);
+            }
+            else
+            {
+                fishApproachAngle = (float)((double)fishApproachAngle + rand.nextGaussian() * 4.0);
+                const float angle = fishApproachAngle * 0.017453292f;
+                const float sinA = MathHelper::sin(angle);
+                const float cosA = MathHelper::cos(angle);
+                const double fx = posX + (double)(sinA * (float)ticksCatchableDelay * 0.1f);
+                const double fy = (double)((float)MathHelper::floor_double(boundingBox->minY) + 1.0f);
+                const double fz = posZ + (double)(cosA * (float)ticksCatchableDelay * 0.1f);
+                if (rand.nextFloat() < 0.15f)
+                    spawnServerParticles("bubble", fx, fy - 0.10000000149011612, fz, 1, sinA, 0.1, cosA, 0.0f);
+                const float wx = sinA * 0.04f;
+                const float wz = cosA * 0.04f;
+                spawnServerParticles("wake", fx, fy, fz, 0, wz, 0.01, -wx, 1.0f);
+                spawnServerParticles("wake", fx, fy, fz, 0, -wz, 0.01, wx, 1.0f);
+            }
+        }
+        else if (ticksCaughtDelay > 0)
+        {
+            ticksCaughtDelay -= speed;
+            float chance = 0.15f;
+            if (ticksCaughtDelay < 20)
+                chance = (float)((double)chance + (double)(20 - ticksCaughtDelay) * 0.05);
+            else if (ticksCaughtDelay < 40)
+                chance = (float)((double)chance + (double)(40 - ticksCaughtDelay) * 0.02);
+            else if (ticksCaughtDelay < 60)
+                chance = (float)((double)chance + (double)(60 - ticksCaughtDelay) * 0.01);
+            if (rand.nextFloat() < chance)
+            {
+                const float angle = randomFloatClamp(0.0f, 360.0f) * 0.017453292f;
+                const float dist = randomFloatClamp(25.0f, 60.0f);
+                const double sx = posX + (double)(MathHelper::sin(angle) * dist * 0.1f);
+                const double sy = (double)((float)MathHelper::floor_double(boundingBox->minY) + 1.0f);
+                const double sz = posZ + (double)(MathHelper::cos(angle) * dist * 0.1f);
+                spawnServerParticles("splash", sx, sy, sz, 2 + rand.nextInt(2), 0.10000000149011612, 0.0, 0.10000000149011612, 0.0f);
+            }
+            if (ticksCaughtDelay <= 0)
+            {
+                fishApproachAngle = randomFloatClamp(0.0f, 360.0f);
+                ticksCatchableDelay = MathHelper::getRandomIntegerInRange(rand, 20, 80);
+            }
         }
         else
         {
-            int_t delay = 500;
-            if (worldObj->canLightningStrikeAt(MathHelper::floor_double(posX), MathHelper::floor_double(posY) + 1,
-                                               MathHelper::floor_double(posZ)))
-                delay = 300;
-            if (rand.nextInt(delay) == 0)
-            {
-                ticksCatchable = rand.nextInt(30) + 10;
-                motionY -= 0.20000000298023224;
-                worldObj->playSoundAtEntity(this, "random.splash", 0.25f,
-                                            1.0f + rand.nextFloatDifference() * 0.4f);
-                float splashY = (float)MathHelper::floor_double(boundingBox->minY);
-                for (int_t i = 0; (float)i < 1.0f + width * 20.0f; ++i)
-                {
-                    float dx = (rand.nextFloat() * 2.0f - 1.0f) * width;
-                    float dz = (rand.nextFloat() * 2.0f - 1.0f) * width;
-                    worldObj->spawnParticle("bubble", posX + dx, splashY + 1.0f, posZ + dz,
-                                            motionX, motionY - rand.nextFloat() * 0.2f, motionZ);
-                }
-                for (int_t i = 0; (float)i < 1.0f + width * 20.0f; ++i)
-                {
-                    float dx = (rand.nextFloat() * 2.0f - 1.0f) * width;
-                    float dz = (rand.nextFloat() * 2.0f - 1.0f) * width;
-                    worldObj->spawnParticle("splash", posX + dx, splashY + 1.0f, posZ + dz,
-                                            motionX, motionY, motionZ);
-                }
-            }
+            ticksCaughtDelay = MathHelper::getRandomIntegerInRange(rand, 100, 900);
+            EntityPlayer *owner = getAngler();
+            if (owner != nullptr && Enchantment::lure != nullptr)
+                ticksCaughtDelay -= EnchantmentHelper::getEnchantmentLevel(Enchantment::lure->effectId,
+                                                                           owner->getCurrentEquippedItem()) * 20 * 5;
         }
-    }
 
-    if (ticksCatchable > 0)
-        motionY -= (double)(rand.nextFloatProduct3()) * 0.2;
+        if (ticksCatchable > 0)
+            motionY -= (double)(rand.nextFloatProduct3()) * 0.2;
+    }
 
     double buoyancy = waterFraction * 2.0 - 1.0;
     motionY += 0.039999999105930328 * buoyancy;
@@ -370,6 +427,156 @@ void EntityFish::onUpdate()
     motionY *= drag;
     motionZ *= drag;
     setPosition(posX, posY, posZ);
+}
+
+namespace
+{
+// Java 1.7.10 EntityFishHook JUNK / VALUABLES / FISH (EntityFishHook.java:5-30) with
+// WeightedRandomFishable: weight, the item, the most damage it may come with and whether it
+// gets a level-30 random enchantment.
+struct FishLoot
+{
+    Item **item;          // pointer to the Item::xxx static (filled after Item::initItems)
+    Block **block;        // or a block
+    int count;
+    int damage;
+    int weight;
+    float maxDamagePercent;
+    bool enchantable;
+};
+
+Block *s_tripwireHook = nullptr;
+Block *s_lilyPad = nullptr;
+
+const FishLoot kJunk[] = {
+    {&Item::bootsLeather, nullptr, 1, 0, 10, 0.9f, false},
+    {&Item::leather, nullptr, 1, 0, 10, 0.0f, false},
+    {&Item::bone, nullptr, 1, 0, 10, 0.0f, false},
+    {&Item::potion, nullptr, 1, 0, 10, 0.0f, false},
+    {&Item::silk, nullptr, 1, 0, 5, 0.0f, false},
+    {&Item::fishingRod, nullptr, 1, 0, 2, 0.9f, false},
+    {&Item::bowlEmpty, nullptr, 1, 0, 10, 0.0f, false},
+    {&Item::stick, nullptr, 1, 0, 5, 0.0f, false},
+    {&Item::dyePowder, nullptr, 10, 0, 1, 0.0f, false},
+    {nullptr, &s_tripwireHook, 1, 0, 10, 0.0f, false},
+    {&Item::rottenFlesh, nullptr, 1, 0, 10, 0.0f, false},
+};
+const FishLoot kValuables[] = {
+    {nullptr, &s_lilyPad, 1, 0, 1, 0.0f, false},
+    {&Item::nameTag, nullptr, 1, 0, 1, 0.0f, false},
+    {&Item::saddle, nullptr, 1, 0, 1, 0.0f, false},
+    {&Item::bow, nullptr, 1, 0, 1, 0.25f, true},
+    {&Item::fishingRod, nullptr, 1, 0, 1, 0.25f, true},
+    {&Item::book, nullptr, 1, 0, 1, 0.0f, true},
+};
+const FishLoot kFishTable[] = {
+    {&Item::fishRaw, nullptr, 1, 0, 60, 0.0f, false},
+    {&Item::fishRaw, nullptr, 1, 1, 25, 0.0f, false},
+    {&Item::fishRaw, nullptr, 1, 2, 2, 0.0f, false},
+    {&Item::fishRaw, nullptr, 1, 3, 13, 0.0f, false},
+};
+
+template <size_t N>
+ItemStack *pickLoot(Random &rand, const FishLoot (&table)[N])
+{
+    s_tripwireHook = Block::tripWireSource;
+    s_lilyPad = Block::waterlily;
+    // WeightedRandom.getRandomItem: nextInt(total weight), walk the list.
+    int total = 0;
+    for (const FishLoot &e : table)
+        total += e.weight;
+    int roll = rand.nextInt(total);
+    const FishLoot *chosen = &table[0];
+    for (const FishLoot &e : table)
+    {
+        roll -= e.weight;
+        if (roll < 0)
+        {
+            chosen = &e;
+            break;
+        }
+    }
+    ItemStack *stack = nullptr;
+    if (chosen->item != nullptr && *chosen->item != nullptr)
+        stack = new ItemStack(*chosen->item, chosen->count, chosen->damage);
+    else if (chosen->block != nullptr && *chosen->block != nullptr)
+        stack = new ItemStack(*chosen->block, chosen->count, chosen->damage);
+    else
+        return new ItemStack(Item::fishRaw, 1, 0);
+    // WeightedRandomFishable.getItemStack: random wear up to maxDamagePercent, then the
+    // enchantment (books become enchanted books inside addRandomEnchantment).
+    if (chosen->maxDamagePercent > 0.0f)
+    {
+        const int maxDamage = stack->getMaxDamage();
+        const int limit = (int)(chosen->maxDamagePercent * (float)maxDamage);
+        int damage = maxDamage - rand.nextInt(rand.nextInt(std::max(1, limit)) + 1);
+        if (damage > limit)
+            damage = limit;
+        if (damage < 1)
+            damage = 1;
+        stack->setItemDamage(damage);
+    }
+    if (chosen->enchantable)
+        EnchantmentHelper::addRandomEnchantment(rand, stack, 30);
+    return stack;
+}
+} // namespace
+
+// Java 1.7.10 EntityFishHook.func_146033_f: junk 10 %, treasure 5 %, fish the rest; each
+// Luck of the Sea level moves 2.5 % from junk and 1 % to treasure, each Lure level takes
+// 1 % from both.
+ItemStack *EntityFish::rollFishingLoot(EntityPlayer *angler)
+{
+    float roll = worldObj->rand.nextFloat();
+    ItemStack *rod = angler != nullptr ? angler->getCurrentEquippedItem() : nullptr;
+    const int luck = Enchantment::luckOfTheSea != nullptr ? EnchantmentHelper::getEnchantmentLevel(Enchantment::luckOfTheSea->effectId, rod) : 0;
+    const int lure = Enchantment::lure != nullptr ? EnchantmentHelper::getEnchantmentLevel(Enchantment::lure->effectId, rod) : 0;
+    const float junk = MathHelper::clamp_float(0.1f - (float)luck * 0.025f - (float)lure * 0.01f, 0.0f, 1.0f);
+    const float treasure = MathHelper::clamp_float(0.05f + (float)luck * 0.01f - (float)lure * 0.01f, 0.0f, 1.0f);
+    if (roll < junk)
+    {
+        if (angler != nullptr && StatList::junkFishedStat != nullptr)
+            angler->addStat(StatList::junkFishedStat, 1);
+        return pickLoot(rand, kJunk);
+    }
+    roll -= junk;
+    if (roll < treasure)
+    {
+        if (angler != nullptr && StatList::treasureFishedStat != nullptr)
+            angler->addStat(StatList::treasureFishedStat, 1);
+        return pickLoot(rand, kValuables);
+    }
+    if (angler != nullptr)
+        angler->addStat(StatList::fishCaughtStat, 1);
+    return pickLoot(rand, kFishTable);
+}
+
+// WorldServer.func_147487_a as the 1.7.10 client replays it (NetHandlerPlayClient
+// .handleParticles): count 0 = one particle moving at offset*speed, otherwise `count`
+// particles scattered by a gaussian of the offsets with gaussian*speed velocities.
+void EntityFish::spawnServerParticles(const char *name, double x, double y, double z, int_t count,
+                                      double ox, double oy, double oz, float speed)
+{
+    if (count == 0)
+    {
+        worldObj->spawnParticle(name, x, y, z, speed * ox, speed * oy, speed * oz);
+        return;
+    }
+    for (int_t i = 0; i < count; ++i)
+    {
+        const double dx = rand.nextGaussian() * ox;
+        const double dy = rand.nextGaussian() * oy;
+        const double dz = rand.nextGaussian() * oz;
+        const double vx = rand.nextGaussian() * speed;
+        const double vy = rand.nextGaussian() * speed;
+        const double vz = rand.nextGaussian() * speed;
+        worldObj->spawnParticle(name, x + dx, y + dy, z + dz, vx, vy, vz);
+    }
+}
+
+float EntityFish::randomFloatClamp(float minimum, float maximum)
+{
+    return minimum >= maximum ? minimum : rand.nextFloat() * (maximum - minimum) + minimum;
 }
 
 void EntityFish::handleHealthUpdate(byte_t byte0)
@@ -402,7 +609,7 @@ int_t EntityFish::catchFish()
     }
     else if (ticksCatchable > 0)
     {
-        EntityItem *caughtFish = new EntityItem(worldObj, posX, posY, posZ, new ItemStack(Item::fishRaw));
+        EntityItem *caughtFish = new EntityItem(worldObj, posX, posY, posZ, rollFishingLoot(angler));
         double dx = angler->posX - posX;
         double dy = angler->posY - posY;
         double dz = angler->posZ - posZ;
@@ -412,7 +619,11 @@ int_t EntityFish::catchFish()
         caughtFish->motionZ = dz * 0.1;
         if (!worldObj->entityJoinedWorld(caughtFish))
             delete caughtFish;
-        angler->addStat(StatList::fishCaughtStat, 1);
+        // Java 1.7.10 EntityFishHook.handleHookRetraction: 1-6 experience per catch.
+        EntityXPOrb *orb = new EntityXPOrb(angler->worldObj, angler->posX, angler->posY + 0.5, angler->posZ + 0.5,
+                                           rand.nextInt(6) + 1);
+        if (!angler->worldObj->entityJoinedWorld(orb))
+            delete orb;
         rodDamage = 1;
     }
     if (inGround)

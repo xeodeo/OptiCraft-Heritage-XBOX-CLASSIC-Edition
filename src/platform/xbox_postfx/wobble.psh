@@ -1,0 +1,13 @@
+; wobble.fsh: t0 = du/dv wave texture, t1 = scene read through it (texbem), then a hue
+; rotation by Time (rows in c0-c2, stored as (m + 1) / 2, set every frame).
+xps.1.1
+def c4, 1.0, 0.0, 0.0, 0.0
+def c5, 0.0, 1.0, 0.0, 0.0
+def c6, 0.0, 0.0, 1.0, 0.0
+tex t0
+texbem t1, t0
+xdd r0, r1, t1, c0_bx2, t1, c1_bx2
+mul r0, r0, c4
+mad r0, r1, c5, r0
+dp3 r1, t1, c2_bx2
+mad r0, r1, c6, r0

@@ -1,4 +1,5 @@
 #include "EntityLivingBase.h"
+#include "EntityMob.h"
 #include "EntityPlayerSP.h"
 #include "Packet.h"
 #include "mods/adminmode/AdminHooks.h"
@@ -350,7 +351,9 @@ void EntityLivingBase::setLastAttackingEntity(Entity *entity)
 void EntityLivingBase::setRevengeTarget(EntityLivingBase *target)
 {
 	revengeTargetEntityId = target != nullptr ? target->entityId : -1;
-	revengeTimer = target != nullptr ? 60 : 0;
+	// Java 1.7.10 EntityLivingBase.java:245-251: the revenge target is dropped 100 ticks after
+	// the last hit (the countdown below).
+	revengeTimer = target != nullptr ? 100 : 0;
 	// Java 1.6.4 keeps revengeTimer = ticksExisted (func_142015_aE). Our revengeTimer is still the
 	// 1.5.2 countdown that expires the target, so the 1.6.4 stamp lives in its own field.
 	revengeSetTick = ticksExisted;
@@ -740,6 +743,11 @@ void EntityLivingBase::onEntityUpdate()
 		{
 			setAir(maxAir);
 		}
+		// Java 1.7.10 EntityLivingBase.java:214-216: rain or any water puts the fire out, not only
+		// having the head under water.
+		// fire > 0 first: same result (extinguish only clears fire), skips the rain lookup.
+		if (fire > 0 && isEntityAlive() && isWet())
+			extinguish();
 	}
 	cameraPitch = field_9328_R;
 	if (attackTime > 0)
@@ -1267,7 +1275,9 @@ void EntityLivingBase::onDeath(const DamageSource &source)
 		int_t looting = 0;
 		if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(attacker))
 			looting = EnchantmentHelper::getLootingModifier(player->inventory);
-		if (!isChild())
+		// Java 1.7.10 EntityLivingBase.java:730 (func_146066_aG): babies drop nothing, except
+		// hostile mobs (EntityMob overrides it), so baby zombies now drop loot.
+		if (shouldDropExperience())
 		{
 			dropFewItems(recentlyHit > 0, looting);
 			dropEquipment(recentlyHit > 0, looting);
@@ -2064,4 +2074,12 @@ void EntityLivingBase::func_48079_f(float yaw)
 void EntityLivingBase::setPositionAndUpdate(double x, double y, double z)
 {
 	setLocationAndAngles(x, y, z, rotationYaw, rotationPitch);
+}
+
+void EntityLivingBase::farSkippedTick()
+{
+	++entityAge;
+	// Monsters in light age three times faster, as EntityMob.onLivingUpdate does.
+	if (dynamic_cast<EntityMob *>(this) != nullptr && getBrightness(1.0f) > 0.5f)
+		entityAge += 2;
 }

@@ -349,9 +349,9 @@ void EntityHorse::onInventoryChanged(IInventory *inventory)
 	func_110232_cE();
 	if (ticksExisted > 20)
 	{
-		// Java compares oldArmor == 0 with the new value: the clank only plays
-		// when armour goes on a bare horse.
-		if (oldArmor == 0 && oldArmor != func_110241_cb())
+		// Java 1.7.10 EntityHorse.java:403-408: the clank plays on any armour change (1.6.4 only
+		// when armour went on a bare horse).
+		if (oldArmor != func_110241_cb())
 			worldObj->playSoundAtEntity(this, "mob.horse.armor", 0.5f, 1.0f);
 		if (!wasSaddled && isHorseSaddled())
 			worldObj->playSoundAtEntity(this, "mob.horse.leather", 0.5f, 1.0f);
@@ -569,13 +569,15 @@ void EntityHorse::playStepSound(int_t x, int_t y, int_t z, int_t blockId)
 			worldObj->playSoundAtEntity(this, "mob.horse.wood", sound->getVolume() * 0.15f, sound->getPitch());
 		}
 	}
+	// Java 1.7.10 EntityHorse.java:536-541 swaps the 1.6.4 mix-up: wood sounds on wood, soft
+	// steps everywhere else.
 	else if (sound == Block::soundWoodFootstep)
 	{
-		worldObj->playSoundAtEntity(this, "mob.horse.soft", sound->getVolume() * 0.15f, sound->getPitch());
+		worldObj->playSoundAtEntity(this, "mob.horse.wood", sound->getVolume() * 0.15f, sound->getPitch());
 	}
 	else
 	{
-		worldObj->playSoundAtEntity(this, "mob.horse.wood", sound->getVolume() * 0.15f, sound->getPitch());
+		worldObj->playSoundAtEntity(this, "mob.horse.soft", sound->getVolume() * 0.15f, sound->getPitch());
 	}
 }
 
@@ -858,12 +860,12 @@ EntityAnimal *EntityHorse::spawnBabyAnimal(EntityAnimal *mate)
 			variant = other->getHorseVariant() & 0xFF;
 		else
 			variant = rand.nextInt(7);
-		// Markings: Java rolls nextInt(5) and tests < 4 then < 8, so the other
-		// parent's markings are never picked; kept as 1.6.4 does it.
+		// Markings: Java 1.7.10 EntityHorse.java:1188-1195 fixes the 1.6.4 test (< 4 / < 8 on a
+		// nextInt(5), never the other parent): 2/5 this parent, 2/5 the other, 1/5 random.
 		const int markRoll = rand.nextInt(5);
-		if (markRoll < 4)
+		if (markRoll < 2)
 			variant |= getHorseVariant() & 0xFF00;
-		else if (markRoll < 8)
+		else if (markRoll < 4)
 			variant |= other->getHorseVariant() & 0xFF00;
 		else
 			variant |= rand.nextInt(5) << 8 & 0xFF00;

@@ -442,11 +442,16 @@ void WorldRenderer::updateRenderer()
 						renderPushMatrix();
 						// Translate to the clip-space origin of this chunk
 						renderTranslate((float)posXClip, (float)posYClip, (float)posZClip);
-						// Slight scale to avoid z-fighting on chunk borders
-						float f = 1.000001f;
-						renderTranslate(-(float)sizeDepth / 2.0f, -(float)sizeHeight / 2.0f, -(float)sizeDepth / 2.0f);
-						renderScale(f, f, f);
-						renderTranslate( (float)sizeDepth / 2.0f,  (float)sizeHeight / 2.0f,  (float)sizeDepth / 2.0f);
+						// OptiFine 1.7.10 Fast Render (WorldRenderer.preRenderBlocks:269) drops the
+						// 1.000001 z-fight scale: one matrix op per chunk replay instead of four.
+						if (!Config::isFastRender())
+						{
+							// Slight scale to avoid z-fighting on chunk borders
+							float f = 1.000001f;
+							renderTranslate(-(float)sizeDepth / 2.0f, -(float)sizeHeight / 2.0f, -(float)sizeDepth / 2.0f);
+							renderScale(f, f, f);
+							renderTranslate( (float)sizeDepth / 2.0f,  (float)sizeHeight / 2.0f,  (float)sizeDepth / 2.0f);
+						}
 						tessellator->startDrawingQuads();
 						tessellator->setTranslationD(-(double)posX, -(double)posY, -(double)posZ);
 					}

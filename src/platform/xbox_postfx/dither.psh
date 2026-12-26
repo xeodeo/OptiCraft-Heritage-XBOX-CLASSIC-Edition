@@ -1,0 +1,7 @@
+; notch.fsh first half: colour + dither * (1/12, 1/12, 1/6) at half resolution (t1 = 4x4
+; effect/dither.png tiled per half-res pixel).
+xps.1.1
+def c0, 0.0833, 0.0833, 0.1667, 0.0
+tex t0
+tex t1
+mad r0, t1, c0, t0

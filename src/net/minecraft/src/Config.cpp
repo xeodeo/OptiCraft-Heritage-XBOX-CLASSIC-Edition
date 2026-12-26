@@ -636,3 +636,8 @@ void Config::sleep(long ms)
 	SDL_Delay((Uint32)ms);
 #endif
 }
+
+bool Config::isFastRender()
+{
+	return gameSettings != nullptr && gameSettings->ofFastRender;
+}

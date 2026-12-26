@@ -1,4 +1,6 @@
 #include "BlockSkull.h"
+#include "AchievementList.h"
+#include "AxisAlignedBB.h"
 
 #include "AxisAlignedBB.h"
 #include "EntityLivingBase.h"
@@ -165,6 +167,12 @@ void BlockSkull::makeWither(World *world, int_t x, int_t y, int_t z, TileEntityS
 				static_cast<double>(z + o) + 1.5, 90.0f, 0.0f);
 			wither->renderYawOffset = 90.0f;
 			wither->func_82206_m();
+			// Java 1.7.10 BlockSkull.java:166-169: spawnWither for players within 50 blocks.
+			if (wither->boundingBox != nullptr)
+				AchievementList::triggerForPlayersIn(world, wither->boundingBox->minX - 50.0, wither->boundingBox->minY - 50.0,
+				                                     wither->boundingBox->minZ - 50.0, wither->boundingBox->maxX + 50.0,
+				                                     wither->boundingBox->maxY + 50.0, wither->boundingBox->maxZ + 50.0,
+				                                     AchievementList::spawnWither);
 			world->spawnEntityInWorld(wither);
 
 			for (int_t i = 0; i < 120; ++i)
@@ -204,6 +212,12 @@ void BlockSkull::makeWither(World *world, int_t x, int_t y, int_t z, TileEntityS
 			wither->setLocationAndAngles(static_cast<double>(x + o) + 1.5, static_cast<double>(y) - 1.45,
 				static_cast<double>(z) + 0.5, 0.0f, 0.0f);
 			wither->func_82206_m();
+			// Java 1.7.10 BlockSkull.java:166-169: spawnWither for players within 50 blocks.
+			if (wither->boundingBox != nullptr)
+				AchievementList::triggerForPlayersIn(world, wither->boundingBox->minX - 50.0, wither->boundingBox->minY - 50.0,
+				                                     wither->boundingBox->minZ - 50.0, wither->boundingBox->maxX + 50.0,
+				                                     wither->boundingBox->maxY + 50.0, wither->boundingBox->maxZ + 50.0,
+				                                     AchievementList::spawnWither);
 			world->spawnEntityInWorld(wither);
 
 			for (int_t i = 0; i < 120; ++i)

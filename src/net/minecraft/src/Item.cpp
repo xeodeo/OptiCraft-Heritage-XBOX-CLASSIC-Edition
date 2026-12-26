@@ -9,6 +9,7 @@
 #include "ItemSword.h"
 #include "ItemHoe.h"
 #include "ItemFood.h"
+#include "ItemFishFood.h"
 #include "ItemSeedFood.h"
 #include "Potion.h"
 #include "PotionHelper.h"
@@ -227,6 +228,7 @@ Item* Item::skull = nullptr;
 Item* Item::netherStar = nullptr;
 Item* Item::minecartTnt = nullptr;
 Item* Item::minecartMobSpawner = nullptr;
+Item* Item::minecartCommandBlock = nullptr;
 Item* Item::comparator = nullptr;
 Item* Item::minecartHopper = nullptr;
 Item* Item::record13 = nullptr;
@@ -635,8 +637,10 @@ void Item::initItems() {
     fishingRod = (new ItemFishingRod(90))->setIconCoord(5, 4)->setItemName("fishingRod");
     pocketSundial = (new Item(91))->setIconCoord(6, 4)->setItemName("clock");
     lightStoneDust = (new Item(92))->setIconCoord(9, 4)->setItemName("yellowDust")->setPotionEffect(PotionHelper::glowstoneEffect);
-    fishRaw = (new ItemFood(93, 2, 0.3f, false))->setIconCoord(9, 5)->setItemName("fishRaw");
-    fishCooked = (new ItemFood(94, 5, 0.6f, false))->setIconCoord(10, 5)->setItemName("fishCooked");
+    // Java 1.7.10 Item.java (fish / cooked_fished): ItemFishFood with cod, salmon, clownfish
+    // and pufferfish in the metadata; both are named "item.fish.<type>.<raw|cooked>".
+    fishRaw = (new ItemFishFood(93, false))->setIconCoord(9, 5)->setItemName("fish");
+    fishCooked = (new ItemFishFood(94, true))->setIconCoord(10, 5)->setItemName("fish");
     dyePowder = (new ItemDye(95))->setIconCoord(14, 4)->setItemName("dyePowder");
     bone = (new Item(96))->setIconCoord(12, 1)->setItemName("bone")->setFull3D();
     sugar = (new Item(97))->setIconCoord(13, 0)->setItemName("sugar")->setPotionEffect(PotionHelper::sugarEffect);
@@ -699,7 +703,11 @@ void Item::initItems() {
     // minecartType 4 = EntityMinecartMobSpawner (ver EntityMinecart::createMinecart).
     // Icono: reusa la coord del minecart vacio porque no tenemos PNG propio todavia;
     // el PNG dedicado (una vagoneta con jaula) se puede anadir luego.
-    minecartMobSpawner = (new ItemMinecart(166, 4))->setIconCoord(7, 8)->setItemName("minecartMobSpawner");
+    // 1.7.10 build: vanilla 422 is the command block minecart (Item.java registry 422), so the
+    // spawner minecart (no vanilla item) moves to the first free id, 423.
+    minecartMobSpawner = (new ItemMinecart(167, 4))->setIconCoord(7, 8)->setItemName("minecartMobSpawner");
+    // Java 1.7.10: no creative tab (only /give and /summon). Icon cell 201 (add_game_assets_1710.py).
+    minecartCommandBlock = (new ItemMinecart(166, 6))->setIconIndex(201)->setItemName("minecartCommandBlock");
     record13 = (new ItemRecord(2000, "13"))->setIconCoord(0, 15)->setItemName("record");
     recordCat = (new ItemRecord(2001, "cat"))->setIconCoord(1, 15)->setItemName("record");
     recordBlocks = (new ItemRecord(2002, "blocks"))->setIconCoord(2, 15)->setItemName("record");
@@ -867,6 +875,7 @@ void Item::cleanup()
     netherStar = nullptr;
     minecartTnt = nullptr;
     minecartMobSpawner = nullptr;
+    minecartCommandBlock = nullptr;
     comparator = nullptr;
     minecartHopper = nullptr;
     record13 = nullptr;

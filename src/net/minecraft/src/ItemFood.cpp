@@ -30,7 +30,7 @@ ItemStack *ItemFood::onFoodEaten(ItemStack *itemstack, World *world, EntityPlaye
 		return itemstack;
 
 	--itemstack->stackSize;
-	entityplayer->getFoodStats()->addStats(this);
+	entityplayer->getFoodStats()->addStats(getHealAmountFor(itemstack), getSaturationModifierFor(itemstack));
 	world->playSoundAtEntity(entityplayer, "random.burp", 0.5f, world->rand.nextFloat() * 0.1f + 0.9f);
 	if (!world->multiplayerWorld && potionId > 0 && world->rand.nextFloat() < potionEffectProbability)
 		entityplayer->addPotionEffect(new PotionEffect(potionId, potionDuration * 20, potionAmplifier));

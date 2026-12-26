@@ -60,6 +60,9 @@ bool EntityMooshroom::interact(EntityPlayer *player)
 				if (!worldObj->entityJoinedWorld(item))
 					delete item;
 			}
+			// Java 1.7.10 EntityMooshroom.java:47-48: shearing costs durability and makes a sound.
+			stack->damageItem(1, player);
+			worldObj->playSoundAtEntity(this, "mob.sheep.shear", 1.0f, 1.0f);
 		}
 		return true;
 	}

@@ -15,6 +15,7 @@
 #include "EntityCreeper.h"
 #include "EntityGhast.h"
 #include "EntityItem.h"
+#include "AchievementList.h"
 #include "EntityJumpHelper.h"
 #include "EntityLookHelper.h"
 #include "EntityMoveHelper.h"
@@ -512,6 +513,12 @@ void EntityLiving::onLivingUpdate()
 					equipment[slot] = nullptr;
 					entityDropItem(current, 0.0f);
 				}
+				// Java 1.7.10 EntityLiving.onLivingUpdate:354-359: a mob taking a thrown diamond
+				// also gives its thrower diamondsToYou.
+				if (groundStack->itemID == Item::diamond->shiftedIndex && !itemEnt->thrower.empty() &&
+				    AchievementList::diamondsToYou != nullptr)
+					if (EntityPlayer *thrower = worldObj->getPlayerEntityByName(itemEnt->thrower))
+						thrower->triggerAchievement(AchievementList::diamondsToYou);
 				ItemStack *picked = groundStack->copy();
 				setCurrentItemOrArmor(slot, picked);
 				equipmentDropChances[slot] = 2.0f;
@@ -990,4 +997,10 @@ void EntityLiving::dropEquipment(bool recentlyHitByPlayer, int_t lootingLevel)
 			entityDropItem(stack, 0.0f);
 		}
 	}
+}
+
+void EntityLiving::farSkippedTick()
+{
+	EntityLivingBase::farSkippedTick();
+	despawnEntity();
 }

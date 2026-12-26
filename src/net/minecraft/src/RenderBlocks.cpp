@@ -4281,6 +4281,18 @@ Tessellator *RenderBlocks::resolveFaceTexture(Block *block, int_t side, int_t x,
 	if (overrideBlockTexture >= 0 || blockAccess == nullptr || block == nullptr)
 		return tessellator;
 
+	// OptiFine 1.7.10 connected stained glass: its tiles live in their own texture, so this goes
+	// before the /blocks164.png group. Only blocks with CTM properties pay for the lookup.
+	if (Config::isConnectedTextures() && ConnectedTextures::hasBlockCtm(block->blockID) &&
+		Blocks164::textureId() > 0 && Blocks164::usesAtlas(block))
+	{
+		const int_t connected = ConnectedTextures::getConnectedTexture(blockAccess, block, x, y, z, side, tile);
+		if (connected >= 0)
+		{
+			tile = connected % 256;
+			return Tessellator::instance.getSubTessellator(connected / 256);
+		}
+	}
 	// Java 1.6.4 blocks (stained clay, hay...) draw from /blocks164.png: their
 	// own texture group in the chunk mesh, like the NewFeatures atlases below.
 	if (Blocks164::textureId() > 0 && Blocks164::usesAtlas(block))

@@ -14,6 +14,67 @@
 #include "platform/PlatformConfig.h"
 
 #include <string>
+#include <cstring>
+#include <vector>
+
+#include "java/BufferedImage.h"
+#include "Tessellator.h"
+#include "platform/RenderAPI.h"
+#include "stb_image.h"
+#include "util/Memory.h"
+
+namespace
+{
+bool decodeBase64(const std::string &in, std::vector<unsigned char> &out)
+{
+    out.clear();
+    out.reserve(in.size() * 3 / 4);
+    unsigned value = 0;
+    int bits = 0;
+    for (char ch : in)
+    {
+        int d;
+        if (ch >= 'A' && ch <= 'Z') d = ch - 'A';
+        else if (ch >= 'a' && ch <= 'z') d = ch - 'a' + 26;
+        else if (ch >= '0' && ch <= '9') d = ch - '0' + 52;
+        else if (ch == '+') d = 62;
+        else if (ch == '/') d = 63;
+        else if (ch == '=' || ch == '\r' || ch == '\n') continue;
+        else return false;
+        value = (value << 6) | static_cast<unsigned>(d);
+        bits += 6;
+        if (bits >= 8)
+        {
+            bits -= 8;
+            out.push_back(static_cast<unsigned char>((value >> bits) & 0xFF));
+        }
+    }
+    return !out.empty();
+}
+
+// Java 1.7.10 ServerListEntryNormal.func_148297_b: decode the status icon (must be 64x64) into a
+// texture. Returns -1 when it is not a valid 64x64 PNG.
+int_t uploadFavicon(Minecraft *mc, const std::string &base64)
+{
+    std::vector<unsigned char> png;
+    if (mc == nullptr || mc->renderEngine == nullptr || !decodeBase64(base64, png))
+        return -1;
+    int w = 0, h = 0, comp = 0;
+    unsigned char *rgba = stbi_load_from_memory(png.data(), static_cast<int>(png.size()), &w, &h, &comp, 4);
+    if (rgba == nullptr)
+        return -1;
+    int_t texture = -1;
+    if (w == 64 && h == 64)
+    {
+        std::unique_ptr<unsigned char[]> pixels = Util::make_unique<unsigned char[]>(w * h * 4);
+        std::memcpy(pixels.get(), rgba, static_cast<std::size_t>(w * h * 4));
+        BufferedImage img(w, h, std::move(pixels));
+        texture = mc->renderEngine->allocateAndSetupTexture(&img);
+    }
+    stbi_image_free(rgba);
+    return texture;
+}
+} // namespace
 
 GuiSlotServer::GuiSlotServer(GuiMultiplayer *parent)
     : GuiSlot(parent->getMinecraft(), parent->width, parent->height, 32, parent->height - 64, 36),
@@ -69,8 +130,17 @@ void GuiSlotServer::drawSlot(int_t index, int_t x, int_t y, int_t, Tessellator *
     bool polled = false;
     bool shouldPoll = false;
     std::size_t sampleNames = 0;
+    std::string favicon;
+    bool faviconStale = false;
+    std::string sampleTooltip;
     {
         std::lock_guard<std::mutex> guard(server->stateMutex);
+        faviconStale = server->faviconTextureRevision != server->faviconRevision;
+        if (faviconStale)
+        {
+            favicon = server->favicon;
+            server->faviconTextureRevision = server->faviconRevision;
+        }
         name = server->name;
         host = server->host;
         motd = server->motd;
@@ -78,6 +148,14 @@ void GuiSlotServer::drawSlot(int_t index, int_t x, int_t y, int_t, Tessellator *
         lag = server->lag;
         polled = server->polled;
         sampleNames = server->playerNames.size();
+        // Java 1.7.10 ServerListEntryNormal.drawEntry: hovering the player count lists the names
+        // the server published (players.sample), one per line.
+        for (std::size_t n = 0; n < server->playerNames.size() && n < 20; ++n)
+        {
+            if (!sampleTooltip.empty())
+                sampleTooltip += '\n';
+            sampleTooltip += server->playerNames[n];
+        }
 #ifdef PS2_PLATFORM
         constexpr int_t maxPollThreads = 1;
         const long_t now = System::currentTimeMillis();
@@ -110,12 +188,45 @@ void GuiSlotServer::drawSlot(int_t index, int_t x, int_t y, int_t, Tessellator *
         ThreadPollServers::start(server);
     }
 
+    Minecraft *iconMc = parentGui->getMinecraft();
+    if (faviconStale && iconMc != nullptr && iconMc->renderEngine != nullptr)
+    {
+        if (server->faviconTexture >= 0)
+            iconMc->renderEngine->deleteTexture(server->faviconTexture);
+        server->faviconTexture = favicon.empty() ? -1 : uploadFavicon(iconMc, favicon);
+    }
+    // Java 1.7.10 ServerListEntryNormal.drawEntry: 32x32 icon at the left, text 35 px right of it.
+    // Rows without an icon keep the old layout (this list is narrower than Java's 305 px).
+    int_t textX = x + 2;
+    int_t motdWidth = ServerUtilsMod::isActive() ? 174 : 210;
+    if (server->faviconTexture >= 0 && iconMc != nullptr && iconMc->renderEngine != nullptr)
+    {
+        iconMc->renderEngine->bindTexture(server->faviconTexture);
+        renderColor4f(1.0f, 1.0f, 1.0f, 1.0f);
+        renderEnable(RenderCapability::Blend);
+        Tessellator &t = Tessellator::instance;
+        t.startDrawingQuads();
+        t.addVertexWithUV(x, y + 32, 0.0, 0.0, 1.0);
+        t.addVertexWithUV(x + 32, y + 32, 0.0, 1.0, 1.0);
+        t.addVertexWithUV(x + 32, y, 0.0, 1.0, 0.0);
+        t.addVertexWithUV(x, y, 0.0, 0.0, 0.0);
+        t.draw();
+        renderDisable(RenderCapability::Blend);
+        textX = x + 35;
+        motdWidth -= 33;
+    }
+
     const bool serverUtils = ServerUtilsMod::isActive();
     FontRenderer *font = parentGui->getFontRenderer();
-    parentGui->drawString(font, name, x + 2, y + 1, 0xffffff);
-    parentGui->drawString(font, font->trimStringToWidth(motd, serverUtils ? 174 : 210), x + 2, y + 12, 0x808080);
-    parentGui->drawString(font, playerCount, x + (serverUtils ? 196 : 215) - font->getStringWidth(playerCount), y + 12, 0x808080);
-    parentGui->drawString(font, host, x + 2, y + 23, 0x303030);
+    parentGui->drawString(font, name, textX, y + 1, 0xffffff);
+    parentGui->drawString(font, font->trimStringToWidth(motd, motdWidth), textX, y + 12, 0x808080);
+    const int_t countRight = x + (serverUtils ? 196 : 215);
+    const int_t countLeft = countRight - font->getStringWidth(playerCount);
+    parentGui->drawString(font, playerCount, countLeft, y + 12, 0x808080);
+    parentGui->drawString(font, host, textX, y + 23, 0x303030);
+    if (!sampleTooltip.empty() && currentMouseX >= countLeft && currentMouseX <= countRight &&
+        currentMouseY >= y + 12 && currentMouseY <= y + 20)
+        parentGui->setTooltipText(sampleTooltip);
 
     if (serverUtils)
     {

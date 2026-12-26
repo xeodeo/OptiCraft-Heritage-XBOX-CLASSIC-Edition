@@ -7,6 +7,9 @@
 #include "Block.h"
 #include "Item.h"
 #include "AchievementList.h"
+#include "ItemHoe.h"
+#include "ItemPickaxe.h"
+#include "ItemSword.h"
 
 #include <algorithm>
 
@@ -39,46 +42,31 @@ void SlotCrafting::onCrafting(ItemStack *itemstack)
 {
 	itemstack->onCrafting(thePlayer->worldObj, thePlayer, removeCount);
 	removeCount = 0;
-	if(itemstack->itemID == Block::workbench->blockID)
-	{
+	// Java 1.7.10 SlotCrafting.onCrafting:49-87: independent checks, and any pickaxe / hoe / sword
+	// counts (1.6 only took the wooden ones; buildBetterPickaxe = any non-wooden pickaxe).
+	const int_t id = itemstack->itemID;
+	Item *item = id >= 0 && id < Item::ITEM_LIST_SIZE ? Item::itemsList[id] : nullptr;
+	ItemPickaxe *pickaxe = dynamic_cast<ItemPickaxe *>(item);
+	if (id == Block::workbench->blockID)
 		thePlayer->addStat(AchievementList::buildWorkBench, 1);
-	}
-	else if(itemstack->itemID == Item::pickaxeWood->shiftedIndex)
-	{
+	if (pickaxe != nullptr)
 		thePlayer->addStat(AchievementList::buildPickaxe, 1);
-	}
-	else if(itemstack->itemID == Block::stoneOvenIdle->blockID)
-	{
+	if (id == Block::stoneOvenIdle->blockID)
 		thePlayer->addStat(AchievementList::buildFurnace, 1);
-	}
-	else if(itemstack->itemID == Item::hoeWood->shiftedIndex)
-	{
+	if (dynamic_cast<ItemHoe *>(item) != nullptr)
 		thePlayer->addStat(AchievementList::buildHoe, 1);
-	}
-	else if(itemstack->itemID == Item::bread->shiftedIndex)
-	{
+	if (id == Item::bread->shiftedIndex)
 		thePlayer->addStat(AchievementList::makeBread, 1);
-	}
-	else if(itemstack->itemID == Item::cake->shiftedIndex)
-	{
+	if (id == Item::cake->shiftedIndex)
 		thePlayer->addStat(AchievementList::bakeCake, 1);
-	}
-	else if(itemstack->itemID == Item::pickaxeStone->shiftedIndex)
-	{
+	if (pickaxe != nullptr && pickaxe->getToolMaterial() != EnumToolMaterial::WOOD)
 		thePlayer->addStat(AchievementList::buildBetterPickaxe, 1);
-	}
-	else if(itemstack->itemID == Item::swordWood->shiftedIndex)
-	{
+	if (dynamic_cast<ItemSword *>(item) != nullptr)
 		thePlayer->addStat(AchievementList::buildSword, 1);
-	}
-	else if(itemstack->itemID == Block::enchantmentTable->blockID)
-	{
+	if (id == Block::enchantmentTable->blockID)
 		thePlayer->addStat(AchievementList::enchantments, 1);
-	}
-	else if(itemstack->itemID == Block::bookShelf->blockID)
-	{
+	if (id == Block::bookShelf->blockID)
 		thePlayer->addStat(AchievementList::bookcase, 1);
-	}
 }
 
 void SlotCrafting::onPickupFromSlot(ItemStack *itemstack)

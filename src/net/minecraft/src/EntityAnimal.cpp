@@ -1,4 +1,7 @@
 #include "EntityAnimal.h"
+#include "AchievementList.h"
+#include "EntityCow.h"
+#include "StatList.h"
 #include "DamageSource.h"
 
 #include <cmath>
@@ -124,6 +127,7 @@ void EntityAnimal::procreate(EntityAnimal *mate)
 	EntityAnimal *child = spawnBabyAnimal(mate);
 	if (child == nullptr)
 		return;
+	rewardBreeding(this, mate);
 
 	setGrowingAge(6000);
 	mate->setGrowingAge(6000);
@@ -280,6 +284,7 @@ bool EntityAnimal::interact(EntityPlayer *entityplayer)
 	}
 
 	inLove = 600;
+	loveCauseId = entityplayer->entityId;
 	playerToAttack = nullptr;
 	for (int_t i = 0; i < 7; ++i)
 	{
@@ -308,6 +313,27 @@ bool EntityAnimal::isInLove() const
 void EntityAnimal::resetInLove()
 {
 	inLove = 0;
+}
+
+EntityPlayer *EntityAnimal::getLoveCause() const
+{
+	if (loveCauseId < 0 || worldObj == nullptr)
+		return nullptr;
+	return dynamic_cast<EntityPlayer *>(worldObj->getEntityByID(loveCauseId));
+}
+
+void EntityAnimal::rewardBreeding(EntityAnimal *parent, EntityAnimal *mate)
+{
+	// EntityAIMate.spawnBaby / EntityAnimal.procreate (Java 1.7.10 EntityAIMate.java:78-88).
+	EntityPlayer *player = parent != nullptr ? parent->getLoveCause() : nullptr;
+	if (player == nullptr && mate != nullptr)
+		player = mate->getLoveCause();
+	if (player == nullptr)
+		return;
+	if (StatList::animalsBredStat != nullptr)
+		player->triggerAchievement(StatList::animalsBredStat);
+	if (dynamic_cast<EntityCow *>(parent) != nullptr && AchievementList::breedCow != nullptr)
+		player->triggerAchievement(AchievementList::breedCow);
 }
 
 bool EntityAnimal::canMateWith(EntityAnimal *mate) const

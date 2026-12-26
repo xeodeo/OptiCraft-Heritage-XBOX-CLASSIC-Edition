@@ -1,0 +1,10 @@
+; sobel.fsh (a Laplacian: clamp(4c - l - r - u - d)). t0 = centre, t1/t2 = bilinear taps half a
+; texel up-left / down-right (each the mean of a 2x2 block): 4 (c - mean) is the same kernel
+; spread over 6 neighbours.
+xps.1.1
+tex t0
+tex t1
+tex t2
+add_d2 r0, t1, t2
+sub_x4 r0, t0, r0
+mov r0, r0_sat

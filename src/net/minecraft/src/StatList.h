@@ -1,5 +1,7 @@
 #pragma once
 
+#include <map>
+
 #include <vector>
 #include <unordered_map>
 #include <string>
@@ -50,6 +52,17 @@ public:
 	static StatBase *mobKillsStat;
 	static StatBase *playerKillsStat;
 	static StatBase *fishCaughtStat;
+	static StatBase *junkFishedStat;
+	static StatBase *treasureFishedStat;
+	static StatBase *animalsBredStat;
+
+	// Java 1.7.10 EntityList$EntityEggInfo.field_151512_d / field_151513_e: per spawn-egg mob,
+	// "stat.killEntity.<name>" and "stat.entityKilledBy.<name>" (StatList.func_151182_a/b). Keyed
+	// by entity id; integer ids 0x1040000/0x1050000 + entity id in our stat file.
+	static std::map<int_t, StatBase *> killEntityStats;
+	static std::map<int_t, StatBase *> entityKilledByStats;
+	static StatBase *getKillEntityStat(int_t entityId);
+	static StatBase *getEntityKilledByStat(int_t entityId);
 
 	static StatBase *mineBlockStatArray[256];
 	static StatBase *craftItemStatArray[Item::ITEM_LIST_SIZE];

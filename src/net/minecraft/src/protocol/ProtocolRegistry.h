@@ -72,6 +72,7 @@ std::unique_ptr<IProtocolAdapter> createProtocolAdapter(int id, const std::strin
 bool pollServerUnified(const std::string &host, int port, int requestedVersion,
                        int &resolvedVersionOut, std::string &motdOut,
                        int &onlineOut, int &maxOut, long long &pingMsOut,
-                       std::vector<std::string> *playerNamesOut = nullptr);
+                       std::vector<std::string> *playerNamesOut = nullptr,
+                       std::string *faviconOut = nullptr);
 
 } // namespace protocol

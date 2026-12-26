@@ -37,4 +37,6 @@ private:
 	bool longMemory;
 	PathEntity *pendingPath;
 	int_t delayCounter;
+	// Java 1.7.10 field_151497_i/j/k: target position at the last re-path.
+	double lastTargetX = 0.0, lastTargetY = 0.0, lastTargetZ = 0.0;
 };

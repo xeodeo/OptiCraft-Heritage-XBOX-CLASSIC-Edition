@@ -1,0 +1,4 @@
+; Plain copy (downscale, blit, flip): out = t0.
+xps.1.1
+tex t0
+mov r0, t0

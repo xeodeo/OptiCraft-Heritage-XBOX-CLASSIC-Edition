@@ -86,6 +86,9 @@ public:
 protected:
 	virtual bool canDespawn();
 	virtual void despawnEntity();
+public:
+	void farSkippedTick() override;
+protected:
 	void updateAITasks() override;
 	void updatePlayerActionState() override;
 

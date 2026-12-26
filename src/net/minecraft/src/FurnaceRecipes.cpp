@@ -17,7 +17,10 @@ FurnaceRecipes::FurnaceRecipes()
     addSmelting(Item::porkRaw->shiftedIndex,     new ItemStack(Item::porkCooked),        0.35f);
     addSmelting(Item::beefRaw->shiftedIndex,     new ItemStack(Item::beefCooked),        0.35f);
     addSmelting(Item::chickenRaw->shiftedIndex,  new ItemStack(Item::chickenCooked),     0.35f);
-    addSmelting(Item::fishRaw->shiftedIndex,     new ItemStack(Item::fishCooked),        0.35f);
+    // Java 1.7.10 FurnaceRecipes.java:~40: only the cookable fish (cod 0, salmon 1) smelt,
+    // each to its own cooked metadata; clownfish and pufferfish stay out of the furnace.
+    addSmelting(Item::fishRaw->shiftedIndex, 0, new ItemStack(Item::fishCooked, 1, 0), 0.35f);
+    addSmelting(Item::fishRaw->shiftedIndex, 1, new ItemStack(Item::fishCooked, 1, 1), 0.35f);
     addSmelting(Block::cobblestone->blockID,     new ItemStack(Block::stone),            0.1f);
     addSmelting(Item::clay->shiftedIndex,        new ItemStack(Item::brick),             0.3f);
     addSmelting(Block::cactus->blockID,          new ItemStack(Item::dyePowder, 1, 2),   0.2f);

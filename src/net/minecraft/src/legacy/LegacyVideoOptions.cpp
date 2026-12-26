@@ -11,6 +11,7 @@
 #include "LegacyOptionSlider.h"
 #include "LegacyOptionState.h"
 #include "LegacyOptionMetrics.h"
+#include "net/minecraft/src/SuperSecretSettings.h"
 #include "net/minecraft/src/EnumOptions.h"
 #include "net/minecraft/src/GameSettings.h"
 #include "net/minecraft/src/GuiButton.h"
@@ -25,6 +26,15 @@
 
 namespace
 {
+// Java 1.7.10 GuiOptions$1 in the console style (random sound on press).
+class LegacySuperSecretButton : public LegacyGuiButton
+{
+public:
+    LegacySuperSecretButton(int_t id, int_t x, int_t y, int_t w, int_t h, const std::string &text)
+        : LegacyGuiButton(id, x, y, w, h, text) {}
+    const char *getPressSound(Minecraft *mc) override { return supersecret::randomSound(mc); }
+};
+
 enum LegacyVideoButtonId
 {
     BUTTON_RENDER_DISTANCE = 300,
@@ -48,6 +58,7 @@ enum LegacyVideoButtonId
     BUTTON_MAIN_MENU_STYLE = 318,
     BUTTON_PERFORMANCE_MODE = 319,
     BUTTON_UNLOCK_FPS = 320,
+    BUTTON_SUPER_SECRET = 321,
     BUTTON_PREV_PAGE = 397,
     BUTTON_NEXT_PAGE = 398,
     BUTTON_DONE = 399
@@ -111,6 +122,8 @@ void LegacyVideoOptions::rebuildControls()
     items.push_back(BUTTON_DEFLICKER);
 #endif
 #if PLATFORM_XBOX
+    if (supersecret::available())
+        items.push_back(BUTTON_SUPER_SECRET);
     items.push_back(BUTTON_FRAME_CAP);
     items.push_back(BUTTON_COORDINATES);
     items.push_back(BUTTON_FULLBRIGHT);
@@ -245,6 +258,9 @@ void LegacyVideoOptions::rebuildControls()
             break;
         case BUTTON_ADVANCED:
             controlList.push_back(new LegacyGuiButton(BUTTON_ADVANCED, x, y, w, h, uiText("Advanced...")));
+            break;
+        case BUTTON_SUPER_SECRET:
+            controlList.push_back(new LegacySuperSecretButton(BUTTON_SUPER_SECRET, x, y, w, h, "Super Secret Settings..."));
             break;
         case BUTTON_MENU_BACKGROUND:
             controlList.push_back(new LegacyGuiButton(BUTTON_MENU_BACKGROUND, x, y, w, h,
@@ -396,6 +412,9 @@ void LegacyVideoOptions::actionPerformed(GuiButton *button)
         return;
     case BUTTON_ADVANCED:
         mc->displayGuiScreen(new LegacyAdvancedVideoOptions(this, settings, backgroundMode));
+        return;
+    case BUTTON_SUPER_SECRET:
+        supersecret::press(mc);
         return;
     case BUTTON_MENU_BACKGROUND:
         legacyCycleMenuBackground(settings);

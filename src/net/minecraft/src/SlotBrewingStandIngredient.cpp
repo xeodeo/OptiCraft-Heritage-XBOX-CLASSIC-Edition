@@ -16,7 +16,7 @@ bool SlotBrewingStandIngredient::isItemValid(ItemStack *itemstack)
     if (itemstack == nullptr || !ItemStack::isValidItemID(itemstack->itemID))
         return false;
     Item *item = Item::itemsList[itemstack->itemID];
-    return item != nullptr && item->isPotionIngredient();
+    return item != nullptr && item->isPotionIngredientFor(itemstack);
 }
 
 int_t SlotBrewingStandIngredient::getSlotStackLimit()

@@ -84,7 +84,11 @@ float xboxLightmapV();
 #include "platform/Input.h"
 #include <cmath>
 #include <algorithm>
+#include <cctype>
 #include <cstdio>
+#include "BiomeGenBase.h"
+#include "Chunk.h"
+#include "EnumSkyBlock.h"
 
 
 namespace
@@ -445,9 +449,49 @@ void GuiIngame::renderDebugOverlay(FontRenderer *fontRenderer, int_t screenWidth
 	drawString(fontRenderer, "x: " + std::to_string(mc->thePlayer->posX), safeLeft, safeTop + 62, 0xe0e0e0);
 	drawString(fontRenderer, "y: " + std::to_string(mc->thePlayer->posY), safeLeft, safeTop + 70, 0xe0e0e0);
 	drawString(fontRenderer, "z: " + std::to_string(mc->thePlayer->posZ), safeLeft, safeTop + 78, 0xe0e0e0);
-	drawString(fontRenderer, "f: " + std::to_string(MathHelper::floor_float((mc->thePlayer->rotationYaw * 4.0f) / 360.0f + 0.5f) & 3), safeLeft, safeTop + 86, 0xe0e0e0);
+	// Java 1.7.10 GuiIngame.renderGameOverlay F3 block: facing with the direction name and yaw,
+	// then light/biome, movement and the active Super Secret Settings shader.
+	const int_t facing = MathHelper::floor_double(mc->thePlayer->rotationYaw * 4.0f / 360.0f + 0.5) & 3;
+	static const char *const kDirections[4] = {"SOUTH", "WEST", "NORTH", "EAST"};
+	char facingLine[64];
+	std::snprintf(facingLine, sizeof(facingLine), "f: %d (%s) / %.1f", static_cast<int>(facing), kDirections[facing],
+		static_cast<double>(MathHelper::wrapAngleTo180_float(mc->thePlayer->rotationYaw)));
+	drawString(fontRenderer, facingLine, safeLeft, safeTop + 86, 0xe0e0e0);
+	int_t debugY = safeTop + 94;
+	{
+		const int_t bx = MathHelper::floor_double(mc->thePlayer->posX);
+		const int_t by = MathHelper::floor_double(mc->thePlayer->posY);
+		const int_t bz = MathHelper::floor_double(mc->thePlayer->posZ);
+		if (mc->theWorld != nullptr && by >= 0 && by < 256 && mc->theWorld->blockExists(bx, by, bz))
+		{
+			Chunk *chunk = mc->theWorld->getChunkFromBlockCoords(bx, bz);
+			BiomeGenBase *biome = mc->theWorld->getBiomeGenForCoords(bx, bz);
+			const int_t lx = bx & 15, lz = bz & 15;
+			char lightLine[160];
+			std::snprintf(lightLine, sizeof(lightLine), "lc: %d b: %s bl: %d sl: %d rl: %d",
+				static_cast<int>(chunk->getTopFilledSegment() + 15), biome != nullptr ? biome->biomeName.c_str() : "?",
+				static_cast<int>(chunk->getSavedLightValue(EnumSkyBlock::Block, lx, by, lz)),
+				static_cast<int>(chunk->getSavedLightValue(EnumSkyBlock::Sky, lx, by, lz)),
+				static_cast<int>(chunk->getBlockLightValue(lx, by, lz, 0)));
+			drawString(fontRenderer, lightLine, safeLeft, debugY, 0xe0e0e0);
+			debugY += 8;
+		}
+		char moveLine[96];
+		std::snprintf(moveLine, sizeof(moveLine), "ws: %.3f, fs: %.3f, g: %s, fl: %d",
+			static_cast<double>(mc->thePlayer->capabilities.walkSpeed),
+			static_cast<double>(mc->thePlayer->capabilities.flySpeed),
+			mc->thePlayer->onGround ? "true" : "false",
+			static_cast<int>(mc->theWorld != nullptr ? mc->theWorld->getHeightValue(bx, bz) : 0));
+		drawString(fontRenderer, moveLine, safeLeft, debugY, 0xe0e0e0);
+		debugY += 8;
+		if (mc->entityRenderer != nullptr && mc->entityRenderer->isShaderActive())
+		{
+			drawString(fontRenderer, "shader: " + mc->entityRenderer->getShaderGroupName(), safeLeft, debugY, 0xe0e0e0);
+			debugY += 8;
+		}
+	}
 #if defined(WII_PLATFORM) || defined(PS2_PLATFORM) || defined(XBOX_PLATFORM)
-	drawString(fontRenderer, platformInputDebugLine(), safeLeft, safeTop + 94, 0xe0e0e0);
+	drawString(fontRenderer, platformInputDebugLine(), safeLeft, debugY, 0xe0e0e0);
 	WorldClient *multiplayerWorld = dynamic_cast<WorldClient *>(mc->theWorld);
 	if (multiplayerWorld != nullptr)
 	{
@@ -463,7 +507,7 @@ void GuiIngame::renderDebugOverlay(FontRenderer *fontRenderer, int_t screenWidth
 			multiplayerWorld->getKnownEntityCount(),
 			multiplayerWorld->getLoadedEntityList().size(),
 			(unsigned long)multiplayerWorld->getDeferredEntityChunkPromotions());
-		drawString(fontRenderer, multiplayerLine, safeLeft, safeTop + 104, 0xe0e0e0);
+		drawString(fontRenderer, multiplayerLine, safeLeft, debugY + 10, 0xe0e0e0);
 
 		EntityClientPlayerMP *multiplayerPlayer = dynamic_cast<EntityClientPlayerMP *>(mc->thePlayer);
 		NetClientHandler *handler = multiplayerPlayer != nullptr ? multiplayerPlayer->sendQueue : nullptr;
@@ -479,7 +523,7 @@ void GuiIngame::renderDebugOverlay(FontRenderer *fontRenderer, int_t screenWidth
 				networkManager->getReadQueuePacketCount(),
 				networkManager->getReadQueueByteLength() / 1024u,
 				networkManager->getReceivedEntityPacketCount());
-			drawString(fontRenderer, packetLine, safeLeft, safeTop + 114, 0xe0e0e0);
+			drawString(fontRenderer, packetLine, safeLeft, debugY + 20, 0xe0e0e0);
 
 			char socketLine[112];
 			std::snprintf(socketLine, sizeof(socketLine),
@@ -488,7 +532,7 @@ void GuiIngame::renderDebugOverlay(FontRenderer *fontRenderer, int_t screenWidth
 				networkManager->getSocketSentByteCount() / 1024u,
 				networkManager->isReadThreadActive() ? 1 : 0,
 				networkManager->isWriteThreadActive() ? 1 : 0);
-			drawString(fontRenderer, socketLine, safeLeft, safeTop + 124, 0xe0e0e0);
+			drawString(fontRenderer, socketLine, safeLeft, debugY + 30, 0xe0e0e0);
 		}
 	}
 #endif
@@ -1104,7 +1148,9 @@ void GuiIngame::renderGameOverlay(float_t partialTick, bool showDebug, int_t mou
 
 	// Legacy Look has no vignette, as on the console editions (and it saves a
 	// blended full-screen quad every frame).
-	if (Minecraft::isFancyGraphicsEnabled()
+	// OptiFine 1.7.10 Config.isVignetteEnabled: Default follows Fancy graphics, Fast never, Fancy always.
+	const int_t vignette = mc->gameSettings->ofVignette;
+	if ((vignette == 0 ? Minecraft::isFancyGraphicsEnabled() : vignette == 2)
 #if PLATFORM_XBOX || PLATFORM_PS2
 		&& !mc->gameSettings->legacyLook
 #endif
@@ -1751,9 +1797,72 @@ void GuiIngame::clearChatMessages()
 
 void GuiIngame::addChatMessage(const std::string &msg)
 {
+	addChatLines(msg, {});
+}
+
+void GuiIngame::addChatComponent(const chat::ComponentPtr &component)
+{
+	std::vector<chat::Span> spans;
+	const std::string text = chat::formattedTextWithSpans(component, spans);
+	addChatLines(text, spans);
+}
+
+namespace
+{
+// Java 1.7.10 FontRenderer.getFormatFromString: the colour and style codes still active at
+// the end of `s`, so a wrapped chat line continues in the same colour. The 1.6.4 wrapper
+// restarted every continuation line in white.
+std::string activeChatFormat(const std::string &s)
+{
+	std::string format;
+	for (size_t i = 0; i < s.size(); ++i)
+	{
+		if (static_cast<unsigned char>(s[i]) == 0xC2 && i + 2 < s.size() && static_cast<unsigned char>(s[i + 1]) == 0xA7)
+		{
+			const char c = static_cast<char>(std::tolower(static_cast<unsigned char>(s[i + 2])));
+			if ((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))
+				format = std::string("\xc2\xa7") + c;
+			else if (c == 'r')
+				format.clear();
+			else if (c >= 'k' && c <= 'o')
+				format += std::string("\xc2\xa7") + c;
+			i += 2;
+		}
+	}
+	return format;
+}
+} // namespace
+
+void GuiIngame::addChatLines(const std::string &msg, const std::vector<chat::Span> &spans)
+{
 	const bool chatOpen = isChatOpen();
 	jstring remaining(msg);
+	size_t consumed = 0;  // bytes of msg already placed on earlier lines
 	bool firstLine = true;
+	std::string carry;  // formatting carried into the next line
+	auto pushLine = [&](const jstring &body, size_t bodyBytes) {
+		std::string prefix = firstLine ? std::string() : " " + carry;
+		ChatLine *line = new ChatLine(prefix + body);
+		for (const chat::Span &s : spans)
+		{
+			const int lineStart = static_cast<int>(consumed);
+			const int lineEnd = static_cast<int>(consumed + bodyBytes);
+			if (s.end <= lineStart || s.start >= lineEnd) continue;
+			chat::Span shifted = s;
+			shifted.start = std::max(s.start, lineStart) - lineStart + static_cast<int>(prefix.size());
+			shifted.end = std::min(s.end, lineEnd) - lineStart + static_cast<int>(prefix.size());
+			line->spans.push_back(shifted);
+		}
+		if (chatOpen && chatScroll > 0)
+		{
+			isScrolled = true;
+			scrollChat(1);
+		}
+		chatMessageList.insert(chatMessageList.begin(), line);
+		carry = activeChatFormat(carry + std::string(body));
+		consumed += bodyBytes;
+		firstLine = false;
+	};
 	while (mc->fontRenderer->getStringWidth(remaining) > 320)
 	{
 		int_t split = 1;
@@ -1763,26 +1872,11 @@ void GuiIngame::addChatMessage(const std::string &msg)
 			++split;
 
 		jstring line = String::substringUtf16(remaining, 0, split);
-		if (!firstLine)
-			line = " " + line;
-		if (chatOpen && chatScroll > 0)
-		{
-			isScrolled = true;
-			scrollChat(1);
-		}
-		chatMessageList.insert(chatMessageList.begin(), new ChatLine(line));
+		const size_t lineBytes = line.size();
+		pushLine(line, lineBytes);
 		remaining = String::substringUtf16(remaining, split, length);
-		firstLine = false;
 	}
-
-	if (!firstLine)
-		remaining = " " + remaining;
-	if (chatOpen && chatScroll > 0)
-	{
-		isScrolled = true;
-		scrollChat(1);
-	}
-	chatMessageList.insert(chatMessageList.begin(), new ChatLine(remaining));
+	pushLine(remaining, remaining.size());
 	while ((int_t)chatMessageList.size() > 100)
 	{
 		delete chatMessageList.back();
@@ -1831,6 +1925,33 @@ ChatClickData *GuiIngame::getChatClickData(int_t rawMouseX, int_t rawMouseY)
 	if (lineIndex < 0 || lineIndex >= (int_t)chatMessageList.size())
 		return nullptr;
 	return new ChatClickData(mc->fontRenderer, chatMessageList[lineIndex], mouseX, mouseY - (lineIndex - chatScroll) * 8 + lineIndex);
+}
+
+const chat::Span *GuiIngame::getChatSpanAt(int_t rawMouseX, int_t rawMouseY)
+{
+	if (!isChatOpen())
+		return nullptr;
+	ScaledResolution scaled(mc->gameSettings, mc->displayWidth, mc->displayHeight);
+	const double guiScale = scaled.getScaleFactorExact();
+	const int_t mouseY = static_cast<int_t>(rawMouseY / guiScale) - 40;
+	const int_t mouseX = static_cast<int_t>(rawMouseX / guiScale) - 3;
+	if (mouseX < 0 || mouseY < 0 || mouseX > 320)
+		return nullptr;
+	const int_t visible = std::min(20, (int_t)chatMessageList.size());
+	if (mouseY >= 9 * visible)
+		return nullptr;
+	const int_t lineIndex = mouseY / 9 + chatScroll;
+	if (lineIndex < 0 || lineIndex >= (int_t)chatMessageList.size())
+		return nullptr;
+	ChatLine *line = chatMessageList[lineIndex];
+	if (line->spans.empty())
+		return nullptr;
+	// Java 1.7.10 GuiNewChat.func_146236_a: walk the line until the text is wider than
+	// the mouse x. trimStringToWidth keeps whole characters and skips § codes.
+	const std::string prefix = mc->fontRenderer->trimStringToWidth(line->message, mouseX);
+	if (prefix.size() >= line->message.size())
+		return nullptr;
+	return line->spanAt(prefix.size());
 }
 
 void GuiIngame::setRecordPlayingMessage(const std::string &record)

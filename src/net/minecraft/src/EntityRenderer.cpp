@@ -1,5 +1,7 @@
 #include "EntityRenderer.h"
 #include "Decorate1710.h"
+#include <cstdio>
+#include "platform/XboxPostFx.h"
 #include "platform/world/ViewDistancePolicy.h"
 #include "mods/adminmode/AdminHooks.h"
 #include "BossStatus.h"
@@ -72,6 +74,14 @@
 #include "java/Arithmetic.h"
 #include "java/Math.h"
 #include "MathHelper.h"
+#include "EntityPig.h"
+#include "ItemDye.h"
+#include "ItemStack.h"
+#include "TileEntityFlowerPot.h"
+#include "BlockDeadBush.h"
+#include "BlockFlower.h"
+#include "BlockGrass.h"
+#include "BlockTallGrass.h"
 #include "platform/PlatformCompat.h"
 #include "platform/Profiler.h"
 #include "platform/ExtendedProfiler.h"
@@ -360,6 +370,7 @@ EntityRenderer::EntityRenderer(Minecraft* minecraft)
     torchFlickerDY = 0.0f;
     
     rendererUpdateCount = 0;
+    shaderIndex = postfx::OFF;
     debugViewDirection = 0;
     
     mc = minecraft;
@@ -620,6 +631,132 @@ void EntityRenderer::enableLightmap(double)
 void EntityRenderer::updateRenderer()
 {
     updateTorchFlicker();
+#if XBOX_AUTOPILOT
+    // Test builds: D:\postfxcycle.txt steps through every Super Secret Settings effect, 15 s each
+    // (OFF included), so xemu measures the fps of each one unattended (xbox.perf lines).
+    {
+        static int s_cycle = -1;
+        if (s_cycle < 0)
+        {
+            FILE *f = std::fopen("D:\\postfxcycle.txt", "r");
+            s_cycle = f != nullptr ? 1 : 0;
+            if (f != nullptr)
+                std::fclose(f);
+        }
+        if (s_cycle == 1 && mc->theWorld != nullptr && rendererUpdateCount > 0 && rendererUpdateCount % 300 == 0)
+            activateNextShader();
+        // D:\perfab.txt: OptiFine A/B. Every 30 s the far-mob skip flips (xbox.perf "entities");
+        // 60 pigs 80-100 blocks away give it something to skip. It also builds stained glass and
+        // pane walls next to the player to check the connected textures.
+        static int s_ab = -1;
+        if (s_ab < 0)
+        {
+            FILE *f = std::fopen("D:\\perfab.txt", "r");
+            s_ab = f != nullptr ? 1 : 0;
+            if (f != nullptr)
+                std::fclose(f);
+        }
+        if (s_ab == 1 && mc->theWorld != nullptr && mc->thePlayer != nullptr && rendererUpdateCount > 0 && rendererUpdateCount % 600 == 0)
+        {
+            static bool s_pigs = false;
+            if (!s_pigs && !mc->theWorld->multiplayerWorld)
+            {
+                s_pigs = true;
+                for (int n = 0; n < 60; ++n)
+                {
+                    const double angle = n * 0.1047;
+                    const double dist = 80.0 + (n % 5) * 5.0;
+                    EntityPig *pig = new EntityPig(mc->theWorld);
+                    const double px = mc->thePlayer->posX + JavaMath::cos(angle) * dist;
+                    const double pz = mc->thePlayer->posZ + JavaMath::sin(angle) * dist;
+                    const int_t top = mc->theWorld->getTopSolidOrLiquidBlock(MathHelper::floor_double(px), MathHelper::floor_double(pz));
+                    pig->setLocationAndAngles(px, top + 1.0, pz, 0.0f, 0.0f);
+                    mc->theWorld->spawnEntityInWorld(pig);
+                }
+                const int_t bx = MathHelper::floor_double(mc->thePlayer->posX);
+                const int_t by = MathHelper::floor_double(mc->thePlayer->boundingBox->minY);
+                const int_t bz = MathHelper::floor_double(mc->thePlayer->posZ) + 4;
+                mc->thePlayer->rotationYaw = mc->thePlayer->prevRotationYaw = 0.0f; // face +Z, the walls
+                mc->thePlayer->rotationPitch = mc->thePlayer->prevRotationPitch = 10.0f;
+                for (int_t dx = -4; dx <= 4; ++dx)
+                    for (int_t dy = 0; dy < 3; ++dy)
+                    {
+                        // Red glass, a lone blue block in it, then yellow and red panes.
+                        if (dx <= 0)
+                            mc->theWorld->setBlockAndMetadataWithNotify(bx + dx, by + dy, bz, Block::stainedGlass->blockID,
+                                (dx == -2 && dy == 1) ? 11 : 14);
+                        else
+                            mc->theWorld->setBlockAndMetadataWithNotify(bx + dx, by + dy, bz, Block::stainedGlassPane->blockID,
+                                dx == 4 ? 14 : 4);
+                    }
+            }
+            World::farSkipEnabled = ((rendererUpdateCount / 600) & 1) == 0;
+            MC_LOG_INFO("game", "perfab farSkip=%d entities=%d\n", World::farSkipEnabled ? 1 : 0,
+                static_cast<int>(mc->theWorld->loadedEntityList.size()));
+        }
+        // D:\pots.txt: 1.7 flower pots with every plant in a row 3 blocks ahead, and bonemeal on
+        // grass, fern and a sunflower 5 blocks ahead (the log says what each became).
+        static int s_pots = -1;
+        if (s_pots < 0)
+        {
+            FILE *f = std::fopen("D:\\pots.txt", "r");
+            s_pots = f != nullptr ? 1 : 0;
+            if (f != nullptr)
+                std::fclose(f);
+        }
+        if (s_pots == 1 && mc->theWorld != nullptr && mc->thePlayer != nullptr && !mc->theWorld->multiplayerWorld &&
+            rendererUpdateCount == 300)
+        {
+            World *w = mc->theWorld;
+            const int_t bx = MathHelper::floor_double(mc->thePlayer->posX);
+            const int_t by = MathHelper::floor_double(mc->thePlayer->boundingBox->minY);
+            const int_t bz = MathHelper::floor_double(mc->thePlayer->posZ);
+            mc->thePlayer->rotationYaw = mc->thePlayer->prevRotationYaw = 0.0f;
+            mc->thePlayer->rotationPitch = mc->thePlayer->prevRotationPitch = 30.0f;
+            const int_t plants[][2] = {
+                {Block::plantRed->blockID, 0}, {Block::plantRed->blockID, 1}, {Block::plantRed->blockID, 2},
+                {Block::plantRed->blockID, 3}, {Block::plantRed->blockID, 4}, {Block::plantRed->blockID, 5},
+                {Block::plantRed->blockID, 6}, {Block::plantRed->blockID, 7}, {Block::plantRed->blockID, 8},
+                {Block::plantYellow->blockID, 0}, {Block::sapling->blockID, 0}, {Block::sapling->blockID, 1},
+                {Block::sapling->blockID, 2}, {Block::sapling->blockID, 3}, {Block::sapling->blockID, 4},
+                {Block::sapling->blockID, 5}, {Block::tallGrass->blockID, 2}, {Block::cactus->blockID, 0},
+                {Block::deadBush->blockID, 0}, {Block::mushroomRed->blockID, 0}};
+            const int n = static_cast<int>(sizeof(plants) / sizeof(plants[0]));
+            for (int p = 0; p < n; ++p)
+            {
+                const int_t x = bx - n / 2 + p;
+                w->setBlockWithNotify(x, by - 1, bz + 3, Block::stone->blockID);
+                w->setBlockWithNotify(x, by, bz + 3, Block::flowerPot->blockID);
+                if (TileEntityFlowerPot *pot = dynamic_cast<TileEntityFlowerPot *>(w->getBlockTileEntity(x, by, bz + 3)))
+                {
+                    pot->setPlant(plants[p][0], plants[p][1]);
+                    w->setBlockMetadataWithNotify(x, by, bz + 3, plants[p][1]);
+                    w->markBlockNeedsUpdate(x, by, bz + 3);
+                }
+            }
+            ItemStack bonemeal(Item::dyePowder->shiftedIndex, 64, 15);
+            const int_t gz = bz + 5;
+            for (int_t k = 0; k < 3; ++k)
+            {
+                const int_t x = bx - 2 + k * 2;
+                w->setBlockWithNotify(x, by - 1, gz, Block::grass->blockID);
+                w->setBlockWithNotify(x, by + 1, gz, 0);
+                if (k < 2)
+                    w->setBlockAndMetadataWithNotify(x, by, gz, Block::tallGrass->blockID, k + 1);
+                else
+                {
+                    w->setBlockAndMetadataWithNotify(x, by, gz, Block::doublePlant->blockID, 0);
+                    w->setBlockAndMetadataWithNotify(x, by + 1, gz, Block::doublePlant->blockID, 8);
+                }
+                const bool used = ItemDye::applyBonemeal(&bonemeal, w, x, by, gz);
+                MC_LOG_INFO("game", "pots bonemeal %d used=%d -> id=%d meta=%d top=%d/%d\n", static_cast<int>(k), used ? 1 : 0,
+                    static_cast<int>(w->getBlockId(x, by, gz)), static_cast<int>(w->getBlockMetadata(x, by, gz)),
+                    static_cast<int>(w->getBlockId(x, by + 1, gz)), static_cast<int>(w->getBlockMetadata(x, by + 1, gz)));
+            }
+            MC_LOG_INFO("game", "pots placed=%d bonemeal left=%d\n", n, static_cast<int>(bonemeal.stackSize));
+        }
+    }
+#endif
     // Player 1 FOV smoothing
     float targetFovMultiplier1 = 1.0f;
     EntityPlayerSP *player1 = dynamic_cast<EntityPlayerSP *>(mc->thePlayerOne ? mc->thePlayerOne : mc->thePlayer);
@@ -808,7 +945,9 @@ float EntityRenderer::getFOVModifier(float partialTicks, bool applyFovModifiers)
     {
         fov += mc->gameSettings->fovSetting * 40.0f;
         const int pIdx = (mc->thePlayer2 != nullptr && mc->renderViewEntity == mc->thePlayer2) ? 1 : 0;
-        fov *= fovModifierHandPrev[pIdx] + (fovModifierHand[pIdx] - fovModifierHandPrev[pIdx]) * partialTicks;
+        // OptiFine 1.7.10 EntityRenderer.getFOVModifier:452: Dynamic FOV off keeps the set FOV.
+        if (mc->gameSettings->ofDynamicFov)
+            fov *= fovModifierHandPrev[pIdx] + (fovModifierHand[pIdx] - fovModifierHandPrev[pIdx]) * partialTicks;
     }
 
     // OptiFine 1.2.5 HD C6 (lr.java): hold the configured zoom binding,
@@ -1552,6 +1691,11 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
         else
         {
             renderWorld(partialTicks, targetTime);
+
+            // Java 1.7.10 EntityRenderer.updateCameraAndRender: the shader group runs on the
+            // world picture, before the HUD. Split screen has no effects (Java has no split view).
+            if (shaderIndex != postfx::OFF)
+                postfx::apply(shaderIndex, (static_cast<float>(rendererUpdateCount % 20) + partialTicks) / 20.0f);
 
 #if PLATFORM_PS2
             renderSetLegacyPresentationGamma(false);
@@ -3318,4 +3462,38 @@ void EntityRenderer::setupFogColorBuffer(float r, float g, float b, float a)
     fogColorBuffer[1] = g;
     fogColorBuffer[2] = b;
     fogColorBuffer[3] = a;
+}
+
+void EntityRenderer::activateNextShader()
+{
+    // Java cycles (shaderIndex + 1) % (shaderCount + 1); effects the NV2A cannot run are skipped.
+    int next = shaderIndex;
+    for (int guard = 0; guard <= postfx::EFFECT_COUNT; ++guard)
+    {
+        next = (next + 1) % (postfx::EFFECT_COUNT + 1);
+        if (next == postfx::OFF || postfx::isAvailable(next))
+            break;
+    }
+    if (next != postfx::OFF && !postfx::isAvailable(next))
+        next = postfx::OFF;
+    shaderIndex = next;
+    if (shaderIndex == postfx::OFF)
+        postfx::release();
+    MC_LOG_INFO("game", "Selecting effect %s\n", postfx::effectName(shaderIndex));
+}
+
+void EntityRenderer::deactivateShader()
+{
+    shaderIndex = postfx::OFF;
+    postfx::release();
+}
+
+bool EntityRenderer::isShaderActive() const
+{
+    return shaderIndex != postfx::OFF;
+}
+
+std::string EntityRenderer::getShaderGroupName() const
+{
+    return std::string("shaders/post/") + postfx::effectName(shaderIndex) + ".json";
 }

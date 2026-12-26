@@ -558,6 +558,9 @@ std::string StringTranslate::translateUi(const std::string &english)
         if (english == "Custom Colors") return "Colores personalizados";
         if (english == "Swamp Colors") return "Colores de pantano";
         if (english == "Smooth Biomes") return "Biomas suavizados";
+        if (english == "Fast Render") return "Render r\xc3\xa1pido";
+        if (english == "Dynamic FOV") return "FOV din\xc3\xa1mico";
+        if (english == "Vignette") return "Vi\xc3\xb1" "eta";
         if (english == "Connected Textures") return "Texturas conectadas";
         if (english == "Natural Textures") return "Texturas naturales";
         if (english == "Mipmap Level") return "Nivel de mipmap";

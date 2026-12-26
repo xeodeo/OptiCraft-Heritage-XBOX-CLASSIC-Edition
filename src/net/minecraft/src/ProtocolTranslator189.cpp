@@ -3837,13 +3837,26 @@ void dumpNode(const AuthJson::Value &node, std::string &out)
 
 bool statusTo125(const std::string &statusJson, std::string &motdOut,
                  int &onlineOut, int &maxOut,
-                 std::vector<std::string> *playerNamesOut)
+                 std::vector<std::string> *playerNamesOut,
+                 std::string *faviconOut)
 {
 	if (playerNamesOut != nullptr)
 		playerNamesOut->clear();
+	if (faviconOut != nullptr)
+		faviconOut->clear();
 	AuthJson::Value root;
 	if (!AuthJson::parse(statusJson, root))
 		return false;
+	// Java 1.7.10 ServerListEntryNormal.func_148297_b: the icon is a base64 PNG behind this prefix
+	// (64x64). 48 KB of text is far more than any 64x64 PNG needs; bigger ones are ignored.
+	if (faviconOut != nullptr)
+	{
+		static const char kPrefix[] = "data:image/png;base64,";
+		if (const AuthJson::Value *icon = root.member("favicon"))
+			if (icon->type == AuthJson::Value::Type::String && icon->text.size() < 48 * 1024 &&
+			    icon->text.compare(0, sizeof(kPrefix) - 1, kPrefix) == 0)
+				*faviconOut = icon->text.substr(sizeof(kPrefix) - 1);
+	}
 	motdOut.clear();
 	if (const AuthJson::Value *desc = root.member("description"))
 	{

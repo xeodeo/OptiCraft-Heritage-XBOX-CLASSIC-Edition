@@ -5,6 +5,7 @@
 #include "net/minecraft/src/WorldInfo.h"
 #include "net/minecraft/src/NewFeatures.h"
 #include "net/minecraft/src/Blocks164.h"
+#include "net/minecraft/src/ConnectedTextures.h"
 #include "net/minecraft/src/NBTTagCompound.h"
 #include "client/Minecraft.h"
 #include "platform/Log.h"
@@ -3177,7 +3178,10 @@ void Minecraft::changeWorld(World *world, const std::string &s, EntityPlayerSP *
     // Java 1.6.4 blocks atlas: its texture id must be known before the chunk
     // workers mesh this world (they cannot call RenderEngine themselves).
     if (world != nullptr && renderEngine != nullptr)
+    {
         Blocks164::loadTexture(renderEngine);
+        ConnectedTextures::ensureUpdated(renderEngine);
+    }
     if (renderEngine != nullptr && world == nullptr)
         renderEngine->setBackgroundTextureLoadingEnabled(false);
 

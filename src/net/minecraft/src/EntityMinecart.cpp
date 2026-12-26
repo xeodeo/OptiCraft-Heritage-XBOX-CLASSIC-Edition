@@ -1,4 +1,5 @@
 #include "EntityMinecart.h"
+#include "EntityMinecartCommandBlock.h"
 #include "EntityPiglin.h"
 #include "EntityMinecartEmpty.h"
 #include "EntityMinecartChest.h"
@@ -97,6 +98,7 @@ EntityMinecart *EntityMinecart::createMinecart(World *world, double x, double y,
     case 3: return new EntityMinecartTNT(world, x, y, z);
     case 4: return new EntityMinecartMobSpawner(world, x, y, z);
     case 5: return new EntityMinecartHopper(world, x, y, z);
+    case 6: return new EntityMinecartCommandBlock(world, x, y, z);
     default: return new EntityMinecartEmpty(world, x, y, z);
     }
 }

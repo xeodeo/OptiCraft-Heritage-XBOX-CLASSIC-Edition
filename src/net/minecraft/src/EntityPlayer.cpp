@@ -64,6 +64,7 @@
 #include "NBTTagList.h"
 #include "StatBase.h"
 #include "StatList.h"
+#include "EntityList.h"
 #include "TileEntityDispenser.h"
 #include "TileEntityFurnace.h"
 #include "TileEntitySign.h"
@@ -755,6 +756,10 @@ void EntityPlayer::onDeath(const DamageSource &source)
 	motionZ = -MathHelper::sin(((attackedAtYaw + rotationYaw) * 3.1415927f) / 180.0f) * 0.1f;
 	yOffset = 0.1f;
 	addStat(StatList::deathsStat, 1);
+	// Java 1.7.10 EntityPlayerMP.onDeath:352: "<mob> killed you" stat for the last attacker.
+	if (EntityLivingBase *killer = func_94060_bK())
+		if (StatBase *stat = StatList::getEntityKilledByStat(EntityList::getEntityID(killer)))
+			addStat(stat, 1);
 	ReiMinimap::getInstance().onPlayerDeath(this);
 
 	if (worldObj != nullptr && !worldObj->multiplayerWorld)
@@ -879,6 +884,9 @@ EntityItem *EntityPlayer::dropPlayerItemWithRandomChoice(ItemStack *itemstack, b
 		entityitem->motionY += (double)(rand.nextFloatDifference() * 0.1f);
 		entityitem->motionZ += JavaMath::sin(f3) * (double)f1;
 	}
+	// Java 1.7.10 EntityPlayer.func_146097_a: items thrown on purpose remember the thrower.
+	if (!flag)
+		entityitem->thrower = username;
 	joinEntityItemWithWorld(entityitem);
 	addStat(StatList::dropStat, 1);
 	return entityitem;
@@ -1767,6 +1775,10 @@ void EntityPlayer::onKillEntity(EntityLivingBase *entityliving)
 	{
 		triggerAchievement(AchievementList::killEnemy);
 	}
+	// Java 1.7.10 EntityPlayer.onKillEntity:1351: per-mob kill stat (Mobs tab).
+	if (entityliving != nullptr)
+		if (StatBase *stat = StatList::getKillEntityStat(EntityList::getEntityID(entityliving)))
+			addStat(stat, 1);
 }
 
 int_t EntityPlayer::getItemIcon(ItemStack *itemstack)

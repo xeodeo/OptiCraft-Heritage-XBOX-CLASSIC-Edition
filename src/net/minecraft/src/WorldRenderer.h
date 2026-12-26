@@ -214,6 +214,9 @@ public:
 	int_t sizeDepth;
 
 	// Center positions (posX + size/2) for distance calc
+	// OptiFine 1.7.10 WorldRenderer.sortDistanceToEntitySquared (EntitySorterFast): filled once
+	// before each sort instead of recomputed in every comparison.
+	double sortDistanceSq = 0.0;
 	int_t posXPlus;
 	int_t posYPlus;
 	int_t posZPlus;

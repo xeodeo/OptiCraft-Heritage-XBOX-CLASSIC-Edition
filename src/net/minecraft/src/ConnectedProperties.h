@@ -30,6 +30,10 @@ public:
 	std::vector<int_t> sumWeights;
 	int_t sumAllWeights;
 	int_t textureId;
+	// OptiFine 1.7.10 ConnectedTextures.isNeighbour: connect=block also needs the same metadata
+	// (stained glass of another colour does not join). Only our stained glass set turns it on, so
+	// the old 1.2.5-era properties keep connecting by id alone.
+	bool connectMetadata = false;
 
 private:
 	static int_t parseMethod(const std::string &value);

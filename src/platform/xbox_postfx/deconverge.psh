@@ -1,0 +1,12 @@
+; deconverge.fsh: red, green and blue read from three shifted copies (t0, t1, t2 = same texture,
+; texture coordinates offset per stage on the CPU side).
+xps.1.1
+def c0, 1.0, 0.0, 0.0, 0.0
+def c1, 0.0, 1.0, 0.0, 0.0
+def c2, 0.0, 0.0, 1.0, 0.0
+tex t0
+tex t1
+tex t2
+mul r0, t0, c0
+mad r0, t1, c1, r0
+mad r0, t2, c2, r0

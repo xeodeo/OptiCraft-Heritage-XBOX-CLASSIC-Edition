@@ -27,6 +27,9 @@ public:
 	virtual bool mousePressed(Minecraft *mc, int_t mouseX, int_t mouseY);
 	virtual void setKeyboardSelected(bool selected);
 	virtual bool adjustKeyboard(Minecraft *mc, int_t direction) { (void)mc; (void)direction; return false; }
+	// Java 1.7.10 GuiButton.playPressSound: the sound pressing it makes; nullptr = the screen's
+	// usual click (GuiScreen). The Super Secret Settings button plays a random game sound.
+	virtual const char *getPressSound(Minecraft *mc) { (void)mc; return nullptr; }
 
 protected:
 	int_t width;

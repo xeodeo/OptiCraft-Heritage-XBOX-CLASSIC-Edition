@@ -59,6 +59,7 @@
 #include "EntityLavaFX.h"
 #include "EntityFootStepFX.h"
 #include "EntitySplashFX.h"
+#include "EntityFishWakeFX.h"
 #include "EntityReddustFX.h"
 #include "EntitySnowShovelFX.h"
 #include "EntityHeartFX.h"
@@ -1401,7 +1402,7 @@ int_t RenderGlobal::sortAndRender(EntityLivingBase *entityliving, int_t i, doubl
 		// holds the closest occluders before farther chunks' boxes are queried.
 		int_t totalRenderers = renderChunksWide * renderChunksTall * renderChunksDeep;
 		XBOX_TERRAIN_SLOT(1);
-		std::sort(sortedWorldRenderers, sortedWorldRenderers + totalRenderers, EntitySorter(entityliving));
+		EntitySorter::sortFast(sortedWorldRenderers, totalRenderers, entityliving);
 	}
 
 	// Keep the display-list cache below its high-water mark before the per-frame
@@ -3738,6 +3739,8 @@ EntityFX *RenderGlobal::spawnParticleEffect(const jstring &name, double x, doubl
 		effect = new EntityFootStepFX(renderEngine, worldObj, x, y, z);
 	else if (name == "splash")
 		effect = new EntitySplashFX(worldObj, x, y, z, velocityX, velocityY, velocityZ);
+	else if (name == "wake")
+		effect = new EntityFishWakeFX(worldObj, x, y, z, velocityX, velocityY, velocityZ);
 	else if (name == "largesmoke")
 	{
 		if (Config::isAnimatedSmoke())

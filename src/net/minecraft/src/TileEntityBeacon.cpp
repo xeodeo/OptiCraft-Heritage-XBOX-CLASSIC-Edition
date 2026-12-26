@@ -1,4 +1,5 @@
 #include "TileEntityBeacon.h"
+#include "AchievementList.h"
 
 #include "AxisAlignedBB.h"
 #include "Block.h"
@@ -131,6 +132,7 @@ void TileEntityBeacon::updateState()
 	{
 		return;
 	}
+	const int_t previousLevels = levels;
 	if (!worldObj->canBlockSeeTheSky(xCoord, yCoord + 1, zCoord))
 	{
 		isBeaconActive = false;
@@ -178,6 +180,11 @@ void TileEntityBeacon::updateState()
 			isBeaconActive = false;
 		}
 	}
+	// Java 1.7.10 TileEntityBeacon.java:101-114: completing a 4-level pyramid gives
+	// fullBeacon to the players around it (box x/z +-10, y from -9 to +5).
+	if (levels == 4 && previousLevels < levels)
+		AchievementList::triggerForPlayersIn(worldObj, xCoord - 10.0, yCoord - 4 - 5.0, zCoord - 10.0,
+		                                     xCoord + 10.0, yCoord + 5.0, zCoord + 10.0, AchievementList::fullBeacon);
 }
 
 float TileEntityBeacon::func_82125_v_()

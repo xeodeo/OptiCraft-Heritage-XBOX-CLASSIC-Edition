@@ -1,4 +1,6 @@
 #include "ServerCommandManager.h"
+#include "Commands1710.h"
+#include "JsonToNBT.h"
 
 #include <algorithm>
 #include <cmath>
@@ -798,12 +800,11 @@ public:
 			throw WrongUsageException("commands.give.usage");
 
 		EntityPlayer *target = getPlayer(sender, args[0]);
-		const int itemId = parseIntWithMin(sender, args[1], 1);
+		// Java 1.7.10 CommandGive.java:31-60: item by registry name (numbers still work with
+		// a deprecation warning) and an optional data tag after the damage value.
+		const int itemId = getItemByText(sender, args[1]);
 		int count = 1;
 		int damage = 0;
-
-		if (!ItemStack::isValidItemID(itemId))
-			throw NumberInvalidException("commands.give.notFound", {std::to_string(itemId)});
 
 		if (args.size() >= 3)
 			count = parseIntBounded(sender, args[2], 1, 64);
@@ -811,6 +812,29 @@ public:
 			damage = parseInt(sender, args[3]);
 
 		ItemStack *stack = new ItemStack(itemId, count, damage);
+		if (args.size() >= 5)
+		{
+			NBTBase *tag = nullptr;
+			try
+			{
+				tag = JsonToNBT::parse(joinRawArgs(args, 4));
+			}
+			catch (const NBTException &e)
+			{
+				delete stack;
+				notifyAdmins(sender, "commands.give.tagError", {e.what()});
+				return;
+			}
+			NBTTagCompound *compound = dynamic_cast<NBTTagCompound *>(tag);
+			if (compound == nullptr)
+			{
+				delete tag;
+				delete stack;
+				notifyAdmins(sender, "commands.give.tagError", {"Not a valid tag"});
+				return;
+			}
+			stack->setTagCompound(compound);
+		}
 		const std::string itemDisplay = stack->getDisplayName();
 		EntityItem *dropped = target->dropPlayerItem(stack);
 		if (dropped != nullptr)
@@ -1152,7 +1176,8 @@ public:
 	void processCommand(ICommandSender *sender, const std::vector<std::string> &args) override
 	{
 		EntityPlayer *target = args.empty() ? getCommandSenderAsPlayer(sender) : getPlayer(sender, args[0]);
-		const int itemId = (args.size() >= 2) ? parseIntWithMin(sender, args[1], 1) : -1;
+		// Java 1.7.10 CommandClearInventory.java:28: the item is a registry name now.
+		const int itemId = (args.size() >= 2) ? getItemByText(sender, args[1]) : -1;
 		const int metadata = (args.size() >= 3) ? parseIntWithMin(sender, args[2], 0) : -1;
 		const int removed = (target->inventory != nullptr) ? target->inventory->clearInventory(itemId, metadata) : 0;
 		if (target->inventorySlots != nullptr)
@@ -1921,6 +1946,7 @@ ServerCommandManager::ServerCommandManager()
 	// Java 1.6.4 additions (/setidletimeout is dedicated-server only in Java: not here).
 	registerCommand(std::make_unique<CommandSpreadPlayers>());
 	registerCommand(std::make_unique<CommandPlaySound>());
+	registerCommands1710(*this);
 	CommandBase::setAdminCommander(this);
 }
 

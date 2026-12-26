@@ -2,6 +2,8 @@
 
 #include "java/Arithmetic.h"
 
+#include <algorithm>
+
 #include "Entity.h"
 #include "WorldRenderer.h"
 
@@ -41,4 +43,21 @@ bool EntitySorter::operator()(WorldRenderer *a, WorldRenderer *b)
 	double d4 = (double)b->posYPlus + field_30007_b;
 	double d5 = (double)b->posZPlus + field_30009_c;
 	return (d * d + d1 * d1 + d2 * d2) < (d3 * d3 + d4 * d4 + d5 * d5);
+}
+
+void EntitySorter::sortFast(WorldRenderer **renderers, int_t count, Entity *entity)
+{
+	const double ex = -entity->posX;
+	const double ey = -entity->posY;
+	const double ez = -entity->posZ;
+	for (int_t n = 0; n < count; ++n)
+	{
+		WorldRenderer *wr = renderers[n];
+		const double dx = (double)wr->posXPlus + ex;
+		const double dy = (double)wr->posYPlus + ey;
+		const double dz = (double)wr->posZPlus + ez;
+		wr->sortDistanceSq = dx * dx + dy * dy + dz * dz;
+	}
+	std::sort(renderers, renderers + count,
+	          [](const WorldRenderer *a, const WorldRenderer *b) { return a->sortDistanceSq < b->sortDistanceSq; });
 }

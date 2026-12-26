@@ -17,6 +17,9 @@ public:
 	virtual StatBase* setIndependent();
 	virtual StatBase* registerStat();
 	virtual bool isAchievement();
+	// Java 1.7.10 StatBase.statId ("stat.jump", "stat.mineBlock.1", "achievement.mineWood"): the name of
+	// its scoreboard criteria (ObjectiveStat). This port keeps integer ids, so it is derived from them.
+	std::string criteriaName();
 	virtual std::string format(int_t i);
 	virtual std::string toString();
 

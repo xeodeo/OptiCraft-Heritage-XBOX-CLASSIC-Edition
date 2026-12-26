@@ -457,8 +457,11 @@ void translateClientbound(Session189 &s, uint32_t id189,
 // 1.8 status JSON -> 1.2.5 ping fields. When playerNamesOut is non-null it
 // receives the players.sample names the server chose to publish (empty when
 // the server does not include them).
+// faviconOut (Java 1.7 ServerStatusResponse.favicon) receives the base64 PNG after
+// "data:image/png;base64,", or empty.
 bool statusTo125(const std::string &statusJson, std::string &motdOut,
                  int &onlineOut, int &maxOut,
-                 std::vector<std::string> *playerNamesOut = nullptr);
+                 std::vector<std::string> *playerNamesOut = nullptr,
+                 std::string *faviconOut = nullptr);
 
 } // namespace translator189

@@ -10,6 +10,7 @@
 #include "BlockLeaves.h"
 #include "BlockLilyPad.h"
 #include "BlockStem.h"
+#include "ConnectedTextures.h"
 #include "BlockTallGrass.h"
 #include "BlockVine.h"
 #include "Config.h"
@@ -148,6 +149,10 @@ bool CustomColorizer::hasBlockPalette(int_t blockId, int_t metadata)
 int_t CustomColorizer::getColorMultiplier(Block *block, IBlockAccess *access, int_t x, int_t y, int_t z)
 {
 	if (block == nullptr || access == nullptr) return 0xffffff;
+	// The connected stained glass tiles are white (ConnectedTextures::setupStainedGlassCtm): the
+	// colour comes from here, so the block looks exactly like its glass_<colour>.png texture.
+	if (block == Block::stainedGlass && ConnectedTextures::getStainedGlassCtmTexture() >= 0 && Config::isConnectedTextures())
+		return ConnectedTextures::stainedGlassColor(access->getBlockMetadata(x,y,z));
 	if (hasBlockPalettes && block->blockID >= 0 && block->blockID < 256)
 	{
 		const int_t md = access->getBlockMetadata(x,y,z) & 15;

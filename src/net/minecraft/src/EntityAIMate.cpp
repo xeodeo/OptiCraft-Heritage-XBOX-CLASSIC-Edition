@@ -5,6 +5,7 @@
 #include "EntityAnimal.h"
 #include "EntityLookHelper.h"
 #include "EntityXPOrb.h"
+#include "GameRules.h"
 #include "PathNavigate.h"
 #include "World.h"
 
@@ -82,6 +83,7 @@ void EntityAIMate::spawnBaby()
 	EntityAnimal *child = theAnimal->spawnBabyAnimal(mate);
 	if (child == nullptr)
 		return;
+	EntityAnimal::rewardBreeding(theAnimal, mate);
 
 	theAnimal->setGrowingAge(6000);
 	mate->setGrowingAge(6000);
@@ -104,7 +106,11 @@ void EntityAIMate::spawnBaby()
 		theWorld->spawnParticle("heart", particleX, particleY, particleZ, motionX, motionY, motionZ);
 	}
 
-	EntityXPOrb *xpOrb = new EntityXPOrb(theWorld, theAnimal->posX, theAnimal->posY, theAnimal->posZ, random.nextInt(7) + 1);
-	if (!theWorld->spawnEntityInWorld(xpOrb))
-		delete xpOrb;
+	// Java 1.7.10 EntityAIMate.java:115: breeding experience only with doMobLoot.
+	if (theWorld->getGameRules().getGameRuleBooleanValue("doMobLoot"))
+	{
+		EntityXPOrb *xpOrb = new EntityXPOrb(theWorld, theAnimal->posX, theAnimal->posY, theAnimal->posZ, random.nextInt(7) + 1);
+		if (!theWorld->spawnEntityInWorld(xpOrb))
+			delete xpOrb;
+	}
 }

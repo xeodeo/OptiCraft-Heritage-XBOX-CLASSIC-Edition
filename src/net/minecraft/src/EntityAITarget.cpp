@@ -47,6 +47,10 @@ bool EntityAITarget::continueExecuting()
 			unseenTicks = 0;
 		}
 	}
+	// Java 1.7.10 EntityAITarget.java:53: never keep chasing a player in creative.
+	if (EntityPlayer *player = dynamic_cast<EntityPlayer *>(target))
+		if (player->capabilities.isCreativeMode)
+			return false;
 	return true;
 }
 

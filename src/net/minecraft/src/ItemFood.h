@@ -15,6 +15,10 @@ public:
 	ItemStack *onItemRightClick(ItemStack *itemstack, World *world, EntityPlayer *entityplayer) override;
 	int getHealAmount() const;
 	float getSaturationModifier() const;
+	// Java 1.7.10 ItemFood.func_150905_g / func_150906_h (heal and saturation per ItemStack):
+	// fish keep their values in the metadata (ItemFishFood).
+	virtual int getHealAmountFor(ItemStack *stack) const { (void)stack; return healAmount; }
+	virtual float getSaturationModifierFor(ItemStack *stack) const { (void)stack; return saturationModifier; }
 	bool isWolfsFavoriteMeat() const;
 	bool isWolfsFavoriteMeatItem() const;
 	bool getIsWolfsFavoriteMeat() const;

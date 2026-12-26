@@ -17,6 +17,10 @@
 #include "World.h"
 #include "WorldInfo.h"
 #include "java/String.h"
+#include "Block.h"
+#include "Item.h"
+#include "ItemStack.h"
+#include "Registry1710.h"
 
 IAdminCommand *CommandBase::theAdmin = nullptr;
 
@@ -36,6 +40,12 @@ void PlayerCommandSender::sendChatToPlayer(const std::string &message)
 {
 	if (mc != nullptr && mc->ingameGUI != nullptr)
 		mc->ingameGUI->addChatMessage(message);
+}
+
+void PlayerCommandSender::addChatComponent(const chat::ComponentPtr &component)
+{
+	if (mc != nullptr && mc->ingameGUI != nullptr)
+		mc->ingameGUI->addChatComponent(component);
 }
 
 bool PlayerCommandSender::canCommandSenderUseCommand(int permissionLevel, const std::string &commandName) const
@@ -272,4 +282,107 @@ void CommandBase::notifyAdmins(ICommandSender *sender, int flags, const std::str
 void CommandBase::setAdminCommander(IAdminCommand *admin)
 {
 	theAdmin = admin;
+}
+
+namespace
+{
+void warnDeprecatedId(ICommandSender *sender, int id)
+{
+	const std::string name = registry1710::nameForId(id);
+	if (sender == nullptr || name.empty())
+		return;
+	chat::ComponentPtr warning = chat::translation("commands.generic.deprecatedId", {chat::arg(name)});
+	warning->style.color = 7;  // EnumChatFormatting.GRAY
+	sender->addChatComponent(warning);
+}
+
+bool parseJavaInt(const std::string &text, int &out)
+{
+	if (text.empty())
+		return false;
+	char *end = nullptr;
+	const long long v = std::strtoll(text.c_str(), &end, 10);
+	if (end == nullptr || *end != '\0' || v < INT_MIN || v > INT_MAX)
+		return false;
+	out = static_cast<int>(v);
+	return true;
+}
+} // namespace
+
+int CommandBase::getItemByText(ICommandSender *sender, const std::string &text)
+{
+	int id = registry1710::idFromName(text);
+	if (id >= 0 && ItemStack::isValidItemID(id))
+		return id;
+	if (parseJavaInt(text, id) && ItemStack::isValidItemID(id))
+	{
+		warnDeprecatedId(sender, id);
+		return id;
+	}
+	throw NumberInvalidException("commands.give.notFound", {text});
+}
+
+int CommandBase::getBlockByText(ICommandSender *sender, const std::string &text)
+{
+	int id = registry1710::idFromName(text);
+	// "air" (0) is a valid /setblock target in Java.
+	if (id >= 0 && id < 256 && (id == 0 || Block::blocksList[id] != nullptr))
+		return id;
+	if (parseJavaInt(text, id) && id >= 0 && id < Block::BLOCK_REGISTRY_SIZE && (id == 0 || Block::blocksList[id] != nullptr))
+	{
+		warnDeprecatedId(sender, id);
+		return id;
+	}
+	throw NumberInvalidException("commands.give.notFound", {text});
+}
+
+double CommandBase::clampCoord(ICommandSender *sender, double base, const std::string &token)
+{
+	return clampDouble(sender, base, token, -30000000, 30000000);
+}
+
+double CommandBase::clampDouble(ICommandSender *sender, double base, const std::string &token, int minVal, int maxVal)
+{
+	const bool relative = !token.empty() && token[0] == '~';
+	if (relative && std::isnan(base))
+		throw NumberInvalidException("commands.generic.num.invalid", {formatDouble2(base)});
+	double result = relative ? base : 0.0;
+	if (!relative || token.size() > 1)
+	{
+		const bool hasDot = token.find('.') != std::string::npos;
+		result += parseDouble(sender, relative ? token.substr(1) : token);
+		if (!hasDot && !relative)
+			result += 0.5;
+	}
+	if (minVal != 0 || maxVal != 0)
+	{
+		if (result < static_cast<double>(minVal))
+			throw NumberInvalidException("commands.generic.double.tooSmall", {formatDouble2(result), std::to_string(minVal)});
+		if (result > static_cast<double>(maxVal))
+			throw NumberInvalidException("commands.generic.double.tooBig", {formatDouble2(result), std::to_string(maxVal)});
+	}
+	return result;
+}
+
+std::string CommandBase::joinRawArgs(const std::vector<std::string> &args, std::size_t start)
+{
+	std::string out;
+	for (std::size_t i = start; i < args.size(); ++i)
+	{
+		if (i > start)
+			out += ' ';
+		out += args[i];
+	}
+	return out;
+}
+
+World *CommandBase::getSenderWorld(ICommandSender *sender)
+{
+	if (sender == nullptr)
+		return nullptr;
+	if (EntityPlayer *p = sender->getSenderPlayer())
+		if (p->worldObj != nullptr)
+			return p->worldObj;
+	Minecraft *mc = sender->getMinecraft();
+	return mc != nullptr ? mc->theWorld : nullptr;
 }

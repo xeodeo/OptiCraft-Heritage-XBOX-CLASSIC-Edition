@@ -17,6 +17,8 @@ NBTTagCompound *ServerNBTStorage::getCompoundTag() const
 	tag->setString("name", name);
 	tag->setString("ip", host);
 	tag->setInteger("version", version);
+	if (!favicon.empty())
+		tag->setString("icon", favicon);
 	return tag;
 }
 
@@ -27,6 +29,11 @@ ServerNBTStorage *ServerNBTStorage::createServerNBTStorage(NBTTagCompound *tag)
 	ServerNBTStorage *server = new ServerNBTStorage(tag->getString("name"), tag->getString("ip"));
 	// Entries saved before the version selector were all 1.2.5 servers.
 	server->version = tag->hasKey("version") ? tag->getInteger("version") : 29;
+	if (tag->hasKey("icon"))
+	{
+		server->favicon = tag->getString("icon");
+		++server->faviconRevision;
+	}
 	if (server->version != ProtocolVersions::kAutoVersion &&
 	    !ProtocolVersions::isEnabledForAdapter(static_cast<int>(server->version)))
 		server->version = ProtocolVersions::kAutoVersion;

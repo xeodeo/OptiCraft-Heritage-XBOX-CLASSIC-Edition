@@ -1,6 +1,7 @@
 #pragma once
 
 #include "EntityPlayer.h"
+#include <vector>
 
 class IInventory;
 class Minecraft;
@@ -41,6 +42,7 @@ public:
 	void displayGUIRepair(int_t x, int_t y, int_t z) override;
 	void displayGUIBeacon(TileEntityBeacon *beacon) override;
 	void displayGUICommandBlock(TileEntityCommandBlock *tile) override;
+	void displayGUICommandBlockMinecart(class EntityMinecartCommandBlock *cart) override;
 	void displayGUIBook(ItemStack *book) override;
 	void displayGUIChest(IInventory *iinventory) override;
 	void displayWorkbenchGUI(int_t i, int_t j, int_t k) override;
@@ -98,6 +100,9 @@ public:
 protected:
 
 	Minecraft *mc;
+	// Biome ids walked through, for exploreAllBiomes (see updateBiomesExplored).
+	std::vector<int_t> biomesExplored;
+	void updateBiomesExplored();
 	int_t sprintToggleTimer;
 
 private:

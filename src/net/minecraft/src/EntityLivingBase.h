@@ -84,6 +84,9 @@ public:
 	virtual bool canBeRiddenInWater() const { return false; }
 	void setPositionAndUpdate(double x, double y, double z);
 	virtual bool isChild();
+	// OptiFine 1.7.10 WorldServerOF.updateEntity:216-231: the tick a far mob gets instead of
+	// onUpdate (age, so it still despawns; EntityLiving also runs despawnEntity).
+	virtual void farSkippedTick();
 	// from Mojang 1.16.5 LivingEntity.shouldDropExperience (!isBaby); the hoglin
 	// overrides it so its babies drop experience.
 	virtual bool shouldDropExperience() { return !isChild(); }

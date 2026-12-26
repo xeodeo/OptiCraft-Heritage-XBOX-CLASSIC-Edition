@@ -134,6 +134,9 @@ void EntityPig::onStruckByLightning(EntityLightningBolt *entitylightningbolt)
 	if (worldObj->multiplayerWorld)
 		return;
 	EntityPigZombie *entitypigzombie = new EntityPigZombie(worldObj);
+	// Java 1.7.10 EntityPig.java:155: the pigman from a lightning strike holds a golden sword.
+	if (Item::swordGold != nullptr)
+		entitypigzombie->setCurrentItemOrArmor(0, new ItemStack(Item::swordGold));
 	entitypigzombie->setLocationAndAngles(posX, posY, posZ, rotationYaw, rotationPitch);
 	if (worldObj->entityJoinedWorld(entitypigzombie))
 		setEntityDead();

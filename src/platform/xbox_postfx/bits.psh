@@ -1,0 +1,14 @@
+; bits.fsh: posterize (4 levels, LUTs as posterize.psh) then saturation 1.5.
+xps.1.1
+def c0, 1.0, 0.0, 0.0, 0.0
+def c1, 0.0, 1.0, 1.0, 0.0
+def c2, 0.3, 0.59, 0.11, 0.0
+def c3, 0.5, 0.5, 0.5, 0.5
+tex t0
+texreg2ar t1, t0
+texreg2gb t2, t0
+mul r0, t1, c0
+mad r0, t2, c1, r0
+dp3 r1, r0, c2
+sub r1, r0, r1
+mad r0, r1, c3, r0

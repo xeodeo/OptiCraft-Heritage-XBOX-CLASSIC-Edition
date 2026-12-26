@@ -138,7 +138,8 @@ bool pollNettySlp(const std::string &connectHost, int connectPort,
                   const std::string &handshakeHost, int handshakePort,
                   int probeProto, int &resolvedProtoOut, std::string &motdOut,
                   int &onlineOut, int &maxOut, long long &pingMsOut,
-                  std::vector<std::string> *playerNamesOut)
+                  std::vector<std::string> *playerNamesOut,
+                  std::string *faviconOut = nullptr)
 {
 	std::unique_ptr<JavaNetwork::Socket> sock = JavaNetwork::createSocket();
 	if (sock == nullptr)
@@ -212,7 +213,7 @@ bool pollNettySlp(const std::string &connectHost, int connectPort,
 		}
 	}
 
-	if (!translator189::statusTo125(statusJson, motdOut, onlineOut, maxOut, playerNamesOut))
+	if (!translator189::statusTo125(statusJson, motdOut, onlineOut, maxOut, playerNamesOut, faviconOut))
 	{
 		// Fallback minimal extraction if AuthJson structure differed
 		motdOut = "Minecraft Server";
@@ -434,7 +435,8 @@ std::unique_ptr<IProtocolAdapter> createProtocolAdapter(int id, const std::strin
 bool pollServerUnified(const std::string &host, int port, int requestedVersion,
                        int &resolvedVersionOut, std::string &motdOut,
                        int &onlineOut, int &maxOut, long long &pingMsOut,
-                       std::vector<std::string> *playerNamesOut)
+                       std::vector<std::string> *playerNamesOut,
+                       std::string *faviconOut)
 {
 	resolvedVersionOut = requestedVersion;
 	if (playerNamesOut != nullptr)
@@ -477,7 +479,7 @@ bool pollServerUnified(const std::string &host, int port, int requestedVersion,
 	{
 		int protoOut = kNativeProtocol;
 		if (pollNettySlp(targetHost, targetPort, host, port, kProtocol189, protoOut, motdOut,
-		                 onlineOut, maxOut, pingMsOut, playerNamesOut))
+		                 onlineOut, maxOut, pingMsOut, playerNamesOut, faviconOut))
 		{
 			resolvedVersionOut = protoOut;
 			return logPollResult("auto/netty-47", true);
@@ -485,7 +487,7 @@ bool pollServerUnified(const std::string &host, int port, int requestedVersion,
 		// Some modern servers/proxies close status Handshakes claiming protocol 47;
 		// retry with a modern Netty probe (1.21.4 = 769) before falling back to Pre-Netty.
 		if (pollNettySlp(targetHost, targetPort, host, port, 769, protoOut, motdOut,
-		                 onlineOut, maxOut, pingMsOut, playerNamesOut))
+		                 onlineOut, maxOut, pingMsOut, playerNamesOut, faviconOut))
 		{
 			resolvedVersionOut = protoOut;
 			return logPollResult("auto/netty-769", true);
@@ -522,7 +524,7 @@ bool pollServerUnified(const std::string &host, int port, int requestedVersion,
 
 	int protoOut = requestedVersion;
 	const bool ok = pollNettySlp(targetHost, targetPort, host, port, requestedVersion, protoOut, motdOut,
-	                             onlineOut, maxOut, pingMsOut, playerNamesOut);
+	                             onlineOut, maxOut, pingMsOut, playerNamesOut, faviconOut);
 	if (ok && protoOut > 0)
 		resolvedVersionOut = protoOut;
 	return logPollResult("netty", ok);

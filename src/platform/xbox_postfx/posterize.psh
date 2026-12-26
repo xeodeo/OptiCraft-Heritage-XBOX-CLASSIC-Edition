@@ -1,0 +1,10 @@
+; Posterize through look-up textures: t1 = LUT(alpha, red) gives red, t2 = LUT(green, blue)
+; gives green and blue (notch: 8/8/4 levels).
+xps.1.1
+def c0, 1.0, 0.0, 0.0, 0.0
+def c1, 0.0, 1.0, 1.0, 0.0
+tex t0
+texreg2ar t1, t0
+texreg2gb t2, t0
+mul r0, t1, c0
+mad r0, t2, c1, r0

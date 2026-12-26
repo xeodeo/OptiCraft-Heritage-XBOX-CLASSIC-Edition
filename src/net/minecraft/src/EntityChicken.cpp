@@ -15,6 +15,8 @@
 #include "ItemSeeds.h"
 #include "ItemStack.h"
 #include "World.h"
+#include "MathHelper.h"
+#include "NBTTagCompound.h"
 
 EntityChicken::EntityChicken(World *world)
 	: EntityAnimal(world), field_753_a(false), field_752_b(0.0f), destPos(0.0f), field_757_d(0.0f),
@@ -64,7 +66,7 @@ void EntityChicken::onLivingUpdate()
 	if (!onGround && motionY < 0.0)
 		motionY *= 0.6;
 	field_752_b += field_755_h * 2.0f;
-	if (!isChild() && !worldObj->multiplayerWorld && --timeUntilNextEgg <= 0)
+	if (!isChild() && !chickenJockey && !worldObj->multiplayerWorld && --timeUntilNextEgg <= 0)
 	{
 		worldObj->playSoundAtEntity(this, "mob.chickenplop", 1.0f, rand.nextFloatDifference() * 0.2f + 1.0f);
 		dropItem(Item::egg->shiftedIndex, 1);
@@ -99,4 +101,43 @@ EntityAnimal *EntityChicken::spawnBabyAnimal(EntityAnimal *mate)
 bool EntityChicken::isWheat(ItemStack *itemstack) const
 {
 	return itemstack != nullptr && dynamic_cast<ItemSeeds *>(itemstack->getItem()) != nullptr;
+}
+
+// Java 1.7.10 EntityChicken.java:143-181 (chicken jockey).
+void EntityChicken::writeEntityToNBT(NBTTagCompound *nbttagcompound)
+{
+	EntityAnimal::writeEntityToNBT(nbttagcompound);
+	nbttagcompound->setBoolean("IsChickenJockey", chickenJockey);
+}
+
+void EntityChicken::readEntityFromNBT(NBTTagCompound *nbttagcompound)
+{
+	EntityAnimal::readEntityFromNBT(nbttagcompound);
+	chickenJockey = nbttagcompound->getBoolean("IsChickenJockey");
+}
+
+int_t EntityChicken::getExperiencePoints(EntityPlayer *player)
+{
+	return chickenJockey ? 10 : EntityAnimal::getExperiencePoints(player);
+}
+
+bool EntityChicken::canDespawn()
+{
+	return chickenJockey && riddenByEntity == nullptr;
+}
+
+void EntityChicken::updateRiderPosition()
+{
+	EntityAnimal::updateRiderPosition();
+	if (riddenByEntity == nullptr)
+		return;
+	// The rider sits a little forward on the chicken's back and faces where it faces.
+	const float s = MathHelper::sin(renderYawOffset * 3.1415927f / 180.0f);
+	const float c = MathHelper::cos(renderYawOffset * 3.1415927f / 180.0f);
+	const float forward = 0.1f;
+	riddenByEntity->setPosition(posX + (double)(forward * s),
+	                            posY + (double)(height * 0.5f) + riddenByEntity->getYOffset(),
+	                            posZ - (double)(forward * c));
+	if (EntityLivingBase *rider = dynamic_cast<EntityLivingBase *>(riddenByEntity))
+		rider->renderYawOffset = renderYawOffset;
 }

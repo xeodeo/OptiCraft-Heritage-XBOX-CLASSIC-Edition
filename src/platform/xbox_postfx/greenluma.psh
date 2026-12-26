@@ -1,0 +1,8 @@
+; green.json pass 1 (color_convolve, green = luma, saturation 1.8): only green survives the
+; clamp, as 1.328 * luma (0.59 + 0.41 * 1.8). Written at mosaic resolution for the bits pass.
+xps.1.1
+def c0, 0.199, 0.392, 0.073, 0.0
+def c1, 0.0, 1.0, 0.0, 0.0
+tex t0
+dp3_x2 r0, t0, c0
+mul r0, r0, c1

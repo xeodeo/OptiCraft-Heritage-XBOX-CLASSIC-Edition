@@ -1,4 +1,5 @@
 #include "GuiCommandBlock.h"
+#include "EntityMinecartCommandBlock.h"
 
 #include <algorithm>
 #include <string>
@@ -26,6 +27,15 @@ std::string trOrDefault(const char *key, const char *fallback)
 GuiCommandBlock::GuiCommandBlock(TileEntityCommandBlock *tile)
 	: commandTextField(nullptr)
 	, commandBlock(tile)
+	, doneBtn(nullptr)
+	, cancelBtn(nullptr)
+{
+}
+
+GuiCommandBlock::GuiCommandBlock(EntityMinecartCommandBlock *cart)
+	: commandTextField(nullptr)
+	, commandBlock(nullptr)
+	, commandCart(cart)
 	, doneBtn(nullptr)
 	, cancelBtn(nullptr)
 {
@@ -62,7 +72,8 @@ void GuiCommandBlock::initGui()
 		commandTextField->setFocused(false);
 	delete commandTextField;
 	commandTextField = new GuiTextField(this, fontRenderer, fieldX, fieldY, fieldW, 20,
-	                                    commandBlock != nullptr ? commandBlock->getCommand() : "");
+	                                    commandBlock != nullptr ? commandBlock->getCommand()
+	                                    : commandCart != nullptr ? commandCart->getCommand() : std::string());
 	commandTextField->setMaxStringLength(256);
 	commandTextField->setFocused(true);
 }
@@ -94,6 +105,10 @@ void GuiCommandBlock::actionPerformed(GuiButton *button)
 		if (commandBlock != nullptr && commandTextField != nullptr)
 		{
 			commandBlock->setCommand(commandTextField->getText());
+		}
+		if (commandCart != nullptr && commandTextField != nullptr)
+		{
+			commandCart->setCommand(commandTextField->getText());
 		}
 		mc->displayGuiScreen(nullptr);
 	}

@@ -1,0 +1,8 @@
+; color_convolve.fsh with Saturation 1.4 (post/color_convolve.json): c + (c - luma) * 0.4.
+xps.1.1
+def c0, 0.3, 0.59, 0.11, 0.0
+def c1, 0.4, 0.4, 0.4, 0.4
+tex t0
+dp3 r1, t0, c0
+sub r1, t0, r1
+mad r0, r1, c1, t0
