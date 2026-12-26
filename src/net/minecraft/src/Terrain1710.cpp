@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
 
 namespace Terrain1710
@@ -60,6 +61,53 @@ inline double denormalizeClamp(double a, double b, double t) // MathHelper.denor
 }
 }
 
+// The 16 gradients of NoiseGeneratorImproved each have exactly two non-zero components, both +-1,
+// so Java's GX*x + GY*y + GZ*z is the sum of two signed coordinates: multiplying by +-1 is exact
+// and adding the +-0 of the third term changes nothing (at most the sign of a zero, which the sums
+// that follow absorb). GradTable names those two entries of the coordinate table below for each of
+// the 8 cell corners: two loads and one addition instead of three multiplies and two additions.
+//   coordinate table: x, -x, x-1, -(x-1), then the same four for y and for z
+namespace
+{
+struct GradTable
+{
+	unsigned char a[8][16]; // [corner: bit 0 = x+1, bit 1 = y+1, bit 2 = z+1][hash & 15]
+	unsigned char b[8][16];
+	GradTable()
+	{
+		static const signed char GX[16] = {1, -1, 1, -1, 1, -1, 1, -1, 0, 0, 0, 0, 1, 0, -1, 0};
+		static const signed char GY[16] = {1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 1, -1};
+		static const signed char GZ[16] = {0, 0, 0, 0, 1, 1, -1, -1, 1, 1, -1, -1, 0, 1, 0, -1};
+		for (int_t c = 0; c < 8; ++c)
+			for (int_t g = 0; g < 16; ++g)
+			{
+				unsigned char term[3] = {0, 0, 0};
+				int_t n = 0;
+				if (GX[g] != 0) term[n++] = static_cast<unsigned char>(((c & 1) ? 2 : 0) + (GX[g] < 0 ? 1 : 0));
+				if (GY[g] != 0) term[n++] = static_cast<unsigned char>(4 + ((c & 2) ? 2 : 0) + (GY[g] < 0 ? 1 : 0));
+				if (GZ[g] != 0) term[n++] = static_cast<unsigned char>(8 + ((c & 4) ? 2 : 0) + (GZ[g] < 0 ? 1 : 0));
+				a[c][g] = term[0];
+				b[c][g] = term[1];
+			}
+	}
+};
+const GradTable GRADS;
+
+inline void setCoord(double *slot, double v)
+{
+	slot[0] = v;
+	slot[1] = -v;
+	const double w = v - 1.0;
+	slot[2] = w;
+	slot[3] = -w;
+}
+
+inline double lerp(double t, double a, double b)
+{
+	return a + t * (b - a);
+}
+}
+
 // NoiseGeneratorImproved.java
 class ImprovedNoise
 {
@@ -70,122 +118,153 @@ public:
 		yCoord = rand.nextDouble() * 256.0;
 		zCoord = rand.nextDouble() * 256.0;
 		for (int_t i = 0; i < 256; ++i)
-			perm[i] = i;
+			perm[i] = static_cast<unsigned char>(i);
 		for (int_t i = 0; i < 256; ++i)
 		{
 			const int_t j = rand.nextInt(256 - i) + i;
-			const int_t t = perm[i];
+			const unsigned char t = perm[i];
 			perm[i] = perm[j];
 			perm[j] = t;
 			perm[i + 256] = perm[i];
 		}
 	}
 
-	void populate(double *out, double x0, double y0, double z0, int_t w, int_t h, int_t d,
-		double sx, double sy, double sz, double amp) const
+	// func_76308_a with height 1 (the 2D overload): adds the octave to out.
+	void populate2D(double *out, double x0, double z0, int_t w, int_t d, double sx, double sz, double inv) const
 	{
-		static const double GX[16] = {1, -1, 1, -1, 1, -1, 1, -1, 0, 0, 0, 0, 1, 0, -1, 0};
-		static const double GY[16] = {1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1, 1, -1, 1, -1};
-		static const double GZ[16] = {0, 0, 0, 0, 1, 1, -1, -1, 1, 1, -1, -1, 0, 1, 0, -1};
-		auto grad = [&](int_t hash, double x, double y, double z) {
-			const int_t g = hash & 15;
-			return GX[g] * x + GY[g] * y + GZ[g] * z;
-		};
-		auto grad2 = [&](int_t hash, double x, double z) { // func_76309_a
-			const int_t g = hash & 15;
-			return GX[g] * x + GZ[g] * z;
-		};
-		auto lerp = [](double t, double a, double b) { return a + t * (b - a); };
-		const double inv = 1.0 / amp;
-
-		if (h == 1)
-		{
-			int_t n = 0;
-			for (int_t i = 0; i < w; ++i)
-			{
-				double x = x0 + static_cast<double>(i) * sx + xCoord;
-				int_t xi = static_cast<int_t>(x);
-				if (x < static_cast<double>(xi))
-					--xi;
-				const int_t X = xi & 0xFF;
-				x -= static_cast<double>(xi);
-				const double u = x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
-				for (int_t k = 0; k < d; ++k)
-				{
-					double z = z0 + static_cast<double>(k) * sz + zCoord;
-					int_t zi = static_cast<int_t>(z);
-					if (z < static_cast<double>(zi))
-						--zi;
-					const int_t Z = zi & 0xFF;
-					z -= static_cast<double>(zi);
-					const double v = z * z * z * (z * (z * 6.0 - 15.0) + 10.0);
-					const int_t a = perm[X] + 0;
-					const int_t aa = perm[a] + Z;
-					const int_t b = perm[X + 1] + 0;
-					const int_t ba = perm[b] + Z;
-					const double l1 = lerp(u, grad2(perm[aa], x, z), grad(perm[ba], x - 1.0, 0.0, z));
-					const double l2 = lerp(u, grad(perm[aa + 1], x, 0.0, z - 1.0), grad(perm[ba + 1], x - 1.0, 0.0, z - 1.0));
-					out[n++] += lerp(v, l1, l2) * inv;
-				}
-			}
-			return;
-		}
-
+		Axis<MAX_SIDE> ax, az;
+		ax.set(x0, sx, w, xCoord);
+		az.set(z0, sz, d, zCoord);
+		double at[12];
+		at[4] = at[5] = at[6] = at[7] = 0.0; // Java passes y 0 to every corner here
 		int_t n = 0;
-		int_t lastY = -1;
-		int_t aa = 0, ab = 0, ba = 0, bb = 0;
-		double l1 = 0.0, l2 = 0.0, l3 = 0.0, l4 = 0.0;
 		for (int_t i = 0; i < w; ++i)
 		{
-			double x = x0 + static_cast<double>(i) * sx + xCoord;
-			int_t xi = static_cast<int_t>(x);
-			if (x < static_cast<double>(xi))
-				--xi;
-			const int_t X = xi & 0xFF;
-			x -= static_cast<double>(xi);
-			const double u = x * x * x * (x * (x * 6.0 - 15.0) + 10.0);
+			setCoord(at, ax.frac[i]);
+			const int_t a = perm[ax.cell[i]];
+			const int_t b = perm[ax.cell[i] + 1];
 			for (int_t k = 0; k < d; ++k)
 			{
-				double z = z0 + static_cast<double>(k) * sz + zCoord;
-				int_t zi = static_cast<int_t>(z);
-				if (z < static_cast<double>(zi))
-					--zi;
-				const int_t Z = zi & 0xFF;
-				z -= static_cast<double>(zi);
-				const double v = z * z * z * (z * (z * 6.0 - 15.0) + 10.0);
-				for (int_t j = 0; j < h; ++j)
+				setCoord(at + 8, az.frac[k]);
+				const int_t aa = perm[a] + az.cell[k];
+				const int_t ba = perm[b] + az.cell[k];
+				const double l1 = lerp(ax.fade[i], grad(at, 0, perm[aa]), grad(at, 1, perm[ba]));
+				const double l2 = lerp(ax.fade[i], grad(at, 4, perm[aa + 1]), grad(at, 5, perm[ba + 1]));
+				out[n++] += lerp(az.fade[k], l1, l2) * inv;
+			}
+		}
+	}
+
+	// func_76308_a on the FIELD_SIDE x FIELD_LEVELS x FIELD_SIDE density grid, for the levels set
+	// in need[column] only (bit y). Writes this octave's value to out (add false) or adds it.
+	//
+	// Same values as Java for every level written. Java computes the x, z and y terms again for
+	// each sample; each depends on one axis only, so here they are computed once per axis. Java's
+	// cache quirk is kept: the four x-lerped edges are computed at the first level of each run of
+	// equal Y cells and reused, with that level's y, by the rest of the run.
+	void populateField(double *out, bool add, const unsigned *need, double x0, double z0,
+		double sx, double sy, double sz, double inv) const
+	{
+		Axis<FIELD_SIDE> ax, az;
+		Axis<FIELD_LEVELS> ay;
+		ax.set(x0, sx, FIELD_SIDE, xCoord);
+		az.set(z0, sz, FIELD_SIDE, zCoord);
+		ay.set(0.0, sy, FIELD_LEVELS, yCoord);
+		int_t runStart[FIELD_LEVELS + 1];
+		unsigned runMask[FIELD_LEVELS];
+		int_t runs = 0;
+		for (int_t y = 0; y < FIELD_LEVELS; ++y)
+		{
+			if (y == 0 || ay.cell[y] != ay.cell[y - 1])
+			{
+				runStart[runs] = y;
+				runMask[runs++] = 0;
+			}
+			runMask[runs - 1] |= 1u << y;
+		}
+		runStart[runs] = FIELD_LEVELS;
+
+		double at[12];
+		for (int_t i = 0; i < FIELD_SIDE; ++i)
+		{
+			setCoord(at, ax.frac[i]);
+			const double u = ax.fade[i];
+			const unsigned char *pa = perm + perm[ax.cell[i]];
+			const unsigned char *pb = perm + perm[ax.cell[i] + 1];
+			for (int_t k = 0; k < FIELD_SIDE; ++k, out += FIELD_LEVELS)
+			{
+				const unsigned mask = need[i * FIELD_SIDE + k];
+				if (mask == 0)
+					continue;
+				setCoord(at + 8, az.frac[k]);
+				const double v = az.fade[k];
+				const unsigned char *pz = perm + az.cell[k];
+				for (int_t r = 0; r < runs; ++r)
 				{
-					double y = y0 + static_cast<double>(j) * sy + yCoord;
-					int_t yi = static_cast<int_t>(y);
-					if (y < static_cast<double>(yi))
-						--yi;
-					const int_t Y = yi & 0xFF;
-					y -= static_cast<double>(yi);
-					const double t = y * y * y * (y * (y * 6.0 - 15.0) + 10.0);
-					if (j == 0 || Y != lastY)
+					if ((mask & runMask[r]) == 0)
+						continue;
+					const int_t first = runStart[r];
+					setCoord(at + 4, ay.frac[first]);
+					const int_t Y = ay.cell[first];
+					const unsigned char *aa = pz + pa[Y];
+					const unsigned char *ab = pz + pa[Y + 1];
+					const unsigned char *ba = pz + pb[Y];
+					const unsigned char *bb = pz + pb[Y + 1];
+					const double l1 = lerp(u, grad(at, 0, aa[0]), grad(at, 1, ba[0]));
+					const double d1 = lerp(u, grad(at, 2, ab[0]), grad(at, 3, bb[0])) - l1;
+					const double l3 = lerp(u, grad(at, 4, aa[1]), grad(at, 5, ba[1]));
+					const double d3 = lerp(u, grad(at, 6, ab[1]), grad(at, 7, bb[1])) - l3;
+					for (int_t y = first; y < runStart[r + 1]; ++y)
 					{
-						lastY = Y;
-						const int_t a = perm[X] + Y;
-						aa = perm[a] + Z;
-						ab = perm[a + 1] + Z;
-						const int_t b = perm[X + 1] + Y;
-						ba = perm[b] + Z;
-						bb = perm[b + 1] + Z;
-						l1 = lerp(u, grad(perm[aa], x, y, z), grad(perm[ba], x - 1.0, y, z));
-						l2 = lerp(u, grad(perm[ab], x, y - 1.0, z), grad(perm[bb], x - 1.0, y - 1.0, z));
-						l3 = lerp(u, grad(perm[aa + 1], x, y, z - 1.0), grad(perm[ba + 1], x - 1.0, y, z - 1.0));
-						l4 = lerp(u, grad(perm[ab + 1], x, y - 1.0, z - 1.0), grad(perm[bb + 1], x - 1.0, y - 1.0, z - 1.0));
+						if ((mask & (1u << y)) == 0)
+							continue;
+						const double t = ay.fade[y];
+						const double m1 = l1 + t * d1;
+						const double m2 = l3 + t * d3;
+						const double value = (m1 + v * (m2 - m1)) * inv;
+						if (add)
+							out[y] += value;
+						else
+							out[y] = value;
 					}
-					const double m1 = lerp(t, l1, l2);
-					const double m2 = lerp(t, l3, l4);
-					out[n++] += lerp(v, m1, m2) * inv;
 				}
 			}
 		}
 	}
 
 private:
-	int_t perm[512];
+	static constexpr int_t MAX_SIDE = 16;
+
+	// Cell, fraction and fade curve of each sample along one axis.
+	template <int_t N>
+	struct Axis
+	{
+		int_t cell[N];
+		double frac[N];
+		double fade[N];
+		void set(double origin, double step, int_t count, double offset)
+		{
+			for (int_t i = 0; i < count; ++i)
+			{
+				double p = origin + static_cast<double>(i) * step + offset;
+				int_t c = static_cast<int_t>(p);
+				if (p < static_cast<double>(c))
+					--c;
+				p -= static_cast<double>(c);
+				cell[i] = c & 0xFF;
+				frac[i] = p;
+				fade[i] = p * p * p * (p * (p * 6.0 - 15.0) + 10.0);
+			}
+		}
+	};
+
+	static double grad(const double *at, int_t corner, int_t hash)
+	{
+		const int_t g = hash & 15;
+		return at[GRADS.a[corner][g]] + at[GRADS.b[corner][g]];
+	}
+
+	unsigned char perm[512]; // Java int[]; as bytes the 40 octaves of a chunk fit in the L2
 	double xCoord, yCoord, zCoord;
 };
 
@@ -199,15 +278,17 @@ public:
 		yo = rand.nextDouble() * 256.0;
 		zo = rand.nextDouble() * 256.0;
 		for (int_t i = 0; i < 256; ++i)
-			perm[i] = i;
+			perm[i] = static_cast<unsigned char>(i);
 		for (int_t i = 0; i < 256; ++i)
 		{
 			const int_t j = rand.nextInt(256 - i) + i;
-			const int_t t = perm[i];
+			const unsigned char t = perm[i];
 			perm[i] = perm[j];
 			perm[j] = t;
 			perm[i + 256] = perm[i];
 		}
+		for (int_t i = 0; i < 512; ++i)
+			gradOf[i] = static_cast<unsigned char>(perm[i] % 12);
 	}
 
 	double sample(double x, double z) const // func_151605_a
@@ -262,9 +343,9 @@ private:
 		const double z2 = z0 - 1.0 + 2.0 * g2;
 		const int_t ii = i & 0xFF;
 		const int_t jj = j & 0xFF;
-		const int_t gi0 = perm[ii + perm[jj]] % 12;
-		const int_t gi1 = perm[ii + i1 + perm[jj + j1]] % 12;
-		const int_t gi2 = perm[ii + 1 + perm[jj + 1]] % 12;
+		const int_t gi0 = gradOf[ii + perm[jj]];
+		const int_t gi1 = gradOf[ii + i1 + perm[jj + j1]];
+		const int_t gi2 = gradOf[ii + 1 + perm[jj + 1]];
 		// func_151604_a uses only the first two of the {x, y, z} gradient components.
 		auto dot = [&](int_t g, double a, double b) { return static_cast<double>(G[g][0]) * a + static_cast<double>(G[g][1]) * b; };
 		double n0, n1, n2;
@@ -280,7 +361,8 @@ private:
 		return 70.0 * (n0 + n1 + n2);
 	}
 
-	int_t perm[512];
+	unsigned char perm[512];
+	unsigned char gradOf[512]; // perm % 12, the division Java does per corner
 	double xo, yo, zo;
 };
 
@@ -296,36 +378,37 @@ Octaves::~Octaves()
 		delete n;
 }
 
-// NoiseGeneratorOctaves.generateNoiseOctaves (3D).
-void Octaves::generate(std::vector<double> &out, int_t x, int_t y, int_t z, int_t w, int_t h, int_t d,
-	double sx, double sy, double sz) const
+// NoiseGeneratorOctaves.generateNoiseOctaves: where the octave of frequency f starts on one axis.
+double Octaves::octaveOrigin(int_t at, double f, double scale)
 {
-	const std::size_t size = static_cast<std::size_t>(w) * h * d;
-	if (out.size() < size)
-		out.resize(size);
-	std::fill(out.begin(), out.end(), 0.0);
-	double f = 1.0;
-	for (ImprovedNoise *layer : layers)
-	{
-		double dx = static_cast<double>(x) * f * sx;
-		const double dy = static_cast<double>(y) * f * sy;
-		double dz = static_cast<double>(z) * f * sz;
-		long_t ix = floorLong(dx);
-		long_t iz = floorLong(dz);
-		dx -= static_cast<double>(ix);
-		dz -= static_cast<double>(iz);
-		ix %= 16777216LL;
-		iz %= 16777216LL;
-		dx += static_cast<double>(ix);
-		dz += static_cast<double>(iz);
-		layer->populate(out.data(), dx, dy, dz, w, h, d, sx * f, sy * f, sz * f, f);
-		f /= 2.0;
-	}
+	double d = static_cast<double>(at) * f * scale;
+	long_t i = floorLong(d);
+	d -= static_cast<double>(i);
+	i %= 16777216LL;
+	return d + static_cast<double>(i);
 }
 
 void Octaves::generate2D(std::vector<double> &out, int_t x, int_t z, int_t w, int_t d, double sx, double sz) const
 {
-	generate(out, x, 10, z, w, 1, d, sx, 1.0, sz);
+	const std::size_t size = static_cast<std::size_t>(w) * d;
+	if (out.size() < size)
+		out.resize(size);
+	std::fill(out.begin(), out.end(), 0.0);
+	double f = 1.0;
+	for (const ImprovedNoise *layer : layers)
+	{
+		layer->populate2D(out.data(), octaveOrigin(x, f, sx), octaveOrigin(z, f, sz), w, d, sx * f, sz * f, 1.0 / f);
+		f /= 2.0;
+	}
+}
+
+void Octaves::generateFieldOctave(int_t octave, double *out, bool add, const unsigned *need, int_t x, int_t z,
+	double sxz, double sy) const
+{
+	const double inv = static_cast<double>(1 << octave);
+	const double f = 1.0 / inv; // a power of two: exactly what Java gets by halving per octave
+	layers[static_cast<std::size_t>(octave)]->populateField(out, add, need, octaveOrigin(x, f, sxz),
+		octaveOrigin(z, f, sxz), sxz * f, sy * f, sxz * f, inv);
 }
 
 Perlin::Perlin(Random &rand, int_t octaves)
@@ -438,6 +521,11 @@ Generator::Generator(long_t seed)
 	{
 		const Biome1710::Info *info = Biome1710::get(id);
 		instanceTop[id] = info != nullptr ? info->topBlock : GRASS;
+		const char *cls = info != nullptr ? info->instanceClass : "";
+		surfaceKind[id] = std::strcmp(cls, "BiomeGenSavanna$Mutated") == 0 ? SURFACE_SAVANNA_M
+			: std::strcmp(cls, "BiomeGenMesa") == 0 ? SURFACE_MESA
+			: std::strcmp(cls, "BiomeGenHills") == 0 ? SURFACE_HILLS
+			: std::strcmp(cls, "BiomeGenTaiga") == 0 ? SURFACE_TAIGA : SURFACE_PLAIN;
 	}
 	carveBiomes = nullptr;
 
@@ -461,16 +549,31 @@ Generator::~Generator()
 }
 
 // ChunkProviderGenerate.func_147423_a (ChunkProviderGenerate.java:186-276) for y levels 0..16.
+//
+// Only the sign of the interpolated density reaches the world (stone or not), so most of the 40
+// octaves of most samples never matter. Java's density is blend(main1, main2) - falloff and every
+// octave is bounded, so a sample whose sign the remaining octaves cannot change is settled. A cell
+// with its 8 corners settled to the same sign is filled whole; the samples of every other cell get
+// all their octaves, added in Java's order, and come out bit for bit as Java's.
 void Generator::densityField(int_t x, int_t z, const int_t *biomes)
 {
-	constexpr int_t LEVELS = 17; // Java 33
-	noiseGen6->generate2D(depthNoise, x, z, 5, 5, 200.0, 200.0);
-	noiseSelect->generate(selectNoise, x, 0, z, 5, LEVELS, 5, 8.555150000000001, 4.277575000000001, 8.555150000000001);
-	noiseMain1->generate(main1Noise, x, 0, z, 5, LEVELS, 5, 684.412, 684.412, 684.412);
-	noiseMain2->generate(main2Noise, x, 0, z, 5, LEVELS, 5, 684.412, 684.412, 684.412);
-	if (field.size() < static_cast<std::size_t>(5 * 5 * LEVELS))
-		field.resize(5 * 5 * LEVELS);
+	constexpr int_t LEVELS = FIELD_LEVELS; // Java 33
+	constexpr int_t COLUMNS = FIELD_SIDE * FIELD_SIDE;
+	constexpr int_t HIGH_OCTAVES = 16 - LOW_OCTAVES;
+	constexpr double MAIN_SCALE = 684.412;
+	// One octave is within +-2: it is a weighted mean (fade curves, 0..1) of gradients +-a +-b with
+	// |a|, |b| <= 1, and the reused edges only change which y in 0..1 the gradient sees. Octave o is
+	// multiplied by 2^o and the sum divided by 512, so octaves 0..n-1 together stay within
+	// 2 * (2^n - 1) / 512. SLACK covers the rounding here and in the block interpolation; doubles
+	// of this size lose about 1e-12, many orders of magnitude less.
+	constexpr double SLACK = 0.0625;
+	constexpr double BOUND_ALL = 2.0 * 65535.0 / 512.0 + SLACK;
+	constexpr double BOUND_LOW = 2.0 * ((1 << LOW_OCTAVES) - 1) / 512.0 + SLACK;
 
+	noiseGen6->generate2D(depthNoise, x, z, 5, 5, 200.0, 200.0);
+	double falloffs[FIELD_SAMPLES];
+	signed char sign[FIELD_SAMPLES]; // +1 stone, -1 not stone, 0 not settled yet
+	unsigned need[COLUMNS];
 	int_t n3 = 0;
 	int_t n2 = 0;
 	for (int_t i = 0; i < 5; ++i)
@@ -523,23 +626,137 @@ void Generator::densityField(int_t x, int_t z, const int_t *biomes)
 			const double base = 8.5 + r * 4.0;
 			for (int_t y = 0; y < LEVELS; ++y)
 			{
-				double falloff = (static_cast<double>(y) - base) * 12.0 * 128.0 / 256.0 / v;
+				// Java: * 12.0 * 128.0 / 256.0 / v; the two powers of two are exact, hence * 0.5.
+				double falloff = (static_cast<double>(y) - base) * 12.0 * 0.5 / v;
 				if (falloff < 0.0)
 					falloff *= 4.0;
-				const double a = main1Noise[n3] / 512.0;
-				const double b = main2Noise[n3] / 512.0;
-				const double t = (selectNoise[n3] / 10.0 + 1.0) / 2.0;
-				// Java fades levels > 29 towards -10; they are above the 17 we compute.
-				field[n3] = denormalizeClamp(a, b, t) - falloff;
+				falloffs[n3] = falloff;
+				sign[n3] = falloff < -BOUND_ALL ? 1 : falloff > BOUND_ALL ? -1 : 0;
 				++n3;
 			}
+		}
+	unsettledCells(sign, need);
+
+	// The high octaves carry almost all of the amplitude and are the cheap ones (few Y cells).
+	// They are kept one by one because Java adds octave 0 first and the order of a sum matters.
+	for (int_t o = 0; o < HIGH_OCTAVES; ++o)
+	{
+		noiseMain1->generateFieldOctave(LOW_OCTAVES + o, high1[o], false, need, x, z, MAIN_SCALE, MAIN_SCALE);
+		noiseMain2->generateFieldOctave(LOW_OCTAVES + o, high2[o], false, need, x, z, MAIN_SCALE, MAIN_SCALE);
+	}
+	for (int_t c = 0; c < COLUMNS; ++c)
+		for (int_t y = 0; y < LEVELS; ++y)
+		{
+			const int_t n = c * LEVELS + y;
+			if (sign[n] != 0 || (need[c] & (1u << y)) == 0)
+				continue;
+			double a = 0.0, b = 0.0;
+			for (int_t o = 0; o < HIGH_OCTAVES; ++o)
+			{
+				a += high1[o][n];
+				b += high2[o][n];
+			}
+			a *= 0.001953125;
+			b *= 0.001953125;
+			// denormalizeClamp never leaves the interval between its two ends.
+			if ((a < b ? a : b) - BOUND_LOW > falloffs[n])
+				sign[n] = 1;
+			else if ((a < b ? b : a) + BOUND_LOW < falloffs[n])
+				sign[n] = -1;
+		}
+	unsettledCells(sign, need);
+
+	for (int_t o = 0; o < 8; ++o)
+		noiseSelect->generateFieldOctave(o, selectNoise, o != 0, need, x, z, 8.555150000000001, 4.277575000000001);
+	// denormalizeClamp returns one end alone when the selector is outside 0..1: such a sample does
+	// not need the other noise at all.
+	unsigned need1[COLUMNS], need2[COLUMNS];
+	for (int_t c = 0; c < COLUMNS; ++c)
+	{
+		need1[c] = need2[c] = 0;
+		for (int_t y = 0; y < LEVELS; ++y)
+		{
+			const unsigned bit = 1u << y;
+			if ((need[c] & bit) == 0)
+				continue;
+			double &t = selectNoise[c * LEVELS + y];
+			t = (t / 10.0 + 1.0) * 0.5; // Java / 2.0
+			if (!(t > 1.0))
+				need1[c] |= bit;
+			if (!(t < 0.0))
+				need2[c] |= bit;
+		}
+	}
+	for (int_t o = 0; o < LOW_OCTAVES; ++o)
+	{
+		noiseMain1->generateFieldOctave(o, main1Noise, o != 0, need1, x, z, MAIN_SCALE, MAIN_SCALE);
+		noiseMain2->generateFieldOctave(o, main2Noise, o != 0, need2, x, z, MAIN_SCALE, MAIN_SCALE);
+	}
+	for (int_t c = 0; c < COLUMNS; ++c)
+		for (int_t y = 0; y < LEVELS; ++y)
+		{
+			const unsigned bit = 1u << y;
+			if ((need[c] & bit) == 0)
+				continue;
+			const int_t n = c * LEVELS + y;
+			double a = 0.0, b = 0.0;
+			if (need1[c] & bit)
+			{
+				a = main1Noise[n];
+				for (int_t o = 0; o < HIGH_OCTAVES; ++o)
+					a += high1[o][n];
+				a *= 0.001953125; // Java / 512.0
+			}
+			if (need2[c] & bit)
+			{
+				b = main2Noise[n];
+				for (int_t o = 0; o < HIGH_OCTAVES; ++o)
+					b += high2[o][n];
+				b *= 0.001953125;
+			}
+			// Java fades levels > 29 towards -10; they are above the 17 we compute.
+			field[n] = denormalizeClamp(a, b, selectNoise[n]) - falloffs[n];
+		}
+}
+
+// Marks in cellSign the cells whose 8 corners are settled to the same sign (0 for the rest), and
+// in need the levels of each column that touch a cell of the rest.
+void Generator::unsettledCells(const signed char *sign, unsigned *need)
+{
+	std::fill(need, need + FIELD_SIDE * FIELD_SIDE, 0u);
+	for (int_t cx = 0; cx < FIELD_SIDE - 1; ++cx)
+		for (int_t cz = 0; cz < FIELD_SIDE - 1; ++cz)
+		{
+			const int_t c = cx * FIELD_SIDE + cz;
+			const signed char *s00 = sign + c * FIELD_LEVELS;
+			const signed char *s01 = s00 + FIELD_LEVELS;
+			const signed char *s10 = s00 + FIELD_SIDE * FIELD_LEVELS;
+			const signed char *s11 = s10 + FIELD_LEVELS;
+			signed char *cells = cellSign[cx * (FIELD_SIDE - 1) + cz];
+			unsigned levels = 0;
+			for (int_t y = 0; y < FIELD_LEVELS - 1; ++y)
+			{
+				const signed char s = s00[y];
+				if (s != 0 && s01[y] == s && s10[y] == s && s11[y] == s &&
+					s00[y + 1] == s && s01[y + 1] == s && s10[y + 1] == s && s11[y + 1] == s)
+					cells[y] = s;
+				else
+				{
+					cells[y] = 0;
+					levels |= 3u << y;
+				}
+			}
+			need[c] |= levels;
+			need[c + 1] |= levels;
+			need[c + FIELD_SIDE] |= levels;
+			need[c + FIELD_SIDE + 1] |= levels;
 		}
 }
 
 // ChunkProviderGenerate.func_147424_a (ChunkProviderGenerate.java:76-139), 16 cells of 8 instead of 32.
 void Generator::generateTerrain(int_t chunkX, int_t chunkZ, const int_t *biomes10x10, byte_t *blocks)
 {
-	constexpr int_t LEVELS = 17;
+	constexpr int_t LEVELS = FIELD_LEVELS;
 	constexpr int_t SEA = 63;
 	densityField(chunkX * 4, chunkZ * 4, biomes10x10);
 	for (int_t cx = 0; cx < 4; ++cx)
@@ -554,6 +771,19 @@ void Generator::generateTerrain(int_t chunkX, int_t chunkZ, const int_t *biomes1
 			const int_t c11 = (i1 + cz + 1) * LEVELS;
 			for (int_t cy = 0; cy < LEVELS - 1; ++cy)
 			{
+				const signed char settled = cellSign[cx * (FIELD_SIDE - 1) + cz][cy];
+				if (settled != 0)
+				{
+					// 8 corners on one side of zero: so is everything interpolated between them.
+					for (int_t bx = cx * 4; bx < cx * 4 + 4; ++bx)
+						for (int_t bz = cz * 4; bz < cz * 4 + 4; ++bz)
+						{
+							byte_t *cell = blocks + ((bx << 11) | (bz << 7) | (cy * 8));
+							for (int_t sy = 0; sy < 8; ++sy)
+								cell[sy] = static_cast<byte_t>(settled > 0 ? STONE : cy * 8 + sy < SEA ? WATER : AIR);
+						}
+					continue;
+				}
 				const double step = 0.125;
 				double d00 = field[c00 + cy];
 				double d01 = field[c01 + cy];
@@ -617,9 +847,7 @@ void Generator::replaceBlocksForBiome(int_t chunkX, int_t chunkZ, Random &rand, 
 			const int_t x = chunkX * 16 + a;
 			const int_t z = chunkZ * 16 + b;
 			const Biome1710::Info *info = Biome1710::get(biome);
-			const char *cls = info->instanceClass;
-
-			if (std::strcmp(cls, "BiomeGenSavanna$Mutated") == 0)
+			if (surfaceKind[biome] == SURFACE_SAVANNA_M)
 			{
 				// BiomeGenSavanna$Mutated.genTerrainBlocks
 				int_t top = GRASS, topMeta = 0, filler = DIRT;
@@ -634,15 +862,14 @@ void Generator::replaceBlocksForBiome(int_t chunkX, int_t chunkZ, Random &rand, 
 			{
 				biome = info->base;
 				info = Biome1710::get(biome);
-				cls = info->instanceClass;
 			}
-			if (std::strcmp(cls, "BiomeGenMesa") == 0)
+			if (surfaceKind[biome] == SURFACE_MESA)
 			{
 				genMesaTerrain(biome, rand, blocks, metadata, x, z, noise);
 				continue;
 			}
 			int_t top = info->topBlock, topMeta = info->topMeta, filler = info->fillerBlock;
-			if (std::strcmp(cls, "BiomeGenHills") == 0)
+			if (surfaceKind[biome] == SURFACE_HILLS)
 			{
 				// BiomeGenHills: field_150638_aH is 0 for Extreme Hills, 1 for the edge and the plus
 				// (constructor flag), 2 for the M variants (mutateHills).
@@ -652,7 +879,7 @@ void Generator::replaceBlocksForBiome(int_t chunkX, int_t chunkZ, Random &rand, 
 				else if (noise > 1.0 && mode != 1) { top = STONE; filler = STONE; }
 				instanceTop[biome] = top;
 			}
-			else if (std::strcmp(cls, "BiomeGenTaiga") == 0)
+			else if (surfaceKind[biome] == SURFACE_TAIGA)
 			{
 				// BiomeGenTaiga: field_150644_aH 1 (Mega Taiga) and 2 (Mega Spruce Taiga) get podzol.
 				const bool mega = biome == Biome1710::MEGA_TAIGA || biome == Biome1710::MEGA_TAIGA_HILLS ||
@@ -683,17 +910,24 @@ void Generator::genBiomeTerrain(int_t biome, Random &rand, byte_t *blocks, byte_
 	const int_t depth = static_cast<int_t>(noise / 3.0 + 3.0 + rand.nextDouble() * 0.25);
 	const int_t lx = x & 15;
 	const int_t lz = z & 15;
-	// Java walks y 255..128 too: all air in the 128-high buffer, but each step draws the bedrock
-	// nextInt(5), so draw them to keep the chunk Random in step.
-	for (int_t y = 255; y >= HEIGHT; --y)
-		rand.nextInt(5);
+	// Java draws the bedrock nextInt(5) at every y from 255 down, but the result can only matter
+	// at y <= 4 (it is at most 4). Above that the draws are counted in owed and made together,
+	// before the next draw whose value is used, so the chunk Random stays in step.
+	int_t owed = 256 - HEIGHT;
 	for (int_t y = HEIGHT - 1; y >= 0; --y)
 	{
 		const int_t idx = (lz * 16 + lx) * HEIGHT + y;
-		if (y <= 0 + rand.nextInt(5))
+		if (y > 4)
+			++owed;
+		else
 		{
-			blocks[idx] = static_cast<byte_t>(BEDROCK);
-			continue;
+			rand.skipNextInt5(owed);
+			owed = 0;
+			if (y <= 0 + rand.nextInt(5))
+			{
+				blocks[idx] = static_cast<byte_t>(BEDROCK);
+				continue;
+			}
 		}
 		const int_t block = blocks[idx] & 0xFF; // ids above 127 are stored wrapped in the signed buffer
 		if (block == AIR)
@@ -749,6 +983,8 @@ void Generator::genBiomeTerrain(int_t biome, Random &rand, byte_t *blocks, byte_
 				blocks[idx] = static_cast<byte_t>(filler);
 				if (run == 0 && filler == SAND)
 				{
+					rand.skipNextInt5(owed);
+					owed = 0;
 					run = rand.nextInt(4) + std::max(0, y - 63);
 					filler = SANDSTONE;
 				}
@@ -758,11 +994,10 @@ void Generator::genBiomeTerrain(int_t biome, Random &rand, byte_t *blocks, byte_
 }
 
 // BiomeGenMesa.func_150618_d: Java samples the band noise at (x, x), not (x, z).
-byte_t Generator::mesaBand(int_t x, int_t y, int_t) const
+int_t Generator::mesaBandShift(int_t x) const
 {
 	const double v = mesaBandNoise->sample(static_cast<double>(x) * 1.0 / 512.0, static_cast<double>(x) * 1.0 / 512.0) * 2.0;
-	const int_t shift = static_cast<int_t>(std::floor(v + 0.5)); // Math.round
-	return mesaBands[(y + shift + 64) % 64];
+	return static_cast<int_t>(std::floor(v + 0.5)); // Math.round
 }
 
 // BiomeGenMesa.genTerrainBlocks.
@@ -802,22 +1037,38 @@ void Generator::genMesaTerrain(int_t biome, Random &rand, byte_t *blocks, byte_t
 	bool sandTop = false;
 	const int_t spikeTop = static_cast<int_t>(spike);
 
-	for (int_t y = 255; y >= 0; --y)
-	{
-		if (y >= HEIGHT)
+	// The noise that shifts the bands only depends on x: one sample for the column, if any block
+	// of it needs a band.
+	bool haveShift = false;
+	int_t shift = 0;
+	auto band = [&](int_t y) -> byte_t {
+		if (!haveShift)
 		{
-			// Air above the buffer; (int)spike <= 128, so the stone fill cannot reach here.
-			rand.nextInt(5);
-			run = -1;
-			continue;
+			shift = mesaBandShift(x);
+			haveShift = true;
 		}
+		return mesaBands[(y + shift + 64) % 64];
+	};
+
+	// Air above the buffer; (int)spike <= 128, so the stone fill cannot reach there. The bedrock
+	// draws are owed as in genBiomeTerrain.
+	int_t owed = 256 - HEIGHT;
+	for (int_t y = HEIGHT - 1; y >= 0; --y)
+	{
 		const int_t idx = (lz * 16 + lx) * HEIGHT + y;
 		if ((blocks[idx] & 0xFF) == AIR && y < spikeTop)
 			blocks[idx] = static_cast<byte_t>(STONE);
-		if (y <= 0 + rand.nextInt(5))
+		if (y > 4)
+			++owed;
+		else
 		{
-			blocks[idx] = static_cast<byte_t>(BEDROCK);
-			continue;
+			rand.skipNextInt5(owed);
+			owed = 0;
+			if (y <= 0 + rand.nextInt(5))
+			{
+				blocks[idx] = static_cast<byte_t>(BEDROCK);
+				continue;
+			}
 		}
 		const int_t block = blocks[idx] & 0xFF; // ids above 127 are stored wrapped in the signed buffer
 		if (block == AIR)
@@ -858,7 +1109,7 @@ void Generator::genMesaTerrain(int_t biome, Random &rand, byte_t *blocks, byte_t
 						if (y < 64 || y > 127)
 							color = 1;
 						else if (!cosPositive)
-							color = mesaBand(x, y, z);
+							color = band(y);
 						if (color < 16)
 						{
 							blocks[idx] = static_cast<byte_t>(STAINED_CLAY);
@@ -891,7 +1142,7 @@ void Generator::genMesaTerrain(int_t biome, Random &rand, byte_t *blocks, byte_t
 				}
 				else
 				{
-					const byte_t color = mesaBand(x, y, z);
+					const byte_t color = band(y);
 					if (color < 16)
 					{
 						blocks[idx] = static_cast<byte_t>(STAINED_CLAY);
@@ -926,6 +1177,24 @@ inline long_t mulWrap(long_t a, long_t b) // Java long multiply (wraps)
 }
 
 constexpr float PI_F = 3.14159265358979323846f; // (float) Math.PI
+
+template <typename Path>
+inline void growPath(Path &path, double x, double z)
+{
+	path.minX = std::min(path.minX, x);
+	path.maxX = std::max(path.maxX, x);
+	path.minZ = std::min(path.minZ, z);
+	path.maxZ = std::max(path.maxZ, z);
+}
+
+// False when a carving step at (dx, dz) from the chunk centre is too far to touch the chunk for any
+// half width up to 1.5 + width, the most the sine below can give: the exact test after it would
+// reject the step too, so its sine and division can be skipped.
+inline bool stepMayTouch(double dx, double dz, float width)
+{
+	const double reach = 16.0 + 2.0 * (1.5 + static_cast<double>(width)) + 0.125;
+	return dx <= reach && dx >= -reach && dz <= reach && dz >= -reach;
+}
 }
 
 void Generator::carve(int_t chunkX, int_t chunkZ, const int_t *biomes16x16, byte_t *blocks)
@@ -972,6 +1241,45 @@ bool Generator::carveRange(int_t chunkX, int_t chunkZ, const int_t *biomes16x16,
 	return true;
 }
 
+// Whether the tunnel can change the chunk. walk(path) runs the whole tunnel without carving and
+// grows path to every position it takes; it is only called when the box is not in the cache.
+template <typename Walk>
+bool Generator::tunnelReaches(int_t srcX, int_t srcZ, short ordinal, int_t chunkX, int_t chunkZ, float width, Walk walk)
+{
+	const std::uint32_t mixed = (static_cast<std::uint32_t>(srcX) * 0x9E3779B1u ^ static_cast<std::uint32_t>(srcZ) * 0x85EBCA6Bu)
+		+ static_cast<std::uint32_t>(ordinal) * 0xC2B2AE35u;
+	TunnelReach *set = reachCache[(mixed >> 16) & (REACH_SETS - 1)];
+	TunnelReach *entry = nullptr;
+	for (int_t way = 0; way < 2; ++way)
+	{
+		if (set[way].ordinal == ordinal && set[way].srcX == srcX && set[way].srcZ == srcZ)
+			entry = &set[way];
+	}
+	const int_t cornerX = srcX * 16;
+	const int_t cornerZ = srcZ * 16;
+	if (entry == nullptr)
+	{
+		TunnelPath path = {1e30, -1e30, 1e30, -1e30};
+		walk(&path);
+		// A step only carves within 16 + 2 * half width of the chunk centre, and the half width is
+		// at most 1.5 + width (branches are narrower than their tunnel). The extra 2 covers the
+		// truncations to short and the rounding.
+		const double margin = 16.0 + 2.0 * (1.5 + static_cast<double>(width)) + 2.0;
+		set[1] = set[0];
+		entry = &set[0];
+		entry->srcX = srcX;
+		entry->srcZ = srcZ;
+		entry->ordinal = ordinal;
+		entry->minX = static_cast<short>(path.minX - margin - static_cast<double>(cornerX));
+		entry->maxX = static_cast<short>(path.maxX + margin - static_cast<double>(cornerX));
+		entry->minZ = static_cast<short>(path.minZ - margin - static_cast<double>(cornerZ));
+		entry->maxZ = static_cast<short>(path.maxZ + margin - static_cast<double>(cornerZ));
+	}
+	const int_t cx = chunkX * 16 + 8 - cornerX;
+	const int_t cz = chunkZ * 16 + 8 - cornerZ;
+	return cx >= entry->minX && cx <= entry->maxX && cz >= entry->minZ && cz <= entry->maxZ;
+}
+
 // MapGenCaves.func_151538_a. Java evaluates nested calls inside out and arguments left to
 // right; every draw below is its own statement to keep that order in C++.
 void Generator::caveSource(Random &rand, int_t srcX, int_t srcZ, int_t chunkX, int_t chunkZ, byte_t *blocks)
@@ -981,6 +1289,7 @@ void Generator::caveSource(Random &rand, int_t srcX, int_t srcZ, int_t chunkX, i
 	int_t count = rand.nextInt(r2);
 	if (rand.nextInt(7) != 0)
 		count = 0;
+	short ordinal = 0;
 	for (int_t n = 0; n < count; ++n)
 	{
 		const double x = static_cast<double>(srcX * 16 + rand.nextInt(16));
@@ -993,7 +1302,11 @@ void Generator::caveSource(Random &rand, int_t srcX, int_t srcZ, int_t chunkX, i
 			// func_151542_a: a large room, width 1 + nextFloat * 6.
 			const long_t seed = rand.nextLong();
 			const float width = rf(1.0f + rf(rand.nextFloat() * 6.0f));
-			caveNode(seed, chunkX, chunkZ, blocks, x, y, z, width, 0.0f, 0.0f, -1, -1, 0.5);
+			const auto walk = [&](TunnelPath *path) {
+				caveNode(seed, chunkX, chunkZ, blocks, x, y, z, width, 0.0f, 0.0f, -1, -1, 0.5, path);
+			};
+			if (tunnelReaches(srcX, srcZ, ordinal++, chunkX, chunkZ, width, walk))
+				walk(nullptr);
 			tunnels += rand.nextInt(4);
 		}
 		for (int_t t = 0; t < tunnels; ++t)
@@ -1009,14 +1322,18 @@ void Generator::caveSource(Random &rand, int_t srcX, int_t srcZ, int_t chunkX, i
 				width = rf(width * rf(rf(rf(f1 * f2) * 3.0f) + 1.0f));
 			}
 			const long_t seed = rand.nextLong();
-			caveNode(seed, chunkX, chunkZ, blocks, x, y, z, width, yaw, pitch, 0, 0, 1.0);
+			const auto walk = [&](TunnelPath *path) {
+				caveNode(seed, chunkX, chunkZ, blocks, x, y, z, width, yaw, pitch, 0, 0, 1.0, path);
+			};
+			if (tunnelReaches(srcX, srcZ, ordinal++, chunkX, chunkZ, width, walk))
+				walk(nullptr);
 		}
 	}
 }
 
 // MapGenCaves.func_151541_a.
 void Generator::caveNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *blocks, double x, double y, double z,
-	float width, float yaw, float pitch, int_t step, int_t steps, double vscale)
+	float width, float yaw, float pitch, int_t step, int_t steps, double vscale, TunnelPath *path)
 {
 	const double cx = static_cast<double>(chunkX * 16 + 8);
 	const double cz = static_cast<double>(chunkZ * 16 + 8);
@@ -1037,14 +1354,13 @@ void Generator::caveNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *blocks
 	const int_t branchAt = rand.nextInt(steps / 2) + steps / 4;
 	for (const bool steep = rand.nextInt(6) == 0; step < steps; ++step)
 	{
-		const float angle = rf(rf(static_cast<float>(step) * PI_F) / static_cast<float>(steps));
-		const double hr = 1.5 + static_cast<double>(rf(rf(MathHelper::sin(angle) * width) * 1.0f));
-		const double vr = hr * vscale;
 		const float pc = MathHelper::cos(pitch);
 		const float ps = MathHelper::sin(pitch);
 		x += static_cast<double>(rf(MathHelper::cos(yaw) * pc));
 		y += static_cast<double>(ps);
 		z += static_cast<double>(rf(MathHelper::sin(yaw) * pc));
+		if (path != nullptr)
+			growPath(*path, x, z);
 		if (steep)
 			pitch = rf(pitch * 0.92f);
 		else
@@ -1069,13 +1385,13 @@ void Generator::caveNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *blocks
 		{
 			const long_t s1 = rand.nextLong();
 			const float w1 = rf(rf(rand.nextFloat() * 0.5f) + 0.5f);
-			caveNode(s1, chunkX, chunkZ, blocks, x, y, z, w1, rf(yaw - PI_F / 2.0f), rf(pitch / 3.0f), step, steps, 1.0);
+			caveNode(s1, chunkX, chunkZ, blocks, x, y, z, w1, rf(yaw - PI_F / 2.0f), rf(pitch / 3.0f), step, steps, 1.0, path);
 			const long_t s2 = rand.nextLong();
 			const float w2 = rf(rf(rand.nextFloat() * 0.5f) + 0.5f);
-			caveNode(s2, chunkX, chunkZ, blocks, x, y, z, w2, rf(yaw + PI_F / 2.0f), rf(pitch / 3.0f), step, steps, 1.0);
+			caveNode(s2, chunkX, chunkZ, blocks, x, y, z, w2, rf(yaw + PI_F / 2.0f), rf(pitch / 3.0f), step, steps, 1.0, path);
 			return;
 		}
-		if (room || rand.nextInt(4) != 0)
+		if ((room || rand.nextInt(4) != 0) && path == nullptr)
 		{
 			const double dx = x - cx;
 			const double dz = z - cz;
@@ -1083,6 +1399,11 @@ void Generator::caveNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *blocks
 			const double reach = static_cast<double>(rf(rf(width + 2.0f) + 16.0f));
 			if (dx * dx + dz * dz - left * left > reach * reach)
 				return;
+			if (!stepMayTouch(dx, dz, width))
+				continue;
+			const float angle = rf(rf(static_cast<float>(step) * PI_F) / static_cast<float>(steps));
+			const double hr = 1.5 + static_cast<double>(rf(rf(MathHelper::sin(angle) * width) * 1.0f));
+			const double vr = hr * vscale;
 			if (!(x < cx - 16.0 - hr * 2.0) && !(z < cz - 16.0 - hr * 2.0) && !(x > cx + 16.0 + hr * 2.0) && !(z > cz + 16.0 + hr * 2.0))
 			{
 				const bool carved = carveStep(chunkX, chunkZ, blocks, x, y, z, hr, vr, false, nullptr);
@@ -1107,16 +1428,20 @@ void Generator::ravineSource(Random &rand, int_t srcX, int_t srcZ, int_t chunkX,
 	const float w1 = rf(rand.nextFloat() * 2.0f);
 	const float width = rf(rf(w1 + rand.nextFloat()) * 2.0f);
 	const long_t seed = rand.nextLong();
-	ravineNode(seed, chunkX, chunkZ, blocks, x, y, z, width, yaw, pitch, 0, 0, 3.0);
+	const auto walk = [&](TunnelPath *path) {
+		ravineNode(seed, chunkX, chunkZ, blocks, x, y, z, width, yaw, pitch, 0, 0, 3.0, path);
+	};
+	if (tunnelReaches(srcX, srcZ, RAVINE_ORDINAL, chunkX, chunkZ, width, walk))
+		walk(nullptr);
 }
 
 // MapGenRavine.func_151540_a.
 void Generator::ravineNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *blocks, double x, double y, double z,
-	float width, float yaw, float pitch, int_t step, int_t steps, double vscale)
+	float width, float yaw, float pitch, int_t step, int_t steps, double vscale, TunnelPath *path)
 {
-	Random rand(seed);
 	const double cx = static_cast<double>(chunkX * 16 + 8);
 	const double cz = static_cast<double>(chunkZ * 16 + 8);
+	Random rand(seed);
 	float yawDelta = 0.0f;
 	float pitchDelta = 0.0f;
 	if (steps <= 0)
@@ -1144,16 +1469,15 @@ void Generator::ravineNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *bloc
 	}
 	for (; step < steps; ++step)
 	{
-		const float angle = rf(rf(static_cast<float>(step) * PI_F) / static_cast<float>(steps));
-		double hr = 1.5 + static_cast<double>(rf(rf(MathHelper::sin(angle) * width) * 1.0f));
-		double vr = hr * vscale;
-		hr *= static_cast<double>(rand.nextFloat()) * 0.25 + 0.75;
-		vr *= static_cast<double>(rand.nextFloat()) * 0.25 + 0.75;
+		const float hrScale = rand.nextFloat();
+		const float vrScale = rand.nextFloat();
 		const float pc = MathHelper::cos(pitch);
 		const float ps = MathHelper::sin(pitch);
 		x += static_cast<double>(rf(MathHelper::cos(yaw) * pc));
 		y += static_cast<double>(ps);
 		z += static_cast<double>(rf(MathHelper::sin(yaw) * pc));
+		if (path != nullptr)
+			growPath(*path, x, z);
 		pitch = rf(pitch * 0.7f);
 		pitch = rf(pitch + rf(pitchDelta * 0.05f));
 		yaw = rf(yaw + rf(yawDelta * 0.05f));
@@ -1171,7 +1495,7 @@ void Generator::ravineNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *bloc
 			const float c = rand.nextFloat();
 			yawDelta = rf(yawDelta + rf(rf(rf(a - b) * c) * 4.0f));
 		}
-		if (room || rand.nextInt(4) != 0)
+		if ((room || rand.nextInt(4) != 0) && path == nullptr)
 		{
 			const double dx = x - cx;
 			const double dz = z - cz;
@@ -1179,6 +1503,13 @@ void Generator::ravineNode(long_t seed, int_t chunkX, int_t chunkZ, byte_t *bloc
 			const double reach = static_cast<double>(rf(rf(width + 2.0f) + 16.0f));
 			if (dx * dx + dz * dz - left * left > reach * reach)
 				return;
+			if (!stepMayTouch(dx, dz, width))
+				continue;
+			const float angle = rf(rf(static_cast<float>(step) * PI_F) / static_cast<float>(steps));
+			double hr = 1.5 + static_cast<double>(rf(rf(MathHelper::sin(angle) * width) * 1.0f));
+			double vr = hr * vscale;
+			hr *= static_cast<double>(hrScale) * 0.25 + 0.75;
+			vr *= static_cast<double>(vrScale) * 0.25 + 0.75;
 			if (!(x < cx - 16.0 - hr * 2.0) && !(z < cz - 16.0 - hr * 2.0) && !(x > cx + 16.0 + hr * 2.0) && !(z > cz + 16.0 + hr * 2.0))
 			{
 				const bool carved = carveStep(chunkX, chunkZ, blocks, x, y, z, hr, vr, true, wall);
@@ -1229,6 +1560,17 @@ bool Generator::carveStep(int_t chunkX, int_t chunkZ, byte_t *blocks, double x, 
 	if (water)
 		return false;
 
+	// The height term is the same for every column. Levels whose block is above the buffer change
+	// nothing, so the scan starts below them.
+	const int_t yTop = std::min(y1 - 1, HEIGHT - 2);
+	double level[HEIGHT];
+	for (int_t yy = y0; yy <= yTop; ++yy)
+	{
+		const double ey = (static_cast<double>(yy) + 0.5 - y) / vr;
+		// Caves need ey > -0.7 too; no sum with 1.0 in it is below 1.0, so that marks the rest.
+		level[yy] = ravine ? ey * ey / 6.0 : ey > -0.7 ? ey * ey : 1.0;
+	}
+
 	for (int_t lx = x0; lx < x1; ++lx)
 	{
 		const double ex = (static_cast<double>(lx + chunkX * 16) + 0.5 - x) / hr;
@@ -1240,14 +1582,15 @@ bool Generator::carveStep(int_t chunkX, int_t chunkZ, byte_t *blocks, double x, 
 			{
 				// Java's index starts at y1 and steps down with the test height yy, so the block
 				// changed is always the one at yy + 1 (vanilla off-by-one, kept).
-				for (int_t yy = y1 - 1; yy >= y0; --yy)
+				const double exx = ex * ex;
+				const double ezz = ez * ez;
+				for (int_t yy = yTop; yy >= y0; --yy)
 				{
-					const double ey = (static_cast<double>(yy) + 0.5 - y) / vr;
 					const bool inside = ravine
-						? (ex * ex + ez * ez) * static_cast<double>(wall[yy]) + ey * ey / 6.0 < 1.0
-						: ey > -0.7 && ex * ex + ey * ey + ez * ez < 1.0;
+						? (exx + ezz) * static_cast<double>(wall[yy]) + level[yy] < 1.0
+						: exx + level[yy] + ezz < 1.0;
 					const int_t by = yy + 1;
-					if (inside && by < HEIGHT)
+					if (inside)
 					{
 						const int_t idx = (lx * 16 + lz) * HEIGHT + by;
 						const int_t b = blocks[idx] & 0xFF;
