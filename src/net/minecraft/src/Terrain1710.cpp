@@ -1571,19 +1571,26 @@ bool Generator::carveStep(int_t chunkX, int_t chunkZ, byte_t *blocks, double x, 
 		level[yy] = ravine ? ey * ey / 6.0 : ey > -0.7 ? ey * ey : 1.0;
 	}
 
+	// So is the z term for every row: a double division is 38 cycles on the Pentium III.
+	double rowZ[16];
+	for (int_t lz = z0; lz < z1; ++lz)
+	{
+		const double ez = (static_cast<double>(lz + chunkZ * 16) + 0.5 - z) / hr;
+		rowZ[lz] = ez * ez;
+	}
+
 	for (int_t lx = x0; lx < x1; ++lx)
 	{
 		const double ex = (static_cast<double>(lx + chunkX * 16) + 0.5 - x) / hr;
+		const double exx = ex * ex;
 		for (int_t lz = z0; lz < z1; ++lz)
 		{
-			const double ez = (static_cast<double>(lz + chunkZ * 16) + 0.5 - z) / hr;
+			const double ezz = rowZ[lz];
 			bool grass = false;
-			if (ex * ex + ez * ez < 1.0)
+			if (exx + ezz < 1.0)
 			{
 				// Java's index starts at y1 and steps down with the test height yy, so the block
 				// changed is always the one at yy + 1 (vanilla off-by-one, kept).
-				const double exx = ex * ex;
-				const double ezz = ez * ez;
 				for (int_t yy = yTop; yy >= y0; --yy)
 				{
 					const bool inside = ravine
