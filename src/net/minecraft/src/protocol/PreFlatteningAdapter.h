@@ -44,6 +44,11 @@ public:
 	// a player to that client, which then sends Vehicle Move.
 	int horseWire() const override { return targetProto_ <= 5 ? 1 : 2; }
 
+	// Java 1.7's entity metadata, attributes, float health and float speeds are Java 1.6.4's,
+	// so 1.7 goes through the 78 dialect nearly untouched. In the 61 one the metadata of every
+	// mob and player had to be dropped (sheep colour, babies, names, sneaking).
+	int wireDialect() const override { return targetProto_ <= 5 ? 78 : 61; }
+
 private:
 	enum class Stage
 	{
@@ -110,10 +115,11 @@ private:
 	                   double z, int8_t yaw, int8_t pitch);
 	void relMove19(int32_t eid, int16_t dx, int16_t dy, int16_t dz, bool look, int8_t yaw, int8_t pitch);
 	// Horse metadata -> Java 1.6.4 EntityHorse watcher (terminator included).
-	bool convertHorseMeta17(ByteCursorRef c, HorseState &h, std::vector<uint8_t> &out);
+	// 1.7 metadata of any entity (h: horse state to track, or null) -> 78 dialect.
+	bool convertMeta17(ByteCursorRef c, HorseState *h, std::vector<uint8_t> &out);
 	bool convertHorseMeta19(ByteCursorRef c, HorseState &h, std::vector<uint8_t> &out);
-	// Entity Properties of a horse -> Java 1.6.4 Packet44 (is17: 1.7 short modifier count).
-	void pushHorseAttributes(ByteCursorRef c, bool is17);
+	// Entity Properties -> Java 1.6.4 Packet44: any entity on 1.7 (is17), horses on 1.9+.
+	void pushAttributes(ByteCursorRef c, bool is17);
 	bool pushHorseWindow(uint8_t wid, uint8_t slots, int32_t horseId);
 	void pushKick(const std::string &msg);
 	bool convertChunkSections17(uint16_t bitmask, uint16_t addMask, const uint8_t *data,

@@ -196,11 +196,14 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 		socketOutputStream->exceptions(std::ios::badbit | std::ios::failbit);
 	}
 
-	// Wire dialect for the Packet classes: native 1.6.4 talks 78, native 1.5.2 and every
-	// translator/adapter talk 61 bytes (see Packet::wireProtocol). Set before the network
+	// Wire dialect for the Packet classes: native 1.6.4 talks 78, native 1.5.2 and the
+	// translators talk 61 bytes (see Packet::wireProtocol), except the 1.7 adapter, which
+	// asks for 78 (IProtocolAdapter::wireDialect). Set before the network
 	// threads start and before ThreadConnectToServer queues the first packet.
 	Packet::setWireProtocol(
-	    protocolVersion == protocol::kNativeProtocol ? protocol::kNativeProtocol : protocol::kNative152Protocol);
+	    protocolVersion == protocol::kNativeProtocol ? protocol::kNativeProtocol
+	    : protocolAdapter_ != nullptr                ? protocolAdapter_->wireDialect()
+	                                                 : protocol::kNative152Protocol);
 	// The 1.12.2 translator and the Java adapters that know horses add the 78 horse fields
 	// on top of 61 (Packet::hasHorseWire); native servers, Bedrock and pre-Netty do not.
 	{
