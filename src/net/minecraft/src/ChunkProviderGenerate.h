@@ -38,15 +38,6 @@ public:
 	                      bool isolatedBiomeSource = false);
 	~ChunkProviderGenerate() override;
 
-#if !PLATFORM_USE_HEIGHTMAP_TERRAIN
-	void generateTerrain(int_t i, int_t j, byte_t *abyte0, BiomeGenBase **abiomegenbase, const biome_noise_real_t *ad);
-#else
-	// Cheap all-float 2D heightmap terrain path for weak consoles.  Drop-in
-	// replacement for generateTerrain(); see ChunkProviderGenerateLite.cpp.
-	void generateTerrainHeightmap(int_t i, int_t j, byte_t *abyte0);
-	void replaceBlocksForBiomeHeightmap(byte_t *blocks, BiomeGenBase **biomes);
-#endif
-	void replaceBlocksForBiome(int_t i, int_t j, byte_t *abyte0, BiomeGenBase **abiomegenbase);
 
 	Chunk *prepareChunk(int_t i, int_t j) override;
 	bool generateAsyncChunkData(int_t chunkX, int_t chunkZ, std::vector<byte_t> &data);
@@ -80,12 +71,6 @@ public:
 #endif
 
 private:
-#if !PLATFORM_USE_HEIGHTMAP_TERRAIN
-	TerrainNoiseBuffer &initializeNoiseField(TerrainNoiseBuffer &ad, int_t i, int_t j, int_t k,
-	                                            int_t l, int_t i1, int_t j1);
-	TerrainNoiseBuffer &generateNoiseField(TerrainNoiseBuffer &ad, int_t i, int_t j, int_t k,
-	                                        int_t l, int_t i1, int_t j1); // compatibility alias
-#endif
 
 	void seedChunkGeneration(int_t chunkX, int_t chunkZ);
 	// Java 1.7.10 shape + surface into blocks/metadata (32768 each, x << 11 | z << 7 | y);
@@ -125,26 +110,10 @@ private:
 	void finishGeneratedChunkLighting(Chunk *chunk);
 	WorldChunkManager *generationWorldChunkManager() const;
 
-	// C++ constructs members in declaration order. Keep the Java RNG/noise order:
-	// every NoiseGeneratorOctaves constructor consumes rand immediately.
+	// The 1.6.4 density/surface octaves (field_912_k..mobSpawnerNoise, ~160 KB of permutation
+	// tables per provider, twice with the async thread's) and the 1.6.4 cave/ravine carvers are
+	// gone: Terrain1710 builds its own 1.7.10 noises from the seed. rand only drives populate.
 	Random rand;
-#if !PLATFORM_USE_HEIGHTMAP_TERRAIN
-	// Only initializeNoiseField() and replaceBlocksForBiome() read these. The
-	// heightmap path samples its own 2D noise and derives stoneNoise from it, so
-	// on that profile the seven generators (64 permutation tables, ~17k Random
-	// draws per world open) would be built and never touched.
-	NoiseGeneratorOctaves field_912_k;
-	NoiseGeneratorOctaves field_911_l;
-	NoiseGeneratorOctaves field_910_m;
-	NoiseGeneratorOctaves field_909_n;
-
-public:
-	NoiseGeneratorOctaves field_922_a;
-	NoiseGeneratorOctaves field_921_b;
-	NoiseGeneratorOctaves mobSpawnerNoise;
-
-private:
-#endif
 	World *worldObj;
 	std::unique_ptr<WorldChunkManager> isolatedWorldChunkManager;
 	bool mapFeaturesEnabled;
@@ -159,11 +128,7 @@ private:
 	// to the carvers (dirt under carved grass takes the biome's top block).
 	int_t terrainBiomes1710[256];
 
-	TerrainNoiseBuffer field_4180_q;
-	TerrainNoiseBuffer stoneNoise;
 
-	MapGenBase *caveGenerator;
-	MapGenBase *ravineGenerator;
 	MapGenMineshaft *mineshaftGenerator;
 	MapGenVillage *villageGenerator;
 	MapGenStronghold *strongholdGenerator;
@@ -179,18 +144,7 @@ private:
 	byte_t liteTerrainHeight[256] = {};
 #endif
 
-	TerrainNoiseBuffer field_4185_d;
-	TerrainNoiseBuffer field_4184_e;
-	TerrainNoiseBuffer field_4183_f;
-	TerrainNoiseBuffer field_4182_g;
-	TerrainNoiseBuffer field_4181_h;
-	std::vector<float> biomeWeights;
-#if PLATFORM_FAST_BIOME_BLEND
-	std::vector<float> biomeInverseHeightDenominators;
-#endif
-	int_t field_914_i[32][32];
 
-	BiomeNoiseBuffer generatedTemperatures;
 
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
 	enum class GenerationStage
