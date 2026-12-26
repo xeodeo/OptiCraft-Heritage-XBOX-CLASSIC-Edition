@@ -24,6 +24,7 @@
 #include <cstdio>
 #if XBOX_AUTOPILOT
 #include "PlayerControllerCreative.h"
+#include "platform/Diagnostics.h"
 #include "WorldSettings.h"
 #include "WorldType.h"
 #include "java/Random.h"
@@ -179,6 +180,49 @@ void GuiMainMenu::updateScreen()
 {
     ++panoramaTimer;
 #if XBOX_AUTOPILOT
+    // Test builds: D:\autocycle.txt ("cycles worldSeconds") creates a world, quits
+    // to this menu after worldSeconds and creates the next, so the free memory at
+    // the menu can be compared world after world (buzon 239: the 1.7.10 console
+    // could not create a second world). Each round waits 15 s here first so the
+    // menu's freeKB is logged after the old world has been deleted.
+    {
+        extern int g_autocycleLeft, g_autocycleWorldTicks, g_autocycleRound;
+        static bool cycleRead = false;
+        if (!cycleRead)
+        {
+            cycleRead = true;
+            if (FILE *f = std::fopen("D:\\autocycle.txt", "r"))
+            {
+                int cycles = 0, seconds = 0;
+                if (std::fscanf(f, "%d %d", &cycles, &seconds) == 2 && cycles > 0 && seconds > 0)
+                {
+                    g_autocycleLeft = cycles;
+                    g_autocycleWorldTicks = seconds * 20;
+                }
+                std::fclose(f);
+            }
+        }
+        if (g_autocycleWorldTicks > 0 && panoramaTimer == 300 && mc != nullptr)
+        {
+            MC_LOG_INFO("memory", "autocycle menu round=%d free=%ldKB\n", g_autocycleRound,
+                        platformHeapFreeKb());
+            if (g_autocycleLeft <= 0)
+                return;
+            --g_autocycleLeft;
+            ++g_autocycleRound;
+            Random random;
+            char folder[32];
+            std::snprintf(folder, sizeof(folder), "cyc%08x", static_cast<unsigned>(random.nextInt()));
+            delete mc->playerController;
+            mc->playerController = new PlayerControllerCreative(mc);
+            WorldSettings settings(20261008LL + g_autocycleRound, 1, true, false, WorldType::DEFAULT, 0);
+            mc->startWorld(folder, folder, &settings);
+            mc->displayGuiScreen(nullptr);
+            return;
+        }
+        if (g_autocycleWorldTicks > 0)
+            return;
+    }
     // Test builds: D:\autoconnect.txt ("host port version") joins a server
     // straight from the title screen, so multiplayer runs unattended in xemu.
     static bool autoConnectTried = false;

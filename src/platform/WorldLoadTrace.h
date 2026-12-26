@@ -59,6 +59,10 @@ void popTo(int target);
 // first load and after a clean one.
 const char* currentStage();
 
+// The stage path an exception was thrown from during the last load (copied
+// before the unwinding Scopes popped it), then cleared. Empty if none.
+const char* takeFailedStage();
+
 // Milliseconds since beginLoad(), or 0 when no load is in progress.
 long elapsedMs();
 
