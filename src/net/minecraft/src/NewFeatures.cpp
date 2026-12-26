@@ -170,7 +170,14 @@ int java164ForKey(const char *key)
 std::uint16_t remapPackedToJava164(std::uint16_t packed)
 {
     const int java = NewFeatures::java164Replacement(packed >> 4);
-    return java >= 0 ? static_cast<std::uint16_t>(java) : packed;
+    if (java < 0)
+        return packed;
+    // Acacia/dark oak stairs: the table's metadata is the facing and the upside
+    // down bit. Dropping it turned every one of them to face east on any server
+    // from 1.7 to 26.x (remapSectionToJava164 keeps it for saved chunks).
+    if ((java >> 4) == 163 || (java >> 4) == 164)
+        return static_cast<std::uint16_t>((java & ~0xf) | (packed & 0xf));
+    return static_cast<std::uint16_t>(java);
 }
 
 inline int defIndexToBlockId(int defIndex)
@@ -658,6 +665,7 @@ void registerBlocks()
     s_xrayTableBuilt = false;
     buildXrayTable();
     protocol::g_remapNativePacked = &remapPackedToJava164;
+    protocol::g_nativeStairItemBlock = &java164ForStairItem;
 }
 
 int java164ForStairItem(int itemId, int damage)

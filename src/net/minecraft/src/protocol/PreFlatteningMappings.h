@@ -31,6 +31,10 @@ extern bool (*g_nativeBlockExists)(int blockId);
 // registered there (NewFeatures::java164Replacement). Null = no change.
 extern uint16_t (*g_remapNativePacked)(uint16_t packed);
 
+// Optional hook on a NewFeatures stair display item (512..515 + variant): the Java block that
+// replaced it as (blockId << 4), or -1 (NewFeatures::java164ForStairItem). Null = no change.
+extern int (*g_nativeStairItemBlock)(int itemId, int damage);
+
 // O(1) lookup for pre-Flattening block ids 0..255 (plus native 512..923 passthrough).
 MappedBlock mapPreFlatteningBlock(uint16_t srcId, uint8_t srcMeta);
 

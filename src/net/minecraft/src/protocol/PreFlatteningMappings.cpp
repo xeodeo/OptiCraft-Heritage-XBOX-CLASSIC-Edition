@@ -724,6 +724,7 @@ uint8_t mapBiomeRaw(int32_t b)
 
 bool (*g_nativeBlockExists)(int blockId) = nullptr;
 uint16_t (*g_remapNativePacked)(uint16_t packed) = nullptr;
+int (*g_nativeStairItemBlock)(int itemId, int damage) = nullptr;
 
 namespace
 {
