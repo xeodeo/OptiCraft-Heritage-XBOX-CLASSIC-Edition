@@ -538,9 +538,26 @@ void EntityRenderer::updateLightmap()
         const float gammaR = 1.0f - gammaInvR * gammaInvR * gammaInvR * gammaInvR;
         const float gammaG = 1.0f - gammaInvG * gammaInvG * gammaInvG * gammaInvG;
         const float gammaB = 1.0f - gammaInvB * gammaInvB * gammaInvB * gammaInvB;
-        red = red * (1.0f - gamma) + gammaR * gamma;
-        green = green * (1.0f - gamma) + gammaG * gamma;
-        blue = blue * (1.0f - gamma) + gammaB * gamma;
+#if PLATFORM_XBOX
+        if (shaderLight)
+        {
+            // Java's Brightness curve lifts each channel on its own, so the weak ones catch up and
+            // the orange of a torch or the blue of the night fades to grey (seen in xemu 26-12).
+            // Lift the strongest channel by the same curve and keep the other two in proportion.
+            const float peak = std::max(red, std::max(green, blue));
+            const float lifted = std::max(gammaR, std::max(gammaG, gammaB));
+            const float scale = peak > 0.0f ? (peak * (1.0f - gamma) + lifted * gamma) / peak : 1.0f;
+            red *= scale;
+            green *= scale;
+            blue *= scale;
+        }
+        else
+#endif
+        {
+            red = red * (1.0f - gamma) + gammaR * gamma;
+            green = green * (1.0f - gamma) + gammaG * gamma;
+            blue = blue * (1.0f - gamma) + gammaB * gamma;
+        }
 
         red = red * 0.96f + 0.03f;
         green = green * 0.96f + 0.03f;
@@ -664,6 +681,61 @@ void EntityRenderer::updateRenderer()
         }
         if (s_cycle == 1 && mc->theWorld != nullptr && rendererUpdateCount > 0 && rendererUpdateCount % 300 == 0)
             activateNextShader();
+        // D:\shaderab.txt: the Shaders light side by side. A hut with torches in front of the player,
+        // then noon, sunset and midnight with the option off and on, 12 s each (one log line per
+        // step, so the host knows when to take the picture). After that it flies over new terrain.
+        static int s_shaderAb = -1;
+        if (s_shaderAb < 0)
+        {
+            FILE *f = std::fopen("D:\\shaderab.txt", "r");
+            s_shaderAb = f != nullptr ? 1 : 0;
+            if (f != nullptr)
+                std::fclose(f);
+        }
+        if (s_shaderAb == 1 && mc->theWorld != nullptr && mc->thePlayer != nullptr && !mc->theWorld->multiplayerWorld &&
+            rendererUpdateCount >= 300)
+        {
+            World *w = mc->theWorld;
+            const int step = (rendererUpdateCount - 300) / 240;
+            const bool first = (rendererUpdateCount - 300) % 240 == 0;
+            if (rendererUpdateCount == 300)
+            {
+                const int_t bx = MathHelper::floor_double(mc->thePlayer->posX);
+                const int_t by = MathHelper::floor_double(mc->thePlayer->boundingBox->minY);
+                const int_t bz = MathHelper::floor_double(mc->thePlayer->posZ);
+                mc->thePlayer->rotationYaw = mc->thePlayer->prevRotationYaw = 0.0f;
+                mc->thePlayer->rotationPitch = mc->thePlayer->prevRotationPitch = 8.0f;
+                for (int_t x = bx - 9; x <= bx + 9; ++x)
+                    for (int_t z = bz - 1; z <= bz + 12; ++z)
+                    {
+                        w->setBlockWithNotify(x, by - 1, z, Block::grass->blockID);
+                        for (int_t y = by; y <= by + 6; ++y)
+                        {
+                            const bool hut = x >= bx - 7 && x <= bx - 1 && z >= bz + 5 && z <= bz + 11 && y <= by + 4;
+                            const bool wall = x == bx - 7 || x == bx - 1 || z == bz + 11 || y == by + 4;
+                            w->setBlockWithNotify(x, y, z, hut && wall ? Block::cobblestone->blockID : 0);
+                        }
+                    }
+                w->setBlockWithNotify(bx - 4, by, bz + 9, Block::torchWood->blockID);
+                w->setBlockWithNotify(bx + 4, by, bz + 7, Block::torchWood->blockID);
+            }
+            if (step < 6)
+            {
+                const long_t times[3] = {6000, 12300, 18000};
+                w->setWorldTime(times[step / 2]);
+                mc->gameSettings->shaders = (step & 1) != 0;
+                if (first)
+                    MC_LOG_INFO("game", "shaderab step=%d time=%d shaders=%d\n", step, static_cast<int>(times[step / 2]), step & 1);
+            }
+            else
+            {
+                if (first)
+                    MC_LOG_INFO("game", "shaderab fly x=%d z=%d\n", static_cast<int>(mc->thePlayer->posX),
+                        static_cast<int>(mc->thePlayer->posZ));
+                mc->thePlayer->motionY = 0.0;
+                mc->thePlayer->setPosition(mc->thePlayer->posX - 0.6, 110.0, mc->thePlayer->posZ + 0.25);
+            }
+        }
         // D:\perfab.txt: OptiFine A/B. Every 30 s the far-mob skip flips (xbox.perf "entities");
         // 60 pigs 80-100 blocks away give it something to skip. It also builds stained glass and
         // pane walls next to the player to check the connected textures.
