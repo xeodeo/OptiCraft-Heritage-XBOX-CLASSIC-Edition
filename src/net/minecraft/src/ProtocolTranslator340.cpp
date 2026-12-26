@@ -1132,7 +1132,8 @@ int16_t mapItem(int16_t id, int16_t &damage)
 	    {437, 374}, {438, 373}, {439, 262}, {440, 262}, {441, 373}, {443, 299}, {444, 333},
 	    {445, 333}, {446, 333}, {447, 333}, {448, 333}, {452, 371}, {453, 340}, {2267, 2256},
 	};
-	if (g_nativeItemExists != nullptr ? g_nativeItemExists(id) : (id <= 385 || id >= 2256))
+	// 423 is raw mutton on the server but our spawner minecart here, so it takes the remap.
+	if (id != 423 && (g_nativeItemExists != nullptr ? g_nativeItemExists(id) : (id <= 385 || id >= 2256)))
 		return id; // the engine has it (1.5.2 knows 386..408 as well)
 	for (const Remap &r : kRemap)
 		if (r.from == id)
@@ -1323,7 +1324,7 @@ bool convertSlotFromNative(Cursor &c, Writer &w)
 		return false;
 	int16_t wireId = id;
 	int16_t wireDamage = damage;
-	if (id >= 512 && id <= 923)
+	if ((id >= 512 && id <= 923) || id == 423) // 423: our spawner minecart, raw mutton there
 	{
 		// Reverse-map NewFeatures items back to 1.12.2 block/item IDs before sending to server.
 		const protocol::MappedItem srv = protocol::mapNativeItemToPreFlattening(id, damage, 340);
