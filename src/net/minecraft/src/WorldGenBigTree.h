@@ -25,6 +25,8 @@ public:
 
 	void setScale(double d, double d1, double d2) override;
 	bool generate(World *world, Random &random, int_t i, int_t j, int_t k) override;
+	// For the autotest replay only: heightLimit carries over between trees (see Decorate1710).
+	int_t heightLimitForTrace() const { return field_878_e; }
 
 private:
 	void generateLeafNodeList();

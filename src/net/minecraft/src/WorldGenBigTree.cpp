@@ -234,7 +234,18 @@ void WorldGenBigTree::placeBlockLine(std::array<int_t, 3> ai, std::array<int_t, 
 		ai3[j] = treeFloor(static_cast<BigTreeGenReal>(JavaArithmetic::intAdd(ai[j], k)) + TREE_R(0.5));
 		ai3[byte1] = treeFloor(static_cast<BigTreeGenReal>(ai[byte1]) + static_cast<BigTreeGenReal>(k) * d + TREE_R(0.5));
 		ai3[byte2] = treeFloor(static_cast<BigTreeGenReal>(ai[byte2]) + static_cast<BigTreeGenReal>(k) * d1 + TREE_R(0.5));
-		setBlockAndMetadata(worldObj, ai3[0], ai3[1], ai3[2], i, 0);
+		int_t meta = 0;
+		if (rules1710)
+		{
+			// WorldGenBigTree.func_150530_a (1.7.10:190-206): logs lie along the axis on which the
+			// line has moved furthest from its start (4 = x, 8 = z); upright pieces stay 0.
+			const int_t dx = JavaArithmetic::intAbs(JavaArithmetic::intSub(ai3[0], ai[0]));
+			const int_t dz = JavaArithmetic::intAbs(JavaArithmetic::intSub(ai3[2], ai[2]));
+			const int_t most = dx > dz ? dx : dz;
+			if (most > 0)
+				meta = dx == most ? 4 : 8;
+		}
+		setBlockAndMetadata(worldObj, ai3[0], ai3[1], ai3[2], i, meta);
 	}
 }
 

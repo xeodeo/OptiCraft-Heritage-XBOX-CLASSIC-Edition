@@ -247,7 +247,18 @@ int_t heightAt(World *world, int_t x, int_t z)
 struct Gens
 {
     WorldGenTrees1710 oak{ false };
-    WorldGenBigTree bigTree{ false, true };
+    // One big tree per biome, as BiomeGenBase.java:257 keeps one in each biome object: the
+    // generator sets heightLimit on its first tree and never clears it (WorldGenBigTree.java:
+    // 346-348, validTreeLocation may only lower it), so every later big tree of that biome
+    // reuses that height. A single shared instance grew them at another biome's height.
+    std::unique_ptr<WorldGenBigTree> bigTrees[256];
+    WorldGenBigTree *bigTreeOf(int_t biomeId)
+    {
+        std::unique_ptr<WorldGenBigTree> &t = bigTrees[biomeId & 255];
+        if (!t)
+            t.reset(new WorldGenBigTree(false, true));
+        return t.get();
+    }
     WorldGenSwamp1710 swamp;
     WorldGenForest1710 birch{ false, false };
     WorldGenForest1710 tallBirch{ false, true };
@@ -325,7 +336,7 @@ WorldGenAbstractTree1710 *pickTree1710(const Biome &b, Random &rand, std::unique
     case Kind::Jungle:
         if (rand.nextInt(10) == 0)
         {
-            bigOut = &g.bigTree;
+            bigOut = g.bigTreeOf(b.treeBiome);
             return nullptr;
         }
         if (rand.nextInt(2) == 0)
@@ -348,7 +359,7 @@ WorldGenAbstractTree1710 *pickTree1710(const Biome &b, Random &rand, std::unique
     // BiomeGenBase.func_150567_a
     if (rand.nextInt(10) == 0)
     {
-        bigOut = &g.bigTree;
+        bigOut = g.bigTreeOf(b.treeBiome);
         return nullptr;
     }
     return &g.oak;
@@ -364,7 +375,14 @@ void growTree(const Biome &b, World *world, Random &rand, int_t x, int_t y, int_
     if (big != nullptr)
     {
         big->setScale(1.0, 1.0, 1.0);
+#if XBOX_AUTOPILOT
+        const int_t hlBefore = big->heightLimitForTrace();
+#endif
         big->generate(world, rand, x, y, z); // WorldGenBigTree has no after-grow hook
+#if XBOX_AUTOPILOT
+        MC_LOG_INFO("genbig", "B %d %d %d %d %d %d\n", static_cast<int>(x), static_cast<int>(y), static_cast<int>(z),
+            static_cast<int>(b.treeBiome), static_cast<int>(hlBefore), static_cast<int>(big->heightLimitForTrace()));
+#endif
         return;
     }
     tree->setScale(1.0, 1.0, 1.0);
