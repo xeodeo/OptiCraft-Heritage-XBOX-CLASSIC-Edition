@@ -955,6 +955,39 @@ void writeCompactNoColor(const XboxVertex* in, int count, XboxCompactVertexNoCol
     }
 }
 
+// Pulls the texture coordinates of each terrain quad 1/8192 towards its centre (0.03 of
+// a texel in a 256 atlas). RenderBlocks starts a face exactly on its tile's border, and
+// rounding to a normalized short can land just before it: 224/256 becomes 0.874996, the
+// tile above. Point sampling then draws specks of the neighbour along the block's edge
+// while walking, very visible on nether brick (dark, next to light grey wool).
+void insetQuadUvs(XboxVertex* v, int count)
+{
+    const float kInset = 1.0f / 8192.0f;
+    for (int i = 0; i + 3 < count; i += 4)
+    {
+        float minU = v[i].u, maxU = v[i].u, minV = v[i].v, maxV = v[i].v;
+        for (int k = 1; k < 4; ++k)
+        {
+            const XboxVertex& c = v[i + k];
+            if (c.u < minU) minU = c.u;
+            if (c.u > maxU) maxU = c.u;
+            if (c.v < minV) minV = c.v;
+            if (c.v > maxV) maxV = c.v;
+        }
+        // A strip thinner than the inset would turn inside out.
+        const float du = maxU - minU > 4.0f * kInset ? kInset : 0.0f;
+        const float dv = maxV - minV > 4.0f * kInset ? kInset : 0.0f;
+        const float midU = (minU + maxU) * 0.5f;
+        const float midV = (minV + maxV) * 0.5f;
+        for (int k = 0; k < 4; ++k)
+        {
+            XboxVertex& c = v[i + k];
+            c.u += c.u < midU ? du : (c.u > midU ? -du : 0.0f);
+            c.v += c.v < midV ? dv : (c.v > midV ? -dv : 0.0f);
+        }
+    }
+}
+
 std::vector<XboxVertex> s_scratch;
 
 D3DPRIMITIVETYPE toD3DPrimitive(RenderPrimitive p)
@@ -2191,7 +2224,12 @@ bool renderDrawInterleaved(const RenderInterleavedMesh& mesh)
                 if (colorless)
                     writeCompactNoColor(s_scratch.data(), count, reinterpret_cast<XboxCompactVertexNoColor*>(out));
                 else if (compact)
+                {
+                    // Only terrain carries light per vertex; models keep their exact UVs.
+                    if (mesh.hasBrightness && mesh.primitive == RenderPrimitive::Quads)
+                        insetQuadUvs(s_scratch.data(), count);
                     writeCompact(s_scratch.data(), count, reinterpret_cast<XboxCompactVertex*>(out));
+                }
                 else
                     std::memcpy(out, s_scratch.data(), static_cast<size_t>(count) * sizeof(XboxVertex));
                 recorded->vertexCount = count;

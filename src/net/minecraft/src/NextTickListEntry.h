@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 
 #include "java/Type.h"
 
@@ -45,6 +46,20 @@ struct NextTickListEntryHash
 	std::size_t operator()(const NextTickListEntry *a) const
 	{
 		return (std::size_t)a->hashCode();
+	}
+};
+
+// Same key as hashCode(), spread for std::unordered_set. Java's value is a multiple of 256 and its
+// HashMap mixes the bits itself, but MSVC takes the bucket straight from the low bits: every entry
+// fell in 1 of 256 buckets, and with a few thousand ticks pending each insert walked a chain of
+// hundreds. Only for sets nobody iterates; JavaHashSet needs the real hashCode for its order.
+struct NextTickListEntrySpreadHash
+{
+	std::size_t operator()(const NextTickListEntry *a) const
+	{
+		std::uint32_t h = (static_cast<std::uint32_t>(a->hashCode()) >> 8) * 0x9E3779B1u;
+		h ^= static_cast<std::uint32_t>(a->xCoord) * 0x85EBCA6Bu;
+		return h ^ h >> 15;
 	}
 };
 

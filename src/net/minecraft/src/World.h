@@ -519,7 +519,7 @@ private:
 #endif
 	std::vector<Entity *> unloadedEntityList;
 	std::set<NextTickListEntry *, NextTickListEntryComparator> scheduledTickTreeSet;
-	std::unordered_set<NextTickListEntry *, NextTickListEntryHash, NextTickListEntryEqual> scheduledTickSet;
+	std::unordered_set<NextTickListEntry *, NextTickListEntrySpreadHash, NextTickListEntryEqual> scheduledTickSet;
 	JavaHashSet<NextTickListEntry *, NextTickListEntryHash, NextTickListEntryEqual> scheduledTickOrder;
 #if PLATFORM_PC_LEGACY || PLATFORM_XBOX
 	PcLegacyTickScheduler *pcLegacyTickScheduler = nullptr;
