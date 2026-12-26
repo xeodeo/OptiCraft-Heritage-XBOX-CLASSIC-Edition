@@ -302,8 +302,39 @@ void Tessellator::reset()
 {
 	vertexCount = 0;
 	rawBufferIndex = 0;
+	waveMark = 0;
 	addedVertices = 0;
 }
+
+#if PLATFORM_XBOX
+void Tessellator::beginWaveTags()
+{
+	waveMark = rawBufferIndex;
+	for (auto &entry : subTessellators)
+		entry.second->waveMark = entry.second->rawBufferIndex;
+}
+
+void Tessellator::endWaveTags(tess_coord_t baseY, int_t lowTag, int_t highTag, bool skipFullHeight)
+{
+	for (auto &entry : subTessellators)
+		if (entry.second->isDrawing)
+			entry.second->endWaveTags(baseY, lowTag, highTag, skipFullHeight);
+	if (!hasColor)
+		return;
+	const float base = (float)(baseY + yOffset);
+	for (int_t at = waveMark; at < rawBufferIndex; at += 8)
+	{
+		float y;
+		std::memcpy(&y, rawBuffer + at + 1, sizeof(y));
+		const float height = y - base;
+		// Falling water fills its block and meets the still block above: that edge must not move.
+		const int_t tag = height < 0.5f ? lowTag : (skipFullHeight && height > 0.95f ? 0 : highTag);
+		if (tag != 0)
+			reinterpret_cast<unsigned char *>(rawBuffer + at + 5)[3] = static_cast<unsigned char>(255 - tag);
+	}
+	waveMark = rawBufferIndex;
+}
+#endif
 
 void Tessellator::startDrawingQuads()
 {

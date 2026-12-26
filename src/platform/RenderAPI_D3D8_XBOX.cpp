@@ -227,6 +227,7 @@ IDirect3DDevice8* device()
         setRs(d, D3DRS_ALPHAFUNC, D3DCMP_ALWAYS);
         setRs(d, D3DRS_ALPHAREF, 0);
         setRs(d, D3DRS_FOGENABLE, FALSE);
+        setRs(d, D3DRS_SPECULARENABLE, FALSE);
         setRs(d, D3DRS_SHADEMODE, D3DSHADE_GOURAUD);
         const D3DMATRIX* id = reinterpret_cast<const D3DMATRIX*>(identity().m);
         d->SetTransform(D3DTS_WORLD, id);
@@ -760,6 +761,100 @@ DWORD compactShader(IDirect3DDevice8* d)
                     s_compactNoColorShader ? "ready" : "FAILED");
     }
     return s_compactShader;
+}
+
+#include "XboxWaveShader.inc"
+
+// Shaders option: leaves, plants and water of the compact terrain layout go through a vertex
+// program (xbox_vs/wave.vsh). Only meshes holding a tagged vertex use it; the rest stay on the
+// fixed pipeline, and with the option off nothing is tagged.
+DWORD s_waveShader = 0;
+bool s_waveShaderTried = false;
+bool s_waveOn = false;
+bool s_waveConstantsDirty = true;
+float s_waveA = 0.0f, s_waveB = 0.0f, s_waveStrength = 1.0f;
+float s_waveSky[4] = {}, s_waveGlintDir[4] = {0.0f, 1.0f, 0.0f, 0.0f}, s_waveGlint[4] = {};
+constexpr DWORD kMaxWaveTag = 5;
+
+DWORD waveShader(IDirect3DDevice8* d)
+{
+    if (!s_waveShaderTried)
+    {
+        s_waveShaderTried = true;
+        // XboxCompactVertex, in the register order of wave.vsh.
+        const DWORD decl[] = {
+            D3DVSD_STREAM(0),
+            D3DVSD_REG(0, D3DVSDT_SHORT3),
+            D3DVSD_REG(2, D3DVSDT_PBYTE2),
+            D3DVSD_REG(1, D3DVSDT_D3DCOLOR),
+            D3DVSD_REG(3, D3DVSDT_NORMSHORT2),
+            D3DVSD_END()
+        };
+        DWORD handle = 0;
+        if (SUCCEEDED(d->CreateVertexShader(decl, kWaveVs, &handle, 0)))
+            s_waveShader = handle;
+        MC_LOG_INFO("xbox.render", "wave vertex shader %s\n", s_waveShader ? "ready" : "FAILED");
+    }
+    return s_waveShader;
+}
+
+void setWaveConstants(IDirect3DDevice8* d)
+{
+    // Same matrices as applyMatrices + the compact scale, which the program applies itself.
+    Mat4 zFix = identity();
+    zFix.m[10] = 0.5f;
+    zFix.m[14] = 0.5f;
+    const Mat4 clip = multiply(multiply(zFix, s_projection), s_modelView);
+    float rows[16];
+    for (int row = 0; row < 4; ++row)
+        for (int c = 0; c < 4; ++c)
+            rows[row * 4 + c] = clip.m[c * 4 + row];
+    d->SetVertexShaderConstant(0, rows, 4);
+    // The modelview only turns and moves, so the camera is -transpose(R) t.
+    const float* m = s_modelView.m;
+    const float camera[4] = {
+        -(m[0] * m[12] + m[1] * m[13] + m[2] * m[14]),
+        -(m[4] * m[12] + m[5] * m[13] + m[6] * m[14]),
+        -(m[8] * m[12] + m[9] * m[13] + m[10] * m[14]), 1.0f};
+    d->SetVertexShaderConstant(16, camera, 1);
+    if (!s_waveConstantsDirty) return;
+    s_waveConstantsDirty = false;
+    const float s = s_waveStrength;
+    // Wave vectors are whole multiples of 1/16 turn per block: positions are section-local, so
+    // anything else would tear the leaves apart at every section border.
+    const float constants[12][4] = {
+        {1.0f / kCompactPositionScale, 1.0f, 255.0f, 0.5f},
+        {2.0f / 16.0f, 1.0f / 16.0f, 1.0f / 16.0f, s_waveA},
+        {-1.0f / 16.0f, 2.0f / 16.0f, 3.0f / 16.0f, s_waveB},
+        {2.0f, -1.0f, 4.0f, 1.0f},
+        {0.75f, 0.50f, 0.45f, 0.0f},
+        {-0.25f, 0.50f, 0.55f, 0.0f},
+        {0.0f, 0.0f, 0.0f, 0.0f},                    // 0: still
+        {0.045f * s, 0.025f * s, 0.045f * s, 0.0f},  // 1: leaves
+        {0.110f * s, 0.0f, 0.110f * s, 0.0f},        // 2: top of a plant
+        {0.070f * s, 0.0f, 0.070f * s, 0.0f},        // 3: middle of a double plant
+        {0.160f * s, 0.0f, 0.160f * s, 0.0f},        // 4: top of a double plant
+        {0.0f, 0.050f, 0.0f, 1.0f},                  // 5: water surface
+    };
+    d->SetVertexShaderConstant(4, constants, 12);
+    d->SetVertexShaderConstant(17, s_waveSky, 1);
+    d->SetVertexShaderConstant(18, s_waveGlintDir, 1);
+    d->SetVertexShaderConstant(19, s_waveGlint, 1);
+    const float shine[2][4] = {{0.16f, 1.0f, 0.0f, 2.0f}, {1.0f, 0.0f, 0.0f, 60.0f}};
+    d->SetVertexShaderConstant(20, shine, 2);
+}
+
+// A colour with a real alpha would index past the amplitudes, so such a mesh stays fixed.
+bool hasWaveTags(const XboxVertex* v, int count)
+{
+    bool tagged = false;
+    for (int i = 0; i < count; ++i)
+    {
+        const DWORD tag = 255u - (v[i].color >> 24);
+        if (tag > kMaxWaveTag) return false;
+        tagged = tagged || tag != 0;
+    }
+    return tagged;
 }
 
 void setWorldCompact(IDirect3DDevice8* d, bool compact)
@@ -1366,6 +1461,7 @@ struct RecordedMesh
     RenderPrimitive primitive = RenderPrimitive::Triangles;
     bool usesCurrentColor = false;
     bool hasLight = false;   // per-vertex lightmap coordinate; else the current one
+    bool wave = false;       // compact terrain with tagged vertices (waveShader)
 };
 
 void attachMeshToPool(RecordedMesh* mesh, int pool, UINT offset, UINT rawBytes)
@@ -1433,12 +1529,23 @@ void drawRecorded(const RecordedMesh& mesh)
                                                                       : LightSource::Constant);
         const bool compact = mesh.stride != sizeof(XboxVertex);
         setWorldCompact(d, compact);
-        setVs(d, !compact ? kXboxVertexFvf : mesh.usesCurrentColor ? s_compactNoColorShader : s_compactShader);
+        const DWORD wave = mesh.wave && s_waveOn ? waveShader(d) : 0;
+        if (wave != 0)
+        {
+            setVs(d, wave);
+            setRs(d, D3DRS_SPECULARENABLE, TRUE);   // the water's shine
+            setWaveConstants(d);
+        }
+        else
+            setVs(d, !compact ? kXboxVertexFvf : mesh.usesCurrentColor ? s_compactNoColorShader : s_compactShader);
         d->SetStreamSource(0, s_vertexPools[static_cast<size_t>(mesh.pool)].vb, mesh.stride);
         const unsigned long long start = __rdtsc();
         d->DrawVertices(toD3DPrimitive(mesh.primitive), mesh.offset / mesh.stride, static_cast<UINT>(count));
         s_drawStats.drawCycles += __rdtsc() - start;
         ++s_drawStats.vbDraws;
+        // Off again at once: immediate draws have no specular colour of their own.
+        if (wave != 0)
+            setRs(d, D3DRS_SPECULARENABLE, FALSE);
         return;
     }
     const int count = static_cast<int>(mesh.vertices.size());
@@ -2016,6 +2123,23 @@ void renderFogColor(const float* values)
 }
 
 void renderFogHint(RenderHintMode) {}
+
+void renderSetWave(bool enabled, float waveA, float waveB, float strength)
+{
+    s_waveOn = enabled;
+    s_waveA = waveA;
+    s_waveB = waveB;
+    s_waveStrength = strength;
+    s_waveConstantsDirty = true;
+}
+
+void renderSetWaveLight(const float* sky, const float* direction, const float* glint)
+{
+    std::memcpy(s_waveSky, sky, 3 * sizeof(float));
+    std::memcpy(s_waveGlintDir, direction, 3 * sizeof(float));
+    std::memcpy(s_waveGlint, glint, 3 * sizeof(float));
+    s_waveConstantsDirty = true;
+}
 void renderLightfv(int, RenderLightParameter, const float*) {}
 void renderLightModelAmbient(const float*) {}
 void renderColorMaterial(RenderFace, RenderColorMaterialMode) {}
@@ -2087,6 +2211,8 @@ bool renderDrawInterleaved(const RenderInterleavedMesh& mesh)
                     std::memcpy(out, s_scratch.data(), static_cast<size_t>(count) * sizeof(XboxVertex));
                 recorded->vertexCount = count;
                 recorded->stride = stride;
+                recorded->wave = s_waveOn && compact && !colorless && recorded->hasLight &&
+                                 hasWaveTags(s_scratch.data(), count);
                 attachMeshToPool(recorded.get(), pool, offset, static_cast<UINT>(count) * stride);
             }
         }

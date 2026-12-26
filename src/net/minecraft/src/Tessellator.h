@@ -84,6 +84,13 @@ public:
 	Tessellator *getSubTessellator(int_t textureId);
 	bool captureTextureGroups(std::vector<TessellatorTextureMesh> &out, bool append = false);
 	bool hasPendingVertices() const { return isDrawing && vertexCount > 0; }
+#if PLATFORM_XBOX
+	// Shaders option: beginWaveTags marks where a block starts in this stream and every atlas
+	// stream; endWaveTags writes 255 - tag into the alpha of the vertices added since. A vertex
+	// in the lower half of the block (from baseY) takes lowTag, the rest highTag.
+	void beginWaveTags();
+	void endWaveTags(tess_coord_t baseY, int_t lowTag, int_t highTag, bool skipFullHeight);
+#endif
 	bool hasTranslation() const { return xOffset != 0 || yOffset != 0 || zOffset != 0; }
 
 private:
@@ -103,6 +110,7 @@ private:
 	bool hasBrightness;
 	bool hasNormals;
 	int_t rawBufferIndex;
+	int_t waveMark = 0;
 	int_t addedVertices;
 	bool isColorDisabled;
 	int_t drawMode;

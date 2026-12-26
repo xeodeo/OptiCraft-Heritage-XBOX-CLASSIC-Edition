@@ -51,6 +51,7 @@
 #include "GuiIngame.h"
 #include "GuiScreen.h"
 #include "ShaderLight.h"
+#include "SunGlare.h"
 #include "GuiContainer.h"
 #include "GuiParticle.h"
 #include "ChunkProviderLoadOrGenerate.h"
@@ -690,14 +691,17 @@ void EntityRenderer::updateRenderer()
         {
             FILE *f = std::fopen("D:\\shaderab.txt", "r");
             s_shaderAb = f != nullptr ? 1 : 0;
+            // "sol" in the file: only the two steps that look at the sun.
+            if (f != nullptr && std::fgetc(f) == 's')
+                s_shaderAb = 2;
             if (f != nullptr)
                 std::fclose(f);
         }
-        if (s_shaderAb == 1 && mc->theWorld != nullptr && mc->thePlayer != nullptr && !mc->theWorld->multiplayerWorld &&
+        if (s_shaderAb >= 1 && mc->theWorld != nullptr && mc->thePlayer != nullptr && !mc->theWorld->multiplayerWorld &&
             rendererUpdateCount >= 300)
         {
             World *w = mc->theWorld;
-            const int step = (rendererUpdateCount - 300) / 240;
+            const int step = (rendererUpdateCount - 300) / 240 + (s_shaderAb == 2 ? 6 : 0);
             const bool first = (rendererUpdateCount - 300) % 240 == 0;
             if (rendererUpdateCount == 300)
             {
@@ -719,6 +723,19 @@ void EntityRenderer::updateRenderer()
                     }
                 w->setBlockWithNotify(bx - 4, by, bz + 9, Block::torchWood->blockID);
                 w->setBlockWithNotify(bx + 4, by, bz + 7, Block::torchWood->blockID);
+                // Things that sway: a small tree (with its shade), grass, flowers and a pond.
+                for (int_t x = bx + 1; x <= bx + 5; ++x)
+                    for (int_t z = bz + 8; z <= bz + 12; ++z)
+                        for (int_t y = by + 3; y <= by + 5; ++y)
+                            w->setBlockWithNotify(x, y, z, Block::leaves->blockID);
+                for (int_t y = by; y <= by + 4; ++y)
+                    w->setBlockWithNotify(bx + 3, y, bz + 10, Block::wood->blockID);
+                for (int_t x = bx; x <= bx + 8; ++x)
+                    w->setBlockAndMetadataWithNotify(x, by, bz + 5, x % 3 == 0 ? Block::plantRed->blockID : Block::tallGrass->blockID,
+                                                     x % 3 == 0 ? 0 : 1);
+                for (int_t x = bx - 3; x <= bx + 3; ++x)
+                    for (int_t z = bz + 2; z <= bz + 3; ++z)
+                        w->setBlockWithNotify(x, by - 1, z, Block::waterStill->blockID);
             }
             if (step < 6)
             {
@@ -727,6 +744,22 @@ void EntityRenderer::updateRenderer()
                 mc->gameSettings->shaders = (step & 1) != 0;
                 if (first)
                     MC_LOG_INFO("game", "shaderab step=%d time=%d shaders=%d\n", step, static_cast<int>(times[step / 2]), step & 1);
+            }
+            else if (step < 8)
+            {
+                // Above the trees, looking west at a low sun: glow, rays and lens spots.
+                w->setWorldTime(11700);
+                mc->gameSettings->shaders = step == 7;
+                // Pans slowly across the sun, so the rays and the spots can be seen moving.
+                mc->thePlayer->prevRotationYaw = mc->thePlayer->rotationYaw;
+                mc->thePlayer->rotationYaw = 90.0f + 24.0f * MathHelper::sin(rendererUpdateCount * 0.035f);
+                if (first)
+                    mc->thePlayer->prevRotationYaw = mc->thePlayer->rotationYaw;
+                mc->thePlayer->rotationPitch = mc->thePlayer->prevRotationPitch = -2.0f;
+                mc->thePlayer->motionY = 0.0;
+                mc->thePlayer->setPosition(mc->thePlayer->posX, 95.0, mc->thePlayer->posZ);
+                if (first)
+                    MC_LOG_INFO("game", "shaderab step=%d time=11700 shaders=%d\n", step, step & 1);
             }
             else
             {
@@ -1653,6 +1686,38 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
             }
 #else
             updateLightmap();
+#if PLATFORM_XBOX
+            // This also runs in the main menu, without a world.
+            const bool sway = mc->gameSettings->shaders && mc->theWorld != nullptr;
+            if (mc->theWorld != nullptr && RenderBlocks::waveTags != sway)
+            {
+                // Built chunks hold the tags of the old setting.
+                RenderBlocks::waveTags = sway;
+                mc->renderGlobal->loadRenderers();
+            }
+            // Turns: 0.4 and 0.65 a second. 2000 ticks are whole turns of both, so the wrap is unseen.
+            const float ticks = static_cast<float>(rendererUpdateCount % 2000) + partialTicks;
+            renderSetWave(sway, ticks * 0.02f, ticks * 0.0325f,
+                          sway ? 1.0f + 0.8f * mc->theWorld->getRainStrength(partialTicks) : 1.0f);
+            if (sway)
+            {
+                // Same path as the sun quad of RenderGlobal.renderSky: rises at +x, sets at -x. The
+                // moon is opposite. Both fade near the horizon so the swap cannot be seen.
+                const float turn = mc->theWorld->getCelestialAngle(partialTicks) * 6.2831853f;
+                const float height = MathHelper::cos(turn);
+                const bool moon = height < -0.05f;
+                const float side = moon ? -1.0f : 1.0f;
+                const float direction[3] = {-MathHelper::sin(turn) * side, height * side, 0.0f};
+                const float fade = std::max(0.0f, std::min(1.0f, (height * side + (moon ? -0.05f : 0.05f)) * 6.0f)) *
+                                   (1.0f - mc->theWorld->getRainStrength(partialTicks));
+                const float low = std::max(0.0f, 1.0f - height / 0.5f);
+                const float glint[3] = {(moon ? 0.40f : 1.0f) * fade, (moon ? 0.48f : 0.95f - 0.35f * low) * fade,
+                                        (moon ? 0.62f : 0.80f - 0.55f * low) * fade};
+                // Last frame's fog colour already carries hour, weather, biome and sunset.
+                const float sky[3] = {fogColorRed * 0.75f, fogColorGreen * 0.75f, fogColorBlue * 0.80f};
+                renderSetWaveLight(sky, direction, glint);
+            }
+#endif
 #endif
         }
     }
@@ -1874,6 +1939,15 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
         else
         {
             renderWorld(partialTicks, targetTime);
+
+#if PLATFORM_XBOX
+            // Before the Super Secret Settings effect, so it is part of the picture they change.
+            if (mc->gameSettings->shaders)
+            {
+                setupOverlayRendering();
+                SunGlare::renderScreen(mc, partialTicks, getFOVModifier(partialTicks, true));
+            }
+#endif
 
             // Java 1.7.10 EntityRenderer.updateCameraAndRender: the shader group runs on the
             // world picture, before the HUD. Split screen has no effects (Java has no split view).

@@ -1,6 +1,7 @@
 #include "platform/WorkProfiler.h"
 #include "platform/ExtendedProfiler.h"
 #include "RenderGlobal.h"
+#include "SunGlare.h"
 #include "platform/Log.h"
 #include "java/Arithmetic.h"
 #include "java/Math.h"
@@ -2061,6 +2062,10 @@ void RenderGlobal::renderSky(float f)
 
 	if (Config::isSunMoonEnabled())
 	{
+#if PLATFORM_XBOX
+		if (mc->gameSettings->shaders)
+			SunGlare::renderHalo(worldObj->getCelestialAngle(f), f6);
+#endif
 		float f15 = 30.0f;
 		renderBindTexture(renderEngine->getTexture("/terrain/sun.png"));
 		tessellator->startDrawingQuads();
