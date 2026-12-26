@@ -103,6 +103,7 @@ private:
 	};
 
 	void handlePlay17(uint32_t id, const uint8_t *payload, std::size_t len, std::ostream &os);
+	void handlePlay17Effects(uint32_t id, ByteCursorRef c);
 	void handlePlay19(uint32_t id, const uint8_t *payload, std::size_t len, std::ostream &os);
 	void writePlay17(uint8_t nativeId, const uint8_t *payload, std::size_t len, std::ostream &os);
 	void writePlay19(uint8_t nativeId, const uint8_t *payload, std::size_t len, std::ostream &os);

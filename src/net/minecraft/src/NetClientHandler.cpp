@@ -163,6 +163,7 @@
 #include "TileEntityHopper.h"
 #include "TileEntityDropper.h"
 #include "TileEntityCommandBlock.h"
+#include "TileEntityFlowerPot.h"
 #include "TileEntitySkull.h"
 #include "EncryptionAdapter_189.h"
 #include "MicrosoftAccount.h"
@@ -1856,9 +1857,14 @@ void NetClientHandler::handleTileEntityData(Packet132TileEntityData* packet)
         if ((packet->actionType == 1 && dynamic_cast<TileEntityMobSpawner *>(tileEntity) != nullptr) ||
             (packet->actionType == 2 && dynamic_cast<TileEntityCommandBlock *>(tileEntity) != nullptr) ||
             (packet->actionType == 3 && dynamic_cast<TileEntityBeacon *>(tileEntity) != nullptr) ||
-            (packet->actionType == 4 && dynamic_cast<TileEntitySkull *>(tileEntity) != nullptr))
+            (packet->actionType == 4 && dynamic_cast<TileEntitySkull *>(tileEntity) != nullptr) ||
+            // Java 1.7.10: what the flower pot holds left the metadata for its tile entity.
+            (packet->actionType == 5 && dynamic_cast<TileEntityFlowerPot *>(tileEntity) != nullptr))
         {
             tileEntity->readFromNBT(packet->customParamNbt);
+            // Same block, new content: nothing else rebuilds the section that draws the plant.
+            if (packet->actionType == 5)
+                mc->theWorld->markBlockNeedsUpdate(packet->xPosition, packet->yPosition, packet->zPosition);
             return;
         }
     }

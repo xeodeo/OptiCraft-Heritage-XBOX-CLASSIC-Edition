@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <sstream>
 #include <stdexcept>
@@ -548,6 +549,52 @@ int64_t toFixed4096(double v)
 int32_t floorDiv128(int64_t v)
 {
 	return static_cast<int32_t>(v >= 0 ? v / 128 : -((-v + 127) / 128));
+}
+
+// 1.7 grouped the generic sounds as game.*; the pool has the files under their 1.6.4 names.
+std::string soundName164(const std::string &name)
+{
+	if (name.compare(0, 5, "game.") != 0)
+	{
+		if (name == "creeper.primed") return "random.fuse";
+		if (name == "gui.button.press") return "random.click";
+		return name;
+	}
+	const auto endsWith = [&name](const char *tail) {
+		const std::size_t n = std::strlen(tail);
+		return name.size() >= n && name.compare(name.size() - n, n, tail) == 0;
+	};
+	if (name == "game.tnt.primed") return "random.fuse";
+	if (name == "game.potion.smash") return "random.glass";
+	if (endsWith(".fall.big")) return "damage.fallbig";
+	if (endsWith(".fall.small")) return "damage.fallsmall";
+	if (endsWith(".swim.splash")) return "liquid.splash";
+	if (endsWith(".swim")) return "liquid.swim";
+	return "damage.hit"; // game.{player,neutral,hostile}.{hurt,die}
+}
+
+// 1.7 particle names carry "_id_meta" for blocks and "_id[_damage]" for items; ours take one id
+// and call the block ones tilecrack_. Empty: nothing to show.
+std::string particleName164(const std::string &name)
+{
+	const bool block = name.compare(0, 11, "blockcrack_") == 0 || name.compare(0, 10, "blockdust_") == 0;
+	const bool item = name.compare(0, 10, "iconcrack_") == 0;
+	if (!block && !item)
+		return name;
+	const char *p = name.c_str() + name.find('_') + 1;
+	char *end = nullptr;
+	const long id = std::strtol(p, &end, 10);
+	const long meta = (end != nullptr && *end == '_') ? std::strtol(end + 1, nullptr, 10) : 0;
+	if (end == p || id <= 0 || id > 32767)
+		return {};
+	if (block)
+	{
+		const MappedBlock mb = mapPreFlatteningBlock(static_cast<uint16_t>(id), static_cast<uint8_t>(meta & 0xF));
+		return mb.id == 0 ? std::string() : "tilecrack_" + std::to_string(mb.id);
+	}
+	const MappedItem mi = mapPreFlatteningItemToNative(static_cast<int16_t>(id), static_cast<int16_t>(meta),
+	                                                   &nativeItemExistsSafe);
+	return mi.id <= 0 ? std::string() : "iconcrack_" + std::to_string(mi.id);
 }
 
 uint8_t mapMobType(int proto, uint32_t srcType)
@@ -1441,8 +1488,252 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		pushKick(chatJsonToLegacy(c.utf8String()));
 		break;
 	default:
+		handlePlay17Effects(id, c);
 		break;
 	}
+}
+
+// The 1.7 packets that are Java 1.6.4's with a VarInt entity id or UTF-8 strings. Names are cut
+// to what the Packet classes read: over the limit they throw, which closes the connection.
+// Not here: 0x37 statistics (named, our counters go by number) and 0x3A tab completion (the
+// client has no list to show).
+void PreFlatteningAdapter::handlePlay17Effects(uint32_t id, ByteCursor &c)
+{
+	ByteWriter w;
+	uint8_t nativeId = 0;
+	switch (id)
+	{
+	case 0x09: // HeldItemChange
+		nativeId = 16;
+		w.i16(c.i8());
+		break;
+	case 0x0A: // UseBed
+		nativeId = 17;
+		w.i32(c.i32());
+		w.i8(0);
+		w.i32(c.i32());
+		w.u8(c.u8());
+		w.i32(c.i32());
+		break;
+	case 0x0B: // Animation: 1.7 renumbered them (0 swing, 1 hurt, 2 wake up, 4 crit, 5 magic crit)
+	{
+		const int32_t eid = c.varint();
+		const uint8_t anim = c.u8();
+		static const uint8_t kAnim[6] = {1, 2, 3, 0, 6, 7};
+		if (anim >= 6 || kAnim[anim] == 0) return;
+		nativeId = 18;
+		w.i32(eid);
+		w.u8(kAnim[anim]);
+		break;
+	}
+	case 0x0D: // CollectItem
+		nativeId = 22;
+		w.i32(c.i32());
+		w.i32(c.i32());
+		break;
+	case 0x10: // SpawnPainting
+		nativeId = 25;
+		w.i32(c.varint());
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 13));
+		for (int i = 0; i < 4; ++i) w.i32(c.i32());
+		break;
+	case 0x11: // SpawnExperienceOrb
+		nativeId = 26;
+		w.i32(c.varint());
+		for (int i = 0; i < 3; ++i) w.i32(c.i32());
+		w.i16(c.i16());
+		break;
+	case 0x1D: // EntityEffect
+		nativeId = 41;
+		w.i32(c.i32());
+		w.i8(c.i8());
+		w.i8(c.i8());
+		w.i16(c.i16());
+		break;
+	case 0x1E: // RemoveEntityEffect
+		nativeId = 42;
+		w.i32(c.i32());
+		w.u8(c.u8());
+		break;
+	case 0x1F: // SetExperience
+		nativeId = 43;
+		w.f32(c.f32());
+		w.i16(c.i16());
+		w.i16(c.i16());
+		break;
+	case 0x24: // BlockAction: chest lid, piston, note block
+	{
+		nativeId = 54;
+		w.i32(c.i32());
+		w.i16(c.i16());
+		w.i32(c.i32());
+		w.u8(c.u8());
+		w.u8(c.u8());
+		const MappedBlock mb = mapPreFlatteningBlock(static_cast<uint16_t>(c.varint() & 0xFFF), 0);
+		w.u16(static_cast<uint16_t>(mb.id & 0xFFF));
+		break;
+	}
+	case 0x25: // BlockBreakAnim
+		nativeId = 55;
+		w.i32(c.varint());
+		for (int i = 0; i < 3; ++i) w.i32(c.i32());
+		w.u8(c.u8());
+		break;
+	case 0x27: // Explosion: float centre here, double in 1.6.4
+	{
+		nativeId = 60;
+		for (int i = 0; i < 3; ++i) w.f64(static_cast<double>(c.f32()));
+		w.f32(c.f32());
+		const int32_t n = c.i32();
+		if (!c.ok || n < 0 || n > 8192 || !c.need(static_cast<std::size_t>(n) * 3u)) return;
+		w.i32(n);
+		w.bytes(c.p, static_cast<std::size_t>(n) * 3u);
+		c.skip(static_cast<std::size_t>(n) * 3u);
+		for (int i = 0; i < 3; ++i) w.f32(c.f32());
+		break;
+	}
+	case 0x28: // Effect: doors, records, block break...
+	{
+		nativeId = 61;
+		const int32_t type = c.i32();
+		w.i32(type);
+		w.i32(c.i32());
+		w.u8(c.u8());
+		w.i32(c.i32());
+		int32_t data = c.i32();
+		if (type == 2001) // broken block: id | meta << 12
+		{
+			const MappedBlock mb = mapPreFlatteningBlock(static_cast<uint16_t>(data & 0xFFF),
+			                                             static_cast<uint8_t>((data >> 12) & 0xF));
+			data = mb.id | (mb.meta << 12);
+		}
+		w.i32(data);
+		w.u8(c.u8() != 0 ? 1 : 0);
+		break;
+	}
+	case 0x29: // SoundEffect
+		nativeId = 62;
+		w.str16BE(truncateUtf8Safe(soundName164(c.utf8String()), 256));
+		for (int i = 0; i < 3; ++i) w.i32(c.i32());
+		w.f32(c.f32());
+		w.u8(c.u8());
+		break;
+	case 0x2A: // Particles
+	{
+		const std::string name = particleName164(c.utf8String());
+		if (name.empty()) return;
+		nativeId = 63;
+		w.str16BE(truncateUtf8Safe(name, 64));
+		for (int i = 0; i < 7; ++i) w.f32(c.f32());
+		w.i32(c.i32());
+		break;
+	}
+	case 0x2B: // ChangeGameState: bed, rain on/off, game mode, credits, arrow hit
+	{
+		const uint8_t reason = c.u8();
+		const float value = c.f32();
+		// 5 demo; 7/8 rain and thunder strength per tick: the client fades them by itself.
+		if (reason == 5 || reason > 6) return;
+		nativeId = 70;
+		w.u8(reason);
+		w.i8(static_cast<int8_t>(std::max(0.0f, std::min(100.0f, value)) + 0.5f));
+		break;
+	}
+	case 0x2C: // SpawnGlobalEntity: lightning
+		nativeId = 71;
+		w.i32(c.varint());
+		w.i8(c.i8());
+		for (int i = 0; i < 3; ++i) w.i32(c.i32());
+		break;
+	case 0x34: // Maps
+	{
+		nativeId = 131;
+		w.i16(358);
+		w.i16(static_cast<int16_t>(c.varint()));
+		const uint16_t n = c.u16();
+		if (!c.ok || !c.need(n)) return;
+		w.u16(n);
+		w.bytes(c.p, n);
+		break;
+	}
+	case 0x35: // UpdateTileEntity: spawner, command block, beacon, skull, flower pot
+	{
+		nativeId = 132;
+		w.i32(c.i32());
+		w.i16(c.i16());
+		w.i32(c.i32());
+		w.u8(c.u8());
+		const int16_t n = c.i16(); // gzipped NBT, same as 1.6.4
+		w.i16(n);
+		if (n > 0)
+		{
+			if (!c.need(static_cast<std::size_t>(n))) return;
+			w.bytes(c.p, static_cast<std::size_t>(n));
+		}
+		break;
+	}
+	case 0x36: // SignEditorOpen
+		nativeId = 133;
+		w.u8(0);
+		for (int i = 0; i < 3; ++i) w.i32(c.i32());
+		break;
+	case 0x39: // PlayerAbilities
+		nativeId = 202;
+		w.u8(c.u8());
+		w.f32(c.f32());
+		w.f32(c.f32());
+		break;
+	case 0x3B: // ScoreboardObjective
+		nativeId = 206;
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 32));
+		w.u8(c.u8());
+		break;
+	case 0x3C: // UpdateScore
+	{
+		nativeId = 207;
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+		const uint8_t action = c.u8();
+		w.u8(action);
+		if (action != 1)
+		{
+			w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+			w.i32(c.i32());
+		}
+		break;
+	}
+	case 0x3D: // DisplayScoreboard
+		nativeId = 208;
+		w.u8(c.u8());
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+		break;
+	case 0x3E: // Teams (1.7 allows 40-character members, no real player has more than 16)
+	{
+		nativeId = 209;
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+		const uint8_t mode = c.u8();
+		w.u8(mode);
+		if (mode == 0 || mode == 2)
+		{
+			w.str16BE(truncateUtf8Safe(c.utf8String(), 32));
+			w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+			w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+			w.u8(c.u8());
+		}
+		if (mode == 0 || mode == 3 || mode == 4)
+		{
+			const int16_t n = c.i16();
+			w.i16(n);
+			for (int16_t i = 0; i < n && c.ok; ++i)
+				w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+		}
+		break;
+	}
+	default:
+		return;
+	}
+	if (c.ok)
+		pushNative(nativeId, w.buf);
 }
 
 void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
