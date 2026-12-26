@@ -27,6 +27,26 @@
 #if XBOX_AUTOPILOT
 extern Random *g_autotestTraceRand; // ChunkProviderGenerate.cpp
 #include "platform/Log.h"
+#include "java/System.h"
+extern long_t g_autotestDecorNs[8]; // ChunkProviderGenerate.cpp: time per decoration group
+namespace
+{
+struct DecorTimer
+{
+    long_t mark = System::nanoTime();
+    void lap(int group)
+    {
+        const long_t now = System::nanoTime();
+        g_autotestDecorNs[group] += now - mark;
+        mark = now;
+    }
+};
+}
+#define DECOR_TIMER() DecorTimer decorTimer
+#define DECOR_LAP(group) decorTimer.lap(group)
+#else
+#define DECOR_TIMER() ((void)0)
+#define DECOR_LAP(group) ((void)0)
 #endif
 
 namespace
@@ -494,6 +514,7 @@ void genStandardOre2(World *world, Random &rand, int_t cx, int_t cz, int_t count
 void genDecorations(const Biome &b, const Counts &c, World *world, Random &rand, int_t cx, int_t cz)
 {
     Gens &g = gens();
+    DECOR_TIMER();
     // generateOres (1.7.10:248-257): dirt and gravel now reach y 256.
     genStandardOre1(world, rand, cx, cz, 20, g.dirtGen, 0, 256);
     genStandardOre1(world, rand, cx, cz, 10, g.gravelGen, 0, 256);
@@ -503,6 +524,7 @@ void genDecorations(const Biome &b, const Counts &c, World *world, Random &rand,
     genStandardOre1(world, rand, cx, cz, 8, g.redstoneGen, 0, 16);
     genStandardOre1(world, rand, cx, cz, 1, g.diamondGen, 0, 16);
     genStandardOre2(world, rand, cx, cz, 1, g.lapisGen, 16, 16);
+    DECOR_LAP(0);
 
     for (int_t i = 0; i < c.sand2; ++i)
     {
@@ -521,6 +543,7 @@ void genDecorations(const Biome &b, const Counts &c, World *world, Random &rand,
         g.gravelAsSandGen.generate(world, rand, x, world->getTopSolidOrLiquidBlock(x, z), z);
     }
 
+    DECOR_LAP(1);
     int_t trees = c.trees;
     if (rand.nextInt(10) == 0)
         ++trees;
@@ -531,6 +554,7 @@ void genDecorations(const Biome &b, const Counts &c, World *world, Random &rand,
         growTree(b, world, rand, x, y, z);
     }
 
+    DECOR_LAP(2);
     for (int_t i = 0; i < c.bigMushrooms; ++i)
     {
         const int_t x = at16(rand, cx), z = at16(rand, cz);
@@ -624,6 +648,7 @@ void genDecorations(const Biome &b, const Counts &c, World *world, Random &rand,
         g.cactusGen.generate(world, rand, x, y, z);
     }
 
+    DECOR_LAP(3);
     // generateLakes is true for every overworld biome: the springs.
     for (int_t i = 0; i < 50; ++i)
     {
@@ -639,6 +664,7 @@ void genDecorations(const Biome &b, const Counts &c, World *world, Random &rand,
         const int_t z = at16(rand, cz);
         g.lavaSpring.generate(world, rand, x, y, z);
     }
+    DECOR_LAP(4);
 }
 
 // genTallFlowers.func_150548_a(type) + N tries at nextInt(height + 32).

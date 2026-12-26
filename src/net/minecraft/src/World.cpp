@@ -1014,6 +1014,18 @@ void World::generateSpawnPoint()
     }
 }
 
+#if XBOX_AUTOPILOT
+void World::autotestGenRegions()
+{
+    ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider);
+    if (provider == nullptr)
+        return;
+    findingSpawnPoint = true;
+    provider->autotestGenRegions();
+    findingSpawnPoint = false;
+}
+#endif
+
 void World::getInitialSpawnLocation()
 {
     generateSpawnPoint();

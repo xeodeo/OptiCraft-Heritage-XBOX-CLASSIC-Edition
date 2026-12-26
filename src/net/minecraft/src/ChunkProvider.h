@@ -87,6 +87,9 @@ public:
 	std::vector<Chunk *> getLoadedChunksSnapshot() const override { return chunkList; }
 	void    removeEntityFromLoadedChunks(Entity *entity) override;
 	void    recreateStructures(int_t x, int_t z) override;
+#if XBOX_AUTOPILOT
+	void    autotestGenRegions();
+#endif
 
 private:
 	static std::uint64_t chunkKey(int_t i, int_t j);

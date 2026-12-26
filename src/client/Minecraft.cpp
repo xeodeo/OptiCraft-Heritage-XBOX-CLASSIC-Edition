@@ -2004,6 +2004,8 @@ void Minecraft::runTick()
         {
             s_cycleWorld = theWorld;
             s_cycleTicks = 0;
+            if (theWorld != nullptr)
+                theWorld->autotestGenRegions(); // only with D:\\gentest.txt on the disc
         }
         else if (g_autocycleWorldTicks > 0 && theWorld != nullptr && ++s_cycleTicks == g_autocycleWorldTicks)
         {

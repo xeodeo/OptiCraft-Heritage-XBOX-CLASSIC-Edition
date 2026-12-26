@@ -446,6 +446,9 @@ public:
 	void saveWorldIndirectly(IProgressUpdate *iprogressupdate);
 	bool isSafeToSave(int_t counter);
 	bool updatingLighting();
+#if XBOX_AUTOPILOT
+	void autotestGenRegions(); // see ChunkProvider::autotestGenRegions
+#endif
 	int_t getPendingLightingUpdateCount() const;
 	void updateAllLightTypes(int_t x, int_t y, int_t z);
 	void updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z);
