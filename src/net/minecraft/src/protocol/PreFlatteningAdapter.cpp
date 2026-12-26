@@ -672,8 +672,15 @@ bool PreFlatteningAdapter::convertChunkSections17(uint16_t bitmask, uint16_t add
 {
 	if (bitmask == 0)
 	{
-		// Java 1.5.2 (proto 61): no Packet50; groundUp Packet51 with mask 0 unloads.
-		enqueueChunkUnload61(pending_, cx, cz);
+		// Only Map Chunk Bulk gets here (ChunkData with no sections is handled by the caller): a
+		// column with nothing but air, as around the End islands. It is loaded, not unloaded.
+		if (groundUp && len >= 256u)
+		{
+			uint8_t airBiomes[256];
+			for (int i = 0; i < 256; ++i)
+				airBiomes[i] = mapBiomeTo125(data[i]);
+			enqueueChunkColumn61(pending_, cx, cz, true, 0, 0, {}, airBiomes);
+		}
 		return true;
 	}
 
@@ -1288,6 +1295,14 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const int32_t compLen = c.i32();
 		if (!c.ok || compLen <= 0 || !c.need(static_cast<std::size_t>(compLen)))
 			break;
+		if (primary == 0)
+		{
+			// Java handleChunkData: no sections with groundUp unloads the column; without it
+			// there is nothing to change (it used to unload the column too).
+			if (groundUp)
+				enqueueChunkUnload61(pending_, cx, cz);
+			break;
+		}
 		std::vector<uint8_t> raw;
 		if (!zlibDecompressRaw(c.p, static_cast<std::size_t>(compLen), 0, raw))
 			break;
