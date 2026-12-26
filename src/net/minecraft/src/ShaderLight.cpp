@@ -8,7 +8,8 @@ namespace
 // Night is blue and dim but never black: a TV crushes the darkest steps, and there is no eye
 // adaptation as in the PC packs to bring them back.
 const float kDay[3] = {1.06f, 1.00f, 0.90f};
-const float kSunset[3] = {1.12f, 0.66f, 0.40f};
+// A redder one (0.66, 0.40) turned dirt and the hand blood red once Brightness kept the hue.
+const float kSunset[3] = {1.10f, 0.77f, 0.54f};
 const float kNight[3] = {0.13f, 0.19f, 0.36f};
 const float kRain[3] = {0.62f, 0.68f, 0.76f};
 const float kTorch[3] = {1.15f, 0.66f, 0.32f};

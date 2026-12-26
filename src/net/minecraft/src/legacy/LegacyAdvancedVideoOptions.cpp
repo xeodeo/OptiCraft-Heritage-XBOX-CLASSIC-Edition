@@ -77,6 +77,7 @@ bool isBooleanCheckboxOption(const EnumOptions *option)
            option == EnumOptions::FAST_DEBUG_INFO ||
            option == EnumOptions::PROFILER ||
            option == EnumOptions::WEATHER ||
+           option == EnumOptions::SHADERS ||
            option == EnumOptions::ANAGLYPH;
 }
 
@@ -120,6 +121,7 @@ bool getBooleanOptionValue(const GameSettings *settings, const EnumOptions *opti
     if (option == EnumOptions::FAST_DEBUG_INFO) return settings->ofFastDebugInfo;
     if (option == EnumOptions::PROFILER) return settings->ofProfiler;
     if (option == EnumOptions::WEATHER) return settings->ofWeather;
+    if (option == EnumOptions::SHADERS) return settings->shaders;
     if (option == EnumOptions::ANAGLYPH) return settings->anaglyph;
     return false;
 }
@@ -366,6 +368,10 @@ void LegacyAdvancedVideoOptions::buildCategoryItems()
     switch (category)
     {
     case Category::Details:
+#if PLATFORM_XBOX
+        // Same entry as the Java Details screen; the light it changes only exists on Xbox.
+        addOption(EnumOptions::SHADERS);
+#endif
         addOption(EnumOptions::CLOUDS);
         addOption(EnumOptions::CLOUD_HEIGHT);
         addOption(EnumOptions::TREES);
