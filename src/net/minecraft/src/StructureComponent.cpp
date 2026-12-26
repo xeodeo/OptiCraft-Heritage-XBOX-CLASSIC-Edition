@@ -298,19 +298,22 @@ int_t StructureComponent::getMetadataWithOffset(int_t blockId, int_t metadata) c
 					return metadata == 0 ? 2 : 0;
 				}
 			}
+			// Tripwire hooks and BlockDirectional (StructureComponent.java 1.7.10:301-336, same in
+			// 1.6.4). The old table here was a different permutation, so jungle temple hooks faced
+			// the wrong way, popped off, and their drops shifted the populate RNG.
 			else if (coordBaseMode == 1)
 			{
-				if (metadata == 0) return 1;
-				if (metadata == 1) return 3;
-				if (metadata == 2) return 2;
+				if (metadata == 2) return 1;
+				if (metadata == 0) return 3;
+				if (metadata == 1) return 2;
 				if (metadata == 3) return 0;
 			}
 			else if (coordBaseMode == 3)
 			{
-				if (metadata == 0) return 3;
-				if (metadata == 1) return 0;
-				if (metadata == 2) return 1;
-				if (metadata == 3) return 2;
+				if (metadata == 2) return 3;
+				if (metadata == 0) return 1;
+				if (metadata == 1) return 2;
+				if (metadata == 3) return 0;
 			}
 		}
 	}

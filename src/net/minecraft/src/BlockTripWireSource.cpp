@@ -71,7 +71,11 @@ void BlockTripWireSource::onBlockPlaced(World *world, int_t x, int_t y, int_t z,
 
 void BlockTripWireSource::onBlockAdded(World *world, int_t x, int_t y, int_t z)
 {
-	func_72143_a(world, x, y, z, blockID, world->getBlockMetadata(x, y, z), false, -1, 0);
+	// Java (1.6.4 and 1.7.10 BlockTripWireHook) has no onBlockAdded: only a player placing the
+	// hook pairs it (onPostBlockPlaced, here in onBlockPlaced). Pairing on every setBlock made
+	// the jungle temple's second hook run the whole tripwire update during world generation,
+	// which drew from the populate RNG and moved everything after the temple.
+	(void)world; (void)x; (void)y; (void)z;
 }
 
 bool BlockTripWireSource::checkCanStay(World *world, int_t x, int_t y, int_t z)

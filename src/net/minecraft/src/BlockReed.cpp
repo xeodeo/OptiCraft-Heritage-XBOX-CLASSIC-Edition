@@ -40,7 +40,9 @@ bool BlockReed::canPlaceBlockAt(World *world, int_t i, int_t j, int_t k)
 {
 	int_t l = world->getBlockId(i, j - 1, k);
 	if (l == blockID) return true;
-	if (l != Block::grass->blockID && l != Block::dirt->blockID) return false;
+	// BlockReed.java 1.7.10:48 (and 1.6.4): sand too. Without it desert reeds were not generated
+	// and the populate RNG after them went another way.
+	if (l != Block::grass->blockID && l != Block::dirt->blockID && l != Block::sand->blockID) return false;
 	if (world->getBlockMaterial(i - 1, j - 1, k) == Material::water) return true;
 	if (world->getBlockMaterial(i + 1, j - 1, k) == Material::water) return true;
 	if (world->getBlockMaterial(i, j - 1, k - 1) == Material::water) return true;
