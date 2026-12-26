@@ -20,6 +20,7 @@
 #include "WorldGenLakes.h"
 #include "WorldGenMinable.h"
 #include "java/Random.h"
+#include "platform/Log.h"
 
 // Sources: net/minecraft/world/biome/*.java of the 1.7.10 jar (mcp-diff/src1710). Each step
 // keeps Java's order of random draws; a reordered nextInt shifts everything after it.
