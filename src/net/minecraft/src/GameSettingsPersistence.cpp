@@ -167,6 +167,8 @@ void GameSettings::loadOptions()
 					ofDynamicFov = value == "true";
 				if (key == "ofVignette")
 					ofVignette = std::max<int_t>(0, std::min<int_t>(2, parseIntJava(value)));
+				if (key == "shaders")
+					shaders = value == "true";
 				if (key == "hudSafeArea")
 					hudSafeArea = Config::limit((int_t)parseIntJava(value), 0, 10);
 				if (key == "viewDistance")
@@ -501,7 +503,7 @@ void GameSettings::saveOptionsNow()
 		"guiScale", "particles", "bobView", "anaglyph3d", "advancedOpengl", "fpsLimit",
 		"difficulty", "fancyGraphics", "ao", "skin", "lastServer", "lang", "playerName", "playerName2", "selectedSkin", "selectedSkinP2", "legacyUI",
 		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "newMainMenu", "welcome101Seen", "performanceMode", "unlockFps", "legacyGuiScaleRestore",
-		"showCoordinates", "fullbright", "hudSafeArea", "animatedCharacter", "ofFastRender", "ofDynamicFov", "ofVignette",
+		"showCoordinates", "fullbright", "hudSafeArea", "animatedCharacter", "ofFastRender", "ofDynamicFov", "ofVignette", "shaders",
 		"alternativeControllerLayout", "wiiAlternativeControls", "controllerDeadzone", "wiiStickDeadzone",
 		"ofFogFancy", "ofFogOff", "ofFogStart", "ofLoadFar", "ofPreloadedChunks", "ofOcclusionFancy",
 		"ofSmoothFps", "ofSmoothInput", "ofBrightness", "ofAoLevel", "ofClouds",
@@ -567,6 +569,7 @@ void GameSettings::saveOptionsNow()
 	printwriter << "ofFastRender:" << (ofFastRender ? "true" : "false") << "\n";
 	printwriter << "ofDynamicFov:" << (ofDynamicFov ? "true" : "false") << "\n";
 	printwriter << "ofVignette:" << ofVignette << "\n";
+	printwriter << "shaders:" << (shaders ? "true" : "false") << "\n";
 	printwriter << "hudSafeArea:" << Config::limit(hudSafeArea, 0, 10) << "\n";
 	printwriter << "mouseSensitivity:" << mouseSensitivity << "\n";
 	printwriter << "fov:" << fovSetting << "\n";

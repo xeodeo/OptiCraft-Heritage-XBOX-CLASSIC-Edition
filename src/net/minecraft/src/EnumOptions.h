@@ -98,6 +98,7 @@ public:
 	static EnumOptions *FAST_RENDER;
 	static EnumOptions *DYNAMIC_FOV;
 	static EnumOptions *VIGNETTE;
+	static EnumOptions *SHADERS;
 
 	static EnumOptions *getEnumOptions(int_t i);
 
