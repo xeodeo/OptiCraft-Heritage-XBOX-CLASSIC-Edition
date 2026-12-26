@@ -541,6 +541,7 @@ uint8_t mapObjectType(uint8_t srcType)
 {
 	switch (srcType)
 	{
+	case 50: // primed TNT, missing here, was invisible on 1.7 and 1.9-1.12.1 servers
 	case 1: case 2: case 10: case 51: case 60: case 61: case 62:
 	case 63: case 64: case 65: case 66: case 70: case 71: case 72:
 	case 73: case 75: case 76: case 90:

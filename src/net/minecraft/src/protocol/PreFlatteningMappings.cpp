@@ -1065,7 +1065,9 @@ MappedItem mapPreFlatteningItemToNative(int16_t srcId, int16_t srcDamage, bool (
 		return (nativeExists == nullptr || nativeExists(355)) ? MappedItem{355, 0} : MappedItem{-1, 0};
 	// 1.5.2 engine: map block-items (1..255) onto native 1.5.2 + NewFeatures items (concrete,
 	// terracotta, stained glass, prismarine, sea lantern, granite/diorite/andesite, woods, etc.).
-	if (srcId > 0 && srcId < 256 && g_nativeBlockExists != nullptr && g_nativeBlockExists(158))
+	// Not the lever: the block rule reads metadata 0 as "on the ceiling" and gave the item damage 5,
+	// so it did not stack with, or match, the server's.
+	if (srcId > 0 && srcId < 256 && srcId != 69 && g_nativeBlockExists != nullptr && g_nativeBlockExists(158))
 	{
 		const MappedBlock mb = mapPreFlatteningBlock152(static_cast<uint16_t>(srcId),
 		                                                static_cast<uint8_t>(srcDamage & 0xF));
