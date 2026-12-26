@@ -1848,6 +1848,46 @@ void RenderEngine::releaseTexture(const std::string &s)
 	deleteTexture(texture);
 }
 
+void RenderEngine::releaseWorldOnlyTextures()
+{
+	// Nothing dropped these after a world: the console was at 78 textures (6.6 MB)
+	// when leaving one after a long session, and creating the next world started
+	// that much shorter (buzon 239). Only paths that every user asks for by name on
+	// each draw may be listed. The atlases whose id is kept elsewhere (Blocks164,
+	// ConnectedTextures, NaturalTextures, the fonts) must stay out: a freed id can
+	// be handed to another texture and they would draw that one.
+	static const char *const worldPrefixes[] = {
+		"/mob/", "/armor/", "/item/", "/art/", "/environment/", "/terrain/", "/misc/",
+		"/achievement/", "/gui/creative_inv/"};
+	static const char *const worldFiles[] = {
+		"/particles.png", "/gui/particles.png", "/gui/beacon.png", "/gui/trading.png", "/gui/inventory.png",
+		"/gui/crafting.png", "/gui/container.png", "/gui/furnace.png", "/gui/trap.png",
+		"/gui/hopper.png", "/gui/horse.png", "/gui/alchemy.png", "/gui/enchant.png",
+		"/gui/repair.png", "/gui/allitems.png", "/gui/book.png"};
+
+	std::vector<std::string> names;
+	for (const auto &entry : textureMap)
+	{
+		// Keys can carry a filter flag in front ("%blur%/misc/glint.png").
+		const std::string::size_type slash = entry.first.find('/');
+		if (slash == std::string::npos || (slash != 0 && entry.first[0] != '%'))
+			continue;
+		const char *path = entry.first.c_str() + slash;
+		bool worldOnly = false;
+		for (const char *prefix : worldPrefixes)
+			worldOnly = worldOnly || std::strncmp(path, prefix, std::strlen(prefix)) == 0;
+		for (const char *file : worldFiles)
+			worldOnly = worldOnly || std::strcmp(path, file) == 0;
+		if (worldOnly)
+			names.push_back(entry.first);
+	}
+	// releaseTexture() erases from textureMap, so not inside the loop above.
+	for (const std::string &name : names)
+		releaseTexture(name);
+	MC_LOG_INFO("memory", "back to menu: %u world textures freed, %u kept\n",
+	            static_cast<unsigned>(names.size()), static_cast<unsigned>(textureMap.size()));
+}
+
 void RenderEngine::clearDecodedTextureCache()
 {
 	field_28151_c.clear();

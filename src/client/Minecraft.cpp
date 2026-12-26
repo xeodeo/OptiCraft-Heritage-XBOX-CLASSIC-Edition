@@ -2149,6 +2149,10 @@ void Minecraft::runTick()
             // of the last world's searches stayed allocated in the menu and the
             // next world started that much shorter (buzon 239).
             IntCache::releaseAll();
+#if PLATFORM_XBOX
+            if (renderEngine != nullptr)
+                renderEngine->releaseWorldOnlyTextures();
+#endif
             platformMemoryCheckpoint("back-to-menu post-trim");
 
             // WorldClient only borrows NetClientHandler. Once its old world is gone,
