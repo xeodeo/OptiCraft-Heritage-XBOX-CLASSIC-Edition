@@ -1,0 +1,1496 @@
+[MC][I][xbox] crash log installed (main thread 12)
+[MC][I][xbox] D: -> \Device\CdRom0 (status 00000000)
+[MC][I][xbox] BUILD 1.6.4 25-12 15:58 f71a67d1+
+[MC][I][xbox] writable root T:, debug.log disabled, build Dec 25 2026 15:59:29
+[MC][I][xbox] cpu: cpuid_sse2=0 isa=0->0 sse2_math=0 mxcsr=1f80->1f80
+[MC][I][xbox.selftest] step fpu cw=027f sw=0000
+[MC][I][xbox.selftest] step int ok (42); next %.0f 0.0
+[MC][I][xbox.selftest] step zero ok (0); next controlfp
+[MC][I][xbox.selftest] step controlfp ok (0009001f); next fegetenv
+[MC][I][xbox.selftest] step fegetenv ok; next feholdexcept
+[MC][I][xbox.selftest] step feholdexcept ok; next fesetenv
+[MC][I][xbox.selftest] step fesetenv ok; next log10
+[MC][I][xbox.selftest] step log10 ok (301); next ceil
+[MC][I][xbox.selftest] step ceil ok (1); next %.0f 2.0
+[MC][I][xbox.selftest] step two ok (2); next %.3f 1.5
+[MC][I][xbox.selftest] snprintf(%.3f,1.5) ret=5 chars=49,46,53,48,48
+[MC][I][xbox.selftest] PASS Random(42).nextInt got=-1170105035 expected=-1170105035
+[MC][I][xbox.selftest] PASS Random(42).nextDouble got=0.72756368003286809 expected=0.72756368003286809
+[MC][I][xbox.selftest] PASS Random(0).nextLong got=-4.9627684656763822e+18 expected=-4.9627684656763822e+18
+[MC][I][xbox.selftest] PASS int64 mul got=3.1129510725363425e+18 expected=3.1129510725363425e+18
+[MC][I][xbox.selftest] PASS int64 mask48 got=119305093197809 expected=119305093197809
+[MC][I][xbox.selftest] PASS int64 sar got=-4 expected=-4
+[MC][I][xbox.selftest] PASS floor_double(-1.5) got=-2 expected=-2
+[MC][I][xbox.selftest] PASS floor_double(2.7) got=2 expected=2
+[MC][I][xbox.selftest] PASS (int)-2.7 got=-2 expected=-2
+[MC][I][xbox.selftest] PASS (int)1e10 saturates java-style got=10000000000 expected=10000000000
+[MC][I][xbox.selftest] PASS sqrt(2) got=1.4142135623730951 expected=1.4142135623730951
+[MC][I][xbox.selftest] PASS 1/3*3 got=1 expected=1
+[MC][I][xbox.selftest] PASS sin(0.5) got=0.47942553860420301 expected=0.47942553860420301
+[MC][I][xbox.selftest] PASS atan2(1,0.5) got=1.1071487177940904 expected=1.1071487177940904
+[MC][I][xbox.selftest] PASS MathHelper::sin(1) got=0.84145140647888184 expected=0.8414709848078965
+[MC][I][xbox.selftest] PASS MathHelper::sqrt_double(16) got=4 expected=4
+[MC][I][xbox.selftest] done: 0 failure(s)
+[MC][I][xbox] main() entered
+[MC][I][xbox] initializing display...
+[MC][I][xbox] video: image asks 720p=0, dashboard flags=00000009 -> 640x480
+[MC][I][xbox] CreateDevice hr=00000000 device=00615CF0 video=00000009
+[MC][I][xbox] push buffer 2048KB kickoff 32KB (0 = XDK default 512/32); device took 5608KB
+[MC][I][xbox] display ready
+[MC][I][xbox] handing off to Minecraft::start()
+[MC][I][client.boot] [CLIENT] ctor: static init begin
+[MC][I][assets] [pak] D:/assets.pak: 2591 entries
+[MC][I][recipe] 1075 recipes
+[MC][I][game] 27 achievements
+[MC][I][client.boot] [CLIENT] ctor: static init done, allocating subsystems
+[MC][I][client.boot] [CLIENT] ctor: done
+[MC][I][client.boot] [CLIENT] run() begin
+[MC][I][client.boot] [CLIENT] startGame begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir ready: T:/.minecraft
+[MC][I][client.boot] [CLIENT] SaveConverter begin
+[MC][I][client.boot] [CLIENT] SaveConverter ready
+[MC][I][client.boot] [CLIENT] GameSettings begin
+[MC][I][client.boot] [CLIENT] GameSettings ready
+[MC][I][client.boot] [CLIENT] TexturePackList begin
+[MC][I][client.boot] [CLIENT] TexturePackList ready
+[MC][I][client.boot] [CLIENT] RenderEngine begin
+[MC][I][client.boot] [CLIENT] RenderEngine ready
+[MC][I][client.boot] [CLIENT] FontRenderer begin
+[MC][I][client.boot] [CLIENT] FontRenderer ready
+[MC][I][client.boot] [CLIENT] Colorizers begin
+[MC][I][client.boot] [CLIENT] Colorizers ready
+[MC][I][client.boot] [CLIENT] render helpers begin
+[MC][I][client.boot] [CLIENT] render helpers ready
+[MC][I][client.boot] [CLIENT] sound settings begin
+[MC][I][audio] DirectSound ready (16 voices, stream ok, stereo)
+[MC][I][client.boot] [CLIENT] sound settings ready
+[MC][I][client.boot] [CLIENT] startup presentation begin
+[MC][I][client.startup] logo begin: /legacy/logo1.png tex=6
+[MC][I][xbox.fpu] frame=1 cw=027f sw=0100 tag=ffff double53=1 freeKB=39340
+[MC][I][xbox.tex] id=6 640x480 storage=1024x512 cpuKB=0 totalKB=2048 dynamic=0
+[MC][I][xbox.mem] lists=0 (0KB) vbPools=0 textures=6 (2305KB)
+[MC][I][audio] startup music pak://resources/music/calm1.ogg (in-world music in 11832 ticks)
+[MC][I][client.startup] logo done: /legacy/logo1.png frames=240
+[MC][I][client.startup] logo begin: /legacy/logo2.png tex=7
+[MC][I][xbox.fpu] frame=301 cw=027f sw=0100 tag=ffff double53=1 freeKB=39072
+[MC][I][xbox.mem] lists=0 (0KB) vbPools=0 textures=6 (2305KB)
+[MC][I][xbox.terrain] per frame: visibility=0.00ms sort=0.00ms select=0.00ms submit=0.00ms
+[MC][I][xbox.mesh] per frame: queue=0 steps=0 (0.00ms) | sections published in 5.0s: 0 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.00ms setTransform=0.00ms textureStage=0.01ms
+[MC][I][xbox.tex] uploads per s=1.4 (partial 0.0) | per frame lock=0.00ms swizzle=0.31ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.00ms) upDraws=1 upVerts=5 viewSets=0
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.00ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=89.8 frame=11.1ms present=16.1ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+[MC][I][xbox.perf] loop per frame: ticks=0.0ms (0.0 tps) lighting=0.0ms render=0.0ms display=0.0ms
+[MC][I][xbox.perf] world per frame: entities=0.0ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][client.startup] logo done: /legacy/logo2.png frames=244
+[MC][I][client.startup] logo begin: /legacy/logo3.png tex=8
+[MC][I][xbox.fpu] frame=601 cw=027f sw=0100 tag=ffff double53=1 freeKB=39072
+[MC][I][xbox.mem] lists=0 (0KB) vbPools=0 textures=6 (2305KB)
+[MC][I][client.startup] logo done: /legacy/logo3.png frames=244
+[MC][I][client.boot] [CLIENT] startup presentation done
+[MC][I][client.boot] [CLIENT] render capabilities ready
+[MC][I][client.boot] [CLIENT] texture FX begin
+[MC][I][client.boot] [CLIENT] texture FX core ready
+[MC][I][client.boot] [CLIENT] texture FX ready
+[MC][I][client.boot] [CLIENT] RenderGlobal begin
+[MC][I][xbox.render] compact vertex shaders ready/ready
+[MC][I][client.boot] [CLIENT] RenderGlobal ready
+[MC][I][audio] resource scan: 1076 files under D:/data/resources (sfx=779 music=13 streaming=13)
+[MC][I][client.boot] [CLIENT] IngameGUI begin
+[MC][I][client.boot] [CLIENT] IngameGUI ready
+[MC][I][client.boot] [CLIENT] ModManager init begin
+[MC][I][mods] Rei & Xaero Minimap initialized (enabled=0, mem=0 KB)
+[MC][I][mods] ChocoCraft 4.1.5 items, blocks & recipes registered (blocks=210..212, items=2156..2177)
+[MC][I][mods] ModManager initialized with 11 mods.
+[MC][I][client.boot] [CLIENT] ModManager init ready
+[MC][I][client.boot] [CLIENT] displayGuiScreen begin
+[MC][I][gui] screen -> class GuiMainMenu
+[MC][I][client.boot] [CLIENT] startGame end currentScreen=00FFEA80
+[MC][I][xbox.tex] twiddle self-test ok: animated tiles written in place
+[MC][I][xbox.spike] frame=52ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.3ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.1{bg=0.0 items=0.0 fg=0.0}] display=23.6ms
+[MC][I][xbox.spike] frame=48ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=27.4ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=27.3{bg=0.0 items=0.0 fg=0.0}] display=21.0ms
+[MC][I][xbox.spike] frame=54ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.6ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.4{bg=0.0 items=0.0 fg=0.0}] display=25.8ms
+[MC][I][xbox.spike] frame=54ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.9ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.7{bg=0.0 items=0.0 fg=0.0}] display=25.4ms
+[MC][I][xbox.spike] frame=53ms ticks=0.1ms(1) world=0.1ms {dynTex=0.1 mouseOver=0.0 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.6ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.4{bg=0.0 items=0.0 fg=0.0}] display=24.4ms
+[MC][I][genhash] 4 4 a943fc46
+[MC][I][genhash] 2 2 d82ff847
+[MC][I][genhash] 2 3 60ff4ab4
+[MC][I][genhash] 2 4 f0458bd7
+[MC][I][genhash] 2 5 ac8a322f
+[MC][I][genhash] 2 6 7b5aa519
+[MC][I][genhash] 3 2 3249db52
+[MC][I][genhash] 3 3 8e8f7146
+[MC][I][genhash] 3 4 ae41e543
+[MC][I][genhash] 3 5 c5019d64
+[MC][I][genhash] 3 6 b9a2ba62
+[MC][I][xbox.terrain] per frame: visibility=0.00ms sort=0.00ms select=0.00ms submit=0.00ms
+[MC][I][xbox.mesh] per frame: queue=0 steps=0 (0.00ms) | sections published in 5.1s: 0 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.00ms setTransform=0.00ms textureStage=0.05ms
+[MC][I][xbox.tex] uploads per s=3.3 (partial 1.4) | per frame lock=0.00ms swizzle=0.02ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.00ms) upDraws=13 upVerts=331 viewSets=0
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.00ms screen=1.50ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=80.3 frame=12.5ms present=14.6ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+[MC][I][xbox.perf] loop per frame: ticks=0.1ms (7.9 tps) lighting=0.0ms render=1.6ms display=3.6ms
+[MC][I][xbox.perf] world per frame: entities=0.0ms mesh=0.0ms(0) gen=0.7ms(11) pop=0.0ms load=0.1ms save=0.0ms
+[MC][I][genhash] 4 2 621e4ac5
+[MC][I][genhash] 4 3 79c380e3
+[MC][I][genhash] 4 5 982b7cfe
+[MC][I][genhash] 4 6 761d4943
+[MC][I][genhash] 5 2 097bdd64
+[MC][I][genhash] 5 3 a188d20b
+[MC][I][genhash] 5 4 bad8b9f0
+[MC][I][genhash] 5 5 19bd76e0
+[MC][I][genhash] 5 6 1668ff08
+[MC][I][genhash] 6 2 edb74395
+[MC][I][genhash] 6 3 2e375cff
+[MC][I][genhash] 6 4 317606e7
+[MC][I][genhash] 6 5 4167493c
+[MC][I][genhash] 6 6 ccfc3983
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][bench] start world bench234pb2m32 freeKB=32824
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.holes] jump to 64.5 73.6 64.5 (91 blocks)
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=1024 notQueued=0 neverBuilt=1024 (in view 973) stale=0 | missingCols=39 0,0 1,0 2,0 3,0 4,0 5,0 6,0 7,0 0,1 1,1 2,1 3,1 4,1 5,1 6,1 7,1 0,2 1,2 7,2 0,3 1,3 | queue=1296 pressure=none
+[MC][I][xbox.spike] frame=2170ms ticks=2080.1ms(1) world=44.7ms {worldTick=33.7 mobSpawn=14.1 randomBlocks=12.4} gen=596.7ms pop=0.0ms load=38.9ms save=0.0ms light=5.2ms render=84.0ms [build=10.7 opaque=6.5 ent=0.0 hud=13.9 sky=6.8 transl=0.0 hand=7.6 particles=0.3 weather=0.1 clouds=9.6 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.9ms
+[MC][I][genhash] 1 3 bfd89307
+[MC][I][genhash] 1 4 98cd8a50
+[MC][W][chunk] slow chunkUnload 58.9ms: genPop=58.8 evict=0.0(n=0 saves=0 0.0ms free=0.0ms map=27) loaderTick=0.0 child=0.0 freeKB=31184
+[MC][I][xbox.spike] frame=98ms ticks=66.4ms(1) world=66.2ms {worldTick=65.1 chunkUnload=59.4 blockUpdates=3.4} gen=58.8ms pop=0.0ms load=0.0ms save=0.0ms light=3.7ms render=27.4ms [build=5.4 opaque=3.2 ent=0.0 hud=0.2 sky=0.8 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 1 5 9a6e1e8b
+[MC][I][xbox.spike] frame=63ms ticks=9.2ms(1) world=9.1ms {worldTick=8.1 blockUpdates=4.2 chunkUnload=1.9} gen=1.8ms pop=0.0ms load=0.0ms save=0.0ms light=4.8ms render=49.0ms [build=4.8 opaque=3.5 ent=0.1 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.spike] frame=50ms ticks=27.0ms(1) world=26.9ms {worldTick=26.0 chunkUnload=19.3 blockUpdates=4.4} gen=19.2ms pop=0.0ms load=0.0ms save=0.0ms light=11.9ms render=11.0ms [build=4.4 opaque=3.4 ent=0.1 hud=0.2 sky=0.4 transl=0.0 hand=0.3 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 3 1 05187858
+[MC][I][genhash] 4 1 81768360
+[MC][W][chunk] slow chunkUnload 32.4ms: genPop=32.3 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=30) loaderTick=0.0 child=0.0 freeKB=33020
+[MC][I][xbox.spike] frame=71ms ticks=42.2ms(1) world=41.5ms {worldTick=39.8 chunkUnload=32.8 blockUpdates=5.2} gen=32.3ms pop=0.0ms load=0.0ms save=0.0ms light=4.4ms render=24.7ms [build=2.9 opaque=3.7 ent=0.1 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][genhash] 5 1 1c70f05a
+[MC][W][chunk] slow chunkUnload 29.6ms: genPop=29.6 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=31) loaderTick=0.0 child=0.0 freeKB=32872
+[MC][I][xbox.spike] frame=79ms ticks=42.2ms(1) world=42.1ms {worldTick=40.7 chunkUnload=30.0 blockUpdates=7.5} gen=29.6ms pop=0.0ms load=0.0ms save=0.0ms light=7.9ms render=28.6ms [build=3.2 opaque=3.2 ent=0.0 hud=4.0 sky=0.4 transl=0.0 hand=0.3 particles=0.0 weather=0.0 clouds=0.6 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 2 1 f96cad19
+[MC][I][xbox.gen] per chunk (avg of 32): biomes=6.2ms noise=7.4ms fill=1.0ms surface=1.3ms caves=3.8ms ravines=0.3ms
+[MC][W][chunk] slow chunkUnload 26.9ms: genPop=26.8 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=32) loaderTick=0.0 child=0.0 freeKB=33000
+[MC][I][xbox.spike] frame=65ms ticks=37.8ms(1) world=37.7ms {worldTick=36.4 chunkUnload=27.2 blockUpdates=7.2} gen=26.8ms pop=0.0ms load=0.0ms save=0.0ms light=1.5ms render=25.0ms [build=3.1 opaque=3.4 ent=0.1 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.2ms
+[MC][I][genhash] 1 2 449e0700
+[MC][W][chunk] slow chunkUnload 47.1ms: genPop=47.0 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=33) loaderTick=0.0 child=0.0 freeKB=33000
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=1009 notQueued=0 neverBuilt=1009 (in view 153) stale=0 | missingCols=31 0,0 1,0 2,0 3,0 4,0 5,0 6,0 7,0 0,1 1,1 6,1 7,1 0,2 7,2 0,3 7,3 0,4 7,4 0,5 7,5 0,6 | queue=1281 pressure=none
+[MC][I][xbox.spike] frame=90ms ticks=62.1ms(1) world=62.0ms {worldTick=55.1 chunkUnload=47.5 entities=6.0} gen=47.0ms pop=0.0ms load=0.0ms save=0.0ms light=1.4ms render=26.0ms [build=5.1 opaque=3.2 ent=0.0 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.4ms
+[MC][I][genhash] 1 1 cf6490d2
+[MC][I][xbox.spike] frame=60ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.9ms render=59.5ms [build=3.3 opaque=3.3 ent=0.1 hud=0.2 sky=0.3 transl=0.0 hand=0.3 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.fpu] frame=901 cw=027f sw=0300 tag=ffff double53=1 freeKB=32936
+[MC][I][xbox.tex] id=11 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=12 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=13 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=14 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=16 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=20 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=22 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.mem] lists=24 (536KB) vbPools=1 textures=16 (2095KB)
+[MC][I][genhash] 6 1 0034e291
+[MC][I][genhash] 7 2 c0e5aad1
+[MC][I][genhash] 7 3 27db5569
+[MC][W][chunk] slow chunkUnload 49.4ms: genPop=49.3 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=37) loaderTick=0.0 child=0.0 freeKB=32280
+[MC][I][xbox.spike] frame=86ms ticks=54.3ms(1) world=54.3ms {worldTick=52.5 chunkUnload=49.8 entities=1.2} gen=49.3ms pop=0.0ms load=0.0ms save=0.0ms light=7.2ms render=24.5ms [build=3.2 opaque=3.7 ent=0.1 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 7 4 067a4b8c
+[MC][W][chunk] slow chunkUnload 40.1ms: genPop=40.0 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=38) loaderTick=0.0 child=0.0 freeKB=32208
+[MC][I][xbox.spike] frame=76ms ticks=48.7ms(1) world=48.6ms {worldTick=46.1 chunkUnload=40.4 blockUpdates=3.2} gen=40.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.7ms render=22.9ms [build=0.8 opaque=3.5 ent=0.0 hud=0.2 sky=0.5 transl=0.0 hand=0.8 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][genhash] 7 5 43bc16e2
+[MC][W][chunk] slow chunkUnload 38.3ms: genPop=38.2 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=39) loaderTick=0.0 child=0.0 freeKB=32148
+[MC][I][xbox.spike] frame=83ms ticks=59.5ms(1) world=59.4ms {worldTick=47.9 chunkUnload=38.6 entities=10.8} gen=38.2ms pop=0.0ms load=0.0ms save=0.0ms light=2.6ms render=21.2ms [build=0.4 opaque=3.2 ent=0.0 hud=0.1 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][genhash] 7 1 14f79043
+[MC][W][chunk] slow chunkUnload 49.2ms: genPop=49.1 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=40) loaderTick=0.0 child=0.0 freeKB=32108
+[MC][I][xbox.spike] frame=84ms ticks=58.4ms(1) world=58.3ms {worldTick=56.5 chunkUnload=49.6 blockUpdates=4.3} gen=49.1ms pop=0.0ms load=0.0ms save=0.0ms light=3.9ms render=21.4ms [build=0.3 opaque=3.1 ent=0.0 hud=0.1 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 1 6 7d2af34b
+[MC][W][chunk] slow chunkUnload 37.9ms: genPop=37.8 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=41) loaderTick=0.0 child=0.0 freeKB=32016
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=989 notQueued=0 neverBuilt=988 (in view 132) stale=0 | missingCols=23 0,0 1,0 2,0 3,0 4,0 5,0 6,0 7,0 0,1 0,2 0,3 0,4 0,5 0,6 7,6 0,7 1,7 2,7 3,7 4,7 5,7 | queue=1261 pressure=none
+[MC][I][xbox.spike] frame=83ms ticks=47.8ms(1) world=47.7ms {worldTick=45.4 chunkUnload=38.2 blockUpdates=4.7} gen=37.8ms pop=0.0ms load=0.0ms save=0.0ms light=3.9ms render=30.5ms [build=4.6 opaque=3.2 ent=0.0 hud=0.2 sky=0.4 transl=0.0 hand=0.3 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.3ms
+[MC][I][genhash] 7 6 be388e8b
+[MC][W][chunk] slow chunkUnload 36.3ms: genPop=36.2 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=42) loaderTick=0.0 child=0.0 freeKB=32012
+[MC][I][xbox.spike] frame=78ms ticks=50.0ms(1) world=49.9ms {worldTick=47.3 chunkUnload=36.6 blockUpdates=7.9} gen=36.2ms pop=0.0ms load=0.0ms save=0.0ms light=2.5ms render=25.4ms [build=3.2 opaque=3.9 ent=0.1 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 2 7 d2552271
+[MC][I][xbox.spike] frame=47ms ticks=35.5ms(1) world=35.5ms {worldTick=33.6 chunkUnload=17.8 mobSpawn=11.4} gen=17.7ms pop=0.0ms load=0.0ms save=0.0ms light=3.9ms render=7.2ms [build=0.8 opaque=3.5 ent=0.1 hud=0.1 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 3 7 902c17bf
+[MC][I][xbox.spike] frame=53ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.2ms render=48.8ms [build=1.4 opaque=3.5 ent=0.1 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 4 7 f268e5c9
+[MC][W][chunk] slow chunkUnload 37.9ms: genPop=37.8 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=45) loaderTick=0.0 child=0.0 freeKB=31848
+[MC][I][xbox.spike] frame=76ms ticks=46.3ms(1) world=46.2ms {worldTick=43.7 chunkUnload=38.1 blockUpdates=3.1} gen=37.8ms pop=0.0ms load=0.0ms save=0.0ms light=3.6ms render=26.4ms [build=3.1 opaque=3.6 ent=0.1 hud=0.2 sky=0.5 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 5 7 566540bd
+[MC][I][xbox.spike] frame=60ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=8.2ms render=51.9ms [build=3.3 opaque=3.5 ent=0.2 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 6 7 76dcad15
+[MC][I][xbox.spike] frame=67ms ticks=12.0ms(1) world=12.0ms {worldTick=8.6 blockUpdates=6.1 entities=2.8} gen=0.2ms pop=0.0ms load=0.0ms save=0.0ms light=4.1ms render=50.6ms [build=3.1 opaque=3.3 ent=0.0 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 1 7 0c4b7a3b
+[MC][I][xbox.spike] frame=68ms ticks=8.7ms(1) world=8.6ms {worldTick=5.7 chunkUnload=3.1 entities=2.4} gen=3.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.6ms render=54.8ms [build=1.0 opaque=3.4 ent=0.0 hud=0.1 sky=0.5 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.spike] frame=46ms ticks=31.6ms(1) world=31.5ms {worldTick=29.3 chunkUnload=16.1 blockUpdates=7.8} gen=16.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.9ms render=9.7ms [build=3.7 opaque=3.5 ent=0.1 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=973 notQueued=0 neverBuilt=973 (in view 117) stale=0 | missingCols=16 0,0 1,0 2,0 3,0 4,0 5,0 6,0 7,0 0,1 0,2 0,3 0,4 0,5 0,6 0,7 7,7 | queue=1245 pressure=none
+[MC][I][genhash] 7 7 703ab7ae
+[MC][W][chunk] slow chunkUnload 65.6ms: genPop=65.5 evict=0.1(n=0 saves=0 0.0ms free=0.0ms map=49) loaderTick=0.0 child=0.0 freeKB=31640
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=108ms ticks=80.9ms(1) world=80.8ms {worldTick=78.4 chunkUnload=65.9 blockUpdates=9.7} gen=65.5ms pop=0.0ms load=0.0ms save=0.0ms light=0.9ms render=26.2ms [build=4.1 opaque=3.7 ent=0.1 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.3ms
+[MC][I][genhash] 2 0 b3bd69d9
+[MC][I][genhash] 3 0 37cf02f6
+[MC][I][xbox.spike] frame=61ms ticks=34.4ms(1) world=34.3ms {worldTick=30.9 chunkUnload=22.9 blockUpdates=5.4} gen=22.7ms pop=0.0ms load=0.0ms save=0.0ms light=1.0ms render=25.0ms [build=2.9 opaque=3.5 ent=0.1 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 4 0 930bfce3
+[MC][W][chunk] slow chunkUnload 26.2ms: genPop=25.9 evict=0.2(n=0 saves=0 0.0ms free=0.0ms map=52) loaderTick=0.0 child=0.0 freeKB=31428
+[MC][I][xbox.spike] frame=70ms ticks=37.5ms(1) world=37.5ms {worldTick=32.1 chunkUnload=26.5 entities=4.8} gen=25.9ms pop=0.0ms load=0.0ms save=0.0ms light=10.4ms render=22.0ms [build=0.8 opaque=3.4 ent=0.1 hud=0.5 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 5 0 1875d780
+[MC][I][xbox.spike] frame=65ms ticks=39.9ms(1) world=39.9ms {worldTick=36.5 chunkUnload=22.3 blockUpdates=11.0} gen=22.0ms pop=0.0ms load=0.0ms save=0.0ms light=1.1ms render=24.3ms [build=2.8 opaque=4.0 ent=0.1 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 6 0 9c39cb16
+[MC][W][chunk] slow chunkUnload 27.2ms: genPop=27.0 evict=0.3(n=0 saves=0 0.0ms free=0.0ms map=54) loaderTick=0.0 child=0.0 freeKB=31300
+[MC][I][xbox.spike] frame=65ms ticks=42.5ms(1) world=42.4ms {worldTick=32.6 chunkUnload=27.6 entities=9.2} gen=27.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.9ms render=21.3ms [build=0.3 opaque=3.5 ent=0.1 hud=0.1 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.terrain] per frame: visibility=3.76ms sort=0.01ms select=0.12ms submit=0.40ms
+[MC][I][xbox.mesh] per frame: queue=1264 steps=2 (3.14ms) | sections published in 5.0s: 88 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=25 replay=0.53ms setTransform=0.01ms textureStage=0.03ms
+[MC][I][xbox.tex] uploads per s=7.0 (partial 6.0) | per frame lock=0.00ms swizzle=0.01ms
+[MC][I][xbox.draw] per frame: vbDraws=27 (in D3D 0.21ms) upDraws=8 upVerts=2225 viewSets=28
+[MC][I][xbox.frame] per frame: particles=0.02ms weather=0.00ms clouds=0.49ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=22.7 frame=44.0ms present=0.0ms | sky=0.4 frustum=0.7 build=3.5 opaque=4.2 ent=0.1 transl=0.0 hand=0.3 hud=0.3
+[MC][I][xbox.perf] loop per frame: ticks=30.9ms (11.8 tps) lighting=3.6ms render=17.7ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=13.0ms mesh=0.0ms(0) gen=10.4ms(72) pop=0.0ms load=0.1ms save=0.0ms
+[MC][W][tick] alive 100
+[MC][I][genhash] 1 0 4e1e0bf4
+[MC][W][chunk] slow chunkUnload 54.3ms: genPop=54.0 evict=0.3(n=0 saves=0 0.0ms free=0.0ms map=55) loaderTick=0.0 child=0.0 freeKB=30668
+[MC][I][xbox.spike] frame=92ms ticks=67.4ms(1) world=67.2ms {worldTick=61.3 chunkUnload=54.6 entities=5.4} gen=54.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.0ms render=21.3ms [build=0.3 opaque=3.6 ent=0.1 hud=0.2 sky=0.3 transl=0.0 hand=0.3 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 7 0 f26ae96b
+[MC][I][xbox.spike] frame=73ms ticks=20.9ms(1) world=20.9ms {worldTick=13.4 blockUpdates=8.8 entities=7.0} gen=1.4ms pop=0.0ms load=0.0ms save=0.0ms light=4.7ms render=47.3ms [build=0.4 opaque=3.4 ent=0.1 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=956 notQueued=0 neverBuilt=956 (in view 100) stale=0 | missingCols=8 0,0 0,1 0,2 0,3 0,4 0,5 0,6 0,7 | queue=1228 pressure=none
+[MC][I][genhash] 0 1 071c6295
+[MC][I][xbox.spike] frame=45ms ticks=28.4ms(1) world=28.3ms {entities=11.4 entTick=11.2 dynTex=11.2} gen=0.6ms pop=0.0ms load=0.0ms save=0.0ms light=5.2ms render=11.7ms [build=3.0 opaque=3.6 ent=0.1 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][genhash] 0 2 6f7d50af
+[MC][W][chunk] slow chunkUnload 56.1ms: genPop=55.8 evict=0.3(n=0 saves=0 0.0ms free=0.0ms map=58) loaderTick=0.0 child=0.0 freeKB=30924
+[MC][I][xbox.spike] frame=96ms ticks=71.5ms(1) world=71.5ms {worldTick=65.5 chunkUnload=56.4 blockUpdates=6.9} gen=55.8ms pop=0.0ms load=0.0ms save=0.0ms light=3.9ms render=21.0ms [build=0.3 opaque=3.5 ent=0.1 hud=0.3 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][genhash] 0 3 22d24bb8
+[MC][I][xbox.spike] frame=83ms ticks=14.7ms(1) world=14.7ms {worldTick=9.2 entities=5.0 entTick=4.9} gen=2.3ms pop=0.0ms load=0.0ms save=0.0ms light=4.4ms render=63.4ms [build=0.4 opaque=4.3 ent=0.1 hud=0.2 sky=0.3 transl=0.0 hand=0.4 particles=0.0 weather=0.0 clouds=0.6 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.spike] frame=49ms ticks=36.0ms(1) world=35.9ms {worldTick=31.0 chunkUnload=15.4 randomBlocks=8.4} gen=15.2ms pop=0.0ms load=7.2ms save=0.0ms light=3.7ms render=9.2ms [build=2.8 opaque=3.4 ent=0.0 hud=0.1 sky=0.4 transl=0.0 hand=0.1 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 0 4 64cdd548
+[MC][W][chunk] slow chunkUnload 50.0ms: genPop=49.6 evict=0.3(n=0 saves=0 0.0ms free=0.0ms map=60) loaderTick=0.0 child=0.0 freeKB=30256
+[MC][I][xbox.spike] frame=97ms ticks=67.6ms(1) world=67.5ms {worldTick=61.1 chunkUnload=50.4 blockUpdates=8.0} gen=49.6ms pop=0.0ms load=0.0ms save=0.0ms light=3.4ms render=25.8ms [build=0.7 opaque=3.4 ent=0.0 hud=3.3 sky=0.2 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=1.5 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][genhash] 0 5 c5dee45e
+[MC][I][xbox.spike] frame=60ms ticks=13.0ms(1) world=12.9ms {worldTick=8.1 entities=4.3 entTick=4.2} gen=2.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.1ms render=42.9ms [build=0.8 opaque=3.6 ent=0.1 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][genhash] 0 6 b849c49a
+[MC][I][xbox.spike] frame=51ms ticks=22.3ms(1) world=22.1ms {entities=17.4 entTick=17.4 worldTick=4.0} gen=0.6ms pop=0.0ms load=0.0ms save=0.0ms light=4.0ms render=24.8ms [build=3.1 opaque=3.3 ent=0.1 hud=0.5 sky=0.3 transl=0.0 hand=0.5 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.spike] frame=55ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.3ms render=50.9ms [build=2.9 opaque=4.0 ent=0.1 hud=0.3 sky=0.3 transl=0.0 hand=0.3 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 0 0 11408f9f
+[MC][W][chunk] slow chunkUnload 60.3ms: genPop=60.1 evict=0.2(n=0 saves=0 0.0ms free=0.0ms map=63) loaderTick=0.0 child=0.0 freeKB=29996
+[MC][I][xbox.spike] frame=98ms ticks=70.7ms(1) world=70.7ms {worldTick=65.5 chunkUnload=60.6 entities=4.6} gen=60.1ms pop=0.0ms load=0.0ms save=0.0ms light=3.1ms render=24.1ms [build=2.8 opaque=3.9 ent=0.1 hud=0.3 sky=0.3 transl=0.0 hand=0.3 particles=0.0 weather=0.0 clouds=0.5 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 0 7 227714ad
+[MC][I][xbox.gen] per chunk (avg of 32): biomes=6.0ms noise=7.1ms fill=0.9ms surface=1.3ms caves=3.9ms ravines=0.7ms
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=950 notQueued=0 neverBuilt=949 (in view 93) stale=0 | missingCols=0 | queue=1222 pressure=none
+[MC][I][xbox.spike] frame=64ms ticks=11.4ms(1) world=11.4ms {worldTick=7.7 entities=3.2 entTick=3.2} gen=2.5ms pop=0.0ms load=0.0ms save=0.0ms light=4.7ms render=47.2ms [build=5.3 opaque=3.3 ent=0.1 hud=0.2 sky=0.5 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] -1 1 08c5aff6
+[MC][I][xbox.async] workerMs=0 sync=40 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][genhash] -1 5 77fa1f1b
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=16.2ms render=29.5ms [build=7.4 opaque=3.8 ent=0.2 hud=0.2 sky=0.3 transl=0.0 hand=0.3 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] -1 6 31daeebd
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=912 notQueued=0 neverBuilt=912 (in view 56) stale=0 | missingCols=0 | queue=1184 pressure=none
+[MC][I][xbox.spike] frame=69ms ticks=10.9ms(1) world=10.9ms {worldTick=6.6 chunkUnload=3.9 entities=3.7} gen=3.8ms pop=0.0ms load=0.0ms save=0.0ms light=4.2ms render=53.6ms [build=4.3 opaque=4.1 ent=0.1 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][genhash] -1 4 b64f2866
+[MC][I][xbox.spike] frame=64ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=2.7ms render=61.4ms [build=3.1 opaque=3.5 ent=0.1 hud=0.3 sky=0.4 transl=0.0 hand=0.4 particles=0.0 weather=0.0 clouds=0.9 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.spike] frame=48ms ticks=31.9ms(1) world=31.8ms {worldTick=27.1 chunkUnload=15.7 blockUpdates=7.4} gen=15.5ms pop=0.0ms load=0.0ms save=0.0ms light=4.0ms render=11.5ms [build=4.2 opaque=3.5 ent=0.1 hud=0.2 sky=0.2 transl=0.0 hand=0.3 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] -1 7 e556dc95
+[MC][W][chunk] slow chunkUnload 40.3ms: genPop=40.2 evict=0.2(n=0 saves=0 0.0ms free=0.0ms map=69) loaderTick=0.0 child=0.0 freeKB=29724
+[MC][I][xbox.spike] frame=64ms ticks=49.9ms(1) world=49.8ms {worldTick=44.3 chunkUnload=40.6 entities=5.0} gen=40.2ms pop=0.0ms load=0.0ms save=0.0ms light=3.5ms render=10.1ms [build=3.1 opaque=3.5 ent=0.1 hud=0.2 sky=0.5 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=882 notQueued=0 neverBuilt=882 (in view 26) stale=0 | missingCols=0 | queue=1154 pressure=none
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][genhash] -1 2 2f48c455
+[MC][W][chunk] slow chunkUnload 61.6ms: genPop=61.3 evict=0.2(n=0 saves=0 0.0ms free=0.0ms map=70) loaderTick=0.0 child=0.0 freeKB=28496
+[MC][I][xbox.spike] frame=104ms ticks=75.8ms(1) world=75.7ms {worldTick=70.3 chunkUnload=61.9 entities=4.8} gen=61.3ms pop=0.0ms load=0.0ms save=0.0ms light=0.8ms render=26.9ms [build=3.6 opaque=3.8 ent=0.1 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=864 notQueued=0 neverBuilt=859 (in view 3) stale=0 | missingCols=0 | queue=1134 pressure=none
+[MC][I][genhash] 4 -1 3d3c14d0
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=861 notQueued=0 neverBuilt=859 (in view 3) stale=0 | missingCols=0 | queue=1131 pressure=none
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=4.50ms sort=0.00ms select=0.16ms submit=0.95ms
+[MC][I][xbox.mesh] per frame: queue=1169 steps=1 (4.71ms) | sections published in 5.0s: 174 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=81 replay=1.21ms setTransform=0.01ms textureStage=0.04ms
+[MC][I][xbox.tex] uploads per s=1.8 (partial 1.8) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=84 (in D3D 0.33ms) upDraws=9 upVerts=2414 viewSets=85
+[MC][I][xbox.frame] per frame: particles=0.08ms weather=0.00ms clouds=0.56ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=40.7 frame=24.5ms present=0.0ms | sky=0.6 frustum=1.2 build=5.2 opaque=5.3 ent=0.1 transl=0.0 hand=0.3 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=7.7ms (20.0 tps) lighting=3.9ms render=17.9ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=7.6ms mesh=0.0ms(0) gen=2.3ms(37) pop=0.0ms load=0.1ms save=0.0ms
+[MC][W][tick] alive 200
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=862 notQueued=0 neverBuilt=859 (in view 3) stale=0 | missingCols=0 | queue=1132 pressure=none
+[MC][I][xbox.fpu] frame=1201 cw=027f sw=0300 tag=ffff double53=1 freeKB=28464
+[MC][I][xbox.mem] lists=104 (2307KB) vbPools=5 textures=16 (2095KB)
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=861 notQueued=0 neverBuilt=859 (in view 3) stale=0 | missingCols=0 | queue=1131 pressure=none
+[MC][I][genhash] -1 0 c722624a
+[MC][W][chunk] slow chunkUnload 63.8ms: genPop=63.6 evict=0.2(n=0 saves=0 0.0ms free=0.0ms map=72) loaderTick=0.0 child=0.0 freeKB=27848
+[MC][I][xbox.spike] frame=103ms ticks=71.9ms(1) world=71.8ms {worldTick=65.8 chunkUnload=64.1 entities=5.4} gen=63.6ms pop=0.0ms load=0.0ms save=0.0ms light=6.4ms render=24.8ms [build=3.1 opaque=3.9 ent=0.1 hud=0.1 sky=0.5 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.async] workerMs=0 sync=5 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][genhash] -1 3 6e8daae0
+[MC][I][xbox.spike] frame=131ms ticks=11.5ms(1) world=11.4ms {worldTick=5.8 entities=5.0 entTick=5.0} gen=3.0ms pop=0.0ms load=0.0ms save=0.0ms light=2.1ms render=117.4ms [build=4.0 opaque=3.5 ent=0.1 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][bench] phase=solo mobs=64 freeKB=27532
+[MC][I][sound] sfx load pcm 3415us 88200B 1ch 44100Hz pak://resources/newsound/mob/sheep1.ogg
+[MC][I][sound] sfx load pcm 3307us 77176B 1ch 44100Hz pak://resources/newsound/mob/sheep2.ogg
+[MC][I][sound] sfx load pcm 2833us 30320B 1ch 44100Hz pak://resources/newsound/mob/pig1.ogg
+[MC][I][sound] sfx load pcm 2666us 33076B 1ch 44100Hz pak://resources/newsound/mob/chickenhurt2.ogg
+[MC][I][sound] sfx load pcm 2236us 88200B 1ch 44100Hz pak://resources/newsound/mob/sheep3.ogg
+[MC][I][sound] sfx load pcm 2171us 57882B 1ch 44100Hz pak://resources/newsound/mob/pig2.ogg
+[MC][I][sound] sfx load pcm 2386us 39870B 1ch 44100Hz pak://resources/newsound/mob/cowhurt2.ogg
+[MC][I][sound] sfx load pcm 2519us 39870B 1ch 44100Hz pak://resources/newsound/mob/cowhurt1.ogg
+[MC][I][sound] sfx load pcm 2272us 49614B 1ch 44100Hz pak://resources/newsound/mob/chickenhurt1.ogg
+[MC][I][xbox.ent] entTick=46.0ms entities=111 top: EntitySheep x20 15.4ms EntityPig x20 9.8ms EntityChicken x17 8.4ms EntityCow x16 8.2ms EntitySkeleton x16 1.8ms
+[MC][I][xbox.ent] slowest: EntitySheep 7.2ms at 68.2 75.6 63.0 chunkChanges=0
+[MC][I][xbox.spike] frame=93ms ticks=57.5ms(1) world=57.5ms {entities=54.4 entTick=46.6 worldTick=2.2} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.6ms render=30.3ms [build=3.3 opaque=8.5 ent=16.1 hud=0.1 sky=0.3 transl=0.0 hand=0.1 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.texinv] world +10s: 19 textures ~2013KB, retained images 129KB, pixel cache 0KB, downloads 0
+[MC][I][xbox.texinv]     256KB  256x256  /blocks164.png
+[MC][I][xbox.texinv]     256KB  256x256  /environment/clouds.png
+[MC][I][xbox.texinv]     256KB  256x256  /gui/gui.png
+[MC][I][xbox.texinv]     256KB  256x256  /gui/icons.png
+[MC][I][xbox.texinv]     256KB  256x256  /gui/items.png
+[MC][I][xbox.texinv]     256KB  256x256  /gui/particles.png
+[MC][I][xbox.texinv]     256KB  256x256  /terrain.png
+[MC][I][xbox.texinv]      64KB  128x128  /font/alternate.png
+[MC][I][xbox.texinv]      64KB  128x128  /font/default.png
+[MC][I][xbox.texinv]      32KB  128x64   /terrain/moon_phases.png
+[MC][I][xbox.texinv]       8KB   64x32   /mob/chicken.png
+[MC][I][xbox.texinv]       8KB   64x32   /mob/cow.png
+[MC][I][xbox.texinv]       8KB   64x32   /mob/pig.png
+[MC][I][xbox.texinv]       8KB   64x32   /mob/saddle.png
+[MC][I][xbox.texinv]       8KB   64x32   /mob/sheep.png
+[MC][I][xbox.texinv]       8KB   64x32   /mob/sheep_fur.png
+[MC][I][xbox.texinv]       8KB   64x32   T:/.minecraft/skins/Dream_64.png
+[MC][I][xbox.texinv]       4KB   32x32   /terrain/sun.png
+[MC][I][xbox.texinv]       1KB   16x16   /gui/background.png
+[MC][I][sound] sfx load pcm 2661us 33076B 1ch 44100Hz pak://resources/newsound/mob/pig3.ogg
+[MC][I][xbox.spike] frame=51ms ticks=34.4ms(1) world=34.4ms {entities=31.8 entTick=31.8 worldTick=2.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.5ms render=12.0ms [build=3.3 opaque=4.0 ent=1.9 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][sound] sfx load pcm 2445us 120816B 1ch 44100Hz pak://resources/newsound/mob/cow2.ogg
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=16.7ms render=10.8ms [build=2.8 opaque=3.5 ent=2.2 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=19.5ms
+[MC][I][sound] sfx load pcm 3855us 149812B 1ch 44100Hz pak://resources/newsound/mob/cow4.ogg
+[MC][I][sound] sfx load pcm 2496us 120816B 1ch 44100Hz pak://resources/newsound/mob/cow1.ogg
+[MC][I][sound] sfx load pcm 2175us 45660B 1ch 44100Hz pak://resources/newsound/damage/fallsmall.ogg
+[MC][I][sound] sfx load pcm 2716us 44702B 1ch 44100Hz pak://resources/newsound/mob/cowhurt3.ogg
+[MC][I][sound] sfx load pcm 5534us 17946B 1ch 44100Hz pak://resources/newsound/step/cloth4.ogg
+[MC][I][sound] sfx load pcm 2554us 49614B 1ch 44100Hz pak://resources/newsound/mob/chicken1.ogg
+[MC][I][sound] sfx load pcm 2849us 176392B 1ch 44100Hz pak://resources/newsound/mob/cow3.ogg
+[MC][I][sound] sfx load pcm 2463us 44100B 1ch 44100Hz pak://resources/newsound/mob/chicken3.ogg
+[MC][I][sound] sfx load pcm 2557us 22050B 1ch 44100Hz pak://resources/sound3/damage/fallsmall.ogg
+[MC][I][xbox.spike] frame=137ms ticks=119.7ms(1) world=119.6ms {entities=117.0 entTick=117.0 worldTick=2.1} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.9ms render=12.6ms [build=3.3 opaque=3.7 ent=2.3 hud=0.2 sky=0.5 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][sound] sfx load pcm 2843us 53748B 1ch 44100Hz pak://resources/sound3/step/grass2.ogg
+[MC][I][sound] sfx load pcm 2513us 42722B 1ch 44100Hz pak://resources/sound3/step/grass3.ogg
+[MC][I][sound] sfx load pcm 2607us 17946B 1ch 44100Hz pak://resources/sound3/step/cloth2.ogg
+[MC][I][sound] sfx load pcm 2818us 44100B 1ch 44100Hz pak://resources/newsound/step/grass1.ogg
+[MC][I][sound] sfx load pcm 2883us 46858B 1ch 44100Hz pak://resources/sound3/step/grass4.ogg
+[MC][I][xbox.spike] frame=197ms ticks=169.9ms(2) world=169.7ms {entities=143.3 entTick=143.2 worldTick=21.4} gen=16.5ms pop=0.0ms load=0.6ms save=0.0ms light=7.6ms render=18.4ms [build=5.5 opaque=4.0 ent=3.0 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.5 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][sound] sfx load pcm 2493us 17946B 1ch 44100Hz pak://resources/sound3/step/cloth1.ogg
+[MC][I][xbox.ent] entTick=94.4ms entities=111 top: EntityPig x20 37.0ms EntityCow x16 18.9ms EntitySheep x20 18.5ms EntityChicken x17 14.6ms EntitySkeleton x16 2.7ms
+[MC][I][xbox.ent] slowest: EntitySheep 16.3ms at 66.9 69.0 70.3 chunkChanges=0
+[MC][I][genhash] 5 -1 27d77a5f
+[MC][I][xbox.spike] frame=170ms ticks=128.3ms(2) world=128.2ms {entities=115.6 entTick=115.5 worldTick=11.5} gen=4.8ms pop=0.0ms load=0.0ms save=0.0ms light=3.6ms render=36.0ms [build=4.0 opaque=3.7 ent=3.1 hud=0.1 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][sound] sfx load pcm 2513us 22050B 1ch 44100Hz pak://resources/sound3/damage/fallbig.ogg
+[MC][I][sound] sfx load pcm 2724us 17946B 1ch 44100Hz pak://resources/newsound/step/cloth3.ogg
+[MC][I][sound] sfx load pcm 2958us 70244B 1ch 44100Hz pak://resources/newsound/damage/fallbig1.ogg
+[MC][I][sound] sfx load pcm 2880us 50928B 1ch 44100Hz pak://resources/newsound/damage/fallbig2.ogg
+[MC][I][xbox.spike] frame=152ms ticks=132.0ms(2) world=131.8ms {entities=126.3 entTick=126.2 worldTick=4.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.5ms render=14.8ms [build=3.7 opaque=4.3 ent=4.2 hud=0.1 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][sound] sfx load pcm 2942us 27564B 1ch 44100Hz pak://resources/newsound/step/sand1.ogg
+[MC][I][xbox.spike] frame=79ms ticks=60.3ms(2) world=60.2ms {entities=49.8 entTick=49.7 worldTick=9.3} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.6ms render=13.6ms [build=3.0 opaque=4.8 ent=2.7 hud=0.2 sky=0.5 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][sound] sfx load pcm 2820us 19252B 1ch 44100Hz pak://resources/sound3/step/sand2.ogg
+[MC][I][sound] sfx load pcm 1908us 44100B 1ch 44100Hz pak://resources/newsound/step/grass4.ogg
+[MC][I][xbox.spike] frame=148ms ticks=126.7ms(2) world=126.5ms {entities=120.7 entTick=120.6 worldTick=4.4} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.7ms render=15.1ms [build=5.8 opaque=3.7 ent=2.9 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.spike] frame=50ms ticks=28.7ms(2) world=28.5ms {entities=23.6 entTick=23.5 worldTick=3.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=7.1ms render=13.6ms [build=4.0 opaque=4.3 ent=2.3 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][sound] sfx load pcm 2487us 44100B 1ch 44100Hz pak://resources/sound/step/grass2.ogg
+[MC][I][xbox.spike] frame=58ms ticks=38.7ms(1) world=38.7ms {entities=36.7 entTick=36.6 worldTick=1.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=5.0ms render=14.1ms [build=5.5 opaque=3.9 ent=2.1 hud=0.1 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.spike] frame=74ms ticks=55.5ms(1) world=55.4ms {entities=52.3 entTick=52.3 worldTick=2.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.5ms render=13.7ms [build=5.1 opaque=3.8 ent=1.8 hud=0.3 sky=0.3 transl=0.0 hand=0.4 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=53ms ticks=36.3ms(1) world=36.2ms {entities=33.8 entTick=33.8 worldTick=1.8} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.1ms render=12.3ms [build=3.0 opaque=3.6 ent=2.0 hud=0.1 sky=0.6 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.4ms
+[MC][I][xbox.spike] frame=46ms ticks=29.8ms(1) world=29.7ms {entities=27.3 entTick=27.2 worldTick=1.8} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.3ms render=11.6ms [build=3.1 opaque=4.0 ent=1.9 hud=0.1 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.ent] entTick=51.7ms entities=120 top: EntitySheep x19 18.7ms EntityPig x20 14.0ms EntityChicken x17 7.3ms EntityCow x15 6.3ms EntitySkeleton x16 2.2ms
+[MC][I][xbox.ent] slowest: EntityPig 6.6ms at 64.5 76.0 58.2 chunkChanges=0
+[MC][I][xbox.spike] frame=74ms ticks=54.8ms(1) world=54.7ms {entities=52.1 entTick=52.0 worldTick=2.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=2.3ms render=16.5ms [build=6.7 opaque=4.3 ent=2.9 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.spike] frame=49ms ticks=27.9ms(1) world=27.8ms {entities=25.2 entTick=25.1 worldTick=1.9} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=5.5ms render=15.8ms [build=5.5 opaque=4.1 ent=3.0 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=4.42ms sort=0.00ms select=0.25ms submit=1.00ms
+[MC][I][xbox.mesh] per frame: queue=1130 steps=1 (5.43ms) | sections published in 5.0s: 108 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=158 replay=1.65ms setTransform=0.02ms textureStage=0.12ms
+[MC][I][xbox.tex] uploads per s=3.6 (partial 2.4) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=481 (in D3D 0.43ms) upDraws=9 upVerts=2414 viewSets=159
+[MC][I][xbox.frame] per frame: particles=0.01ms weather=0.00ms clouds=0.33ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=35.0 frame=28.5ms present=0.0ms | sky=0.5 frustum=1.2 build=6.2 opaque=5.3 ent=1.4 transl=0.0 hand=0.2 hud=0.4
+[MC][I][xbox.perf] loop per frame: ticks=11.9ms (19.1 tps) lighting=3.1ms render=18.5ms display=0.2ms
+[MC][I][xbox.perf] world per frame: entities=11.9ms mesh=0.0ms(0) gen=0.5ms(7) pop=0.0ms load=0.0ms save=0.0ms
+[MC][W][tick] alive 300
+[MC][I][sound] sfx load pcm 2753us 49614B 1ch 44100Hz pak://resources/sound3/step/grass5.ogg
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=858 notQueued=0 neverBuilt=856 (in view 0) stale=0 | missingCols=0 | queue=1125 pressure=none
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2261us 44100B 1ch 44100Hz pak://resources/sound/step/grass3.ogg
+[MC][I][xbox.spike] frame=47ms ticks=33.0ms(1) world=33.0ms {entities=30.8 entTick=30.8 worldTick=1.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=2.0ms render=12.0ms [build=4.6 opaque=3.3 ent=2.0 hud=0.1 sky=0.2 transl=0.0 hand=0.1 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=64.500 73.620 64.500 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2572us 48236B 1ch 44100Hz pak://resources/sound3/step/grass6.ogg
+[MC][I][xbox.async] workerMs=0 sync=1 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=64.314 73.620 64.573 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.8ms [build=7.2 opaque=4.1 ent=1.4 hud=0.3 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.4ms
+[MC][I][genhash] -2 6 44cb751a
+[MC][I][genhash] -2 7 91a51d12
+[MC][I][xbox.spike] frame=71ms ticks=18.2ms(1) world=18.2ms {entities=11.7 entTick=11.6 worldTick=6.0} gen=4.8ms pop=0.0ms load=0.0ms save=0.0ms light=1.2ms render=50.9ms [build=2.8 opaque=3.7 ent=1.8 hud=0.1 sky=0.3 transl=0.0 hand=0.1 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.spike] frame=48ms ticks=17.2ms(1) world=17.1ms {entities=13.4 entTick=13.4 worldTick=3.1} gen=0.0ms pop=0.0ms load=0.2ms save=0.0ms light=1.8ms render=29.0ms [build=5.3 opaque=4.3 ent=1.4 hud=0.1 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][genhash] 6 -1 e153aff5
+[MC][W][chunk] slow chunkUnload 33.8ms: genPop=33.3 evict=0.4(n=0 saves=0 0.0ms free=0.0ms map=77) loaderTick=0.0 child=0.0 freeKB=25036
+[MC][I][xbox.spike] frame=71ms ticks=47.9ms(1) world=47.8ms {worldTick=36.1 chunkUnload=34.3 entities=11.0} gen=33.3ms pop=0.0ms load=0.0ms save=0.0ms light=9.6ms render=13.5ms [build=5.3 opaque=3.7 ent=1.8 hud=0.1 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.player] pos=63.971 73.620 64.865 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3845us 44100B 1ch 44100Hz pak://resources/sound/step/stone3.ogg
+[MC][I][xbox.fpu] frame=1501 cw=027f sw=0300 tag=ffff double53=1 freeKB=25012
+[MC][I][xbox.tex] id=11 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=12 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=13 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=14 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=16 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=20 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=22 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.mem] lists=139 (2378KB) vbPools=6 textures=22 (2143KB)
+[MC][I][sound] sfx load pcm 5844us 66150B 1ch 44100Hz pak://resources/newsound/mob/chicken2.ogg
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 3,4 r=4: sections=1152 dirty=978 notQueued=0 neverBuilt=976 (in view 1) stale=0 | missingCols=0 | queue=1122 pressure=none
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 400
+[MC][I][xbox.terrain] per frame: visibility=4.97ms sort=0.00ms select=0.36ms submit=1.02ms
+[MC][I][xbox.mesh] per frame: queue=1123 steps=1 (6.17ms) | sections published in 5.0s: 129 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=172 replay=2.32ms setTransform=0.03ms textureStage=0.25ms
+[MC][I][xbox.tex] uploads per s=2.2 (partial 2.2) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=612 (in D3D 0.81ms) upDraws=9 upVerts=2414 viewSets=171
+[MC][I][xbox.frame] per frame: particles=0.01ms weather=0.00ms clouds=0.56ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=46.0 frame=21.7ms present=0.0ms | sky=0.5 frustum=0.8 build=6.6 opaque=6.0 ent=2.4 transl=0.0 hand=0.3 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=7.7ms (21.3 tps) lighting=0.7ms render=19.5ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=7.6ms mesh=0.0ms(0) gen=0.2ms(6) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 36.6ms at 112 16 96: published=1 fluid=12 other=3600
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=396 special=0.1ms(n=4 slowest id=9 0.1ms) capture=0.1ms
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=47.2ms [build=39.9 opaque=3.7 ent=1.2 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][sound] sfx load pcm 2796us 19252B 1ch 44100Hz pak://resources/sound3/step/sand5.ogg
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][genhash] -2 5 e02434b3
+[MC][W][chunk] slow chunkUnload 40.2ms: genPop=39.7 evict=0.5(n=0 saves=0 0.0ms free=0.0ms map=78) loaderTick=0.0 child=0.0 freeKB=24836
+[MC][I][xbox.spike] frame=75ms ticks=59.3ms(1) world=59.2ms {worldTick=42.2 chunkUnload=40.6 entities=16.4} gen=39.7ms pop=0.0ms load=0.0ms save=0.0ms light=3.7ms render=12.1ms [build=3.9 opaque=3.9 ent=1.4 hud=0.2 sky=0.4 transl=0.0 hand=0.3 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][sound] sfx load pcm 3552us 53748B 1ch 44100Hz pak://resources/sound3/step/stone1.ogg
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=2 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][sound] sfx load pcm 5862us 44100B 1ch 44100Hz pak://resources/sound/step/stone1.ogg
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=45ms ticks=32.4ms(1) world=32.3ms {entities=30.2 entTick=30.1 worldTick=1.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=2.0ms render=10.8ms [build=2.9 opaque=4.2 ent=1.3 hud=0.3 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 33.8ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=32 special=0.5ms(n=32 slowest id=9 0.1ms) capture=0.0ms
+[MC][I][xbox.holes] at 3,4 r=4: sections=1152 dirty=978 notQueued=0 neverBuilt=975 (in view 0) stale=0 | missingCols=0 | queue=1122 pressure=none
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 33.9ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=0 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.spike] frame=45ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.3ms [build=20.1 opaque=4.5 ent=1.5 hud=0.1 sky=0.5 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=3.9 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=1801 cw=027f sw=0300 tag=ffff double53=1 freeKB=24772
+[MC][I][xbox.mem] lists=146 (2503KB) vbPools=6 textures=22 (2143KB)
+[MC][W][tick] alive 500
+[MC][I][xbox.terrain] per frame: visibility=5.06ms sort=0.00ms select=0.24ms submit=0.99ms
+[MC][I][xbox.mesh] per frame: queue=1121 steps=1 (6.47ms) | sections published in 5.0s: 130 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=171 replay=1.85ms setTransform=0.03ms textureStage=0.13ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=594 (in D3D 0.61ms) upDraws=9 upVerts=2414 viewSets=174
+[MC][I][xbox.frame] per frame: particles=0.01ms weather=0.00ms clouds=0.44ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=48.0 frame=20.9ms present=0.0ms | sky=0.5 frustum=1.2 build=7.3 opaque=6.0 ent=1.9 transl=0.0 hand=0.4 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=7.3ms (21.0 tps) lighting=0.6ms render=19.7ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=7.3ms mesh=0.0ms(0) gen=0.2ms(2) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2416us 37210B 1ch 44100Hz pak://resources/sound3/step/stone3.ogg
+[MC][I][sound] sfx load pcm 3843us 27564B 1ch 44100Hz pak://resources/newsound/step/sand2.ogg
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.holes] at 3,4 r=4: sections=1152 dirty=969 notQueued=0 neverBuilt=966 (in view 0) stale=0 | missingCols=0 | queue=1113 pressure=none
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 31.9ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=32 special=0.4ms(n=32 slowest id=9 0.1ms) capture=0.0ms
+[MC][I][sound] sfx load pcm 3392us 18952B 1ch 44100Hz pak://resources/sound3/step/sand1.ogg
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 5863us 27564B 1ch 44100Hz pak://resources/newsound/step/sand4.ogg
+[MC][I][sound] sfx load pcm 2579us 19252B 1ch 44100Hz pak://resources/sound3/step/sand3.ogg
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 600
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.77ms sort=0.00ms select=0.40ms submit=1.19ms
+[MC][I][xbox.mesh] per frame: queue=1107 steps=1 (5.82ms) | sections published in 5.0s: 145 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=178 replay=2.35ms setTransform=0.03ms textureStage=0.24ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=635 (in D3D 0.81ms) upDraws=9 upVerts=2436 viewSets=180
+[MC][I][xbox.frame] per frame: particles=0.14ms weather=0.00ms clouds=0.31ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=49.6 frame=20.2ms present=0.0ms | sky=0.3 frustum=1.0 build=6.3 opaque=6.9 ent=2.8 transl=0.0 hand=0.4 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=6.4ms (20.4 tps) lighting=0.4ms render=20.1ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=6.3ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=63.879 73.620 64.970 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 3,4 r=4: sections=1152 dirty=947 notQueued=0 neverBuilt=946 (in view 0) stale=0 | missingCols=0 | queue=1091 pressure=none
+[MC][I][xbox.fpu] frame=2101 cw=027f sw=0300 tag=ffff double53=1 freeKB=24116
+[MC][I][xbox.mem] lists=165 (2880KB) vbPools=7 textures=22 (2143KB)
+[MC][I][xbox.player] pos=63.747 73.620 64.762 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=46ms ticks=13.7ms(1) world=13.6ms {entities=10.8 entTick=10.7 worldTick=2.2} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=1.6ms render=30.5ms [build=9.9 opaque=3.6 ent=1.5 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 3,4 r=4: sections=1152 dirty=932 notQueued=0 neverBuilt=930 (in view 0) stale=0 | missingCols=0 | queue=1076 pressure=none
+[MC][W][tick] alive 700
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.01ms sort=0.00ms select=0.28ms submit=1.66ms
+[MC][I][xbox.mesh] per frame: queue=1080 steps=1 (6.41ms) | sections published in 5.0s: 147 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=173 replay=2.54ms setTransform=0.03ms textureStage=0.14ms
+[MC][I][xbox.tex] uploads per s=0.4 (partial 0.4) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=573 (in D3D 0.82ms) upDraws=9 upVerts=2432 viewSets=176
+[MC][I][xbox.frame] per frame: particles=0.15ms weather=0.00ms clouds=0.62ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=51.1 frame=19.6ms present=0.0ms | sky=0.5 frustum=1.0 build=6.9 opaque=6.2 ent=2.1 transl=0.0 hand=0.3 hud=0.3
+[MC][I][xbox.perf] loop per frame: ticks=6.2ms (20.3 tps) lighting=0.4ms render=20.1ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=6.2ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=47ms ticks=33.1ms(1) world=33.1ms {entities=30.2 entTick=30.2 worldTick=2.2} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=1.7ms render=11.6ms [build=4.1 opaque=3.4 ent=1.5 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=2401 cw=027f sw=0300 tag=ffff double53=1 freeKB=24132
+[MC][I][xbox.mem] lists=181 (3173KB) vbPools=7 textures=22 (2143KB)
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2817us 53748B 1ch 44100Hz pak://resources/sound3/step/stone6.ogg
+[MC][I][xbox.holes] at 3,4 r=4: sections=1152 dirty=902 notQueued=0 neverBuilt=899 (in view 0) stale=0 | missingCols=0 | queue=1046 pressure=none
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3245us 44100B 1ch 44100Hz pak://resources/sound/step/gravel2.ogg
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 800
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.6ms [build=3.0 opaque=3.2 ent=2.0 hud=0.2 sky=35.5 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=4.90ms sort=0.00ms select=0.54ms submit=1.64ms
+[MC][I][xbox.mesh] per frame: queue=1052 steps=1 (6.19ms) | sections published in 5.0s: 158 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=212 replay=3.19ms setTransform=0.03ms textureStage=0.34ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=812 (in D3D 1.10ms) upDraws=8 upVerts=2406 viewSets=215
+[MC][I][xbox.frame] per frame: particles=0.02ms weather=0.00ms clouds=0.49ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=49.9 frame=20.0ms present=0.0ms | sky=0.5 frustum=0.8 build=6.9 opaque=6.6 ent=3.1 transl=0.0 hand=0.2 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=6.1ms (20.1 tps) lighting=0.4ms render=20.5ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=6.1ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=45ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=44.9ms [build=2.8 opaque=3.4 ent=1.8 hud=0.2 sky=22.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 3,4 r=4: sections=1152 dirty=877 notQueued=0 neverBuilt=876 (in view 0) stale=0 | missingCols=0 | queue=1021 pressure=none
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=2701 cw=027f sw=0300 tag=ffff double53=1 freeKB=23540
+[MC][I][xbox.mem] lists=204 (3612KB) vbPools=8 textures=22 (2143KB)
+[MC][I][xbox.player] pos=63.744 73.620 64.758 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=56ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.2ms save=0.0ms light=0.0ms render=56.2ms [build=1.3 opaque=4.0 ent=2.4 hud=0.1 sky=0.3 transl=0.0 hand=0.1 particles=0.1 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 2 -1 f7e3fccd
+[MC][I][xbox.spike] frame=48ms ticks=16.2ms(1) world=16.2ms {entities=11.5 entTick=11.5 worldTick=3.8} gen=1.7ms pop=0.0ms load=0.0ms save=0.0ms light=0.6ms render=31.1ms [build=5.6 opaque=4.8 ent=2.3 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.1 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] 3 -1 54c5c93c
+[MC][W][chunk] slow chunkUnload 52.0ms: genPop=51.6 evict=0.4(n=0 saves=0 0.0ms free=0.0ms map=80) loaderTick=0.0 child=0.0 freeKB=23524
+[MC][I][xbox.spike] frame=90ms ticks=67.6ms(1) world=67.5ms {worldTick=54.7 chunkUnload=52.3 entities=12.2} gen=51.5ms pop=0.0ms load=0.0ms save=0.0ms light=10.3ms render=11.7ms [build=2.9 opaque=3.3 ent=1.9 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.1 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=63.908 73.620 64.982 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=64.028 73.620 65.128 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.2ms [build=5.0 opaque=3.3 ent=1.6 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][W][tick] alive 900
+[MC][I][xbox.player] pos=64.160 73.620 65.252 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=4.55ms sort=0.00ms select=0.43ms submit=1.37ms
+[MC][I][xbox.mesh] per frame: queue=1012 steps=1 (6.01ms) | sections published in 5.0s: 156 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=209 replay=3.08ms setTransform=0.03ms textureStage=0.34ms
+[MC][I][xbox.tex] uploads per s=0.4 (partial 0.4) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=795 (in D3D 0.99ms) upDraws=8 upVerts=2419 viewSets=209
+[MC][I][xbox.frame] per frame: particles=0.06ms weather=0.00ms clouds=0.48ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=48.8 frame=20.5ms present=0.0ms | sky=0.3 frustum=1.0 build=6.7 opaque=5.7 ent=3.3 transl=0.0 hand=0.2 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=6.6ms (19.8 tps) lighting=0.6ms render=20.2ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=6.5ms mesh=0.0ms(0) gen=0.2ms(4) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=726 notQueued=0 neverBuilt=724 (in view 0) stale=0 | missingCols=0 | queue=990 pressure=none
+[MC][I][xbox.player] pos=64.160 73.620 65.253 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=64.160 73.620 65.253 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=64.225 73.620 65.415 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=64.482 72.620 65.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=64.764 72.620 66.061 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 36.8ms at 112 16 96: published=1 fluid=12 other=3600
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=140 special=0.1ms(n=4 slowest id=9 0.1ms) capture=0.0ms
+[MC][I][xbox.spike] frame=48ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=47.5ms [build=40.0 opaque=3.7 ent=1.2 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=65.055 72.620 66.124 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=3001 cw=027f sw=0300 tag=ffff double53=1 freeKB=23016
+[MC][I][xbox.mem] lists=225 (4082KB) vbPools=9 textures=22 (2143KB)
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=708 notQueued=0 neverBuilt=707 (in view 0) stale=0 | missingCols=0 | queue=972 pressure=none
+[MC][I][xbox.player] pos=65.593 72.620 66.535 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 35.7ms at 112 16 96: published=1 fluid=12 other=3600
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=332 special=0.1ms(n=4 slowest id=9 0.1ms) capture=0.1ms
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.6ms [build=38.4 opaque=3.3 ent=1.0 hud=0.1 sky=0.4 transl=0.0 hand=0.1 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][W][tick] alive 1000
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 32.7ms at 112 16 96: published=0 fluid=12 other=3600
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=64 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.05ms sort=0.00ms select=0.26ms submit=1.17ms
+[MC][I][xbox.mesh] per frame: queue=978 steps=1 (6.91ms) | sections published in 5.0s: 151 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=177 replay=2.49ms setTransform=0.03ms textureStage=0.29ms
+[MC][I][xbox.tex] uploads per s=1.4 (partial 1.2) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=612 (in D3D 0.80ms) upDraws=8 upVerts=2397 viewSets=178
+[MC][I][xbox.frame] per frame: particles=0.04ms weather=0.00ms clouds=0.77ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=53.4 frame=18.7ms present=0.0ms | sky=0.4 frustum=0.8 build=7.4 opaque=6.1 ent=2.5 transl=0.0 hand=0.3 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=5.5ms (20.8 tps) lighting=0.5ms render=20.3ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=5.5ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][genhash] 1 -1 dc4611b9
+[MC][I][xbox.spike] frame=75ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=74.7ms [build=4.0 opaque=4.0 ent=1.4 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.1 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=47ms ticks=34.0ms(1) world=33.9ms {entities=32.1 entTick=32.1 worldTick=1.4} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=2.1ms render=10.4ms [build=3.6 opaque=3.1 ent=1.3 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.1 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 34.8ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=0 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=673 notQueued=0 neverBuilt=672 (in view 0) stale=0 | missingCols=0 | queue=937 pressure=none
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=3301 cw=027f sw=0600 tag=ffff double53=1 freeKB=21900
+[MC][I][xbox.tex] id=11 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=12 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=13 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=14 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=16 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=20 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=22 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.mem] lists=258 (4947KB) vbPools=11 textures=23 (2207KB)
+[MC][I][sound] sfx load pcm 2399us 42722B 1ch 44100Hz pak://resources/sound3/step/stone2.ogg
+[MC][W][tick] alive 1100
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.3ms [build=6.2 opaque=3.9 ent=1.0 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.1 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][W][xbox.mesh] slow mesh step 33.3ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=0 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.13ms sort=0.00ms select=0.29ms submit=1.70ms
+[MC][I][xbox.mesh] per frame: queue=937 steps=1 (6.50ms) | sections published in 5.0s: 175 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=152 replay=2.46ms setTransform=0.02ms textureStage=0.16ms
+[MC][I][xbox.tex] uploads per s=0.2 (partial 0.2) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=459 (in D3D 0.90ms) upDraws=9 upVerts=2408 viewSets=154
+[MC][I][xbox.frame] per frame: particles=0.14ms weather=0.00ms clouds=0.52ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=53.7 frame=18.6ms present=0.0ms | sky=0.3 frustum=1.4 build=7.4 opaque=6.5 ent=1.8 transl=0.0 hand=0.3 hud=0.3
+[MC][I][xbox.perf] loop per frame: ticks=5.3ms (20.2 tps) lighting=0.5ms render=20.6ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=5.3ms mesh=0.0ms(0) gen=0.1ms(2) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3011us 44100B 1ch 44100Hz pak://resources/sound/step/stone2.ogg
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=642 notQueued=0 neverBuilt=639 (in view 0) stale=0 | missingCols=0 | queue=906 pressure=none
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.605 72.620 66.546 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=65.697 72.620 66.717 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.839 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 1200
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=624 notQueued=0 neverBuilt=622 (in view 0) stale=0 | missingCols=0 | queue=888 pressure=none
+[MC][I][sound] sfx load pcm 2704us 44100B 1ch 44100Hz pak://resources/newsound/step/stone4.ogg
+[MC][I][xbox.fpu] frame=3601 cw=027f sw=0300 tag=ffff double53=1 freeKB=21268
+[MC][I][xbox.mem] lists=275 (5331KB) vbPools=12 textures=23 (2207KB)
+[MC][I][genhash] 7 -1 1b039382
+[MC][I][xbox.spike] frame=68ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=68.4ms [build=3.0 opaque=3.8 ent=1.7 hud=0.3 sky=0.2 transl=0.0 hand=3.4 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=6.12ms sort=0.00ms select=0.30ms submit=1.45ms
+[MC][I][xbox.mesh] per frame: queue=897 steps=1 (5.98ms) | sections published in 5.0s: 163 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=150 replay=2.12ms setTransform=0.02ms textureStage=0.21ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=448 (in D3D 0.60ms) upDraws=9 upVerts=2427 viewSets=153
+[MC][I][xbox.frame] per frame: particles=0.11ms weather=0.00ms clouds=0.52ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=54.9 frame=18.2ms present=0.0ms | sky=0.4 frustum=0.9 build=6.4 opaque=7.4 ent=1.9 transl=0.0 hand=0.2 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=5.2ms (20.2 tps) lighting=0.5ms render=20.3ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=5.1ms mesh=0.0ms(0) gen=0.1ms(2) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 44.1ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=468 special=0.7ms(n=44 slowest id=8 0.2ms) capture=0.1ms
+[MC][I][xbox.spike] frame=55ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=55.3ms [build=46.8 opaque=3.6 ent=1.3 hud=0.2 sky=0.3 transl=0.0 hand=0.3 particles=0.1 weather=0.0 clouds=0.5 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][world] random ticks/min: chunks=225 probes=568563 hits=12837 | lava ticks=243 skip=15 decay=21 | cocoa ticks=0 grow=0
+[MC][I][xbox.spike] frame=69ms ticks=50.5ms(1) world=50.4ms {worldTick=39.6 autosave=37.1 entities=8.9} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=1.5ms render=17.3ms [build=3.0 opaque=4.5 ent=2.4 hud=4.0 sky=0.3 transl=0.0 hand=0.3 particles=0.5 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][W][xbox.mesh] slow mesh step 33.1ms at 112 16 96: published=1 fluid=12 other=3600
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=332 special=0.1ms(n=4 slowest id=9 0.1ms) capture=0.0ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][W][xbox.mesh] slow mesh step 33.6ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=916 special=0.6ms(n=44 slowest id=8 0.1ms) capture=0.1ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 38.5ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=84 special=0.6ms(n=44 slowest id=8 0.1ms) capture=0.0ms
+[MC][I][xbox.spike] frame=48ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=48.3ms [build=41.2 opaque=3.5 ent=1.2 hud=0.2 sky=0.1 transl=0.0 hand=0.2 particles=0.1 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=624 notQueued=0 neverBuilt=616 (in view 0) stale=0 | missingCols=0 | queue=888 pressure=none
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 34.2ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=0 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.spike] frame=49ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=48.5ms [build=40.4 opaque=3.2 ent=1.9 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 1300
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2629us 27564B 1ch 44100Hz pak://resources/newsound/step/sand3.ogg
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=3901 cw=027f sw=0300 tag=ffff double53=1 freeKB=21200
+[MC][I][xbox.tex] id=11 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=12 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=13 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=14 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=16 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=20 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=22 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.mem] lists=280 (5538KB) vbPools=12 textures=25 (2239KB)
+[MC][I][xbox.terrain] per frame: visibility=4.90ms sort=0.00ms select=0.26ms submit=1.44ms
+[MC][I][xbox.mesh] per frame: queue=886 steps=1 (7.37ms) | sections published in 5.0s: 143 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=167 replay=2.53ms setTransform=0.02ms textureStage=0.18ms
+[MC][I][xbox.tex] uploads per s=1.2 (partial 0.8) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=539 (in D3D 0.89ms) upDraws=9 upVerts=2426 viewSets=167
+[MC][I][xbox.frame] per frame: particles=0.10ms weather=0.00ms clouds=0.75ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=54.8 frame=18.2ms present=0.0ms | sky=0.4 frustum=0.8 build=7.9 opaque=6.2 ent=2.0 transl=0.0 hand=0.7 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=5.1ms (20.3 tps) lighting=0.5ms render=20.7ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=5.1ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=622 notQueued=0 neverBuilt=616 (in view 0) stale=0 | missingCols=0 | queue=886 pressure=none
+[MC][W][xbox.mesh] slow mesh step 31.6ms at 112 16 96: published=0 fluid=12 other=3600
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=160 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 35.2ms at 112 16 96: published=1 fluid=12 other=3600
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=204 special=0.1ms(n=4 slowest id=9 0.1ms) capture=0.0ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2488us 19252B 1ch 44100Hz pak://resources/sound3/step/sand4.ogg
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 1400
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1024 dirty=619 notQueued=0 neverBuilt=616 (in view 0) stale=0 | missingCols=0 | queue=883 pressure=none
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.95ms sort=0.00ms select=0.22ms submit=1.34ms
+[MC][I][xbox.mesh] per frame: queue=884 steps=1 (6.76ms) | sections published in 5.0s: 151 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=146 replay=2.19ms setTransform=0.02ms textureStage=0.21ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=400 (in D3D 0.67ms) upDraws=9 upVerts=2410 viewSets=150
+[MC][I][xbox.frame] per frame: particles=0.09ms weather=0.00ms clouds=0.45ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=57.7 frame=17.3ms present=0.0ms | sky=0.4 frustum=1.2 build=7.4 opaque=7.0 ent=1.7 transl=0.0 hand=0.2 hud=0.3
+[MC][I][xbox.perf] loop per frame: ticks=4.3ms (20.4 tps) lighting=0.5ms render=20.7ms display=0.2ms
+[MC][I][xbox.perf] world per frame: entities=4.3ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.fpu] frame=4201 cw=027f sw=0300 tag=ffff double53=1 freeKB=21180
+[MC][I][xbox.mem] lists=280 (5538KB) vbPools=12 textures=25 (2239KB)
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][split] player 2 joined
+[MC][I][sound] sfx load pcm 9312us 330750B 1ch 44100Hz pak://resources/newsound/random/levelup.ogg
+[MC][I][bench] phase=split p2=1 freeKB=20600
+[MC][I][xbox.spike] frame=61ms ticks=28.9ms(1) world=28.7ms {entities=25.3 entTick=9.4 worldTick=2.9} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.6ms render=31.0ms [build=9.6 opaque=8.9 ent=5.8 hud=0.0 sky=0.3 transl=0.0 hand=0.4 particles=0.1 weather=0.0 clouds=0.6 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][split] player 2 left
+[MC][W][xbox.mesh] slow mesh step 33.4ms at 80 48 128: published=0 fluid=0 other=0
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.2ms blocks=0 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2434us 49614B 1ch 44100Hz pak://resources/sound3/step/stone5.ogg
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=809 notQueued=0 neverBuilt=800 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=809 pressure=none
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 1500
+[MC][I][xbox.player] pos=65.840 72.620 66.889 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][wither] targetScan us=13060 dist=16.0 src=0 cand=0 found=0
+[MC][I][xbox.player] pos=66.110 72.620 66.756 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=4.98ms sort=0.00ms select=0.23ms submit=1.29ms
+[MC][I][xbox.mesh] per frame: queue=832 steps=1 (5.93ms) | sections published in 5.0s: 350 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=145 replay=1.94ms setTransform=0.02ms textureStage=0.20ms
+[MC][I][xbox.tex] uploads per s=1.4 (partial 1.2) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=405 (in D3D 0.68ms) upDraws=16 upVerts=2926 viewSets=148
+[MC][I][xbox.frame] per frame: particles=0.16ms weather=0.00ms clouds=0.55ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=58.8 frame=17.0ms present=0.0ms | sky=0.5 frustum=1.3 build=6.7 opaque=5.9 ent=1.7 transl=0.0 hand=0.3 hud=0.6
+[MC][I][xbox.perf] loop per frame: ticks=4.6ms (20.2 tps) lighting=0.5ms render=20.2ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.6ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 35.7ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=852 special=0.6ms(n=44 slowest id=8 0.1ms) capture=0.2ms
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.3ms [build=38.5 opaque=3.4 ent=0.8 hud=0.3 sky=0.4 transl=0.0 hand=0.1 particles=0.1 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.3ms
+[MC][I][xbox.fpu] frame=4501 cw=027f sw=0300 tag=ffff double53=1 freeKB=20796
+[MC][I][xbox.tex] id=11 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=12 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=13 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=14 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=16 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=20 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=22 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.mem] lists=281 (5415KB) vbPools=12 textures=26 (2247KB)
+[MC][W][xbox.mesh] slow mesh step 33.1ms at 64 16 112: published=0 fluid=8 other=3947
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.6ms blocks=96 special=0.1ms(n=4 slowest id=11 0.1ms) capture=0.0ms
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 32.7ms at 112 16 96: published=1 fluid=12 other=3600
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=204 special=0.2ms(n=4 slowest id=9 0.1ms) capture=0.1ms
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 34.7ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=0 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=811 notQueued=0 neverBuilt=799 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=811 pressure=none
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 36.4ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=916 special=0.6ms(n=44 slowest id=8 0.1ms) capture=0.2ms
+[MC][I][xbox.spike] frame=45ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.4ms [build=39.0 opaque=3.4 ent=1.0 hud=0.3 sky=0.1 transl=0.0 hand=0.1 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 1600
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=808 notQueued=0 neverBuilt=799 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=808 pressure=none
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.08ms sort=0.00ms select=0.24ms submit=1.54ms
+[MC][I][xbox.mesh] per frame: queue=810 steps=1 (6.02ms) | sections published in 5.0s: 317 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=148 replay=2.24ms setTransform=0.06ms textureStage=0.21ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=421 (in D3D 0.60ms) upDraws=17 upVerts=3020 viewSets=152
+[MC][I][xbox.frame] per frame: particles=0.05ms weather=0.00ms clouds=0.59ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=58.6 frame=17.1ms present=0.1ms | sky=0.7 frustum=1.4 build=6.9 opaque=6.3 ent=1.7 transl=0.0 hand=0.3 hud=0.6
+[MC][I][xbox.perf] loop per frame: ticks=4.3ms (20.3 tps) lighting=0.5ms render=20.8ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.2ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=4801 cw=027f sw=0300 tag=ffff double53=1 freeKB=20796
+[MC][I][xbox.mem] lists=281 (5415KB) vbPools=12 textures=26 (2247KB)
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 32.3ms at 112 16 96: published=1 fluid=12 other=3600
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=396 special=0.2ms(n=4 slowest id=9 0.1ms) capture=0.1ms
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 11436us 48236B 1ch 44100Hz pak://resources/sound3/step/stone4.ogg
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=66.154 72.620 66.735 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=47.3ms [build=6.0 opaque=3.3 ent=1.3 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.3 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=66.704 71.852 67.007 motionY=-0.3766 onGround=0 menu=0 ride=-1
+[MC][I][xbox.player] pos=67.027 71.620 67.278 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=811 notQueued=0 neverBuilt=799 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=811 pressure=none
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=47.2ms [build=19.3 opaque=24.1 ent=1.6 hud=0.1 sky=0.3 transl=0.0 hand=0.1 particles=0.1 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][W][xbox.mesh] slow mesh step 34.1ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=0 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.spike] frame=48ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=48.3ms [build=40.4 opaque=3.7 ent=1.7 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=67.040 71.620 67.305 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 1700
+[MC][I][xbox.player] pos=67.040 71.620 67.305 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=31.1ms [build=5.9 opaque=4.0 ent=1.5 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][sound] sfx load pcm 2768us 44100B 1ch 44100Hz pak://resources/sound/step/gravel3.ogg
+[MC][I][xbox.player] pos=67.040 71.620 67.305 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=67.040 71.620 67.305 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.89ms sort=0.00ms select=0.35ms submit=1.13ms
+[MC][I][xbox.mesh] per frame: queue=809 steps=1 (6.21ms) | sections published in 5.0s: 328 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=166 replay=2.38ms setTransform=0.07ms textureStage=0.18ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=542 (in D3D 0.76ms) upDraws=11 upVerts=2562 viewSets=167
+[MC][I][xbox.frame] per frame: particles=0.36ms weather=0.00ms clouds=0.44ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=56.6 frame=17.7ms present=0.0ms | sky=0.6 frustum=0.9 build=6.8 opaque=6.9 ent=2.4 transl=0.0 hand=0.3 hud=0.3
+[MC][I][xbox.perf] loop per frame: ticks=4.5ms (19.7 tps) lighting=0.5ms render=20.9ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.5ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=67.040 71.620 67.305 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=5101 cw=027f sw=0300 tag=ffff double53=1 freeKB=20704
+[MC][I][xbox.mem] lists=281 (5415KB) vbPools=12 textures=26 (2247KB)
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.4ms [build=25.9 opaque=3.1 ent=1.6 hud=0.2 sky=12.9 transl=0.0 hand=0.2 particles=0.1 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=67.125 71.620 67.489 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.6ms [build=20.1 opaque=23.2 ent=1.2 hud=0.2 sky=0.1 transl=0.0 hand=0.2 particles=0.1 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=811 notQueued=0 neverBuilt=799 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=811 pressure=none
+[MC][I][xbox.player] pos=67.304 71.620 67.809 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=67.716 70.620 68.270 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=67.721 70.620 68.276 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=67.721 70.620 68.276 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=67.721 70.620 68.276 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 1800
+[MC][I][xbox.player] pos=67.823 70.620 68.192 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=810 notQueued=0 neverBuilt=797 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=810 pressure=none
+[MC][I][xbox.player] pos=67.849 70.620 68.226 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=67.972 70.620 68.442 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.97ms sort=0.00ms select=0.40ms submit=1.29ms
+[MC][I][xbox.mesh] per frame: queue=809 steps=1 (6.02ms) | sections published in 5.0s: 328 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=163 replay=2.55ms setTransform=0.02ms textureStage=0.25ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=526 (in D3D 0.80ms) upDraws=9 upVerts=2437 viewSets=165
+[MC][I][xbox.frame] per frame: particles=0.22ms weather=0.00ms clouds=0.52ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=59.1 frame=16.9ms present=0.0ms | sky=0.6 frustum=0.9 build=6.6 opaque=7.2 ent=2.4 transl=0.0 hand=0.3 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=4.2ms (20.2 tps) lighting=0.5ms render=20.7ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.1ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][sound] sfx load pcm 2889us 46126B 1ch 44100Hz pak://resources/sound3/step/gravel4.ogg
+[MC][I][xbox.spike] frame=45ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=14.8ms render=30.0ms [build=17.8 opaque=7.2 ent=1.4 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.player] pos=68.055 70.620 68.469 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=5401 cw=027f sw=0600 tag=ffff double53=1 freeKB=20660
+[MC][I][xbox.mem] lists=282 (5441KB) vbPools=12 textures=26 (2247KB)
+[MC][I][xbox.player] pos=68.147 70.620 68.498 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=808 notQueued=0 neverBuilt=797 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=808 pressure=none
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 1900
+[MC][I][sound] sfx load pcm 2341us 46126B 1ch 44100Hz pak://resources/sound3/step/gravel2.ogg
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3192us 44100B 1ch 44100Hz pak://resources/newsound/step/gravel1.ogg
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=6.10ms sort=0.00ms select=0.28ms submit=1.28ms
+[MC][I][xbox.mesh] per frame: queue=808 steps=1 (6.33ms) | sections published in 5.0s: 336 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=157 replay=2.20ms setTransform=0.02ms textureStage=0.16ms
+[MC][I][xbox.tex] uploads per s=0.2 (partial 0.2) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=487 (in D3D 0.56ms) upDraws=9 upVerts=2485 viewSets=159
+[MC][I][xbox.frame] per frame: particles=0.19ms weather=0.00ms clouds=0.63ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=59.6 frame=16.8ms present=0.0ms | sky=0.4 frustum=0.8 build=6.6 opaque=7.4 ent=2.0 transl=0.0 hand=0.3 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=4.0ms (20.0 tps) lighting=0.6ms render=20.5ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.0ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=5701 cw=027f sw=0300 tag=ffff double53=1 freeKB=20568
+[MC][I][xbox.mem] lists=282 (5441KB) vbPools=12 textures=26 (2247KB)
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=808 notQueued=0 neverBuilt=797 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=808 pressure=none
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=68.148 70.620 68.499 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.221 70.620 68.394 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.326 70.620 68.287 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.433 70.620 68.254 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 2000
+[MC][I][xbox.player] pos=68.434 70.620 68.254 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=805 notQueued=0 neverBuilt=795 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=805 pressure=none
+[MC][I][xbox.player] pos=68.434 70.620 68.254 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.79ms sort=0.00ms select=0.33ms submit=1.41ms
+[MC][I][xbox.mesh] per frame: queue=807 steps=1 (6.45ms) | sections published in 5.0s: 327 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=146 replay=2.22ms setTransform=0.07ms textureStage=0.15ms
+[MC][I][xbox.tex] uploads per s=0.2 (partial 0.2) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=420 (in D3D 0.65ms) upDraws=9 upVerts=2516 viewSets=149
+[MC][I][xbox.frame] per frame: particles=0.38ms weather=0.00ms clouds=0.66ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=59.4 frame=16.8ms present=0.0ms | sky=0.4 frustum=1.2 build=6.8 opaque=7.0 ent=1.6 transl=0.0 hand=0.3 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=4.0ms (20.0 tps) lighting=0.5ms render=20.5ms display=0.2ms
+[MC][I][xbox.perf] world per frame: entities=4.0ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=68.434 70.620 68.254 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.434 70.620 68.254 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=6001 cw=027f sw=0300 tag=ffff double53=1 freeKB=20568
+[MC][I][xbox.mem] lists=283 (5478KB) vbPools=12 textures=26 (2247KB)
+[MC][I][xbox.player] pos=68.434 70.620 68.254 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.434 70.620 68.254 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=68.328 70.620 68.195 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.328 70.620 68.195 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=806 notQueued=0 neverBuilt=794 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=806 pressure=none
+[MC][I][xbox.player] pos=68.328 70.620 68.195 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.328 70.620 68.195 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 2100
+[MC][I][xbox.player] pos=68.328 70.620 68.195 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 37.6ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=32 special=0.6ms(n=32 slowest id=9 0.1ms) capture=0.0ms
+[MC][I][xbox.spike] frame=48ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=48.2ms [build=40.4 opaque=3.3 ent=1.3 hud=0.1 sky=0.5 transl=0.0 hand=0.1 particles=0.2 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.179 70.620 68.149 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 33.9ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=852 special=0.5ms(n=44 slowest id=8 0.1ms) capture=0.2ms
+[MC][I][xbox.terrain] per frame: visibility=5.52ms sort=0.00ms select=0.44ms submit=1.37ms
+[MC][I][xbox.mesh] per frame: queue=805 steps=1 (6.15ms) | sections published in 5.0s: 332 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=165 replay=2.72ms setTransform=0.06ms textureStage=0.21ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=533 (in D3D 0.91ms) upDraws=9 upVerts=2464 viewSets=169
+[MC][I][xbox.frame] per frame: particles=0.16ms weather=0.00ms clouds=0.42ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=60.5 frame=16.5ms present=0.0ms | sky=0.5 frustum=1.0 build=6.8 opaque=6.7 ent=2.4 transl=0.0 hand=0.4 hud=0.3
+[MC][I][xbox.perf] loop per frame: ticks=4.0ms (20.2 tps) lighting=0.5ms render=20.6ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.0ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=68.337 68.620 68.607 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.666 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=6301 cw=027f sw=0300 tag=ffff double53=1 freeKB=20056
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][xbox.player] pos=68.300 68.620 68.667 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=807 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=807 pressure=none
+[MC][I][xbox.player] pos=68.300 68.620 68.667 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=68.300 68.620 68.667 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.725 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.913 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 2200
+[MC][W][xbox.mesh] slow mesh step 35.7ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=0 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.6ms [build=38.8 opaque=3.2 ent=1.5 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.3 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=808 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=808 pressure=none
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 37.4ms at 112 16 96: published=1 fluid=12 other=3600
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=12 special=0.1ms(n=4 slowest id=9 0.1ms) capture=0.0ms
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.7ms [build=40.0 opaque=3.3 ent=1.2 hud=0.1 sky=0.2 transl=0.0 hand=0.1 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.terrain] per frame: visibility=5.28ms sort=0.00ms select=0.29ms submit=1.12ms
+[MC][I][xbox.mesh] per frame: queue=805 steps=1 (6.15ms) | sections published in 5.0s: 287 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=177 replay=2.53ms setTransform=0.03ms textureStage=0.16ms
+[MC][I][xbox.tex] uploads per s=0.2 (partial 0.2) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=635 (in D3D 0.91ms) upDraws=9 upVerts=2575 viewSets=180
+[MC][I][xbox.frame] per frame: particles=0.38ms weather=0.00ms clouds=0.44ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=57.0 frame=17.5ms present=0.0ms | sky=0.6 frustum=1.5 build=6.9 opaque=6.2 ent=2.6 transl=0.0 hand=0.3 hud=0.5
+[MC][I][xbox.perf] loop per frame: ticks=4.2ms (19.9 tps) lighting=0.6ms render=21.4ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.1ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=6601 cw=027f sw=0300 tag=ffff double53=1 freeKB=20056
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 35.4ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=596 special=0.6ms(n=44 slowest id=9 0.1ms) capture=0.0ms
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.6ms [build=38.5 opaque=3.8 ent=1.3 hud=0.1 sky=0.1 transl=0.0 hand=0.1 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.4ms [build=22.9 opaque=7.2 ent=1.5 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.6 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.4ms
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=808 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=808 pressure=none
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 2300
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.68ms sort=0.00ms select=0.37ms submit=1.14ms
+[MC][I][xbox.mesh] per frame: queue=806 steps=1 (5.79ms) | sections published in 5.0s: 312 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=187 replay=2.58ms setTransform=0.07ms textureStage=0.33ms
+[MC][I][xbox.tex] uploads per s=0.2 (partial 0.2) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=691 (in D3D 0.75ms) upDraws=9 upVerts=2592 viewSets=188
+[MC][I][xbox.frame] per frame: particles=0.48ms weather=0.00ms clouds=0.64ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=56.4 frame=17.7ms present=0.0ms | sky=0.2 frustum=0.9 build=6.6 opaque=6.7 ent=3.2 transl=0.0 hand=0.3 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=4.3ms (19.7 tps) lighting=0.5ms render=21.0ms display=0.2ms
+[MC][I][xbox.perf] world per frame: entities=4.2ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 35.2ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=852 special=0.5ms(n=44 slowest id=8 0.1ms) capture=0.1ms
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.3ms [build=38.2 opaque=3.6 ent=1.5 hud=0.1 sky=0.6 transl=0.0 hand=0.1 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=806 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=806 pressure=none
+[MC][I][xbox.fpu] frame=6901 cw=027f sw=0600 tag=ffff double53=1 freeKB=20056
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 32.8ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=0 special=0.0ms(n=0 slowest id=0 0.0ms) capture=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 2400
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=807 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=807 pressure=none
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.40ms sort=0.00ms select=0.26ms submit=1.29ms
+[MC][I][xbox.mesh] per frame: queue=805 steps=1 (6.77ms) | sections published in 5.0s: 308 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=184 replay=2.81ms setTransform=0.07ms textureStage=0.34ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=694 (in D3D 0.87ms) upDraws=9 upVerts=2586 viewSets=184
+[MC][I][xbox.frame] per frame: particles=0.55ms weather=0.00ms clouds=0.47ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=57.3 frame=17.4ms present=0.0ms | sky=0.4 frustum=0.9 build=7.3 opaque=6.5 ent=2.9 transl=0.0 hand=0.3 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=4.1ms (20.0 tps) lighting=0.5ms render=21.2ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.1ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.spike] frame=47ms ticks=28.5ms(1) world=28.5ms {entities=25.7 entTick=25.6 worldTick=1.8} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=1.3ms render=17.5ms [build=6.6 opaque=3.2 ent=1.3 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=1.3 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][save] slow autosave 89.8ms: level=72.9 chunks=16.9
+[MC][I][world] random ticks/min: chunks=225 probes=590400 hits=12988 | lava ticks=46 skip=0 decay=0 | cocoa ticks=0 grow=0
+[MC][I][xbox.spike] frame=117ms ticks=100.2ms(1) world=100.2ms {worldTick=92.5 autosave=90.1 entities=6.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=1.6ms render=15.1ms [build=3.9 opaque=3.2 ent=2.1 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.3 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=7201 cw=027f sw=0300 tag=ffff double53=1 freeKB=20048
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=806 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=806 pressure=none
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.2ms [build=2.9 opaque=3.5 ent=2.2 hud=0.2 sky=23.0 transl=0.0 hand=0.2 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 2500
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=45ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.1ms render=45.2ms [build=25.8 opaque=3.3 ent=1.7 hud=0.2 sky=0.3 transl=0.0 hand=0.3 particles=0.2 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.10ms sort=0.00ms select=0.29ms submit=1.32ms
+[MC][I][xbox.mesh] per frame: queue=803 steps=1 (7.18ms) | sections published in 5.0s: 298 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=199 replay=2.88ms setTransform=0.10ms textureStage=0.32ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=807 (in D3D 0.94ms) upDraws=9 upVerts=2553 viewSets=201
+[MC][I][xbox.frame] per frame: particles=0.38ms weather=0.00ms clouds=0.47ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=55.1 frame=18.1ms present=0.0ms | sky=0.5 frustum=0.8 build=7.8 opaque=6.2 ent=3.0 transl=0.0 hand=0.2 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=4.6ms (20.0 tps) lighting=0.6ms render=21.4ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.6ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=45ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.0ms [build=14.9 opaque=26.4 ent=1.7 hud=0.1 sky=0.1 transl=0.0 hand=0.1 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=802 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=802 pressure=none
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.5ms [build=3.7 opaque=3.4 ent=1.6 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.fpu] frame=7501 cw=027f sw=0600 tag=ffff double53=1 freeKB=20052
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][xbox.spike] frame=49ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=48.9ms [build=16.3 opaque=27.5 ent=2.2 hud=0.2 sky=0.3 transl=0.0 hand=0.2 particles=0.3 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=50ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=49.9ms [build=29.8 opaque=3.7 ent=2.5 hud=0.2 sky=10.0 transl=0.0 hand=0.2 particles=0.6 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][W][tick] alive 2600
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=806 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=806 pressure=none
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=4.90ms sort=0.00ms select=0.32ms submit=1.24ms
+[MC][I][xbox.mesh] per frame: queue=802 steps=1 (6.34ms) | sections published in 5.0s: 316 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=216 replay=3.00ms setTransform=0.03ms textureStage=0.32ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=900 (in D3D 0.95ms) upDraws=9 upVerts=2569 viewSets=218
+[MC][I][xbox.frame] per frame: particles=0.47ms weather=0.00ms clouds=0.46ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=56.0 frame=17.9ms present=0.1ms | sky=0.3 frustum=1.4 build=6.9 opaque=5.9 ent=3.6 transl=0.0 hand=0.3 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=4.0ms (19.6 tps) lighting=0.5ms render=21.2ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.0ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.spike] frame=48ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=48.1ms [build=22.6 opaque=3.8 ent=5.8 hud=0.2 sky=0.7 transl=0.0 hand=0.2 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] bench before adpcm loads=0 total=0.0ms avg=0.00ms bytes=0KB
+[MC][I][sound] bench before pcm loads=61 total=194.8ms avg=3.19ms bytes=3157KB
+[MC][I][sound] bench before ogg loads=0 total=0.0ms avg=0.00ms bytes=0KB
+[MC][I][sound] bench before cache=3157KB entries=61 budget=3584KB rejected=0
+[MC][I][bench] phase=sound freeKB=20052
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2462us 30320B 1ch 44100Hz pak://resources/sound3/mob/pig/say1.ogg
+[MC][I][sound] sfx load pcm 2917us 78184B 1ch 44100Hz pak://resources/sound3/mob/cow/say1.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.914 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3723us 44100B 1ch 44100Hz pak://resources/sound3/mob/chicken/say3.ogg
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][sound] sfx load pcm 3406us 88200B 1ch 44100Hz pak://resources/sound3/mob/sheep/say1.ogg
+[MC][I][xbox.player] pos=68.441 68.620 68.764 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=7801 cw=027f sw=0600 tag=ffff double53=1 freeKB=19800
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][sound] sfx load pcm 4056us 132300B 1ch 44100Hz pak://resources/sound3/mob/zombie/say1.ogg
+[MC][I][xbox.player] pos=68.655 68.620 68.530 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2922us 49792B 1ch 44100Hz pak://resources/sound3/mob/skeleton/say3.ogg
+[MC][I][sound] sfx load pcm 2559us 40676B 1ch 44100Hz pak://resources/sound3/mob/creeper/say3.ogg
+[MC][I][xbox.player] pos=68.655 68.620 68.529 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=812 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=812 pressure=none
+[MC][I][sound] sfx load pcm 2782us 62066B 1ch 44100Hz pak://resources/sound3/mob/spider/say1.ogg
+[MC][I][sound] sfx load pcm 3494us 187426B 1ch 44100Hz pak://resources/newsound/mob/ghast/moan6.ogg
+[MC][I][xbox.player] pos=68.655 68.620 68.529 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 2700
+[MC][I][sound] sfx load pcm 3637us 220500B 1ch 44100Hz pak://resources/sound3/mob/blaze/breathe1.ogg
+[MC][I][sound] sfx load pcm 3523us 66150B 1ch 44100Hz pak://resources/newsound/mob/endermen/idle5.ogg
+[MC][I][xbox.player] pos=68.655 68.620 68.529 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3158us 33318B 1ch 44100Hz pak://resources/sound3/mob/wolf/bark3.ogg
+[MC][I][sound] sfx load pcm 2465us 113484B 2ch 44100Hz pak://resources/sound3/mob/cat/meow2.ogg
+[MC][I][xbox.player] pos=68.655 68.620 68.529 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=4.85ms sort=0.00ms select=0.20ms submit=1.26ms
+[MC][I][xbox.mesh] per frame: queue=806 steps=1 (6.59ms) | sections published in 5.0s: 267 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=248 replay=3.07ms setTransform=0.08ms textureStage=0.32ms
+[MC][I][xbox.tex] uploads per s=0.4 (partial 0.4) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=1099 (in D3D 1.15ms) upDraws=9 upVerts=2557 viewSets=248
+[MC][I][xbox.frame] per frame: particles=0.32ms weather=0.00ms clouds=0.38ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=53.9 frame=18.5ms present=0.0ms | sky=0.3 frustum=0.6 build=7.1 opaque=5.8 ent=4.7 transl=0.0 hand=0.3 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=4.3ms (19.8 tps) lighting=0.6ms render=21.4ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.2ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][sound] sfx load pcm 2505us 44100B 1ch 44100Hz pak://resources/sound3/mob/irongolem/walk3.ogg
+[MC][I][sound] sfx load pcm 3032us 37500B 1ch 44100Hz pak://resources/sound3/mob/villager/haggle2.ogg
+[MC][I][xbox.player] pos=68.655 68.620 68.529 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3036us 60638B 1ch 44100Hz pak://resources/sound3/mob/slime/big3.ogg
+[MC][I][sound] sfx load pcm 2524us 57004B 1ch 44100Hz pak://resources/newsound/mob/magmacube/big4.ogg
+[MC][I][xbox.player] pos=68.655 68.620 68.529 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2648us 17916B 1ch 44100Hz pak://resources/sound3/mob/bat/idle2.ogg
+[MC][I][sound] sfx load ogg 14857us 59022B 1ch 44100Hz pak://resources/sound3/mob/horse/idle2.ogg
+[MC][I][xbox.player] pos=68.655 68.620 68.529 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=809 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=809 pressure=none
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][sound] sfx load ogg 11227us 29688B 1ch 22050Hz pak://resources/newsound/mob/chocobo/kweh.ogg
+[MC][I][sound] sfx load pcm 3997us 286650B 1ch 44100Hz pak://resources/newsound/random/explode3.ogg
+[MC][I][xbox.player] pos=68.655 68.620 68.529 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 4619us 249674B 1ch 44100Hz pak://resources/newsound/random/fuse.ogg
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.4ms [build=27.2 opaque=3.3 ent=2.1 hud=0.1 sky=0.4 transl=0.0 hand=0.1 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.655 68.620 68.529 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3035us 40140B 1ch 44100Hz pak://resources/sound3/random/bow.ogg
+[MC][I][xbox.fpu] frame=8101 cw=027f sw=0300 tag=ffff double53=1 freeKB=19652
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][sound] sfx load pcm 2827us 44100B 1ch 44100Hz pak://resources/newsound/random/door_open.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.426 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3129us 60990B 1ch 44100Hz pak://resources/newsound/random/glass3.ogg
+[MC][I][sound] sfx load pcm 2765us 49614B 1ch 44100Hz pak://resources/sound3/step/stone5.ogg
+[MC][I][sound] sfx load pcm 14270us 49328B 2ch 44100Hz pak://resources/newsound/random/click.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 2800
+[MC][I][sound] sfx load pcm 2448us 15340B 1ch 44100Hz pak://resources/newsound/random/pop.ogg
+[MC][I][sound] sfx load pcm 3145us 44100B 1ch 44100Hz pak://resources/sound/step/stone4.ogg
+[MC][I][sound] sfx load pcm 4107us 330750B 1ch 44100Hz pak://resources/sound3/random/levelup.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2391us 33076B 1ch 44100Hz pak://resources/newsound/mob/pig3.ogg
+[MC][I][sound] sfx load pcm 2509us 66150B 1ch 44100Hz pak://resources/sound3/random/orb.ogg
+[MC][I][sound] sfx load pcm 2398us 66152B 1ch 44100Hz pak://resources/sound3/random/anvil_land.ogg
+[MC][I][xbox.terrain] per frame: visibility=4.88ms sort=0.00ms select=0.43ms submit=0.81ms
+[MC][I][xbox.mesh] per frame: queue=806 steps=1 (6.79ms) | sections published in 5.0s: 260 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=256 replay=2.97ms setTransform=0.04ms textureStage=0.24ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=1141 (in D3D 0.97ms) upDraws=9 upVerts=2559 viewSets=253
+[MC][I][xbox.frame] per frame: particles=0.36ms weather=0.00ms clouds=0.35ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=52.7 frame=19.0ms present=0.0ms | sky=0.4 frustum=1.0 build=7.2 opaque=5.8 ent=4.3 transl=0.0 hand=0.3 hud=0.3
+[MC][I][xbox.perf] loop per frame: ticks=4.4ms (19.8 tps) lighting=0.6ms render=21.6ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.4ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=50ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=49.5ms [build=26.5 opaque=3.4 ent=2.2 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.3 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][sound] sfx load pcm 2751us 44100B 1ch 44100Hz pak://resources/newsound/step/stone1.ogg
+[MC][I][sound] sfx load pcm 2402us 53748B 1ch 44100Hz pak://resources/sound3/step/stone6.ogg
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=807 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=807 pressure=none
+[MC][I][sound] sfx load pcm 2738us 120816B 1ch 44100Hz pak://resources/newsound/mob/cow2.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3145us 99228B 2ch 44100Hz pak://resources/sound3/step/wood2.ogg
+[MC][I][sound] sfx load pcm 2539us 44100B 1ch 44100Hz pak://resources/newsound/step/gravel1.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2257us 19252B 1ch 44100Hz pak://resources/sound3/step/sand2.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2415us 38588B 1ch 44100Hz pak://resources/newsound/step/snow2.ogg
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][sound] sfx load pcm 2785us 44100B 1ch 44100Hz pak://resources/sound3/dig/stone4.ogg
+[MC][I][xbox.spike] frame=48ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=48.3ms [build=28.1 opaque=3.4 ent=3.1 hud=0.1 sky=0.2 transl=0.0 hand=0.2 particles=0.3 weather=0.0 clouds=0.5 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2631us 44100B 1ch 44100Hz pak://resources/sound3/dig/wood2.ogg
+[MC][I][xbox.spike] frame=50ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=50.0ms [build=26.6 opaque=3.0 ent=2.6 hud=0.1 sky=0.7 transl=0.0 hand=0.1 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][sound] sfx load pcm 3485us 44100B 1ch 44100Hz pak://resources/sound3/dig/grass3.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 4569us 227418B 1ch 44100Hz pak://resources/sound3/liquid/water.ogg
+[MC][I][sound] sfx load pcm 3007us 88200B 1ch 44100Hz pak://resources/newsound/mob/sheep1.ogg
+[MC][I][sound] sfx load pcm 16208us 360818B 1ch 22050Hz pak://resources/sound3/liquid/lava.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=8401 cw=027f sw=0300 tag=ffff double53=1 freeKB=19788
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][sound] sfx load pcm 2597us 11598B 1ch 44100Hz pak://resources/newsound/liquid/lavapop.ogg
+[MC][I][sound] sfx load pcm 4162us 160576B 1ch 44100Hz pak://resources/sound3/fire/fire.ogg
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=804 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=804 pressure=none
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][tick] alive 2900
+[MC][I][sound] sfx load pcm 3730us 219218B 1ch 22050Hz pak://resources/newsound/portal/portal.ogg
+[MC][I][sound] sfx load pcm 3423us 209474B 1ch 11025Hz pak://resources/sound3/portal/travel.ogg
+[MC][I][sound] sfx load pcm 3318us 44100B 1ch 44100Hz pak://resources/newsound/step/grass3.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2742us 30320B 1ch 44100Hz pak://resources/newsound/mob/pig1.ogg
+[MC][I][sound] sfx load pcm 14190us 269834B 1ch 22050Hz pak://resources/sound3/ambient/cave/cave7.ogg
+[MC][I][xbox.terrain] per frame: visibility=4.58ms sort=0.00ms select=0.40ms submit=1.13ms
+[MC][I][xbox.mesh] per frame: queue=804 steps=1 (6.64ms) | sections published in 5.0s: 277 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=248 replay=3.11ms setTransform=0.08ms textureStage=0.34ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=1108 (in D3D 1.11ms) upDraws=9 upVerts=2567 viewSets=244
+[MC][I][xbox.frame] per frame: particles=0.35ms weather=0.00ms clouds=0.54ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=53.7 frame=18.6ms present=0.0ms | sky=0.3 frustum=0.6 build=7.0 opaque=5.6 ent=4.0 transl=0.0 hand=0.3 hud=0.3
+[MC][I][xbox.perf] loop per frame: ticks=4.6ms (19.9 tps) lighting=0.6ms render=21.0ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.6ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][sound] sfx load pcm 3440us 176400B 1ch 44100Hz pak://resources/newsound/ambient/weather/rain1.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 4937us 319724B 1ch 22050Hz pak://resources/sound3/ambient/weather/thunder2.ogg
+[MC][I][xbox.spike] frame=45ms ticks=19.5ms(1) world=19.4ms {entities=16.6 entTick=10.8 worldTick=1.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.6ms render=24.9ms [build=6.3 opaque=3.2 ent=3.0 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.3 weather=0.0 clouds=0.4 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3308us 143326B 1ch 44100Hz pak://resources/sound3/fireworks/launch1.ogg
+[MC][I][sound] sfx load pcm 3040us 88200B 1ch 44100Hz pak://resources/sound3/fireworks/blast1.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 4572us 170710B 1ch 44100Hz pak://resources/sound3/minecart/base.ogg
+[MC][I][sound] sfx load pcm 3906us 176392B 1ch 44100Hz pak://resources/newsound/mob/cow3.ogg
+[MC][I][sound] sfx load pcm 2323us 49614B 1ch 44100Hz pak://resources/sound3/note/harp.ogg
+[MC][I][sound] sfx load pcm 2877us 42722B 1ch 44100Hz pak://resources/sound3/step/stone2.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 4005us 48682B 1ch 44100Hz pak://resources/sound3/tile/piston/out.ogg
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][W][xbox.mesh] slow mesh step 32.1ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=852 special=0.5ms(n=44 slowest id=8 0.1ms) capture=0.1ms
+[MC][I][xbox.spike] frame=56ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=56.4ms [build=35.3 opaque=3.5 ent=2.4 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.3 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][sound] sfx load pcm 2090us 44100B 1ch 44100Hz pak://resources/sound3/damage/hit1.ogg
+[MC][I][sound] sfx load pcm 3039us 44100B 1ch 44100Hz pak://resources/sound/step/stone4.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=801 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=801 pressure=none
+[MC][I][sound] sfx load pcm 3139us 63394B 1ch 44100Hz pak://resources/newsound/mob/ghast/fireball4.ogg
+[MC][I][sound] sfx load pcm 3356us 66150B 1ch 44100Hz pak://resources/newsound/mob/chicken2.ogg
+[MC][I][sound] bench pass1 adpcm loads=0 total=0.0ms avg=0.00ms bytes=0KB
+[MC][I][sound] bench pass1 pcm loads=64 total=235.6ms avg=3.68ms bytes=6159KB
+[MC][I][sound] bench pass1 ogg loads=2 total=26.1ms avg=13.04ms bytes=86KB
+[MC][I][sound] bench pass1 cache=3405KB entries=34 budget=3584KB rejected=0
+[MC][I][sound] sfx load pcm 3347us 33076B 1ch 44100Hz pak://resources/sound3/mob/pig/say3.ogg
+[MC][I][sound] sfx load pcm 3039us 88200B 1ch 44100Hz pak://resources/newsound/mob/sheep1.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2789us 124606B 1ch 44100Hz pak://resources/sound3/mob/cow/say2.ogg
+[MC][I][sound] sfx load pcm 3548us 49614B 1ch 44100Hz pak://resources/sound3/mob/chicken/say1.ogg
+[MC][I][sound] sfx load pcm 2768us 33076B 1ch 44100Hz pak://resources/newsound/mob/pig3.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 13552us 77176B 1ch 44100Hz pak://resources/sound3/mob/sheep/say2.ogg
+[MC][W][tick] alive 3000
+[MC][I][sound] sfx load pcm 3526us 187426B 1ch 44100Hz pak://resources/sound3/mob/zombie/say3.ogg
+[MC][I][sound] sfx load pcm 2697us 44100B 1ch 44100Hz pak://resources/sound/step/grass4.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=8701 cw=027f sw=0300 tag=ffff double53=1 freeKB=19672
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][sound] sfx load pcm 2424us 49792B 1ch 44100Hz pak://resources/sound3/mob/skeleton/say3.ogg
+[MC][I][sound] sfx load pcm 1832us 49614B 1ch 44100Hz pak://resources/sound3/step/stone5.ogg
+[MC][I][sound] sfx load pcm 2548us 42816B 1ch 44100Hz pak://resources/sound3/mob/creeper/say2.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2954us 42722B 1ch 44100Hz pak://resources/sound3/step/grass3.ogg
+[MC][I][sound] sfx load pcm 2628us 44100B 1ch 44100Hz pak://resources/sound3/step/grass1.ogg
+[MC][I][sound] sfx load pcm 2671us 62066B 1ch 44100Hz pak://resources/sound3/mob/spider/say1.ogg
+[MC][I][xbox.terrain] per frame: visibility=4.60ms sort=0.00ms select=0.39ms submit=1.16ms
+[MC][I][xbox.mesh] per frame: queue=804 steps=1 (6.30ms) | sections published in 5.0s: 271 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=224 replay=3.13ms setTransform=0.03ms textureStage=0.29ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=956 (in D3D 1.10ms) upDraws=9 upVerts=2561 viewSets=218
+[MC][I][xbox.frame] per frame: particles=0.36ms weather=0.00ms clouds=0.41ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=53.3 frame=18.7ms present=0.0ms | sky=0.3 frustum=1.1 build=6.7 opaque=5.6 ent=4.1 transl=0.0 hand=0.3 hud=0.3
+[MC][I][xbox.perf] loop per frame: ticks=4.6ms (20.0 tps) lighting=0.6ms render=21.3ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.6ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][sound] sfx load pcm 2773us 60638B 1ch 44100Hz pak://resources/newsound/mob/ghast/moan1.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2848us 220500B 1ch 44100Hz pak://resources/newsound/mob/blaze/breathe3.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2448us 82186B 1ch 44100Hz pak://resources/newsound/mob/endermen/idle4.ogg
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=807 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=807 pressure=none
+[MC][I][sound] sfx load pcm 2572us 27766B 1ch 44100Hz pak://resources/sound3/mob/wolf/bark2.ogg
+[MC][I][sound] sfx load pcm 3014us 77176B 1ch 44100Hz pak://resources/newsound/mob/sheep2.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.spike] frame=48ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.9ms [build=1.2 opaque=40.9 ent=2.1 hud=0.1 sky=0.4 transl=0.0 hand=0.1 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.8ms
+[MC][I][sound] sfx load pcm 2528us 113484B 2ch 44100Hz pak://resources/sound3/mob/cat/meow2.ogg
+[MC][I][sound] sfx load pcm 2783us 44100B 1ch 44100Hz pak://resources/newsound/mob/chicken3.ogg
+[MC][I][sound] sfx load pcm 2639us 44100B 1ch 44100Hz pak://resources/newsound/step/grass2.ogg
+[MC][I][sound] sfx load pcm 3606us 44100B 1ch 44100Hz pak://resources/sound3/mob/irongolem/walk1.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][sound] sfx load pcm 2615us 37502B 1ch 44100Hz pak://resources/sound3/mob/villager/haggle1.ogg
+[MC][I][sound] sfx load pcm 3094us 43958B 1ch 44100Hz pak://resources/sound3/mob/slime/big2.ogg
+[MC][I][sound] sfx load pcm 2879us 53748B 1ch 44100Hz pak://resources/sound3/step/stone6.ogg
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.7ms [build=26.4 opaque=3.3 ent=1.8 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.2 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2525us 53748B 1ch 44100Hz pak://resources/sound3/step/grass2.ogg
+[MC][I][sound] sfx load pcm 2916us 43958B 1ch 44100Hz pak://resources/sound3/mob/magmacube/big2.ogg
+[MC][I][sound] sfx load pcm 2602us 48236B 1ch 44100Hz pak://resources/sound3/step/grass6.ogg
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.9ms [build=15.7 opaque=26.1 ent=2.0 hud=0.1 sky=0.1 transl=0.0 hand=0.1 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][sound] sfx load pcm 2487us 22050B 1ch 44100Hz pak://resources/sound3/mob/bat/idle4.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load ogg 16701us 59022B 1ch 44100Hz pak://resources/sound3/mob/horse/idle2.ogg
+[MC][I][xbox.spike] frame=48ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=48.3ms [build=4.3 opaque=3.2 ent=2.0 hud=0.2 sky=15.1 transl=0.0 hand=0.2 particles=0.3 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][sound] sfx load ogg 12205us 29688B 1ch 22050Hz pak://resources/newsound/mob/chocobo/kweh.ogg
+[MC][I][sound] sfx load pcm 2863us 120816B 1ch 44100Hz pak://resources/newsound/mob/cow2.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 4647us 286650B 1ch 44100Hz pak://resources/sound3/random/explode2.ogg
+[MC][W][tick] alive 3100
+[MC][I][sound] sfx load pcm 3115us 249674B 1ch 44100Hz pak://resources/sound3/random/fuse.ogg
+[MC][I][xbox.player] pos=68.661 68.620 68.423 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3128us 40140B 1ch 44100Hz pak://resources/newsound/random/bow.ogg
+[MC][I][xbox.spike] frame=46ms ticks=15.6ms(1) world=15.5ms {entities=12.9 entTick=8.6 worldTick=1.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.6ms render=24.3ms [build=3.9 opaque=3.9 ent=2.1 hud=0.2 sky=0.2 transl=0.0 hand=0.2 particles=0.4 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.2ms
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=807 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=807 pressure=none
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2671us 44100B 1ch 44100Hz pak://resources/sound3/random/door_open.ogg
+[MC][I][sound] sfx load pcm 3086us 46858B 1ch 44100Hz pak://resources/sound3/step/grass4.ogg
+[MC][I][xbox.fpu] frame=9001 cw=027f sw=0300 tag=ffff double53=1 freeKB=19644
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][sound] sfx load pcm 2747us 60990B 1ch 44100Hz pak://resources/newsound/random/glass1.ogg
+[MC][I][xbox.terrain] per frame: visibility=5.38ms sort=0.00ms select=0.40ms submit=1.17ms
+[MC][I][xbox.mesh] per frame: queue=805 steps=1 (6.27ms) | sections published in 5.0s: 273 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=218 replay=3.02ms setTransform=0.10ms textureStage=0.28ms
+[MC][I][xbox.tex] uploads per s=0.6 (partial 0.6) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=902 (in D3D 0.82ms) upDraws=9 upVerts=2539 viewSets=214
+[MC][I][xbox.frame] per frame: particles=0.37ms weather=0.00ms clouds=0.40ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=54.7 frame=18.3ms present=0.0ms | sky=0.4 frustum=1.0 build=7.0 opaque=6.4 ent=3.9 transl=0.0 hand=0.2 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=4.3ms (20.4 tps) lighting=0.6ms render=21.6ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.3ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3187us 49328B 2ch 44100Hz pak://resources/sound3/random/click.ogg
+[MC][I][sound] sfx load pcm 2211us 15340B 1ch 44100Hz pak://resources/newsound/random/pop.ogg
+[MC][I][sound] sfx load pcm 3551us 149812B 1ch 44100Hz pak://resources/newsound/mob/cow4.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 5726us 330750B 1ch 44100Hz pak://resources/newsound/random/levelup.ogg
+[MC][I][sound] sfx load pcm 3194us 66150B 1ch 44100Hz pak://resources/sound3/random/orb.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3119us 66152B 1ch 44100Hz pak://resources/sound3/random/anvil_land.ogg
+[MC][I][xbox.spike] frame=54ms ticks=38.6ms(1) world=38.5ms {entities=36.0 entTick=36.0 worldTick=1.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.9ms render=14.6ms [build=5.8 opaque=3.2 ent=2.8 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.2 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.7ms [build=37.8 opaque=3.1 ent=2.3 hud=0.1 sky=0.3 transl=0.0 hand=0.1 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][sound] sfx load pcm 2534us 44100B 1ch 44100Hz pak://resources/sound3/step/grass1.ogg
+[MC][I][sound] sfx load pcm 2610us 44100B 1ch 44100Hz pak://resources/newsound/step/wood1.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2544us 44100B 1ch 44100Hz pak://resources/sound/step/gravel3.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=798 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=798 pressure=none
+[MC][I][sound] sfx load pcm 2352us 19252B 1ch 44100Hz pak://resources/sound3/step/sand3.ogg
+[MC][I][sound] sfx load pcm 2550us 57882B 1ch 44100Hz pak://resources/newsound/mob/pig2.ogg
+[MC][I][xbox.spike] frame=48ms ticks=31.9ms(1) world=31.8ms {chunkCacheCfg=15.1 entities=14.4 entTick=11.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=1.2ms render=11.9ms [build=3.4 opaque=3.2 ent=2.4 hud=0.2 sky=0.2 transl=0.0 hand=0.4 particles=0.2 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][sound] sfx load pcm 2474us 38588B 1ch 44100Hz pak://resources/newsound/step/snow2.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2800us 44100B 1ch 44100Hz pak://resources/sound3/dig/stone2.ogg
+[MC][I][sound] sfx load pcm 2969us 44100B 1ch 44100Hz pak://resources/sound/step/stone2.ogg
+[MC][I][sound] sfx load pcm 3607us 44100B 1ch 44100Hz pak://resources/sound3/dig/wood2.ogg
+[MC][I][sound] sfx load pcm 2664us 53748B 1ch 44100Hz pak://resources/sound3/step/stone1.ogg
+[MC][I][sound] sfx load pcm 3892us 44100B 1ch 44100Hz pak://resources/newsound/step/grass3.ogg
+[MC][W][tick] alive 3200
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2529us 44100B 1ch 44100Hz pak://resources/sound3/dig/grass3.ogg
+[MC][I][sound] sfx load pcm 3267us 227418B 1ch 44100Hz pak://resources/sound3/liquid/water.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 5694us 360818B 1ch 22050Hz pak://resources/sound3/liquid/lava.ogg
+[MC][I][sound] sfx load pcm 2379us 11598B 1ch 44100Hz pak://resources/sound3/liquid/lavapop.ogg
+[MC][I][xbox.terrain] per frame: visibility=4.76ms sort=0.00ms select=0.23ms submit=1.45ms
+[MC][I][xbox.mesh] per frame: queue=804 steps=1 (6.52ms) | sections published in 5.0s: 291 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=234 replay=3.39ms setTransform=0.15ms textureStage=0.40ms
+[MC][I][xbox.tex] uploads per s=1.6 (partial 1.6) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=977 (in D3D 1.02ms) upDraws=9 upVerts=2551 viewSets=232
+[MC][I][xbox.frame] per frame: particles=0.37ms weather=0.00ms clouds=0.46ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=54.3 frame=18.4ms present=0.0ms | sky=0.3 frustum=0.9 build=7.0 opaque=6.0 ent=3.9 transl=0.0 hand=0.2 hud=0.2
+[MC][I][xbox.perf] loop per frame: ticks=4.5ms (20.0 tps) lighting=0.6ms render=21.2ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.5ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2514us 88200B 1ch 44100Hz pak://resources/newsound/mob/sheep3.ogg
+[MC][I][sound] sfx load pcm 3190us 37210B 1ch 44100Hz pak://resources/sound3/step/stone3.ogg
+[MC][I][xbox.fpu] frame=9301 cw=027f sw=0300 tag=ffff double53=1 freeKB=19876
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][sound] sfx load pcm 4054us 48236B 1ch 44100Hz pak://resources/sound3/step/stone4.ogg
+[MC][I][sound] sfx load pcm 4274us 160576B 1ch 44100Hz pak://resources/sound3/fire/fire.ogg
+[MC][I][sound] sfx load pcm 3282us 219218B 1ch 22050Hz pak://resources/sound3/portal/portal.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3679us 209474B 1ch 11025Hz pak://resources/sound3/portal/travel.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3754us 330750B 1ch 44100Hz pak://resources/sound3/ambient/cave/cave13.ogg
+[MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.5ms [build=22.2 opaque=3.3 ent=1.6 hud=0.2 sky=0.4 transl=0.0 hand=0.2 particles=0.2 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=805 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=805 pressure=none
+[MC][I][sound] sfx load pcm 3775us 149812B 1ch 44100Hz pak://resources/newsound/mob/cow4.ogg
+[MC][I][sound] sfx load pcm 2995us 176400B 1ch 44100Hz pak://resources/sound3/ambient/weather/rain4.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3424us 44100B 1ch 44100Hz pak://resources/newsound/step/stone3.ogg
+[MC][I][sound] sfx load pcm 8921us 352800B 1ch 22050Hz pak://resources/newsound/ambient/weather/thunder3.ogg
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][sound] sfx load pcm 3419us 143326B 1ch 44100Hz pak://resources/sound3/fireworks/launch1.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3627us 88200B 1ch 44100Hz pak://resources/sound3/fireworks/blast1.ogg
+[MC][I][sound] sfx load pcm 3916us 170710B 1ch 44100Hz pak://resources/sound3/minecart/base.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2470us 49614B 1ch 44100Hz pak://resources/sound3/note/harp.ogg
+[MC][I][sound] sfx load pcm 3355us 66150B 1ch 44100Hz pak://resources/newsound/mob/chicken2.ogg
+[MC][I][sound] sfx load pcm 2651us 42722B 1ch 44100Hz pak://resources/sound3/step/stone2.ogg
+[MC][I][sound] sfx load pcm 1695us 48682B 1ch 44100Hz pak://resources/newsound/tile/piston/out.ogg
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 2482us 57884B 1ch 44100Hz pak://resources/sound3/damage/hit3.ogg
+[MC][W][tick] alive 3300
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][W][xbox.mesh] slow mesh step 37.9ms at 112 16 112: published=1 fluid=44 other=3246
+[MC][W][xbox.mesh]   phases: dep=0.0ms(n=0 new=0) begin=0.0ms blocks=788 special=0.6ms(n=44 slowest id=8 0.1ms) capture=0.1ms
+[MC][I][xbox.spike] frame=50ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=49.5ms [build=40.7 opaque=3.8 ent=1.7 hud=0.1 sky=0.4 transl=0.0 hand=0.1 particles=0.3 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][sound] sfx load pcm 3382us 120816B 1ch 44100Hz pak://resources/newsound/mob/cow1.ogg
+[MC][I][xbox.holes] at 4,4 r=4: sections=1296 dirty=804 notQueued=0 neverBuilt=790 (in view 0) stale=0 | missingCols=17 8,0 8,1 8,2 8,3 8,4 8,5 8,6 8,7 0,8 1,8 2,8 3,8 4,8 5,8 6,8 7,8 8,8 | queue=804 pressure=none
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.terrain] per frame: visibility=5.19ms sort=0.00ms select=0.37ms submit=1.32ms
+[MC][I][xbox.mesh] per frame: queue=803 steps=1 (6.42ms) | sections published in 5.0s: 276 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=209 replay=2.65ms setTransform=0.03ms textureStage=0.29ms
+[MC][I][xbox.tex] uploads per s=1.8 (partial 1.8) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=818 (in D3D 0.80ms) upDraws=9 upVerts=2531 viewSets=207
+[MC][I][xbox.frame] per frame: particles=0.38ms weather=0.00ms clouds=0.51ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=55.2 frame=18.1ms present=0.0ms | sky=0.5 frustum=0.8 build=6.9 opaque=6.3 ent=2.9 transl=0.0 hand=0.3 hud=0.3
+[MC][I][xbox.perf] loop per frame: ticks=4.6ms (20.2 tps) lighting=0.6ms render=21.0ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=4.6ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.player] pos=68.300 68.620 68.300 motionY=-0.0784 onGround=1 menu=0 ride=-1
+[MC][I][xbox.fpu] frame=9601 cw=027f sw=0300 tag=ffff double53=1 freeKB=19988
+[MC][I][xbox.mem] lists=292 (5681KB) vbPools=13 textures=26 (2247KB)
+[MC][I][sound] sfx load pcm 4072us 30320B 1ch 44100Hz pak://resources/newsound/mob/pig1.ogg
+[MC][I][sound] bench pass2 adpcm loads=0 total=0.0ms avg=0.00ms bytes=0KB
+[MC][I][sound] bench pass2 pcm loads=79 total=257.7ms avg=3.26ms bytes=7060KB
+[MC][I][sound] bench pass2 ogg loads=2 total=28.9ms avg=14.45ms bytes=86KB
+[MC][I][sound] bench pass2 cache=3290KB entries=37 budget=3584KB rejected=0
+[MC][I][bench] done freeKB=19956

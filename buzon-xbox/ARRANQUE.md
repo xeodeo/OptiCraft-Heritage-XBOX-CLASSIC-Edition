@@ -1,8 +1,14 @@
-# ARRANQUE OptiCraft (generado 25-12-2026 13:21 por scripts-claude/contexto_arranque.py)
+# ARRANQUE OptiCraft (generado 25-12-2026 17:34 por scripts-claude/contexto_arranque.py)
 
 Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `opticraft` si vas a tocar código. Al cambiar de tarea o antes de cerrar, ACTUALIZA buzon-xbox/AHORA.md (3-8 líneas).
 
-## AHORA (a mano, 25-12 13:05)
+## AHORA (a mano, 25-12 17:10)
+- 25-12 16:10 LÍMITE 5H de los agentes (vuelve 18:40). Parados a medias, sin commit: gen-1710-b (wt-1710, biomas especiales/colores, 18 ficheros), juego-1710 (wt-1710-juego, CTM/colores OptiFine bloques 1.7, 9 ficheros), opt-nether (wt-164-opt, 3 commits harness + 9 sin commit), opt-xbox-2-3 (push buffer; XADPCM cancelado, ya hay PCM MCPC). Revisión exp/normal HECHA (236, sin fallos). 1.7.10 preview compilada (con biomas a medias) y subiendo a Xbox OptiCraft\1.7.10 (subir1710.sh). Cerré el xemu y BUILD.lock del gen-1710-b muerto. A las 18:41 reanudar los 4 agentes.
+- 25-12 14:10 ORDEN DEL USUARIO: cuando acaben los agentes (gen-1710-b, juego-1710, optifine-1710) o si se quedan sin crédito: revisar, push, actualizar contexto, y HIBERNAR el PC (shutdown /h). Si el usuario dice 'hiberna' (>90 % de la ventana 5 h), guardar y hibernar ya.
+- 25-12 gen-1710-b: biomas 1.7.10 ~20x más rápidos, exactos (wt-1710 05c0f12d; xemu biomes 220-450 -> ~10 ms/chunk). Sigue: biomas especiales.
+- 25-12 gen-1710-b: paso 4 de 1.7.10 HECHO (wt-1710 51ff16ef..5387dbed): árboles y decorador iguales al jar (replay 100 populates sin desfase). Sin push ni subida. Sigue: biomas especiales. Detalle en 227.
+- 25-12 14:05 En marcha: gen-1710-b (wt-1710, árboles/decorador paso 4; pendiente acelerar GenLayer), juego-1710 (wt-1710-juego, comandos+pesca, luego shaders; informe 232), optifine-1710 (descarga+descompila OF 1.7.10, informe 233). Texturas animadas 3 versiones compiladas/push, subida a Xbox esperando FTP (bvvap293c). Todo pusheado (port1710, port1710-juego nuevas). Commits a nombre de xeodeo desde ahora.
+- 25-12 13:20 gen-1710-b: paso 3 de 1.7.10 hecho (wt-1710 a89411c9; bloques 1.7.10, arte del jar, pak en wt-1710/build/port1710-assets.pak, sin subir). Sigue: árboles y decorador 1.7.10. Detalle en 227.
 - 25-12 12:40 1.7.10 (gen-1710-b, wt-1710): prueba en xemu OK (arranca, genera, sin crash, fps como 1.6.4); generar chunk ~2x más lento (biomas GenLayer1710). Siguiente: paso 3 bloques/texturas 1.7.10 + pak propio. Progreso en 227.
 - 25-12 16:10 Usuario se fue. 1.7.10 APROBADA: generación 1.7 completa a 128 de alto (agente gen-1710 en wt-1710/port1710, progreso en 227). Barco 225 y agy PS2 226 en marcha. Resumen del día: 228-RESUMEN-24-25-12.html. HTML estado con pestaña 1.7.10.
 - 25-12 11:00 Lava como Java 1.6.4 (port164 167ac7ab, sin compilar aún; la lava del Nether 3x más rápida de 1.6.4 NO puesta, medir antes). En marcha: subagente barco moderno 1.9-1.13 en wt-164 (encargo 225), subagente 1.7.10 descompilar + estudio generación (informe 227, solo mcp-diff), agy (Opus en agy) PS2 cherry-picks de juego en wt-152-ps2 (encargo 226, señal 'PS2 226 LISTO'). Escuchador UDP abierto.
@@ -36,12 +42,6 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 - 16-12 19:30 1.6.4 fases 7 (209) y 5 (205) ACEPTADAS, port164 730bfa20 push, recompilando limpio (b7gngiuqn) -> lanzador; pak 82f52162 ya en lanzador. 1.5.2 manzana encantada 171a5f0d (compila bybrvkxo7) + espacios duros 9d8243e8; 1.2.5 48fcf8ce. Nada subido a la Xbox (sin FTP). Siguiente: traductores con caballos (164-f9c). Claude: límite semanal casi agotado (vuelve 20:00).
 - 16-12 16:20 agy SIN CUOTA semanal (Claude 161 h, Gemini 1%): 205 pasa a subagente de Claude. Cola subagente (1 a la vez, límite vuelve 17:10): 209 fase 7 (SendMessage al mismo agente) -> 205 mobs/pociones/absorción -> traductores con caballos (tarjeta 164-f9c). Huevos caballo zombi/esqueleto c793fd53 en el lanzador, sin subir.
 - 16-12 15:00 208 red nativa 78 ACEPTADO (port164 37a13481, push), compilado, en el lanzador, subiendo XBE 1.6.4 (espera FTP). Subagente con 209 fase 7 HUD/interfaz en wt-164. agy: temporizador bz9mmkq29 (~16:15) -> merge port164 y seguir 205.
-- 16-12 14:00 207 fase 6 mundo (54fdeb9f, bef268ec) subida. Semillas 1.5.2 5f3acfe7 + 1.2.5 0ce8cd6c (subiendo b38zx1a2z; PS2: cherry-pick 5f3acfe7). Subagente con 208 red 78 en wt-164 (servidor 1.6.4 de prueba :25574). agy ~16:15 -> 205.
-- 16-12 12:50 Usuario 1.6.4 BIEN: preparación, caballos, bloques, packs (lento), correa con jugador, etiqueta. Mal: correa a valla (sigue al jugador) y etiqueta no va en caballo/burro -> a663412c compilando (bp3jdjnav) y subir.
-- 16-12 12:30 1.6.4 port164=54db2483 SUBIDO: arreglos arranque (0ab8fa29 ItemBlock NF), cuelgue zombi (f143c438 jstring!=nullptr), correas/etiquetas 15321552, huevos burro/mula LCE c3163c7e, ESP admin caballos 54db2483. agy: Opus límite 5 h, temporizador bz9mmkq29 (~16:15) para seguir con 205.
-- 16-12 11:20 Caballos parte B 2fa54385 (port164, push), subiendo 1.6.4 (bmqf5kggx). agy reiniciado CON bandera en wt-agy-164 (conversación 5e27fabd) pero Opus: límite 5 h ya gastado (vuelve ~16:15; temporizador bz9mmkq29 -> decirle que siga con 205 y armar escuchador). Subagente con 206 correas/etiquetas en wt-164.
-- 16-12 11:15 agy en Claude Opus 5.5 medio (terminal term_96007fdc): encargo 205 = 1.6.4 fase 5 mobs/pociones en wt-agy-164 (señal MOBS164 LISTO). Subagente 204 parte B caballos reanudado en wt-164. Subiendo 1.6.4 + 1.5.2 (b2ucbo24m).
-- 15-12 PC sin memoria: Claude Code paró la subida 1.6.4 (buy6qczft). La 1.5.2 (bt8eh38bt) ya se había rendido (Xbox sin FTP 1 h). Todo compilado y en el lanzador. Relanzar subir164.sh y subir152.sh SOLO si el usuario lo pide.
 
 ## Chat anterior (22-12 18:05): últimos pedidos del usuario
 - This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation. Summary: 1. Primary Request and Intent: - The user (Spanish, informa
@@ -78,12 +78,13 @@ No toqué las ISOs de Minecraft ni las de RE4.
 Todo esto está apuntado en `buzon\75-ESTADO-13-12.md`, en la sección "CÓMO VAMOS (22-12)", y en mi memoria. También dejé apuntado que hay que borrar las ISOs de los árboles viejos al terminar cada prueba, para que no se vuelvan a acumular.
 
 ## Encargos recientes (agy)
-- 226-ENCARGO-agy-ps2-arreglos-juego.md: informe entregado (¿revisado por Claude?)
-- 227-INFORME-generacion-1710.md: informe entregado (¿revisado por Claude?)
-- 229-INFORME-original-xbox-ports.md: informe entregado (¿revisado por Claude?)
-- 231-INFORME-texturas-animadas.md: informe entregado (¿revisado por Claude?)
+- 232-ENCARGO-1710-juego-completo.md: informe entregado (¿revisado por Claude?)
+- 233-INFORME-optifine-1710.md: informe entregado (¿revisado por Claude?)
+- 234-INFORME-pushbuffer-xadpcm.md: informe entregado (¿revisado por Claude?)
+- 236-INFORME-revision-exp-normal.md: informe entregado (¿revisado por Claude?)
 
-## Tareas abiertas más recientes (106 abiertas; detalle en buzon-xbox/estado/)
+## Tareas abiertas más recientes (107 abiertas; detalle en buzon-xbox/estado/)
+- [en_marcha] 1.7.10: 1.7.10 completa: pesca, Super Secret Settings, comandos, chat JSON, gallina jinete, maceta, sonidos,
 - [por_probar] todas: Texturas animadas escritas directo en la textura de la gráfica (−520 KB)
 - [en_marcha] 1.7.10: 1.7.10: generación de mundo de Java 1.7.10 (biomas, árboles, terreno) a 128 de alto
 - [falta] todas: Idea: online con amigos (System Link en LAN + XLink Kai, o amigos e invitaciones propios)
@@ -95,13 +96,12 @@ Todo esto está apuntado en `buzon\75-ESTADO-13-12.md`, en la sección "CÓMO VA
 - [por_probar] 1.6.4: Auditoría tanda 2: zombis te ven de lejos, lobo domado, tooltip con daño de ataque
 - [por_probar] 1.5.2: Manzana dorada encantada se gasta y alimenta
 - [por_probar] 1.6.4: Zombis con refuerzos y aldeanos zombi en grupo, arañas con efectos, bruja; pociones Absorción y Mejo
-- [por_probar] 1.5.2: Semillas iguales a Java: cofres, fortaleza del Nether y del End
 
 ## Entorno ahora
-- BUILD.lock: PUESTO (gen-1710-b (Opus 5.5) compila wt-1710 autotest paso 4 13:20)
+- BUILD.lock: PUESTO (claude CTM fix build 1.6.4+1.5.2 17:33)
 - USB PS2: no conectada
 - Escuchador log UDP 9999: abierto
-- Buzón, lo último tocado: BUILD.lock (25-12 13:20), ESTADO-OPTICRAFT.html (25-12 13:09), estado (25-12 13:09), 231-INFORME-texturas-animadas.md (25-12 13:09), 227-INFORME-generacion-1710.md (25-12 13:07), AHORA.md (25-12 13:05)
+- Buzón, lo último tocado: BUILD.lock (25-12 17:33), ARRANQUE.md (25-12 17:28), 223-PENDIENTE-24-12.md (25-12 17:26), AHORA.md (25-12 17:10), 234-INFORME-pushbuffer-xadpcm.md (25-12 17:08), 232-INFORME-1710-juego.md (25-12 16:56)
 
 ## Ramas y árboles
 - PS2 1.5.2 (port152-ps2) `wt-152-ps2` rama `port152-erluza-0612`

@@ -1,0 +1,10 @@
+{
+  "id": "ctm-primer-mundo",
+  "titulo": "Texturas conectadas (cristal) ya salen al arrancar",
+  "version": "ambas",
+  "estado": "por_probar",
+  "estado_164": "por_probar",
+  "estado_152": "por_probar",
+  "commits": "1.6.4 d807b906, 1.5.2 ab82096f (como 1.7.10 6692cfea)",
+  "nota": "Con el pack por defecto, mirar que el cristal se vea conectado (sin bordes entre bloques) nada más entrar al mundo, sin cambiar opciones. Mirar en el log que no falte memoria al entrar."
+}

@@ -147,6 +147,19 @@ En la Xbox `populate` es el de Java (no hay decoración local: PLATFORM_CHUNK_LO
 4. Árboles nuevos: acacia, roble oscuro, mega pino, mega jungla, abedul alto. Revisar las diferencias de los que ya hay (Trees, Taiga1/2, Swamp, BigTree, Forest, Shrub).
 5. Comprobar: el juego (autotest) apunta en el log el orden de `populate` y un hash de cada chunk cuando ya pasaron sus 4 populates. Un modo `replay` del arnés Java repite ese orden con el jar y saca los mismos hashes. Sale exacto aunque el orden dependa del jugador.
 
+### Paso 4 hecho (25-12, gen-1710-b, Opus 5.5): árboles y decorador iguales a Java
+- Commits 51ff16ef (WorldGen1710 + Decorate1710 + populate 1.7.10 + fuentes que fluyen), 08468d1e (Suerte marina y Atracción, libros de mazmorra como el jar), 6614a738 (brotes 1.7.10: acacia, roble oscuro 2x2, mega pino), 5387dbed (trazas del autotest + `tools/gen1710/Replay1710.java`). Compilan autotest, exp y normal. Sin subir ni push.
+- Comprobado con el replay (xemu autotest, semilla 20261008, mundo creado solo con `D:\autoworld.txt`): **100 populates, 0 con el RNG desfasado**; 16 chunks volcados enteros: 10 idénticos y el resto solo difiere en agua que sigue fluyendo y grava que cae con el mundo en marcha (en el replay Java no hay ticks). Árboles, plantas, flores, menas, lagos y mazmorras coinciden.
+- Fallos encontrados y arreglados: (1) **orden de evaluación de C++**: `x + nextInt(8) - nextInt(8)` MSVC lo sacaba al revés; ahora `nextIntOffset` y pasos separados (28 sitios). (2) Las fuentes de agua/lava no fluían al generarse: 1.7.10 `requiresUpdates()` es true en el líquido que fluye y WorldServer mira 8 bloques. (3) El libro encantado de las mazmorras usa `addRandomEnchantment(30)` con los encantamientos de 1.7.10 (faltaban 61/62) y el orden de HashMap de Java 8 (el motor imitaba el de JDK 6).
+- Cómo repetir: `at.ps1` del scratchpad (build autotest) + xemu + escuchador 9998, luego `MAIN=Replay1710 sh run_java.sh out/runN.txt 0` en `tools/gen1710` (`trace cx cz` para comparar bloque a bloque, `D:\gentrace.txt` en el ISO).
+- Falta: biomas especiales con su propio decorado (Mesa al final), estructuras, colores de cliente.
+
+### Biomas ~20x más rápidos (25-12, gen-1710-b, commit 05c0f12d)
+- Caché de teselas 32x32 del mapa 1:4 (`GenLayer1710::TileCache`, entre RiverMix y Voronoi). Cada celda de Java no depende de la ventana pedida, así que es exacto. Las ventanas grandes (búsqueda de spawn) van directas.
+- mixSeed con 3 multiplicaciones de 32 bits en x86 (antes llamaba a _allmul).
+- Gemelo x86 (`dump_cpp bench <semilla> <chunkMin> <n>`): 0,32 -> 0,014 ms/chunk con el mismo hash por chunk; mapas completos 2048x2048 siguen con 0 diferencias contra el jar (3 semillas).
+- xemu (hilo async): biomes 220-450 ms -> ~10 ms por chunk. Ahora manda noise (~110-160 ms en async, ~29 ms en el hilo principal al crear el mundo). El primer chunk al crear mundo baja de ~100 a ~52 ms. Total por chunk ya por debajo de 1.6.4.
+
 ### HANDOFF (25-12, gen-1710 → agente nuevo)
 **Estado:** `wt-1710` rama `port1710`, árbol limpio (todo commiteado), sin push ni subida. BUILD.lock libre. Último commit c81ff96b.
 Commits: 59dcf3f9 title id · 661eeb9d Nether 169-173 · d47ffd96 arnés · 684008df GenLayer · 8b309efb densidad+superficie · c6c108b7 cuevas/barrancos+rf() · 64b86263 registro biomas · c81ff96b motor.
@@ -193,3 +206,20 @@ Commits: 59dcf3f9 title id · 661eeb9d Nether 169-173 · d47ffd96 arnés · 6840
 - Arnés Java: escribir solo w*h del IntCache (el array puede ser más largo). El World falso necesita `worldAccesses`.
 - Hay copias viejas de MapGenCaves/MapGenRavine y del ruido 1.6.4 aún construidas en ChunkProviderGenerate pero sin usar (~160 KB). Se pueden quitar.
 - No tocar wt-164 (otro agente). Commits con `git add <fichero>`, Co-Authored-By, sin push.
+
+### Biomas especiales y estructuras (25-12 tarde, gen-1710-b, Opus 5.5)
+- Commits (sin push): 075a6522 colores de hierba/hojas por posición (pantano con ruido, mesa, roofed, M = su base) + temperatura por altura (lluvia/nieve, cielo, gólem) + listas de spawn 1.7.10 (lobos en taiga/bosque, caballos en llanura/sabana, ocelotes en jungla, slimes en pantano); 9edefded estructuras (minas `nextDouble() < 0.004` como 1.7.10, fortalezas en biomas con altura > 0, aldeas en sabana, log2 -> arenisca en aldea de desierto); 7c28a355 plantas sin luz (BlockBush 1.7.10: bajo la copa de la jungla el motor tiraba la hierba y luego fallaba el arbusto).
+- Replays (semilla 20261008, `autoworld.txt` = `semilla estructuras x z`): mesa, mega taiga, ice spikes, pantano, sabana con estructuras: 0 desfases de RNG; solo difieren agua/grava/lava que siguen moviéndose.
+- Árbol grande: Java guarda `heightLimit` en el WorldGenBigTree de cada objeto bioma y no lo borra nunca (WorldGenBigTree.java:346-348): todos los árboles grandes de un bioma salen con la altura del primero. Ahora un generador por bioma (`Gens::bigTreeOf`). Trazas `[genbig]` (consola) / `BIGLOG=1` (replay) para comparar la secuencia.
+- Buscar estructuras: `MAIN=FindStructs1710 sh run_java.sh <semilla> <cx> <cz> <radio>` (aldeas y templos/chozas con la regla del jar). Semilla 20261008: aldea sabana 6264,-7912; aldea desierto 6504,-7352; templo jungla 5944,-5352; choza 7992,-8664; templo desierto 7480,-8456.
+- Más arreglos (commits 15769e39, 484f8263, 3eae4278): ramas del árbol grande con eje (17:4/17:8); tabla de giro de ganchos/BlockDirectional en StructureComponent (rotaciones 1 y 3 estaban mal, también en 1.6.4); el gancho ya no se empareja en onBlockAdded (Java no lo hace; tiraba del RNG del populate); cañas sobre arena (BlockReed, falta también en 1.6.4). Quitado el terreno viejo 1.6.4 de ChunkProviderGenerate (~160 KB de tablas por proveedor).
+- Replays con estructuras, todos 0 desfases: aldea sabana, templo jungla, templo desierto, choza, mina, roofed, flower forest, sunflower plains, extreme hills M, mega spruce, mesa bryce, cold taiga, jungla, pantano, ice spikes, mega taiga, mesa. Lo que difiere es agua/lava/grava/hierba que siguen con ticks en la consola.
+- Compilan autotest, exp y normal (25-12 20:08). Sin push ni subida.
+- **Generación 1.7.10 terminada** salvo lo que no se ha podido comparar: isla champiñón (no hay a ±8192 de la semilla 20261008) y mundos superplano/amplified.
+
+### TRASPASO 25-12 noche (gen-1710-b, Opus 5.5)
+- **Hecho y commiteado** (wt-1710 `port1710`, árbol limpio; el jefe ya mergeó port1710-juego encima, 87f9a7d9): 075a6522 colores/temperatura por altura/spawns (brujas peso 5 en todos los biomas, sin animales en llanuras de hielo, lobos solo en Forest/ForestHills y taiga, sin ocelotes en Jungle Edge, caballos en llanura/sabana); 9edefded reglas de estructuras; 7c28a355 plantas sin luz; 15769e39 árbol grande por bioma + eje de ramas; 484f8263 ganchos templo jungla + cañas en arena; bed5b2dc herramientas; 3eae4278 limpieza del terreno 1.6.4.
+- **Verificado:** replays con 0 desfases en 17 zonas (lista arriba); autotest, exp y normal compilan (20:08). Sin push ni subida a la Xbox.
+- **A medias:** nada.
+- **Siguiente:** (1) probar a ojo en consola/xemu; (2) isla champiñón y superplano/amplified sin comparar (buscar otra semilla con `dump_cpp biomes` + `FindStructs1710`); (3) opcional: exponer la elección de flor por bioma (func_150572_a de Decorate1710) para la harina de hueso de juego-1710 (ItemDye); (4) portar a 1.6.4/1.5.2 los 3 fallos del motor: tabla de giro de ganchos/BlockDirectional (StructureComponent rotaciones 1 y 3), gancho emparejado en onBlockAdded, BlockReed sin arena.
+- **Trampas:** la altura del árbol grande depende del orden de populate (estado por bioma que dura toda la sesión, como en Java); la traza `[gentr]` solo para el chunk de `D:\gentrace.txt`; el replay necesita `STRUCTS=1` si el mundo se creó con estructuras; diferencias de agua/lava/grava/hierba/hojas 18:8 son ticks, no generación.
