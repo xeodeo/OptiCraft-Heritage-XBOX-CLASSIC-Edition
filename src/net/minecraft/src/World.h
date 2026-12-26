@@ -722,6 +722,8 @@ public:
 	int_t autosaveChunkTicksLeft = 0;
 #endif
 private:
+	// The pause menu's last look found no dirty chunk (isSafeToSave).
+	bool pauseSaveFinished = false;
 
 protected:
 	JavaHashSet<ChunkCoordIntPair, ChunkCoordIntPairValueHash, ChunkCoordIntPairValueEqual> positionsToUpdate;

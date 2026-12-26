@@ -127,7 +127,17 @@ public:
         const long_t t0 = System::nanoTime();
 #endif
         std::string bytes;
-        const bool ok = serializeWorldInfo(job.second.get(), bytes) && commitLevelDat(job.first, bytes);
+        bool ok = false;
+        try
+        {
+            ok = serializeWorldInfo(job.second.get(), bytes) && commitLevelDat(job.first, bytes);
+        }
+        catch (...)
+        {
+            // Out of memory here must not end the IO thread (the whole game)
+            // nor leave `pending` up, which would hang the next drain(). The
+            // previous level.dat stays, as when a synchronous write fails.
+        }
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
         MC_LOG_INFO("save", "level.dat on IO thread %s, %u bytes, %.1fms\n", ok ? "OK" : "FAIL",
                     (unsigned)bytes.size(), (double)(System::nanoTime() - t0) / 1.0e6);

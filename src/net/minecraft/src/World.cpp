@@ -8153,6 +8153,45 @@ bool World::isSafeToSave(int_t counter)
 {
     // Java func_650_a: this is not only a boolean check; it performs
     // incremental chunk saving while the pause menu shows "Saving level...".
+#if PLATFORM_XBOX
+    // The menu calls this every frame. saveAllChunks() built the NBT of four
+    // chunks (10-19 ms each on the console) plus the structure data in every
+    // one of them, so opening the pause gave 7-17 frames in a row of 50-120 ms
+    // (console log 26-12). Same chunks in the same order, one every few frames;
+    // "Saving level.." stays up until none is left. Save & Quit does not go
+    // through here: it still writes everything that is dirty.
+    // Finding nothing dirty does not end it: with the pause open the worker
+    // still delivers chunks, and decorating one also changes neighbours that
+    // were already saved. Stopping there lost those blocks in a power cut.
+    if (ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider))
+    {
+        constexpr int_t kFramesPerChunk = 3;
+        if (counter == 0)
+        {
+            pauseSaveFinished = false;
+            if (!provider->canSave())
+            {
+                pauseSaveFinished = true;
+                return true;
+            }
+#if XBOX_ASYNC_CHUNK_IO
+            // As the autosave: level.dat is compressed and written on the file
+            // IO thread, and any later synchronous save waits for it.
+            SaveHandler::asyncLevelWrites = true;
+#endif
+            saveLevel();
+#if XBOX_ASYNC_CHUNK_IO
+            SaveHandler::asyncLevelWrites = false;
+#endif
+            // No chunk in this frame, which already paid for level.dat.
+        }
+        else if (counter % kFramesPerChunk == 0)
+        {
+            pauseSaveFinished = provider->saveSomeChunks(1, true) == 0;
+        }
+        return pauseSaveFinished;
+    }
+#endif
     return saveAllChunks(counter);
 }
 
