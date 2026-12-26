@@ -735,7 +735,13 @@ private:
 	// Legacy save icon for a moment after it.
 public:
 	static long_t lastAutosaveMillis;
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO
+	// Ticks left in which the autosave keeps saving one dirty chunk each.
+	int_t autosaveChunkTicksLeft = 0;
+#endif
 private:
+	// The pause menu's last look found no dirty chunk (isSafeToSave).
+	bool pauseSaveFinished = false;
 
 protected:
 	JavaHashSet<ChunkCoordIntPair, ChunkCoordIntPairValueHash, ChunkCoordIntPairValueEqual> positionsToUpdate;

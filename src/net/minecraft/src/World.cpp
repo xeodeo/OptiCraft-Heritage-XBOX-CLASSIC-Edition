@@ -176,6 +176,7 @@ TickBlame s_scheduledBlame = {};
 #include "WorldSettings.h"
 #include "MapStorage.h"
 #include "ISaveHandler.h"
+#include "SaveHandler.h"
 #include "ChunkProvider.h"
 #include "EntityPlayer.h"
 #include "InventoryPlayer.h"
@@ -6352,29 +6353,66 @@ void World::tick()
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
         // 11-12: autosave showed up as 66-136 ms spikes every minute or two in
         // the Nether log. Say which half costs it: level.dat/player/maps or
-        // the batch of chunk NBT trees.
+        // the batch of chunk NBT trees (logged on every autosave since 25-12).
         const long_t autosaveT0 = System::nanoTime();
+#endif
 #if PLATFORM_RUNTIME_AUTOSAVE_LEVEL_DATA
         const bool autosaveCanSave = chunkProvider->canSave(); // saveWorld() bails on both halves
         if (autosaveCanSave)
+        {
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO
+            // Experimental build: level.dat is gzipped and written on the file
+            // IO thread (SaveHandler::asyncLevelWrites); only its NBT is built here.
+            SaveHandler::asyncLevelWrites = true;
+#endif
             saveLevel();
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO
+            SaveHandler::asyncLevelWrites = false;
+#endif
+        }
 #else
         const bool autosaveCanSave = true;
 #endif
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
         const long_t autosaveT1 = System::nanoTime();
-        if (autosaveCanSave)
-            chunkProvider->saveChunks(false, nullptr);
-        const long_t autosaveT2 = System::nanoTime();
-        if (autosaveT2 - autosaveT0 > 40000000LL)
-            MC_LOG_WARN("save", "slow autosave %.1fms: level=%.1f chunks=%.1f\n",
-                        (double)(autosaveT2 - autosaveT0) / 1.0e6, (double)(autosaveT1 - autosaveT0) / 1.0e6,
-                        (double)(autosaveT2 - autosaveT1) / 1.0e6);
-#elif PLATFORM_RUNTIME_AUTOSAVE_LEVEL_DATA
-        saveWorld(false, nullptr);
-#else
-        chunkProvider->saveChunks(false, nullptr);
 #endif
+        int_t autosaveChunks = 0;
+        if (autosaveCanSave)
+        {
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO
+            // Experimental build: the batch of dirty chunks is saved one per
+            // tick over the next ticks instead of all in this one. Each chunk
+            // is still written whole in a single tick (its NBT is built at
+            // once), so nothing is torn; the batch was never atomic in Java.
+            if (ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider))
+            {
+                autosaveChunkTicksLeft = PLATFORM_INCREMENTAL_CHUNK_SAVE_LIMIT;
+                autosaveChunks = provider->saveSomeChunks(1, true);
+                --autosaveChunkTicksLeft;
+            }
+            else
+#endif
+            chunkProvider->saveChunks(false, nullptr);
+        }
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        const long_t autosaveT2 = System::nanoTime();
+        MC_LOG_INFO("save", "autosave %.1fms: level=%.1f chunks=%.1f (%d now)\n",
+                    (double)(autosaveT2 - autosaveT0) / 1.0e6, (double)(autosaveT1 - autosaveT0) / 1.0e6,
+                    (double)(autosaveT2 - autosaveT1) / 1.0e6, autosaveChunks);
+#endif
+        (void)autosaveChunks;
     }
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO
+    else if (autosaveChunkTicksLeft > 0)
+    {
+        --autosaveChunkTicksLeft;
+        if (ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider))
+        {
+            if (provider->saveSomeChunks(1, false) == 0)
+                autosaveChunkTicksLeft = 0;
+        }
+    }
+#endif
 #else
     (void)autosavePeriod;
 #endif
@@ -8201,6 +8239,45 @@ bool World::isSafeToSave(int_t counter)
 {
     // Java func_650_a: this is not only a boolean check; it performs
     // incremental chunk saving while the pause menu shows "Saving level...".
+#if PLATFORM_XBOX
+    // The menu calls this every frame. saveAllChunks() built the NBT of four
+    // chunks (10-19 ms each on the console) plus the structure data in every
+    // one of them, so opening the pause gave 7-17 frames in a row of 50-120 ms
+    // (console log 26-12). Same chunks in the same order, one every few frames;
+    // "Saving level.." stays up until none is left. Save & Quit does not go
+    // through here: it still writes everything that is dirty.
+    // Finding nothing dirty does not end it: with the pause open the worker
+    // still delivers chunks, and decorating one also changes neighbours that
+    // were already saved. Stopping there lost those blocks in a power cut.
+    if (ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider))
+    {
+        constexpr int_t kFramesPerChunk = 3;
+        if (counter == 0)
+        {
+            pauseSaveFinished = false;
+            if (!provider->canSave())
+            {
+                pauseSaveFinished = true;
+                return true;
+            }
+#if XBOX_ASYNC_CHUNK_IO
+            // As the autosave: level.dat is compressed and written on the file
+            // IO thread, and any later synchronous save waits for it.
+            SaveHandler::asyncLevelWrites = true;
+#endif
+            saveLevel();
+#if XBOX_ASYNC_CHUNK_IO
+            SaveHandler::asyncLevelWrites = false;
+#endif
+            // No chunk in this frame, which already paid for level.dat.
+        }
+        else if (counter % kFramesPerChunk == 0)
+        {
+            pauseSaveFinished = provider->saveSomeChunks(1, true) == 0;
+        }
+        return pauseSaveFinished;
+    }
+#endif
     return saveAllChunks(counter);
 }
 

@@ -1574,8 +1574,15 @@ void EntityRenderer::renderHand(float partialTicks, int anaglyphPass)
     }
 }
 
+#if XBOX_AUTOPILOT
+void autotest243Frame();   // xbox/system/XboxAutotest243.cpp
+#endif
+
 void EntityRenderer::updateCameraAndRender(float partialTicks)
 {
+#if XBOX_AUTOPILOT
+    autotest243Frame();
+#endif
     Profiler::profilingEnabled = Config::isProfilerEnabled();
     PlatformCompat::setSmoothInputThreadPriority(Config::isSmoothInput());
 
@@ -2198,10 +2205,17 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
         chunkProviderMap->setChunkLoadRadiusFromRenderDistance(mc->gameSettings->renderDistance);
         chunkProviderMap->setCurrentChunkOver(chunkX, chunkZ);
 #if PLATFORM_ASYNC_CHUNK_GENERATION
+        // Timed apart: publishing a chunk also decorates up to four of them, and
+        // since it runs inside the render pass the console log showed 40-90 ms of
+        // "render" that no listed section explained (26-12).
+        XBOX_FRAME_SLOT_BEGIN(xboxChunkPublish);
         chunkProviderMap->serviceAsyncChunkStreaming();
+        XBOX_FRAME_SLOT_END(8, xboxChunkPublish);
 #endif
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+        XBOX_FRAME_SLOT_BEGIN(xboxFrameGeneration);
         chunkProviderMap->serviceFrameGeneration();
+        XBOX_FRAME_SLOT_END(9, xboxFrameGeneration);
 #endif
     }
 #if PLATFORM_ENABLE_CHUNK_PREFETCH

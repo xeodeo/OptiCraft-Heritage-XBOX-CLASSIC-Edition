@@ -1988,6 +1988,7 @@ void Minecraft::startCheckHasPaidThread()
 int g_autocycleLeft = 0;
 int g_autocycleWorldTicks = 0;
 int g_autocycleRound = 0;
+bool autotest243Tick(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
 #endif
 
 void Minecraft::runTick()
@@ -1995,6 +1996,8 @@ void Minecraft::runTick()
     if (gameSettings != nullptr && gameSettings->savePending)
         gameSettings->flushPendingSave(false);
 #if XBOX_AUTOPILOT
+    if (autotest243Tick(this))
+        return;
     // Same steps as GuiIngameMenu's "Save and Quit" so the cycle measures the
     // real leave-world path.
     {
@@ -2858,6 +2861,23 @@ void Minecraft::startWorld(ISaveFormat *saveFormat, const std::string &s, const 
     // On constrained consoles, release resources that only belong to the menu
     // stack before the World constructor starts allocating chunks and storage.
     ClientPlatformPolicy::releaseWorldEntryAssets(renderEngine);
+    // The Legacy save icon (GuiIngame::renderSaveIcon) is first drawn at the
+    // first autosave, a minute into play: loading its two PNGs there cost a
+    // 49 ms HUD frame on the console (log 25-12, hud=49.0 in the autosave
+    // frame, 1 ms at every later autosave). Load them now, behind the
+    // loading screen; getTexture() keeps them for the session.
+    if (renderEngine != nullptr)
+    {
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        const long_t iconT0 = System::nanoTime();
+#endif
+        renderEngine->getTexture("/gui/save_chest.png");
+        renderEngine->getTexture("/gui/save_arrow.png");
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        MC_LOG_INFO("hud", "save icon textures preloaded in %.1fms\n",
+                    (double)(System::nanoTime() - iconT0) / 1.0e6);
+#endif
+    }
 
     // Brackets the whole creation path, not just the constructor: everything the
     // loading screen waits on -- the World object, the initial spawn search and
