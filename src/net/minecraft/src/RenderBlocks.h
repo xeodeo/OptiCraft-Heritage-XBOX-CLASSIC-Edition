@@ -276,4 +276,6 @@ public:
 	float colorBlueTopRight;
 
 	static bool fancyGrass;
+	// Whether a grass side gets the tinted grass_side_overlay pass for this biome colour.
+	static bool grassSideOverlay(float red, float green, float blue);
 };
