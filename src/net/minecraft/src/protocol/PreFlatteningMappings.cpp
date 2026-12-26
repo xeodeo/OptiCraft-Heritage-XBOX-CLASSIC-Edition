@@ -1182,6 +1182,14 @@ MappedItem mapNativeItemToPreFlattening(int16_t nativeId, int16_t nativeDamage, 
 
 uint8_t mapBiomeTo125(int32_t srcBiome)
 {
+	// The 1.7.10 engine registers every Java 1.7 biome with its own id (BiomeGenBase.cpp), so
+	// grass, foliage and water colours and the rain/snow come out as on the server. Newer ids
+	// (127 void) still go through the table.
+	if (g_nativeBlockExists != nullptr && g_nativeBlockExists(175) &&
+	    ((srcBiome >= 0 && srcBiome <= 39) || (srcBiome >= 129 && srcBiome <= 134) ||
+	     srcBiome == 140 || srcBiome == 149 || srcBiome == 151 ||
+	     (srcBiome >= 155 && srcBiome <= 158) || (srcBiome >= 160 && srcBiome <= 167)))
+		return static_cast<uint8_t>(srcBiome);
 	return mapBiomeRaw(srcBiome);
 }
 

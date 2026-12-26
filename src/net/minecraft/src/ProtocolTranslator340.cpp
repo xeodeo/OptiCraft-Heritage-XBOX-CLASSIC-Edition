@@ -1072,6 +1072,13 @@ uint8_t mapBiome(uint8_t biome)
 {
 	if (biome <= 22)
 		return biome;
+	// 1.7.10 engine: it has the biomes themselves (see mapBiomeTo125).
+	if (g_nativeBlockExists != nullptr && g_nativeBlockExists(175))
+	{
+		if (protocol::g_nativeBlockExists == nullptr)
+			protocol::g_nativeBlockExists = g_nativeBlockExists;
+		return protocol::mapBiomeTo125(biome);
+	}
 	uint8_t b = biome >= 128 ? static_cast<uint8_t>(biome - 128) : biome;
 	if (b <= 22)
 		return b;

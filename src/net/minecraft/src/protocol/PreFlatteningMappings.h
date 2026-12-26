@@ -44,7 +44,7 @@ MappedItem mapPreFlatteningItemToNative(int16_t srcId, int16_t srcDamage, bool (
 // Native -> server item mapping for Place / WindowClick / CreativeSetSlot.
 MappedItem mapNativeItemToPreFlattening(int16_t nativeId, int16_t nativeDamage, int targetProtocol);
 
-// 1.7 - 1.12 biome id -> native 1.2.5 biome id (0..22).
+// 1.7 - 1.12 biome id -> native biome id (the same one on the 1.7.10 engine, else 0..22).
 uint8_t mapBiomeTo125(int32_t srcBiome);
 
 } // namespace protocol
