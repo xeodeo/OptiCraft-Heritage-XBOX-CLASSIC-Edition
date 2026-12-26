@@ -305,7 +305,12 @@ void AnvilChunkLoader::saveChunk(World *world, Chunk *chunk)
                 const long_t t3 = System::nanoTime();
                 // PS2: lower bar, a 15 ms stall is already a visible hitch at 30 fps
                 // (user 02-12-2026: lag only when the world saves to the memory card).
-                if (t3 - t0 > (PLATFORM_PS2 ? 15000000LL : 50000000LL))
+#if XBOX_AUTOPILOT
+                const long_t slowSaveNs = 0LL;   // test builds log every save, for the split of a normal one
+#else
+                const long_t slowSaveNs = PLATFORM_PS2 ? 15000000LL : 50000000LL;
+#endif
+                if (t3 - t0 > slowSaveNs)
                     MC_LOG_WARN("chunk", "slow chunk save %d,%d: lock=%.1fms nbt=%.1fms queue/compress=%.1fms"
                                 " [sections=%.1f entities=%.1f(%d) tiles=%.1f(%d) ticks=%.1f(%d) freeKB=%ld]\n", x, z,
                                 (t1 - t0) / 1e6, (t2 - t1) / 1e6, (t3 - t2) / 1e6, s_saveSectionsMs, s_saveEntitiesMs,

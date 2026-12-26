@@ -1988,6 +1988,7 @@ void Minecraft::startCheckHasPaidThread()
 int g_autocycleLeft = 0;
 int g_autocycleWorldTicks = 0;
 int g_autocycleRound = 0;
+bool autotest243Tick(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
 #endif
 
 void Minecraft::runTick()
@@ -1995,6 +1996,8 @@ void Minecraft::runTick()
     if (gameSettings != nullptr && gameSettings->savePending)
         gameSettings->flushPendingSave(false);
 #if XBOX_AUTOPILOT
+    if (autotest243Tick(this))
+        return;
     // Same steps as GuiIngameMenu's "Save and Quit" so the cycle measures the
     // real leave-world path.
     {

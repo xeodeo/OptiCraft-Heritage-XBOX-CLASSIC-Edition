@@ -180,6 +180,9 @@ void GuiMainMenu::updateScreen()
 {
     ++panoramaTimer;
 #if XBOX_AUTOPILOT
+    extern bool autotest243Menu(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
+    if (autotest243Menu(mc))
+        return;
     // Test builds: D:\autocycle.txt ("cycles worldSeconds") creates a world, quits
     // to this menu after worldSeconds and creates the next, so the free memory at
     // the menu can be compared world after world (buzon 239: the 1.7.10 console

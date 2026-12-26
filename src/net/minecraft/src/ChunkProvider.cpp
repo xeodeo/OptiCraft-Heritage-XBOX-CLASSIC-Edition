@@ -483,12 +483,41 @@ bool ChunkProvider::drainAsyncGenerationRequests(int_t budget)
 		asyncGenerationScheduler->dispatch(budget, &ChunkProvider::acceptAsyncGenerationCoordinate, this);
 }
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+// Decoration run by publishPreparedChunk since the last reset, for the
+// "slow publish" line below.
+static long_t s_publishPopulateNs = 0;
+static int_t s_publishPopulateCount = 0;
+#endif
+
 bool ChunkProvider::drainAsyncGeneratedChunks(int_t budget)
 {
 	if (asyncGenerationScheduler == nullptr || budget <= 0)
 		return false;
 
 	bool published = false;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	// Where a slow publish goes: building the chunk (structures, skylight),
+	// putting it in the world, or decorating the chunks it completes.
+	const long_t drainStartNs = System::nanoTime();
+	long_t buildNs = 0;
+	int_t publishedCount = 0;
+	s_publishPopulateNs = 0;
+	s_publishPopulateCount = 0;
+	struct SlowPublishTrace
+	{
+		const long_t &start, &build;
+		const int_t &count;
+		~SlowPublishTrace()
+		{
+			const long_t total = System::nanoTime() - start;
+			if (total > 25000000LL)
+				MC_LOG_WARN("chunk", "slow publish %.1fms: chunks=%d build=%.1f decorate=%.1f(%d) rest=%.1f\n",
+					total / 1e6, (int)count, build / 1e6, s_publishPopulateNs / 1e6, (int)s_publishPopulateCount,
+					(total - build - s_publishPopulateNs) / 1e6);
+		}
+	} slowPublishTrace{drainStartNs, buildNs, publishedCount};
+#endif
 	for (int_t n = 0; n < budget; ++n)
 	{
 		ChunkGenerationScheduler::Result result;
@@ -501,6 +530,9 @@ bool ChunkProvider::drainAsyncGeneratedChunks(int_t budget)
 			&& (worldObj == nullptr || worldObj->findingSpawnPoint || canChunkExist(result.x, result.z));
 
 		Chunk *chunk = nullptr;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+		const long_t buildStartNs = System::nanoTime();
+#endif
 		if (wanted)
 		{
 			switch (result.kind)
@@ -542,6 +574,10 @@ bool ChunkProvider::drainAsyncGeneratedChunks(int_t budget)
 			}
 		}
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+		buildNs += System::nanoTime() - buildStartNs;
+		publishedCount += chunk != nullptr ? 1 : 0;
+#endif
 		if (chunk != nullptr)
 		{
 #if MC_LOG_LEVEL > 0
@@ -1800,8 +1836,15 @@ void ChunkProvider::populate(IChunkProvider *ichunkprovider, int_t i, int_t j)
 		chunk->isTerrainPopulated = true;
 		if (chunkProvider != nullptr)
 		{
+#if PLATFORM_XBOX && PLATFORM_ASYNC_CHUNK_GENERATION && MC_LOG_LEVEL > 0
+			const long_t populateStartNs = System::nanoTime();
+#endif
 			chunkProvider->populate(ichunkprovider, i, j);
 			chunk->setChunkModified();
+#if PLATFORM_XBOX && PLATFORM_ASYNC_CHUNK_GENERATION && MC_LOG_LEVEL > 0
+			s_publishPopulateNs += System::nanoTime() - populateStartNs;
+			++s_publishPopulateCount;
+#endif
 		}
 	}
 #endif
@@ -2003,9 +2046,15 @@ void ChunkProvider::drainPendingPopulate(int_t budget)
 
 bool ChunkProvider::saveChunks(bool flag, IProgressUpdate *iprogressupdate)
 {
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t saveStartNs = System::nanoTime();
+#endif
 	// Structure data first: the chunk loop below may return early on autosaves.
 	if (chunkProvider != nullptr)
 		chunkProvider->saveStructureData(!flag);
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t saveStructuresNs = System::nanoTime() - saveStartNs;
+#endif
 	// Chunk persistence is region-file backed. Runtime autosaves call this with
 	// flag=false from inside World::tick(), so keep that path deliberately small:
 	// compressing and writing a large dirty batch synchronously produces a visible
@@ -2047,7 +2096,14 @@ bool ChunkProvider::saveChunks(bool flag, IProgressUpdate *iprogressupdate)
 		// Release 1.2.5 uses 24 here. Platform tuning may lower the batch on
 		// storage-constrained consoles without changing desktop/parity behavior.
 		if (saved == PLATFORM_INCREMENTAL_CHUNK_SAVE_LIMIT && !flag)
+		{
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+			// The pause menu calls this once per frame until nothing is left.
+			MC_LOG_INFO("save", "chunk batch %d in %.1fms (structures %.1f)\n", (int)saved,
+				(System::nanoTime() - saveStartNs) / 1e6, saveStructuresNs / 1e6);
+#endif
 			return false;
+		}
 		if (iprogressupdate != nullptr && totalToSave > 0 && ++progress % 10 == 0)
 			iprogressupdate->setLoadingProgress((progress * 100) / totalToSave);
 	}
