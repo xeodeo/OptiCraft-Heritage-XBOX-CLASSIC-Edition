@@ -18,6 +18,7 @@
 #include "ProtocolTranslator340IO.h"
 #include "ProtocolVersion.h"
 #include "protocol/ProtocolRegistry.h"
+#include "platform/NetCodeSection.h"
 #include "Minecraft.h"
 #include "NetClientHandler.h"
 #include "Packet2ClientProtocol.h"
@@ -115,6 +116,9 @@ void ThreadConnectToServer::run()
 #endif
 	try
 	{
+		// The detection pings and the handshake run in the OCPROTO section
+		// (platform/NetCodeSection.h); hold it until the handler holds its own.
+		NetCodeSection::Ref netCode;
 		MC_LOG_INFO("proto", "connect worker start: reqProto=%d port=%d\n",
 		            static_cast<int>(protocol), static_cast<int>(port));
 		McLog::flush();

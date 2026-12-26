@@ -25,6 +25,7 @@
 #include "platform/Diagnostics.h"
 #include "platform/Profiler.h"
 #include "platform/WorldLoadTrace.h"
+#include "platform/NetCodeSection.h"
 #include "client/ClientProfiler.h"
 #include "mods/ModManager.h"
 #include "net/minecraft/src/DynamicLights.h"
@@ -782,6 +783,10 @@ void Minecraft::startGame()
         displayGuiScreen(new GuiMainMenu());
     PLATFORM_BOOT_LOG(PLATFORM_BOOT_PREFIX " startGame end currentScreen=%p\n", (void*)currentScreen);
     platformMemoryCheckpoint("startGame end");
+    // Static constructors in the server-protocol code have run by now; drop the
+    // launch reference so its section leaves RAM until a server is used
+    // (platform/NetCodeSection.h, buzon 244).
+    NetCodeSection::dropBootReference();
 }
 
 // ─── loadScreen ──────────────────────────────────────────────────────────────

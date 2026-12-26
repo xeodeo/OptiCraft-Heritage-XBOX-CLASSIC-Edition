@@ -32,6 +32,13 @@
 #include "protocol/PreFlatteningMappings.h"
 #include "java/JavaNetwork.h"
 #include "platform/Log.h"
+#include "platform/NetCodeSection.h"
+#if PLATFORM_XBOX
+// Code from here on goes to the OCPROTO section, freed outside multiplayer
+// (platform/NetCodeSection.h, buzon 244). After the includes on purpose: inline
+// functions of shared headers must stay in .text.
+#pragma code_seg("OCPROTO")
+#endif
 
 // Install the native item-registry probes the translator core consults.
 // The core itself stays free of registry links so its unit tests can be
