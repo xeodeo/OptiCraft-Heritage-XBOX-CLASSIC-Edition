@@ -195,16 +195,17 @@ void renderScreen(Minecraft *mc, float partialTicks, float fovDegrees)
     renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::One);
     fan(x, y, h * 0.15f, 16, 1.0f, 0.5f + 0.5f * g, 0.4f + 0.6f * b, 0.40f * strength);
 
-    // Rays: thin triangles from the sun, long and short, turning slowly with the camera.
+    // Rays: a few thin triangles from the sun, long and short, turning slowly with the camera. Few and
+    // faint on purpose: with 14 it looked like a drawn star.
     Tessellator &t = Tessellator::instance;
     const float spin = yaw * 0.35f + pitch * 0.2f;
     t.startDrawing(4);
-    for (int i = 0; i < 14; ++i)
+    for (int i = 0; i < 6; ++i)
     {
-        const float a = spin + kTurn * i / 14;
-        const float length = h * (i % 2 == 0 ? 0.62f : 0.36f) * (0.85f + 0.15f * MathHelper::sin(a * 3.0f + yaw * 2.0f));
-        const float half = i % 2 == 0 ? 0.035f : 0.055f;
-        t.setColorRGBA_F(r, g, b, 0.30f * strength);
+        const float a = spin + kTurn * i / 6;
+        const float length = h * (i % 2 == 0 ? 0.50f : 0.30f) * (0.85f + 0.15f * MathHelper::sin(a * 3.0f + yaw * 2.0f));
+        const float half = i % 2 == 0 ? 0.022f : 0.032f;
+        t.setColorRGBA_F(r, g, b, 0.17f * strength);
         t.addVertex(x, y, 0.0f);
         t.setColorRGBA_F(r, g, b, 0.0f);
         t.addVertex(x + MathHelper::cos(a - half) * length, y + MathHelper::sin(a - half) * length, 0.0f);
