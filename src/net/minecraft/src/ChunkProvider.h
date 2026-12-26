@@ -117,6 +117,7 @@ private:
 	bool   isOutsideUnloadRadius(int_t i, int_t j) const;
 	void   markChunkTopologyChanged();
 	bool   chunkExistsForPopulate(int_t i, int_t j);
+	bool   decorateCompletedChunk(int_t i, int_t j, int_t candidate);
 
 #if PLATFORM_DEFERRED_POPULATE
 	// Deferred decoration queue (see PLATFORM_POPULATE_CHUNKS_PER_TICK). prepareChunk
@@ -141,6 +142,17 @@ private:
 	static bool acceptAsyncGenerationCoordinate(void* context, int_t i, int_t j);
 	bool drainAsyncGenerationRequests(int_t budget);
 	bool drainAsyncGeneratedChunks(int_t budget);
+#if PLATFORM_XBOX
+	// Chunks from the worker are decorated one per frame (see
+	// drainAsyncGeneratedChunks). An entry is one of the four chunks a newly
+	// published (x, z) can complete, in the order publishPreparedChunk tries them.
+	struct PendingDecoration { int_t x, z, candidate; };
+	bool runPendingDecorations(bool all);
+	std::deque<PendingDecoration> pendingDecorations;
+	bool queueDecorations = false;       // publishPreparedChunk queues instead of decorating
+	bool runningDecoration = false;
+	bool decoratedLastDrain = false;
+#endif
 	ChunkGenerationScheduler *asyncGenerationScheduler;
 	// Set when the loader is Anvil: the worker then has no region reader, and
 	// requestChunkDetailed() has to keep saved chunks off its queue itself.
