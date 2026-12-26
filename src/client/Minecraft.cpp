@@ -2101,6 +2101,10 @@ void Minecraft::runTick()
         {
             AxisAlignedBB::trimBoundingBoxPool();
             Vec3D::trimVectorPool();
+#if PLATFORM_XBOX
+            if (renderEngine != nullptr)
+                renderEngine->releaseWorldOnlyTextures();
+#endif
             platformMemoryCheckpoint("back-to-menu post-trim");
 
             // WorldClient only borrows NetClientHandler. Once its old world is gone,

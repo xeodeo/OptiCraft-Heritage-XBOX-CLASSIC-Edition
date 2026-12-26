@@ -24,6 +24,7 @@ namespace
         float distance;
         bool active;
         bool inFrustum;
+        bool firstBuild; // in view and nothing published yet: a hole on screen
     };
 
     static std::vector<PcLegacyMeshCandidate> s_candidates;
@@ -42,6 +43,13 @@ namespace
     static long s_skipFar = 0;
     static long s_skipOffFrustum = 0;
     static long s_skipPopulate = 0;
+    // True when the last section published was a rebuild of one already on screen.
+    // Nearest-first alone starved the rest: next to flowing lava a few close
+    // sections are dirtied faster than they are rebuilt, so a Nether fortress kept
+    // sections in view that were never built at all while standing still (console
+    // log 26-12: 214 publishes in 5 s, the same 10 still missing). Rebuilds and
+    // first builds in view now take turns.
+    static bool s_firstBuildTurn = false;
     // Which sections keep getting rebuilt: publishes per renderer since the
     // last take (diagnostics for sections that never settle). Off by default.
 #ifndef XBOX_MESH_DIAGNOSTICS
@@ -250,18 +258,23 @@ void pcLegacyRunMeshScheduler(
             }
         }
 #endif
-        s_candidates.push_back({candidate, distance, active, inFrustum});
+        s_candidates.push_back({candidate, distance, active, inFrustum,
+            inFrustum && !candidate->hasPublishedTerrain()});
     }
 
     if (s_candidates.empty())
         return;
 
-    auto priority = [](const PcLegacyMeshCandidate &a, const PcLegacyMeshCandidate &b)
+    const bool firstBuildTurn = s_firstBuildTurn;
+    auto priority = [firstBuildTurn](const PcLegacyMeshCandidate &a, const PcLegacyMeshCandidate &b)
     {
         const bool aActive = a.active;
         const bool bActive = b.active;
         if (aActive != bActive)
             return aActive;
+
+        if (firstBuildTurn && a.firstBuild != b.firstBuild)
+            return a.firstBuild;
 
         if (a.inFrustum != b.inFrustum)
             return a.inFrustum;
@@ -286,6 +299,7 @@ void pcLegacyRunMeshScheduler(
     PcLegacyFrameMeshBudget budget(requestedUpdateLimit);
     std::size_t candidateIndex = 0;
     WorldRenderer *current = nullptr;
+    bool published = false;
 
     while (!budget.exhausted())
     {
@@ -304,7 +318,14 @@ void pcLegacyRunMeshScheduler(
                 break;
         }
 
+        const bool rebuild = current->hasPublishedTerrain();
+        const int_t publishedBefore = WorldRenderer::chunksUpdated;
         budget.run(current);
+        if (WorldRenderer::chunksUpdated != publishedBefore)
+        {
+            s_firstBuildTurn = rebuild;
+            published = true;
+        }
 
         if (!current->needsUpdate)
         {
@@ -320,6 +341,12 @@ void pcLegacyRunMeshScheduler(
         // entire Legacy meshing budget while another visible section is ready.
         current = nullptr;
     }
+
+    // Back to nearest-first when the turn could not start anything, so holes whose
+    // source chunks have not arrived cannot hold the rebuilds back either. A build
+    // still in progress keeps the turn: most sections take more than one frame.
+    if (!published && (current == nullptr || !current->isTerrainBuildInProgress()))
+        s_firstBuildTurn = false;
 }
 
 #endif
