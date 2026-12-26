@@ -30,7 +30,7 @@ bool  SoundManager::loaded    = false;
 
 SoundManager::SoundManager()
     : soundPoolSounds(), soundPoolStreaming(), soundPoolMusic(), soundVolume(0),
-      options(nullptr), rand(), ticksBeforeMusic(0)
+      options(nullptr), rand(), ticksBeforeMusic(0), currentMusicType(-1), timeUntilNextMusic(100)
 {
 }
 
@@ -41,6 +41,8 @@ void SoundManager::addSound(const jstring &s, const std::string &file) { soundPo
 void SoundManager::addStreaming(const jstring &s, const std::string &file) { soundPoolStreaming.addSound(s, file); }
 void SoundManager::addMusic(const jstring &s, const std::string &file) { soundPoolMusic.addSound(s, file); }
 void SoundManager::playRandomMusicIfReady() {}
+void SoundManager::updateMusicTicker(int) {}
+SoundPoolEntry *SoundManager::pickMusic(int) { return nullptr; }
 bool SoundManager::playMusicFileNow(const std::string &) { return false; }
 void SoundManager::setListenerPosition(EntityLivingBase *, float) {}
 void SoundManager::playStreaming(const jstring &, float, float, float, float, float) {}
@@ -588,7 +590,8 @@ void xboxSoundMemoryPressure(bool low)
 
 SoundManager::SoundManager()
     : soundPoolSounds(), soundPoolStreaming(), soundPoolMusic(), soundVolume(0),
-      options(nullptr), rand(), ticksBeforeMusic(rand.nextInt(12000))
+      options(nullptr), rand(), ticksBeforeMusic(rand.nextInt(12000)),
+      currentMusicType(-1), timeUntilNextMusic(100)
 {
 }
 
@@ -693,7 +696,35 @@ void SoundManager::addStreaming(const jstring &s, const std::string &file)
 
 void SoundManager::addMusic(const jstring &s, const std::string &file)
 {
-    if (audioPathHasExtension(file, ".ogg"))
+    if (!audioPathHasExtension(file, ".ogg"))
+        return;
+    // stb_vorbis only decodes Vorbis. newmusic/falorito.ogg is an Opus stream in
+    // an .ogg file: every time the dice picked it the stream failed to open
+    // ("stream open failed (34)") and the timer restarted at 10-20 min, so
+    // 1 song in 13 meant silence. Look at the codec, not the extension.
+    if (!platformOggIsVorbis(file))
+    {
+        MC_LOG_WARN("audio", "music %s is not Vorbis, skipped\n", file.c_str());
+        return;
+    }
+    // Java 1.7.10 sounds.json: music.menu, music.game.creative, music.game.nether,
+    // music.game.end and music.game.end.dragon have songs of their own. They go in
+    // resources/music/<event>/; everything else is music.game.
+    auto under = [&s](const char *dir) {
+        const size_t n = std::strlen(dir);
+        return s.size() > n && s.compare(0, n, dir) == 0;
+    };
+    if (under("menu/"))
+        soundPoolMusicMenu.addSound(s, file);
+    else if (under("creative/"))
+        soundPoolMusicCreative.addSound(s, file);
+    else if (under("nether/"))
+        soundPoolMusicNether.addSound(s, file);
+    else if (under("end/"))
+        soundPoolMusicEnd.addSound(s, file);
+    else if (under("boss/"))
+        soundPoolMusicBoss.addSound(s, file);
+    else
         soundPoolMusic.addSound(s, file);
 }
 
@@ -705,44 +736,126 @@ bool SoundManager::playMusicFileNow(const std::string &file)
         return false;
     if (!startStream(file, options->musicVolume, StreamKind::Music))
         return false;
-    // The startup theme must not touch the in-world music timer. Java has no
-    // startup theme: it starts at nextInt(12000) (0-10 min of play) and only
-    // counts while a world ticks. Resetting it here to 10-20 min meant the
-    // first song in a world came 10-20 min in, and with pauses, menus and
-    // slow ticks the player felt the random music never played.
-    MC_LOG_INFO("audio", "startup music %s (in-world music in %d ticks)\n", file.c_str(),
-                static_cast<int>(ticksBeforeMusic));
+    // The startup theme plays where Java 1.7.10 plays music.menu, so the ticker
+    // treats it as a menu song: it stops when a world opens, as Java's does.
+    currentMusicType = MUSIC_MENU;
+    MC_LOG_INFO("audio", "startup music %s (menu songs=%d game=%d creative=%d nether=%d end=%d)\n", file.c_str(),
+                static_cast<int>(soundPoolMusicMenu.numberOfSoundPoolEntries),
+                static_cast<int>(soundPoolMusic.numberOfSoundPoolEntries),
+                static_cast<int>(soundPoolMusicCreative.numberOfSoundPoolEntries),
+                static_cast<int>(soundPoolMusicNether.numberOfSoundPoolEntries),
+                static_cast<int>(soundPoolMusicEnd.numberOfSoundPoolEntries));
     return true;
 }
 
 void SoundManager::playRandomMusicIfReady()
 {
+    // The 1.7.10 MusicTicker (updateMusicTicker, run from Minecraft::runTick)
+    // owns the music now. This 1.2.5 entry point is still called by
+    // PlayerControllerSP/MP every tick; counting here as well would play songs
+    // on two clocks.
+}
+
+namespace
+{
+// MusicTicker$MusicType delays (ticks), same order as SoundManager::MusicType.
+const int kMusicMinDelay[] = {20, 12000, 1200, 0x7fffffff, 1200, 0, 6000};
+const int kMusicMaxDelay[] = {600, 24000, 3600, 0x7fffffff, 3600, 0, 24000};
+
+// MathHelper.getRandomIntegerInRange: min + nextInt(max - min + 1), or min.
+int musicRandomRange(Random &rand, int lo, int hi)
+{
+    if (lo >= hi)
+        return lo;
+    return lo + rand.nextInt(hi - lo + 1);
+}
+} // namespace
+
+SoundPoolEntry *SoundManager::pickMusic(int musicType)
+{
+    switch (musicType)
+    {
+    case MUSIC_MENU:     return soundPoolMusicMenu.getRandomSound();
+    case MUSIC_GAME:     return soundPoolMusic.getRandomSound();
+    case MUSIC_NETHER:   return soundPoolMusicNether.getRandomSound();
+    case MUSIC_END:      return soundPoolMusicEnd.getRandomSound();
+    case MUSIC_END_BOSS: return soundPoolMusicBoss.getRandomSound();
+    case MUSIC_CREATIVE:
+    {
+        // 1.7.10 sounds.json lists creative1-6 AND every music.game song under
+        // music.game.creative, each with the same weight.
+        const int creative = soundPoolMusicCreative.numberOfSoundPoolEntries;
+        const int game = soundPoolMusic.numberOfSoundPoolEntries;
+        if (creative + game <= 0)
+            return nullptr;
+        const int pick = rand.nextInt(creative + game);
+        return pick < creative ? soundPoolMusicCreative.allSoundPoolEntries[pick]
+                               : soundPoolMusic.allSoundPoolEntries[pick - creative];
+    }
+    default:             return nullptr;   // credits: no song shipped
+    }
+}
+
+void SoundManager::updateMusicTicker(int musicType)
+{
+    if (musicType < MUSIC_MENU || musicType > MUSIC_END)
+        return;
 #if MC_LOG_LEVEL > 0
-    // 10-12 log: 24 min in a world and no random song, with the timer at
-    // 10536 ticks. Once a minute of calls, say where the countdown is and
-    // what blocks it, so the next log shows why.
+    // 10-12 and 26-12 logs: no song in a whole session. Once a minute say
+    // where the countdown is and what blocks it.
     static int s_musicCalls = 0;
     if (++s_musicCalls % 1200 == 0)
-        MC_LOG_INFO("audio", "music timer %d ticks, loaded=%d vol=%.2f stream=%d\n",
-                    static_cast<int>(ticksBeforeMusic), loaded ? 1 : 0,
-                    options != nullptr ? options->musicVolume : -1.0f, static_cast<int>(s_streamKind));
+        MC_LOG_INFO("audio", "music ticker type=%d next=%d playing=%d loaded=%d vol=%.2f stream=%d\n",
+                    musicType, static_cast<int>(timeUntilNextMusic), currentMusicType,
+                    loaded ? 1 : 0, options != nullptr ? options->musicVolume : -1.0f,
+                    static_cast<int>(s_streamKind));
 #endif
     if (!loaded || !options || options->musicVolume == 0.0f)
         return;
-    if (streamActive())
-        return;
-    if (ticksBeforeMusic > 0)
+
+    if (currentMusicType >= 0)
     {
-        ticksBeforeMusic--;
-        return;
+        // Java: a song of another type stops (menu song when a world opens,
+        // game song in the Nether) and the next one comes within half the new
+        // type's minimum delay.
+        if (musicType != currentMusicType && s_streamKind == StreamKind::Music)
+        {
+            stopStream();
+            timeUntilNextMusic = musicRandomRange(rand, 0, kMusicMinDelay[musicType] / 2);
+        }
+        if (!streamActive() || s_streamKind != StreamKind::Music)
+        {
+            currentMusicType = -1;
+            timeUntilNextMusic = std::min(musicRandomRange(rand, kMusicMinDelay[musicType], kMusicMaxDelay[musicType]),
+                                          static_cast<int>(timeUntilNextMusic));
+        }
     }
-    SoundPoolEntry *entry = soundPoolMusic.getRandomSound();
-    ticksBeforeMusic = rand.nextInt(12000) + 12000;
-    if (entry)
+
+    if (currentMusicType < 0)
     {
-        const bool started = startStream(entry->soundUrl, options->musicVolume, StreamKind::Music);
-        MC_LOG_INFO("audio", "random music %s %s (next in %d ticks)\n", entry->soundUrl.c_str(),
-                    started ? "started" : "FAILED", static_cast<int>(ticksBeforeMusic));
+        if (timeUntilNextMusic > 0)
+        {
+            --timeUntilNextMusic;
+            return;
+        }
+        // One stream only: a jukebox record keeps it, the song waits.
+        if (streamActive())
+            return;
+        SoundPoolEntry *entry = pickMusic(musicType);
+        if (entry != nullptr && startStream(entry->soundUrl, options->musicVolume, StreamKind::Music))
+        {
+            currentMusicType = musicType;
+            timeUntilNextMusic = 0x7fffffff;
+            MC_LOG_INFO("audio", "random music %s started (type %d)\n", entry->soundUrl.c_str(), musicType);
+        }
+        else
+        {
+            // No song for this type (menu, Nether, End without their songs) or
+            // the stream failed: wait a full delay instead of retrying every tick.
+            timeUntilNextMusic = musicRandomRange(rand, kMusicMinDelay[musicType], kMusicMaxDelay[musicType]);
+            if (entry != nullptr)
+                MC_LOG_INFO("audio", "random music %s FAILED (type %d)\n", entry->soundUrl.c_str(), musicType);
+        }
     }
 }
 

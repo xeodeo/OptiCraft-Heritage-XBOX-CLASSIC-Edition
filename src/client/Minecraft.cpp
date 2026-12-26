@@ -2740,6 +2740,32 @@ void Minecraft::runTick()
             sndManager->playRandomMusicIfReady();
     }
 #endif
+#if PLATFORM_XBOX
+    // Java 1.7.10 Minecraft.runTick: mcMusicTicker.update() whenever the game
+    // is not paused, in a world or in the menu, with the type from
+    // getAmbientMusicType(). The 1.2.5 timer it replaces only ran inside
+    // PlayerControllerSP/MP, so creative worlds were silent (buzon 239).
+    if (!isGamePaused && sndManager != nullptr)
+    {
+        int musicType = SoundManager::MUSIC_MENU;
+        if (dynamic_cast<GuiWinGame *>(currentScreen) != nullptr)
+            musicType = SoundManager::MUSIC_CREDITS;
+        else if (thePlayer != nullptr && thePlayer->worldObj != nullptr &&
+                 thePlayer->worldObj->worldProvider != nullptr)
+        {
+            const WorldProvider *provider = thePlayer->worldObj->worldProvider;
+            if (provider->isHellWorld)
+                musicType = SoundManager::MUSIC_NETHER;
+            else if (provider->worldType == 1)
+                musicType = !BossStatus::bossName.empty() && BossStatus::statusBarLength > 0
+                                ? SoundManager::MUSIC_END_BOSS : SoundManager::MUSIC_END;
+            else
+                musicType = thePlayer->capabilities.isCreativeMode && thePlayer->capabilities.allowFlying
+                                ? SoundManager::MUSIC_CREATIVE : SoundManager::MUSIC_GAME;
+        }
+        sndManager->updateMusicTicker(musicType);
+    }
+#endif
 
     systemTime = System::currentTimeMillis();
 }
