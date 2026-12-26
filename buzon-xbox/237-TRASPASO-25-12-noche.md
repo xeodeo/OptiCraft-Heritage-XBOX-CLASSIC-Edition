@@ -21,3 +21,10 @@
 
 ## Agentes
 Todos cerrados. Ninguno con BUILD.lock ni xemu. Servidores 1.20.1 :25569 y 1.2.5 :25565 siguen abiertos (no tocar sin preguntar).
+
+## erluza (revisado 25-12 20:20): 17 commits nuevos en erluza/main (5692302d..5653d1a1, 10-12 a 25-12), 246 ficheros
+- 10-12 PS2: F3 extendido estilo PC (combo oculto F3+1 / SELECT+TRIÁNGULO para modo), Target FPS exacto en PAL (acumulador, parada 35), pantalla Tuning ordenada.
+- 21-12: quita el New Main Menu y vuelve el menú Legacy clásico; New Features APAGADO por defecto; logo PS2 Edition y panorama SD-OptiCraft (opción Original Logo); avisos de faltan assets / memory card estilo Legacy; muñeco (paper doll) Legacy en PS2; HUD estilo Wii, gamma como Wii (pow 1/1.7); PS2 creativo: Triángulo inventario, Cuadrado menú creativo; arreglos de VRAM.
+- 22-12: iconos de modo en la lista de mundos, orden por última partida, importar mundos; arreglos de respawn/cama y transición de portal; equipar armadura con clic derecho; repetición al mantener en el crafteo PS2.
+- 25-12: modo de salida de vídeo configurable; quita el 2.º jugador en PS2; paper doll apagado por defecto; guardado en memory card/Anvil más robusto; traductores de protocolo y política de servidor por defecto; colisión al agacharse en bordes; tests.
+- Interesante traer (memoria aporte-erluza-152: traer lo suyo antes de mandar lo nuestro): respawn/cama + portal, armadura con clic derecho, colisión al agacharse, guardado Anvil, lista de mundos. Revisar choques con lo nuestro (menú, New Features, crafteo PS2).
