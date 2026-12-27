@@ -66,6 +66,7 @@
 #include "GuiAchievements.h"
 #include "GuiChat.h"
 #include "GuiStats.h"
+#include "RenderGlobal.h"
 #include "protocol/java17/Packets17.h"
 #include "EntityPickupFX.h"
 #include "EntityCrit2FX.h"
@@ -328,11 +329,20 @@ void NetClientHandler::handleLogin(Packet1Login* packet)
     mc->thePlayer->entityId = packet->protocolVersion;
     currentServerMaxPlayers = static_cast<int_t>(static_cast<unsigned char>(packet->maxPlayers));
     static_cast<PlayerControllerMP *>(mc->playerController)->setCreative(packet->serverMode == 1);
+    applyAdventure17(packet->serverMode);
     // Java 1.5.2 NetClientHandler.java:320: announce client settings and vanilla brand after login.
     sendClientSettings();
     const std::string brand = "vanilla";
     addToSendQueue(Packet250CustomPayload::make(
         "MC|Brand", std::vector<byte_t>(brand.begin(), brand.end())));
+}
+
+// Java 1.7.10 WorldSettings.GameType.configurePlayerCapabilities: in adventure the player only
+// breaks what the tool in hand allows. Older servers keep correcting the client as before.
+void NetClientHandler::applyAdventure17(int_t gameType)
+{
+    if (Packet::isJava17() && mc->thePlayer != nullptr)
+        mc->thePlayer->capabilities.allowEdit = gameType != 2;
 }
 
 void NetClientHandler::sendClientSettings()
@@ -1506,6 +1516,7 @@ void NetClientHandler::handleRespawn(Packet9Respawn* packet)
     PlayerControllerMP *controller = dynamic_cast<PlayerControllerMP *>(mc->playerController);
     if (controller != nullptr)
         controller->setCreative(packet->creativeMode == 1);
+    applyAdventure17(packet->creativeMode);
     MC_LOG_INFO("net.respawn", "handleRespawn oldDim=%d newDim=%d elapsed=%lldms\n",
                 (int)oldDim, (int)packet->respawnDimension,
                 (long long)(System::currentTimeMillis() - t0));
@@ -1994,6 +2005,7 @@ void NetClientHandler::handleBedEvent(Packet70Bed* packet)
         PlayerControllerMP *controller = dynamic_cast<PlayerControllerMP *>(mc->playerController);
         if (controller != nullptr)
             controller->setCreative(packet->gameMode == 1);
+        applyAdventure17(packet->gameMode);
     }
     else if (eventType == 4)
     {
@@ -2157,8 +2169,9 @@ void NetClientHandler::handleBlockItemSwitch(Packet16BlockItemSwitch &packet)
 
 void NetClientHandler::handleBlockDestroy(Packet55BlockDestroy &packet)
 {
-    // Block break crack overlay from remote players (render hook optional on console builds).
-    (void)packet;
+    // Only the native 1.7.10 connection so far: the older servers never showed them here.
+    if (Packet::isJava17() && mc->renderGlobal != nullptr)
+        mc->renderGlobal->destroyBlockPartially(packet.entityId, packet.posX, packet.posY, packet.posZ, packet.destroyedStage);
 }
 
 void NetClientHandler::handleMapChunks(Packet56MapChunks &packet)

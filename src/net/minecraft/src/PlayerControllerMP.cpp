@@ -103,6 +103,9 @@ bool PlayerControllerMP::sendBlockRemoved(int_t i, int_t j, int_t k, int_t l)
 
 void PlayerControllerMP::clickBlock(int_t i, int_t j, int_t k, int_t l)
 {
+	// Adventure mode (allowEdit is only false there): Java 1.7.10 does not even start the dig.
+	if (Packet::isJava17() && !mc->thePlayer->isCurrentToolAdventureModeExempt(i, j, k))
+		return;
 	if (creativeMode)
 	{
 		netClientHandler->addToSendQueue(new Packet14BlockDig(0, i, j, k, l));

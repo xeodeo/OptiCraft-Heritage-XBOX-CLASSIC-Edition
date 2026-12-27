@@ -279,6 +279,7 @@ public:
 
 private:
     Entity* getEntityByID(int entityId);
+    void applyAdventure17(int_t gameType);
 
     bool disconnected;
     bool playerControllerOwnsHandler = false;
