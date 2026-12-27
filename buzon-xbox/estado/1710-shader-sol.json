@@ -1,0 +1,9 @@
+{
+ "nombre": "1.7.10: rayos y destello del sol (Shaders)",
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "nota": "Halo redondo y difuminado, sin estrella; se quedan las manchas y el viento lento. En la Xbox: probar en consola mirando al sol de día y al atardecer. Queda: que lo tapen montañas lejanas, pantalla dividida y pasarlo a 1.6.4, 1.5.2 y 1.2.5.",
+ "ref": "241",
+ "area": "Plataformas",
+ "orden": 2
+}

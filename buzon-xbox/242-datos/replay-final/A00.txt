@@ -1,0 +1,168 @@
+seed 20261008, 437 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -1 1 (4:Forest) sections differ: 2 
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 390 -497 (36:Savanna Plateau) sections differ: 0 2 
+  dump 392 -497: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 389 -496 (16:Beach) sections differ: 2 
+  dump 391 -496: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 390 -495: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 389 -494: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 393 -494: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 392 -493: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 406 -462: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 405 -461: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 404 -460: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 406 -460 (2:Desert) sections differ: 0 
+  dump 408 -460: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 406 -459 (2:Desert) sections differ: 0 
+  dump 407 -459: 0 blocks differ (+0 plant/air), 0 rows lost
+  6503 10 -7328  console 10:0  java 49:0
+  6504 10 -7328  console 10:0  java 49:0
+  6506 10 -7328  console 10:0  java 49:0
+  6504 10 -7327  console 10:0  java 49:0
+  6506 10 -7327  console 10:0  java 49:0
+  6503 10 -7326  console 10:0  java 49:0
+  6504 10 -7326  console 10:0  java 49:0
+  6506 10 -7326  console 10:0  java 49:0
+  6502 10 -7325  console 10:0  java 49:0
+  6503 10 -7325  console 10:0  java 49:0
+  6504 10 -7325  console 10:0  java 49:0
+  6505 10 -7325  console 10:0  java 49:0
+  6504 10 -7323  console 10:0  java 49:0
+  6505 10 -7323  console 10:0  java 49:0
+  6503 10 -7322  console 10:0  java 49:0
+  6504 10 -7322  console 10:0  java 49:0
+  6505 10 -7322  console 10:0  java 49:0
+  6507 10 -7322  console 10:0  java 49:0
+  6503 10 -7321  console 10:0  java 49:0
+  6504 10 -7321  console 10:0  java 49:0
+  6505 10 -7321  console 10:0  java 49:0
+  6507 10 -7321  console 10:0  java 49:0
+  6508 10 -7321  console 10:0  java 49:0
+  6503 10 -7320  console 10:0  java 49:0
+  6504 10 -7320  console 10:0  java 49:0
+  6505 10 -7320  console 10:0  java 49:0
+  6507 10 -7320  console 10:0  java 49:0
+  6508 10 -7320  console 10:0  java 49:0
+  6503 10 -7319  console 10:0  java 49:0
+  6504 10 -7319  console 10:0  java 49:0
+  6509 10 -7319  console 10:0  java 49:0
+  6503 10 -7318  console 10:0  java 49:0
+  6504 10 -7318  console 10:0  java 49:0
+  6508 10 -7318  console 10:0  java 49:0
+  6509 10 -7318  console 10:0  java 49:0
+  6503 10 -7317  console 10:0  java 49:0
+  6504 10 -7317  console 10:0  java 49:0
+  6507 10 -7317  console 10:0  java 49:0
+  6508 10 -7317  console 10:0  java 49:0
+  6509 10 -7317  console 10:0  java 49:0
+  6503 10 -7316  console 10:0  java 49:0
+  6504 10 -7316  console 10:0  java 49:0
+  6506 10 -7316  console 10:0  java 49:0
+  6507 10 -7316  console 10:0  java 49:0
+  6508 10 -7316  console 10:0  java 49:0
+  6509 10 -7316  console 10:0  java 49:0
+  6505 10 -7315  console 10:0  java 49:0
+  6506 10 -7315  console 10:0  java 49:0
+  6507 10 -7315  console 10:0  java 49:0
+  6508 10 -7315  console 10:0  java 49:0
+  6509 10 -7315  console 10:0  java 49:0
+  6504 10 -7314  console 10:0  java 49:0
+  6505 10 -7314  console 10:0  java 49:0
+  6506 10 -7314  console 10:0  java 49:0
+  6507 10 -7314  console 10:0  java 49:0
+  6508 10 -7314  console 10:0  java 49:0
+  6509 10 -7314  console 10:0  java 49:0
+  6505 10 -7313  console 10:0  java 49:0
+  6506 10 -7313  console 10:0  java 49:0
+  6507 10 -7313  console 10:0  java 49:0
+  6508 10 -7313  console 10:0  java 49:0
+  6509 10 -7313  console 10:0  java 49:0
+  6503 11 -7328  console 0:0  java 9:7
+  6503 11 -7326  console 0:0  java 9:7
+  6504 11 -7326  console 0:0  java 9:6
+  6505 11 -7326  console 9:7  java 9:5
+  6506 11 -7326  console 9:4  java 9:6
+  6502 11 -7325  console 0:0  java 9:7
+  6503 11 -7325  console 0:0  java 9:6
+  6504 11 -7325  console 0:0  java 9:5
+  6506 11 -7325  console 9:3  java 0:0
+  6503 11 -7324  console 0:0  java 9:5
+  6504 11 -7324  console 0:0  java 9:4
+  6502 11 -7323  console 0:0  java 9:7
+  6503 11 -7323  console 0:0  java 9:6
+  6504 11 -7323  console 0:0  java 9:5
+  6503 11 -7322  console 0:0  java 9:5
+  6504 11 -7322  console 0:0  java 9:6
+  6507 11 -7322  console 9:5  java 9:3
+  6503 11 -7321  console 0:0  java 9:4
+  dump 406 -458: 119 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 8:2 x1
+    console 0:0 java 8:3 x2
+    console 0:0 java 8:4 x2
+    console 0:0 java 8:6 x1
+    console 0:0 java 8:7 x2
+    console 0:0 java 9:2 x3
+    console 0:0 java 9:3 x5
+    console 0:0 java 9:4 x6
+    console 0:0 java 9:5 x11
+    console 0:0 java 9:6 x9
+    console 0:0 java 9:7 x10
+    console 10:0 java 49:0 x62
+    console 9:3 java 0:0 x1
+    console 9:4 java 9:6 x1
+    console 9:5 java 9:3 x1
+    console 9:6 java 9:4 x1
+    console 9:7 java 9:5 x1
+chunk 406 -458 (2:Desert) sections differ: 0 
+  dump 370 -337: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 371 -337 (21:Jungle) sections differ: 3 
+chunk 369 -335 (21:Jungle) sections differ: 3 
+chunk 369 -333 (7:River) sections differ: 0 3 
+chunk 373 -333 (22:JungleHills) sections differ: 1 
+spawner at 7991 29 -8710 (chunk 499 -545)
+chunk 498 -544 (6:Swampland) sections differ: 1 
+chunk 499 -544 (6:Swampland) sections differ: 1 
+chunk 497 -543 (6:Swampland) sections differ: 1 
+chunk 501 -543 (6:Swampland) sections differ: 0 
+chunk 497 -541 (6:Swampland) sections differ: 1 
+chunk 500 -541 (6:Swampland) sections differ: 0 
+chunk 499 -540 (6:Swampland) sections differ: 1 
+chunk 500 -540 (6:Swampland) sections differ: 0 
+chunk 467 -531 (2:Desert) sections differ: 0 
+chunk 468 -531 (2:Desert) sections differ: 0 
+chunk 469 -531 (3:Extreme Hills) sections differ: 1 4 
+chunk 469 -530 (2:Desert) sections differ: 3 4 
+chunk 466 -528 (2:Desert) sections differ: 0 
+chunk 467 -528 (2:Desert) sections differ: 2 
+chunk 466 -527 (2:Desert) sections differ: 0 1 
+chunk -109 101 (37:Mesa) sections differ: 0 
+chunk -109 102 (37:Mesa) sections differ: 0 
+chunk -107 102 (37:Mesa) sections differ: 2 
+chunk -110 103 (37:Mesa) sections differ: 0 1 
+chunk -108 104 (37:Mesa) sections differ: 1 
+chunk 2 2 (4:Forest) sections differ: 0 
+chunk -1 2 (4:Forest) sections differ: 2 
+chunk 2 -2 (4:Forest) sections differ: 2 
+spawner at 14 57 -27 (chunk 0 -2)
+chunk 0 -2 (4:Forest) sections differ: 1 2 
+chunk 1 -2 (4:Forest) sections differ: 2 
+chunk -2 -2 (18:ForestHills) sections differ: 1 
+259 populates, 0 with an RNG desync, 178 chunks compared, 142 identical
+bad per section (y/16): [16, 12, 9, 4, 2, 0, 0, 0]
+  16:Beach: 1 of 3 differ
+  17:DesertHills: 0 of 6 differ
+  18:ForestHills: 1 of 1 differ
+  1:Plains: 0 of 1 differ
+  21:Jungle: 2 of 23 differ
+  22:JungleHills: 1 of 1 differ
+  2:Desert: 9 of 40 differ
+  35:Savanna: 0 of 12 differ
+  36:Savanna Plateau: 1 of 7 differ
+  37:Mesa: 5 of 25 differ
+  3:Extreme Hills: 1 of 1 differ
+  4:Forest: 6 of 27 differ
+  6:Swampland: 8 of 25 differ
+  7:River: 1 of 6 differ

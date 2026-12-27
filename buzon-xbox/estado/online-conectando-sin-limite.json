@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "falta",
+ "area": "Online",
+ "nombre": "Conectar a un servidor que no contesta se queda esperando",
+ "nota": "En xemu, con una dirección que no responde, seguía en 'Conectando' a los 500 s. Falta poner un límite de tiempo y mirar si pasa igual en 1.6.4, 1.5.2, 1.2.5 y PS2.",
+ "ref": "244",
+ "orden": 4
+}

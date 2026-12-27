@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "area": "Rendimiento",
+ "nombre": "Mundo más rápido, como en la 1.7.10, en las demás versiones",
+ "ref": "242",
+ "orden": 2,
+ "nota": "En marcha en la 1.6.4: se compara el terreno bloque a bloque antes y después. Luego 1.5.2 y 1.2.5.",
+ "estado": "en_marcha"
+}

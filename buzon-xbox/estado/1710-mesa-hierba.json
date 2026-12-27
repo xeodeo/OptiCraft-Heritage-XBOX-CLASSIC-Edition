@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "area": "Gráficos",
+ "nombre": "1.7.10: lados de la hierba del color de arriba en mesa, sabana, pantano y taiga",
+ "nota": "EN LA XBOX. Mirar un bloque de hierba en la mesa y que los fps sigan igual ahí.",
+ "ref": "240 (c913cb81)",
+ "orden": 4
+}

@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "area": "Rendimiento",
+ "nombre": "1.7.10: tirones con menús abiertos, HUD y autoguardado",
+ "nota": "EN LA XBOX. Probar en consola: pausa tras explorar, autoguardado y volar por zona nueva. Queda: el tirón al abrir el primer cofre o el creativo, y volar aún no mejora en general. Falta pasar la pausa a 1.6.4, 1.5.2, 1.2.5 y PS2.",
+ "ref": "243",
+ "orden": 7
+}

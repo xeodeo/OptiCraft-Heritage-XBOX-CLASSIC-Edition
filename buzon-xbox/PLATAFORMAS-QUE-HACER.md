@@ -4,6 +4,26 @@ Todo el juego es el mismo C++ para todas las plataformas. Lo de jugabilidad (1.5
 lo que toca **red, mando, dibujado, memoria y almacenamiento** hay que hacerlo para cada consola.
 Página de estado: `ESTADO-OPTICRAFT.html`. Ramas: `ESTADO-ACTUAL.md`.
 
+## 26-12 Qué falta pasar entre versiones
+| Cambio | 1.7.10 | 1.6.4 | 1.5.2 | 1.2.5 | PS2 1.5.2 |
+|---|---|---|---|---|---|
+| Trozos sin dibujar (fortaleza) | en Xbox | en Xbox | en Xbox | en Xbox | usa otro código, mirarlo |
+| Rayas claras entre bloques | en Xbox | en Xbox | en Xbox | en Xbox | mirarlo |
+| Agua, lava y grava (cola de ticks) | en Xbox | en Xbox | en Xbox | en Xbox | escrito, sin compilar |
+| Liberar texturas del mundo al salir | en Xbox | en Xbox | en Xbox | en Xbox | mirarlo |
+| Memoria de la generación al salir (IntCache) | en Xbox | en Xbox (247) | falta, mismo código | falta, mismo código | mirarlo |
+| Pausa, autoguardado y decoración (243) | en Xbox | falta | falta | falta | falta, hay que adaptarlo |
+| Código de servidores fuera de memoria (244) | en Xbox | falta | falta | falta | no aplica |
+| Shader: luz, viento, olas (241) | en Xbox | falta | falta | falta | por estudiar |
+| Sol difuminado sin estrella y viento lento (241) | en Xbox | falta | falta | falta | por estudiar |
+| Barco moderno (225) | en Xbox | en Xbox | falta decidir | falta decidir | falta decidir |
+| Texturas animadas más ligeras (e43095b5) | falta | en Xbox, por confirmar | mirarlo | mirarlo | no aplica |
+| Generación y decoración más rápidas (242) | en Xbox, confirmado | en marcha (250) | falta | falta | mirarlo |
+| Chat mal formado cuelga la red (245) | hecho, entra en la próxima | en Xbox | en Xbox | en Xbox | no tiene ese código |
+| Protocolo propio de la 1.7.10 (5) (245) | en marcha, paso 4 de 9 | no aplica (usa 78) | no aplica (usa 61) | no aplica (usa 29) | no aplica |
+| Límite de tiempo al conectar | falta | falta | falta | falta | falta |
+| Objetos que tumban la conexión en servidores 1.2.5 o anteriores | en Xbox | falta | mirarlo | no aplica | mirarlo |
+
 ## PS2 pendiente de la Xbox (10-12)
 - Pasar a PS2: bastiones/portales en ruinas (781e972c 3279d030 171ca47d), strider (a641d724), bajar montura con agachar + cámara strider (4d67d0f9), sonido lento cada 30 s (d9438715, solo si aplica al audio .adp), lava sin vecinos sin cargar + 1 guardado de chunk por tick (1000c23c). ELF 758a0bb3 aún sin copiar a la USB.
 - (17-12, buzon 220) `RenderGlobal::markRenderersInRange`: en Xbox ya no marca el renderer que le toca por la vuelta del módulo (columnas lejanas ensuciaban el terreno cercano). La rama PS2/Wii del mismo bucle sigue igual: portar y medir en PCSX2 (1.6.4 b2812e10).

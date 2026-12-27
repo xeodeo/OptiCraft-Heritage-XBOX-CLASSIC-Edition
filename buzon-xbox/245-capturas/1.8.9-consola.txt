@@ -1,0 +1,32 @@
+[19:14:04] [Server thread/INFO]: Starting minecraft server version 1.8.9
+[19:14:04] [Server thread/INFO]: Loading properties
+[19:14:04] [Server thread/INFO]: Default game type: SURVIVAL
+[19:14:04] [Server thread/INFO]: Generating keypair
+[19:14:04] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25624
+[19:14:04] [Server thread/INFO]: Using default channel type
+[19:14:05] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[19:14:05] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[19:14:05] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[19:14:05] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[19:14:05] [Server thread/INFO]: Preparing level "world"
+[19:14:05] [Server thread/INFO]: Preparing start region for level 0
+[19:14:05] [Server thread/INFO]: Done (0,609s)! For help, type "help" or "?"
+[19:14:05] [Server thread/INFO]: Starting remote control listener
+[19:14:05] [RCON Listener #1/INFO]: RCON running on 127.0.0.1:25634
+[19:14:28] [Server thread/INFO]: Player[/127.0.0.1:57563] logged in with entity id 53 at (140.5, 59.0, 75.5)
+[19:14:28] [Server thread/INFO]: Player joined the game
+[19:14:40] [Server thread/INFO]: Opped Player
+[19:14:40] [Server thread/INFO]: Set the time to 6000
+[19:14:40] [Server thread/INFO]: Set Player's game mode to Creative Mode
+[19:14:40] [Server thread/INFO]: Given [Blue Stained Glass Pane] * 3 to Player
+[19:14:40] [Server thread/INFO]: Given [Rose Bush] * 1 to Player
+[19:15:44] [Server thread/INFO]: Player lost connection: TranslatableComponent{key='disconnect.genericReason', args=[Internal Exception: java.io.IOException: Se ha forzado la interrupción de una conexión existente por el host remoto], siblings=[], style=Style{hasParent=false, color=null, bold=null, italic=null, underlined=null, obfuscated=null, clickEvent=null, hoverEvent=null, insertion=null}}
+[19:15:44] [Server thread/INFO]: Player left the game
+[19:15:45] [Server thread/INFO]: Stopping the server
+[19:15:45] [Server thread/INFO]: Stopping server
+[19:15:45] [Server thread/INFO]: Saving players
+[19:15:45] [Server thread/INFO]: Saving worlds
+[19:15:45] [Server thread/INFO]: Saving chunks for level 'world'/Overworld
+[19:15:45] [Server thread/INFO]: Saving chunks for level 'world'/Nether
+[19:15:45] [Server thread/INFO]: Saving chunks for level 'world'/The End
+[19:15:45] [Server Shutdown Thread/INFO]: Stopping server

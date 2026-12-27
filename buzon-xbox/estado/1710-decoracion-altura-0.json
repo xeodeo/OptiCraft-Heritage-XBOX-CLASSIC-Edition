@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "fallo",
+ "area": "Mundo",
+ "nombre": "1.7.10: decoración distinta a Java en algunos chunks (altura 0)",
+ "nota": "Consola 26-12: 10 avisos juntos, todos en los chunks 69,28 y 70,28. El chunk figura como cargado, pero sale vacío hasta el fondo (sin piedra base) mientras se decora, con unos 5 MB libres. Falta saber por qué estaba vacío y arreglarlo.",
+ "ref": "241",
+ "orden": 0
+}

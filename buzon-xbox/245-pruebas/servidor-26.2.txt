@@ -1,0 +1,239 @@
+Starting net.minecraft.server.Main
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidores-245/26.2/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidores-245/26.2/libraries/org/joml/joml/1.10.8/joml-1.10.8.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[21:18:55] [ServerMain/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[21:18:59] [ServerMain/INFO]: Loaded 1585 recipes
+[21:18:59] [ServerMain/INFO]: Loaded 1688 advancements
+[21:19:00] [Server thread/INFO]: Starting minecraft server version 26.2
+[21:19:00] [Server thread/INFO]: Loading properties
+[21:19:00] [Server thread/INFO]: Default game type: SURVIVAL
+[21:19:00] [Server thread/INFO]: Generating keypair
+[21:19:00] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25627
+[21:19:00] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[21:19:00] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[21:19:00] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[21:19:00] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[21:19:00] [Server thread/INFO]: Preparing level "world"
+[21:19:01] [Server thread/INFO]: Loading 77 persistent chunks...
+[21:19:01] [Server thread/INFO]: Preparing spawn area: 11%
+[21:19:01] [Server thread/INFO]: Preparing spawn area: 11%
+[21:19:02] [Server thread/INFO]: Preparing spawn area: 11%
+[21:19:02] [Server thread/INFO]: Time elapsed: 1172 ms
+[21:19:02] [Server thread/INFO]: Done (1.691s)! For help, type "help"
+[21:19:02] [Server thread/INFO]: Starting remote control listener
+[21:19:02] [Server thread/INFO]: Thread RCON Listener started
+[21:19:02] [Server thread/INFO]: RCON running on 127.0.0.1:25637
+[21:19:02] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[21:19:02] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:19:02] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[21:19:02] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:19:02] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:19:02] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:19:02] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:19:03] [Server thread/INFO]: xeobox[/127.0.0.1:49484] logged in with entity id 155 at (-24.983762390449225, 65.0, -22.662699801044816)
+[21:19:03] [Server thread/INFO]: xeobox joined the game
+[21:19:06] [Server thread/INFO]: Made xeobox a server operator
+[21:19:07] [Server thread/INFO]: Teleported xeobox to 0.500000, 100.000000, 0.500000
+[21:19:07] [Server thread/INFO]: Changed the block at -5, 99, -5
+[21:19:07] [Server thread/INFO]: Changed the block at -5, 99, -4
+[21:19:08] [Server thread/INFO]: Changed the block at -5, 99, -3
+[21:19:08] [Server thread/INFO]: Changed the block at -5, 99, -2
+[21:19:08] [Server thread/INFO]: Changed the block at -5, 99, -1
+[21:19:08] [Server thread/INFO]: Changed the block at -5, 99, 0
+[21:19:08] [Server thread/INFO]: Changed the block at -5, 99, 1
+[21:19:08] [Server thread/INFO]: Changed the block at -5, 99, 2
+[21:19:09] [Server thread/INFO]: Changed the block at -5, 99, 3
+[21:19:09] [Server thread/INFO]: Changed the block at -5, 99, 4
+[21:19:09] [Server thread/INFO]: Changed the block at -5, 99, 5
+[21:19:09] [Server thread/INFO]: Changed the block at -4, 99, -5
+[21:19:09] [Server thread/INFO]: Changed the block at -4, 99, -4
+[21:19:09] [Server thread/INFO]: Changed the block at -4, 99, -3
+[21:19:09] [Server thread/INFO]: Changed the block at -4, 99, -2
+[21:19:10] [Server thread/INFO]: Changed the block at -4, 99, -1
+[21:19:10] [Server thread/INFO]: Changed the block at -4, 99, 0
+[21:19:10] [Server thread/INFO]: Changed the block at -4, 99, 1
+[21:19:10] [Server thread/INFO]: Changed the block at -4, 99, 2
+[21:19:10] [Server thread/INFO]: Changed the block at -4, 99, 3
+[21:19:10] [Server thread/INFO]: Changed the block at -4, 99, 4
+[21:19:10] [Server thread/INFO]: Changed the block at -4, 99, 5
+[21:19:10] [Server thread/INFO]: Changed the block at -3, 99, -5
+[21:19:11] [Server thread/INFO]: Changed the block at -3, 99, -4
+[21:19:11] [Server thread/INFO]: Changed the block at -3, 99, -3
+[21:19:11] [Server thread/INFO]: Changed the block at -3, 99, -2
+[21:19:11] [Server thread/INFO]: Changed the block at -3, 99, -1
+[21:19:11] [Server thread/INFO]: Changed the block at -3, 99, 0
+[21:19:12] [Server thread/INFO]: Changed the block at -3, 99, 1
+[21:19:12] [Server thread/INFO]: Changed the block at -3, 99, 2
+[21:19:12] [Server thread/INFO]: Changed the block at -3, 99, 3
+[21:19:13] [Server thread/INFO]: Changed the block at -3, 99, 4
+[21:19:13] [Server thread/WARN]: xeobox moved wrongly!
+[21:19:13] [Server thread/INFO]: Changed the block at -3, 99, 5
+[21:19:13] [Server thread/INFO]: Changed the block at -2, 99, -5
+[21:19:13] [Server thread/WARN]: xeobox moved wrongly!
+[21:19:13] [Server thread/INFO]: Changed the block at -2, 99, -4
+[21:19:13] [Server thread/INFO]: Changed the block at -2, 99, -3
+[21:19:13] [Server thread/INFO]: Changed the block at -2, 99, -2
+[21:19:13] [Server thread/INFO]: Changed the block at -2, 99, -1
+[21:19:13] [Server thread/INFO]: Changed the block at -2, 99, 0
+[21:19:13] [Server thread/INFO]: Changed the block at -2, 99, 1
+[21:19:13] [Server thread/WARN]: xeobox moved wrongly!
+[21:19:13] [Server thread/INFO]: Changed the block at -2, 99, 2
+[21:19:14] [Server thread/WARN]: xeobox moved wrongly!
+[21:19:14] [Server thread/INFO]: Changed the block at -2, 99, 3
+[21:19:14] [Server thread/INFO]: Changed the block at -2, 99, 4
+[21:19:14] [Server thread/INFO]: Changed the block at -2, 99, 5
+[21:19:14] [Server thread/INFO]: Changed the block at -1, 99, -5
+[21:19:14] [Server thread/INFO]: Changed the block at -1, 99, -4
+[21:19:14] [Server thread/INFO]: Changed the block at -1, 99, -3
+[21:19:14] [Server thread/INFO]: Changed the block at -1, 99, -2
+[21:19:14] [Server thread/INFO]: Changed the block at -1, 99, -1
+[21:19:15] [Server thread/INFO]: Changed the block at -1, 99, 0
+[21:19:15] [Server thread/INFO]: Changed the block at -1, 99, 1
+[21:19:15] [Server thread/INFO]: Changed the block at -1, 99, 2
+[21:19:15] [Server thread/INFO]: Changed the block at -1, 99, 3
+[21:19:15] [Server thread/INFO]: Changed the block at -1, 99, 4
+[21:19:15] [Server thread/INFO]: Changed the block at -1, 99, 5
+[21:19:16] [Server thread/INFO]: Changed the block at 0, 99, -5
+[21:19:16] [Server thread/INFO]: Changed the block at 0, 99, -4
+[21:19:16] [Server thread/INFO]: Changed the block at 0, 99, -3
+[21:19:16] [Server thread/INFO]: Changed the block at 0, 99, -2
+[21:19:16] [Server thread/INFO]: Changed the block at 0, 99, -1
+[21:19:16] [Server thread/INFO]: Changed the block at 0, 99, 0
+[21:19:17] [Server thread/INFO]: Changed the block at 0, 99, 1
+[21:19:17] [Server thread/INFO]: Changed the block at 0, 99, 2
+[21:19:17] [Server thread/INFO]: Changed the block at 0, 99, 3
+[21:19:17] [Server thread/INFO]: Changed the block at 0, 99, 4
+[21:19:17] [Server thread/INFO]: Changed the block at 0, 99, 5
+[21:19:18] [Server thread/INFO]: [Not Secure] <xeobox> hola
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, -5
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, -4
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, -3
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, -2
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, -1
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, 0
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, 1
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, 2
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, 3
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, 4
+[21:19:18] [Server thread/INFO]: Changed the block at 1, 99, 5
+[21:19:18] [Server thread/INFO]: Changed the block at 2, 99, -5
+[21:19:18] [Server thread/INFO]: Changed the block at 2, 99, -4
+[21:19:18] [Server thread/INFO]: Changed the block at 2, 99, -3
+[21:19:18] [Server thread/INFO]: Changed the block at 2, 99, -2
+[21:19:18] [Server thread/INFO]: Changed the block at 2, 99, -1
+[21:19:19] [Server thread/INFO]: Changed the block at 2, 99, 0
+[21:19:19] [Server thread/INFO]: Changed the block at 2, 99, 1
+[21:19:19] [Server thread/INFO]: Changed the block at 2, 99, 2
+[21:19:19] [Server thread/INFO]: Changed the block at 2, 99, 3
+[21:19:19] [Server thread/INFO]: Changed the block at 2, 99, 4
+[21:19:19] [Server thread/INFO]: Changed the block at 2, 99, 5
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, -5
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, -4
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, -3
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, -2
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, -1
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, 0
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, 1
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, 2
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, 3
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, 4
+[21:19:19] [Server thread/INFO]: Changed the block at 3, 99, 5
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, -5
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, -4
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, -3
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, -2
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, -1
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, 0
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, 1
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, 2
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, 3
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, 4
+[21:19:19] [Server thread/INFO]: Changed the block at 4, 99, 5
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, -5
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, -4
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, -3
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, -2
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, -1
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, 0
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, 1
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, 2
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, 3
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, 4
+[21:19:19] [Server thread/INFO]: Changed the block at 5, 99, 5
+[21:19:19] [Server thread/INFO]: Set minecraft:overworld to 6000 tick(s)
+[21:19:20] [Server thread/INFO]: Set the weather to rain
+[21:19:20] [Server thread/INFO]: Set the weather to clear
+[21:19:20] [Server thread/INFO]: Changed the block at 0, 100, 2
+[21:19:21] [Server thread/INFO]: Changed the block at 1, 100, 4
+[21:19:21] [Server thread/INFO]: Changed the block at 2, 100, 4
+[21:19:21] [Server thread/INFO]: Changed the block at -2, 100, 4
+[21:19:22] [Server thread/INFO]: Changed the block at -4, 100, 4
+[21:19:22] [Server thread/INFO]: Changed the block at 4, 100, 4
+[21:19:22] [Server thread/INFO]: Changed the block at -5, 100, 4
+[21:19:23] [Server thread/INFO]: Changed the block at -3, 100, -4
+[21:19:23] [Server thread/INFO]: Changed the block at 5, 100, 4
+[21:19:24] [Server thread/INFO]: Changed the block at 5, 101, 4
+[21:19:24] [Server thread/INFO]: Summoned new {"text":"Roja"}
+[21:19:24] [Server thread/INFO]: Summoned new Slime
+[21:19:25] [Server thread/INFO]: Summoned new Creeper
+[21:19:25] [Server thread/INFO]: Summoned new Horse
+[21:19:25] [Server thread/INFO]: Summoned new Villager
+[21:19:26] [Server thread/INFO]: Summoned new Diamond Sword
+[21:19:26] [Server thread/INFO]: Summoned new Experience Orb
+[21:19:26] [Server thread/INFO]: Summoned new Minecart with Chest
+[21:19:27] [Server thread/INFO]: Summoned new Primed TNT
+[21:19:27] [Server thread/INFO]: Summoned new Armor Stand
+[21:19:27] [Server thread/INFO]: Summoned new Allay
+[21:19:28] [Server thread/INFO]: Villager Villager['Villager'/270, l='ServerLevel[world]', x=2.50, y=100.00, z=-1.50] died, message: 'Villager was blown up by Creeper'
+[21:19:28] [Server thread/INFO]: Summoned new Warden
+[21:19:28] [Server thread/INFO]: Summoned new Zombie
+[21:19:28] [Server thread/INFO]: Summoned new Item Display
+[21:19:29] [Server thread/INFO]: Summoned new Lightning Bolt
+[21:19:29] [Server thread/INFO]: Applied effect Speed to xeobox
+[21:19:30] [Server thread/INFO]: Removed every effect from xeobox
+[21:19:30] [Server thread/INFO]: Gave 30 experience levels to xeobox
+[21:19:30] [Server thread/INFO]: Gave 5 experience points to xeobox
+[21:19:31] [Server thread/INFO]: Played sound minecraft:entity.player.levelup to xeobox
+[21:19:31] [Server thread/INFO]: Created new objective [Muertes]
+[21:19:31] [Server thread/INFO]: Set display slot sidebar to show objective Muertes
+[21:19:32] [Server thread/INFO]: Set [Muertes] for xeobox to 5
+[21:19:32] [Server thread/INFO]: Created team [Rojos]
+[21:19:32] [Server thread/INFO]: Updated the color for team [Rojos] to red
+[21:19:33] [Server thread/INFO]: Added xeobox to team [Rojos]
+[21:19:33] [Server thread/INFO]: Created custom bossbar [Jefe]
+[21:19:33] [Server thread/INFO]: Custom bossbar [Jefe] now has 1 player(s): xeobox
+[21:19:34] [Server thread/INFO]: Set xeobox's game mode to Creative Mode
+[21:19:34] [Server thread/INFO]: Gave 1 [Map] to xeobox
+[21:19:35] [Server thread/INFO]: Showing new title for xeobox
+[21:19:35] [Server thread/INFO]: Displaying particle minecraft:cloud
+[21:19:36] [Server thread/INFO]: Successfully filled 8 block(s)
+[21:19:36] [Server thread/INFO]: Set the world border to 500.0 block(s) wide
+[21:19:37] [Server thread/INFO]: Removed 27 item(s) from player xeobox
+[21:19:37] [Server thread/INFO]: Teleported xeobox to 200.500000, 100.000000, 200.500000
+[21:19:38] [Server thread/INFO]: Teleported xeobox to 0.500000, 100.000000, 0.500000
+[21:19:38] [Server thread/INFO]: xeobox has made the advancement [We Need to Go Deeper]
+[21:19:38] [Server thread/INFO]: Teleported xeobox to 0.500000, 100.000000, 0.500000
+[21:19:39] [Server thread/INFO]: Teleported xeobox to 0.500000, 100.000000, 0.500000
+[21:19:39] [Server thread/INFO]: No entity was found
+[21:19:39] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2172ms or 43 ticks behind
+[21:19:47] [Server thread/INFO]: xeobox lost connection: Disconnected
+[21:19:47] [Server thread/INFO]: xeobox left the game
+[21:19:47] [Server thread/INFO]: Stopping the server
+[21:19:47] [Server thread/INFO]: Stopping server
+[21:19:47] [Server thread/INFO]: Saving players
+[21:19:47] [Server thread/INFO]: Saving worlds
+[21:19:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[21:19:48] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:19:48] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[21:19:48] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:19:48] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:19:48] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:19:48] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:19:48] [Server thread/INFO]: Thread RCON Listener stopped

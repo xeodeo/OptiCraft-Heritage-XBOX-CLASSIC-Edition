@@ -1,0 +1,239 @@
+[23:15:22] [Server thread/INFO]: Starting minecraft server version 1.7.10
+[23:15:23] [Server thread/INFO]: Loading properties
+[23:15:23] [Server thread/INFO]: Default game type: CREATIVE
+[23:15:23] [Server thread/INFO]: Generating keypair
+[23:15:23] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25610
+[23:15:23] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[23:15:23] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[23:15:23] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[23:15:23] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[23:15:23] [Server thread/INFO]: Preparing level "world"
+[23:15:23] [Server thread/INFO]: Preparing start region for level 0
+[23:15:23] [Server thread/INFO]: Done (0,377s)! For help, type "help" or "?"
+[23:15:23] [Server thread/INFO]: Starting remote control listener
+[23:15:23] [RCON Listener #1/INFO]: RCON running on 127.0.0.1:25611
+[23:15:23] [Server thread/INFO]: Set the time to 6000
+[23:15:23] [Server thread/INFO]: Changing to clear weather
+[23:15:24] [Server thread/INFO]: Game rule has been updated
+[23:15:24] [Server thread/INFO]: Game rule has been updated
+[23:15:24] [Server thread/INFO]: Game rule has been updated
+[23:15:24] [Server thread/INFO]: Set game difficulty to Easy
+[23:15:24] [Server thread/INFO]: Set the world spawn point to (0, 100, 0)
+[23:15:52] [Server thread/INFO]: Player[/127.0.0.1:58403] logged in with entity id 309 at (1.0, 85.0, 1.0)
+[23:15:52] [Server thread/INFO]: Player joined the game
+[23:15:57] [Server thread/INFO]: Teleported Player to 0.5,101.5,0.5
+[23:15:57] [Server thread/INFO]: The block couldn't be placed
+[23:15:57] [Server thread/INFO]: The block couldn't be placed
+[23:15:57] [Server thread/INFO]: The block couldn't be placed
+[23:15:57] [Server thread/INFO]: The block couldn't be placed
+[23:15:57] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:58] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:15:59] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:00] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:01] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:02] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:03] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:04] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:05] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:06] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:07] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: Player suffocated in a wall
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:08] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:09] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: The block couldn't be placed
+[23:16:10] [Server thread/INFO]: Block placed
+[23:16:11] [Server thread/INFO]: Block placed
+[23:16:11] [Server thread/INFO]: Cleared the inventory of Player, removing 4 items
+[23:16:11] [Server thread/INFO]: Given [Dirt] * 5 to Player
+[23:16:11] [Server thread/INFO]: Given Resistance (ID 11) * 4 to Player for 60 seconds
+[23:16:11] [Server thread/INFO]: The block couldn't be placed
+[23:16:11] [Server thread/INFO]: The block couldn't be placed
+[23:16:11] [Server thread/INFO]: The block couldn't be placed
+[23:16:11] [Server thread/INFO]: The block couldn't be placed
+[23:16:11] [Server thread/INFO]: The block couldn't be placed
+[23:16:11] [Server thread/INFO]: Block placed
+[23:16:11] [Server thread/INFO]: The block couldn't be placed
+[23:16:11] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: The block couldn't be placed
+[23:16:12] [Server thread/INFO]: Block placed
+[23:16:13] [Server thread/INFO]: Teleported Player to 0.5,100.5,0.5
+[23:16:13] [Server thread/INFO]: Successfully found the block at 6,101,6.
+[23:16:16] [Server thread/INFO]: Player was blown up by Creeper
+[23:17:04] [Server thread/INFO]: The block at 0,100,3 is tile.air.name (expected: tile.dirt.name).
+[23:17:13] [Server thread/INFO]: Successfully found the block at 0,100,3.
+[23:17:41] [Server thread/INFO]: The block at -1,100,3 is tile.air.name (expected: Chest).
+[23:17:42] [Server thread/INFO]: Given Instant Damage (ID 7) * 10 to Player for 1 seconds
+[23:17:42] [Server thread/INFO]: Player was killed by magic
+[23:17:48] [Server thread/INFO]: Teleported Player to 6.5,101.5,6.5
+[23:17:57] [Server thread/INFO]: Given Instant Damage (ID 7) * 10 to Player for 1 seconds
+[23:17:57] [Server thread/INFO]: Player was killed by magic
+[23:18:04] [Server thread/INFO]: Could not clear the inventory of Player, no items to remove
+[23:18:43] [Server thread/INFO]: Player lost connection: TranslatableComponent{key='disconnect.genericReason', args=[Internal Exception: java.io.IOException: Se ha forzado la interrupción de una conexión existente por el host remoto], siblings=[], style=Style{hasParent=false, color=null, bold=null, italic=null, underlined=null, obfuscated=null, clickEvent=null, hoverEvent=null}}
+[23:18:43] [Server thread/INFO]: Player left the game
+[23:18:44] [Server thread/INFO]: Stopping the server
+[23:18:44] [Server thread/INFO]: Stopping server
+[23:18:44] [Server thread/INFO]: Saving players
+[23:18:44] [Server thread/INFO]: Saving worlds
+[23:18:44] [Server thread/INFO]: Saving chunks for level 'world'/Overworld
+[23:18:44] [Server thread/INFO]: Saving chunks for level 'world'/Nether
+[23:18:44] [Server thread/INFO]: Saving chunks for level 'world'/The End
+[23:18:44] [Server Shutdown Thread/INFO]: Stopping server

@@ -1,0 +1,120 @@
+seed 20261008, 422 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -1 1 (4:Forest) sections differ: 2 
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at 5046 61 5053 (chunk 315 315)
+  dump 318 315: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 315 316 (22:JungleHills) sections differ: 2 
+  dump 317 316: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 316 317: 0 blocks differ (+0 plant/air), 0 rows lost
+  5048 26 5095  console 1:0  java 0:0
+  dump 315 318: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 1:0 java 0:0 x1
+chunk 315 318 (22:JungleHills) sections differ: 1 
+  dump 319 318: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 318 319: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at -4042 31 7494 (chunk -253 468)
+chunk -257 468 (149:Jungle M) sections differ: 2 
+  dump -256 468: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -258 469 (149:Jungle M) sections differ: 0 
+  dump -257 469: 0 blocks differ (+0 plant/air), 0 rows lost
+  -4117 10 7520  console 11:0  java 49:0
+  -4118 10 7521  console 11:0  java 49:0
+  -4117 10 7521  console 11:0  java 49:0
+  -4118 10 7522  console 11:0  java 49:0
+  -4117 10 7522  console 11:0  java 49:0
+  -4115 10 7522  console 11:0  java 49:0
+  -4118 10 7523  console 11:0  java 49:0
+  -4117 10 7523  console 11:0  java 49:0
+  -4118 10 7524  console 11:0  java 49:0
+  -4117 10 7524  console 11:0  java 49:0
+  -4117 10 7525  console 11:0  java 49:0
+  -4118 11 7520  console 0:0  java 9:3
+  -4118 11 7521  console 0:0  java 9:4
+  -4115 11 7521  console 0:0  java 9:3
+  -4118 11 7522  console 0:0  java 9:5
+  -4118 11 7523  console 0:0  java 9:6
+  -4118 11 7524  console 0:0  java 9:7
+  -4117 11 7525  console 0:0  java 9:7
+  dump -258 470: 18 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:3 x2
+    console 0:0 java 9:4 x1
+    console 0:0 java 9:5 x1
+    console 0:0 java 9:6 x1
+    console 0:0 java 9:7 x2
+    console 11:0 java 49:0 x11
+chunk -258 470 (149:Jungle M) sections differ: 0 
+chunk -257 470 (149:Jungle M) sections differ: 4 5 
+  dump -254 470: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at -4113 34 7559 (chunk -258 472)
+chunk -258 471 (149:Jungle M) sections differ: 4 5 
+chunk -257 471 (149:Jungle M) sections differ: 0 4 5 
+  -4065 23 7539  console 9:11  java 9:10
+  -4065 24 7537  console 9:1  java 9:12
+  -4065 24 7538  console 9:2  java 9:1
+  -4065 24 7539  console 9:3  java 9:2
+  -4078 25 7550  console 9:3  java 9:2
+  -4079 25 7551  console 9:3  java 9:2
+  -4078 25 7551  console 9:2  java 9:1
+  dump -255 471: 7 blocks differ (+0 plant/air), 0 rows lost
+    console 9:1 java 9:12 x1
+    console 9:11 java 9:10 x1
+    console 9:2 java 9:1 x2
+    console 9:3 java 9:2 x3
+chunk -255 471 (149:Jungle M) sections differ: 1 
+chunk -254 471 (149:Jungle M) sections differ: 1 
+  dump -256 472: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at -4069 29 7565 (chunk -255 472)
+chunk -255 472 (149:Jungle M) sections differ: 1 
+spawner at 5308 21 4663 (chunk 331 291)
+  5336 38 4643  console 15:0  java 1:0
+  dump 333 290: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 15:0 java 1:0 x1
+chunk 333 290 (23:JungleEdge) sections differ: 2 
+chunk 334 290 (23:JungleEdge) sections differ: 3 
+chunk 335 290 (23:JungleEdge) sections differ: 0 
+chunk 336 290 (23:JungleEdge) sections differ: 0 
+chunk 335 292 (23:JungleEdge) sections differ: 0 
+chunk 336 293 (23:JungleEdge) sections differ: 0 
+chunk 332 294 (23:JungleEdge) sections differ: 1 
+chunk 336 294 (23:JungleEdge) sections differ: 0 
+chunk -28 -405 (32:Mega Taiga) sections differ: 2 3 
+chunk -27 -405 (32:Mega Taiga) sections differ: 1 2 
+chunk -26 -404 (32:Mega Taiga) sections differ: 1 
+chunk -28 -403 (32:Mega Taiga) sections differ: 2 
+chunk -27 -403 (32:Mega Taiga) sections differ: 2 
+chunk -26 -403 (32:Mega Taiga) sections differ: 1 
+chunk -30 -402 (32:Mega Taiga) sections differ: 0 
+chunk -29 -402 (32:Mega Taiga) sections differ: 0 
+chunk -28 -402 (32:Mega Taiga) sections differ: 0 
+chunk -29 -401 (32:Mega Taiga) sections differ: 2 
+chunk -28 -401 (32:Mega Taiga) sections differ: 0 2 
+chunk 293 -92 (33:Mega Taiga Hills) sections differ: 0 
+chunk 295 -92 (33:Mega Taiga Hills) sections differ: 0 
+chunk 295 -91 (33:Mega Taiga Hills) sections differ: 1 2 3 
+chunk 296 -91 (33:Mega Taiga Hills) sections differ: 1 
+spawner at 4721 37 -1401 (chunk 295 -88)
+chunk 295 -89 (33:Mega Taiga Hills) sections differ: 0 
+chunk 296 -89 (33:Mega Taiga Hills) sections differ: 0 1 
+chunk -31 -388 (160:Mega Spruce Taiga) sections differ: 0 
+chunk -30 -387 (160:Mega Spruce Taiga) sections differ: 1 
+chunk -30 -386 (160:Mega Spruce Taiga) sections differ: 1 
+chunk -29 -386 (160:Mega Spruce Taiga) sections differ: 1 
+chunk -27 -386 (160:Mega Spruce Taiga) sections differ: 3 
+spawner at -411 40 -6140 (chunk -26 -384)
+chunk -27 -385 (160:Mega Spruce Taiga) sections differ: 3 
+chunk -28 -384 (160:Mega Spruce Taiga) sections differ: 2 
+chunk -27 -384 (160:Mega Spruce Taiga) sections differ: 2 
+chunk 2 2 (4:Forest) sections differ: 0 
+252 populates, 0 with an RNG desync, 170 chunks compared, 124 identical
+bad per section (y/16): [18, 14, 13, 5, 3, 3, 0, 0]
+  149:Jungle M: 9 of 25 differ
+  160:Mega Spruce Taiga: 8 of 25 differ
+  22:JungleHills: 2 of 25 differ
+  23:JungleEdge: 8 of 23 differ
+  32:Mega Taiga: 11 of 25 differ
+  33:Mega Taiga Hills: 6 of 25 differ
+  4:Forest: 2 of 20 differ
+  6:Swampland: 0 of 1 differ
+  7:River: 0 of 1 differ

@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "area": "Controles",
+ "nombre": "1.7.10: palanca derecha en Logros",
+ "nota": "EN LA XBOX. Probar: en logros, la palanca derecha solo mueve el mapa; el zoom queda en los botones blanco y negro.",
+ "ref": "port1710-shader",
+ "orden": 3
+}

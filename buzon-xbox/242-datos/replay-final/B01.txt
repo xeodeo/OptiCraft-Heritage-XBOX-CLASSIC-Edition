@@ -1,0 +1,59 @@
+seed 7, 427 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+  -4896 53 -3112  console 15:0  java 1:0
+  -4896 54 -3112  console 15:0  java 1:0
+  dump -306 -195: 2 blocks differ (+0 plant/air), 0 rows lost
+    console 15:0 java 1:0 x2
+chunk -306 -195 (149:Jungle M) sections differ: 3 
+  -4897 14 -3089  console 9:2  java 9:10
+  dump -307 -194: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 9:2 java 9:10 x1
+chunk -307 -194 (149:Jungle M) sections differ: 0 
+chunk -309 -193 (149:Jungle M) sections differ: 3 
+  dump -308 -193: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -307 -193 (149:Jungle M) sections differ: 1 
+  dump -309 -192: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -305 -192: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -306 -191: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at -4861 22 -3048 (chunk -304 -191)
+  dump -313 256: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -314 257: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -315 258: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -311 258: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -312 259: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -313 260: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 448 -484: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 449 -484 (32:Mega Taiga) sections differ: 2 
+chunk 450 -483 (32:Mega Taiga) sections differ: 2 
+chunk 449 -480 (32:Mega Taiga) sections differ: 1 
+chunk 279 253 (33:Mega Taiga Hills) sections differ: 3 
+chunk 279 254 (33:Mega Taiga Hills) sections differ: 3 
+chunk 279 255 (33:Mega Taiga Hills) sections differ: 0 
+chunk 279 257 (33:Mega Taiga Hills) sections differ: 1 2 
+chunk 280 257 (33:Mega Taiga Hills) sections differ: 1 
+spawner at -3801 65 5340 (chunk -238 333)
+chunk -240 334 (160:Mega Spruce Taiga) sections differ: 1 
+chunk -240 335 (160:Mega Spruce Taiga) sections differ: 1 
+chunk 162 -494 (0:Ocean) sections differ: 0 
+chunk 160 -493 (0:Ocean) sections differ: 0 
+chunk 159 -490 (0:Ocean) sections differ: 0 
+chunk 2 1 (6:Swampland) sections differ: 2 3 
+chunk 0 2 (6:Swampland) sections differ: 1 
+chunk -1 2 (6:Swampland) sections differ: 0 3 
+rng differs in populate -3 2 (biome 6) from stage decoration
+chunk -2 2 (6:Swampland) sections differ: 0 1 2 
+chunk -2 -1 (3:Extreme Hills) sections differ: 1 
+chunk -3 2 (6:Swampland) sections differ: 0 1 
+254 populates, 1 with an RNG desync, 173 chunks compared, 150 identical
+bad per section (y/16): [8, 10, 5, 6, 0, 0, 0, 0]
+  0:Ocean: 3 of 25 differ
+  149:Jungle M: 4 of 25 differ
+  160:Mega Spruce Taiga: 2 of 25 differ
+  23:JungleEdge: 0 of 25 differ
+  27:Birch Forest: 0 of 1 differ
+  32:Mega Taiga: 3 of 25 differ
+  33:Mega Taiga Hills: 5 of 25 differ
+  3:Extreme Hills: 1 of 2 differ
+  6:Swampland: 5 of 20 differ

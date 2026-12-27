@@ -1,0 +1,9 @@
+{
+ "version": "1.2.5",
+ "estado": "falta",
+ "area": "Plataformas",
+ "nombre": "Traer lo nuevo de erluza (17 commits)",
+ "nota": "erluza/main 5692302d..5653d1a1: respawn/cama y portales, equipar armadura con clic derecho, borde al agacharse, guardado más seguro, iconos y orden de mundos. Posibles choques: menú Legacy clásico, New Features apagado por defecto, crafteo PS2.",
+ "ref": "237",
+ "orden": 22
+}

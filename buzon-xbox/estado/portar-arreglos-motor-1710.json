@@ -1,0 +1,9 @@
+{
+ "version": "todas",
+ "estado": "falta",
+ "area": "Mundo",
+ "nombre": "Portar a 1.6.4/1.5.2/1.2.5 arreglos hallados en la 1.7.10",
+ "nota": "Cañas sobre arena, rotación del gancho de cuerda en estructuras, ganchos que se emparejan al generar, orden de nextInt de MSVC (Nether, cofre bonus, World, murciélago). Ojo: algunos cambian el terreno de semillas existentes; decidir antes. Lista en 223.",
+ "ref": "223",
+ "orden": 7
+}

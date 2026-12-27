@@ -1,0 +1,135 @@
+seed 7, 445 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at 1078 63 -8089 (chunk 67 -506)
+  dump 70 -507: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 71 -507 (3:Extreme Hills) sections differ: 0 
+  dump 69 -506: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 70 -506 (3:Extreme Hills) sections differ: 4 
+chunk 67 -505 (3:Extreme Hills) sections differ: 2 
+  dump 68 -505: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 69 -505 (3:Extreme Hills) sections differ: 1 
+  1084 69 -8064  console 9:15  java 9:14
+  1083 70 -8064  console 9:6  java 9:5
+  1084 70 -8064  console 9:7  java 9:6
+  1083 70 -8063  console 9:5  java 9:4
+  1084 70 -8063  console 9:6  java 9:5
+  1083 70 -8062  console 9:4  java 9:3
+  1084 70 -8062  console 9:5  java 9:4
+  1083 70 -8061  console 9:3  java 9:2
+  1084 70 -8061  console 9:4  java 9:3
+  1083 70 -8060  console 9:2  java 9:1
+  1084 70 -8060  console 9:3  java 9:2
+  1083 70 -8059  console 9:1  java 9:10
+  1084 70 -8059  console 9:2  java 9:1
+  dump 67 -504: 13 blocks differ (+0 plant/air), 0 rows lost
+    console 9:1 java 9:10 x1
+    console 9:15 java 9:14 x1
+    console 9:2 java 9:1 x2
+    console 9:3 java 9:2 x2
+    console 9:4 java 9:3 x2
+    console 9:5 java 9:4 x2
+    console 9:6 java 9:5 x2
+    console 9:7 java 9:6 x1
+chunk 67 -504 (3:Extreme Hills) sections differ: 4 
+chunk 68 -504 (3:Extreme Hills) sections differ: 1 2 
+chunk 70 -504 (3:Extreme Hills) sections differ: 1 
+  dump 71 -504: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 67 -503 (3:Extreme Hills) sections differ: 1 
+  dump 70 -503: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -215 -316: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -216 -315: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -217 -314: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -215 -314 (34:Extreme Hills+) sections differ: 1 
+chunk -214 -314 (34:Extreme Hills+) sections differ: 0 1 
+  -3408 14 -5016  console 9:4  java 9:3
+  -3408 16 -5014  console 0:0  java 9:4
+  -3407 16 -5014  console 0:0  java 9:4
+  -3406 16 -5014  console 9:7  java 9:5
+  -3408 16 -5013  console 0:0  java 9:3
+  -3407 16 -5013  console 9:7  java 9:3
+  -3406 16 -5013  console 9:6  java 9:4
+  -3408 16 -5012  console 9:7  java 9:2
+  -3407 16 -5012  console 9:6  java 9:2
+  -3406 16 -5012  console 9:5  java 9:3
+  -3398 16 -5012  console 9:6  java 9:4
+  -3408 16 -5011  console 9:4  java 9:1
+  -3407 16 -5011  console 9:3  java 9:1
+  -3401 16 -5011  console 9:7  java 9:6
+  -3408 16 -5010  console 9:3  java 9:10
+  -3407 16 -5010  console 9:2  java 9:11
+  -3401 16 -5010  console 9:6  java 9:5
+  -3402 16 -5009  console 9:6  java 9:5
+  dump -213 -314: 18 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:3 x1
+    console 0:0 java 9:4 x2
+    console 9:2 java 9:11 x1
+    console 9:3 java 9:1 x1
+    console 9:3 java 9:10 x1
+    console 9:4 java 9:1 x1
+    console 9:4 java 9:3 x1
+    console 9:5 java 9:3 x1
+    console 9:6 java 9:2 x1
+    console 9:6 java 9:4 x2
+    console 9:6 java 9:5 x2
+    console 9:7 java 9:2 x1
+    console 9:7 java 9:3 x1
+    console 9:7 java 9:5 x1
+    console 9:7 java 9:6 x1
+chunk -213 -314 (34:Extreme Hills+) sections differ: 0 1 
+  dump -214 -313: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -213 -313 (34:Extreme Hills+) sections differ: 1 
+spawner at -3421 30 -4971 (chunk -214 -311)
+  dump -215 -312: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -214 -312 (34:Extreme Hills+) sections differ: 0 
+chunk 141 -93 (131:Extreme Hills M) sections differ: 1 
+spawner at 2284 46 -1476 (chunk 142 -93)
+  dump 142 -93: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at 2302 75 -1471 (chunk 143 -92)
+chunk 143 -93 (131:Extreme Hills M) sections differ: 0 
+chunk 145 -92 (131:Extreme Hills M) sections differ: 2 
+chunk 141 -91 (131:Extreme Hills M) sections differ: 4 
+chunk 144 -91 (131:Extreme Hills M) sections differ: 1 
+chunk 141 -90 (131:Extreme Hills M) sections differ: 4 
+chunk 142 -90 (131:Extreme Hills M) sections differ: 0 4 
+chunk 143 -90 (131:Extreme Hills M) sections differ: 0 
+chunk 144 -90 (131:Extreme Hills M) sections differ: 1 
+chunk 142 -89 (131:Extreme Hills M) sections differ: 0 
+chunk 143 -89 (131:Extreme Hills M) sections differ: 0 
+spawner at -5209 13 -7294 (chunk -326 -456)
+chunk -328 -455 (162:Extreme Hills+ M) sections differ: 3 
+chunk -325 -455 (162:Extreme Hills+ M) sections differ: 0 
+chunk -324 -455 (162:Extreme Hills+ M) sections differ: 1 
+chunk -328 -453 (162:Extreme Hills+ M) sections differ: 2 
+chunk -325 -453 (162:Extreme Hills+ M) sections differ: 3 
+chunk -88 -490 (1:Plains) sections differ: 3 
+chunk -87 -490 (1:Plains) sections differ: 1 2 
+chunk -86 -490 (1:Plains) sections differ: 2 
+chunk -86 -489 (1:Plains) sections differ: 2 
+chunk -86 -488 (1:Plains) sections differ: 2 4 
+chunk 354 -511 (129:Sunflower Plains) sections differ: 1 
+chunk 351 -508 (129:Sunflower Plains) sections differ: 1 
+chunk 355 -508 (129:Sunflower Plains) sections differ: 3 
+chunk 351 -507 (129:Sunflower Plains) sections differ: 0 
+chunk 352 -507 (129:Sunflower Plains) sections differ: 0 
+chunk 354 -507 (129:Sunflower Plains) sections differ: 1 
+chunk 2 1 (6:Swampland) sections differ: 2 3 
+chunk -1 2 (6:Swampland) sections differ: 0 3 
+rng differs in populate -3 2 (biome 6) from stage decoration
+chunk -2 2 (6:Swampland) sections differ: 0 1 2 
+chunk 0 2 (6:Swampland) sections differ: 1 
+chunk -3 2 (6:Swampland) sections differ: 0 1 
+chunk -1 3 (6:Swampland) sections differ: 0 
+chunk -2 -1 (3:Extreme Hills) sections differ: 1 
+chunk -3 0 (3:Extreme Hills) sections differ: 3 
+264 populates, 1 with an RNG desync, 181 chunks compared, 133 identical
+bad per section (y/16): [16, 20, 10, 7, 6, 0, 0, 0]
+  129:Sunflower Plains: 6 of 25 differ
+  131:Extreme Hills M: 11 of 25 differ
+  162:Extreme Hills+ M: 5 of 25 differ
+  1:Plains: 5 of 25 differ
+  27:Birch Forest: 0 of 4 differ
+  34:Extreme Hills+: 5 of 25 differ
+  3:Extreme Hills: 10 of 28 differ
+  6:Swampland: 6 of 24 differ

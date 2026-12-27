@@ -1,1 +1,9 @@
-{"version": "1.7.10", "estado": "en_marcha", "area": "Juego", "nombre": "1.7.10 completa: pesca, Super Secret Settings, comandos, chat JSON, gallina jinete, maceta, sonidos, logros...", "nota": "Agente de Claude en wt-1710-juego (rama port1710-juego, sale de port1710). Primero inventario clase por clase 1.6.4 -> 1.7.10 (fuera generación). Super Secret Settings rehechos para la gráfica de la Xbox. Fuera: Twitch, Realms, Amplificado. Encargo e informe 232.", "ref": "232", "orden": 3}
+{
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "area": "Juego",
+ "nombre": "1.7.10 completa: pesca, Super Secret Settings, comandos, chat JSON, gallina jinete, maceta, sonidos, logros...",
+ "nota": "Juntado en port1710 (87f9a7d9). Probar: Super Secret Settings (F4/opción), comandos, pesca, logros 1.7.10, gallina jinete, vagoneta con bloque de comandos, maceta 1.7, harina de hueso en plantas dobles, IA de mobs 1.7.10 (no vista aún en juego), F3. Informe 232.",
+ "ref": "232",
+ "orden": 3
+}

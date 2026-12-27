@@ -1,0 +1,86 @@
+seed 20261008, 440 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -1 1 (4:Forest) sections differ: 2 
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at 4493 34 -7907 (chunk 280 -495)
+chunk 280 -495 (0:Ocean) sections differ: 0 
+chunk 281 -495 (0:Ocean) sections differ: 0 
+chunk 282 -495 (0:Ocean) sections differ: 0 
+  dump 283 -495: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 280 -494 (0:Ocean) sections differ: 1 
+  dump 282 -494: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 281 -493: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 282 -493 (0:Ocean) sections differ: 0 1 
+chunk 283 -493 (0:Ocean) sections differ: 1 
+  dump 280 -492: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 284 -492: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 281 -491 (0:Ocean) sections differ: 1 
+  dump 283 -491: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 334 -511: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 333 -510: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 332 -509: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 336 -509: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 335 -508: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 334 -507: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 298 -49 (140:Ice Plains Spikes) sections differ: 0 1 
+  dump 299 -49: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 302 -49 (140:Ice Plains Spikes) sections differ: 0 3 
+chunk 298 -47 (140:Ice Plains Spikes) sections differ: 0 
+chunk 302 -46 (140:Ice Plains Spikes) sections differ: 1 
+chunk 300 -45 (140:Ice Plains Spikes) sections differ: 1 
+chunk 301 -45 (140:Ice Plains Spikes) sections differ: 1 
+chunk 302 -45 (140:Ice Plains Spikes) sections differ: 1 
+chunk 40 -511 (12:Ice Plains) sections differ: 2 
+chunk 38 -510 (12:Ice Plains) sections differ: 0 
+chunk 40 -510 (12:Ice Plains) sections differ: 2 
+chunk 41 -510 (12:Ice Plains) sections differ: 2 
+chunk 38 -509 (12:Ice Plains) sections differ: 0 3 
+spawner at 604 25 -8116 (chunk 37 -508)
+chunk 39 -508 (12:Ice Plains) sections differ: 1 
+chunk 40 -508 (12:Ice Plains) sections differ: 1 
+chunk 40 -507 (12:Ice Plains) sections differ: 0 
+chunk 41 -507 (12:Ice Plains) sections differ: 0 1 
+chunk 23 -441 (29:Roofed Forest) sections differ: 3 
+chunk 24 -441 (29:Roofed Forest) sections differ: 0 3 
+chunk 25 -441 (29:Roofed Forest) sections differ: 0 1 
+chunk 26 -441 (29:Roofed Forest) sections differ: 0 
+chunk 27 -441 (29:Roofed Forest) sections differ: 3 
+chunk 24 -440 (29:Roofed Forest) sections differ: 1 
+chunk 25 -440 (29:Roofed Forest) sections differ: 0 1 
+chunk 26 -440 (29:Roofed Forest) sections differ: 0 2 3 
+chunk 27 -440 (29:Roofed Forest) sections differ: 0 
+chunk 23 -439 (29:Roofed Forest) sections differ: 0 
+chunk 24 -439 (29:Roofed Forest) sections differ: 3 
+chunk 25 -439 (29:Roofed Forest) sections differ: 0 
+chunk 26 -439 (29:Roofed Forest) sections differ: 0 2 
+chunk 26 -438 (29:Roofed Forest) sections differ: 1 
+chunk 27 -438 (29:Roofed Forest) sections differ: 0 1 
+chunk 24 -437 (29:Roofed Forest) sections differ: 0 
+chunk 26 -437 (29:Roofed Forest) sections differ: 0 1 
+chunk 27 -437 (29:Roofed Forest) sections differ: 0 1 
+chunk 221 -309 (157:Roofed Forest M) sections differ: 1 
+chunk 222 -309 (157:Roofed Forest M) sections differ: 3 
+chunk 221 -308 (157:Roofed Forest M) sections differ: 0 
+chunk 223 -308 (157:Roofed Forest M) sections differ: 0 
+chunk 224 -308 (157:Roofed Forest M) sections differ: 0 
+chunk 221 -307 (157:Roofed Forest M) sections differ: 0 
+chunk 223 -307 (157:Roofed Forest M) sections differ: 0 
+chunk 225 -307 (157:Roofed Forest M) sections differ: 0 
+chunk 223 -306 (157:Roofed Forest M) sections differ: 0 
+chunk 224 -306 (157:Roofed Forest M) sections differ: 0 
+chunk 225 -306 (157:Roofed Forest M) sections differ: 2 
+chunk 221 -305 (157:Roofed Forest M) sections differ: 1 
+chunk 223 -305 (157:Roofed Forest M) sections differ: 0 2 
+chunk 2 2 (4:Forest) sections differ: 0 
+chunk -1 2 (4:Forest) sections differ: 2 
+260 populates, 0 with an RNG desync, 180 chunks compared, 123 identical
+bad per section (y/16): [34, 21, 9, 8, 0, 0, 0, 0]
+  0:Ocean: 7 of 25 differ
+  12:Ice Plains: 9 of 25 differ
+  140:Ice Plains Spikes: 7 of 25 differ
+  157:Roofed Forest M: 13 of 25 differ
+  18:ForestHills: 0 of 1 differ
+  24:Deep Ocean: 0 of 25 differ
+  29:Roofed Forest: 18 of 25 differ
+  4:Forest: 3 of 29 differ

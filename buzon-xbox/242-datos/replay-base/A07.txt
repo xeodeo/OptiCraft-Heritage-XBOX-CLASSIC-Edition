@@ -1,0 +1,207 @@
+seed 20261008, 422 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -1 1 (4:Forest) sections differ: 2 
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -225 -447 (30:Cold Taiga) sections differ: 0 
+  dump -222 -447: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -221 -447 (30:Cold Taiga) sections differ: 1 
+chunk -225 -446 (30:Cold Taiga) sections differ: 0 
+  dump -223 -446: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -222 -446 (30:Cold Taiga) sections differ: 1 
+chunk -225 -445 (30:Cold Taiga) sections differ: 0 
+  -3578 4 -7110  console 11:0  java 13:0
+  -3577 4 -7110  console 11:0  java 13:0
+  -3577 4 -7109  console 11:0  java 13:0
+  -3578 5 -7110  console 11:0  java 13:0
+  -3577 5 -7110  console 11:0  java 13:0
+  -3577 5 -7109  console 11:0  java 13:0
+  -3576 6 -7111  console 11:0  java 13:0
+  -3576 6 -7110  console 11:0  java 13:0
+  -3576 6 -7109  console 11:0  java 13:0
+  -3576 7 -7112  console 11:0  java 13:0
+  -3577 9 -7109  console 11:0  java 49:0
+  -3576 9 -7109  console 11:0  java 49:0
+  -3573 10 -7114  console 11:0  java 49:0
+  -3572 10 -7114  console 11:0  java 49:0
+  -3574 10 -7113  console 11:0  java 49:0
+  -3573 10 -7113  console 11:0  java 49:0
+  -3572 10 -7113  console 11:0  java 49:0
+  -3571 10 -7113  console 11:0  java 49:0
+  -3569 10 -7113  console 11:0  java 49:0
+  -3575 10 -7112  console 11:0  java 49:0
+  -3574 10 -7112  console 11:0  java 49:0
+  -3573 10 -7112  console 11:0  java 49:0
+  -3572 10 -7112  console 11:0  java 49:0
+  -3571 10 -7112  console 11:0  java 49:0
+  -3569 10 -7112  console 11:0  java 49:0
+  -3576 10 -7111  console 11:0  java 49:0
+  -3575 10 -7111  console 11:0  java 49:0
+  -3574 10 -7111  console 11:0  java 49:0
+  -3573 10 -7111  console 11:0  java 49:0
+  -3572 10 -7111  console 11:0  java 49:0
+  -3571 10 -7111  console 11:0  java 49:0
+  -3569 10 -7111  console 11:0  java 49:0
+  -3578 10 -7110  console 13:0  java 11:2
+  -3577 10 -7110  console 11:0  java 49:0
+  -3576 10 -7110  console 11:0  java 49:0
+  -3575 10 -7110  console 11:0  java 49:0
+  -3574 10 -7110  console 11:0  java 49:0
+  -3573 10 -7110  console 11:0  java 49:0
+  -3572 10 -7110  console 11:0  java 49:0
+  -3571 10 -7110  console 11:0  java 49:0
+  -3569 10 -7110  console 11:0  java 49:0
+  -3577 10 -7108  console 10:0  java 49:0
+  -3576 10 -7108  console 10:0  java 49:0
+  -3573 11 -7114  console 0:0  java 9:7
+  -3572 11 -7114  console 0:0  java 9:6
+  -3574 11 -7113  console 0:0  java 9:7
+  -3573 11 -7113  console 0:0  java 9:6
+  -3572 11 -7113  console 0:0  java 9:5
+  -3575 11 -7112  console 0:0  java 9:7
+  -3574 11 -7112  console 0:0  java 9:6
+  -3573 11 -7112  console 0:0  java 9:5
+  -3572 11 -7112  console 0:0  java 9:4
+  -3576 11 -7111  console 0:0  java 9:7
+  -3575 11 -7111  console 0:0  java 9:6
+  -3574 11 -7111  console 0:0  java 9:5
+  -3573 11 -7111  console 0:0  java 9:4
+  -3572 11 -7111  console 0:0  java 9:3
+  -3578 11 -7110  console 13:0  java 0:0
+  -3577 11 -7110  console 13:0  java 9:7
+  -3576 11 -7110  console 0:0  java 9:6
+  -3575 11 -7110  console 0:0  java 9:5
+  -3574 11 -7110  console 0:0  java 9:4
+  -3573 11 -7110  console 0:0  java 9:3
+  -3572 11 -7110  console 0:0  java 9:2
+  -3577 11 -7109  console 13:0  java 0:0
+  -3576 11 -7109  console 13:0  java 9:7
+  -3576 12 -7112  console 13:0  java 0:0
+  -3576 12 -7111  console 13:0  java 0:0
+  -3577 12 -7110  console 13:0  java 0:0
+  -3576 12 -7110  console 13:0  java 0:0
+  -3577 12 -7109  console 13:0  java 0:0
+  -3576 12 -7109  console 13:0  java 0:0
+  dump -224 -445: 72 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:2 x1
+    console 0:0 java 9:3 x2
+    console 0:0 java 9:4 x3
+    console 0:0 java 9:5 x4
+    console 0:0 java 9:6 x5
+    console 0:0 java 9:7 x4
+    console 10:0 java 49:0 x2
+    console 11:0 java 13:0 x10
+    console 11:0 java 49:0 x30
+    console 13:0 java 0:0 x8
+    console 13:0 java 11:2 x1
+    console 13:0 java 9:7 x2
+chunk -224 -445 (30:Cold Taiga) sections differ: 0 
+chunk -223 -445 (30:Cold Taiga) sections differ: 0 
+chunk -221 -445 (30:Cold Taiga) sections differ: 0 
+  -3600 10 -7104  console 10:0  java 49:0
+  -3596 10 -7104  console 10:0  java 49:0
+  -3585 10 -7101  console 10:0  java 49:0
+  -3586 10 -7100  console 10:0  java 49:0
+  -3585 10 -7100  console 10:0  java 49:0
+  -3587 10 -7099  console 10:0  java 49:0
+  -3586 10 -7099  console 10:0  java 49:0
+  -3585 10 -7099  console 10:0  java 49:0
+  -3586 10 -7098  console 10:0  java 49:0
+  -3598 11 -7102  console 0:0  java 9:7
+  -3585 11 -7101  console 0:0  java 9:7
+  -3586 11 -7100  console 0:0  java 9:7
+  -3585 11 -7100  console 0:0  java 9:6
+  -3587 11 -7099  console 0:0  java 9:7
+  -3586 11 -7099  console 0:0  java 9:6
+  -3585 11 -7099  console 0:0  java 9:5
+  -3586 11 -7098  console 0:0  java 9:7
+  -3586 78 -7093  console 3:0  java 2:0
+  dump -225 -444: 18 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:5 x1
+    console 0:0 java 9:6 x2
+    console 0:0 java 9:7 x5
+    console 10:0 java 49:0 x9
+    console 3:0 java 2:0 x1
+chunk -225 -444 (30:Cold Taiga) sections differ: 0 4 
+chunk -224 -444 (30:Cold Taiga) sections differ: 0 2 
+chunk -223 -444 (30:Cold Taiga) sections differ: 2 
+  -3529 11 -7104  console 0:0  java 9:7
+  -3528 11 -7104  console 0:0  java 9:6
+  -3527 11 -7104  console 0:0  java 9:5
+  -3526 11 -7104  console 0:0  java 9:6
+  -3525 11 -7104  console 0:0  java 9:7
+  -3526 24 -7103  console 9:5  java 9:3
+  -3526 24 -7102  console 9:4  java 9:2
+  -3526 24 -7101  console 9:3  java 9:1
+  -3526 24 -7100  console 9:2  java 9:12
+  dump -221 -444: 9 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:5 x1
+    console 0:0 java 9:6 x2
+    console 0:0 java 9:7 x2
+    console 9:2 java 9:12 x1
+    console 9:3 java 9:1 x1
+    console 9:4 java 9:2 x1
+    console 9:5 java 9:3 x1
+chunk -221 -444 (30:Cold Taiga) sections differ: 0 1 
+chunk -225 -443 (30:Cold Taiga) sections differ: 0 
+chunk -224 -443 (30:Cold Taiga) sections differ: 0 2 
+chunk -223 -443 (30:Cold Taiga) sections differ: 0 
+  dump -222 -443: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -221 -443 (30:Cold Taiga) sections differ: 0 
+chunk 109 144 (158:Cold Taiga M) sections differ: 0 
+  1790 38 2319  console 9:2  java 9:9
+  dump 111 144: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 9:2 java 9:9 x1
+chunk 111 144 (158:Cold Taiga M) sections differ: 2 
+chunk 109 145 (158:Cold Taiga M) sections differ: 0 
+  dump 110 145: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 111 145 (158:Cold Taiga M) sections differ: 2 
+  dump 109 146: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 111 146 (158:Cold Taiga M) sections differ: 2 
+  dump 113 146: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 110 147 (158:Cold Taiga M) sections differ: 2 
+chunk 111 147 (158:Cold Taiga M) sections differ: 2 
+  dump 112 147: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 110 148 (158:Cold Taiga M) sections differ: 2 
+  dump 111 148: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at 1233 41 3419 (chunk 77 213)
+  dump 78 213: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 79 213 (16:Beach) sections differ: 1 
+spawner at 1299 35 3443 (chunk 81 215)
+chunk 80 214 (1:Plains) sections differ: 1 
+chunk 80 215 (1:Plains) sections differ: 1 
+chunk 79 217 (16:Beach) sections differ: 0 
+chunk 80 217 (0:Ocean) sections differ: 0 
+spawner at -1510 32 -6704 (chunk -95 -419)
+chunk -95 -420 (7:River) sections differ: 2 
+chunk -93 -420 (0:Ocean) sections differ: 1 
+chunk -92 -420 (0:Ocean) sections differ: 0 
+chunk -95 -416 (3:Extreme Hills) sections differ: 4 
+chunk -93 -416 (25:Stone Beach) sections differ: 0 
+chunk -444 80 (26:Cold Beach) sections differ: 0 
+chunk -445 83 (26:Cold Beach) sections differ: 0 
+chunk 478 -191 (29:Roofed Forest) sections differ: 2 
+spawner at 7685 22 -3042 (chunk 480 -191)
+chunk 478 -190 (29:Roofed Forest) sections differ: 2 
+chunk 476 -189 (7:River) sections differ: 1 
+chunk 478 -189 (29:Roofed Forest) sections differ: 1 
+chunk 475 -188 (29:Roofed Forest) sections differ: 0 
+chunk 476 -188 (7:River) sections differ: 0 
+chunk 477 -188 (29:Roofed Forest) sections differ: 2 
+chunk 2 2 (4:Forest) sections differ: 0 
+chunk -1 2 (4:Forest) sections differ: 2 
+251 populates, 0 with an RNG desync, 171 chunks compared, 125 identical
+bad per section (y/16): [24, 9, 15, 0, 2, 0, 0, 0]
+  0:Ocean: 3 of 16 differ
+  12:Ice Plains: 0 of 1 differ
+  158:Cold Taiga M: 8 of 25 differ
+  16:Beach: 2 of 14 differ
+  1:Plains: 2 of 7 differ
+  25:Stone Beach: 1 of 14 differ
+  26:Cold Beach: 2 of 16 differ
+  29:Roofed Forest: 5 of 9 differ
+  30:Cold Taiga: 16 of 25 differ
+  3:Extreme Hills: 1 of 3 differ
+  4:Forest: 3 of 21 differ
+  6:Swampland: 0 of 4 differ
+  7:River: 3 of 16 differ

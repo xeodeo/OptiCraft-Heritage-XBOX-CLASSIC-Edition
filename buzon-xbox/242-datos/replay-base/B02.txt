@@ -1,0 +1,101 @@
+seed 7, 411 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -435 -488: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -436 -487: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -437 -486: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -438 -485: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -434 -485: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -435 -484: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -434 -484 (24:Deep Ocean) sections differ: 0 
+spawner at -7625 29 -4883 (chunk -477 -306)
+chunk -478 -305 (140:Ice Plains Spikes) sections differ: 0 
+  -7606 57 -4880  console 9:4  java 9:2
+  -7605 57 -4880  console 9:5  java 9:3
+  -7604 57 -4880  console 9:6  java 9:4
+  -7603 57 -4880  console 9:7  java 9:5
+  -7605 57 -4879  console 9:6  java 9:2
+  -7604 57 -4879  console 9:7  java 9:3
+  dump -476 -305: 6 blocks differ (+0 plant/air), 0 rows lost
+    console 9:4 java 9:2 x1
+    console 9:5 java 9:3 x1
+    console 9:6 java 9:2 x1
+    console 9:6 java 9:4 x1
+    console 9:7 java 9:3 x1
+    console 9:7 java 9:5 x1
+chunk -476 -305 (140:Ice Plains Spikes) sections differ: 3 
+chunk -475 -305 (140:Ice Plains Spikes) sections differ: 0 1 
+  dump -477 -304: 0 blocks differ (+0 plant/air), 0 rows lost
+  -7633 36 -4837  console 0:0  java 11:4
+  -7635 36 -4834  console 0:0  java 11:2
+  -7634 36 -4834  console 0:0  java 11:4
+  -7633 36 -4834  console 0:0  java 11:6
+  dump -478 -303: 4 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 11:2 x1
+    console 0:0 java 11:4 x2
+    console 0:0 java 11:6 x1
+chunk -478 -303 (140:Ice Plains Spikes) sections differ: 2 
+chunk -477 -303 (140:Ice Plains Spikes) sections differ: 2 
+chunk -475 -303 (140:Ice Plains Spikes) sections differ: 3 
+  -7579 18 -4848  console 9:2  java 9:11
+  -7579 18 -4847  console 9:3  java 9:1
+  -7579 18 -4846  console 9:4  java 9:2
+  -7579 18 -4845  console 9:5  java 9:3
+  -7582 18 -4835  console 9:5  java 9:4
+  -7583 18 -4834  console 9:5  java 9:2
+  -7582 18 -4834  console 9:4  java 9:3
+  -7583 18 -4833  console 9:6  java 9:1
+  -7582 18 -4833  console 9:5  java 9:2
+  -7581 18 -4833  console 9:4  java 9:3
+  dump -474 -303: 10 blocks differ (+0 plant/air), 0 rows lost
+    console 9:2 java 9:11 x1
+    console 9:3 java 9:1 x1
+    console 9:4 java 9:2 x1
+    console 9:4 java 9:3 x2
+    console 9:5 java 9:2 x2
+    console 9:5 java 9:3 x1
+    console 9:5 java 9:4 x1
+    console 9:6 java 9:1 x1
+chunk -474 -303 (140:Ice Plains Spikes) sections differ: 1 
+  -7594 54 -4818  console 1:0  java 3:0
+  dump -475 -302: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 1:0 java 3:0 x1
+chunk -475 -302 (140:Ice Plains Spikes) sections differ: 3 
+chunk -474 -302 (140:Ice Plains Spikes) sections differ: 1 
+  dump -476 -301: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -408 -503: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -407 -502 (12:Ice Plains) sections differ: 0 
+chunk -406 -502 (12:Ice Plains) sections differ: 1 
+chunk -405 -502 (12:Ice Plains) sections differ: 1 
+spawner at -6512 52 -7998 (chunk -407 -500)
+chunk -408 -501 (12:Ice Plains) sections differ: 0 
+chunk -405 -500 (12:Ice Plains) sections differ: 0 1 
+chunk -407 -499 (12:Ice Plains) sections differ: 2 
+chunk 44 -324 (29:Roofed Forest) sections differ: 0 
+chunk 46 -324 (29:Roofed Forest) sections differ: 0 
+chunk 44 -322 (29:Roofed Forest) sections differ: 1 
+chunk 46 -321 (29:Roofed Forest) sections differ: 1 
+chunk 47 -320 (29:Roofed Forest) sections differ: 0 
+spawner at 3004 26 1639 (chunk 187 102)
+chunk 190 102 (157:Roofed Forest M) sections differ: 3 
+chunk 190 103 (157:Roofed Forest M) sections differ: 2 
+chunk 189 104 (157:Roofed Forest M) sections differ: 1 
+chunk 369 -510 (6:Swampland) sections differ: 0 
+chunk 369 -509 (6:Swampland) sections differ: 0 
+chunk 366 -507 (6:Swampland) sections differ: 1 
+chunk 2 1 (6:Swampland) sections differ: 2 3 
+chunk 0 2 (6:Swampland) sections differ: 1 
+chunk -1 2 (6:Swampland) sections differ: 0 3 
+rng differs in populate -3 2 (biome 6) from stage decoration
+chunk -2 2 (6:Swampland) sections differ: 0 1 2 
+244 populates, 1 with an RNG desync, 167 chunks compared, 136 identical
+bad per section (y/16): [13, 12, 6, 6, 0, 0, 0, 0]
+  12:Ice Plains: 6 of 25 differ
+  140:Ice Plains Spikes: 9 of 25 differ
+  157:Roofed Forest M: 3 of 25 differ
+  24:Deep Ocean: 1 of 25 differ
+  27:Birch Forest: 0 of 1 differ
+  29:Roofed Forest: 5 of 25 differ
+  3:Extreme Hills: 0 of 1 differ
+  6:Swampland: 7 of 40 differ

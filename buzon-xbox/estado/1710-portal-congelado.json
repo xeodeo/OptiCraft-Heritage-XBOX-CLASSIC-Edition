@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "fallo",
+ "area": "Mundo",
+ "nombre": "1.7.10: el portal congela 12-24 s",
+ "nota": "Consola 26-12: ir al Nether 12,3 s; volver 23,8 s, de ellos 19,8 s buscando o creando el portal. Mirar si genera chunks nuevos al buscar.",
+ "ref": "log 26-12",
+ "orden": 2
+}

@@ -1,0 +1,38 @@
+182 recipes
+27 achievements
+2026-12-26 21:23:33 [INFO] Starting minecraft server version 1.2.5
+2026-12-26 21:23:33 [INFO] Loading properties
+2026-12-26 21:23:33 [INFO] Starting Minecraft server on 127.0.0.1:25621
+2026-12-26 21:23:33 [WARNING] **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+2026-12-26 21:23:33 [WARNING] The server will make no attempt to authenticate usernames. Beware.
+2026-12-26 21:23:33 [WARNING] While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+2026-12-26 21:23:33 [WARNING] To change this, set "online-mode" to "true" in the server.settings file.
+2026-12-26 21:23:33 [INFO] Preparing level "world"
+2026-12-26 21:23:33 [INFO] Default game type: 0
+2026-12-26 21:23:33 [INFO] Preparing start region for level 0
+2026-12-26 21:23:33 [INFO] Done (0,363s)! For help, type "help" or "?"
+2026-12-26 21:23:35 [INFO] xeobox [/127.0.0.1:52161] logged in with entity id 339 at (-304.96574485717866, 63.0, 243.09885892439434)
+2026-12-26 21:23:38 [INFO] CONSOLE: Opping xeobox
+2026-12-26 21:23:39 [INFO] CONSOLE: Set time to 6000
+2026-12-26 21:23:39 [INFO] CONSOLE: xeobox already has game mode 1
+2026-12-26 21:23:40 [INFO] CONSOLE: Giving xeobox some 50
+2026-12-26 21:23:40 [INFO] CONSOLE: Giving 30 orbs to xeobox
+2026-12-26 21:23:40 [INFO] Toggling rain and snow, hold on...
+2026-12-26 21:23:41 [INFO] Toggling rain and snow, hold on...
+2026-12-26 21:23:41 [INFO] [CONSOLE] hola
+2026-12-26 21:23:50 [INFO] <xeobox> hola
+java.net.SocketException: Connection reset
+	at java.net.SocketInputStream.read(SocketInputStream.java:210)
+	at java.net.SocketInputStream.read(SocketInputStream.java:141)
+	at java.net.SocketInputStream.read(SocketInputStream.java:224)
+	at java.io.FilterInputStream.read(FilterInputStream.java:83)
+	at lx.a(SourceFile:145)
+	at qq.h(SourceFile:189)
+	at qq.c(SourceFile:9)
+	at zt.run(SourceFile:76)
+2026-12-26 21:24:20 [INFO] xeobox lost connection: disconnect.genericReason
+2026-12-26 21:24:20 [INFO] CONSOLE: Stopping the server..
+2026-12-26 21:24:20 [INFO] Stopping server
+2026-12-26 21:24:20 [INFO] Saving chunks
+2026-12-26 21:24:20 [INFO] Saving chunks
+2026-12-26 21:24:20 [INFO] Saving chunks

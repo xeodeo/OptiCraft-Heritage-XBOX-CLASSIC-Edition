@@ -1,0 +1,21 @@
+// p_java17 entra tramas.txt salida.txt  : "id hex" -> "id hex OK|EXC texto"  (para Comprueba.java S)
+// p_java17 sale N salida.txt            : paquetes nativos al azar por writePlay -> "id hex OK" (para Comprueba.java C) y compara con el adaptador
+#include "cliente.h"
+#include "fijo.h"
+#include "protocol/java17/Play17.h"
+#include <fstream>
+#include <random>
+using namespace protocol;
+static std::vector<uint8_t> deh(const std::string &h) { std::vector<uint8_t> b; if (h != "-") for (size_t k = 0; k + 1 < h.size(); k += 2) b.push_back((uint8_t)strtol(h.substr(k, 2).c_str(), 0, 16)); return b; }
+int main(int, char **v) { iniciaJuego(); std::string m = v[1]; Packet::setWireProtocol(78); Packet::setTranslatorHorses(true, false); std::ofstream o(v[3]);
+ if (m == "entra") { std::ifstream f(v[2]); int id; std::string h; int ok = 0, ex = 0; while (f >> id >> h) { auto b = deh(h); std::string r = "OK"; if (id == 0x40) continue; try { auto p = java17::readPlay(id, b.data(), b.size()); ok++; if (p) (void)huella(*p); } catch (std::exception &e) { r = std::string("EXC ") + e.what(); ex++; } o << id << ' ' << h << ' ' << r << '\n'; } printf("aceptados %d, rechazados %d\n", ok, ex); return 0; }
+ // sale: el adaptador en Play para comparar
+ _putenv("NATIVO17="); Cliente ad(5); std::ostringstream aos; { Packet2ClientProtocol p(78, "a", "127.0.0.1", 1); ad.escribe(&p, aos); ByteWriter w; w.utf8String("u"); w.utf8String("a"); std::ostringstream f; writeNettyFrame(f, -1, 2, w.buf.data(), w.buf.size()); std::istringstream is(f.str()); ad.lee(is, aos); }
+ std::mt19937 r(5); const int N = atoi(v[2]); static const int ids[] = {0,3,7,10,11,12,13,14,15,16,18,19,27,101,102,106,107,108,130,202,203,204,205,250}; std::map<int, std::array<int, 3>> c; std::map<int, int> visto;
+ static const int items[] = {-1, -1, 1, 35, 160, 175, 276, 358, 387, 422, 2267, 423, 516, 26, 55};
+ for (int n = 0; n < N; n++) { const int id = ids[r() % 24]; ByteWriter w; auto az = [&](int k) { while (k--) w.u8(r() % 3 ? r() % 4 : r()); }; auto str = [&](int k) { std::string s; k = r() % (k + 1); while (k--) s += "aZ9 _/\xc3\xa9"[r() % 6]; w.str16BE(s); }; auto pila = [&] { const int i = items[r() % 15]; w.i16(i); if (i >= 0) { w.u8(1 + r() % 64); w.i16(r() % 16); w.i16(-1); } };
+  switch (id) { case 0: az(4); break; case 3: str(110); break; case 7: az(8); w.u8(r() % 2); break; case 10: az(1); break; case 11: az(33); break; case 12: az(9); break; case 13: az(41); break; case 14: w.u8(r() % 6); az(4); az(1); az(4); w.u8(r() % 6); break; case 15: az(10); pila(); w.u8(r() % 17); w.u8(r() % 17); w.u8(r() % 17); break; case 16: w.i16(r() % 9); break; case 18: az(4); w.u8(1); break; case 19: az(4); w.u8(1 + r() % 7); az(4); break; case 27: az(8); w.u8(r() % 2); w.u8(r() % 2); break; case 101: az(1); break; case 102: az(1); w.i16(r() % 60 - 5); w.u8(r() % 12); az(2); w.u8(r() % 7); pila(); break; case 106: az(3); w.u8(r() % 2); break; case 107: w.i16(r() % 46 - 1); pila(); break; case 108: az(2); break; case 130: az(10); for (int i = 0; i < 4; i++) str(15); break; case 202: w.u8(r() % 16); w.f32(.05f); w.f32(.1f); break; case 203: str(30); break; case 204: w.str16BE("en_US"); w.u8(r() % 4); w.u8(r() % 3 | (r() % 2) << 3); w.u8(r() % 4); w.u8(r() % 2); break; case 205: w.u8(r() % 4); break; case 250: { static const char *ch[] = {"MC|TrSel", "MC|Beacon", "MC|ItemName", "MC|BEdit", "MC|AdvCdm"}; w.str16BE(ch[r() % 5]); int k = r() % 40; w.i16(k); az(k); } }
+  auto p = Packet::getNewPacket(id); std::istringstream i(std::string((char*)w.buf.data(), w.buf.size())); try { p->readPacketData(i); } catch (std::exception &e) { printf("no lee %d %s\n", id, e.what()); continue; }
+  uint32_t out = 0; ByteWriter b; const bool va = java17::writePlay(*p, out, b); c[id][0]++; if (va) { o << out << ' ' << (b.buf.empty() ? "-" : hexa(std::string((char*)b.buf.data(), b.buf.size()))) << " OK\n"; c[id][1]++; }
+  std::ostringstream mio; if (va) writeNettyFrame(mio, -1, out, b.buf.data(), b.buf.size()); aos.str(""); ad.escribe(p.get(), aos); if (aos.str() != mio.str()) { c[id][2]++; if (visto[id]++ < 2) printf("%d: nativo %s\n    adapt. %s\n", id, hexa(mio.str()).c_str(), hexa(aos.str()).c_str()); } }
+ for (auto &q : c) printf("paquete %d: %d, mandados %d, distintos del adaptador %d\n", q.first, q.second[0], q.second[1], q.second[2]); return 0; }

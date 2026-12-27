@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "estado": "falta",
+ "area": "Plataformas",
+ "nombre": "1.6.4: regenerar assets.pak (textura del barco oak.png + 59 sonidos aún en Ogg)",
+ "nota": "Respaldar el pak en respaldo-paks/<fecha> con MD5 antes. make_pcm_pak.py.",
+ "ref": "237",
+ "orden": 21
+}

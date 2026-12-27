@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "falta",
+ "area": "Mundo",
+ "nombre": "1.7.10: 1 bloque de cueva distinto a Java cada 1.400 chunks",
+ "nota": "Fallo que ya estaba. El arreglo acerca las cuevas a Java, pero cambia ese bloque respecto a la versión actual. Espera decisión del usuario.",
+ "ref": "242",
+ "orden": 6
+}

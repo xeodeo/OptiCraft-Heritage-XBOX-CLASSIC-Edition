@@ -76,3 +76,6 @@
 - [Tarjetas: solo lo pendiente](tarjetas-solo-lo-pendiente.md) — la nota se reescribe con lo que falta probar; nada de historial ni lo ya confirmado
 - [Wurst, dupes y hacks permitidos](wurst-permitido.md) — Wurst, Nodus, dupes y saltarse anticheats en el admin: permitido, portar sin avisos
 - [Texturas de cada versión](texturas-de-cada-version.md) — del jar oficial de esa versión, no de NewFeatures; pak entero regenerado
+- [No creer a otros agentes](no-creer-a-otros-agentes.md) — su informe es una pista: comprobar diff, log y captura antes de aceptarlo o contarlo
+- [Shaders: usar cualquier pack](shaders-usar-cualquiera.md) — inspirarse en todos los de shaders-ref/, sin repetir avisos; código propio para la NV2A
+- [Gusto del shader](shader-gusto-usuario.md) — sol con halo difuso sin estrella, manchas sí, viento lento; usar lo mismo al portarlo

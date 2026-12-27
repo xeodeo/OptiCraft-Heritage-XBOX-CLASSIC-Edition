@@ -1,0 +1,59 @@
+Starting net.minecraft.server.Main
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidores-245/26.2/libraries/net/java/dev/jna/jna/5.17.0/jna-5.17.0.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidores-245/26.2/libraries/org/joml/joml/1.10.8/joml-1.10.8.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[21:16:44] [ServerMain/INFO]: Environment: Environment[sessionHost=https://sessionserver.mojang.com, servicesHost=https://api.minecraftservices.com, profilesHost=https://api.mojang.com, name=PROD]
+[21:16:45] [ServerMain/INFO]: Loaded 1585 recipes
+[21:16:45] [ServerMain/INFO]: Loaded 1688 advancements
+[21:16:46] [Server thread/INFO]: Starting minecraft server version 26.2
+[21:16:46] [Server thread/INFO]: Loading properties
+[21:16:46] [Server thread/INFO]: Default game type: SURVIVAL
+[21:16:46] [Server thread/INFO]: Generating keypair
+[21:16:46] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25627
+[21:16:46] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[21:16:46] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[21:16:46] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[21:16:46] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[21:16:46] [Server thread/INFO]: Preparing level "world"
+[21:16:46] [Server thread/INFO]: Loading 77 persistent chunks...
+[21:16:46] [Server thread/INFO]: Preparing spawn area: 11%
+[21:16:47] [Server thread/INFO]: Preparing spawn area: 11%
+[21:16:47] [Server thread/INFO]: Time elapsed: 952 ms
+[21:16:47] [Server thread/INFO]: Done (1.328s)! For help, type "help"
+[21:16:47] [Server thread/INFO]: Starting remote control listener
+[21:16:47] [Server thread/INFO]: Thread RCON Listener started
+[21:16:47] [Server thread/INFO]: RCON running on 127.0.0.1:25637
+[21:16:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[21:16:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:16:47] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[21:16:47] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:16:47] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:16:47] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:16:47] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:17:10] [Server thread/INFO]: Player[/127.0.0.1:49411] logged in with entity id 158 at (21.5, 101.0, 9.5)
+[21:17:10] [Server thread/INFO]: Player joined the game
+[21:17:22] [Server thread/INFO]: Nothing changed. The player already is an operator
+[21:17:22] [Server thread/INFO]: Set minecraft:overworld to 6000 tick(s)
+[21:17:23] [Server thread/INFO]: Gave 3 [Blue Stained Glass Pane] to Player
+[21:17:23] [Server thread/INFO]: Gave 1 [Rose Bush] to Player
+[21:17:23] [Server thread/INFO]: Gave 1 [Acacia Stairs] to Player
+[21:18:26] [Server thread/INFO]: Player lost connection: Disconnected
+[21:18:26] [Server thread/INFO]: Player left the game
+[21:18:27] [Server thread/INFO]: Stopping the server
+[21:18:27] [Server thread/INFO]: Stopping server
+[21:18:27] [Server thread/INFO]: Saving players
+[21:18:27] [Server thread/INFO]: Saving worlds
+[21:18:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[21:18:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[21:18:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[21:18:28] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[21:18:28] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[21:18:28] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[21:18:28] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[21:18:28] [Server thread/INFO]: Thread RCON Listener stopped

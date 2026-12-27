@@ -1,0 +1,21 @@
+[22:16:11] [Server thread/INFO]: Starting minecraft server version 1.7.10
+[22:16:11] [Server thread/INFO]: Loading properties
+[22:16:11] [Server thread/INFO]: Default game type: CREATIVE
+[22:16:11] [Server thread/INFO]: Generating keypair
+[22:16:11] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25610
+[22:16:12] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[22:16:12] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[22:16:12] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[22:16:12] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[22:16:12] [Server thread/INFO]: Preparing level "world"
+[22:16:12] [Server thread/INFO]: Preparing start region for level 0
+[22:16:12] [Server thread/INFO]: Done (0,648s)! For help, type "help" or "?"
+[22:16:12] [Server thread/INFO]: Starting remote control listener
+[22:16:12] [RCON Listener #1/INFO]: RCON running on 127.0.0.1:25611
+[22:16:14] [Server thread/INFO]: Stopping the server
+[22:16:14] [Server thread/INFO]: Stopping server
+[22:16:14] [Server thread/INFO]: Saving players
+[22:16:14] [Server thread/INFO]: Saving worlds
+[22:16:14] [Server thread/INFO]: Saving chunks for level 'world'/Overworld
+[22:16:14] [Server thread/INFO]: Saving chunks for level 'world'/Nether
+[22:16:14] [Server thread/INFO]: Saving chunks for level 'world'/The End

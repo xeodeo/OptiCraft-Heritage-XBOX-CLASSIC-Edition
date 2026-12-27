@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "area": "Multijugador",
+ "nombre": "Chat mal formado cuelga la red",
+ "ref": "245",
+ "orden": 2,
+ "nota": "Arreglado y en la Xbox en 1.6.4, 1.5.2 y 1.2.5. En la 1.7.10 entra con la próxima versión. La PS2 no tiene ese código.",
+ "estado": "en_marcha"
+}

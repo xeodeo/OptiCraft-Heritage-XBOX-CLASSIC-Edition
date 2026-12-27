@@ -36,8 +36,8 @@
   section{padding:26px 0}
   h2.sh{font-size:20px;margin:0 0 16px;color:#fff}
   .panel{background:rgba(16,16,16,.86);border:3px solid #000;padding:22px;box-shadow:inset 2px 2px 0 #3a3a3a,inset -2px -2px 0 #111}
-  .grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
-  @media(max-width:760px){.g2{grid-template-columns:1fr}.g4{grid-template-columns:repeat(2,1fr)}}
+  .grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}
+  @media(max-width:760px){.g2{grid-template-columns:1fr}.g3{grid-template-columns:repeat(2,1fr)}}
 
   .plat{background:rgba(0,0,0,.5);border:2px solid #000;padding:16px;text-align:center;box-shadow:inset 2px 2px 0 #333,inset -2px -2px 0 #000}
   .plat .name{font-size:15px;color:#fff}
@@ -75,149 +75,109 @@
 
 <div class="head">
   <h1>Progreso del port</h1>
-  <p>Minecraft en Xbox clásica, PS2 y PS3 · versiones 1.2.5 y 1.5.2</p>
+  <p>Minecraft en Xbox clásica, PS2 y PS3 · versiones 1.2.5, 1.5.2, 1.6.4 y 1.7.10</p>
 </div>
 
 <main class="wrap">
-
   <section>
-    <div class="grid g4">
-      <div class="plat"><div class="name">Xbox · 1.5.2</div><div class="state ok">Jugable</div><div class="bar"><i style="width:90%"></i></div></div>
-      <div class="plat"><div class="name">Xbox · 1.2.5</div><div class="state ok">Jugable</div><div class="bar"><i style="width:93%"></i></div></div>
-      <div class="plat"><div class="name">PlayStation 2</div><div class="state go">En arreglo</div><div class="bar"><i style="width:35%"></i></div></div>
-      <div class="plat"><div class="name">PlayStation 3</div><div class="state go">En desarrollo</div><div class="bar"><i style="width:45%"></i></div></div>
+    <div class="grid g3">
+      <div class="plat"><div class="name">Xbox · 1.2.5</div><div class="state ok">Jugable</div></div>
+      <div class="plat"><div class="name">Xbox · 1.5.2</div><div class="state ok">Jugable</div></div>
+      <div class="plat"><div class="name">Xbox · 1.6.4</div><div class="state ok">Jugable</div></div>
+      <div class="plat"><div class="name">Xbox · 1.7.10</div><div class="state go">En pruebas</div></div>
+      <div class="plat"><div class="name">PS2 · 1.5.2</div><div class="state go">En pruebas</div></div>
+      <div class="plat"><div class="name">PlayStation 3</div><div class="state soon">En desarrollo</div></div>
     </div>
+    <div class="legend">Actualizado el 26-12-2026. <span style="color:#63ab3e">✔</span> hecho · <span style="color:#ffd24a">➤</span> en marcha o por probar en la consola.</div>
   </section>
 
   <section><div class="panel">
-    <h2 class="sh">Por áreas</h2>
-
-    <div class="barwrap">
-      <div class="barlabel"><span>Mundo y generación</span><b>100%</b></div>
-      <div class="bar"><i style="width:100%"></i></div>
-      <div class="feat"><span class="done">Biomas, cuevas y estructuras</span> · <span class="done">superplano personalizable</span> · <span class="done">portales y dimensiones</span></div>
-    </div>
-
-    <div class="barwrap">
-      <div class="barlabel"><span>Jugabilidad</span><b>90%</b></div>
-      <div class="bar"><i style="width:90%"></i></div>
-      <div class="feat"><span class="done">Combate 1.5.2</span> · <span class="done">pociones y encantamientos</span> · <span class="done">aldeanos y comercio</span> · <span class="done">logros</span></div>
-    </div>
-
-    <div class="barwrap">
-      <div class="barlabel"><span>Criaturas</span><b>95%</b></div>
-      <div class="bar"><i style="width:95%"></i></div>
-      <div class="feat"><span class="done">Todos los mobs de 1.5.2</span> · <span class="done">Chocobos (ChocoCraft)</span> · <span class="done">Herobrine opcional</span></div>
-    </div>
-
-    <div class="barwrap">
-      <div class="barlabel"><span>Multijugador</span><b>85%</b></div>
-      <div class="bar"><i style="width:85%"></i></div>
-      <div class="feat"><span class="done">Servidores 1.12.2 por traductor</span> · <span class="done">pantalla dividida</span></div>
-    </div>
-
-    <div class="barwrap">
-      <div class="barlabel"><span>Personalización</span><b>90%</b></div>
-      <div class="bar"><i style="width:90%"></i></div>
-      <div class="feat"><span class="done">Skins DLC estilo Legacy y selector 3D</span> · <span class="done">texturas Modrinth desde la consola</span> · <span class="done">minimapa</span></div>
-    </div>
-
-    <div class="barwrap">
-      <div class="barlabel"><span>Rendimiento</span><b>85%</b></div>
-      <div class="bar"><i style="width:85%"></i></div>
-      <div class="feat"><span class="done">60 fps con niebla y nubes</span> · <span class="done">carga de chunks asíncrona</span> · <span class="wip">optimización PS2/PS3</span></div>
-    </div>
-    <div class="legend">Los porcentajes son una estimación del equipo y pueden cambiar.</div>
-  </div></section>
-
-  <section><div class="panel">
-    <h2 class="sh">PlayStation 2 · estado del port (1-12-2026)</h2>
-    <div class="feat">Compila y arranca en PS2 real (cable componente). Cuelga al entrar al mundo — bug del render ya localizado y en arreglo esta misma sesión.</div>
-
-    <div class="barwrap" style="margin-top:14px">
-      <div class="barlabel"><span>Arranque y menús</span><b>85%</b></div>
-      <div class="bar"><i style="width:85%"></i></div>
-      <div class="feat"><span class="done">Boot limpio</span> · <span class="done">menús Mods/Texturas con botones PS2</span> · <span class="done">ModManager 10 mods</span></div>
-    </div>
-
-    <div class="barwrap">
-      <div class="barlabel"><span>Red y multijugador</span><b>75%</b></div>
-      <div class="bar"><i style="width:75%"></i></div>
-      <div class="feat"><span class="done">IP estática 192.168.0.42</span> · <span class="done">netlog UDP al PC</span> · <span class="done">handshake protocolo 340</span></div>
-    </div>
-
-    <div class="barwrap">
-      <div class="barlabel"><span>Render en el mundo</span><b>30%</b></div>
-      <div class="bar"><i style="width:30%"></i></div>
-      <div class="feat"><span class="wip">cuelgue en gsKit_vsync_wait (handler VBLANK no instalado)</span></div>
-    </div>
-
-    <div class="barwrap">
-      <div class="barlabel"><span>Audio</span><b>10%</b></div>
-      <div class="bar"><i style="width:10%"></i></div>
-      <div class="feat"><span class="wip">audsrv carga pero no suena</span></div>
-    </div>
-
-    <div class="barwrap">
-      <div class="barlabel"><span>UI (cosas pequeñas)</span><b>60%</b></div>
-      <div class="bar"><i style="width:60%"></i></div>
-      <div class="feat"><span class="wip">parpadeo del header en Mods/Texturas</span> · <span class="wip">teclado Add Server (campo IP)</span> · <span class="wip">salto de animación cuelga</span></div>
+    <h2 class="sh">Lo nuevo: shader para la Xbox clásica (1.7.10)</h2>
+    <img src="img/shader-luz.jpg" alt="Comparación de la luz del juego sin shader y con shader" style="width:100%;border:2px solid #000" loading="lazy">
+    <div class="feat">Prueba en el emulador: a la izquierda sin shader, a la derecha con shader. De arriba abajo: día, atardecer y noche.</div>
+    <img src="img/shader-sol.jpg" alt="Sol con brillo suave con el shader" style="width:100%;border:2px solid #000;margin-top:12px" loading="lazy">
+    <div class="feat">Sol con brillo suave, en el emulador.</div>
+    <div class="feat" style="margin-top:12px">
+        <span class="done">Luz nueva: cuevas y atardecer con más color</span><br>
+        <span class="done">Viento en hojas y pasto, ahora más lento</span><br>
+        <span class="wip">Olas y reflejo del cielo en el agua: hecho, probándose en la consola</span><br>
+        <span class="wip">Sol con brillo suave: hecho, por probar en la consola</span><br>
+        <span class="wip">Cielo y niebla</span><br>
+        <span class="wip">Sombras como opción</span>
     </div>
   </div></section>
 
   <section><div class="panel">
-    <h2 class="sh">Por probar en consola real</h2>
-    <div class="feat" style="margin-bottom:10px">Lista viva tras cada build. Marcado <span class="wip">➤</span> = listo para probar, <span class="done">✔</span> = confirmado en consola.</div>
+    <h2 class="sh">Qué estamos haciendo ahora</h2>
     <div class="grid g2">
-      <div>
-        <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">Xbox clásica · 1.5.2</div>
-        <div class="feat">
-          <span class="wip">Autocomplete del chat v2 (UP/DOWN + fix ciclo)</span><br>
-          <span class="wip">Lluvia agresiva de tormenta (cap 8 part/tick)</span><br>
-          <span class="wip">Reloj/collar sincronizado</span><br>
-          <span class="wip">No regresión del 60 fps con niebla y nubes</span>
-        </div>
+    <div>
+      <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">Xbox · 1.7.10</div>
+      <div class="feat">
+        <span class="done">Mundos con la generación de la 1.7.10</span><br>
+        <span class="done">Bloques, plantas, peces y logros de la 1.7.10</span><br>
+        <span class="done">Crear chunks con casi la mitad de trabajo (medido en el emulador)</span><br>
+        <span class="wip">Barco moderno con remos: hecho, por probar en la consola</span><br>
+        <span class="wip">Servidores: entra a 8 versiones, de la 1.2.5 a la 26.2 (probado en el emulador)</span><br>
+        <span class="wip">Protocolo propio de la 1.7.10: ya lee y escribe, falta conectarlo al juego</span><br>
+        <span class="wip">Menos memoria ocupada y menos tirones en los menús</span><br>
+        <span class="wip">Portal del Nether: tarda demasiado</span>
       </div>
-      <div>
-        <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">Xbox clásica · 1.2.5</div>
-        <div class="feat">
-          <span class="wip">Water / Jesus en modo admin</span><br>
-          <span class="wip">Enderman persistencia y gaze eye-height</span><br>
-          <span class="wip">Lluvia</span><br>
-          <span class="wip">Skins Halo (Dr. Halsey, Kat, Drone con SKIN_BOX)</span>
-        </div>
+    </div>
+    <div>
+      <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">Xbox · 1.6.4</div>
+      <div class="feat">
+        <span class="done">Caballos y contenido de la 1.6.4</span><br>
+        <span class="done">Barco moderno con remos</span><br>
+        <span class="wip">Fortaleza del Nether: trozos que no aparecían</span><br>
+        <span class="wip">Rayas claras entre bloques</span><br>
+        <span class="wip">Más memoria libre al jugar varios mundos: hecho, por probar en la consola</span><br>
+        <span class="wip">Crear chunks más rápido, sin cambiar el terreno</span><br>
+        <span class="wip">Guardar la partida sin tirones</span>
       </div>
-      <div>
-        <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">PlayStation 2</div>
-        <div class="feat">
-          <span class="wip">Fix cuelgue render (bug 5, en arreglo)</span><br>
-          <span class="wip">Sonido general (bug 1)</span><br>
-          <span class="wip">Parpadeo de cabeceras (bug 3)</span><br>
-          <span class="wip">Teclado campo IP Add Server (bug 4)</span><br>
-          <span class="wip">Salto de animación inicio (bug 2)</span>
-        </div>
+    </div>
+    <div>
+      <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">Xbox · 1.5.2 y 1.2.5</div>
+      <div class="feat">
+        <span class="done">Estables, con pantalla dividida</span><br>
+        <span class="done">Texturas de Modrinth desde la consola</span><br>
+        <span class="wip">Chunks que faltaban y rayas entre bloques</span><br>
+        <span class="wip">Agua, lava y grava más ligeras</span>
       </div>
-      <div>
-        <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">Upstream · erluza</div>
-        <div class="feat">
-          <span class="wip">Cherry-pick de ~30 commits que faltan</span><br>
-          <span class="wip">Fix PS2 freezing at chunk borders</span><br>
-          <span class="wip">PS2 music player</span><br>
-          <span class="wip">PS2 Pocket Optimizations</span><br>
-          <span class="wip">Fix lag de TNT</span>
-        </div>
+    </div>
+    <div>
+      <div style="font-size:16px;color:#ffd24a;margin-bottom:6px">PlayStation 2 · 1.5.2</div>
+      <div class="feat">
+        <span class="done">Menús, sonido y logo propios de PS2</span><br>
+        <span class="wip">Inventario creativo más fluido</span><br>
+        <span class="wip">Entrar a servidores 1.12.2</span><br>
+        <span class="wip">Agua, lava y grava más ligeras</span>
       </div>
+    </div>
     </div>
   </div></section>
 
   <section><div class="panel">
-    <h2 class="sh">Próximamente</h2>
+    <h2 class="sh">Lo que pasa de una versión a las otras</h2>
+    <div class="feat" style="margin-bottom:10px">Cuando algo se arregla en una versión, se lleva a las demás.</div>
+    <div class="feat">
+        <span class="wip">Trozos del mundo que no se dibujaban: 1.7.10, 1.6.4, 1.5.2 y 1.2.5 en Xbox; falta PS2</span><br>
+        <span class="wip">Rayas claras entre bloques: 1.7.10, 1.6.4, 1.5.2 y 1.2.5 en Xbox</span><br>
+        <span class="wip">Agua, lava y grava más ligeras: 1.7.10, 1.6.4, 1.5.2 y 1.2.5 en Xbox; falta PS2</span><br>
+        <span class="wip">Crear chunks más rápido: hecho en la 1.7.10; ahora en la 1.6.4 y después 1.5.2 y 1.2.5</span><br>
+        <span class="wip">Conexión más segura con chats mal formados: 1.6.4, 1.5.2 y 1.2.5; la 1.7.10 en su próxima versión</span><br>
+        <span class="wip">Shader: primero 1.7.10, después las demás de Xbox</span>
+    </div>
+  </div></section>
+
+  <section><div class="panel">
+    <h2 class="sh">Lo que sigue</h2>
     <ul class="road">
-      <li>Mergear al día con erluza upstream, para subir lo nuestro allá</li>
-      <li>Más optimización en PS2 y PS3</li>
-      <li>Nuevas versiones (1.6.4) en su propia carpeta</li>
-      <li>Más texturas y packs desde la consola</li>
-      <li>Pulido de multijugador y menús Legacy</li>
+      <li>Terminar el shader de la 1.7.10 y llevarlo a la 1.6.4, 1.5.2 y 1.2.5</li>
+      <li>Protocolo propio de la 1.7.10, sin perder los servidores de las otras versiones</li>
+      <li>Portal del Nether sin esperas largas en la 1.7.10</li>
+      <li>Más memoria libre: cargar solo lo que se está usando</li>
+      <li>Lanzador que se actualiza solo</li>
+      <li>Más optimización en PS2</li>
     </ul>
   </div></section>
 

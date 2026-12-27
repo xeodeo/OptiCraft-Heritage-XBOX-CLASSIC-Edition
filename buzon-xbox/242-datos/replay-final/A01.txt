@@ -1,0 +1,110 @@
+seed 20261008, 392 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -1 1 (4:Forest) sections differ: 2 
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -140 92 (38:Mesa Plateau F) sections differ: 1 
+  dump -137 92: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -138 93: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -137 93 (38:Mesa Plateau F) sections differ: 0 
+  dump -139 94: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -140 95: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at -2169 38 1540 (chunk -136 96)
+  dump -136 95: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -137 96: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -125 95: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -127 96 (39:Mesa Plateau) sections differ: 0 
+  -2015 47 1545  console 0:0  java 9:7
+  -2016 47 1546  console 0:0  java 9:7
+  -2015 47 1546  console 0:0  java 9:6
+  -2014 47 1546  console 0:0  java 9:7
+  -2016 47 1547  console 0:0  java 9:6
+  -2015 47 1547  console 0:0  java 9:5
+  -2014 47 1547  console 0:0  java 9:6
+  -2013 47 1547  console 0:0  java 9:7
+  -2016 47 1548  console 9:7  java 9:5
+  -2015 47 1548  console 0:0  java 9:4
+  -2014 47 1548  console 0:0  java 9:5
+  -2013 47 1548  console 0:0  java 9:6
+  -2012 47 1548  console 0:0  java 9:7
+  -2016 47 1549  console 9:6  java 9:4
+  -2015 47 1549  console 9:7  java 9:3
+  -2014 47 1549  console 0:0  java 9:4
+  -2013 47 1549  console 0:0  java 9:5
+  -2012 47 1549  console 0:0  java 9:6
+  -2016 47 1550  console 9:5  java 9:3
+  -2015 47 1550  console 9:6  java 9:2
+  -2014 47 1550  console 9:7  java 9:3
+  -2013 47 1550  console 0:0  java 9:4
+  -2012 47 1550  console 0:0  java 9:5
+  -2016 47 1551  console 9:4  java 9:2
+  -2015 47 1551  console 9:5  java 9:1
+  -2014 47 1551  console 9:6  java 9:2
+  -2013 47 1551  console 9:7  java 9:3
+  dump -126 96: 27 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:4 x3
+    console 0:0 java 9:5 x4
+    console 0:0 java 9:6 x5
+    console 0:0 java 9:7 x5
+    console 9:4 java 9:2 x1
+    console 9:5 java 9:1 x1
+    console 9:5 java 9:3 x1
+    console 9:6 java 9:2 x2
+    console 9:6 java 9:4 x1
+    console 9:7 java 9:3 x3
+    console 9:7 java 9:5 x1
+chunk -126 96 (39:Mesa Plateau) sections differ: 2 
+  dump -127 97: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -126 97 (39:Mesa Plateau) sections differ: 2 
+  dump -123 97: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -127 98 (39:Mesa Plateau) sections differ: 1 
+  -1969 39 1568  console 9:2  java 9:10
+  -1969 39 1569  console 9:3  java 9:1
+  -1971 39 1570  console 9:6  java 9:4
+  -1970 39 1570  console 9:7  java 9:3
+  -1969 39 1570  console 9:4  java 9:2
+  -1971 39 1571  console 9:7  java 9:5
+  -1970 39 1571  console 0:0  java 9:4
+  -1969 39 1571  console 9:5  java 9:3
+  dump -124 98: 8 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:4 x1
+    console 9:2 java 9:10 x1
+    console 9:3 java 9:1 x1
+    console 9:4 java 9:2 x1
+    console 9:5 java 9:3 x1
+    console 9:6 java 9:4 x1
+    console 9:7 java 9:3 x1
+    console 9:7 java 9:5 x1
+chunk -124 98 (39:Mesa Plateau) sections differ: 2 
+chunk -123 98 (39:Mesa Plateau) sections differ: 2 
+chunk -126 99 (39:Mesa Plateau) sections differ: 0 
+  dump -125 99: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -143 118: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -141 118 (165:Mesa (Bryce)) sections differ: 0 
+chunk -139 108 (166:Mesa Plateau F M) sections differ: 0 
+chunk -138 108 (166:Mesa Plateau F M) sections differ: 0 1 
+chunk -139 109 (166:Mesa Plateau F M) sections differ: 0 
+chunk -138 109 (166:Mesa Plateau F M) sections differ: 0 
+chunk -148 110 (167:Mesa Plateau M) sections differ: 0 
+chunk -147 113 (167:Mesa Plateau M) sections differ: 1 2 
+chunk -145 114 (167:Mesa Plateau M) sections differ: 1 
+spawner at 6069 31 -5725 (chunk 379 -358)
+spawner at 6096 14 -5727 (chunk 381 -358)
+rng differs in populate 380 -359 (biome 21) from stage dungeons
+chunk 380 -358 (21:Jungle) sections differ: 3 
+chunk 382 -358 (21:Jungle) sections differ: 1 
+chunk 382 -354 (21:Jungle) sections differ: 2 
+spawner at 6093 14 -5732 (chunk 380 -359)
+rng differs in populate 380 -359 (biome 21) from stage decoration
+233 populates, 2 with an RNG desync, 159 chunks compared, 138 identical
+bad per section (y/16): [9, 6, 7, 1, 0, 0, 0, 0]
+  0:Ocean: 0 of 5 differ
+  165:Mesa (Bryce): 1 of 11 differ
+  166:Mesa Plateau F M: 4 of 25 differ
+  167:Mesa Plateau M: 3 of 26 differ
+  16:Beach: 0 of 3 differ
+  21:Jungle: 3 of 25 differ
+  38:Mesa Plateau F: 2 of 25 differ
+  39:Mesa Plateau: 7 of 25 differ
+  4:Forest: 1 of 9 differ
+  7:River: 0 of 5 differ

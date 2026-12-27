@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "estado": "en_marcha",
+ "area": "Rendimiento",
+ "nombre": "1.6.4: sin tirón al guardar (autosave en hilo) y sin pico del HUD",
+ "nota": "port164-opt e6a16c65 (push, sin juntar en port164). xemu: autosave 35-70 -> 2-9 ms, icono de guardado del HUD 49 -> 0.4 ms. Hilo del Nether (port164-opt-nether-wip) a medias: cambia decoración en bordes, no juntar hasta aclarar el fallo de bloques en el Nether. Informe 235.",
+ "ref": "235",
+ "orden": 4
+}

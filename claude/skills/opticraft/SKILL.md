@@ -109,6 +109,22 @@ texturas\                    <-- packs y texturas sueltas
 - Auditoría 1.6.4: informe 210 (hecha), tandas en 213, tanda 3 en 224.
 - El 24-12 se borraron los ISO de los worktrees viejos; solo quedan los de wt-164, wt-xbox-igualada y wt-opti30.
 
+**ACTUALIZADO 26-12-2026 (manda sobre lo de abajo):**
+- **1.7.10 = `port1710` en `wt-1710`** (exp + normal con `bx1710.ps1`, subir con `subir1710.sh xbe`). Ramas de trabajo que
+  se juntan ahí: `port1710-shader` (`wt-1710-shader`), `port1710-net` (`wt-1710-net`), `port1710-mem` (`wt-1710-mem`).
+- **1.6.4 = `port164` en `wt-164`**; `port164-mem` (`wt-164-mem`) para memoria y generación.
+- Scripts en `buzon-xbox/scripts-claude/compilar/`. `subir-cola.sh subirXXX.sh ...` espera a la Xbox y sube varias versiones,
+  comprobando el MD5. Antes se copian los 4 XBE a mano al lanzador (`ClassicXboxLoader\...\OptiCraft\<versión>`).
+- **Protocolo**: cada versión habla el suyo (1.2.5=29, 1.5.2=61, 1.6.4=78). La 1.7.10 pasa al 5 nativo
+  (`src/net/minecraft/src/protocol/java17/`), sin tocar las clases Packet; informe y pasos en `245`. Los traductores no cambian.
+- **Sección OCPROTO** (`platform/NetCodeSection.h`, 244): código de servidores que se descarga en un jugador. Los .cpp de
+  red nuevos llevan `#pragma code_seg("OCPROTO")` tras los includes; nada de vtables ni destructores de objetos en cola ahí.
+- **Shader** (241): luz = lightmap recoloreado, viento/olas = programa de vértices, sol = `SunGlare.cpp`. Gusto del usuario:
+  halo redondo difuminado sin estrella, manchas de lente sí, viento lento.
+- **Pruebas en xemu**: log al puerto 9998 (la consola usa 9999); una sola prueba a la vez, siempre con `BUILD.lock`.
+  `245-pruebas/prueba_mezcla.py` entra a los 8 servidores; `cola-final1710.sh` prueba la mezcla exacta antes de subir.
+- **Terreno**: todo cambio de generación se compara por huellas (gentest), 0 bloques distintos (242, 247, 250).
+
 **ACTUALIZADO 15-12-2026:**
 - **1.5.2 Xbox oficial = `xbox-igualada-0612` en `wt-xbox-igualada`** (ya no port152-int/wt-build-152). Compilar con
   scratchpad `bx.ps1` (exp + normal), subir con `subir152.sh`.

@@ -1,0 +1,308 @@
+Loading libraries, please wait...
+2026-12-26 21:16:46,328 main WARN Disabling terminal, you're running in an unsupported environment.
+[21:16:47 INFO]: Starting minecraft server version 1.12.2
+[21:16:47 INFO]: Loading properties
+[21:16:47 INFO]: Default game type: SURVIVAL
+[21:16:47 INFO]: This server is running Paper version git-Paper-1620 (MC: 1.12.2) (Implementing API version 1.12.2-R0.1-SNAPSHOT)
+[21:16:48 INFO]: Debug logging is disabled
+[21:16:48 INFO]: Server Ping Player Sample Count: 12
+[21:16:48 INFO]: Using 4 threads for Netty based IO
+[21:16:48 INFO]: Generating keypair
+[21:16:48 INFO]: Starting Minecraft server on 127.0.0.1:25625
+[21:16:48 INFO]: Using default channel type
+[21:16:48 INFO]: Set PluginClassLoader as parallel capable
+[21:16:48 INFO]: [OptiDupe] Loading OptiDupe v1.0
+[21:16:48 INFO]: Server permissions file permissions.yml is empty, ignoring it
+[21:16:48 WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[21:16:48 WARN]: The server will make no attempt to authenticate usernames. Beware.
+[21:16:48 WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[21:16:48 WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[21:16:48 INFO]: **** Beginning UUID conversion, this may take A LONG time ****
+[21:16:48 INFO]: Preparing level "world"
+[21:16:48 INFO]: -------- World Settings For [world] --------
+[21:16:48 INFO]: Entity Activation Range: An 32 / Mo 32 / Mi 16 / Tiv true
+[21:16:48 INFO]: Cactus Growth Modifier: 100%
+[21:16:48 INFO]: Cane Growth Modifier: 100%
+[21:16:48 INFO]: Melon Growth Modifier: 100%
+[21:16:48 INFO]: Mushroom Growth Modifier: 100%
+[21:16:48 INFO]: Pumpkin Growth Modifier: 100%
+[21:16:48 INFO]: Sapling Growth Modifier: 100%
+[21:16:48 INFO]: Wheat Growth Modifier: 100%
+[21:16:48 INFO]: NetherWart Growth Modifier: 100%
+[21:16:48 INFO]: Vine Growth Modifier: 100%
+[21:16:48 INFO]: Cocoa Growth Modifier: 100%
+[21:16:48 INFO]: Mob Spawn Range: 4
+[21:16:48 INFO]: Allow Zombie Pigmen to spawn from portal blocks: true
+[21:16:48 INFO]: Item Despawn Rate: 6000
+[21:16:48 INFO]: Item Merge Radius: 2.5
+[21:16:48 INFO]: View Distance: 6
+[21:16:48 INFO]: Arrow Despawn Rate: 1200
+[21:16:48 INFO]: Experience Merge Radius: 3.0
+[21:16:48 INFO]: Nerfing mobs spawned from spawners: false
+[21:16:48 INFO]: Zombie Aggressive Towards Villager: true
+[21:16:48 INFO]: Custom Map Seeds:  Village: 10387312 Feature: 14357617 Monument: 10387313 Slime: 987234911
+[21:16:48 INFO]: Tile Max Tick Time: 50ms Entity max Tick Time: 50ms
+[21:16:48 INFO]: Structure Info Saving: true
+[21:16:48 INFO]: Entity Tracking Range: Pl 48 / An 48 / Mo 48 / Mi 32 / Other 64
+[21:16:48 INFO]: Random Lighting Updates: false
+[21:16:48 INFO]: Hopper Transfer: 8 Hopper Check: 1 Hopper Amount: 1
+[21:16:48 INFO]: Max TNT Explosions: 100
+[21:16:48 INFO]: -------- World Settings For [world_nether] --------
+[21:16:48 INFO]: Entity Activation Range: An 32 / Mo 32 / Mi 16 / Tiv true
+[21:16:48 INFO]: Cactus Growth Modifier: 100%
+[21:16:48 INFO]: Cane Growth Modifier: 100%
+[21:16:48 INFO]: Melon Growth Modifier: 100%
+[21:16:48 INFO]: Mushroom Growth Modifier: 100%
+[21:16:48 INFO]: Pumpkin Growth Modifier: 100%
+[21:16:48 INFO]: Sapling Growth Modifier: 100%
+[21:16:48 INFO]: Wheat Growth Modifier: 100%
+[21:16:48 INFO]: NetherWart Growth Modifier: 100%
+[21:16:48 INFO]: Vine Growth Modifier: 100%
+[21:16:48 INFO]: Cocoa Growth Modifier: 100%
+[21:16:48 INFO]: Mob Spawn Range: 4
+[21:16:48 INFO]: Allow Zombie Pigmen to spawn from portal blocks: true
+[21:16:48 INFO]: Item Despawn Rate: 6000
+[21:16:48 INFO]: Item Merge Radius: 2.5
+[21:16:48 INFO]: View Distance: 6
+[21:16:48 INFO]: Arrow Despawn Rate: 1200
+[21:16:48 INFO]: Experience Merge Radius: 3.0
+[21:16:48 INFO]: Nerfing mobs spawned from spawners: false
+[21:16:48 INFO]: Zombie Aggressive Towards Villager: true
+[21:16:48 INFO]: Custom Map Seeds:  Village: 10387312 Feature: 14357617 Monument: 10387313 Slime: 987234911
+[21:16:48 INFO]: Tile Max Tick Time: 50ms Entity max Tick Time: 50ms
+[21:16:48 INFO]: Structure Info Saving: true
+[21:16:48 INFO]: Entity Tracking Range: Pl 48 / An 48 / Mo 48 / Mi 32 / Other 64
+[21:16:48 INFO]: Random Lighting Updates: false
+[21:16:48 INFO]: Hopper Transfer: 8 Hopper Check: 1 Hopper Amount: 1
+[21:16:48 INFO]: Max TNT Explosions: 100
+[21:16:48 INFO]: -------- World Settings For [world_the_end] --------
+[21:16:48 INFO]: Entity Activation Range: An 32 / Mo 32 / Mi 16 / Tiv true
+[21:16:48 INFO]: Cactus Growth Modifier: 100%
+[21:16:48 INFO]: Cane Growth Modifier: 100%
+[21:16:48 INFO]: Melon Growth Modifier: 100%
+[21:16:48 INFO]: Mushroom Growth Modifier: 100%
+[21:16:48 INFO]: Pumpkin Growth Modifier: 100%
+[21:16:48 INFO]: Sapling Growth Modifier: 100%
+[21:16:48 INFO]: Wheat Growth Modifier: 100%
+[21:16:48 INFO]: NetherWart Growth Modifier: 100%
+[21:16:48 INFO]: Vine Growth Modifier: 100%
+[21:16:48 INFO]: Cocoa Growth Modifier: 100%
+[21:16:48 INFO]: Mob Spawn Range: 4
+[21:16:48 INFO]: Allow Zombie Pigmen to spawn from portal blocks: true
+[21:16:48 INFO]: Item Despawn Rate: 6000
+[21:16:48 INFO]: Item Merge Radius: 2.5
+[21:16:48 INFO]: View Distance: 6
+[21:16:48 INFO]: Arrow Despawn Rate: 1200
+[21:16:48 INFO]: Experience Merge Radius: 3.0
+[21:16:48 INFO]: Nerfing mobs spawned from spawners: false
+[21:16:48 INFO]: Zombie Aggressive Towards Villager: true
+[21:16:48 INFO]: Custom Map Seeds:  Village: 10387312 Feature: 14357617 Monument: 10387313 Slime: 987234911
+[21:16:48 INFO]: Tile Max Tick Time: 50ms Entity max Tick Time: 50ms
+[21:16:48 INFO]: Structure Info Saving: true
+[21:16:48 INFO]: Entity Tracking Range: Pl 48 / An 48 / Mo 48 / Mi 32 / Other 64
+[21:16:48 INFO]: Random Lighting Updates: false
+[21:16:48 INFO]: Hopper Transfer: 8 Hopper Check: 1 Hopper Amount: 1
+[21:16:48 INFO]: Max TNT Explosions: 100
+[21:16:48 INFO]: Preparing start region for level 0 (Seed: 1633770022)
+[21:16:49 INFO]: Preparing start region for level 1 (Seed: 1633770022)
+[21:16:49 INFO]: Preparing start region for level 2 (Seed: 1633770022)
+[21:16:49 INFO]: [OptiDupe] Enabling OptiDupe v1.0
+[21:16:49 INFO]: [OptiDupe] OptiDupe listo: /optidupe <mano|llenar|inv>
+[21:16:49 INFO]: Done (1,034s)! For help, type "help" or "?"
+[21:16:49 INFO]: Starting remote control listener
+[21:16:49 INFO]: RCON running on 0.0.0.0:25635
+[21:16:49 INFO]: Timings Reset
+[21:16:50 INFO]: UUID of player xeobox is e1bf4a34-368b-3b8f-bc62-152cd576dc4d
+[21:16:50 INFO]: xeobox[/127.0.0.1:49383] logged in with entity id 83 at ([world]73.5, 101.0, 52.5)
+[21:16:54 INFO]: Opped xeobox
+[21:16:54 INFO]: Teleported xeobox to 0.5, 100.0, 0.5
+[21:16:54 WARN]: xeobox moved too quickly! -73.0,-1.0,-52.0
+[21:16:54 INFO]: The block couldn't be placed
+[21:16:54 INFO]: The block couldn't be placed
+[21:16:54 INFO]: The block couldn't be placed
+[21:16:54 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:55 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:56 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: The block couldn't be placed
+[21:16:57 INFO]: Set the time to 6000
+[21:16:57 INFO]: Changing to rainy weather
+[21:16:58 INFO]: Changing to clear weather
+[21:16:58 INFO]: The block couldn't be placed
+[21:16:58 INFO]: The block couldn't be placed
+[21:16:59 INFO]: Block placed
+[21:16:59 INFO]: The block couldn't be placed
+[21:16:59 INFO]: The block couldn't be placed
+[21:17:00 INFO]: Block placed
+[21:17:00 INFO]: The block couldn't be placed
+[21:17:00 INFO]: Block placed
+[21:17:01 INFO]: Block placed
+[21:17:01 INFO]: The block couldn't be placed
+[21:17:01 INFO]: Object successfully summoned
+[21:17:02 INFO]: Object successfully summoned
+[21:17:02 INFO]: xeobox was slain by Slime
+[21:17:02 INFO]: Object successfully summoned
+[21:17:02 WARN]: Skipping Entity with id minecraft:entityhorse
+[21:17:02 INFO]: Unable to summon object
+[21:17:03 INFO]: Object successfully summoned
+[21:17:03 INFO]: Object successfully summoned
+[21:17:04 WARN]: Skipping Entity with id minecraft:thrownpotion
+[21:17:04 INFO]: Unable to summon object
+[21:17:04 WARN]: Skipping Entity with id minecraft:xporb
+[21:17:04 INFO]: Unable to summon object
+[21:17:04 WARN]: Skipping Entity with id minecraft:minecartchest
+[21:17:04 INFO]: Unable to summon object
+[21:17:05 INFO]: Object successfully summoned
+[21:17:05 WARN]: Skipping Entity with id minecraft:primedtnt
+[21:17:05 INFO]: Unable to summon object
+[21:17:05 WARN]: Skipping Entity with id minecraft:armorstand
+[21:17:05 INFO]: Unable to summon object
+[21:17:06 INFO]: Object successfully summoned
+[21:17:06 INFO]: Given Speed (ID 1) * 2 to xeobox for 20 seconds
+[21:17:06 INFO]: Took all effects from xeobox
+[21:17:07 INFO]: Given 30 experience to xeobox
+[21:17:07 INFO]: Given 5 levels to xeobox
+[21:17:07 INFO]: Player xeobox is too far away to hear the sound
+[21:17:08 INFO]: An objective with the name 'kills' already exists
+[21:17:08 INFO]: Set the display objective in slot 'sidebar' to 'kills'
+[21:17:08 INFO]: Set score of kills for player xeobox to 5
+[21:17:09 INFO]: A team with the name 'rojo' already exists
+[21:17:09 INFO]: Set option color for team rojo to red
+[21:17:09 INFO]: Added 1 player(s) to team rojo: xeobox
+[21:17:10 INFO]: Set xeobox's game mode to Survival Mode
+[21:17:10 INFO]: Set xeobox's game mode to Creative Mode
+[21:17:11 INFO]: Given [Map] * 1 to xeobox
+[21:17:11 INFO]: Title command successfully executed
+[21:17:11 INFO]: Playing effect cloud for 20 times
+[21:17:12 INFO]: No blocks filled
+[21:17:12 INFO]: Set world border to 500,0 blocks wide (from 500,0 blocks)
+[21:17:13 INFO]: Cleared the inventory of xeobox, removing 1 items
+[21:17:13 INFO]: Teleported xeobox to 200.5, 100.0, 200.5
+[21:17:13 INFO]: Teleported xeobox to 0.5, 100.0, 0.5
+[21:17:14 INFO]: Killed Creeper
+[21:17:14 INFO]: Killed Creeper
+[21:17:14 INFO]: Killed Creeper
+[21:17:14 INFO]: Killed Creeper
+[21:17:35 INFO]: xeobox lost connection: Internal Exception: java.io.IOException: Se ha forzado la interrupción de una conexión existente por el host remoto
+[21:17:35 INFO]: xeobox left the game
+[21:17:35 INFO]: Stopping the server
+[21:17:35 INFO]: Stopping server
+[21:17:35 INFO]: [OptiDupe] Disabling OptiDupe v1.0
+[21:17:35 INFO]: Saving players
+[21:17:35 INFO]: Saving worlds
+[21:17:35 INFO]: Saving chunks for level 'world'/overworld
+[21:17:35 INFO]: Saving chunks for level 'world_nether'/the_nether
+[21:17:35 INFO]: Saving chunks for level 'world_the_end'/the_end

@@ -1,0 +1,177 @@
+seed 7, 407 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -464 -303: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -465 -302: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -466 -301: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -467 -300: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -463 -300: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at -7480 14 -4763 (chunk -468 -298)
+chunk -466 -299 (158:Cold Taiga M) sections differ: 3 
+  -7413 36 -4770  console 9:5  java 9:3
+  dump -464 -299: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 9:5 java 9:3 x1
+chunk -464 -299 (158:Cold Taiga M) sections differ: 2 
+  dump 389 -187: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 388 -186: 0 blocks differ (+0 plant/air), 0 rows lost
+  6199 10 -2957  console 10:0  java 49:0
+  6201 10 -2957  console 10:0  java 49:0
+  6198 10 -2956  console 10:0  java 49:0
+  6199 10 -2956  console 10:0  java 49:0
+  6201 10 -2956  console 10:0  java 49:0
+  6202 10 -2956  console 10:0  java 49:0
+  6197 10 -2955  console 10:0  java 49:0
+  6198 10 -2955  console 10:0  java 49:0
+  6199 10 -2955  console 10:0  java 49:0
+  6201 10 -2955  console 10:0  java 49:0
+  6202 10 -2955  console 10:0  java 49:0
+  6196 10 -2954  console 10:0  java 49:0
+  6197 10 -2954  console 10:0  java 49:0
+  6198 10 -2954  console 10:0  java 49:0
+  6199 10 -2954  console 10:0  java 49:0
+  6201 10 -2954  console 10:0  java 49:0
+  6202 10 -2954  console 10:0  java 49:0
+  6195 10 -2953  console 10:0  java 49:0
+  6196 10 -2953  console 10:0  java 49:0
+  6197 10 -2953  console 10:0  java 49:0
+  6198 10 -2953  console 10:0  java 49:0
+  6199 10 -2953  console 10:0  java 49:0
+  6201 10 -2953  console 10:0  java 49:0
+  6202 10 -2953  console 10:0  java 49:0
+  6194 10 -2952  console 10:0  java 49:0
+  6195 10 -2952  console 10:0  java 49:0
+  6196 10 -2952  console 10:0  java 49:0
+  6197 10 -2952  console 10:0  java 49:0
+  6198 10 -2952  console 10:0  java 49:0
+  6199 10 -2952  console 10:0  java 49:0
+  6201 10 -2952  console 10:0  java 49:0
+  6202 10 -2952  console 10:0  java 49:0
+  6194 10 -2951  console 10:0  java 49:0
+  6195 10 -2951  console 10:0  java 49:0
+  6196 10 -2951  console 10:0  java 49:0
+  6197 10 -2951  console 10:0  java 49:0
+  6198 10 -2951  console 10:0  java 49:0
+  6199 10 -2951  console 10:0  java 49:0
+  6201 10 -2951  console 10:0  java 49:0
+  6202 10 -2951  console 10:0  java 49:0
+  6195 10 -2950  console 10:0  java 49:0
+  6196 10 -2950  console 10:0  java 49:0
+  6197 10 -2950  console 10:0  java 49:0
+  6198 10 -2950  console 10:0  java 49:0
+  6199 10 -2950  console 10:0  java 49:0
+  6201 10 -2950  console 10:0  java 49:0
+  6195 10 -2949  console 10:0  java 49:0
+  6196 10 -2949  console 10:0  java 49:0
+  6197 10 -2949  console 10:0  java 49:0
+  6198 10 -2949  console 10:0  java 49:0
+  6199 10 -2949  console 10:0  java 49:0
+  6197 10 -2948  console 10:0  java 49:0
+  6201 11 -2958  console 0:0  java 9:6
+  6202 11 -2958  console 0:0  java 9:7
+  6201 11 -2957  console 9:7  java 9:5
+  6202 11 -2957  console 0:0  java 9:6
+  6203 11 -2957  console 0:0  java 9:7
+  6198 11 -2956  console 0:0  java 9:7
+  6201 11 -2956  console 9:6  java 9:4
+  6202 11 -2956  console 0:0  java 9:5
+  6203 11 -2956  console 0:0  java 9:6
+  6197 11 -2955  console 0:0  java 9:7
+  6198 11 -2955  console 0:0  java 9:6
+  6201 11 -2955  console 9:5  java 9:3
+  6202 11 -2955  console 0:0  java 9:4
+  6203 11 -2955  console 0:0  java 9:5
+  6196 11 -2954  console 0:0  java 9:7
+  6197 11 -2954  console 0:0  java 9:6
+  6198 11 -2954  console 0:0  java 9:5
+  6201 11 -2954  console 9:4  java 9:2
+  6202 11 -2954  console 0:0  java 9:3
+  6195 11 -2953  console 0:0  java 9:7
+  6196 11 -2953  console 0:0  java 9:6
+  6197 11 -2953  console 0:0  java 9:5
+  6198 11 -2953  console 0:0  java 9:4
+  6201 11 -2953  console 9:3  java 9:1
+  6202 11 -2953  console 0:0  java 9:2
+  6194 11 -2952  console 0:0  java 9:7
+  6195 11 -2952  console 0:0  java 9:6
+  6196 11 -2952  console 0:0  java 9:5
+  dump 387 -185: 101 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:1 x1
+    console 0:0 java 9:2 x3
+    console 0:0 java 9:3 x4
+    console 0:0 java 9:4 x6
+    console 0:0 java 9:5 x8
+    console 0:0 java 9:6 x11
+    console 0:0 java 9:7 x10
+    console 10:0 java 49:0 x52
+    console 9:2 java 9:11 x1
+    console 9:3 java 9:1 x1
+    console 9:4 java 9:2 x1
+    console 9:5 java 9:3 x1
+    console 9:6 java 9:4 x1
+    console 9:7 java 9:5 x1
+chunk 387 -185 (7:River) sections differ: 0 
+chunk 389 -185 (16:Beach) sections differ: 3 
+  dump 391 -185: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 387 -184 (16:Beach) sections differ: 0 
+  6254 38 -2937  console 3:0  java 1:0
+  dump 390 -184: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 3:0 java 1:0 x1
+chunk 390 -184 (0:Ocean) sections differ: 2 
+  dump 389 -183: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -140 66: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -138 66 (25:Stone Beach) sections differ: 0 
+chunk -137 66 (25:Stone Beach) sections differ: 0 
+chunk -141 67 (7:River) sections differ: 1 
+chunk -138 67 (25:Stone Beach) sections differ: 0 
+chunk -140 68 (7:River) sections differ: 0 
+chunk -140 69 (0:Ocean) sections differ: 0 
+chunk -137 69 (25:Stone Beach) sections differ: 0 1 
+chunk -141 70 (25:Stone Beach) sections differ: 0 
+chunk -140 70 (25:Stone Beach) sections differ: 0 
+chunk -137 70 (25:Stone Beach) sections differ: 0 
+chunk -432 429 (0:Ocean) sections differ: 0 
+chunk -436 430 (0:Ocean) sections differ: 0 
+chunk -436 433 (12:Ice Plains) sections differ: 0 
+chunk -435 433 (26:Cold Beach) sections differ: 1 
+chunk -111 -127 (14:MushroomIsland) sections differ: 2 
+chunk -111 -126 (14:MushroomIsland) sections differ: 0 
+chunk -110 -126 (14:MushroomIsland) sections differ: 0 
+chunk -113 -125 (14:MushroomIsland) sections differ: 0 
+chunk -112 -125 (14:MushroomIsland) sections differ: 0 
+chunk -111 -125 (14:MushroomIsland) sections differ: 0 
+chunk -110 -125 (14:MushroomIsland) sections differ: 0 1 
+chunk -113 -124 (14:MushroomIsland) sections differ: 0 
+chunk -112 -124 (14:MushroomIsland) sections differ: 0 
+chunk -110 -124 (14:MushroomIsland) sections differ: 1 
+chunk -12 -170 (2:Desert) sections differ: 1 
+chunk -10 -170 (27:Birch Forest) sections differ: 0 
+chunk -9 -170 (27:Birch Forest) sections differ: 0 
+chunk -12 -169 (37:Mesa) sections differ: 1 
+chunk -11 -169 (7:River) sections differ: 1 
+chunk -10 -169 (2:Desert) sections differ: 0 
+chunk -9 -169 (7:River) sections differ: 0 1 
+chunk -9 -168 (37:Mesa) sections differ: 0 
+chunk -8 -168 (2:Desert) sections differ: 2 
+chunk -9 -167 (2:Desert) sections differ: 0 
+chunk 2 1 (6:Swampland) sections differ: 2 3 
+chunk 0 2 (6:Swampland) sections differ: 1 
+chunk -1 2 (6:Swampland) sections differ: 0 1 3 
+rng differs in populate -3 2 (biome 6) from stage decoration
+chunk -2 2 (6:Swampland) sections differ: 0 1 2 
+242 populates, 1 with an RNG desync, 165 chunks compared, 121 identical
+bad per section (y/16): [30, 12, 6, 4, 0, 0, 0, 0]
+  0:Ocean: 4 of 20 differ
+  12:Ice Plains: 1 of 2 differ
+  14:MushroomIsland: 10 of 25 differ
+  158:Cold Taiga M: 2 of 25 differ
+  16:Beach: 2 of 14 differ
+  1:Plains: 0 of 1 differ
+  25:Stone Beach: 7 of 14 differ
+  26:Cold Beach: 1 of 11 differ
+  27:Birch Forest: 2 of 3 differ
+  2:Desert: 4 of 8 differ
+  37:Mesa: 2 of 8 differ
+  3:Extreme Hills: 0 of 4 differ
+  6:Swampland: 4 of 13 differ
+  7:River: 5 of 17 differ

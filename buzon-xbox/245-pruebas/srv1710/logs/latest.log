@@ -1,0 +1,42 @@
+[22:52:02] [Server thread/INFO]: Starting minecraft server version 1.7.10
+[22:52:02] [Server thread/INFO]: Loading properties
+[22:52:02] [Server thread/INFO]: Default game type: CREATIVE
+[22:52:02] [Server thread/INFO]: Generating keypair
+[22:52:02] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25640
+[22:52:02] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[22:52:02] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[22:52:02] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[22:52:02] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[22:52:02] [Server thread/INFO]: Preparing level "world"
+[22:52:02] [Server thread/INFO]: Preparing start region for level 0
+[22:52:03] [Server thread/INFO]: Done (0,392s)! For help, type "help" or "?"
+[22:52:03] [Server thread/INFO]: Starting remote control listener
+[22:52:03] [RCON Listener #1/INFO]: RCON running on 127.0.0.1:25641
+[22:52:04] [Server thread/INFO]: Player[/127.0.0.1:54517] logged in with entity id 405 at (-183.5, 73.0, 234.5)
+[22:52:04] [Server thread/INFO]: Player joined the game
+[22:52:06] [Server thread/INFO]: <Player> eco 20
+[22:52:09] [Server thread/INFO]: <Player> eco 80
+[22:52:13] [Server thread/INFO]: <Player> eco 140
+[22:52:17] [Server thread/INFO]: <Player> eco 200
+[22:52:21] [Server thread/INFO]: <Player> eco 260
+[22:52:24] [Server thread/INFO]: <Player> eco 320
+[22:52:28] [Server thread/INFO]: <Player> eco 380
+[22:52:32] [Server thread/INFO]: <Player> eco 440
+[22:52:32] [Server thread/INFO]: Player has just earned the achievement [Taking Inventory]
+[22:52:32] [Server thread/INFO]: Successfully given Player the stat [Taking Inventory]
+[22:52:34] [Server thread/INFO]: Changing to rain and thunder
+[22:52:36] [Server thread/INFO]: <Player> eco 500
+[22:52:36] [Server thread/INFO]: Successfully given Player the stat [Jumps]
+[22:52:39] [Server thread/INFO]: <Player> eco 560
+[22:52:43] [Server thread/INFO]: <Player> eco 620
+[22:52:46] [Server thread/INFO]: Changing to clear weather
+[22:52:47] [Server thread/INFO]: <Player> eco 680
+[22:52:51] [Server thread/INFO]: <Player> eco 740
+[22:52:54] [Server thread/INFO]: <Player> eco 800
+[22:52:58] [Server thread/INFO]: Stopping the server
+[22:52:58] [Server thread/INFO]: Stopping server
+[22:52:58] [Server thread/INFO]: Saving players
+[22:52:58] [Server thread/INFO]: Saving worlds
+[22:52:58] [Server thread/INFO]: Saving chunks for level 'world'/Overworld
+[22:52:58] [Server thread/INFO]: Saving chunks for level 'world'/Nether
+[22:52:58] [Server thread/INFO]: Saving chunks for level 'world'/The End

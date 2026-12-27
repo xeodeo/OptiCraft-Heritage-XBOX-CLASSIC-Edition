@@ -1,0 +1,9 @@
+{
+ "version": "1.6.4",
+ "estado": "en_marcha",
+ "area": "Mundo",
+ "nombre": "1.6.4: cierre al crear la biblioteca de una fortaleza",
+ "nota": "Lo más probable es que lo causara la propia prueba del agente, pero falta confirmarlo repitiendo la misma semilla. En una partida normal no se ha visto.",
+ "ref": "247",
+ "orden": 2
+}

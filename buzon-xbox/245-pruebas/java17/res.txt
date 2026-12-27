@@ -1,0 +1,493 @@
+aceptados 45194, rechazados 13391
+dic 26, 2026 10:08:58 P. M. io.netty.util.internal.PlatformDependent <clinit>
+INFORMACIÓN: Your platform does not provide complete low-level API for accessing direct buffers reliably. Unless explicitly requested, heap buffer will always be preferred to avoid potential system unstability.
+BYTES 02
+  nuestro 0f7b2274657874223a2261c3b16f227d
+  java    062261c3b16f22
+ESCRIBIR 0c java.lang.NullPointerException: Cannot invoke "net.minecraft.entity.DataWatcher.func_151509_a(net.minecraft.network.PacketBuffer)" because "this.field_148960_i" is null
+ESCRIBIR 0f java.lang.NullPointerException: Cannot invoke "net.minecraft.entity.DataWatcher.func_151509_a(net.minecraft.network.PacketBuffer)" because "this.field_149043_l" is null
+BYTES 30
+  nuestro 02002d0001400007ffff0001320009ffff011403000f00271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c681300000008d00e000cffff002339000500271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c681300000001a628000dffffffff00232e000fffff01a6170007ffffffff017530000cffff002304000500271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c681300000000aa06000400271f8b0800
+  java    02002d0001400007ffff0001320009ffff011403000f00271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c681300000008d00e000cffff002339000500271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c681300000001a628000dffffffff00232e000fffff01a6170007ffffffff017530000cffff002304000500271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c681300000000aa06000400271f8b0800
+BYTES 02
+  nuestro 0f7b2274657874223a22686f6c61227d
+  java    0622686f6c6122
+BYTES 30
+  nuestro 01002900231a000bffffffffffff000131000fffff01980f000300271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c681300000001a63e000100271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000ffffffffffff00af1e000effff00a0300002ffff017539000c00271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000ffff011431000900271f8b08000000000002ffe36260e060604c
+  java    01002900231a000bffffffffffff000131000fffff01980f000300271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c681300000001a63e000100271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000ffffffffffff00af1e000effff00a0300002ffff017539000c00271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000ffff011431000900271f8b08000000000000ffe36260e060604c
+BYTES 35
+  nuestro 4c4bd02de502f03367ec3a00271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+  java    4c4bd02de502f03367ec3a00271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+BYTES 07
+  nuestro ffffffff0002046f74726f
+  java    ffffffff00020764656661756c74
+ESCRIBIR 26 java.lang.NullPointerException: Cannot read the array length because "src" is null
+BYTES 2a
+  nuestro 0563ff6f75643f800000c405c48000000000c418b86d3f80000041c8257f3f7f00007fffffff
+  java    0763efbfbd6f75643f800000c405c48000000000c418b86d3f80000041c8257f3f7f00007fffffff
+BYTES 37
+  nuestro 030000325a598082ac63596139626358632080e282ac586262e282ac20c2a76259c3a95863615f61625f5ac2a759596163395f62c3a9ac022d613962592e39626139595a61615a202e62625a593061e282ac39305f5ac3a95f2ec2a75959c2a7583030203062ffffffff0f
+  java    00
+BYTES 38
+  nuestro 0e59e2e5ac00e282ac5820e282ac30007fff
+  java    1159efbfbdefbfbd00e282ac5820e282ac30007fff
+ESCRIBIR 21 java.lang.NullPointerException: Cannot read the array length because "src" is null
+BYTES 35
+  nuestro 81db92830005000000016100271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+  java    81db92830005000000016100271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+BYTES 37
+  nuestro 030b2ec2a730395920e282ac629f9ca0e6052f5961585f20626162635f625a592e59393030202039625ac3a92ec2a75859c2a7c2a7c3a9c2a7305930592ec2a76159ffffffff0f0cc3a95a5fc3a9c2a75a30c3a901
+  java    00
+BYTES 01
+  nuestro 000000010100003a0700656661756c74
+  java    000000010100003a0764656661756c74
+BYTES 07
+  nuestro 00008001000107ff656661756c74
+  java    0000800100010764656661756c74
+BYTES 01
+  nuestro 7fffffff08ff0074047261726f
+  java    7fffffff08ff00740764656661756c74
+VEREDICTO 02 java=com.google.gson.JsonSyntaxException: com.google.gson.stream.MalformedJsonException: Unterminated object at line 1 column 16 nosotros=OK  0f7b2274657874223a22686f6c00227f
+BYTES 2f
+  nuestro 000000011408000400271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+  java    000000011408000400271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+VEREDICTO 0c java=java.lang.NumberFormatException: Error at index 1 in: "000" nosotros=OK  012434303733636462642d300130302d343030802d383030302d376230343337383137373132000108746578747572657303e282ac085f39582e6258585800000000000000027fffffff057f0114cf000000050000000500000005dd000000310000003100000031d97fffffff7fffffff7fffffffc500000001000000010000000152000000017f
+BYTES 32
+  nuestro 0000017f
+  java    00000101
+BYTES 2d
+  nuestro 0003092e632e305863c3a92e02ff
+  java    0003092e632e305863c3a92e0201
+BYTES 32
+  nuestro ff800080
+  java    ff800001
+BYTES 3b
+  nuestro 0a5939c2a75ac3ff6361610ee282ac59c3a9c27f58c2a7c3a95a01
+  java    0e5939c2a75aefbfbdefbfbd63616110e282ac59c3a9efbfbd7f58c2a7c3a95a01
+BYTES 04
+  nuestro 7fffffff89da01982b000200271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+  java    7fffffff89da01982b000200271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+VEREDICTO 35 java=OK nosotros=EXC gzip decompress failed 7fffffff0005000000050000271f8b0800000000d202ffe36260e060604c6460ce48ad646260cc6360650000008f806813000000
+BYTES 3e
+  nuestro 0a305a805801a7c2a720590000185a01c2a7395ae282acc2a762c3a92e2e5fe282ac2ec3a9390001000100
+  java    0e305aefbfbd5801efbfbdc2a720590000185a01c2a7395ae282acc2a762c3a92e2e5fe282ac2ec3a9390001000100
+ESCRIBIR 04 java.lang.NullPointerException: Cannot invoke "net.minecraft.item.Item.isDamageable()" because the return value of "net.minecraft.item.ItemStack.getItem()" is null
+BYTES 3a
+  nuestro 0403e282ac01630002ffa9
+  java    0403e282ac01630006efbfbdefbfbd
+BYTES 2f
+  nuestro 018000011437000000271f8b08000000000002ffe36260e060604c6460ce48ad646260cc63606500b0c08f2c6813000000
+  java    018000011437000000271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+BYTES 3a
+  nuestro 040159000b616358e28201c3a920616336c2a730c2a75a62623062596361c2a7c3a9c2a75a61c3a9305f5a625f80e282ac625a30205f5fc2a763c300e282ac5fc2a76362c2a762
+  java    040159000c616358efbfbd01c3a92061633ac2a730c2a75a62623062596361c2a7c3a9c2a75a61c3a9305f5a625fefbfbde282ac625a30205f5fc2a763efbfbd00e282ac5fc2a76362c2a762
+VEREDICTO 26 java=java.io.IOException: Bad compressed data format nosotros=OK  00040001a941017801636260666266505666629066526660646664605056666060665066526666000928332a33313132293331303332283332313083d431303233338230133303330323133333481123330313b33203933203332333b33213232388abacccc8cc00c24c20b394191998c0d63181ac6166525666666056666452666466626406d9aacc04b28d51999111641a488a196c3b3323933233131333c8146626464666262690431
+BYTES 3b
+  nuestro 09c2ff615f5a625f582e0b5f80e282acc2a75858592000
+  java    0defbfbdefbfbd615f5a625f582e0d5fefbfbde282acc2a75858592000
+BYTES 24
+  nuestro 000000058000000000050547a01f
+  java    00000005800000000005054700
+ESCRIBIR 2f java.lang.NullPointerException: Cannot invoke "net.minecraft.item.Item.isDamageable()" because the return value of "net.minecraft.item.ItemStack.getItem()" is null
+BYTES 33
+  nuestro 00000057b085800000000120013900085a58626358ff2030
+  java    00000057b0858000000001200139000a5a58626358efbfbd2030
+BYTES 23
+  nuestro 0000000000470bd957a01f00
+  java    0000000000470bd9570000
+BYTES 3e
+  nuestro 03e282ac03000401630ae282ac5f39392e39595a015a09ffa75a635939595f61
+  java    03e282ac03000401630ae282ac5f39392e39595a015a0defbfbdefbfbd5a635939595f61
+VEREDICTO 21 java=java.io.IOException: Bad compressed data format nosotros=OK  000000058000000001000000000000000c789c636018d900007f000001
+BYTES 24
+  nuestro 0000003b0005000000072400a01f
+  java    0000003b000500000007240000
+BYTES 04
+  nuestro 000000010012002335000d00271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+  java    000000010012002335000d00271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000
+BYTES 2d
+  nuestro 0201000265
+  java    0201000201
+ESCRIBIR 1c java.lang.NullPointerException: Cannot invoke "net.minecraft.item.Item.isDamageable()" because the return value of "net.minecraft.item.ItemStack.getItem()" is null
+BYTES 39
+  nuestro 7f3f0000003f000000
+  java    0f3f0000003f000000
+BYTES 33
+  nuestro 8000000080000080000102c3a900016111c3a96362ff592058612e622e01c3a96220
+  java    8000000080000080000102c3a900016113c3a96362efbfbd592058612e622e01c3a96220
+BYTES 1c
+  nuestro 7fffffffa8000105000100271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c68130000008233632e58c2a7e282ac623930632058c2a7595f6362622062e282ac20395fc2a72ec3a95f395f20585930e282ac5a20c2a76261638d39625fc3a96361c3a9592e39c2a7c2a72e582e63585fe282ac5f5a393958c2a72e5f30c2a7c2a75a39e282ac6339e282ac30c2a7c3a9e282ac58bcffff0c007f
+  java    7fffffffa8000105000100271f8b08000000000000ffe36260e060604c6460ce48ad646260cc6360650000c08f2c68130000008233632e58c2a7e282ac623930632058c2a7595f6362622062e282ac20395fc2a72ec3a95f395f20585930e282ac5a20c2a76261638d39625fc3a96361c3a9592e39c2a7c2a72e582e63585fe282ac5f5a393958c2a72e5f30c2a7c2a75a39e282ac6339e282ac30c2a7c3a9e282ac58bcffff0c007f
+BYTES 23
+  nuestro 000000000200000005a01f05
+  java    0000000002000000050005
+BYTES 10
+  nuestro 01093058615959c301583000000001000100010000000180000000
+  java    010b3058615959efbfbd01583000000001000100010000000180000000
+BYTES 29
+  nuestro 0a737465702e6772617380657e29287fffffff7fffffff3f80000032
+  java    0c737465702e67726173efbfbd657e29287fffffff7fffffff3f80000032
+BYTES 3c
+  nuestro 0ac2ff015a615a20c2a76301
+  java    0eefbfbdefbfbd015a615a20c2a76301
+VEREDICTO 30 java=OK nosotros=EXC gzip decompress failed 64001601a61de80e00271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f3c6813000000002313000f00271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c681300000001832e000400271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f2c6813000000ffff01142f0005ffff00af2e000100271f8b08000000000002ffe36260e060604c6460ce48ad64626
+BYTES 3d
+  nuestro 020a39ff632e2e62c3a9c3a9
+  java    020c39efbfbd632e2e62c3a9c3a9
+BYTES 29
+  nuestro 0a737465702e67726173800000000500000002000000023f00000000
+  java    0c737465702e67726173efbfbd0000000500000002000000023f00000000
+BYTES 3d
+  nuestro ff0b595f30e200acc2a75a622e
+  java    ff0f595f30efbfbd00efbfbdc2a75a622e
+BYTES 20
+  nuestro 800000000000000115676580657269632e6d6f76656d656e74537065657fc0810b4a80f28ab000030000000000000061000000000000001040b3e180d6bff06e0281534edb0ee034880000000000000001c0c34bde229dd8ba0000000000000000440000000000000000c0bae207a0b2a5ce00
+  java    8000000000000001176765efbfbd657269632e6d6f76656d656e74537065657fc0810b4a80f28ab000030000000000000061000000000000001040b3e180d6bff06e0281534edb0ee034880000000000000001c0c34bde229dd8ba0000000000000000440000000000000000c0bae207a0b2a5ce00
+BYTES 3c
+  nuestro 01ff01
+  java    03efbfbd01
+BYTES 2a
+  nuestro 0f626c6f806b637261636bff33355f343f000000ff8000003f80000000000000c371020e3f000000433c970c00000001
+  java    13626c6fefbfbd6b637261636befbfbd33355f343f000000ff8000003f80000000000000c371020e3f000000433c970c00000001
+BYTES 38
+  nuestro 0180007fff
+  java    03efbfbd007fff
+BYTES 28
+  nuestro 000000058000010084000000050000e0237f
+  java    000000058000010084000000050000e02301
+BYTES 39
+  nuestro 7f01dc47fb3f000000
+  java    0f01dc47fb3f000000
+ESCRIBIR 30 java.lang.NullPointerException: Cannot invoke "net.minecraft.item.Item.isDamageable()" because the return value of "net.minecraft.item.ItemStack.getItem()" is null
+VEREDICTO 22 java=OK nosotros=EXC Truncated multi-block payload 8000000000000000007f0000000861b40af282e78007
+BYTES 3f
+  nuestro 1b612ec2a720c2a72e7f58c3a963e282ac6239636259c3a9ff59c3a90000
+  java    1d612ec2a720c2a72e7f58c3a963e282ac6239636259c3a9efbfbd59c3a90000
+BYTES 20
+  nuestro 7fffffff000000041567656e657269632e6d6fff656d656e74537065656440aed17c808f1758000280000000008d0000da49cef523868f28c0bdc07f64b3a20501339d6497d727fee7f91166f0d184baa940b5c4257f431b9e011167656e657269632e6d61784865616c746840a00e908396f1980002a2ec2d4b5ab67b428000000000000000c09695f4684145a00000000000000000050000000000000002c0b4511391dbbfc0011567656e657269632e6d6f76656d656e74537065656440a914cb9bd60b8800037fffffffff
+  java    7fffffff000000041767656e657269632e6d6fefbfbd656d656e74537065656440aed17c808f1758000280000000008d0000da49cef523868f28c0bdc07f64b3a20501339d6497d727fee7f91166f0d184baa940b5c4257f431b9e011167656e657269632e6d61784865616c746840a00e908396f1980002a2ec2d4b5ab67b428000000000000000c09695f4684145a00000000000000000050000000000000002c0b4511391dbbfc0011567656e657269632e6d6f76656d656e74537065656440a914cb9bd60b8800037fffff
+BYTES 1c
+  nuestro 0000000091322e2e5959c3b52e2e583062617fa961625fe282ac39e282ac20c3a95a2059635839c2a75f30e282ac632e205f2e302e62625a7f
+  java    0000000091342e2e5959c3b52e2e583062617fefbfbd61625fe282ac39e282ac20c3a95a2059635839c2a75f30e282ac632e205f2e302e62625a7f
+BYTES 08
+  nuestro c088673243c4445040b17ed0d56a3994c0bdffea705d04ba000000003f0000ff7f
+  java    c088673243c4445040b17ed0d56a3994c0bdffea705d04ba000000003f0000ff01
+VEREDICTO 10 java=OK nosotros=EXC The received string length is longer than maximum allowed (17 > 13) 01116258c3a95961585fc2a739e9a96261c2a7000000020000ff690000000200000029
+BYTES 10
+  nuestro 01116258c3a95961585fc2a739e9a96261c2a7000000020000ff690000000200000029
+  java    01126258c3a95961585fc2a739efbfbd6261c2a7000000020000ff690000000200000029
+BYTES 28
+  nuestro 80000000000001050200000031000000017f
+  java    800000000000010502000000310000000101
+BYTES 3f
+  nuestro 02c3000000
+  java    04efbfbd000000
+VEREDICTO 04 java=OK nosotros=EXC gzip decompress failed 4bb47f4f000201803d000200271f8b08000000000002ffe36260e060604c6460ce48ad646260cc6360650000c08f7f6813000000
+BYTES 08
+  nuestro 406dc04f7c57b48040b08063b71c555cc07fc3c50cd7882c440d474a3f000000ff
+  java    406dc04f7c57b48040b08063b71c555cc07fc3c50cd7882c440d474a3f00000001
+BYTES 34
+  nuestro ffff80ff1600037f5566
+  java    ffff80ff0600037f5566
+VEREDICTO 1c java=OK nosotros=EXC Unknown metadata type 0000003c5d000000000101ffffff7f
+BYTES 0b
+  nuestro ffffffff5307
+  java    ffffffff0307
+BYTES 25
+  nuestro ffffffff0000000001000000010000000205
+  java    ffffff7f00000001000000010000000205
+BYTES 0b
+  nuestro ff80ffff0000
+  java    ff80ff7f00
+VEREDICTO 2f java=OK nosotros=EXC gzip decompress failed 7f7fff015f02000100271f8b0800000000000201e36260e060604c6460ce48ad646260cc6360650000c08f2c8013000000
+BYTES 25
+  nuestro 8289f8e800000000ff8000000080aa000000
+  java    8289f868000000ff8000000080aa000000
+VEREDICTO 0f java=OK nosotros=EXC Unknown metadata type 80015a000000010000000100ff00017f7f7f000100050c173900000e0fff000567c11a8c4008567f
+BYTES 34
+  nuestro ac0000033cb7c7
+  java    2c00033cb7c7
+BYTES 11
+  nuestro cde196b87f0000000500000002000001310005
+  java    cde196b80f0000000500000002000001310005
+BYTES 2c
+  nuestro ffffffff001200000005c000000180000000
+  java    ffffff7f1200000005c000000180000000
+VEREDICTO 3e java=OK nosotros=EXC The received string length is longer than maximum allowed (44 > 32) 00002ce282acc2a7583920e282acc2a72e5920635f59c3a92039305ac2a763c3a9c2a7395a61635fc2a7e5a75a5f62012e153020585ac3a958202e2e2e5fe282ac613062e282ac80000130c3a95f59303063615961306363392e5939633020e282ac635fe282ac583961c2a7633958585830c3a930585a61c3a958
+BYTES 2c
+  nuestro ac0080000000027fffff7f00000005
+  java    2c80000000027fffff7f00000005
+BYTES 11
+  nuestro ffffffff7f8000000000000001000000018000
+  java    ffffffff0f8000000000000001000000018000
+00: acepta 772, rechaza 159, veredicto distinto 0, bytes distintos 0
+01: acepta 738, rechaza 189, veredicto distinto 0, bytes distintos 205
+02: acepta 625, rechaza 303, veredicto distinto 122, bytes distintos 625
+03: acepta 727, rechaza 197, veredicto distinto 0, bytes distintos 0
+04: acepta 696, rechaza 230, veredicto distinto 8, bytes distintos 160
+05: acepta 758, rechaza 176, veredicto distinto 0, bytes distintos 0
+06: acepta 743, rechaza 185, veredicto distinto 0, bytes distintos 0
+07: acepta 729, rechaza 202, veredicto distinto 0, bytes distintos 277
+08: acepta 741, rechaza 187, veredicto distinto 0, bytes distintos 9
+09: acepta 812, rechaza 116, veredicto distinto 0, bytes distintos 0
+0a: acepta 743, rechaza 186, veredicto distinto 0, bytes distintos 0
+0b: acepta 686, rechaza 239, veredicto distinto 0, bytes distintos 5
+0c: acepta 568, rechaza 356, veredicto distinto 116, bytes distintos 0
+0d: acepta 762, rechaza 162, veredicto distinto 0, bytes distintos 0
+0e: acepta 740, rechaza 189, veredicto distinto 0, bytes distintos 0
+0f: acepta 716, rechaza 214, veredicto distinto 6, bytes distintos 0
+10: acepta 708, rechaza 220, veredicto distinto 1, bytes distintos 24
+11: acepta 729, rechaza 201, veredicto distinto 0, bytes distintos 2
+12: acepta 744, rechaza 185, veredicto distinto 0, bytes distintos 0
+13: acepta 738, rechaza 190, veredicto distinto 0, bytes distintos 0
+14: acepta 770, rechaza 157, veredicto distinto 0, bytes distintos 0
+15: acepta 776, rechaza 149, veredicto distinto 0, bytes distintos 0
+16: acepta 757, rechaza 171, veredicto distinto 0, bytes distintos 0
+17: acepta 764, rechaza 163, veredicto distinto 0, bytes distintos 0
+18: acepta 751, rechaza 175, veredicto distinto 0, bytes distintos 0
+19: acepta 763, rechaza 155, veredicto distinto 0, bytes distintos 0
+1a: acepta 768, rechaza 159, veredicto distinto 0, bytes distintos 0
+1b: acepta 771, rechaza 161, veredicto distinto 0, bytes distintos 0
+1c: acepta 698, rechaza 230, veredicto distinto 13, bytes distintos 58
+1d: acepta 750, rechaza 181, veredicto distinto 0, bytes distintos 0
+1e: acepta 761, rechaza 170, veredicto distinto 0, bytes distintos 0
+1f: acepta 756, rechaza 171, veredicto distinto 0, bytes distintos 0
+20: acepta 680, rechaza 241, veredicto distinto 0, bytes distintos 26
+21: acepta 301, rechaza 150, veredicto distinto 29, bytes distintos 0
+22: acepta 746, rechaza 178, veredicto distinto 12, bytes distintos 0
+23: acepta 736, rechaza 193, veredicto distinto 0, bytes distintos 77
+24: acepta 722, rechaza 203, veredicto distinto 0, bytes distintos 82
+25: acepta 709, rechaza 223, veredicto distinto 0, bytes distintos 3
+26: acepta 122, rechaza 83, veredicto distinto 31, bytes distintos 0
+27: acepta 726, rechaza 200, veredicto distinto 0, bytes distintos 0
+28: acepta 733, rechaza 193, veredicto distinto 0, bytes distintos 17
+29: acepta 699, rechaza 229, veredicto distinto 0, bytes distintos 51
+2a: acepta 739, rechaza 192, veredicto distinto 0, bytes distintos 33
+2b: acepta 749, rechaza 176, veredicto distinto 0, bytes distintos 0
+2c: acepta 714, rechaza 214, veredicto distinto 0, bytes distintos 2
+2d: acepta 726, rechaza 199, veredicto distinto 0, bytes distintos 49
+2e: acepta 770, rechaza 156, veredicto distinto 0, bytes distintos 0
+2f: acepta 690, rechaza 236, veredicto distinto 3, bytes distintos 156
+30: acepta 629, rechaza 304, veredicto distinto 13, bytes distintos 560
+31: acepta 738, rechaza 186, veredicto distinto 0, bytes distintos 0
+32: acepta 763, rechaza 162, veredicto distinto 0, bytes distintos 47
+33: acepta 653, rechaza 268, veredicto distinto 0, bytes distintos 59
+34: acepta 526, rechaza 199, veredicto distinto 0, bytes distintos 3
+35: acepta 621, rechaza 310, veredicto distinto 34, bytes distintos 621
+36: acepta 752, rechaza 174, veredicto distinto 0, bytes distintos 0
+37: acepta 673, rechaza 254, veredicto distinto 0, bytes distintos 577
+38: acepta 686, rechaza 240, veredicto distinto 0, bytes distintos 47
+39: acepta 759, rechaza 161, veredicto distinto 0, bytes distintos 25
+3a: acepta 688, rechaza 239, veredicto distinto 0, bytes distintos 84
+3b: acepta 672, rechaza 259, veredicto distinto 0, bytes distintos 56
+3c: acepta 655, rechaza 270, veredicto distinto 0, bytes distintos 45
+3d: acepta 678, rechaza 250, veredicto distinto 0, bytes distintos 55
+3e: acepta 710, rechaza 221, veredicto distinto 1, bytes distintos 48
+3f: acepta 662, rechaza 268, veredicto distinto 0, bytes distintos 24
+41: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+42: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+43: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+44: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+45: acepta 0, rechaza 9, veredicto distinto 0, bytes distintos 0
+46: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+47: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+48: acepta 0, rechaza 9, veredicto distinto 0, bytes distintos 0
+49: acepta 0, rechaza 8, veredicto distinto 0, bytes distintos 0
+4a: acepta 0, rechaza 8, veredicto distinto 0, bytes distintos 0
+4b: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+4c: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+4d: acepta 0, rechaza 9, veredicto distinto 0, bytes distintos 0
+4e: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+4f: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+50: acepta 0, rechaza 9, veredicto distinto 0, bytes distintos 0
+51: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+52: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+53: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+54: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+55: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+56: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+57: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+58: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+59: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+5a: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+5b: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+5c: acepta 0, rechaza 10, veredicto distinto 0, bytes distintos 0
+5d: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+5e: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+5f: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+60: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+61: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+62: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+63: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+64: acepta 0, rechaza 1, veredicto distinto 0, bytes distintos 0
+65: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+66: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+67: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+68: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+69: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+6a: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+6b: acepta 0, rechaza 8, veredicto distinto 0, bytes distintos 0
+6c: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+6d: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+6e: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+6f: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+70: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+71: acepta 0, rechaza 1, veredicto distinto 0, bytes distintos 0
+72: acepta 0, rechaza 11, veredicto distinto 0, bytes distintos 0
+73: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+74: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+75: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+76: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+77: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+78: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+79: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+7a: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+7b: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+7c: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+7d: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+7e: acepta 0, rechaza 8, veredicto distinto 0, bytes distintos 0
+7f: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+80: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+81: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+82: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+83: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+84: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+85: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+86: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+87: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+88: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+89: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+8a: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+8b: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+8c: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+8d: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+8e: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+8f: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+90: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+91: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+92: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+93: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+94: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+95: acepta 0, rechaza 10, veredicto distinto 0, bytes distintos 0
+96: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+97: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+98: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+99: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+9a: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+9b: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+9c: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+9d: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+9e: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+9f: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+a0: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+a1: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+a2: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+a3: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+a5: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+a6: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+a7: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+a8: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+a9: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+aa: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+ab: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+ac: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+ad: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+ae: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+af: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+b0: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+b1: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+b2: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+b3: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+b4: acepta 0, rechaza 8, veredicto distinto 0, bytes distintos 0
+b5: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+b6: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+b7: acepta 0, rechaza 9, veredicto distinto 0, bytes distintos 0
+b8: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+b9: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+ba: acepta 0, rechaza 7, veredicto distinto 0, bytes distintos 0
+bb: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+bc: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+bd: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+be: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+bf: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+c0: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+c1: acepta 0, rechaza 1, veredicto distinto 0, bytes distintos 0
+c2: acepta 0, rechaza 6, veredicto distinto 0, bytes distintos 0
+c3: acepta 0, rechaza 5, veredicto distinto 0, bytes distintos 0
+c4: acepta 0, rechaza 2, veredicto distinto 0, bytes distintos 0
+c5: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+c6: acepta 0, rechaza 1, veredicto distinto 0, bytes distintos 0
+c7: acepta 0, rechaza 3, veredicto distinto 0, bytes distintos 0
+c8: acepta 0, rechaza 4, veredicto distinto 0, bytes distintos 0
+1 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"Itext\"
+11 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"\u
+1 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"^?xt\"
+1 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"r?ext\"
+3 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"t\u
+4 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"te\u
+3 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"tex\u
+2 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"tex":"
+2 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"tex?":"
+1 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"tet":"
+5 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"te?t":"
+1 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"tgxt":"
+3 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"t?xt":"
+2 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"ext":"
+1 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"?\u
+4 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"?text\"
+1 solo Java rechaza 02: com.google.gson.JsonParseException: Don't know how to turn {"?t?xt\"
+74 solo Java rechaza 02: com.google.gson.JsonSyntaxException: com.google.gson.stream.Malforme
+2 solo Java rechaza 02: com.google.gson.JsonSyntaxException: java.io.EOFException: End of in
+20 solo Java rechaza 0c: java.lang.IllegalArgumentException: Invalid UUID string: 
+1 solo Java rechaza 0c: java.lang.IllegalArgumentException: Invalid UUID string: 2?
+5 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 0 in: " 
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 0 in: "
+4 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 0 in: "
+6 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 0 in: "?
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "000"
+4 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "0?00"
+2 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "1
+2 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "1?
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "400"
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "4
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "400"
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "4?0"
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "7
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "8 00"
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "800"
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 1 in: "b
+2 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 10 in: "
+4 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 11 in: "
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "00 0"
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "000"
+2 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "00?0"
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "12
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "40 0"
+3 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "40?0"
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "55?
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "64 
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "64
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "800"
+2 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "80?0"
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "93?
+1 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 2 in: "d3?
+15 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 3 in: "
+6 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 4 in: "
+7 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 5 in: "
+2 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 6 in: "
+4 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 7 in: "
+3 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 8 in: "
+2 solo Java rechaza 0c: java.lang.NumberFormatException: Error at index 9 in: "
+29 solo Java rechaza 21: java.io.IOException: Bad compressed data format
+31 solo Java rechaza 26: java.io.IOException: Bad compressed data format
+8 solo nosotros rechaza 04: gzip 
+6 solo nosotros rechaza 0f: Unknown met
+1 solo nosotros rechaza 10: The r
+11 solo nosotros rechaza 1c: Unknown met
+2 solo nosotros rechaza 1c: gzip 
+12 solo nosotros rechaza 22: Truncated multi-block payload
+3 solo nosotros rechaza 2f: gzip 
+13 solo nosotros rechaza 30: gzip 
+34 solo nosotros rechaza 35: gzip 
+1 solo nosotros rechaza 3e: The r
+TOTAL 58585 paquetes; veredicto distinto 389, bytes distintos 4112

@@ -1,0 +1,129 @@
+seed 999 biome 37 at 300,488: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 38 at 253,-390: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 39 at -104,-402: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 165 at 300,505: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 166 at -79,-414: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 167 at -452,-157: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 21 at -125,-414: biome cells differ 0, top y differs 0, columns differ (y<128) 1, blocks differ 1, columns above 127 in the first dump (skipped) 0    chunk -119,-121 x=1 z=11 y=28: 1:0 vs 0:0 (1 blocks) 
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 22 at -136,-410: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 149 at -114,-345: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 23 at -178,-227: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 32 at -42,-494: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 33 at 129,269: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 0 at 46,-511: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 24 at -498,-512: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 140 at -17,408: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 12 at -277,-505: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 29 at -196,-498: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 157 at 69,286: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 6 at 445,-503: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 134 at -337,472: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 2 at 382,-455: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 130 at -310,-164: biome cells differ 0, top y differs 0, columns differ (y<128) 1, blocks differ 1, columns above 127 in the first dump (skipped) 0    chunk -309,-307 x=0 z=2 y=42: 1:0 vs 0:0 (1 blocks) 
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 35 at 66,-504: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 163 at 171,-388: biome cells differ 0, top y differs 2672, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 2672  
+  x64 new: biome cells differ 0, top y differs 2672, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 2672  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 2672, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 2672  
+seed 999 biome 36 at -253,-130: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 3 at -313,-479: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 34 at -270,-466: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 131 at 191,-483: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 162 at -202,154: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 1 at 165,-474: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 129 at -162,-412: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 4 at 218,-499: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 132 at -16,-138: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 27 at -128,-512: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 155 at -419,-455: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 5 at -111,-509: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 30 at -333,-501: biome cells differ 0, top y differs 0, columns differ (y<128) 1, blocks differ 1, columns above 127 in the first dump (skipped) 0    chunk -333,-326 x=8 z=12 y=21: 1:0 vs 0:0 (1 blocks) 
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 158 at 28,498: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 16 at 446,74: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 25 at 326,-298: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 26 at 78,483: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 14 at 314,125: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+seed 999 biome 7 at -412,-252: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x64 new: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  
+  x86 new + sin/cos fix: biome cells differ 0, top y differs 0, columns differ (y<128) 0, blocks differ 0, columns above 127 in the first dump (skipped) 0  

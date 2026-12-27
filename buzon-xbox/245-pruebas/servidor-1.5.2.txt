@@ -1,0 +1,55 @@
+229 recipes
+27 achievements
+2026-12-26 21:21:47 [INFO] Starting minecraft server version 1.5.2
+2026-12-26 21:21:47 [INFO] Loading properties
+2026-12-26 21:21:47 [INFO] Default game type: CREATIVE
+2026-12-26 21:21:47 [INFO] Generating keypair
+2026-12-26 21:21:47 [INFO] Starting Minecraft server on 127.0.0.1:25622
+2026-12-26 21:21:47 [WARNING] **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+2026-12-26 21:21:47 [WARNING] The server will make no attempt to authenticate usernames. Beware.
+2026-12-26 21:21:47 [WARNING] While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+2026-12-26 21:21:47 [WARNING] To change this, set "online-mode" to "true" in the server.properties file.
+2026-12-26 21:21:47 [INFO] Preparing level "world"
+2026-12-26 21:21:47 [INFO] Preparing start region for level 0
+2026-12-26 21:21:48 [INFO] Done (0,529s)! For help, type "help" or "?"
+2026-12-26 21:21:48 [INFO] Starting remote control listener
+2026-12-26 21:21:48 [INFO] RCON running on 127.0.0.1:25632
+2026-12-26 21:21:49 [INFO] xeobox[/127.0.0.1:52070] logged in with entity id 19 at (-102.01424568624651, 5.623803805454381, 16.99675490080257)
+2026-12-26 21:21:53 [INFO] Opped xeobox
+2026-12-26 21:21:53 [INFO] Set the time to 6000
+2026-12-26 21:21:54 [INFO] Given Torch (ID 50) * 5 to xeobox
+2026-12-26 21:21:54 [INFO] Given Diamond Sword (ID 276) * 1 to xeobox
+2026-12-26 21:21:54 [INFO] Given 30 experience to xeobox
+2026-12-26 21:21:55 [INFO] Toggled downfall
+2026-12-26 21:21:55 [INFO] Toggled downfall
+2026-12-26 21:21:56 [INFO] [Server] hola
+2026-12-26 21:22:04 [INFO] <xeobox> hola
+java.net.SocketException: Connection reset
+	at java.net.SocketInputStream.read(SocketInputStream.java:210)
+	at java.net.SocketInputStream.read(SocketInputStream.java:141)
+	at java.io.FilterInputStream.read(FilterInputStream.java:133)
+	at asg.a(Unknown Source)
+	at asg.read(Unknown Source)
+	at java.io.FilterInputStream.read(FilterInputStream.java:83)
+	at ei.a(SourceFile:185)
+	at ci.i(SourceFile:250)
+	at ci.c(SourceFile:16)
+	at cj.run(SourceFile:94)
+2026-12-26 21:22:34 [INFO] xeobox lost connection: disconnect.genericReason
+2026-12-26 21:22:34 [INFO] Stopping the server
+2026-12-26 21:22:34 [INFO] Stopping server
+2026-12-26 21:22:34 [INFO] Saving players
+java.net.SocketException: socket closed
+	at java.net.DualStackPlainSocketImpl.accept0(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketAccept(DualStackPlainSocketImpl.java:131)
+	at java.net.AbstractPlainSocketImpl.accept(AbstractPlainSocketImpl.java:409)
+	at java.net.PlainSocketImpl.accept(PlainSocketImpl.java:199)
+	at java.net.ServerSocket.implAccept(ServerSocket.java:560)
+	at java.net.ServerSocket.accept(ServerSocket.java:528)
+	at if.run(SourceFile:61)
+2026-12-26 21:22:34 [INFO] Saving worlds
+2026-12-26 21:22:34 [INFO] Closing listening thread
+2026-12-26 21:22:34 [INFO] Saving chunks for level 'world'/Overworld
+2026-12-26 21:22:34 [INFO] Saving chunks for level 'world'/Nether
+2026-12-26 21:22:34 [INFO] Saving chunks for level 'world'/The End
+2026-12-26 21:22:34 [INFO] Stopping server

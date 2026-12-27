@@ -1,0 +1,17 @@
+chunks 4361 bloques distintos 0 luz/altura distinta 0 sin pareja 49; populates 3444 con RNG distinto 0
+  gen.base         10.73 ->    3.21 ms
+  gen.carve         3.51 ->    3.17 ms
+  gen.structs       0.41 ->    0.39 ms
+  gen.build         1.69 ->    1.55 ms
+  gen.skylight      0.40 ->    0.39 ms
+  pop.structs       1.88 ->    1.85 ms
+  pop.lakes         0.31 ->    0.26 ms
+  pop.dungeons      0.18 ->    0.14 ms
+  pop.decorate     18.26 ->   11.99 ms
+  pop.animals       0.09 ->    0.08 ms
+  pop.snow          1.02 ->    0.90 ms
+  dec.ores         12.29 ->    7.55 ms
+  dec.sand          0.19 ->    0.17 ms
+  dec.trees         2.87 ->    2.14 ms
+  dec.plants        0.91 ->    0.69 ms
+  dec.springs       1.42 ->    1.00 ms

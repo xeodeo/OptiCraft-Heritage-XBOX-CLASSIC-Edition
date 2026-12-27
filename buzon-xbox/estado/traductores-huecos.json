@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "area": "Multijugador",
+ "nombre": "Servidores 1.8 a 1.12.1: cosas que no se muestran",
+ "ref": "245",
+ "orden": 3,
+ "nota": "Servidores 1.8: faltan cambio de modo de juego, lluvia, rayos, marcador y mapas. Servidores 1.9 a 1.12.1: faltan sonidos, partículas, explosiones, experiencia, efectos y marcador. Va después del protocolo propio.",
+ "estado": "falta"
+}

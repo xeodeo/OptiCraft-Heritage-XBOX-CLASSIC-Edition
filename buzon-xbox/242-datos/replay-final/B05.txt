@@ -1,0 +1,132 @@
+seed 7, 443 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+  4292 11 -8167  console 11:12  java 11:10
+  4292 12 -8169  console 0:0  java 11:4
+  4293 12 -8169  console 0:0  java 11:2
+  4294 12 -8169  console 0:0  java 11:10
+  4296 13 -8176  console 9:6  java 9:4
+  4296 13 -8175  console 9:7  java 9:5
+  4296 13 -8174  console 0:0  java 9:6
+  4294 13 -8169  console 0:0  java 11:2
+  4292 31 -8163  console 1:0  java 0:0
+  dump 268 -511: 9 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 11:10 x1
+    console 0:0 java 11:2 x2
+    console 0:0 java 11:4 x1
+    console 0:0 java 9:6 x1
+    console 11:12 java 11:10 x1
+    console 1:0 java 0:0 x1
+    console 9:6 java 9:4 x1
+    console 9:7 java 9:5 x1
+chunk 268 -511 (4:Forest) sections differ: 0 1 
+  dump 267 -510: 0 blocks differ (+0 plant/air), 0 rows lost
+  4263 32 -8134  console 0:0  java 9:7
+  4263 32 -8133  console 0:0  java 9:6
+  4263 32 -8132  console 9:7  java 9:5
+  4263 32 -8131  console 9:6  java 9:4
+  4263 32 -8130  console 9:5  java 9:3
+  dump 266 -509: 5 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:6 x1
+    console 0:0 java 9:7 x1
+    console 9:5 java 9:3 x1
+    console 9:6 java 9:4 x1
+    console 9:7 java 9:5 x1
+chunk 266 -509 (4:Forest) sections differ: 2 
+  dump 265 -508: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 266 -508 (4:Forest) sections differ: 0 
+chunk 268 -508 (4:Forest) sections differ: 0 
+  dump 269 -508: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 268 -507: 0 blocks differ (+0 plant/air), 0 rows lost
+  956 49 -2989  console 9:6  java 9:4
+  957 49 -2989  console 9:7  java 9:3
+  dump 59 -187: 2 blocks differ (+0 plant/air), 0 rows lost
+    console 9:6 java 9:4 x1
+    console 9:7 java 9:3 x1
+chunk 59 -187 (132:Flower Forest) sections differ: 3 
+chunk 61 -187 (132:Flower Forest) sections differ: 1 2 
+  943 16 -2966  console 9:3  java 9:1
+  943 16 -2965  console 9:2  java 9:9
+  dump 58 -186: 2 blocks differ (+0 plant/air), 0 rows lost
+    console 9:2 java 9:9 x1
+    console 9:3 java 9:1 x1
+chunk 58 -186 (132:Flower Forest) sections differ: 1 
+  dump 57 -185: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 61 -185: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 60 -184: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 59 -183: 0 blocks differ (+0 plant/air), 0 rows lost
+  6942 10 -8174  console 11:0  java 49:0
+  6943 10 -8174  console 11:0  java 49:0
+  6941 10 -8173  console 11:0  java 49:0
+  6942 10 -8173  console 11:0  java 49:0
+  6943 10 -8173  console 11:0  java 49:0
+  6940 10 -8172  console 11:0  java 49:0
+  6941 10 -8172  console 11:0  java 49:0
+  6942 10 -8172  console 11:0  java 49:0
+  6943 10 -8172  console 11:0  java 49:0
+  6941 10 -8171  console 11:0  java 49:0
+  6942 10 -8171  console 11:0  java 49:0
+  6943 10 -8171  console 11:0  java 49:0
+  6943 11 -8175  console 0:0  java 9:7
+  6942 11 -8174  console 0:0  java 9:7
+  6943 11 -8174  console 0:0  java 9:6
+  6941 11 -8173  console 0:0  java 9:7
+  6942 11 -8173  console 0:0  java 9:6
+  6943 11 -8173  console 0:0  java 9:5
+  6940 11 -8172  console 0:0  java 9:7
+  6941 11 -8172  console 0:0  java 9:6
+  6942 11 -8172  console 0:0  java 9:5
+  6943 11 -8172  console 0:0  java 9:4
+  6941 11 -8171  console 0:0  java 9:5
+  6942 11 -8171  console 0:0  java 9:4
+  6943 11 -8171  console 0:0  java 9:3
+  dump 433 -511: 25 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:3 x1
+    console 0:0 java 9:4 x2
+    console 0:0 java 9:5 x3
+    console 0:0 java 9:6 x3
+    console 0:0 java 9:7 x4
+    console 11:0 java 49:0 x12
+chunk 433 -511 (27:Birch Forest) sections differ: 0 
+chunk 434 -511 (27:Birch Forest) sections differ: 0 
+chunk 433 -509 (27:Birch Forest) sections differ: 2 
+chunk 436 -509 (27:Birch Forest) sections differ: 1 
+chunk 433 -507 (27:Birch Forest) sections differ: 4 
+chunk 434 -507 (27:Birch Forest) sections differ: 1 
+chunk 425 472 (155:Birch Forest M) sections differ: 1 
+chunk 426 473 (155:Birch Forest M) sections differ: 0 
+chunk 427 473 (155:Birch Forest M) sections differ: 1 2 
+chunk 425 474 (155:Birch Forest M) sections differ: 3 
+chunk 426 474 (155:Birch Forest M) sections differ: 1 
+chunk 427 474 (155:Birch Forest M) sections differ: 1 2 
+chunk -300 -505 (5:Taiga) sections differ: 1 
+chunk -297 -502 (5:Taiga) sections differ: 4 
+chunk -300 -501 (5:Taiga) sections differ: 3 
+chunk -14 -441 (30:Cold Taiga) sections differ: 2 
+chunk -13 -441 (30:Cold Taiga) sections differ: 2 
+chunk -14 -440 (30:Cold Taiga) sections differ: 2 
+chunk -13 -440 (30:Cold Taiga) sections differ: 1 
+chunk -14 -439 (30:Cold Taiga) sections differ: 1 
+chunk -13 -439 (30:Cold Taiga) sections differ: 1 3 
+chunk -12 -439 (30:Cold Taiga) sections differ: 3 
+chunk -13 -438 (30:Cold Taiga) sections differ: 1 2 
+chunk -11 -438 (30:Cold Taiga) sections differ: 3 
+chunk 2 1 (6:Swampland) sections differ: 2 3 
+chunk -1 2 (6:Swampland) sections differ: 0 3 
+rng differs in populate -3 2 (biome 6) from stage decoration
+chunk -2 2 (6:Swampland) sections differ: 0 1 2 
+chunk 0 2 (6:Swampland) sections differ: 1 
+chunk -3 2 (6:Swampland) sections differ: 0 1 
+chunk -1 3 (6:Swampland) sections differ: 0 
+chunk -2 -1 (3:Extreme Hills) sections differ: 1 
+262 populates, 1 with an RNG desync, 181 chunks compared, 143 identical
+bad per section (y/16): [10, 18, 11, 8, 2, 0, 0, 0]
+  132:Flower Forest: 3 of 25 differ
+  155:Birch Forest M: 6 of 25 differ
+  27:Birch Forest: 6 of 30 differ
+  30:Cold Taiga: 9 of 25 differ
+  3:Extreme Hills: 1 of 2 differ
+  4:Forest: 4 of 25 differ
+  5:Taiga: 3 of 25 differ
+  6:Swampland: 6 of 24 differ

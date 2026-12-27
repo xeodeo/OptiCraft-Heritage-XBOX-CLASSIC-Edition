@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "area": "Gráficos",
+ "nombre": "1.7.10: opción Shaders, luz de colores",
+ "nota": "EN LA XBOX. En cuevas y atardecer se ve muy bien (usuario). Falta comparar los fps con la opción apagada y encendida (Vídeo > Detalles > Shaders).",
+ "ref": "241 (7e43498a)",
+ "orden": 1
+}

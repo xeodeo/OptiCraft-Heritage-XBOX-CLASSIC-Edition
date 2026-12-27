@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "probado",
+ "area": "Rendimiento",
+ "nombre": "1.7.10: generación más rápida sin cambiar ni un bloque",
+ "nota": "En la Xbox: 175 ms por chunk, antes 318 (mitad de los chunks por debajo). Usuario: impresionante, va hermoso. 0 bloques distintos. Queda la decoración: 26 ms de media cuando va lenta, picos de 64, y es lo que aún baja los fps al explorar.",
+ "ref": "242 (62e92cd6)",
+ "orden": 6
+}

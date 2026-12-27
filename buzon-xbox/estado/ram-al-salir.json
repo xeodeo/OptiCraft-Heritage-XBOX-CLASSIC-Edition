@@ -1,0 +1,9 @@
+{
+ "version": "ambas",
+ "estado": "por_probar",
+ "area": "Memoria",
+ "nombre": "Al salir del mundo quedaban sus texturas en memoria (1.6.4, 1.5.2, 1.2.5)",
+ "nota": "EN LA XBOX en 1.7.10, 1.6.4, 1.5.2 y 1.2.5. Probar: tres mundos seguidos sin reiniciar y que mobs, inventario y cielo se vean bien. Falta en 1.6.4 el otro arreglo de memoria (en marcha) y mirar PS2.",
+ "ref": "239",
+ "orden": 1
+}

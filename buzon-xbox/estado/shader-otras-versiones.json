@@ -1,0 +1,9 @@
+{
+ "version": "ambas",
+ "estado": "falta",
+ "area": "Gráficos",
+ "nombre": "Shaders en 1.6.4, 1.5.2 y 1.2.5 (Xbox)",
+ "nota": "Pedido por el usuario el 26-12. Se porta cuando la 1.7.10 quede a su gusto. PS2 necesita otra forma: hornea la luz en los vértices.",
+ "ref": "241",
+ "orden": 8
+}

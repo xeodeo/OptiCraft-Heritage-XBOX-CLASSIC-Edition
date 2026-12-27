@@ -1,0 +1,33 @@
+182 recipes
+27 achievements
+2026-12-26 22:21:08 [INFO] Starting minecraft server version 1.2.5
+2026-12-26 22:21:08 [INFO] Loading properties
+2026-12-26 22:21:08 [INFO] Starting Minecraft server on 127.0.0.1:25621
+2026-12-26 22:21:08 [WARNING] **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+2026-12-26 22:21:08 [WARNING] The server will make no attempt to authenticate usernames. Beware.
+2026-12-26 22:21:08 [WARNING] While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+2026-12-26 22:21:08 [WARNING] To change this, set "online-mode" to "true" in the server.settings file.
+2026-12-26 22:21:08 [INFO] Preparing level "world"
+2026-12-26 22:21:08 [INFO] Default game type: 0
+2026-12-26 22:21:08 [INFO] Preparing start region for level 0
+2026-12-26 22:21:08 [INFO] Done (0,319s)! For help, type "help" or "?"
+2026-12-26 22:21:33 [INFO] Player [/127.0.0.1:57364] logged in with entity id 335 at (3.5, 92.0, -3.5)
+2026-12-26 22:21:46 [INFO] CONSOLE: Opping Player
+2026-12-26 22:21:46 [INFO] CONSOLE: Set time to 6000
+2026-12-26 22:21:46 [INFO] CONSOLE: Player already has game mode 1
+2026-12-26 22:21:46 [INFO] CONSOLE: Giving Player some 50
+java.net.SocketException: Connection reset
+	at java.net.SocketInputStream.read(SocketInputStream.java:210)
+	at java.net.SocketInputStream.read(SocketInputStream.java:141)
+	at java.net.SocketInputStream.read(SocketInputStream.java:224)
+	at java.io.FilterInputStream.read(FilterInputStream.java:83)
+	at lx.a(SourceFile:145)
+	at qq.h(SourceFile:189)
+	at qq.c(SourceFile:9)
+	at zt.run(SourceFile:76)
+2026-12-26 22:22:50 [INFO] Player lost connection: disconnect.genericReason
+2026-12-26 22:22:51 [INFO] CONSOLE: Stopping the server..
+2026-12-26 22:22:51 [INFO] Stopping server
+2026-12-26 22:22:51 [INFO] Saving chunks
+2026-12-26 22:22:51 [INFO] Saving chunks
+2026-12-26 22:22:51 [INFO] Saving chunks

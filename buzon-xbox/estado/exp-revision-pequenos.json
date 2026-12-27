@@ -1,0 +1,9 @@
+{
+ "version": "todas",
+ "estado": "falta",
+ "area": "Rendimiento",
+ "nombre": "Riesgos pequeños de la exp (revisión 236)",
+ "nota": "1.2.5 sin la guarda de un guardado por tick; 1.5.2/1.6.4 sin radio residente del End 6; cola vieja tras tp. Sin fallos vistos; arreglar si se aprueba.",
+ "ref": "236",
+ "orden": 20
+}

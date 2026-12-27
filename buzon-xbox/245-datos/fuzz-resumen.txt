@@ -1,0 +1,9 @@
+107 lineas 71394 distintas 8
+108 lineas 71547 distintas 6
+109 lineas 71467 distintas 10
+110 lineas 71346 distintas 12
+210 lineas 71472 distintas 10
+315 lineas 71273 distintas 12
+316 lineas 71212 distintas 11
+335 lineas 71456 distintas 11
+338 lineas 71532 distintas 14 (completa, con la ronda 56163 que antes colgaba)

@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "area": "Memoria",
+ "nombre": "1.7.10: código de los servidores solo en memoria al jugar online",
+ "nota": "EN LA XBOX. Libera 388 KB en el menú (xemu); dentro del mundo se calculan unos 330 KB, sin medida limpia. Probado en xemu con un servidor 1.6.4 propio, saliendo con pings a medias y con la carga fallando a propósito. Probar en consola: entrar y salir de un servidor 1.7.10 y de uno moderno, y luego jugar solo.",
+ "ref": "244",
+ "orden": 3
+}

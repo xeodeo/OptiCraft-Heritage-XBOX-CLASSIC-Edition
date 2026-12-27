@@ -1,0 +1,10 @@
+{
+ "version": "ambas",
+ "estado": "por_probar",
+ "area": "Render",
+ "nombre": "Rayas blancas entre bloques al caminar (ladrillo del Nether)",
+ "nota": "EN LA XBOX en 1.7.10, 1.6.4, 1.5.2 y 1.2.5. Probar: caminar sobre ladrillo del Nether y ver que no salen rayas claras.",
+ "ref": "246",
+ "orden": 1,
+ "estado_164": "por_probar"
+}

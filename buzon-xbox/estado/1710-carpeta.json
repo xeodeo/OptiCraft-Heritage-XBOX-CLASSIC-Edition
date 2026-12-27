@@ -1,1 +1,9 @@
-{"version": "1.7.10", "estado": "falta", "area": "Plataformas", "nombre": "1.7.10: carpeta propia, partidas propias y entrada en el lanzador", "nota": "Como la 1.6.4: title id y partidas separadas, carpeta OptiCraft\\1.7.10 en el lanzador y en la Xbox. Servidores 1.7 (protocolo Netty) = proyecto aparte.", "ref": "227", "orden": 2}
+{
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "area": "Plataformas",
+ "nombre": "1.7.10: carpeta propia, partidas propias y entrada en el lanzador",
+ "nota": "Carpeta OptiCraft\\1.7.10 en lanzador y Xbox (title id 0xFFFF4F47, partidas propias). Probar que el lanzador la muestre y que arranque. Servidores 1.7 (Netty) = proyecto aparte.",
+ "ref": "227",
+ "orden": 2
+}

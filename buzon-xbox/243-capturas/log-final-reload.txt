@@ -1,0 +1,409 @@
+[MC][I][xbox] crash log installed (main thread 12)
+[MC][I][xbox] D: -> \Device\CdRom0 (status 00000000)
+[MC][I][xbox] BUILD 1.7.10 26-12 16:00 a4588666
+[MC][I][xbox] writable root T:, debug.log disabled, build Dec 26 2026 13:57:42
+[MC][I][xbox] cpu: cpuid_sse2=0 isa=0->0 sse2_math=0 mxcsr=1f80->1f80
+[MC][I][xbox.selftest] step fpu cw=027f sw=0000
+[MC][I][xbox.selftest] step int ok (42); next %.0f 0.0
+[MC][I][xbox.selftest] step zero ok (0); next controlfp
+[MC][I][xbox.selftest] step controlfp ok (0009001f); next fegetenv
+[MC][I][xbox.selftest] step fegetenv ok; next feholdexcept
+[MC][I][xbox.selftest] step feholdexcept ok; next fesetenv
+[MC][I][xbox.selftest] step fesetenv ok; next log10
+[MC][I][xbox.selftest] step log10 ok (301); next ceil
+[MC][I][xbox.selftest] step ceil ok (1); next %.0f 2.0
+[MC][I][xbox.selftest] step two ok (2); next %.3f 1.5
+[MC][I][xbox.selftest] snprintf(%.3f,1.5) ret=5 chars=49,46,53,48,48
+[MC][I][xbox.selftest] PASS Random(42).nextInt got=-1170105035 expected=-1170105035
+[MC][I][xbox.selftest] PASS Random(42).nextDouble got=0.72756368003286809 expected=0.72756368003286809
+[MC][I][xbox.selftest] PASS Random(0).nextLong got=-4.9627684656763822e+18 expected=-4.9627684656763822e+18
+[MC][I][xbox.selftest] PASS int64 mul got=3.1129510725363425e+18 expected=3.1129510725363425e+18
+[MC][I][xbox.selftest] PASS int64 mask48 got=119305093197809 expected=119305093197809
+[MC][I][xbox.selftest] PASS int64 sar got=-4 expected=-4
+[MC][I][xbox.selftest] PASS floor_double(-1.5) got=-2 expected=-2
+[MC][I][xbox.selftest] PASS floor_double(2.7) got=2 expected=2
+[MC][I][xbox.selftest] PASS (int)-2.7 got=-2 expected=-2
+[MC][I][xbox.selftest] PASS (int)1e10 saturates java-style got=10000000000 expected=10000000000
+[MC][I][xbox.selftest] PASS sqrt(2) got=1.4142135623730951 expected=1.4142135623730951
+[MC][I][xbox.selftest] PASS 1/3*3 got=1 expected=1
+[MC][I][xbox.selftest] PASS sin(0.5) got=0.47942553860420301 expected=0.47942553860420301
+[MC][I][xbox.selftest] PASS atan2(1,0.5) got=1.1071487177940904 expected=1.1071487177940904
+[MC][I][xbox.selftest] PASS MathHelper::sin(1) got=0.84145140647888184 expected=0.8414709848078965
+[MC][I][xbox.selftest] PASS MathHelper::sqrt_double(16) got=4 expected=4
+[MC][I][xbox.selftest] done: 0 failure(s)
+[MC][I][xbox] main() entered
+[MC][I][xbox] initializing display...
+[MC][I][xbox] video: image asks 720p=0, dashboard flags=00000009 -> 640x480
+[MC][I][xbox] CreateDevice hr=00000000 device=0064F270 video=00000009
+[MC][I][xbox] display ready
+[MC][I][xbox] handing off to Minecraft::start()
+[MC][I][client.boot] [CLIENT] ctor: static init begin
+[MC][I][assets] [pak] no D:/assets.pak; reading loose files
+[MC][I][recipe] 1096 recipes
+[MC][I][game] 33 achievements
+[MC][I][client.boot] [CLIENT] ctor: static init done, allocating subsystems
+[MC][I][client.boot] [CLIENT] ctor: done
+[MC][I][client.boot] [CLIENT] run() begin
+[MC][I][client.boot] [CLIENT] startGame begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir ready: T:/.minecraft
+[MC][I][client.boot] [CLIENT] SaveConverter begin
+[MC][I][client.boot] [CLIENT] SaveConverter ready
+[MC][I][client.boot] [CLIENT] GameSettings begin
+[MC][I][client.boot] [CLIENT] GameSettings ready
+[MC][I][client.boot] [CLIENT] TexturePackList begin
+[MC][I][client.boot] [CLIENT] TexturePackList ready
+[MC][I][client.boot] [CLIENT] RenderEngine begin
+[MC][I][client.boot] [CLIENT] RenderEngine ready
+[MC][I][client.boot] [CLIENT] FontRenderer begin
+[MC][I][client.boot] [CLIENT] FontRenderer ready
+[MC][I][client.boot] [CLIENT] Colorizers begin
+[MC][I][client.boot] [CLIENT] Colorizers ready
+[MC][I][client.boot] [CLIENT] render helpers begin
+[MC][I][client.boot] [CLIENT] render helpers ready
+[MC][I][client.boot] [CLIENT] sound settings begin
+[MC][I][audio] DirectSound ready (16 voices, stream ok, stereo)
+[MC][I][client.boot] [CLIENT] sound settings ready
+[MC][I][client.boot] [CLIENT] startup presentation begin
+[MC][I][client.startup] logo begin: /legacy/logo1.png tex=6
+[MC][I][xbox.fpu] frame=1 cw=027f sw=0100 tag=ffff double53=1 freeKB=40560
+[MC][I][xbox.tex] id=6 640x480 storage=1024x512 cpuKB=0 totalKB=2048 dynamic=0
+[MC][I][xbox.mem] lists=0 (0KB) vbPools=0 textures=6 (2305KB)
+[MC][I][audio] startup music D:/data/resources/music/calm1.ogg (menu songs=0 game=0 creative=0 nether=0 end=0)
+[MC][I][client.startup] logo done: /legacy/logo1.png frames=241
+[MC][I][client.startup] logo begin: /legacy/logo2.png tex=7
+[MC][I][xbox.fpu] frame=301 cw=027f sw=0100 tag=ffff double53=1 freeKB=40300
+[MC][I][xbox.mem] lists=0 (0KB) vbPools=0 textures=6 (2305KB)
+[MC][I][xbox.terrain] per frame: visibility=0.00ms sort=0.00ms select=0.00ms submit=0.00ms
+[MC][I][xbox.mesh] per frame: queue=0 steps=0 (0.00ms) | sections published in 5.0s: 0 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.00ms setTransform=0.00ms textureStage=0.01ms
+[MC][I][xbox.tex] uploads per s=1.4 (partial 0.0) | per frame lock=0.00ms swizzle=0.01ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.00ms) upDraws=1 upVerts=5 viewSets=0
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.00ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00] publish=0.00ms frameGen=0.00ms
+[MC][I][xbox.perf] fps=89.4 frame=11.2ms present=16.3ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+[MC][I][xbox.perf] loop per frame: ticks=0.0ms (0.0 tps) lighting=0.0ms render=0.0ms display=0.0ms
+[MC][I][xbox.perf] world per frame: entities=0.0ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][client.startup] logo done: /legacy/logo2.png frames=243
+[MC][I][client.startup] logo begin: /legacy/logo3.png tex=8
+[MC][I][xbox.fpu] frame=601 cw=027f sw=0100 tag=ffff double53=1 freeKB=40300
+[MC][I][xbox.mem] lists=0 (0KB) vbPools=0 textures=6 (2305KB)
+[MC][I][client.startup] logo done: /legacy/logo3.png frames=243
+[MC][I][client.boot] [CLIENT] startup presentation done
+[MC][I][client.boot] [CLIENT] render capabilities ready
+[MC][I][client.boot] [CLIENT] texture FX begin
+[MC][I][client.boot] [CLIENT] texture FX core ready
+[MC][I][client.boot] [CLIENT] texture FX ready
+[MC][I][client.boot] [CLIENT] RenderGlobal begin
+[MC][I][xbox.render] compact vertex shaders ready/ready
+[MC][I][client.boot] [CLIENT] RenderGlobal ready
+[MC][W][audio] music D:/data/resources/newmusic/falorito.ogg is not Vorbis, skipped
+[MC][I][audio] resource scan: 1103 files under D:/data/resources (sfx=779 music=12 streaming=13)
+[MC][I][client.boot] [CLIENT] IngameGUI begin
+[MC][I][client.boot] [CLIENT] IngameGUI ready
+[MC][I][client.boot] [CLIENT] ModManager init begin
+[MC][I][mods] Rei & Xaero Minimap initialized (enabled=0, mem=0 KB)
+[MC][I][mods] ChocoCraft 4.1.5 items, blocks & recipes registered (blocks=210..212, items=2156..2177)
+[MC][I][mods] ModManager initialized with 11 mods.
+[MC][I][client.boot] [CLIENT] ModManager init ready
+[MC][I][client.boot] [CLIENT] displayGuiScreen begin
+[MC][I][gui] screen -> class GuiMainMenu
+[MC][I][client.boot] [CLIENT] startGame end currentScreen=01034060
+[MC][I][xbox.spike] frame=54ms ticks=52.7ms(2) world=23.6ms {dynTex=23.4 mouseOver=0.2 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=0.9ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=161.8{bg=0.0 items=0.0 fg=0.0} publish=0.0 frameGen=0.0] display=0.0ms
+[MC][I][xbox.spike] frame=56ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=31.7ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=31.5{bg=0.0 items=0.0 fg=0.0} publish=0.0 frameGen=0.0] display=24.4ms
+[MC][I][xbox.spike] frame=55ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.6ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.5{bg=0.0 items=0.0 fg=0.0} publish=0.0 frameGen=0.0] display=26.4ms
+[MC][I][xbox.spike] frame=56ms ticks=0.1ms(1) world=0.0ms {dynTex=0.0 mouseOver=0.0 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=29.0ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.9{bg=0.0 items=0.0 fg=0.0} publish=0.0 frameGen=0.0] display=26.6ms
+[MC][I][xbox.terrain] per frame: visibility=0.00ms sort=0.00ms select=0.00ms submit=0.00ms
+[MC][I][xbox.mesh] per frame: queue=0 steps=0 (0.00ms) | sections published in 5.0s: 0 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.00ms setTransform=0.00ms textureStage=0.07ms
+[MC][I][xbox.tex] uploads per s=1.6 (partial 0.0) | per frame lock=0.00ms swizzle=0.01ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.00ms) upDraws=18 upVerts=423 viewSets=0
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.00ms screen=1.60ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00] publish=0.00ms frameGen=0.00ms
+[MC][I][xbox.perf] fps=87.9 frame=11.4ms present=14.9ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+[MC][I][xbox.perf] loop per frame: ticks=0.1ms (10.0 tps) lighting=0.0ms render=1.7ms display=4.6ms
+[MC][I][xbox.perf] world per frame: entities=0.1ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.fpu] frame=901 cw=027f sw=0100 tag=ffff double53=1 freeKB=34932
+[MC][I][xbox.tex] id=9 1230x216 storage=2048x256 cpuKB=0 totalKB=2048 dynamic=0
+[MC][I][xbox.tex] id=10 995x312 storage=1024x512 cpuKB=0 totalKB=2048 dynamic=0
+[MC][I][xbox.tex] id=11 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=12 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=13 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=14 256x256 storage=256x256 cpuKB=256 totalKB=512 dynamic=1
+[MC][I][xbox.tex] id=15 256x256 storage=256x256 cpuKB=256 totalKB=512 dynamic=1
+[MC][I][xbox.mem] lists=3 (42KB) vbPools=0 textures=12 (6145KB)
+[MC][I][hud] save icon textures preloaded in 2.5ms
+[MC][I][ctm] stained glass CTM texture 21
+[MC][I][struct] data/Mineshaft.dat: 4 saved starts
+[MC][W][struct] data/Mineshaft.dat: saved start [-10,23] does not match the seed, kept the rebuilt one
+[MC][I][genpub] pub -18 15 populated=1
+[MC][I][genpub] pub -18 16 populated=1
+[MC][I][genpub] pub -18 17 populated=1
+[MC][I][genpub] pub -18 18 populated=1
+[MC][I][genpub] pub -18 19 populated=1
+[MC][I][genpub] pub -17 15 populated=1
+[MC][I][genpub] pub -17 16 populated=1
+[MC][I][genpub] pub -17 17 populated=1
+[MC][I][genpub] pub -17 18 populated=1
+[MC][I][genpub] pub -17 19 populated=1
+[MC][I][genpub] pub -16 15 populated=1
+[MC][I][genpub] pub -16 16 populated=1
+[MC][I][genpub] pub -16 17 populated=1
+[MC][I][genpub] pub -16 18 populated=1
+[MC][I][genpub] pub -16 19 populated=1
+[MC][I][genpub] pub -15 15 populated=1
+[MC][I][genpub] pub -15 16 populated=1
+[MC][I][genpub] pub -15 17 populated=1
+[MC][I][genpub] pub -15 18 populated=1
+[MC][I][genpub] pub -15 19 populated=1
+[MC][I][genpub] pub -14 15 populated=1
+[MC][I][genpub] pub -14 16 populated=1
+[MC][I][genpub] pub -14 17 populated=1
+[MC][I][genpub] pub -14 18 populated=1
+[MC][I][genpub] pub -14 19 populated=1
+[MC][I][struct] data/Village.dat: 1 saved starts
+[MC][I][genpub] pub -16 54 populated=1
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][genpub] pub -20 50 populated=1
+[MC][I][hash243] reload -20 50 57c48ecb 00000000 populated=1
+[MC][I][genpub] pub -20 51 populated=1
+[MC][I][hash243] reload -20 51 17142afd 00000000 populated=1
+[MC][I][genpub] pub -20 52 populated=1
+[MC][I][hash243] reload -20 52 7de0e116 00000000 populated=1
+[MC][I][genpub] pub -20 53 populated=1
+[MC][I][hash243] reload -20 53 85932ff6 00000000 populated=1
+[MC][I][genpub] pub -20 54 populated=1
+[MC][I][hash243] reload -20 54 49c3839e 00000000 populated=1
+[MC][I][genpub] pub -20 55 populated=1
+[MC][I][hash243] reload -20 55 4d2d6be6 00000000 populated=1
+[MC][I][genpub] pub -20 56 populated=1
+[MC][I][hash243] reload -20 56 29e9c757 00000000 populated=1
+[MC][I][genpub] pub -20 57 populated=1
+[MC][I][hash243] reload -20 57 390e8d1e 00000000 populated=1
+[MC][I][genpub] pub -20 58 populated=1
+[MC][I][hash243] reload -20 58 1a23ab6a 00000000 populated=1
+[MC][I][genpub] pub -19 50 populated=1
+[MC][I][hash243] reload -19 50 ce9f7c89 00000000 populated=1
+[MC][I][genpub] pub -19 51 populated=1
+[MC][I][hash243] reload -19 51 b6a2a5a6 00b73321 populated=1
+[MC][I][genpub] pub -19 52 populated=1
+[MC][I][hash243] reload -19 52 c0cd7a58 00b71d88 populated=1
+[MC][I][genpub] pub -19 53 populated=1
+[MC][I][hash243] reload -19 53 688046f7 00b72c4f populated=1
+[MC][I][genpub] pub -19 54 populated=1
+[MC][I][hash243] reload -19 54 03bf6f6e 00b73b16 populated=1
+[MC][I][genpub] pub -19 55 populated=1
+[MC][I][hash243] reload -19 55 26cde0a7 00b7257d populated=1
+[MC][I][genpub] pub -19 56 populated=1
+[MC][I][hash243] reload -19 56 f0cff69b 00b73444 populated=1
+[MC][I][genpub] pub -19 57 populated=1
+[MC][I][hash243] reload -19 57 7ae1df49 00b71eab populated=1
+[MC][I][genpub] pub -19 58 populated=1
+[MC][I][hash243] reload -19 58 014b5fb9 00000000 populated=1
+[MC][I][genpub] pub -18 50 populated=1
+[MC][I][hash243] reload -18 50 4597d734 00000000 populated=1
+[MC][I][genpub] pub -18 51 populated=1
+[MC][I][hash243] reload -18 51 032ee1cc 00b73b16 populated=1
+[MC][I][genpub] pub -18 52 populated=1
+[MC][I][hash243] reload -18 52 9c3945ee 00b7257d populated=1
+[MC][I][genpub] pub -18 53 populated=1
+[MC][I][hash243] reload -18 53 3214892c 00b73444 populated=1
+[MC][I][genpub] pub -18 54 populated=1
+[MC][I][hash243] reload -18 54 3d93e32c 00b71eab populated=1
+[MC][I][genpub] pub -18 55 populated=1
+[MC][I][hash243] reload -18 55 81684873 00b72d72 populated=1
+[MC][I][genpub] pub -18 56 populated=1
+[MC][I][hash243] reload -18 56 fc021e48 00b73c39 populated=1
+[MC][I][genpub] pub -18 57 populated=1
+[MC][I][hash243] reload -18 57 53e45b11 00b726a0 populated=1
+[MC][I][genpub] pub -18 58 populated=1
+[MC][I][hash243] reload -18 58 10130d81 00000000 populated=1
+[MC][I][genpub] pub -17 50 populated=1
+[MC][I][hash243] reload -17 50 bfa0626e 00000000 populated=1
+[MC][I][genpub] pub -17 51 populated=1
+[MC][I][hash243] reload -17 51 201670bd 00b71eab populated=1
+[MC][I][genpub] pub -17 52 populated=1
+[MC][I][hash243] reload -17 52 7457060b 00b72d72 populated=1
+[MC][I][genpub] pub -17 53 populated=1
+[MC][I][hash243] reload -17 53 f42024df 00b73c39 populated=1
+[MC][I][genpub] pub -17 54 populated=1
+[MC][I][hash243] reload -17 54 1586b720 00b726a0 populated=1
+[MC][I][genpub] pub -17 55 populated=1
+[MC][I][hash243] reload -17 55 9e23e063 00b73567 populated=1
+[MC][I][genpub] pub -17 56 populated=1
+[MC][I][hash243] reload -17 56 e9f42630 00b71fce populated=1
+[MC][I][genpub] pub -17 57 populated=1
+[MC][I][hash243] reload -17 57 1f2f8091 00b72e95 populated=1
+[MC][I][genpub] pub -17 58 populated=1
+[MC][I][hash243] reload -17 58 f191098d 00000000 populated=1
+[MC][I][genpub] pub -16 50 populated=1
+[MC][I][hash243] reload -16 50 8d84a958 00000000 populated=1
+[MC][I][genpub] pub -16 51 populated=1
+[MC][I][hash243] reload -16 51 6563f302 00b726a0 populated=1
+[MC][I][genpub] pub -16 52 populated=1
+[MC][I][hash243] reload -16 52 69885261 00b73567 populated=1
+[MC][I][genpub] pub -16 53 populated=1
+[MC][I][hash243] reload -16 53 c5a81ef6 00b71fce populated=1
+[MC][I][hash243] reload -16 54 23644bb7 00b72e95 populated=1
+[MC][I][genpub] pub -16 55 populated=1
+[MC][I][hash243] reload -16 55 7692c07c 00b73d5c populated=1
+[MC][I][genpub] pub -16 56 populated=1
+[MC][I][hash243] reload -16 56 b2ce2d11 00b727c3 populated=1
+[MC][I][genpub] pub -16 57 populated=1
+[MC][I][hash243] reload -16 57 b5ea0ca9 00b7368a populated=1
+[MC][I][genpub] pub -16 58 populated=1
+[MC][I][hash243] reload -16 58 2047c3d3 00000000 populated=1
+[MC][I][genpub] pub -15 50 populated=1
+[MC][I][hash243] reload -15 50 193a5e5f 00000000 populated=1
+[MC][I][genpub] pub -15 51 populated=1
+[MC][I][hash243] reload -15 51 f72cbd96 00b72e95 populated=1
+[MC][I][genpub] pub -15 52 populated=1
+[MC][I][hash243] reload -15 52 211cd2e4 00b73d5c populated=1
+[MC][I][genpub] pub -15 53 populated=1
+[MC][I][hash243] reload -15 53 b6e9afd8 00b727c3 populated=1
+[MC][I][genpub] pub -15 54 populated=1
+[MC][I][hash243] reload -15 54 dd93f32e 00b7368a populated=1
+[MC][I][genpub] pub -15 55 populated=1
+[MC][I][hash243] reload -15 55 2a9570d8 00b720f1 populated=1
+[MC][I][genpub] pub -15 56 populated=1
+[MC][I][hash243] reload -15 56 0fa9a94c 00b72fb8 populated=1
+[MC][I][genpub] pub -15 57 populated=1
+[MC][I][hash243] reload -15 57 11862d17 00b73e7f populated=1
+[MC][I][genpub] pub -15 58 populated=1
+[MC][I][hash243] reload -15 58 f4d1c681 00000000 populated=1
+[MC][I][genpub] pub -14 50 populated=1
+[MC][I][hash243] reload -14 50 acbe8178 00000000 populated=1
+[MC][I][genpub] pub -14 51 populated=1
+[MC][I][hash243] reload -14 51 aae7958d 00b7368a populated=1
+[MC][I][genpub] pub -14 52 populated=1
+[MC][I][hash243] reload -14 52 ac82b72d 00b720f1 populated=1
+[MC][I][genpub] pub -14 53 populated=1
+[MC][I][hash243] reload -14 53 1c6afe0a 00b72fb8 populated=1
+[MC][I][genpub] pub -14 54 populated=1
+[MC][I][hash243] reload -14 54 66bc8a58 00b73e7f populated=1
+[MC][I][genpub] pub -14 55 populated=1
+[MC][I][hash243] reload -14 55 8b0a0f77 00b728e6 populated=1
+[MC][I][genpub] pub -14 56 populated=1
+[MC][I][hash243] reload -14 56 f5f611a7 00b737ad populated=1
+[MC][I][genpub] pub -14 57 populated=1
+[MC][I][hash243] reload -14 57 2651f32b 00b72214 populated=1
+[MC][I][genpub] pub -14 58 populated=1
+[MC][I][hash243] reload -14 58 1ec0f342 00000000 populated=1
+[MC][I][genpub] pub -13 50 populated=1
+[MC][I][hash243] reload -13 50 37a9d400 00000000 populated=1
+[MC][I][genpub] pub -13 51 populated=1
+[MC][I][hash243] reload -13 51 02bf459c 10a21294 populated=1
+[MC][I][genpub] pub -13 52 populated=1
+[MC][I][hash243] reload -13 52 acedf770 007a1baa populated=1
+[MC][I][genpub] pub -13 53 populated=1
+[MC][I][hash243] reload -13 53 87619c4f 00b737ad populated=1
+[MC][I][genpub] pub -13 54 populated=1
+[MC][I][hash243] reload -13 54 ca84dc14 00b72214 populated=1
+[MC][I][genpub] pub -13 55 populated=1
+[MC][I][hash243] reload -13 55 e42fe60d 00b730db populated=1
+[MC][I][genpub] pub -13 56 populated=1
+[MC][I][hash243] reload -13 56 f38c11e3 00b73382 populated=1
+[MC][I][genpub] pub -13 57 populated=1
+[MC][I][hash243] reload -13 57 9507950d 00b72a09 populated=1
+[MC][I][genpub] pub -13 58 populated=1
+[MC][I][hash243] reload -13 58 9d38212b 00000000 populated=1
+[MC][I][genpub] pub -12 50 populated=1
+[MC][I][hash243] reload -12 50 6da60e55 00000000 populated=1
+[MC][I][genpub] pub -12 51 populated=1
+[MC][I][hash243] reload -12 51 937ad694 00000000 populated=1
+[MC][I][genpub] pub -12 52 populated=1
+[MC][I][hash243] reload -12 52 4f0133cd 00000000 populated=1
+[MC][I][genpub] pub -12 53 populated=1
+[MC][I][hash243] reload -12 53 425a402c 00000000 populated=1
+[MC][I][genpub] pub -12 54 populated=1
+[MC][I][hash243] reload -12 54 fa35dfbd 00000000 populated=1
+[MC][I][genpub] pub -12 55 populated=1
+[MC][I][hash243] reload -12 55 1bafc76f 00000000 populated=1
+[MC][I][genpub] pub -12 56 populated=1
+[MC][I][hash243] reload -12 56 adfa6aba 00000000 populated=1
+[MC][I][genpub] pub -12 57 populated=1
+[MC][I][hash243] reload -12 57 9a870f18 00000000 populated=1
+[MC][I][genpub] pub -12 58 populated=1
+[MC][I][hash243] reload -12 58 8e805b7d 00000000 populated=1
+[MC][I][hash243] reload total chunks=81 all=4e2fe204 items=954f72b9 pos=-253.50 100.00 874.00 time=7489 seed=20261008
+[MC][I][menu243] reload done
+[MC][I][xbox.async] workerMs=0 sync=81 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.holes] jump to -253.5 100.0 874.0 (910 blocks)
+[MC][I][xbox.holes] at -16,54 r=4: sections=1296 dirty=1296 notQueued=0 neverBuilt=1296 (in view 201) stale=0 | missingCols=0 | queue=1296 pressure=none
+[MC][I][xbox.spike] frame=1110ms ticks=1028.5ms(1) world=32.1ms {entities=18.9 entTick=17.8 worldTick=10.9} gen=0.0ms pop=0.0ms load=548.5ms save=0.0ms light=0.0ms render=81.5ms [build=9.7 opaque=6.2 ent=0.1 hud=27.4 sky=5.2 transl=0.0 hand=6.6 particles=0.4 weather=0.2 clouds=11.4 screen=0.0{bg=0.0 items=0.0 fg=0.0} publish=0.1 frameGen=0.0] display=0.1ms
+[MC][I][genpub] pub -13 49 populated=1
+[MC][I][genpub] pub -11 50 populated=0
+[MC][I][xbox.player] pos=-253.500 100.000 874.000 motionY=0.0000 onGround=0 menu=0 ride=-1
+[MC][I][xbox.holes] at -16,54 r=4: sections=1296 dirty=1249 notQueued=0 neverBuilt=1249 (in view 213) stale=0 | missingCols=0 | queue=1249 pressure=none
+[MC][I][genpub] pub -14 49 populated=1
+[MC][I][genpub] pub -11 53 populated=0
+[MC][I][genpub] gone -14 19
+[MC][W][chunk] slow chunk save -14,19: lock=1.3ms nbt=1.9ms queue/compress=0.3ms [sections=1.2 entities=0.1(0) tiles=0.1(0) ticks=0.0(0) freeKB=26840]
+[MC][I][genpub] gone -18 15
+[MC][W][chunk] slow chunk save -18,15: lock=0.1ms nbt=0.2ms queue/compress=0.2ms [sections=0.2 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26476]
+[MC][I][genpub] pub -17 49 populated=1
+[MC][I][xbox.player] pos=-253.500 100.000 874.000 motionY=0.0000 onGround=0 menu=0 ride=-1
+[MC][I][genpub] gone -17 17
+[MC][W][chunk] slow chunk save -17,17: lock=0.0ms nbt=0.5ms queue/compress=0.0ms [sections=0.4 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26384]
+[MC][I][genpub] gone -18 16
+[MC][W][chunk] slow chunk save -18,16: lock=0.0ms nbt=1.7ms queue/compress=0.0ms [sections=0.7 entities=0.0(0) tiles=1.0(2) ticks=0.0(0) freeKB=26288]
+[MC][I][genpub] gone -17 16
+[MC][W][chunk] slow chunk save -17,16: lock=0.0ms nbt=0.3ms queue/compress=0.0ms [sections=0.3 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26468]
+[MC][I][genpub] pub -11 49 populated=0
+[MC][I][genpub] gone -18 17
+[MC][W][chunk] slow chunk save -18,17: lock=0.0ms nbt=0.3ms queue/compress=0.0ms [sections=0.2 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26444]
+[MC][I][genpub] pub -18 49 populated=1
+[MC][I][genpub] gone -18 18
+[MC][W][chunk] slow chunk save -18,18: lock=0.0ms nbt=0.4ms queue/compress=0.0ms [sections=0.3 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26440]
+[MC][I][genpub] gone -14 15
+[MC][W][chunk] slow chunk save -14,15: lock=0.0ms nbt=3.7ms queue/compress=0.0ms [sections=0.3 entities=3.4(2) tiles=0.0(0) ticks=0.0(0) freeKB=26484]
+[MC][I][genpub] gone -18 19
+[MC][W][chunk] slow chunk save -18,19: lock=0.0ms nbt=1.0ms queue/compress=0.0ms [sections=0.2 entities=0.7(1) tiles=0.0(0) ticks=0.0(0) freeKB=26396]
+[MC][I][genpub] pub -11 52 populated=0
+[MC][I][genpub] gone -17 15
+[MC][W][chunk] slow chunk save -17,15: lock=0.0ms nbt=0.2ms queue/compress=0.0ms [sections=0.2 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26588]
+[MC][I][xbox.holes] at -16,54 r=4: sections=1296 dirty=1193 notQueued=0 neverBuilt=1193 (in view 157) stale=0 | missingCols=0 | queue=1193 pressure=none
+[MC][I][genpub] gone -17 18
+[MC][W][chunk] slow chunk save -17,18: lock=0.0ms nbt=0.7ms queue/compress=0.0ms [sections=0.3 entities=0.3(1) tiles=0.0(0) ticks=0.0(0) freeKB=26636]
+[MC][I][genpub] gone -17 19
+[MC][W][chunk] slow chunk save -17,19: lock=0.0ms nbt=0.3ms queue/compress=0.0ms [sections=0.2 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26708]
+[MC][I][genpub] pub -21 55 populated=1
+[MC][I][genpub] pub -21 56 populated=1
+[MC][I][genpub] gone -16 15
+[MC][W][chunk] slow chunk save -16,15: lock=0.0ms nbt=0.4ms queue/compress=0.0ms [sections=0.2 entities=0.2(1) tiles=0.0(0) ticks=0.0(0) freeKB=26716]
+[MC][I][genpub] pub -21 57 populated=1
+[MC][I][xbox.player] pos=-253.500 100.000 874.000 motionY=0.0000 onGround=0 menu=0 ride=-1
+[MC][I][genpub] gone -16 16
+[MC][W][chunk] slow chunk save -16,16: lock=0.0ms nbt=0.7ms queue/compress=0.0ms [sections=0.6 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26708]
+[MC][I][genpub] gone -16 17
+[MC][W][chunk] slow chunk save -16,17: lock=0.0ms nbt=0.4ms queue/compress=0.0ms [sections=0.3 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26760]
+[MC][I][genpub] pub -12 49 populated=1
+[MC][I][genpub] gone -16 18
+[MC][W][chunk] slow chunk save -16,18: lock=0.0ms nbt=0.8ms queue/compress=0.0ms [sections=0.5 entities=0.3(1) tiles=0.0(0) ticks=0.0(0) freeKB=26768]
+[MC][I][genpub] pub -17 59 populated=0
+[MC][I][genpub] pub -16 59 populated=0
+[MC][I][genpub] gone -16 19
+[MC][W][chunk] slow chunk save -16,19: lock=0.0ms nbt=0.5ms queue/compress=0.0ms [sections=0.3 entities=0.2(1) tiles=0.0(0) ticks=0.0(0) freeKB=26740]
+[MC][I][genpub] pub -15 59 populated=0
+[MC][I][genpub] gone -15 15
+[MC][W][chunk] slow chunk save -15,15: lock=0.0ms nbt=0.7ms queue/compress=0.0ms [sections=0.6 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26748]
+[MC][I][genpub] gone -15 16
+[MC][W][chunk] slow chunk save -15,16: lock=0.0ms nbt=0.3ms queue/compress=0.0ms [sections=0.3 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26684]
+[MC][I][genpub] pub -18 59 populated=0
+[MC][I][genpub] gone -15 17
+[MC][W][chunk] slow chunk save -15,17: lock=0.0ms nbt=0.5ms queue/compress=0.2ms [sections=0.4 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26680]
+[MC][W][tick] alive 100
+[MC][I][genpub] gone -15 18
+[MC][W][chunk] slow chunk save -15,18: lock=0.0ms nbt=0.7ms queue/compress=0.0ms [sections=0.6 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26748]
+[MC][I][genpub] gone -15 19
+[MC][W][chunk] slow chunk save -15,19: lock=0.0ms nbt=0.8ms queue/compress=0.0ms [sections=0.5 entities=0.3(1) tiles=0.0(0) ticks=0.0(0) freeKB=26820]
+[MC][I][genpub] pub -14 59 populated=0
+[MC][I][genpub] gone -14 16
+[MC][W][chunk] slow chunk save -14,16: lock=0.0ms nbt=0.3ms queue/compress=0.0ms [sections=0.2 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26856]
+[MC][I][genpub] pub -19 59 populated=0
+[MC][I][genpub] gone -14 17
+[MC][W][chunk] slow chunk save -14,17: lock=0.0ms nbt=0.6ms queue/compress=0.0ms [sections=0.2 entities=0.4(2) tiles=0.0(0) ticks=0.0(0) freeKB=26864]
+[MC][I][xbox.holes] at -16,54 r=4: sections=1296 dirty=1152 notQueued=0 neverBuilt=1152 (in view 116) stale=0 | missingCols=0 | queue=1152 pressure=none
+[MC][I][xbox.player] pos=-253.500 100.000 874.000 motionY=0.0000 onGround=0 menu=0 ride=-1
+[MC][I][genpub] gone -14 18
+[MC][W][chunk] slow chunk save -14,18: lock=0.0ms nbt=0.3ms queue/compress=0.0ms [sections=0.3 entities=0.0(0) tiles=0.0(0) ticks=0.0(0) freeKB=26924]
+[MC][I][genpub] pub -21 58 populated=1

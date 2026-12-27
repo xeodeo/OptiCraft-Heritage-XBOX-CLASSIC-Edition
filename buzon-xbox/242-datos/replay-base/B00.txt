@@ -1,0 +1,264 @@
+seed 7, 423 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+  -320 31 -3600  console 9:4  java 9:2
+  -320 31 -3599  console 9:5  java 9:3
+  -319 31 -3599  console 9:6  java 9:4
+  -320 31 -3598  console 9:6  java 9:4
+  -319 31 -3598  console 9:7  java 9:5
+  -318 31 -3598  console 0:0  java 9:6
+  -320 31 -3597  console 9:7  java 9:5
+  -319 31 -3597  console 0:0  java 9:6
+  -318 31 -3597  console 0:0  java 9:7
+  -320 31 -3596  console 0:0  java 9:6
+  -319 31 -3596  console 0:0  java 9:7
+  dump -20 -225: 11 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:6 x3
+    console 0:0 java 9:7 x2
+    console 9:4 java 9:2 x1
+    console 9:5 java 9:3 x1
+    console 9:6 java 9:4 x2
+    console 9:7 java 9:5 x2
+chunk -20 -225 (37:Mesa) sections differ: 1 
+chunk -19 -225 (37:Mesa) sections differ: 1 
+chunk -23 -224 (37:Mesa) sections differ: 0 
+  dump -21 -224: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -23 -223 (37:Mesa) sections differ: 0 3 
+  -341 11 -3558  console 9:5  java 9:3
+  -341 11 -3557  console 9:4  java 9:2
+  -341 11 -3556  console 9:3  java 9:1
+  -341 11 -3555  console 9:2  java 9:9
+  -338 11 -3553  console 9:3  java 9:1
+  -337 11 -3553  console 9:4  java 9:2
+  -352 12 -3568  console 0:0  java 9:7
+  -352 12 -3567  console 9:7  java 9:6
+  -352 12 -3565  console 9:5  java 9:4
+  -352 12 -3564  console 9:4  java 9:3
+  -352 12 -3562  console 9:4  java 9:2
+  -352 12 -3561  console 9:5  java 9:2
+  -351 12 -3561  console 9:6  java 9:3
+  -352 12 -3560  console 8:6  java 4:0
+  -352 12 -3559  console 0:0  java 11:12
+  -352 13 -3559  console 0:0  java 11:4
+  -352 13 -3558  console 11:6  java 11:2
+  -352 13 -3557  console 11:4  java 11:10
+  -349 13 -3557  console 0:0  java 11:12
+  -346 13 -3553  console 0:0  java 11:14
+  -345 13 -3553  console 0:0  java 11:2
+  -344 13 -3553  console 0:0  java 10:4
+  -349 14 -3557  console 0:0  java 11:4
+  -349 14 -3556  console 0:0  java 11:2
+  -349 14 -3555  console 0:0  java 11:10
+  -348 14 -3555  console 0:0  java 11:2
+  -347 14 -3553  console 0:0  java 11:4
+  -346 14 -3553  console 0:0  java 11:6
+  -349 15 -3555  console 0:0  java 11:10
+  -349 16 -3555  console 0:0  java 11:10
+  -349 17 -3555  console 0:0  java 11:10
+  -351 18 -3556  console 11:2  java 11:10
+  -349 18 -3555  console 0:0  java 11:10
+  -350 19 -3555  console 11:2  java 11:10
+  -349 19 -3555  console 0:0  java 11:2
+  -350 20 -3555  console 0:0  java 11:10
+  -350 21 -3555  console 0:0  java 11:10
+  -350 22 -3555  console 0:0  java 11:10
+  -350 23 -3555  console 0:0  java 11:10
+  -350 24 -3555  console 0:0  java 11:10
+  -350 25 -3555  console 0:0  java 11:10
+  -350 26 -3555  console 0:0  java 11:10
+  -351 27 -3555  console 11:2  java 11:10
+  -350 27 -3555  console 0:0  java 11:2
+  -351 28 -3555  console 0:0  java 11:10
+  -351 29 -3555  console 0:0  java 11:10
+  -351 30 -3555  console 0:0  java 11:10
+  -351 31 -3555  console 0:0  java 11:10
+  -351 32 -3555  console 0:0  java 11:10
+  -351 33 -3555  console 0:0  java 11:10
+  -351 34 -3555  console 0:0  java 11:10
+  -351 35 -3555  console 0:0  java 11:10
+  -351 36 -3555  console 0:0  java 11:10
+  -351 37 -3555  console 0:0  java 11:10
+  -351 38 -3555  console 0:0  java 11:10
+  -351 39 -3555  console 0:0  java 11:2
+  dump -22 -223: 56 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 10:4 x1
+    console 0:0 java 11:10 x23
+    console 0:0 java 11:12 x2
+    console 0:0 java 11:14 x1
+    console 0:0 java 11:2 x6
+    console 0:0 java 11:4 x3
+    console 0:0 java 11:6 x1
+    console 0:0 java 9:7 x1
+    console 11:2 java 11:10 x3
+    console 11:4 java 11:10 x1
+    console 11:6 java 11:2 x1
+    console 8:6 java 4:0 x1
+    console 9:2 java 9:9 x1
+    console 9:3 java 9:1 x2
+    console 9:4 java 9:2 x3
+    console 9:4 java 9:3 x1
+    console 9:5 java 9:2 x1
+    console 9:5 java 9:3 x1
+    console 9:5 java 9:4 x1
+    console 9:6 java 9:3 x1
+    console 9:7 java 9:6 x1
+chunk -22 -223 (37:Mesa) sections differ: 0 1 2 
+  -368 48 -3552  console 11:6  java 11:4
+  -367 48 -3552  console 11:4  java 11:2
+  -368 48 -3551  console 0:0  java 11:6
+  -367 48 -3551  console 11:6  java 11:4
+  -367 48 -3550  console 0:0  java 11:6
+  dump -23 -222: 5 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 11:6 x2
+    console 11:4 java 11:2 x1
+    console 11:6 java 11:4 x2
+chunk -23 -222 (37:Mesa) sections differ: 3 
+  dump -19 -222: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -20 -221: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -1 -184 (38:Mesa Plateau F) sections differ: 0 1 
+  14 10 -2938  console 10:0  java 49:0
+  13 10 -2937  console 10:0  java 49:0
+  14 10 -2937  console 10:0  java 49:0
+  9 10 -2936  console 10:0  java 49:0
+  10 10 -2936  console 10:0  java 49:0
+  11 10 -2936  console 10:0  java 49:0
+  13 10 -2936  console 10:0  java 49:0
+  14 10 -2936  console 10:0  java 49:0
+  8 10 -2935  console 10:0  java 49:0
+  9 10 -2935  console 10:0  java 49:0
+  10 10 -2935  console 10:0  java 49:0
+  11 10 -2935  console 10:0  java 49:0
+  12 10 -2935  console 10:0  java 49:0
+  13 10 -2935  console 10:0  java 49:0
+  14 10 -2935  console 10:0  java 49:0
+  7 10 -2934  console 10:0  java 49:0
+  8 10 -2934  console 10:0  java 49:0
+  9 10 -2934  console 10:0  java 49:0
+  10 10 -2934  console 10:0  java 49:0
+  11 10 -2934  console 10:0  java 49:0
+  12 10 -2934  console 10:0  java 49:0
+  13 10 -2934  console 10:0  java 49:0
+  14 10 -2934  console 10:0  java 49:0
+  8 10 -2933  console 10:0  java 49:0
+  9 10 -2933  console 10:0  java 49:0
+  10 10 -2933  console 10:0  java 49:0
+  11 10 -2933  console 10:0  java 49:0
+  12 10 -2933  console 10:0  java 49:0
+  9 10 -2932  console 10:0  java 49:0
+  10 10 -2932  console 10:0  java 49:0
+  11 10 -2932  console 10:0  java 49:0
+  13 11 -2937  console 0:0  java 9:3
+  9 11 -2936  console 0:0  java 9:2
+  10 11 -2936  console 0:0  java 9:1
+  11 11 -2936  console 0:0  java 9:9
+  12 11 -2936  console 0:0  java 9:1
+  13 11 -2936  console 0:0  java 9:2
+  8 11 -2935  console 0:0  java 9:4
+  9 11 -2935  console 0:0  java 9:3
+  10 11 -2935  console 0:0  java 9:2
+  11 11 -2935  console 0:0  java 9:1
+  12 11 -2935  console 0:0  java 9:2
+  13 11 -2935  console 0:0  java 9:3
+  6 11 -2934  console 0:0  java 9:7
+  7 11 -2934  console 0:0  java 9:6
+  8 11 -2934  console 0:0  java 9:5
+  9 11 -2934  console 0:0  java 9:4
+  10 11 -2934  console 0:0  java 9:3
+  11 11 -2934  console 0:0  java 9:2
+  12 11 -2934  console 0:0  java 9:3
+  13 11 -2934  console 0:0  java 9:2
+  7 11 -2933  console 0:0  java 9:7
+  8 11 -2933  console 0:0  java 9:6
+  9 11 -2933  console 0:0  java 9:5
+  10 11 -2933  console 0:0  java 9:4
+  11 11 -2933  console 0:0  java 9:3
+  12 11 -2933  console 0:0  java 9:4
+  13 11 -2933  console 0:0  java 9:3
+  9 11 -2932  console 0:0  java 9:6
+  10 11 -2932  console 0:0  java 9:5
+  11 11 -2932  console 0:0  java 9:4
+  dump 0 -184: 61 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:1 x3
+    console 0:0 java 9:2 x6
+    console 0:0 java 9:3 x7
+    console 0:0 java 9:4 x5
+    console 0:0 java 9:5 x3
+    console 0:0 java 9:6 x3
+    console 0:0 java 9:7 x2
+    console 0:0 java 9:9 x1
+    console 10:0 java 49:0 x31
+chunk 0 -184 (38:Mesa Plateau F) sections differ: 0 
+chunk 1 -184 (38:Mesa Plateau F) sections differ: 0 
+  dump -1 -183: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -2 -182: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at 38 22 -2902 (chunk 2 -182)
+  dump 2 -182: 0 blocks differ (+0 plant/air), 0 rows lost
+  31 26 -2881  console 0:0  java 9:7
+  dump 1 -181: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:7 x1
+chunk 1 -181 (38:Mesa Plateau F) sections differ: 1 
+  9 30 -2867  console 0:0  java 9:7
+  10 30 -2867  console 9:7  java 9:6
+  11 30 -2867  console 9:6  java 9:5
+  8 30 -2866  console 0:0  java 9:7
+  9 30 -2866  console 9:7  java 9:6
+  10 30 -2866  console 9:6  java 9:5
+  11 30 -2866  console 9:5  java 9:4
+  12 30 -2866  console 9:4  java 9:3
+  7 30 -2865  console 0:0  java 9:7
+  8 30 -2865  console 9:7  java 9:6
+  9 30 -2865  console 9:6  java 9:5
+  10 30 -2865  console 9:5  java 9:4
+  11 30 -2865  console 9:4  java 9:3
+  12 30 -2865  console 9:3  java 9:2
+  dump 0 -180: 14 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:7 x3
+    console 9:3 java 9:2 x1
+    console 9:4 java 9:3 x2
+    console 9:5 java 9:4 x2
+    console 9:6 java 9:5 x3
+    console 9:7 java 9:6 x3
+chunk 0 -180 (38:Mesa Plateau F) sections differ: 1 
+chunk 1 -180 (38:Mesa Plateau F) sections differ: 1 
+chunk 2 -180 (38:Mesa Plateau F) sections differ: 1 
+chunk -136 -508 (7:River) sections differ: 0 1 
+  dump -135 -508: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -133 -508 (39:Mesa Plateau) sections differ: 1 
+chunk -133 -504 (39:Mesa Plateau) sections differ: 2 
+chunk -175 -511 (165:Mesa (Bryce)) sections differ: 0 
+chunk -173 -511 (165:Mesa (Bryce)) sections differ: 0 
+chunk -172 -511 (165:Mesa (Bryce)) sections differ: 1 
+chunk -174 -509 (165:Mesa (Bryce)) sections differ: 2 
+chunk -173 -509 (165:Mesa (Bryce)) sections differ: 2 
+chunk -171 -508 (165:Mesa (Bryce)) sections differ: 2 
+chunk -303 -186 (21:Jungle) sections differ: 1 
+chunk -304 -184 (21:Jungle) sections differ: 1 
+chunk -303 -183 (21:Jungle) sections differ: 1 
+chunk 245 496 (22:JungleHills) sections differ: 5 
+chunk 246 496 (22:JungleHills) sections differ: 5 
+chunk 244 497 (22:JungleHills) sections differ: 2 
+chunk 243 498 (22:JungleHills) sections differ: 3 
+chunk 244 498 (22:JungleHills) sections differ: 0 
+chunk 246 498 (22:JungleHills) sections differ: 3 
+chunk 246 499 (22:JungleHills) sections differ: 3 
+chunk 2 1 (6:Swampland) sections differ: 2 3 
+chunk -2 -1 (3:Extreme Hills) sections differ: 1 
+chunk 0 2 (6:Swampland) sections differ: 1 
+chunk -1 2 (6:Swampland) sections differ: 0 1 3 
+rng differs in populate -3 2 (biome 6) from stage decoration
+chunk -2 2 (6:Swampland) sections differ: 0 1 2 
+chunk 3 1 (6:Swampland) sections differ: 1 2 3 
+chunk 3 2 (6:Swampland) sections differ: 0 1 2 
+251 populates, 1 with an RNG desync, 172 chunks compared, 133 identical
+bad per section (y/16): [13, 20, 10, 8, 0, 2, 0, 0]
+  165:Mesa (Bryce): 6 of 24 differ
+  21:Jungle: 3 of 25 differ
+  22:JungleHills: 7 of 25 differ
+  27:Birch Forest: 0 of 3 differ
+  37:Mesa: 6 of 25 differ
+  38:Mesa Plateau F: 7 of 25 differ
+  39:Mesa Plateau: 2 of 23 differ
+  3:Extreme Hills: 1 of 2 differ
+  6:Swampland: 6 of 17 differ
+  7:River: 1 of 3 differ

@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "area": "Mundo",
+ "nombre": "1.7.10: crear un segundo mundo sin quedarse sin memoria",
+ "nota": "Probar en consola: crear mundo, salir, crear otro, salir, y otro más, sin reiniciar.",
+ "ref": "239 (238dbed4)",
+ "orden": 1
+}

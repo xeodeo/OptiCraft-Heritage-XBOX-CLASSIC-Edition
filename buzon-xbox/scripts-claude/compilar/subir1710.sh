@@ -9,7 +9,7 @@ up() { # relpath under LD
   done
   echo "$1 FALLO"
 }
-for i in $(seq 1 240); do
+for i in $(seq 1 2500); do
   if curl.exe -s --max-time 5 --user xbox:xbox "$U/" >/dev/null 2>&1; then
     cd "$LD"
     if [ "$1" = "xbe" ]; then files=$(ls 1.7.10/*.xbe); else files=$(find 1.7.10 -type f); fi
@@ -18,4 +18,4 @@ for i in $(seq 1 240); do
   fi
   sleep 15
 done
-echo "NO RESPONDE en 4h"
+echo "NO RESPONDE, no se subio nada"

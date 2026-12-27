@@ -1,0 +1,70 @@
+seed 20261008, 426 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -1 1 (4:Forest) sections differ: 2 
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 156 -498: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 154 -497 (129:Sunflower Plains) sections differ: 2 
+  dump 155 -497: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 154 -496: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 153 -495: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 154 -495 (129:Sunflower Plains) sections differ: 0 
+chunk 155 -495 (129:Sunflower Plains) sections differ: 0 2 
+  dump 157 -495: 0 blocks differ (+0 plant/air), 0 rows lost
+  2506 24 -7901  console 1:0  java 15:0
+  dump 156 -494: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 1:0 java 15:0 x1
+chunk 156 -494 (129:Sunflower Plains) sections differ: 1 
+  dump -434 -506: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -435 -505: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -436 -504: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -435 -504 (4:Forest) sections differ: 0 1 
+chunk -434 -504 (4:Forest) sections differ: 0 
+  dump -432 -504: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -436 -503 (4:Forest) sections differ: 1 
+chunk -435 -503 (4:Forest) sections differ: 0 
+chunk -434 -503 (4:Forest) sections differ: 0 1 
+  -6928 16 -8043  console 0:0  java 11:6
+  dump -433 -503: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 11:6 x1
+chunk -433 -503 (4:Forest) sections differ: 1 
+chunk -435 -502 (4:Forest) sections differ: 0 
+  dump -434 -502: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -432 -502 (4:Forest) sections differ: 0 
+  dump 459 -371: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 462 -371 (132:Flower Forest) sections differ: 1 
+chunk 461 -370 (132:Flower Forest) sections differ: 0 
+chunk 462 -370 (132:Flower Forest) sections differ: 1 
+spawner at 7337 36 -5882 (chunk 458 -368)
+chunk 459 -369 (132:Flower Forest) sections differ: 2 
+chunk 460 -369 (132:Flower Forest) sections differ: 2 4 
+chunk 462 -369 (132:Flower Forest) sections differ: 3 
+chunk 458 -367 (132:Flower Forest) sections differ: 2 
+chunk 460 -367 (132:Flower Forest) sections differ: 0 2 
+chunk 462 -367 (132:Flower Forest) sections differ: 0 
+chunk -179 -511 (27:Birch Forest) sections differ: 2 
+chunk -178 -511 (27:Birch Forest) sections differ: 2 
+chunk -434 -437 (155:Birch Forest M) sections differ: 2 
+chunk -433 -435 (155:Birch Forest M) sections differ: 1 
+chunk -432 -435 (155:Birch Forest M) sections differ: 2 
+chunk -431 -435 (155:Birch Forest M) sections differ: 3 
+chunk -432 -434 (155:Birch Forest M) sections differ: 0 
+chunk -431 -434 (155:Birch Forest M) sections differ: 0 
+chunk -397 -498 (5:Taiga) sections differ: 1 
+chunk -395 -498 (5:Taiga) sections differ: 3 
+chunk -397 -497 (5:Taiga) sections differ: 1 
+chunk -394 -497 (5:Taiga) sections differ: 1 
+spawner at -6278 57 -7933 (chunk -393 -496)
+chunk -393 -497 (5:Taiga) sections differ: 1 2 3 
+chunk 3 2 (4:Forest) sections differ: 0 
+chunk 2 2 (4:Forest) sections differ: 0 
+chunk -1 2 (4:Forest) sections differ: 2 
+253 populates, 0 with an RNG desync, 173 chunks compared, 135 identical
+bad per section (y/16): [15, 12, 13, 4, 1, 0, 0, 0]
+  129:Sunflower Plains: 4 of 25 differ
+  132:Flower Forest: 9 of 25 differ
+  155:Birch Forest M: 6 of 25 differ
+  18:ForestHills: 0 of 1 differ
+  27:Birch Forest: 2 of 25 differ
+  4:Forest: 12 of 47 differ
+  5:Taiga: 5 of 25 differ

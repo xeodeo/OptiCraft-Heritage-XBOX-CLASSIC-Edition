@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "area": "Multijugador",
+ "nombre": "1.7.10: protocolo propio (5), portado del Java",
+ "ref": "245",
+ "orden": 1,
+ "nota": "Leer, escribir y conectar ya está hecho y probado en el PC contra un servidor 1.7.10. Todavía no se usa en el juego: ahora se conecta, apagado de fábrica, y se prueba en el emulador. Faltan los pasos 4 a 9.",
+ "estado": "en_marcha"
+}

@@ -1,0 +1,185 @@
+seed 7, 415 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+  -1774 12 -3578  console 0:0  java 9:5
+  -1773 12 -3578  console 9:7  java 9:4
+  -1772 12 -3578  console 9:6  java 9:3
+  -1771 12 -3578  console 9:5  java 9:2
+  -1775 12 -3577  console 0:0  java 9:5
+  -1774 12 -3577  console 9:7  java 9:4
+  -1773 12 -3577  console 9:6  java 9:3
+  -1772 12 -3577  console 9:7  java 9:2
+  -1771 12 -3577  console 9:4  java 9:1
+  -1775 12 -3576  console 9:7  java 9:5
+  -1774 12 -3576  console 9:6  java 9:4
+  -1773 12 -3576  console 9:5  java 9:3
+  -1772 12 -3576  console 9:6  java 9:2
+  -1771 12 -3576  console 9:7  java 9:1
+  -1775 12 -3575  console 9:6  java 9:5
+  -1774 12 -3575  console 9:5  java 9:4
+  -1773 12 -3575  console 9:4  java 9:3
+  -1772 12 -3575  console 9:3  java 9:2
+  -1771 12 -3575  console 9:2  java 9:1
+  dump -111 -224: 19 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:5 x2
+    console 9:2 java 9:1 x1
+    console 9:3 java 9:2 x1
+    console 9:4 java 9:1 x1
+    console 9:4 java 9:3 x1
+    console 9:5 java 9:2 x1
+    console 9:5 java 9:3 x1
+    console 9:5 java 9:4 x1
+    console 9:6 java 9:2 x1
+    console 9:6 java 9:3 x2
+    console 9:6 java 9:4 x1
+    console 9:6 java 9:5 x1
+    console 9:7 java 9:1 x1
+    console 9:7 java 9:2 x1
+    console 9:7 java 9:4 x2
+    console 9:7 java 9:5 x1
+chunk -111 -224 (134:Swampland M) sections differ: 0 
+  dump -112 -223: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -113 -222: 0 blocks differ (+0 plant/air), 0 rows lost
+  -1816 19 -3526  console 0:0  java 9:7
+  -1817 19 -3525  console 0:0  java 9:7
+  -1816 19 -3525  console 9:7  java 9:6
+  -1818 19 -3524  console 0:0  java 9:7
+  -1817 19 -3524  console 9:7  java 9:6
+  -1816 19 -3524  console 9:6  java 9:5
+  -1815 19 -3524  console 9:7  java 9:4
+  -1814 19 -3524  console 0:0  java 9:3
+  -1819 19 -3523  console 0:0  java 9:7
+  -1818 19 -3523  console 9:7  java 9:6
+  -1817 19 -3523  console 9:6  java 9:5
+  -1816 19 -3523  console 9:5  java 9:4
+  -1815 19 -3523  console 9:6  java 9:3
+  -1814 19 -3523  console 9:7  java 9:2
+  -1819 19 -3522  console 9:7  java 9:6
+  -1818 19 -3522  console 9:6  java 9:5
+  -1817 19 -3522  console 9:5  java 9:4
+  -1816 19 -3522  console 9:4  java 9:3
+  -1815 19 -3522  console 9:3  java 9:2
+  -1814 19 -3522  console 9:2  java 9:1
+  -1816 19 -3521  console 9:3  java 9:2
+  -1815 19 -3521  console 9:2  java 9:1
+  -1814 19 -3521  console 9:1  java 9:9
+  dump -114 -221: 23 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:3 x1
+    console 0:0 java 9:7 x4
+    console 9:1 java 9:9 x1
+    console 9:2 java 9:1 x2
+    console 9:3 java 9:2 x2
+    console 9:4 java 9:3 x1
+    console 9:5 java 9:4 x2
+    console 9:6 java 9:3 x1
+    console 9:6 java 9:5 x3
+    console 9:7 java 9:2 x1
+    console 9:7 java 9:4 x1
+    console 9:7 java 9:6 x4
+chunk -114 -221 (134:Swampland M) sections differ: 1 
+  dump -110 -221: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -114 -220 (134:Swampland M) sections differ: 1 
+chunk -112 -220 (134:Swampland M) sections differ: 1 
+  -1764 23 -3514  console 13:0  java 1:0
+  dump -111 -220: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 13:0 java 1:0 x1
+chunk -111 -220 (134:Swampland M) sections differ: 1 
+chunk -490 -507 (2:Desert) sections differ: 0 
+chunk -489 -507 (2:Desert) sections differ: 1 
+  dump -488 -507: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -487 -507 (2:Desert) sections differ: 0 1 
+rng differs in populate -489 -506 (biome 2) from stage decoration
+  dump -489 -506: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -486 -506 (2:Desert) sections differ: 3 
+  dump -490 -505: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -489 -505 (2:Desert) sections differ: 4 
+chunk -488 -505 (2:Desert) sections differ: 4 
+  dump -486 -505: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -489 -504 (2:Desert) sections differ: 0 
+chunk -488 -504 (2:Desert) sections differ: 0 
+  -7781 11 -8055  console 9:7  java 9:5
+  -7781 11 -8054  console 9:6  java 9:4
+  -7781 11 -8053  console 9:5  java 9:3
+  -7784 11 -8052  console 9:7  java 9:5
+  -7784 11 -8051  console 9:6  java 9:4
+  -7783 11 -8051  console 9:7  java 9:3
+  -7783 11 -8050  console 9:6  java 9:2
+  -7782 11 -8050  console 9:7  java 9:1
+  -7782 11 -8049  console 9:2  java 9:13
+  dump -487 -504: 9 blocks differ (+0 plant/air), 0 rows lost
+    console 9:2 java 9:13 x1
+    console 9:5 java 9:3 x1
+    console 9:6 java 9:2 x1
+    console 9:6 java 9:4 x2
+    console 9:7 java 9:1 x1
+    console 9:7 java 9:3 x1
+    console 9:7 java 9:5 x2
+chunk -487 -504 (2:Desert) sections differ: 0 
+chunk -489 -503 (2:Desert) sections differ: 1 
+  -7808 20 -8033  console 9:3  java 9:1
+  -7807 20 -8033  console 9:2  java 9:11
+  -7807 21 -8034  console 0:0  java 9:4
+  -7806 21 -8034  console 0:0  java 9:3
+  dump -488 -503: 4 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:3 x1
+    console 0:0 java 9:4 x1
+    console 9:2 java 9:11 x1
+    console 9:3 java 9:1 x1
+chunk -488 -503 (2:Desert) sections differ: 1 
+chunk -486 -503 (2:Desert) sections differ: 0 1 
+chunk -102 -499 (130:Desert M) sections differ: 0 
+  dump -101 -499: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -102 -498 (130:Desert M) sections differ: 0 1 2 
+chunk -101 -498 (130:Desert M) sections differ: 0 
+chunk -102 -497 (130:Desert M) sections differ: 2 
+chunk -101 -497 (130:Desert M) sections differ: 1 
+chunk -100 -495 (130:Desert M) sections differ: 1 
+chunk -139 -482 (35:Savanna) sections differ: 1 2 
+chunk -138 -482 (35:Savanna) sections differ: 0 1 
+chunk -137 -482 (35:Savanna) sections differ: 0 1 
+chunk -141 -481 (35:Savanna) sections differ: 1 
+chunk -140 -481 (35:Savanna) sections differ: 0 1 
+chunk -139 -481 (35:Savanna) sections differ: 0 
+chunk -138 -481 (35:Savanna) sections differ: 0 1 
+chunk -137 -481 (35:Savanna) sections differ: 0 1 
+chunk -138 -480 (35:Savanna) sections differ: 0 4 
+chunk -138 -479 (35:Savanna) sections differ: 4 
+chunk -137 -479 (35:Savanna) sections differ: 0 
+spawner at 7917 46 5599 (chunk 494 349)
+chunk 494 350 (163:Savanna M) sections differ: 7 
+chunk 495 350 (163:Savanna M) sections differ: 7 
+chunk 494 351 (163:Savanna M) sections differ: 7 
+chunk 491 352 (163:Savanna M) sections differ: 4 
+chunk 493 352 (163:Savanna M) sections differ: 4 
+rng differs in populate 494 352 (biome 163) from stage decoration
+chunk 494 352 (163:Savanna M) sections differ: 4 5 6 7 
+chunk 495 352 (163:Savanna M) sections differ: 4 7 
+rng differs in populate 490 353 (biome 163) from stage decoration
+chunk 491 353 (163:Savanna M) sections differ: 4 5 
+chunk 492 353 (163:Savanna M) sections differ: 4 
+chunk 495 353 (163:Savanna M) sections differ: 4 5 6 
+chunk -133 -430 (36:Savanna Plateau) sections differ: 1 
+chunk -132 -430 (36:Savanna Plateau) sections differ: 2 
+chunk -131 -430 (36:Savanna Plateau) sections differ: 3 
+chunk -133 -429 (36:Savanna Plateau) sections differ: 0 1 
+chunk -132 -429 (36:Savanna Plateau) sections differ: 1 
+chunk -133 -428 (36:Savanna Plateau) sections differ: 1 
+chunk -133 -427 (36:Savanna Plateau) sections differ: 1 
+chunk 2 1 (6:Swampland) sections differ: 2 3 
+chunk 0 2 (6:Swampland) sections differ: 1 
+chunk -1 2 (6:Swampland) sections differ: 0 3 
+rng differs in populate -3 2 (biome 6) from stage decoration
+chunk -2 2 (6:Swampland) sections differ: 0 1 2 
+chunk 3 1 (6:Swampland) sections differ: 1 2 3 
+247 populates, 4 with an RNG desync, 168 chunks compared, 112 identical
+bad per section (y/16): [21, 27, 7, 5, 11, 3, 2, 5]
+  130:Desert M: 6 of 25 differ
+  134:Swampland M: 5 of 25 differ
+  163:Savanna M: 10 of 25 differ
+  27:Birch Forest: 0 of 1 differ
+  2:Desert: 12 of 25 differ
+  35:Savanna: 11 of 25 differ
+  36:Savanna Plateau: 7 of 25 differ
+  3:Extreme Hills: 0 of 1 differ
+  6:Swampland: 5 of 16 differ

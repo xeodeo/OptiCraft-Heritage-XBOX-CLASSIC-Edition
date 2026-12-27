@@ -1,0 +1,39 @@
+[general]
+show_welcome = false
+screenshot_dir = 'C:\RetroXeo\screenshots\xemu'
+skip_boot_anim = true
+last_viewed_menu_index = 2
+
+[general.updates]
+check = false
+
+[input]
+gamepad_mappings = [
+    { gamepad_id = '030000005e0400008e02000000007200'},
+    { gamepad_id = '0300fa675e0400008e02000010017801'}
+    ]
+
+[input.bindings]
+port1_driver = 'usb-xbox-gamepad'
+port1 = '0300fa675e0400008e02000010017801'
+
+[display.window]
+last_width = 1280
+last_height = 960
+
+[display.ui]
+show_menubar = false
+show_notifications = false
+
+[net]
+enable = true
+
+[sys]
+mem_limit = '128'
+
+[sys.files]
+bootrom_path = 'C:\RetroXeo\bios\mcpx_1.0.bin'
+flashrom_path = 'C:\RetroXeo\bios\Complex_4627.bin'
+eeprom_path = 'C:\RetroXeo\saves\xbox\eeprom.bin'
+hdd_path = 'C:\RetroXeo\saves\xbox\xbox_hdd.qcow2'
+

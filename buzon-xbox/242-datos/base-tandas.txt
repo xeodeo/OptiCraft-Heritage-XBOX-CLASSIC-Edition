@@ -1,0 +1,60 @@
+sucessfully created gentest.iso (2628 files totalling 108383612 bytes added)
+xemu pid 21928 listener pid 21268
+after 50 s, log lines: 35166
+A00 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383611 bytes added)
+xemu pid 17616 listener pid 16516
+after 50 s, log lines: 34978
+A01 done=1 chunks=294 crash=6
+sucessfully created gentest.iso (2628 files totalling 108383610 bytes added)
+xemu pid 11320 listener pid 22184
+after 40 s, log lines: 35202
+A02 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383610 bytes added)
+xemu pid 2988 listener pid 20104
+after 40 s, log lines: 34949
+A03 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383613 bytes added)
+xemu pid 21564 listener pid 9012
+after 40 s, log lines: 34888
+A04 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383613 bytes added)
+xemu pid 3612 listener pid 20188
+after 40 s, log lines: 34965
+A05 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383617 bytes added)
+xemu pid 21008 listener pid 22472
+after 45 s, log lines: 34920
+A06 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383610 bytes added)
+xemu pid 18880 listener pid 16652
+after 45 s, log lines: 34970
+A07 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383607 bytes added)
+xemu pid 14068 listener pid 13552
+after 40 s, log lines: 35182
+B00 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383606 bytes added)
+xemu pid 20592 listener pid 20660
+after 40 s, log lines: 35002
+B01 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383606 bytes added)
+xemu pid 18516 listener pid 20772
+after 40 s, log lines: 34779
+B02 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383610 bytes added)
+xemu pid 19276 listener pid 19008
+after 45 s, log lines: 35048
+B03 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383606 bytes added)
+xemu pid 22892 listener pid 23548
+after 45 s, log lines: 32557
+B04 done=1 chunks=245 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383605 bytes added)
+xemu pid 23252 listener pid 23320
+after 35 s, log lines: 34756
+B05 done=1 chunks=294 crash=0
+sucessfully created gentest.iso (2628 files totalling 108383607 bytes added)
+xemu pid 1448 listener pid 16208
+after 40 s, log lines: 34788
+B06 done=1 chunks=294 crash=0

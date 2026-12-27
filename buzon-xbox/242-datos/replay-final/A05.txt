@@ -1,0 +1,110 @@
+seed 20261008, 421 events
+  dump -1 -1: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -1 1 (4:Forest) sections differ: 2 
+  dump 0 0: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 1: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 0 47: 0 blocks differ (+0 plant/air), 0 rows lost
+  -8 34 780  console 9:5  java 9:3
+  -7 34 780  console 9:6  java 9:2
+  -8 34 781  console 9:6  java 9:4
+  dump -1 48: 3 blocks differ (+0 plant/air), 0 rows lost
+    console 9:5 java 9:3 x1
+    console 9:6 java 9:2 x1
+    console 9:6 java 9:4 x1
+chunk -1 48 (36:Savanna Plateau) sections differ: 2 
+chunk 0 48 (36:Savanna Plateau) sections differ: 0 
+chunk 1 48 (36:Savanna Plateau) sections differ: 0 1 
+  dump -2 49: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk 0 49 (36:Savanna Plateau) sections differ: 1 
+chunk 1 49 (36:Savanna Plateau) sections differ: 0 
+  dump -3 50: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump 1 50: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -1 51 (36:Savanna Plateau) sections differ: 1 
+  dump 0 51: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -258 -510 (3:Extreme Hills) sections differ: 1 
+  dump -256 -510: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -258 -509 (3:Extreme Hills) sections differ: 1 5 
+  dump -257 -509: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -258 -508: 0 blocks differ (+0 plant/air), 0 rows lost
+  dump -254 -508: 0 blocks differ (+0 plant/air), 0 rows lost
+spawner at -4069 23 -8098 (chunk -255 -507)
+  -4069 23 -8099  console 30:0  java 9:4
+  dump -255 -507: 1 blocks differ (+0 plant/air), 0 rows lost
+    console 30:0 java 9:4 x1
+chunk -255 -507 (3:Extreme Hills) sections differ: 1 
+spawner at -4056 23 -8095 (chunk -254 -506)
+chunk -254 -507 (3:Extreme Hills) sections differ: 0 
+  dump -256 -506: 0 blocks differ (+0 plant/air), 0 rows lost
+chunk -255 -506 (3:Extreme Hills) sections differ: 0 1 
+chunk -254 -506 (3:Extreme Hills) sections differ: 0 
+  4326 10 -2211  console 11:0  java 49:0
+  4327 10 -2211  console 11:0  java 49:0
+  4328 10 -2211  console 11:0  java 49:0
+  4325 10 -2210  console 11:0  java 49:0
+  4326 10 -2210  console 11:0  java 49:0
+  4327 10 -2210  console 11:0  java 49:0
+  4328 10 -2210  console 11:0  java 49:0
+  4331 10 -2210  console 11:0  java 49:0
+  4325 10 -2209  console 11:0  java 49:0
+  4326 10 -2209  console 11:0  java 49:0
+  4327 10 -2209  console 11:0  java 49:0
+  4328 10 -2209  console 11:0  java 49:0
+  4329 10 -2209  console 11:0  java 49:0
+  4331 10 -2209  console 11:0  java 49:0
+  4332 10 -2209  console 11:0  java 49:0
+  4328 11 -2212  console 0:0  java 9:6
+  4326 11 -2211  console 0:0  java 9:7
+  4327 11 -2211  console 0:0  java 9:6
+  4328 11 -2211  console 0:0  java 9:5
+  4329 11 -2211  console 0:0  java 9:4
+  4325 11 -2210  console 0:0  java 9:7
+  4326 11 -2210  console 0:0  java 9:6
+  4327 11 -2210  console 0:0  java 9:5
+  4328 11 -2210  console 0:0  java 9:4
+  4329 11 -2210  console 0:0  java 9:3
+  4325 11 -2209  console 0:0  java 9:6
+  4326 11 -2209  console 0:0  java 9:5
+  4327 11 -2209  console 0:0  java 9:4
+  4328 11 -2209  console 0:0  java 9:3
+  4332 11 -2209  console 0:0  java 9:3
+  dump 270 -139: 30 blocks differ (+0 plant/air), 0 rows lost
+    console 0:0 java 9:3 x3
+    console 0:0 java 9:4 x3
+    console 0:0 java 9:5 x3
+    console 0:0 java 9:6 x4
+    console 0:0 java 9:7 x2
+    console 11:0 java 49:0 x15
+chunk 270 -139 (34:Extreme Hills+) sections differ: 0 
+chunk 273 -139 (34:Extreme Hills+) sections differ: 2 
+chunk 270 -138 (34:Extreme Hills+) sections differ: 0 
+chunk 270 -137 (34:Extreme Hills+) sections differ: 1 
+chunk 272 -137 (34:Extreme Hills+) sections differ: 0 
+spawner at -7098 20 -6615 (chunk -444 -414)
+spawner at -7039 33 -6577 (chunk -440 -412)
+chunk -441 -412 (131:Extreme Hills M) sections differ: 0 
+chunk -444 -410 (131:Extreme Hills M) sections differ: 3 
+chunk 141 -465 (162:Extreme Hills+ M) sections differ: 0 
+chunk 142 -465 (162:Extreme Hills+ M) sections differ: 0 
+chunk 139 -464 (162:Extreme Hills+ M) sections differ: 4 
+chunk 138 -463 (162:Extreme Hills+ M) sections differ: 2 
+chunk 139 -463 (162:Extreme Hills+ M) sections differ: 1 
+chunk 142 -463 (162:Extreme Hills+ M) sections differ: 1 
+spawner at 2201 40 -7378 (chunk 137 -462)
+spawner at 2220 40 -7380 (chunk 138 -462)
+spawner at 2279 22 -7380 (chunk 142 -462)
+spawner at 2200 40 -7358 (chunk 137 -460)
+spawner at -3272 16 -7811 (chunk -205 -489)
+spawner at 14 57 -27 (chunk 0 -2)
+chunk 0 -2 (4:Forest) sections differ: 1 2 
+chunk 1 -2 (4:Forest) sections differ: 2 
+chunk 2 -2 (4:Forest) sections differ: 2 
+chunk -1 2 (4:Forest) sections differ: 2 
+250 populates, 0 with an RNG desync, 171 chunks compared, 141 identical
+bad per section (y/16): [12, 11, 8, 1, 1, 1, 0, 0]
+  131:Extreme Hills M: 2 of 25 differ
+  162:Extreme Hills+ M: 6 of 25 differ
+  1:Plains: 0 of 25 differ
+  34:Extreme Hills+: 5 of 25 differ
+  36:Savanna Plateau: 6 of 25 differ
+  3:Extreme Hills: 6 of 25 differ
+  4:Forest: 5 of 21 differ

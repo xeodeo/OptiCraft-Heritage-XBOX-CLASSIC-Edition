@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "falta",
+ "area": "Rendimiento",
+ "nombre": "1.7.10: agua, lava y fuego animados más ligeros (de la 1.6.4)",
+ "nota": "Está en la 1.6.4 (e43095b5) y no en la 1.7.10. Pasarlo cuando el usuario confirme que en la 1.6.4 las texturas animadas se ven bien.",
+ "ref": "225",
+ "orden": 5
+}

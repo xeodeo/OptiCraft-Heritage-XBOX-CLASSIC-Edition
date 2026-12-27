@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "area": "Memoria",
+ "nombre": "1.7.10: soltar al volver al menú las texturas que solo usa el mundo",
+ "nota": "Probado en xemu con 3 mundos seguidos. En consola: jugar un rato largo abriendo cofres, creativo y viendo mobs, salir y crear otro mundo; mirar que nada salga con la textura cambiada.",
+ "ref": "239 (90087057)",
+ "orden": 3
+}

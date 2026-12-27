@@ -1,0 +1,9 @@
+1.7.10 entra a los 21 s
+1.7.10 sigue dentro a los 108 s
+1.6.4 entra a los 22 s
+1.6.4 sigue dentro a los 98 s
+1.5.2 entra a los 21 s
+1.5.2 sigue dentro a los 97 s
+1.2.5 entra a los 21 s
+1.2.5 sigue dentro a los 97 s
+candado libre 19:10:52

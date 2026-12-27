@@ -1,0 +1,9 @@
+{
+ "version": "todas",
+ "estado": "fallo",
+ "area": "Mundo",
+ "nombre": "EXP: bloques del mundo normal dentro del Nether tras cruzar portal",
+ "nota": "Visto en xemu (raíles, tablones, agua, telarañas, cofre en el Nether) con el hilo nuevo del Nether APAGADO. Sospecha: el planificador asíncrono de la exp publica chunks del mundo normal que estaban en vuelo al cambiar de dimensión. Arreglo propuesto: marcar cada resultado con su mundo y tirarlo si cambió. Reproducir y arreglar en 1.6.4, luego mirar 1.5.2 y 1.2.5. PRIORIDAD.",
+ "ref": "237",
+ "orden": 0
+}

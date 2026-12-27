@@ -15,6 +15,14 @@ rm -f "$AQUI/buzon-xbox/BUILD.lock"
 # their names go to GRANDES-NO-SUBIDOS.txt so it is known they exist.
 find "$AQUI/buzon-xbox" -type f -size +90M > "$AQUI/GRANDES-NO-SUBIDOS.txt"
 find "$AQUI/buzon-xbox" -type f -size +90M -delete
+# 26-12: the test folders from 240 on hold compiled programs, Mojang's server.jar and dumps that can be
+# made again (over 1 GB). Only sources, scripts, reports and photos go up.
+filtrar() {
+  find "$AQUI"/buzon-xbox/2[4-9][0-9]-* -type f \( -name '*.exe' -o -name '*.jar' -o -name '*.class' -o -name '*.o' \
+    -o -name '*.obj' -o -name '*.lib' -o -name '*.pdb' -o -name '*.dll' -o -name '*.pak' -o -name '*.iso' -o -name '*.ogg' -o -name '*.mca' -o -name '*.ninja*' -o -size +1M \) "$@"
+}
+filtrar -print >> "$AQUI/GRANDES-NO-SUBIDOS.txt"
+filtrar -delete
 cp -r "$MEM" "$AQUI/memoria-claude"
 
 # MCP: scripts, listas, arnés y herramientas (el código descompilado se regenera con rehacer.sh)

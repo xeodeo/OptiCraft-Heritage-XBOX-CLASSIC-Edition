@@ -1,0 +1,9 @@
+{
+ "version": "1.7.10",
+ "estado": "por_probar",
+ "area": "Sonido",
+ "nombre": "1.7.10: la música suena también en creativo",
+ "nota": "El log de la consola muestra que ya arrancan canciones (hal1, calm2). Falta que el usuario confirme que se oyen. Falorito no suena: formato distinto.",
+ "ref": "239 (5a34d21c)",
+ "orden": 2
+}
