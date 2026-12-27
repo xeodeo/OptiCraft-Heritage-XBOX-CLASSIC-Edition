@@ -77,6 +77,14 @@ void EntityClientPlayerMP::onUpdate()
 
 void EntityClientPlayerMP::sendMotionUpdates()
 {
+	// Java 1.7.10 onUpdate: nothing goes up while the player's own chunk has not arrived.
+	// Freecam moves only the camera, so its place says nothing about the body's chunk.
+	if (Packet::isJava17() && !AdminHooks::onFor(AdminHooks::Freecam, this) &&
+	    !worldObj->blockExists(MathHelper::floor_double(posX), 0, MathHelper::floor_double(posZ)))
+	{
+		motionUpdatesSentSinceWorldTick = true;
+		return;
+	}
 	// Admin Killaura/Scaffold (Wurst RotationFaker): the look at the target goes only in
 	// this movement packet; the camera keeps the real look. postMotion then sends the hit
 	// or the placement, so the server sees the look first and the action right after.
@@ -189,6 +197,12 @@ void EntityClientPlayerMP::sendMotionUpdatesInner()
 	// ignoring the player - no item pickup, no ticking - until we happen to move.
 	bool flag1 = d1 != 0.0 || d2 != 0.0 || d != 0.0 || d3 != 0.0 || field_12242_bI >= 20;
 	bool flag2 = d4 != 0.0 || d5 != 0.0;
+	// Java 1.7.10: the position goes up only once the player is 0.03 blocks away from the last
+	// one sent (it adds up, nothing is lost) or every 20 ticks, whatever was sent in between.
+	const bool java17 = Packet::isJava17();
+	if (java17)
+		flag1 = d * d + d1 * d1 + d3 * d3 > 9.0E-4 || field_12242_bI >= 20;
+	const int_t ticksSinceMove = field_12242_bI;
 	if (ridingEntity != nullptr)
 	{
 		if (flag2)
@@ -220,6 +234,8 @@ void EntityClientPlayerMP::sendMotionUpdatesInner()
 		else
 			field_12242_bI++;
 	}
+	if (java17)
+		field_12242_bI = flag1 ? 0 : ticksSinceMove + 1;
 	field_9382_bF = onGround;
 	if (flag1)
 	{
