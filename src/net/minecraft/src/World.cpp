@@ -3514,6 +3514,11 @@ void World::onEntityRemoved(Entity* entity)
 
 void World::setEntityDead(Entity* entity)
 {
+    // The modern boat's second seat first: dropping the driver would move it forward.
+    if (Entity *second = entity->getSecondPassenger())
+    {
+        second->mountEntity(nullptr);
+    }
     if (entity->riddenByEntity != nullptr)
     {
         entity->riddenByEntity->mountEntity(nullptr);
@@ -4606,12 +4611,13 @@ void World::updateEntities()
         
         if (entity->ridingEntity != nullptr)
         {
-            if (!entity->ridingEntity->isDead && entity->ridingEntity->riddenByEntity == entity)
+            // isRiddenBy also counts the modern boat's second seat (buzon 225).
+            if (!entity->ridingEntity->isDead && entity->ridingEntity->isRiddenBy(entity))
             {
                 continue;
             }
             
-            entity->ridingEntity->riddenByEntity = nullptr;
+            entity->ridingEntity->detachRider(entity);
             entity->ridingEntity = nullptr;
         }
         
@@ -5054,6 +5060,25 @@ void World::updateEntityWithOptionalForce(Entity* entity, bool flag)
         else
         {
             updateEntity(entity->riddenByEntity);
+        }
+    }
+    // Java 1.16.5 World.updateEntity ticks every passenger of a vehicle; here only
+    // the modern boat has a second one (buzon 225), ticked like riddenByEntity.
+    if (flag && entity->addedToChunk)
+    {
+        Entity *second = entity->getSecondPassenger();
+        if (second != nullptr)
+        {
+            if (second->isDead || second->ridingEntity != entity)
+            {
+                if (second->ridingEntity == entity)
+                    second->ridingEntity = nullptr;
+                entity->detachRider(second);
+            }
+            else
+            {
+                updateEntity(second);
+            }
         }
     }
 }
@@ -8016,12 +8041,13 @@ void World::updateEntityList()
         
         if (entity->ridingEntity != nullptr)
         {
-            if (!entity->ridingEntity->isDead && entity->ridingEntity->riddenByEntity == entity)
+            // isRiddenBy also counts the modern boat's second seat (buzon 225).
+            if (!entity->ridingEntity->isDead && entity->ridingEntity->isRiddenBy(entity))
             {
                 continue;
             }
             
-            entity->ridingEntity->riddenByEntity = nullptr;
+            entity->ridingEntity->detachRider(entity);
             entity->ridingEntity = nullptr;
         }
         

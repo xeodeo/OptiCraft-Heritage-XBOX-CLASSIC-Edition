@@ -13,4 +13,9 @@ void renderHalo(float celestialAngle, float clearSky);
 // Over the finished world picture, before the HUD.
 void renderScreen(Minecraft *mc, float partialTicks, float fovDegrees);
 
+#if XBOX_AUTOPILOT
+// Test builds: the same view without the lens spots, to compare.
+extern bool testNoSpots;
+#endif
+
 } // namespace SunGlare
