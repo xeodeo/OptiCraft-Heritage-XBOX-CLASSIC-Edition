@@ -78,28 +78,39 @@ void softGlow(float x, float y, float radius, int sides, float r, float g, float
     t.draw();
 }
 
-// One ray: bright along its middle line and nothing at both sides, fading out in a curve. A plain
-// triangle has hard edges and looks drawn with a ruler.
-void softRay(float x, float y, float angle, float length, float halfWidth, float r, float g, float b, float alpha)
+// Light spilling out of the sun unevenly: one round glow whose reach swells and thins with the angle.
+// No single ray can be made out. Separate rays, hard or soft, drew a star, which the PC packs do not
+// have: their sun is a round haze with faint light shafts.
+void unevenGlow(float x, float y, float radius, float spin, float r, float g, float b, float alpha)
 {
-    static const float kAlong[5] = {0.0f, 0.15f, 0.40f, 0.70f, 1.0f};
-    static const float kLight[5] = {0.0f, 1.0f, 0.55f, 0.18f, 0.0f}; // starts dark: the sun is already bright
-    static const float kWidth[5] = {0.5f, 1.0f, 0.9f, 0.6f, 0.2f};
+    static const float kRing[5] = {0.0f, 0.18f, 0.42f, 0.70f, 1.0f};
+    constexpr int kSides = 40;
+    float light[kSides + 1];
+    for (int i = 0; i <= kSides; ++i)
+    {
+        // Whole numbers of waves per turn, so the ends meet.
+        const float a = kTurn * (i % kSides) / kSides;
+        light[i] = 0.62f + 0.17f * MathHelper::sin(a * 3.0f + spin) + 0.13f * MathHelper::sin(a * 5.0f - spin * 1.7f) +
+                   0.08f * MathHelper::sin(a * 8.0f + spin * 2.3f);
+    }
     Tessellator &t = Tessellator::instance;
-    const float ux = MathHelper::cos(angle), uy = MathHelper::sin(angle);
-    const auto point = [&](int i, float side) {
-        const float d = length * kAlong[i], s = halfWidth * kWidth[i] * side;
-        t.setColorRGBA_F(r, g, b, side == 0.0f ? alpha * kLight[i] : 0.0f);
-        t.addVertex(x + ux * d - uy * s, y + uy * d + ux * s, 0.0f);
+    const auto point = [&](int side, int ring) {
+        const float a = -kTurn * side / kSides, d = kRing[ring];
+        // Even in the middle, uneven further out.
+        const float uneven = 0.62f + (light[side] - 0.62f) * std::min(1.0f, d * 2.4f);
+        t.setColorRGBA_F(r, g, b, alpha * uneven * (1.0f - d) * (1.0f - d));
+        t.addVertex(x + MathHelper::cos(a) * radius * d, y + MathHelper::sin(a) * radius * d, 0.0f);
     };
-    for (int i = 0; i < 4; ++i)
-        for (float side = -1.0f; side <= 1.0f; side += 2.0f)
+    t.startDrawing(7);
+    for (int ring = 0; ring < 4; ++ring)
+        for (int i = 0; i < kSides; ++i)
         {
-            point(i, 0.0f);
-            point(i + 1, 0.0f);
-            point(i + 1, side);
-            point(i, side);
+            point(i, ring);
+            point(i, ring + 1);
+            point(i + 1, ring + 1);
+            point(i + 1, ring);
         }
+    t.draw();
 }
 
 // How much of the sun gets past the blocks near the camera, 0..1. One ray a frame, turning through
@@ -241,20 +252,10 @@ void renderScreen(Minecraft *mc, float partialTicks, float fovDegrees)
     renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
     softGlow(x, y, h * 0.70f, 24, r, g, b, 0.30f * calm * strength, false);
     renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::One);
-    softGlow(x, y, h * 0.16f, 16, 1.0f, 0.5f + 0.5f * g, 0.4f + 0.6f * b, 0.26f * calm * strength, false);
+    softGlow(x, y, h * 0.16f, 16, 1.0f, 0.5f + 0.5f * g, 0.4f + 0.6f * b, 0.15f * calm * strength, false);
 
-    // Rays: few, long and short, turning slowly with the camera. With 14 it looked like a drawn star.
-    Tessellator &t = Tessellator::instance;
-    const float spin = yaw * 0.35f + pitch * 0.2f;
-    t.startDrawing(7);
-    for (int i = 0; i < 6; ++i)
-    {
-        const bool longRay = i % 2 == 0;
-        const float a = spin + kTurn * i / 6;
-        const float length = h * (longRay ? 0.52f : 0.32f) * (0.85f + 0.15f * MathHelper::sin(a * 3.0f + yaw * 2.0f));
-        softRay(x, y, a, length, h * (longRay ? 0.020f : 0.026f), r, g, b, 0.20f * calm * strength);
-    }
-    t.draw();
+    // The haze changes slowly as the camera turns.
+    unevenGlow(x, y, h * 0.62f, yaw * 0.9f + pitch * 0.6f, r, g, b, 0.22f * calm * strength);
 
     // Lens spots on the line from the sun through the middle of the picture, a little
     // fainter when looking straight at it.
