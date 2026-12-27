@@ -214,6 +214,8 @@ void ChunkProvider::markChunkTopologyChanged()
 	++chunkTopologyVersion;
 	if (chunkTopologyVersion == 0)
 		++chunkTopologyVersion;
+	if (worldObj != nullptr)
+		worldObj->chunkTopologyChanged();
 }
 
 void ChunkProvider::setCurrentChunkOver(int_t i, int_t j)
@@ -1931,6 +1933,21 @@ void ChunkProvider::populate(IChunkProvider *ichunkprovider, int_t i, int_t j)
 		chunk->isTerrainPopulated = true;
 		if (chunkProvider != nullptr)
 		{
+			struct SquareScope
+			{
+				World *world;
+				World::PopulationSquare previous;
+				SquareScope(World *w, int_t x, int_t z) : world(w)
+				{
+					if (world != nullptr)
+						previous = world->bindPopulationSquare(x, z);
+				}
+				~SquareScope()
+				{
+					if (world != nullptr)
+						world->restorePopulationSquare(previous);
+				}
+			} squareScope(worldObj, i, j);
 			chunkProvider->populate(ichunkprovider, i, j);
 			chunk->setChunkModified();
 		}

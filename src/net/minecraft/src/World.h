@@ -314,6 +314,21 @@ public:
 	int_t getHeight() override;
 	bool func_48452_a() override;
 	int_t getPrecipitationHeight(int_t x, int_t z);
+	// The four chunks of the running populate, [dz * 2 + dx] from the base (see World::squareChunk).
+	// bind returns the previous square: a populate can load a chunk, which populates another.
+	struct PopulationSquare
+	{
+		bool bound = false;
+		int_t baseX = 0;
+		int_t baseZ = 0;
+		Chunk *chunks[4] = {};
+		signed char nearLoaded[16] = {}; // skylightChunksLoaded() from chunk base - 1; -1: not asked yet
+	};
+	PopulationSquare bindPopulationSquare(int_t chunkX, int_t chunkZ);
+	void restorePopulationSquare(const PopulationSquare &previous);
+	const PopulationSquare *boundPopulationSquare() const;
+	bool skylightChunksLoaded(int_t x, int_t z);
+	void chunkTopologyChanged(); // the chunk provider calls it for every chunk added or removed
 	int_t getTopSolidOrLiquidBlock(int_t x, int_t z);
 	bool doesBlockHaveSolidTopSurface(int_t x, int_t y, int_t z) override;
 	bool isBlockTopFacingSurfaceSolid(Block *block, int_t metadata);
@@ -769,6 +784,8 @@ public:
 
 private:
 	Chunk *getPopulationFastChunk(int_t x, int_t y, int_t z) const;
+	Chunk *squareChunk(int_t chunkX, int_t chunkZ) const;
+	PopulationSquare populationSquare;
 	std::array<int_t, 32768> lightUpdateBlockList{};
 #if PLATFORM_XBOX
 	// Light updates skipped because chunks within 17 blocks were not loaded
