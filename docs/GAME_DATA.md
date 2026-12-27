@@ -57,6 +57,15 @@ console menus, button icons and skins. It is what the README calls "game data", 
   `scripts/xbox/make_crafting_icons.py`.
 - The ChocoCraft art is in `scripts/chococraft/`; `scripts/chococraft/patch_pak.py` puts it into a finished pak.
 
+Where it comes from, compared file by file with Mojang's:
+
+- **Textures and languages**: the 1.2.5 `minecraft.jar`. Of its 415 files, 408 are identical in our folder, 4 are changed
+  and 3 are not used.
+- **Sounds and music**: the launcher's `assets` folder. Its `indexes/pre-1.6.json` gives the name of each file in
+  `objects/`; they go to `resources/` with the same path (`newsound/`, `sound/`, `music/`, `newmusic/`, `streaming/`).
+- **Added by the project**: `assets/legacy/` (console menus), `assets/skins/`, some files in `assets/gui/` and
+  `resources/legacy/` (menu sounds). They are not in the jar.
+
 1.2.5 needs nothing else: go to step 6.
 
 ## 3. 1.5.2
@@ -177,6 +186,16 @@ Copy them over FTP with the game closed: the console cannot replace an `.xbe` th
    the game joins several servers in xemu.
 6. **Test in xemu, then on the console**, which shows problems the emulator hides: memory (64 MB) and the CPU without SSE2.
 7. **Take the fix to the other versions.**
+
+## Projects used as reference
+
+- [LCEReborn](https://github.com/LCEReborn/LCEReborn) (GPL-3.0): the Wii U Edition decompilation. Boat model measures,
+  inventory navigation, fireworks menu, horses.
+- [ChocoCraft 4](https://github.com/Mrbysco/ChocoCraft4), [iLoveYou](https://github.com/darkdiplomat/iLoveYou): mods.
+- [mclib](https://github.com/plushmonkey/mclib), [Cuberite](https://github.com/cuberite/cuberite): newer network protocols.
+- [MakeUp Ultra Fast](https://github.com/javiergcim/MakeUpUltraFast) (LGPL-3.0): the light of the shader.
+- [RetroMCP](https://github.com/MCPHackers/RetroMCP-Java), [tiny-remapper](https://github.com/FabricMC/tiny-remapper),
+  [Vineflower](https://github.com/Vineflower/vineflower), [extract-xiso](https://github.com/XboxDev/extract-xiso): tools.
 
 ## Good to know
 
