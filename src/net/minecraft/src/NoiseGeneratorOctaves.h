@@ -51,6 +51,16 @@ public:
                                                   terrain_coord_real_t amplitudeScale);
 #endif
 
+#if !PLATFORM_FLOAT_TERRAIN_NOISE
+    // Octave `octave` alone of generateNoiseOctaves(x, 0, z, 5, 17, 5, sxz, sy, sxz), at the levels
+    // set in need[column] (NoiseGeneratorPerlin::populateField). The caller adds the octaves in
+    // the order generateNoiseOctaves does. False when this generator skips that octave.
+    bool generateFieldOctave(int_t octave, double *out, bool add, const unsigned *need,
+                             int_t x, int_t z, double sxz, double sy) const;
+    int_t octaveCount() const { return octaves; }
+    int_t firstSampledOctave() const { return firstOctave; }
+#endif
+
 private:
     std::vector<std::unique_ptr<NoiseGeneratorPerlin>> generatorCollection;
     int_t octaves;

@@ -226,6 +226,324 @@ WorldChunkManager *ChunkProviderGenerate::generationWorldChunkManager() const
 	return worldObj != nullptr ? worldObj->getWorldChunkManager() : nullptr;
 }
 
+#if !PLATFORM_USE_HEIGHTMAP_TERRAIN && !PLATFORM_FLOAT_TERRAIN_NOISE
+// initializeNoiseField(x, 0, z, 5, 17, 5) for the blocks it decides, with less noise (buzon 250,
+// from the 1.7.10 one in Terrain1710, buzon 242).
+//
+// Only the sign of the interpolated density reaches the world: stone, or water/air by height. The
+// density of a sample is blend(low, high) - verticalOffset (then faded at the top three levels),
+// blend never leaves the interval between low and high, and each of the 16 octaves of low and high
+// is bounded. So a sample whose sign the octaves not yet computed cannot change is settled, and a
+// cell whose 8 corners are settled to one sign is that block everywhere. Only the samples of the
+// other cells get their noise, all of it, added in the order generateNoiseOctaves adds it, so they
+// come out bit for bit as initializeNoiseField's. The per-column terms are the same code.
+bool ChunkProviderGenerate::settledDensityField(int_t x, int_t z)
+{
+	if (field_912_k.octaveCount() != 16 || field_911_l.octaveCount() != 16 || field_910_m.octaveCount() != 8 ||
+	    field_912_k.firstSampledOctave() != 0 || field_911_l.firstSampledOctave() != 0 ||
+	    field_910_m.firstSampledOctave() != 0)
+		return false;
+
+	constexpr int_t width = DENSITY_SIDE;
+	constexpr int_t height = DENSITY_LEVELS;
+	constexpr int_t depth = DENSITY_SIDE;
+	constexpr int_t COLUMNS = DENSITY_SIDE * DENSITY_SIDE;
+	constexpr int_t HIGH_OCTAVES = 16 - DENSITY_LOW_OCTAVES;
+	// One octave of NoiseGeneratorPerlin is within +-2: a weighted mean (fade curves in 0..1) of
+	// gradients +-a +-b with |a|, |b| <= 1, also where getCanSpawnHere reuses an edge with another
+	// level's y. Octave o is multiplied by 2^o and the sum divided by 512, so octaves 0..n-1 stay
+	// within 2 * (2^n - 1) / 512. SLACK is far above the rounding of everything here and of the block
+	// interpolation (doubles of this size lose about 1e-13), and is the least margin a settled
+	// sample keeps from zero.
+	constexpr double SLACK = 0.0625;
+	constexpr double BOUND_ALL = 2.0 * 65535.0 / 512.0 + SLACK;
+	constexpr double BOUND_LOW = 2.0 * ((1 << DENSITY_LOW_OCTAVES) - 1) / 512.0 + SLACK;
+	constexpr double horizontalScale = 684.412;
+	constexpr double verticalScale = 684.412;
+
+	if (biomeWeights.empty())
+	{
+		biomeWeights.resize(25);
+		for (int_t offsetX = -2; offsetX <= 2; ++offsetX)
+		{
+			for (int_t offsetZ = -2; offsetZ <= 2; ++offsetZ)
+			{
+				const float distance = static_cast<float>(offsetX * offsetX + offsetZ * offsetZ) + 0.2f;
+				biomeWeights[static_cast<std::size_t>(offsetX + 2 + (offsetZ + 2) * 5)] =
+					10.0f / MathHelper::sqrt_float(distance);
+			}
+		}
+	}
+	// field_922_a (scale 1.121) is computed by initializeNoiseField but read by nothing; it draws no
+	// random numbers, so leaving it out changes nothing.
+	field_4181_h = field_921_b.getBiomeGenForCoords(field_4181_h, x, z, width, depth, 200.0, 200.0, 0.5);
+
+	// The per-sample offset, and for the top levels what it takes for the faded density to be
+	// positive: density * (1 - fade) - 10 * fade > 0 means density > 10 * fade / (1 - fade).
+	double offsets[DENSITY_SAMPLES];
+	signed char sign[DENSITY_SAMPLES]; // +1 stone, -1 not stone, 0 not settled yet
+	unsigned need[COLUMNS];
+	double fadeThreshold[height];
+	bool alwaysNegative[height];
+	for (int_t localY = 0; localY < height; ++localY)
+	{
+		fadeThreshold[localY] = 0.0;
+		alwaysNegative[localY] = false;
+		if (localY > height - 4)
+		{
+			const double fade = static_cast<double>(static_cast<float>(localY - (height - 4)) / 3.0f);
+			if (fade >= 1.0)
+				alwaysNegative[localY] = true; // density * 0 - 10
+			else
+				fadeThreshold[localY] = 10.0 * fade / (1.0 - fade);
+		}
+	}
+
+	int_t noiseIndex = 0;
+	int_t biomeNoiseIndex = 0;
+	for (int_t localX = 0; localX < width; ++localX)
+	{
+		for (int_t localZ = 0; localZ < depth; ++localZ)
+		{
+			// Same code as initializeNoiseField, down to verticalOffset.
+			float averageMaxHeight = 0.0f;
+			float averageMinHeight = 0.0f;
+			float totalWeight = 0.0f;
+			BiomeGenBase *centerBiome = biomesForGeneration[
+				static_cast<std::size_t>(localX + 2 + (localZ + 2) * (width + 5))];
+
+			for (int_t offsetX = -2; offsetX <= 2; ++offsetX)
+			{
+				for (int_t offsetZ = -2; offsetZ <= 2; ++offsetZ)
+				{
+					BiomeGenBase *neighbor = biomesForGeneration[
+						static_cast<std::size_t>(localX + offsetX + 2 + (localZ + offsetZ + 2) * (width + 5))];
+#if PLATFORM_FAST_BIOME_BLEND
+					const float inverseHeightDenominator =
+						biomeInverseHeightDenominators[static_cast<std::size_t>(neighbor->biomeID)];
+					float weight = biomeWeights[static_cast<std::size_t>(offsetX + 2 + (offsetZ + 2) * 5)] *
+						inverseHeightDenominator;
+#else
+					float weight = biomeWeights[static_cast<std::size_t>(offsetX + 2 + (offsetZ + 2) * 5)] /
+						(neighbor->minHeight + 2.0f);
+#endif
+					if (neighbor->minHeight > centerBiome->minHeight)
+						weight /= 2.0f;
+
+					averageMaxHeight += neighbor->maxHeight * weight;
+					averageMinHeight += neighbor->minHeight * weight;
+					totalWeight += weight;
+				}
+			}
+
+			averageMaxHeight /= totalWeight;
+			averageMinHeight /= totalWeight;
+			averageMaxHeight = averageMaxHeight * 0.9f + 0.1f;
+			averageMinHeight = (averageMinHeight * 4.0f - 1.0f) / 8.0f;
+			if (worldObj != nullptr && worldObj->isIslandWorld())
+			{
+				const double blockX = static_cast<double>((x + localX) * 4);
+				const double blockZ = static_cast<double>((z + localZ) * 4);
+				const double dist = std::sqrt(blockX * blockX + blockZ * blockZ);
+				if (dist < 88.0)
+				{
+					if (averageMaxHeight > 0.2f)
+						averageMaxHeight *= 1.25f;
+					averageMinHeight += 0.25f;
+				}
+				else if (dist < 118.0)
+				{
+					const double t = (dist - 88.0) / 30.0;
+					averageMinHeight = (averageMinHeight + 0.25f) * (1.0 - t) + (-1.0f) * t;
+				}
+				else
+				{
+					averageMinHeight = -1.0f;
+				}
+			}
+
+			terrain_noise_real_t heightNoise = field_4181_h[static_cast<std::size_t>(biomeNoiseIndex)] / static_cast<terrain_noise_real_t>(8000.0);
+			if (heightNoise < static_cast<terrain_noise_real_t>(0.0))
+				heightNoise = -heightNoise * static_cast<terrain_noise_real_t>(0.3);
+			heightNoise = heightNoise * static_cast<terrain_noise_real_t>(3.0) - static_cast<terrain_noise_real_t>(2.0);
+			if (heightNoise < static_cast<terrain_noise_real_t>(0.0))
+			{
+				heightNoise /= static_cast<terrain_noise_real_t>(2.0);
+				if (heightNoise < static_cast<terrain_noise_real_t>(-1.0))
+					heightNoise = static_cast<terrain_noise_real_t>(-1.0);
+				heightNoise /= static_cast<terrain_noise_real_t>(1.4);
+				heightNoise /= static_cast<terrain_noise_real_t>(2.0);
+			}
+			else
+			{
+				if (heightNoise > static_cast<terrain_noise_real_t>(1.0))
+					heightNoise = static_cast<terrain_noise_real_t>(1.0);
+				heightNoise /= static_cast<terrain_noise_real_t>(8.0);
+			}
+			++biomeNoiseIndex;
+
+			const terrain_noise_real_t heightVarianceScale = (worldObj != nullptr && worldObj->isIslandWorld())
+				? static_cast<terrain_noise_real_t>(0.32)
+				: static_cast<terrain_noise_real_t>(0.2);
+
+			for (int_t localY = 0; localY < height; ++localY)
+			{
+				terrain_noise_real_t minHeight = static_cast<terrain_noise_real_t>(averageMinHeight);
+				const terrain_noise_real_t maxHeight = static_cast<terrain_noise_real_t>(averageMaxHeight);
+				minHeight += heightNoise * heightVarianceScale;
+				minHeight = minHeight * static_cast<terrain_noise_real_t>(height) / static_cast<terrain_noise_real_t>(16.0);
+				const terrain_noise_real_t center = static_cast<terrain_noise_real_t>(height) / static_cast<terrain_noise_real_t>(2.0) + minHeight * static_cast<terrain_noise_real_t>(4.0);
+				terrain_noise_real_t verticalOffset = (static_cast<terrain_noise_real_t>(localY) - center) * static_cast<terrain_noise_real_t>(12.0) / maxHeight;
+				if (verticalOffset < static_cast<terrain_noise_real_t>(0.0))
+					verticalOffset *= static_cast<terrain_noise_real_t>(4.0);
+				offsets[noiseIndex] = verticalOffset;
+				const double threshold = verticalOffset + fadeThreshold[localY];
+				sign[noiseIndex] = alwaysNegative[localY] ? -1
+					: threshold < -BOUND_ALL ? 1 : threshold > BOUND_ALL ? -1 : 0;
+				++noiseIndex;
+			}
+		}
+	}
+	unsettledDensityCells(sign, need);
+
+	// The four low-frequency octaves first: few Y cells, and almost all of the amplitude. Each is
+	// kept on its own because generateNoiseOctaves adds octave 0 first and the order of a sum matters.
+	for (int_t o = 0; o < HIGH_OCTAVES; ++o)
+	{
+		field_912_k.generateFieldOctave(DENSITY_LOW_OCTAVES + o, densityHigh1[o], false, need, x, z,
+			horizontalScale, verticalScale);
+		field_911_l.generateFieldOctave(DENSITY_LOW_OCTAVES + o, densityHigh2[o], false, need, x, z,
+			horizontalScale, verticalScale);
+	}
+	for (int_t c = 0; c < COLUMNS; ++c)
+		for (int_t y = 0; y < height; ++y)
+		{
+			const int_t n = c * height + y;
+			if (sign[n] != 0 || (need[c] & (1u << y)) == 0)
+				continue;
+			double a = 0.0, b = 0.0;
+			for (int_t o = 0; o < HIGH_OCTAVES; ++o)
+			{
+				a += densityHigh1[o][n];
+				b += densityHigh2[o][n];
+			}
+			a /= 512.0;
+			b /= 512.0;
+			const double threshold = offsets[n] + fadeThreshold[y];
+			if ((a < b ? a : b) - BOUND_LOW > threshold)
+				sign[n] = 1;
+			else if ((a < b ? b : a) + BOUND_LOW < threshold)
+				sign[n] = -1;
+		}
+	unsettledDensityCells(sign, need);
+
+	for (int_t o = 0; o < 8; ++o)
+		field_910_m.generateFieldOctave(o, densitySelect, o != 0, need, x, z,
+			horizontalScale / 80.0, verticalScale / 160.0);
+	// Outside 0..1 the blend is one of the two noises alone: the other is not needed.
+	unsigned need1[COLUMNS], need2[COLUMNS];
+	for (int_t c = 0; c < COLUMNS; ++c)
+	{
+		need1[c] = need2[c] = 0;
+		for (int_t y = 0; y < height; ++y)
+		{
+			const unsigned bit = 1u << y;
+			if ((need[c] & bit) == 0)
+				continue;
+			const double blend = (densitySelect[c * height + y] / 10.0 + 1.0) / 2.0;
+			densitySelect[c * height + y] = blend;
+			if (!(blend > 1.0))
+				need1[c] |= bit;
+			if (!(blend < 0.0))
+				need2[c] |= bit;
+		}
+	}
+	for (int_t o = 0; o < DENSITY_LOW_OCTAVES; ++o)
+	{
+		field_912_k.generateFieldOctave(o, densityMain1, o != 0, need1, x, z, horizontalScale, verticalScale);
+		field_911_l.generateFieldOctave(o, densityMain2, o != 0, need2, x, z, horizontalScale, verticalScale);
+	}
+
+	if (field_4180_q.size() < static_cast<std::size_t>(DENSITY_SAMPLES))
+		field_4180_q.resize(DENSITY_SAMPLES);
+	for (int_t c = 0; c < COLUMNS; ++c)
+		for (int_t y = 0; y < height; ++y)
+		{
+			const unsigned bit = 1u << y;
+			if ((need[c] & bit) == 0)
+				continue;
+			const int_t n = c * height + y;
+			// initializeNoiseField's sample, from here on the same expressions.
+			double low = 0.0, high = 0.0;
+			if (need1[c] & bit)
+			{
+				low = densityMain1[n];
+				for (int_t o = 0; o < HIGH_OCTAVES; ++o)
+					low += densityHigh1[o][n];
+				low = low / 512.0;
+			}
+			if (need2[c] & bit)
+			{
+				high = densityMain2[n];
+				for (int_t o = 0; o < HIGH_OCTAVES; ++o)
+					high += densityHigh2[o][n];
+				high = high / 512.0;
+			}
+			const double blend = densitySelect[n];
+			double density;
+			if (blend < 0.0)
+				density = low;
+			else if (blend > 1.0)
+				density = high;
+			else
+				density = low + (high - low) * blend;
+
+			density -= offsets[n];
+			if (y > height - 4)
+			{
+				const double fade = static_cast<double>(static_cast<float>(y - (height - 4)) / 3.0f);
+				density = density * (1.0 - fade) + -10.0 * fade;
+			}
+			field_4180_q[static_cast<std::size_t>(n)] = density;
+		}
+	return true;
+}
+
+// Marks in densityCellSign the cells whose 8 corners are settled to one sign (0 for the rest), and
+// in need the levels of each column that touch one of the rest.
+void ChunkProviderGenerate::unsettledDensityCells(const signed char *sign, unsigned *need)
+{
+	std::fill(need, need + DENSITY_SIDE * DENSITY_SIDE, 0u);
+	for (int_t cx = 0; cx < DENSITY_SIDE - 1; ++cx)
+		for (int_t cz = 0; cz < DENSITY_SIDE - 1; ++cz)
+		{
+			const int_t c = cx * DENSITY_SIDE + cz;
+			const signed char *s00 = sign + c * DENSITY_LEVELS;
+			const signed char *s01 = s00 + DENSITY_LEVELS;
+			const signed char *s10 = s00 + DENSITY_SIDE * DENSITY_LEVELS;
+			const signed char *s11 = s10 + DENSITY_LEVELS;
+			signed char *cells = densityCellSign[cx * (DENSITY_SIDE - 1) + cz];
+			unsigned levels = 0;
+			for (int_t y = 0; y < DENSITY_LEVELS - 1; ++y)
+			{
+				const signed char s = s00[y];
+				if (s != 0 && s01[y] == s && s10[y] == s && s11[y] == s &&
+				    s00[y + 1] == s && s01[y + 1] == s && s10[y + 1] == s && s11[y + 1] == s)
+					cells[y] = s;
+				else
+				{
+					cells[y] = 0;
+					levels |= 3u << y;
+				}
+			}
+			need[c] |= levels;
+			need[c + 1] |= levels;
+			need[c + DENSITY_SIDE] |= levels;
+			need[c + DENSITY_SIDE + 1] |= levels;
+		}
+}
+#endif
+
 #if !PLATFORM_USE_HEIGHTMAP_TERRAIN
 void ChunkProviderGenerate::generateTerrain(int_t chunkX, int_t chunkZ, byte_t *blocks,
 	BiomeGenBase **, const biome_noise_real_t *)
@@ -247,12 +565,18 @@ void ChunkProviderGenerate::generateTerrain(int_t chunkX, int_t chunkZ, byte_t *
 			noiseDepth + 5);
 	}
 
+	bool settled = false;
 	{
 		GEN_TIME(noise);
-		field_4180_q = generateNoiseField(field_4180_q,
-			JavaArithmetic::intMul(chunkX, horizontalCells), 0,
-			JavaArithmetic::intMul(chunkZ, horizontalCells),
-			noiseWidth, noiseHeight, noiseDepth);
+#if !PLATFORM_FLOAT_TERRAIN_NOISE
+		settled = settledDensityField(JavaArithmetic::intMul(chunkX, horizontalCells),
+			JavaArithmetic::intMul(chunkZ, horizontalCells));
+#endif
+		if (!settled)
+			field_4180_q = generateNoiseField(field_4180_q,
+				JavaArithmetic::intMul(chunkX, horizontalCells), 0,
+				JavaArithmetic::intMul(chunkZ, horizontalCells),
+				noiseWidth, noiseHeight, noiseDepth);
 	}
 	GEN_TIME(fill);
 
@@ -262,6 +586,23 @@ void ChunkProviderGenerate::generateTerrain(int_t chunkX, int_t chunkZ, byte_t *
 		{
 			for (int_t cellY = 0; cellY < verticalCells; ++cellY)
 			{
+#if !PLATFORM_FLOAT_TERRAIN_NOISE
+				const signed char cellSign = settled ? densityCellSign[cellX * horizontalCells + cellZ][cellY] : 0;
+				if (cellSign != 0)
+				{
+					// 8 corners on one side of zero, with margin: so is everything interpolated
+					// between them (settledDensityField), and their samples were never computed.
+					for (int_t subX = 0; subX < 4; ++subX)
+						for (int_t subZ = 0; subZ < 4; ++subZ)
+						{
+							byte_t *column = blocks + (((subX + cellX * 4) << 11) | ((cellZ * 4 + subZ) << 7) | (cellY * 8));
+							for (int_t subY = 0; subY < 8; ++subY)
+								column[subY] = cellSign > 0 ? static_cast<byte_t>(Block::stone->blockID)
+									: cellY * 8 + subY < seaLevel ? static_cast<byte_t>(Block::waterStill->blockID) : 0;
+						}
+					continue;
+				}
+#endif
 				constexpr terrain_noise_real_t verticalStep = static_cast<terrain_noise_real_t>(0.125f);
 				terrain_noise_real_t density00 = field_4180_q[((cellX + 0) * noiseDepth + cellZ + 0) * noiseHeight + cellY + 0];
 				terrain_noise_real_t density01 = field_4180_q[((cellX + 0) * noiseDepth + cellZ + 1) * noiseHeight + cellY + 0];

@@ -85,6 +85,23 @@ private:
 	TerrainNoiseBuffer &generateNoiseField(TerrainNoiseBuffer &ad, int_t i, int_t j, int_t k,
 	                                        int_t l, int_t i1, int_t j1); // compatibility alias
 #endif
+#if !PLATFORM_USE_HEIGHTMAP_TERRAIN && !PLATFORM_FLOAT_TERRAIN_NOISE
+	// The 5 x 17 x 5 density field of a chunk, computed only where it can decide a block (see the
+	// definition). Fills densityCellSign, and field_4180_q for the samples of the other cells.
+	// False when the noise generators are not the vanilla 16/16/8 octaves; then nothing is done.
+	bool settledDensityField(int_t x, int_t z);
+	static constexpr int_t DENSITY_SIDE = 5;
+	static constexpr int_t DENSITY_LEVELS = 17;
+	static constexpr int_t DENSITY_SAMPLES = DENSITY_SIDE * DENSITY_SIDE * DENSITY_LEVELS;
+	static constexpr int_t DENSITY_LOW_OCTAVES = 12; // the 4 others carry almost all the amplitude
+	void unsettledDensityCells(const signed char *sign, unsigned *need);
+	signed char densityCellSign[(DENSITY_SIDE - 1) * (DENSITY_SIDE - 1)][DENSITY_LEVELS - 1];
+	double densitySelect[DENSITY_SAMPLES];
+	double densityMain1[DENSITY_SAMPLES];
+	double densityMain2[DENSITY_SAMPLES];
+	double densityHigh1[16 - DENSITY_LOW_OCTAVES][DENSITY_SAMPLES];
+	double densityHigh2[16 - DENSITY_LOW_OCTAVES][DENSITY_SAMPLES];
+#endif
 
 	void seedChunkGeneration(int_t chunkX, int_t chunkZ);
 	void generateBaseTerrain(int_t chunkX, int_t chunkZ, byte_t *blocks, byte_t biomeIds[256]);

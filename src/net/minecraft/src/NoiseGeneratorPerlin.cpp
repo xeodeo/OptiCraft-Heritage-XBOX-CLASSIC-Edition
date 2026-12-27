@@ -313,3 +313,96 @@ void NoiseGeneratorPerlin::getCanSpawnHere(TerrainNoiseBuffer &ad, perlin_real_t
         }
     }
 }
+
+#if !PLATFORM_FLOAT_TERRAIN_NOISE
+// getCanSpawnHere() for the 5 x 17 x 5 density grid, only at the levels the caller needs (buzon
+// 250, from 1.7.10's Terrain1710 populateField). Every value written is the one getCanSpawnHere
+// adds: the axis terms use the same expressions as its cached-axis branch, and its edge cache is
+// kept exactly -- the four x-lerped edges are worked out at the FIRST level of each run of equal Y
+// cells, with that level's fy, and reused by the rest of the run, also when that first level
+// itself is not needed.
+void NoiseGeneratorPerlin::populateField(double *out, bool add, const unsigned *need, double x0, double z0,
+                                         double sx, double sy, double sz, double amp) const
+{
+    int_t cellX[FIELD_SIDE], cellZ[FIELD_SIDE], cellY[FIELD_LEVELS];
+    double fracX[FIELD_SIDE], fadeX[FIELD_SIDE], fracZ[FIELD_SIDE], fadeZ[FIELD_SIDE];
+    double fracY[FIELD_LEVELS], fadeY[FIELD_LEVELS];
+    for (int_t i = 0; i < FIELD_SIDE; ++i)
+    {
+        const double dx = x0 + (double)i * sx + xCoord;
+        const int_t fx0 = MathHelper::floor_double(dx);
+        cellX[i] = fx0 & 0xff;
+        const double fx = dx - fx0;
+        fracX[i] = fx;
+        fadeX[i] = fx*fx*fx*(fx*(fx*6.0f-15.0f)+10.0f);
+        const double dz = z0 + (double)i * sz + zCoord;
+        const int_t fz0 = MathHelper::floor_double(dz);
+        cellZ[i] = fz0 & 0xff;
+        const double fz = dz - fz0;
+        fracZ[i] = fz;
+        fadeZ[i] = fz*fz*fz*(fz*(fz*6.0f-15.0f)+10.0f);
+    }
+    for (int_t y = 0; y < FIELD_LEVELS; ++y)
+    {
+        const double dy = 0.0 + (double)y * sy + yCoord;
+        const int_t fy0 = MathHelper::floor_double(dy);
+        cellY[y] = fy0 & 0xff;
+        const double fy = dy - fy0;
+        fracY[y] = fy;
+        fadeY[y] = fy*fy*fy*(fy*(fy*6.0f-15.0f)+10.0f);
+    }
+
+    NoiseGeneratorPerlin &self = const_cast<NoiseGeneratorPerlin &>(*this); // grad/lerp are non-const members
+    for (int_t i5 = 0; i5 < FIELD_SIDE; ++i5)
+    {
+        const int_t i6 = cellX[i5];
+        const double fx = fracX[i5];
+        const double d22 = fadeX[i5];
+        for (int_t j6 = 0; j6 < FIELD_SIDE; ++j6)
+        {
+            double *column = out + (i5 * FIELD_SIDE + j6) * FIELD_LEVELS;
+            const unsigned mask = need[i5 * FIELD_SIDE + j6];
+            if (mask == 0)
+                continue;
+            const int_t l6 = cellZ[j6];
+            const double fz = fracZ[j6];
+            const double d25 = fadeZ[j6];
+            double d13 = 0, d15 = 0, d16 = 0, d18 = 0;
+            int_t i2 = -1;
+            for (int_t i7 = 0; i7 < FIELD_LEVELS; ++i7)
+            {
+                const int_t k7 = cellY[i7];
+                if (i7 == 0 || k7 != i2)
+                {
+                    // A new run starts here. Its edges are only needed if some level of it is.
+                    int_t runEnd = i7 + 1;
+                    while (runEnd < FIELD_LEVELS && cellY[runEnd] == k7)
+                        ++runEnd;
+                    const unsigned runBits = (runEnd >= 32 ? ~0u : ((1u << runEnd) - 1u)) & ~((1u << i7) - 1u);
+                    i2 = k7;
+                    if ((mask & runBits) == 0)
+                    {
+                        i7 = runEnd - 1;
+                        continue;
+                    }
+                    const double fy = fracY[i7];
+                    int_t j2 = permutations[i6]+k7, k2=permutations[j2]+l6, l2=permutations[j2+1]+l6;
+                    int_t i3 = permutations[i6+1]+k7, k3=permutations[i3]+l6, l3=permutations[i3+1]+l6;
+                    d13 = self.lerp(d22, self.grad(permutations[k2],fx,fy,fz), self.grad(permutations[k3],fx-1.0f,fy,fz));
+                    d15 = self.lerp(d22, self.grad(permutations[l2],fx,fy-1.0f,fz), self.grad(permutations[l3],fx-1.0f,fy-1.0f,fz));
+                    d16 = self.lerp(d22, self.grad(permutations[k2+1],fx,fy,fz-1.0f), self.grad(permutations[k3+1],fx-1.0f,fy,fz-1.0f));
+                    d18 = self.lerp(d22, self.grad(permutations[l2+1],fx,fy-1.0f,fz-1.0f), self.grad(permutations[l3+1],fx-1.0f,fy-1.0f,fz-1.0f));
+                }
+                if ((mask & (1u << i7)) == 0)
+                    continue;
+                const double d27 = fadeY[i7];
+                const double value = self.lerp(d25, self.lerp(d27,d13,d15), self.lerp(d27,d16,d18)) * amp;
+                if (add)
+                    column[i7] += value;
+                else
+                    column[i7] = value;
+            }
+        }
+    }
+}
+#endif
