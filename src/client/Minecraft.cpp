@@ -58,6 +58,7 @@
 #include "net/minecraft/src/Material.h"
 #include "net/minecraft/src/BlockGrass.h"
 #include "net/minecraft/src/ChunkCoordinates.h"
+#include "net/minecraft/src/IntCache.h"
 #include "net/minecraft/src/ChunkProviderLoadOrGenerate.h"
 #include "net/minecraft/src/ChunkProvider.h"
 #include "net/minecraft/src/ColorizerFoliage.h"
@@ -1156,7 +1157,9 @@ void Minecraft::run()
             {
                 // Java: catch(OutOfMemoryError)
                 platformCaptureBadAlloc();
+                MC_LOG_ERROR("memory", "out of memory in stage '%s'\n", WorldLoadTrace::takeFailedStage());
                 freeMemoryForCrash();
+                MC_LOG_ERROR("memory", "after OOM cleanup: free=%ldKB\n", platformHeapFreeKb());
                 try
                 {
 #if PLATFORM_RETURN_TO_MENU_ON_OOM
@@ -1278,6 +1281,7 @@ void Minecraft::freeMemoryForCrash()
     {
         AxisAlignedBB::trimBoundingBoxPool();
         Vec3D::trimVectorPool();
+        IntCache::releaseAll();
     }
     catch (...) {}
 }
@@ -1973,6 +1977,10 @@ void Minecraft::runTick()
             if (renderEngine != nullptr)
                 renderEngine->releaseWorldOnlyTextures();
 #endif
+            // The biome layers' scratch pool is static: without this the arrays
+            // of the last world's searches stayed allocated in the menu and the
+            // next world started that much shorter (buzon 239/247).
+            IntCache::releaseAll();
             platformMemoryCheckpoint("back-to-menu post-trim");
 
             // WorldClient only borrows NetClientHandler. Once its old world is gone,

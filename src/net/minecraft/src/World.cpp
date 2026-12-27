@@ -253,6 +253,11 @@ WorldChunkManager* World::getWorldChunkManager()
 
 World::~World()
 {
+    releaseOwnedResources();
+}
+
+void World::releaseOwnedResources()
+{
     // The same object can appear in the world list, a chunk list and an unload
     // queue.  Destroy each allocation once, after providers no longer use it.
     std::unordered_set<Entity *> entities;
@@ -288,11 +293,15 @@ World::~World()
     delete villageCollectionObj;
     villageCollectionObj = nullptr;
     delete worldProvider;
+    worldProvider = nullptr;
     delete worldInfo;
+    worldInfo = nullptr;
     if (ownsMapStorage)
         delete mapStorage;
+    mapStorage = nullptr;
     if (ownsSaveHandler)
         delete saveHandler;
+    saveHandler = nullptr;
 }
 
 World::World(ISaveHandler* saveHandler, const jstring& name, WorldProvider* worldProvider, long_t seed)
@@ -437,54 +446,68 @@ World::World(ISaveHandler* saveHandler, const jstring& name, WorldSettings* sett
     multiplayerWorld = false;
 
     this->saveHandler = saveHandler;
-    WorldLoadTrace::step("mapStorage");
-    this->mapStorage = new MapStorage(saveHandler);
-    WorldLoadTrace::step("loadWorldInfo");
-    this->worldInfo = saveHandler->loadWorldInfo();
-    this->isNewWorld = (this->worldInfo == nullptr);
-
-    WorldLoadTrace::step("worldProvider");
-    if (worldProvider != nullptr)
+    // Running out of memory in here (the spawn search generates chunks) used to
+    // leak everything already made -- chunk provider, its chunks, world info,
+    // map storage, the save handler -- because a constructor that throws never
+    // runs its destructor; the console then sat almost out of memory and every
+    // later world failed too (buzon 239/247, from 1.7.10 238dbed4). Free what
+    // was made, then let the OOM path go on.
+    try
     {
-        this->worldProvider = worldProvider;
-    }
-    else if (this->worldInfo != nullptr && this->worldInfo->getDimension() != 0)
-    {
-        this->worldProvider = WorldProvider::getProviderForDimension(this->worldInfo->getDimension());
-    }
-    else
-    {
-        this->worldProvider = WorldProvider::getProviderForDimension(0);
-    }
+        WorldLoadTrace::step("mapStorage");
+        this->mapStorage = new MapStorage(saveHandler);
+        WorldLoadTrace::step("loadWorldInfo");
+        this->worldInfo = saveHandler->loadWorldInfo();
+        this->isNewWorld = (this->worldInfo == nullptr);
 
-    WorldLoadTrace::step("worldInfo");
-    bool newWorld = false;
-    if (this->worldInfo == nullptr)
-    {
-        this->worldInfo = new WorldInfo(settings, name);
-        newWorld = true;
+        WorldLoadTrace::step("worldProvider");
+        if (worldProvider != nullptr)
+        {
+            this->worldProvider = worldProvider;
+        }
+        else if (this->worldInfo != nullptr && this->worldInfo->getDimension() != 0)
+        {
+            this->worldProvider = WorldProvider::getProviderForDimension(this->worldInfo->getDimension());
+        }
+        else
+        {
+            this->worldProvider = WorldProvider::getProviderForDimension(0);
+        }
+
+        WorldLoadTrace::step("worldInfo");
+        bool newWorld = false;
+        if (this->worldInfo == nullptr)
+        {
+            this->worldInfo = new WorldInfo(settings, name);
+            newWorld = true;
+        }
+        else
+        {
+            this->worldInfo->setWorldName(name);
+        }
+
+        WorldLoadTrace::step("villages");
+        this->villageCollectionObj = new VillageCollection(this);
+        this->villageSiegeObj = new VillageSiege(this);
+        WorldLoadTrace::step("registerWorld");
+        this->worldProvider->registerWorld(this);
+        WorldLoadTrace::step("chunkProvider");
+        this->chunkProvider = getChunkProvider();
+
+        WorldLoadTrace::step("initialSpawn");
+        if (newWorld)
+            getInitialSpawnLocation();
+
+        WorldLoadTrace::step("initialSkylight");
+        calculateInitialSkylight();
+        WorldLoadTrace::step("weather");
+        initializeWeatherStrengths();
     }
-    else
+    catch (...)
     {
-        this->worldInfo->setWorldName(name);
+        releaseOwnedResources();
+        throw;
     }
-
-    WorldLoadTrace::step("villages");
-    this->villageCollectionObj = new VillageCollection(this);
-    this->villageSiegeObj = new VillageSiege(this);
-    WorldLoadTrace::step("registerWorld");
-    this->worldProvider->registerWorld(this);
-    WorldLoadTrace::step("chunkProvider");
-    this->chunkProvider = getChunkProvider();
-
-    WorldLoadTrace::step("initialSpawn");
-    if (newWorld)
-        getInitialSpawnLocation();
-
-    WorldLoadTrace::step("initialSkylight");
-    calculateInitialSkylight();
-    WorldLoadTrace::step("weather");
-    initializeWeatherStrengths();
 }
 
 World::World(ISaveHandler* saveHandler, const jstring& name, long_t seed)
