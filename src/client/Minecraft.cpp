@@ -120,6 +120,7 @@ void xboxSoundMemoryPressure(bool low);  // platform/audio/SoundManager_XBOX.cpp
 #include "net/minecraft/src/ISaveHandler.h"
 #include "net/minecraft/src/ItemRenderer.h"
 #include "net/minecraft/src/ItemStack.h"
+#include "net/minecraft/src/TileEntityChest.h"
 #include "net/minecraft/src/LoadingScreenRenderer.h"
 #include "net/minecraft/src/MathHelper.h"
 #include "net/minecraft/src/ModelBiped.h"
@@ -2002,6 +2003,138 @@ long long g_autogenSeeds[8];
 int g_autogenStructures = 1;
 #endif
 
+#if XBOX_AUTOPILOT
+// Test builds (buzon 250): D:\autochest.txt makes a double chest straddle a chunk
+// border away from the resident spawn area, then backs the player off one chunk
+// at a time until the east half's chunk is unloaded while the west half's is still
+// in the map (the case where a chest keeps a pointer to a freed neighbour), and
+// finally flies back and checks both halves, their link and their items.
+void Minecraft::autotestChestStep(int ticks)
+{
+    static int s_enabled = -1;
+    static int s_stage = 0, s_stageTick = 0;
+    static int s_x0 = 0, s_y = 0, s_z = 0, s_home = 0;
+    static TileEntityChest *s_oldEast = nullptr;
+    if (s_enabled < 0)
+    {
+        s_enabled = 0;
+        if (FILE *f = std::fopen("D:\\autochest.txt", "r"))
+        {
+            s_enabled = 1;
+            std::fclose(f);
+        }
+    }
+    if (s_enabled != 1 || s_stage > 6)
+        return;
+    auto chestAt = [this](int x) -> TileEntityChest * {
+        if (!theWorld->chunkExists(x >> 4, s_z >> 4))
+            return nullptr;
+        return dynamic_cast<TileEntityChest *>(theWorld->getBlockTileEntity(x, s_y, s_z));
+    };
+    // A chunk out of the load radius but still in the map answers through the
+    // blank chunk, so the west half is looked up in the world's tile entity list.
+    auto listed = [this](int x) -> TileEntityChest * {
+        for (TileEntity *te : theWorld->loadedTileEntityList)
+            if (te != nullptr && te->xCoord == x && te->yCoord == s_y && te->zCoord == s_z)
+                return dynamic_cast<TileEntityChest *>(te);
+        return nullptr;
+    };
+    auto items = [](TileEntityChest *c) -> int {
+        ItemStack *s = c != nullptr ? c->getStackInSlot(0) : nullptr;
+        return s != nullptr ? s->stackSize : -1;
+    };
+    auto fly = [this](double x) {
+        thePlayer->capabilities.isFlying = true;
+        thePlayer->setPosition(x, 120.0, s_z + 0.5);
+        thePlayer->motionX = thePlayer->motionY = thePlayer->motionZ = 0.0;
+    };
+    if (s_stage > 0)
+        fly(thePlayer->posX);
+    if (s_stage == 0 && ticks == 300)
+    {
+        const ChunkCoordinates spawn = theWorld->getSpawnPoint();
+        s_home = ((spawn.x >> 4) + 40) * 16 + 8;
+        s_z = spawn.z;
+        fly(s_home);
+        s_stage = 1;
+        s_stageTick = ticks;
+        MC_LOG_INFO("autochest", "flying to x=%d z=%d\n", s_home, s_z);
+    }
+    else if (s_stage == 1 && ticks - s_stageTick == 400)
+    {
+        s_x0 = (s_home >> 4) * 16 + 15;  // west half on the chunk's last column, east half on the next chunk
+        s_y = std::max(theWorld->getHeightValue(s_x0, s_z), theWorld->getHeightValue(s_x0 + 1, s_z));
+        theWorld->setBlock(s_x0, s_y, s_z, Block::chest->blockID);
+        theWorld->setBlock(s_x0 + 1, s_y, s_z, Block::chest->blockID);
+        TileEntityChest *w = chestAt(s_x0), *e = chestAt(s_x0 + 1);
+        if (w != nullptr) w->setInventorySlotContents(0, new ItemStack(Block::stone, 7));
+        if (e != nullptr) e->setInventorySlotContents(0, new ItemStack(Block::stone, 9));
+        MC_LOG_INFO("autochest", "placed at %d..%d y=%d z=%d west=%p east=%p\n", s_x0, s_x0 + 1, s_y, s_z, (void *)w, (void *)e);
+        s_stage = 2;
+        s_stageTick = ticks;
+    }
+    else if (s_stage == 2 && ticks - s_stageTick == 60)
+    {
+        TileEntityChest *w = chestAt(s_x0), *e = chestAt(s_x0 + 1);
+        s_oldEast = e;
+        MC_LOG_INFO("autochest", "linked: west.xpos=%p east=%p east.xneg=%p west=%p items %d %d free=%ldKB\n",
+                    w ? (void *)w->adjacentChestXPos : nullptr, (void *)e, e ? (void *)e->adjacentChestXNeg : nullptr,
+                    (void *)w, items(w), items(e), platformHeapFreeKb());
+        s_stage = 3;
+        s_stageTick = ticks;
+    }
+    else if (s_stage == 3 && (ticks - s_stageTick) % 40 == 0)
+    {
+        const bool westIn = theWorld->chunkExists(s_x0 >> 4, s_z >> 4);
+        const bool eastIn = theWorld->chunkExists((s_x0 + 1) >> 4, s_z >> 4);
+        if (!eastIn || !westIn)
+        {
+            TileEntityChest *w = listed(s_x0);
+            MC_LOG_INFO("autochest", "player x=%d: west chunk %s, east chunk %s; west.xpos=%p (old east %p) checked=%d\n",
+                        (int)thePlayer->posX, westIn ? "loaded" : "gone", eastIn ? "loaded" : "gone",
+                        w ? (void *)w->adjacentChestXPos : nullptr, (void *)s_oldEast, w ? (int)w->adjacentChestChecked : -1);
+            s_stage = westIn ? 4 : 5;
+            s_stageTick = ticks;
+        }
+        else if (ticks - s_stageTick > 2400)
+        {
+            MC_LOG_INFO("autochest", "east chunk never unloaded\n");
+            s_stage = 5;
+            s_stageTick = ticks;
+        }
+        else
+            fly(thePlayer->posX - 16.0);
+    }
+    else if (s_stage == 4 && ticks - s_stageTick == 200)
+    {
+        // West half alive with its neighbour freed: its tick and the renderer have
+        // run checkForAdjacentChests in the meantime.
+        TileEntityChest *w = listed(s_x0);
+        MC_LOG_INFO("autochest", "after 10 s: west=%p west.xpos=%p (old east %p) checked=%d items %d free=%ldKB\n",
+                    (void *)w, w ? (void *)w->adjacentChestXPos : nullptr, (void *)s_oldEast,
+                    w ? (int)w->adjacentChestChecked : -1, items(w), platformHeapFreeKb());
+        s_stage = 5;
+        s_stageTick = ticks;
+    }
+    else if (s_stage == 5)
+    {
+        fly(s_home);
+        s_stage = 6;
+        s_stageTick = ticks;
+    }
+    else if (s_stage == 6 && ticks - s_stageTick == 300)
+    {
+        TileEntityChest *w = chestAt(s_x0), *e = chestAt(s_x0 + 1);
+        MC_LOG_INFO("autochest", "back: west=%p east=%p west.xpos=%p east.xneg=%p items %d %d free=%ldKB\n",
+                    (void *)w, (void *)e, w ? (void *)w->adjacentChestXPos : nullptr,
+                    e ? (void *)e->adjacentChestXNeg : nullptr, items(w), items(e), platformHeapFreeKb());
+        MC_LOG_INFO("autochest", "done %s\n", (w && e && w->adjacentChestXPos == e && e->adjacentChestXNeg == w &&
+                                               items(w) == 7 && items(e) == 9) ? "OK" : "FAIL");
+        s_stage = 7;
+    }
+}
+#endif
+
 void Minecraft::runTick()
 {
     if (gameSettings != nullptr && gameSettings->savePending)
@@ -2094,6 +2227,8 @@ void Minecraft::runTick()
         // In-world free memory once the spawn area has settled (buzon 247).
         if (g_autocycleWorldTicks > 0 && theWorld != nullptr && s_cycleTicks == 600)
             MC_LOG_INFO("memory", "autocycle inworld round=%d free=%ldKB\n", g_autocycleRound, platformHeapFreeKb());
+        if (g_autocycleWorldTicks > 0 && theWorld != nullptr && thePlayer != nullptr)
+            autotestChestStep(s_cycleTicks);
     }
 #endif
 #if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
