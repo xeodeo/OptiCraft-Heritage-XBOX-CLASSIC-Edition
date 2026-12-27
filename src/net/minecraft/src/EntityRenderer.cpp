@@ -1711,8 +1711,11 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
                 const float fade = std::max(0.0f, std::min(1.0f, (height * side + (moon ? -0.05f : 0.05f)) * 6.0f)) *
                                    (1.0f - mc->theWorld->getRainStrength(partialTicks));
                 const float low = std::max(0.0f, 1.0f - height / 0.5f);
-                const float glint[3] = {(moon ? 0.40f : 1.0f) * fade, (moon ? 0.48f : 0.95f - 0.35f * low) * fade,
-                                        (moon ? 0.62f : 0.80f - 0.55f * low) * fade};
+                // The glint is worked out per corner of each water face. With the light overhead it falls on
+                // the block below the camera and lit that one whole, a white square: fade it when high.
+                const float glintFade = fade * (1.0f - 0.85f * std::max(0.0f, std::min(1.0f, (height * side - 0.45f) / 0.4f)));
+                const float glint[3] = {(moon ? 0.40f : 1.0f) * glintFade, (moon ? 0.48f : 0.95f - 0.35f * low) * glintFade,
+                                        (moon ? 0.62f : 0.80f - 0.55f * low) * glintFade};
                 // Last frame's fog colour already carries hour, weather, biome and sunset.
                 const float sky[3] = {fogColorRed * 0.75f, fogColorGreen * 0.75f, fogColorBlue * 0.80f};
                 renderSetWaveLight(sky, direction, glint);
