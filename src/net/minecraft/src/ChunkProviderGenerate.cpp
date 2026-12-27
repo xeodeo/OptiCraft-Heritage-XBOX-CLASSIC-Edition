@@ -71,6 +71,56 @@ void genTimingChunkDone()
 #endif
 #include "platform/Diagnostics.h"
 
+#if XBOX_AUTOPILOT
+// Test builds: time of each generation and populate phase inside ChunkProvider::autotestGenRegions,
+// which runs them on the main thread with nothing in between, so two builds can be compared phase
+// by phase (same idea as the 1.7.10 harness, buzon 242). The marks sit between whole stages.
+enum AutotestPhase
+{
+	PHASE_BASE, PHASE_CARVE, PHASE_STRUCTS, PHASE_BUILD, PHASE_SKYLIGHT,
+	PHASE_POP_STRUCTS, PHASE_POP_LAKES, PHASE_POP_DUNGEONS, PHASE_POP_DECORATE, PHASE_POP_ANIMALS, PHASE_POP_SNOW,
+	PHASE_COUNT
+};
+static long_t s_autotestPhaseNs[PHASE_COUNT];
+static long_t s_autotestMark = 0;
+static int s_autotestChunks = 0;
+static int s_autotestPopulates = 0;
+long_t g_autotestDecorNs[8]; // BiomeDecorator.cpp: ores, sand/clay, trees, plants, springs
+static void autotestMark() { s_autotestMark = System::nanoTime(); }
+static void autotestPhase(int phase)
+{
+	const long_t now = System::nanoTime();
+	s_autotestPhaseNs[phase] += now - s_autotestMark;
+	s_autotestMark = now;
+}
+void autotestGenPhasesReset()
+{
+	std::fill(s_autotestPhaseNs, s_autotestPhaseNs + PHASE_COUNT, 0);
+	std::fill(g_autotestDecorNs, g_autotestDecorNs + 8, 0);
+	s_autotestChunks = 0;
+	s_autotestPopulates = 0;
+}
+void autotestGenPhasesLog(const char *label)
+{
+	const int chunks = s_autotestChunks, populates = s_autotestPopulates;
+	const double c = (chunks > 0 ? chunks : 1) * 1e6, p = (populates > 0 ? populates : 1) * 1e6;
+	const long_t *n = s_autotestPhaseNs;
+	MC_LOG_INFO("gentest", "gen %s chunks=%d per chunk: base=%.2f carve=%.2f structs=%.2f build=%.2f skylight=%.2f\n", label,
+		chunks, n[PHASE_BASE] / c, n[PHASE_CARVE] / c, n[PHASE_STRUCTS] / c, n[PHASE_BUILD] / c, n[PHASE_SKYLIGHT] / c);
+	MC_LOG_INFO("gentest", "pop %s populates=%d per populate: structs=%.2f lakes=%.2f dungeons=%.2f decorate=%.2f animals=%.2f snow=%.2f\n", label,
+		populates, n[PHASE_POP_STRUCTS] / p, n[PHASE_POP_LAKES] / p, n[PHASE_POP_DUNGEONS] / p, n[PHASE_POP_DECORATE] / p,
+		n[PHASE_POP_ANIMALS] / p, n[PHASE_POP_SNOW] / p);
+	const long_t *d = g_autotestDecorNs;
+	MC_LOG_INFO("gentest", "dec %s per populate: ores=%.2f sand=%.2f trees=%.2f plants=%.2f springs=%.2f\n", label,
+		d[0] / p, d[1] / p, d[2] / p, d[3] / p, d[4] / p);
+}
+#define autotestCount(counter) (++(counter))
+#else
+#define autotestMark() ((void)0)
+#define autotestPhase(phase) ((void)0)
+#define autotestCount(counter) ((void)0)
+#endif
+
 #if PLATFORM_PS2 && defined(PS2_RENDER_STATS)
 #include "java/System.h"
 #include "platform/Profiler.h"
@@ -698,11 +748,16 @@ Chunk *ChunkProviderGenerate::provideChunk(int_t chunkX, int_t chunkZ)
 		MC_LOG_DEBUG("worldload", "provideChunk %d,%d\n", (int)chunkX, (int)chunkZ);
 
 	byte_t biomeIds[256] = {};
+	autotestCount(s_autotestChunks);
+	autotestMark();
 	generateBaseTerrain(chunkX, chunkZ, blocksScratch.data(), biomeIds);
+	autotestPhase(PHASE_BASE);
 	generateCaves(chunkX, chunkZ, blocksScratch.data());
 	generateRavines(chunkX, chunkZ, blocksScratch.data());
+	autotestPhase(PHASE_CARVE);
 	generateStructures(chunkX, chunkZ, blocksScratch.data());
 	trimStructureStarts(chunkX, chunkZ);
+	autotestPhase(PHASE_STRUCTS);
 #if PLATFORM_CHUNK_LOCAL_DECORATION
 	decorateChunkLocal(chunkX, chunkZ, blocksScratch.data(), metadataScratch.data(), biomeIds);
 	Chunk *chunk = buildGeneratedChunk(
@@ -711,7 +766,9 @@ Chunk *ChunkProviderGenerate::provideChunk(int_t chunkX, int_t chunkZ)
 	Chunk *chunk = buildGeneratedChunk(
 		chunkX, chunkZ, biomeIds, blocksScratch.data(), blocksScratch.size());
 #endif
+	autotestPhase(PHASE_BUILD);
 	finishGeneratedChunkLighting(chunk);
+	autotestPhase(PHASE_SKYLIGHT);
 	return chunk;
 }
 
@@ -1074,6 +1131,8 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 	rand.setSeed(JavaArithmetic::longFromBits(populateSeedBits));
 
 	bool villageGenerated = false;
+	autotestCount(s_autotestPopulates);
+	autotestMark();
 	if (mapFeaturesEnabled)
 	{
 		mineshaftGenerator->generateStructuresInChunk(worldObj, rand, i, j);
@@ -1083,6 +1142,11 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 		if (ruinedPortalGenerator != nullptr)
 			ruinedPortalGenerator->generateStructuresInChunk(worldObj, rand, i, j);
 	}
+	autotestPhase(PHASE_POP_STRUCTS);
+#if XBOX_AUTOPILOT
+	if (villageGenerated)
+		MC_LOG_INFO("gentest", "village populate %d %d\n", static_cast<int>(i), static_cast<int>(j));
+#endif
 
 #if PLATFORM_POPULATE_LAKES
 	// Java 1.6.4 ChunkProviderGenerate.populate: no water lakes in desert or
@@ -1115,6 +1179,7 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 		WorldGenLakes(Block::waterStill->blockID).generate(worldObj, rand, x, y, z);
 	}
 #endif
+	autotestPhase(PHASE_POP_LAKES);
 
 	for (int_t dungeon = 0; dungeon < PLATFORM_POPULATE_DUNGEONS; ++dungeon)
 	{
@@ -1123,6 +1188,7 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 		const int_t z = JavaArithmetic::intAdd(JavaArithmetic::intAdd(blockZ, rand.nextInt(16)), 8);
 		WorldGenDungeons().generate(worldObj, rand, x, y, z);
 	}
+	autotestPhase(PHASE_POP_DUNGEONS);
 
 	if (biome != nullptr)
 	{
@@ -1148,11 +1214,13 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 #else
 		biome->decorate(worldObj, rand, blockX, blockZ);
 #endif
+		autotestPhase(PHASE_POP_DECORATE);
 #if PLATFORM_POPULATE_WORLDGEN_ANIMALS
 		SpawnerAnimals::performWorldGenSpawning(
 			worldObj, biome, JavaArithmetic::intAdd(blockX, 8), JavaArithmetic::intAdd(blockZ, 8), 16, 16, rand);
 #endif
 	}
+	autotestPhase(PHASE_POP_ANIMALS);
 
 	if (PLATFORM_POPULATE_SNOW_PASS)
 	{
@@ -1173,6 +1241,7 @@ void ChunkProviderGenerate::populate(IChunkProvider *ichunkprovider, int_t i, in
 		}
 	}
 
+	autotestPhase(PHASE_POP_SNOW);
 	BlockSand::fallInstantly = false;
 	if (modPopulateHook != nullptr)
 		modPopulateHook(worldObj, i, j);
