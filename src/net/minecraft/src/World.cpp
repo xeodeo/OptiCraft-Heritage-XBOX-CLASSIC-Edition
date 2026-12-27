@@ -4640,6 +4640,10 @@ void World::updateEntities()
                 // piston stayed stuck behind a moving block that never finished.
                 chunk->removeChunkBlockTileEntityIfSame(tileEntity->xCoord & 0xf, tileEntity->yCoord,
                                                         tileEntity->zCoord & 0xf, tileEntity);
+                // The call above skips a chunk that is not loaded; the delete
+                // below must not leave the map pointing at it (buzon 250).
+                chunk->detachTileEntityEntry(tileEntity->xCoord & 0xf, tileEntity->yCoord,
+                                             tileEntity->zCoord & 0xf, tileEntity);
             }
             // The pending queue below is walked after this loop and would
             // otherwise dereference this pointer -- and could even reinstall it
@@ -5394,6 +5398,9 @@ void World::removeBlockTileEntity(int x, int y, int z)
         if (chunk != nullptr)
         {
             chunk->removeChunkBlockTileEntity(x & 0xf, y, z & 0xf);
+            // removeChunkBlockTileEntity skips a chunk that is not loaded (as in
+            // Java); the delete below must not leave the map pointing at it.
+            chunk->detachTileEntityEntry(x & 0xf, y, z & 0xf, tileEntity);
         }
 
         // Chunk only removes its non-owning index entry: some callers (notably
