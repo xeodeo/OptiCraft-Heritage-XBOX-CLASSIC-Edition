@@ -84,6 +84,10 @@ bool PlayerControllerMP::sendBlockRemoved(int_t i, int_t j, int_t k, int_t l)
 
 	int_t i1 = mc->theWorld->getBlockId(i, j, k);
 	bool flag = PlayerController::sendBlockRemoved(i, j, k, l);
+	// Java 1.7.10 onPlayerDestroyBlock: a block that comes back in the same place is a new dig,
+	// with its own start for the server.
+	if (Packet::isJava17())
+		currentBlockY = -1;
 	ItemStack *itemstack = mc->thePlayer->getCurrentEquippedItem();
 	if (itemstack != nullptr)
 	{
@@ -105,8 +109,12 @@ void PlayerControllerMP::clickBlock(int_t i, int_t j, int_t k, int_t l)
 		PlayerControllerCreative::clickBlockCreative(mc, this, i, j, k, l);
 		blockHitDelay = 5;
 	}
-	else if (!isHittingBlock || i != currentBlockX || j != currentBlockY || k != currentblockZ)
+	else if (!isHittingBlock || !sameToolAndBlock(i, j, k))
 	{
+		// Java 1.7.10: the block left half dug is given up first. The server keeps counting its
+		// damage otherwise, and other players keep seeing its cracks.
+		if (isHittingBlock && Packet::isJava17())
+			netClientHandler->addToSendQueue(new Packet14BlockDig(1, currentBlockX, currentBlockY, currentblockZ, l));
 		netClientHandler->addToSendQueue(new Packet14BlockDig(0, i, j, k, l));
 		int_t i1 = mc->theWorld->getBlockId(i, j, k);
 		if (i1 > 0 && i1 < Block::BLOCK_REGISTRY_SIZE && Block::blocksList[i1] != nullptr)
@@ -121,6 +129,7 @@ void PlayerControllerMP::clickBlock(int_t i, int_t j, int_t k, int_t l)
 				currentBlockX = i;
 				currentBlockY = j;
 				currentblockZ = k;
+				rememberDigTool();
 				curBlockDamageMP = 0.0f;
 				prevBlockDamageMP = 0.0f;
 				field_9441_h = 0.0f;
@@ -129,8 +138,32 @@ void PlayerControllerMP::clickBlock(int_t i, int_t j, int_t k, int_t l)
 	}
 }
 
+// Java 1.7.10 also starts over when the tool in hand changes. Elsewhere only the block counts,
+// as this client always did.
+bool PlayerControllerMP::sameToolAndBlock(int_t i, int_t j, int_t k)
+{
+	if (i != currentBlockX || j != currentBlockY || k != currentblockZ)
+		return false;
+	if (!Packet::isJava17())
+		return true;
+	ItemStack *held = mc->thePlayer->getCurrentEquippedItem();
+	if (held == nullptr || digTool == nullptr)
+		return held == nullptr && digTool == nullptr;
+	return held->itemID == digTool->itemID && ItemStack::areItemStackTagsEqual(held, digTool.get()) &&
+	       (held->isItemStackDamageable() || held->getItemDamage() == digTool->getItemDamage());
+}
+
+void PlayerControllerMP::rememberDigTool()
+{
+	// A copy: the server can replace the stack in the slot while the player digs.
+	if (Packet::isJava17())
+		digTool.reset(ItemStack::copyItemStack(mc->thePlayer->getCurrentEquippedItem()));
+}
+
 void PlayerControllerMP::resetBlockRemoving()
 {
+	if (isHittingBlock && Packet::isJava17())
+		netClientHandler->addToSendQueue(new Packet14BlockDig(1, currentBlockX, currentBlockY, currentblockZ, -1));
 	curBlockDamageMP = 0.0f;
 	isHittingBlock = false;
 }
@@ -149,7 +182,7 @@ void PlayerControllerMP::sendBlockRemoving(int_t i, int_t j, int_t k, int_t l)
 		netClientHandler->addToSendQueue(new Packet14BlockDig(0, i, j, k, l));
 		PlayerControllerCreative::clickBlockCreative(mc, this, i, j, k, l);
 	}
-	else if (i == currentBlockX && j == currentBlockY && k == currentblockZ)
+	else if (sameToolAndBlock(i, j, k))
 	{
 		int_t i1 = mc->theWorld->getBlockId(i, j, k);
 		if (i1 <= 0 || i1 >= Block::BLOCK_REGISTRY_SIZE)
