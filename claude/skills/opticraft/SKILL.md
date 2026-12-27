@@ -109,6 +109,12 @@ texturas\                    <-- packs y texturas sueltas
 - Auditoría 1.6.4: informe 210 (hecha), tandas en 213, tanda 3 en 224.
 - El 24-12 se borraron los ISO de los worktrees viejos; solo quedan los de wt-164, wt-xbox-igualada y wt-opti30.
 
+**ACTUALIZADO 27-12-2026 (manda sobre lo de abajo):**
+- 77 ramas ya incluidas en las 4 buenas borradas de GitHub: lista y hashes en `buzon-xbox/253-RAMAS-BORRADAS-27-12.md`,
+  copia local en `refs/archivo/*`. La rama `respaldo-datos` se queda (lo dijo el usuario).
+- Base 1.2.5 desde archivos oficiales: `scripts/build_base_data.py` + `resources/base_extras` (en las 4 ramas).
+- Respaldo antes de formatear: `scripts-claude/respaldo-privado.sh` y `subir-respaldo-privado.sh` (solo repo privado).
+
 **ACTUALIZADO 26-12-2026 (manda sobre lo de abajo):**
 - **1.7.10 = `port1710` en `wt-1710`** (exp + normal con `bx1710.ps1`, subir con `subir1710.sh xbe`). Ramas de trabajo que
   se juntan ahí: `port1710-shader` (`wt-1710-shader`), `port1710-net` (`wt-1710-net`), `port1710-mem` (`wt-1710-mem`).
@@ -344,6 +350,8 @@ Otros scripts en el `scripts-claude\` del buzón o de la raíz: `build gcc - rel
 7. **No `--no-verify`** ni skip hooks al commitear.
 
 ## 6. Repos de referencia externos
+
+**Lista única con todos los enlaces: `buzon-xbox\REPOS.md`.** Cada repo nuevo se apunta ahí el mismo día.
 
 ### Legacy Console Edition (LCE) — base para pantallas y contenido 1.6.4
 

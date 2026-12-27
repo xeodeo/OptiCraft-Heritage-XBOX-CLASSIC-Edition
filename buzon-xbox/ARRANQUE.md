@@ -1,8 +1,18 @@
-# ARRANQUE OptiCraft (generado 26-12-2026 22:36 por scripts-claude/contexto_arranque.py)
+# ARRANQUE OptiCraft (generado 27-12-2026 00:18 por scripts-claude/contexto_arranque.py)
 
 Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `opticraft` si vas a tocar código. Al cambiar de tarea o antes de cerrar, ACTUALIZA buzon-xbox/AHORA.md (3-8 líneas).
 
-## AHORA (a mano, 26-12 22:34)
+## AHORA (a mano, 27-12 00:13)
+- 27-12 00:14 Script publico scripts/build_base_data.py (base 1.2.5 desde jar+launcher) + resources/base_extras (solo arte nuestro) en las 4 ramas, push hecho (49fb1ef1, 8ce25023, c42b2f70, 76a0958c). Cadena de datos 1.2.5->1.7.10 comparada: igual a la nuestra menos LCE/ctm/sound1165. No probado en consola.
+- 27-12 00:14 USUARIO va a FORMATEAR: scripts-claude/respaldo-privado.sh hace los 7z con clave (paks, datos, iconos, XDK, PS2, codigo sin subir). Ensayo en Desktop/RESPALDO-ENSAYO (clave temporal, borrar). Falta: contrasena del usuario y repo PRIVADO; repetirlo justo antes de formatear.
+- 26-12 23:59 REPOS.md nuevo: lista unica de todos los repos (Wii U = LCEReborn). OptiJuegos en GitHub responde 451.
+- 26-12 23:54 Guia paso a paso de las 4 versiones: docs/GAME_DATA.md en opti30-erluza, xbox-igualada-0612, port164 y port1710 (copia en 252). Solo docs: los XBE de la consola no cambian.
+- 26-12 23:58 docs/GAME_DATA_1710.md en port1710 (como se sacan texturas/sonidos/idiomas de los jars), enlazado desde README; solo docs, la Xbox sigue con bb4bca65. Usuario: NO hacer la prueba de clon limpio.
+- 26-12 23:35 SUBIDAS a la Xbox a las 23:33, MD5 OK: 1.7.10 bb4bca65, 1.6.4 838eeb35, 1.5.2 f3081ee6, 1.2.5 dd41e8ec (normal+exp). HTML, tabla PLATAFORMAS, skill, memoria y web (a1e6ade8) al dia. Falta que el usuario pruebe: sol, viento, barco, RAM 1.6.4, servidores.
+- 26-12 23:29 Usuario: vuelve la cuota. mem-1710 (generacion 1.6.4) y net-1710 (paso 4) relanzados. Subida de las 4 versiones esperando a la Xbox (subir-cola.sh).
+- 26-12 23:30 mem-1710 (23:10) y net-1710 (23:13) PARADOS por el limite de 5 h, vuelve 01:00: relanzarlos con SendMessage. Dejan SIN commit: wt-164-mem (NoiseGenerator*, ChunkProviderGenerate) y wt-1710-net (paso 4). Un script de mem-1710 sigue con el candado y xemu. 1.6.4 838eeb35, 1.5.2 f3081ee6, 1.2.5 dd41e8ec (chat) compiladas, push y en el lanzador; subir-cola.sh sube las 4 al responder la Xbox.
+- 26-12 22:43 1.7.10 bb4bca65 probada en xemu (barco + servidor, 0 errores) y en el lanzador. subir-cola.sh subir164.sh subir1710.sh espera a la Xbox. cola-chat.sh relanzada (1.6.4, 1.5.2, 1.2.5).
+- 26-12 22:38 net-1710 pasos 0-3 (5757ebb2) REVISADOS y aceptados; sigue 4, 5 y 6, para antes de 7 y 8. Arreglo del chat en wt-164 838eeb35, igualada f3081ee6, opti30 dd41e8ec, SIN compilar ni push: cola-chat.sh las compila tras cola-final1710 (bvvh9hflm). En 1.7.10 entra con el proximo merge de port1710-net.
 - 26-12 22:25 1.7.10: 8/8 servidores OK (mezcla sin sol/barco). cola-final1710.sh prueba bb4bca65 exacta (barco + servidor 1.7.10, 251-final1710). Si OK: copiar listo-bb4bca65 al lanzador y subir1710.sh xbe. subir164 esperando a la Xbox (bpmd5lmq5).
 - 26-12 22:11 1.6.4 641c3dfe (RAM) exp+normal compilada, push, en el lanzador; subir-cola.sh subir164.sh la sube al responder la Xbox. 1.7.10 bb4bca65 espera servidores 1.5.2, 1.6.4 y 1.2.5 (bbw0zg2u9).
 - 26-12 22:05 mem-1710 1.6.4 (247) REVISADO y juntado en port164 641c3dfe (sin push), compila cola-164ram.sh. Su encargo nuevo: generacion rapida a 1.6.4 (informe 250), luego IntCache a 1.5.2/1.2.5. Servidores 1.7.10/26.2/1.12.2 OK; 1.6.4 y 1.2.5 se repiten (cola-repite-net.sh, choque de puerto 9998 con mem-1710). 1.7.10 bb4bca65 lista en wt-1710/bin/listo-bb4bca65, sin subir.
@@ -32,76 +42,39 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 - 26-12 17:37 Usuario: el destello tenía muchos rayos -> 6 finos y suaves, commit en port1710-shader y juntado en port1710. cola-shader5.sh regraba sol.mp4; abrírselo.
 - 26-12 17:35 Shader (viento+olas+reflejo+destello del sol) commit 4057f835 (push) y juntado en port1710 local a6154d7f, SIN push. Lo compila cola-246 (bx1710). terreno-merge.sh ya compiló, faltan las tandas. Subir 1.7.10 solo si terreno = 0 distintos.
 - 26-12 17:36 RAM: sin fuga dentro del mundo (log consola); al salir 1.6.4 perdía 8-11 MB frente al arranque. releaseWorldOnlyTextures pasado a wt-164/igualada/opti30 SIN commit; cola-164ram.sh recompila 1.6.4; 1.5.2/1.2.5 van en cola-246. IntCache sin portar (239).
-- 26-12 17:29 1.6.4 427e7687 (push) SUBIDA a la Xbox con fortaleza/rayas/ticks. Destello del sol: 1er video quemado a blanco, corregido, cola-shader5.sh lo regraba (videos-shader/sol.mp4 y sol-off.mp4). Cuando quede bien: abrirselo al usuario (lo pidio).
-- 26-12 17:20 mem-1710: sección OCPROTO escrita, sin compilar; le di turno de candado (bucle de 1 s). Mide en su base, juntar lo hago yo.
-- 26-12 17:19 terreno-merge.sh: compila autotest de la mezcla port1710 (optgen+optmenu) y compara 4 tandas (1.176 chunks) contra 242-datos/n3. NO subir 1.7.10 si salen bloques distintos. optmenu-1710 cerrado.
-- 26-12 17:18 Usuario: balanceo OK en el video (videos-shader/shader-dia-atardecer-noche.mp4, copia en reddit-shader). Pide el destello del sol: SunGlare.cpp/.h en wt-1710-shader SIN commit, cola-shader4.sh lo compila y graba dia/atardecer/noche/sol. Luego commit, juntar en port1710 (ya tiene optgen+optmenu+246, sin push) y subir. cola-246.sh compila las 4 versiones.
-- 26-12 17:20 optmenu-1710 ENTREGADO, revisado y juntado en port1710 local (con optgen + 246); lo compila cola-246.sh (bx1710). Sin push. Pausa por portar a las otras versiones (243).
-- 26-12 17:15 net-1710: adaptador 1.7 (dialecto 78) commiteado en port1710-net, 10 commits SIN compilar ni revisar; probado en PC contra servidor 1.7.10 oficial :25610. Queda de respaldo; sigue diseño del protocolo 5 nativo.
-- 26-12 17:05 CAMBIO DEL USUARIO: 1.7.10 habla su protocolo NATIVO 5 (como 29/61/78 en las otras), portado de src1710; NO el dialecto 78. Traductores intactos y luego adaptarlos uno por uno. net-1710 avisado: diseño en 245 antes del cambio grande.
-- 26-12 17:02 246: arreglos (trozos sin dibujar por orden de cercanía, rayas claras por UV, hash de ticks) escritos SIN commit en wt-164/igualada/opti30/1710 (+152-ps2 ticks); cola-246.sh compila. Web pública actualizada (1.6.4, 1.7.10, shader). Usuario: online 1.7.10 lo más parecido posible al protocolo Java 5 y luego adaptar (avisado net-1710).
-- 26-12 17:00 optgen-1710 ENTREGADO y juntado en port1710 local 62e92cd6 (sin compilar ni push). Pendiente decisión usuario: redondeo MathHelper (242). nextInt(0): probable blankChunk al decorar en el borde. Portar NextTickListEntrySpreadHash a wt-164/igualada/opti30/152-ps2.
-- 26-12 16:55 net-1710 entregó fase 1 (245): 27/65 paquetes perdidos en 1.7.10. DECIDIDO: seguir traduciendo, el adaptador 4/5 pasa al dialecto 78; los demás protocolos deben salir idénticos byte a byte.
 
-## Chat anterior (22-12 18:05): últimos pedidos del usuario
-- This session is being continued from a previous conversation that ran out of context. The summary below covers the earlier portion of the conversation. Summary: 1. Primary Request and Intent: - The user (Spanish, informa
-- nada mas para ganar fps aun no voy a proabr en consola
-- sube
-- antes sientoq ue esta como mas lag como ves el log?
-- el segudno mapa iba perfecto y 3 bien osea es algo ams ojo con eso
-- como vamos veo que me estas dañando el dico tenemos como 40 iso borra las mas viejas htascias deja todo anotado etc gracias
+## Chat anterior (27-12 00:17): últimos pedidos del usuario
+- hola continuando con lo anterio no leas loos chat viejos buegan, necesito esto y un .rar o .zip con los que ya tengo para subirlos a github con los archivos necesarios de todo loo que se usa para compialr es que voy a fo
+- el rar oo zip debe llevar loos .pak de trodsa las cetriosnes que tenemos icones eect
+- no la borres prnese que no estaba el rar subido pero si quiero la 123 ootra vezs no la borres y sibe y de paso anlzia que ramas ya no se unas y borralas o algo
 Última respuesta de Claude:
-Ya hay sitio: el disco pasó de **123 GB libres a 208 GB**.
-
-**Qué borré:**
-- Las 32 ISOs más viejas de BT3, todas de compilaciones de octubre.
-- Su carpeta `iso` desempaquetada, que era otra copia de 2,8 GB cada una.
-
-Si alguna vez hace falta, cualquiera se rehace compilando su commit. La lista con el árbol y el commit de cada una está en `buzon\ISOS-BORRADAS-22-12.md`.
-
-**Qué dejé:**
-- La de ahora (wt-p74).
-- Las 7 del 13-12, entre ellas las dos que se congelan en Namek, por si hay que reproducirlo.
-- El ISO original del juego en Descargas.
-
-No toqué las ISOs de Minecraft ni las de RE4.
-
-**Cómo vamos:**
-- En la Xbox está la **prueba94** y todavía no se ha jugado. Lleva:
-  - la memoria liberada del escenario;
-  - el marcador y los efectos más rápidos;
-  - la medición de qué parte le pesa a la gráfica.
-- El lag solo pasa en Dying Namek; los otros mapas iban perfectos.
-- Lo siguiente es una pelea en Dying Namek de más de un minuto, para ver qué parte del dibujo pesa ahí y recortarla.
-- El receptor del log ahora está apagado. Antes de jugar dime "enciende el log".
-
-Todo esto está apuntado en `buzon\75-ESTADO-13-12.md`, en la sección "CÓMO VAMOS (22-12)", y en mi memoria. También dejé apuntado que hay que borrar las ISOs de los árboles viejos al terminar cada prueba, para que no se vuelvan a acumular.
+Entendido: `respaldo-datos` no se toca y la clave es 123. Miro cómo acabó el ensayo y analizo las ramas, sin borrar nada todavía.
 
 ## Encargos recientes (agy)
-- 243-INFORME-1710-optmenu.md: informe entregado (¿revisado por Claude?)
 - 244-INFORME-1710-ram-secciones.md: informe entregado (¿revisado por Claude?)
 - 245-INFORME-1710-online.md: informe entregado (¿revisado por Claude?)
 - 247-INFORME-164-memoria.md: informe entregado (¿revisado por Claude?)
+- 250-INFORME-164-generacion.md: informe entregado (¿revisado por Claude?)
 
 ## Tareas abiertas más recientes (143 abiertas; detalle en buzon-xbox/estado/)
+- [por_probar] 1.7.10: 1.7.10: rayos y destello del sol (Shaders)
 - [en_marcha] 1.7.10: Chat mal formado cuelga la red
+- [por_probar] 1.7.10: 1.7.10: barco moderno de la 1.6.4 (dos asientos, remos)
 - [en_marcha] 1.7.10: 1.7.10: protocolo propio (5), portado del Java
 - [en_marcha] 1.7.10: 1.7.10: protocolo propio (como las otras versiones) y traductores
 - [en_marcha] 1.6.4: 1.6.4: cierre al crear la biblioteca de una fortaleza
 - [en_marcha] 1.6.4: Mundo más rápido, como en la 1.7.10, en las demás versiones
 - [falta] 1.7.10: Servidores 1.8 a 1.12.1: cosas que no se muestran
-- [en_marcha] 1.7.10: 1.7.10: rayos y destello del sol (Shaders)
-- [en_marcha] 1.7.10: 1.7.10: barco moderno de la 1.6.4 (dos asientos, remos)
 - [fallo] 1.7.10: 1.7.10: decoración distinta a Java en algunos chunks (altura 0)
 - [falta] 1.7.10: 1.7.10: agua, lava y fuego animados más ligeros (de la 1.6.4)
 - [por_probar] 1.7.10: 1.7.10: paneles de cristal tintado transparentes y sin parpadeo
 - [por_probar] 1.7.10: 1.7.10: lados de la hierba del color de arriba en mesa, sabana, pantano y taiga
 
 ## Entorno ahora
-- BUILD.lock: PUESTO (mem-1710: isos 250 22:34)
+- BUILD.lock: PUESTO (net-1710: xemu 245-datos/prueba_net.py 'C:\Users\xeodeo\Desktop\Minecraft en xbo)
 - USB PS2: no conectada
 - Escuchador log UDP 9999: abierto
-- Buzón, lo último tocado: AHORA.md (26-12 22:34), ESTADO-OPTICRAFT.html (26-12 22:34), BUILD.lock (26-12 22:34), 245-INFORME-1710-online.md (26-12 22:33), 248-capturas (26-12 22:23), 245-pruebas (26-12 22:16)
+- Buzón, lo último tocado: 245-capturas (27-12 00:17), BUILD.lock (27-12 00:17), AHORA.md (27-12 00:13), scripts-claude (27-12 00:11), 250-INFORME-164-generacion.md (27-12 00:07), ARRANQUE.md (27-12 00:04)
 
 ## Ramas y árboles
 - PS2 1.5.2 (port152-ps2) `wt-152-ps2` rama `port152-erluza-0612`, 2 ficheros SIN COMMIT
@@ -113,9 +86,9 @@ Todo esto está apuntado en `buzon\75-ESTADO-13-12.md`, en la sección "CÓMO VA
     3e7fcd6c 04-12 10:31 Server list: store the latency of the old 0xFE ping (signal bars for 1.2.5-1.5.2 servers)
     eccd52fd 03-12 11:51 Create world: don't reopen the name keyboard when coming back from Game Options
 - Xbox 1.2.5 (opti30-erluza) `wt-opti30` rama `opti30-erluza`
-    dd41e8ec 26-12 22:34 Chat JSON: refuse documents nested more than 64 levels
-    f1040d27 26-12 22:34 Net: broken chat JSON no longer hangs the network thread
-    93c35548 26-12 18:31 Xbox: mesh turns for first builds, inset terrain UVs, tick hash, free world textures in t
+    76a0958c 27-12 00:11 Script to build the 1.2.5 base data from the official jar and launcher sounds
+    00be8977 26-12 23:59 Docs: where the 1.2.5 base data comes from, and the reference projects
+    4f852c4e 26-12 23:53 Docs: step by step data and build guide for 1.2.5, 1.5.2, 1.6.4 and 1.7.10
 - ELF de prueba USB `wt-ps2-usb` rama `HEAD`, 16 ficheros SIN COMMIT
     87374100 03-12 15:04 ps2: enable Modrinth texture pack downloader and skin HTTPS TLS cleanup
     a76749ad 03-12 14:59 net: share ConsoleHttp across Xbox/PS2 and enable PS2 DNS + HTTPS

@@ -79,3 +79,5 @@
 - [No creer a otros agentes](no-creer-a-otros-agentes.md) — su informe es una pista: comprobar diff, log y captura antes de aceptarlo o contarlo
 - [Shaders: usar cualquier pack](shaders-usar-cualquiera.md) — inspirarse en todos los de shaders-ref/, sin repetir avisos; código propio para la NV2A
 - [Gusto del shader](shader-gusto-usuario.md) — sol con halo difuso sin estrella, manchas sí, viento lento; usar lo mismo al portarlo
+- [Apuntar todos los repos](apuntar-todos-los-repos.md) — lista única en buzon-xbox/REPOS.md (Wii U = LCEReborn); añadir cada repo el mismo día
+- [Respaldo antes de formatear](respaldo-antes-de-formatear.md) — va a formatear (27-12): respaldo-privado.sh cifra paks/datos/iconos/XDK/PS2; solo a repo privado, clave nunca en memorias

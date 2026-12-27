@@ -18,10 +18,11 @@ cd OptiCraftHeritageEdition
 git remote rename origin xbox
 git remote add origin https://github.com/OptiJuegos/OptiCraftHeritageEdition.git   # upstream: NUNCA push aquí
 git remote add fork https://github.com/xeodeo/OptiCraftHeritageEdition-XBOX-CLASICO.git
-git worktree add ../wt-opti30       xbox-opti-30         # 1.2.5 buena
-git worktree add ../wt-152-codex    port152-claude       # 1.5.2 buena
-git worktree add ../wt-152-pociones port152-aldeanos     # 1.5.2 rama de prueba
-git worktree add ../wt-152-rend     port152-graficos-legacy   # rama de agy (o la que diga ESTADO-ACTUAL)
+git worktree add ../wt-opti30         opti30-erluza        # 1.2.5 buena
+git worktree add ../wt-xbox-igualada  xbox-igualada-0612   # 1.5.2 buena
+git worktree add ../wt-164            port164              # 1.6.4 buena
+git worktree add ../wt-1710           port1710             # 1.7.10 buena
+git worktree add ../wt-152-ps2        port152-erluza-0612  # 1.5.2 de PS2
 git worktree add ../contexto-respaldo contexto           # esta rama
 ```
 Luego copia `contexto-respaldo\buzon-xbox` a `..\buzon-xbox` y `contexto-respaldo\mcp-diff` a `..\mcp-diff`.
@@ -87,3 +88,8 @@ Guía completa: `buzon-xbox\55-GUIA-mcp-descompilar-y-revisar.md`. Resumen:
 Rama `respaldo-datos`: 7z con contraseña `123` (nombres cifrados), en trozos de 95 MB. `LEEME.md` dice el destino de
 cada uno. Restaurar: `git fetch xbox respaldo-datos && git worktree add ../respaldo-datos xbox/respaldo-datos`, luego
 `7z x <nombre>.7z.001 -p123 -o<destino>`. Logos también en `logos/` de esta rama.
+
+## Respaldo privado cifrado — 27-12-2026
+Lo hace `buzon-xbox/scripts-claude/respaldo-privado.sh`: paks, datos, iconos, XDK, PS2 y código sin subir, en 7z de 95 MB. Va
+en un repositorio PRIVADO aparte (su `LEEME.md` dice dónde se copia cada parte). Es más nuevo que la rama `respaldo-datos`.
+Ramas quitadas de GitHub ese día: `buzon-xbox/253-RAMAS-BORRADAS-27-12.md`.

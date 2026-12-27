@@ -160,3 +160,23 @@ En total, **420 chunks del mundo normal y del Nether idénticos bit a bit**, má
   - `World::removeBlockTileEntity`
 - El hueco de `!isChunkLoaded` existe igual.
 - El gentest de 1.7.10 (`ChunkProvider::autotestGenRegions`, wt-1710) **tiene el mismo orden malo**: `unloadChunk` antes de `chunkMap.erase`. Hay que pasarle la corrección de 641c3dfe antes de fiarse de más tandas largas. Las huellas ya sacadas (n3, merge) acabaron sin caída, así que valen.
+
+### Confirmado (27-12, buzon 250)
+- **Con 641c3dfe no cae** (`scripts-claude/compilar/netlog-250-semilla-despues.txt`). La tanda es la misma de cuando cayó:
+  - semilla 20261008 delante y luego -4172144997902289642;
+  - regiones `0 S S 8|0 20 -30 8|0 -40 10 8|-1 30 30 6|1 -8 -3 5`;
+  - pasa la región de la biblioteca (-23 35) y las tres dimensiones de las dos semillas.
+- **Con 9f55b714 sí cae** (`netlog-250-semilla-9f55.txt`), en la misma región (-23 35, la primera de la segunda semilla), justo al soltarla.
+  - Pila: `TileEntityChest::func_94044_a+0x10 ← checkForAdjacentChests+0x8c ← TileEntityChest::invalidate+0xf ← Chunk::onChunkUnload+0xe0 ← ChunkProvider::autotestGenRegions+0x4db ← World::autotestGenRegions ← Minecraft::runTick`.
+  - Es el soltado de uno en uno del gentest viejo.
+  - La caída original de la biblioteca (en el populate) era la misma corrupción, que salió en otro sitio.
+- **Causa: el arnés, confirmada.** Pasado también al gentest de la 1.7.10: port1710-mem aad91c8b, sin compilar aún.
+
+### Java 1.6.4 frente a aquí: `removeChunkBlockTileEntity` con `!isChunkLoaded`
+- Java hace lo mismo (Chunk.java:580): si `!isChunkLoaded` no quita nada del mapa, y World.removeBlockTileEntity (World.java:1778) tampoco libera nada.
+- En Java el TE se queda en el mapa como objeto vivo: invalidado no, pero el recolector no lo borra mientras el mapa lo apunte. El siguiente `setChunkBlockTileEntity` en esa posición llama a `invalidate()` sobre un objeto válido.
+- Aquí `World::removeBlockTileEntity` hace `delete` siempre. Si el chunk no soltó la entrada, el mapa queda con un puntero colgante.
+- **Propuesta (sin aplicar):** en la rama que no está en `updatingTileEntities`, que `World::removeBlockTileEntity` llame a un `Chunk::detachTileEntityEntry(x, y, z, te)` antes del `delete`. Ese método quitaría la entrada del mapa y de `chunkTileEntityOrder` si apunta a ese TE, **sin mirar `isChunkLoaded`**.
+  - El `invalidate()` puede seguir solo cuando el chunk está cargado, como Java.
+  - Así ningún camino que borre un TE puede dejarlo apuntado desde el mapa.
+  - En partida normal no cambia nada: con el chunk cargado ya se quitaba.

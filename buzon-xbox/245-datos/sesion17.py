@@ -30,7 +30,7 @@ try:
         if time.time()-t>100 or s.poll() is not None: sys.exit('SERVIDOR NO ARRANCA')
         time.sleep(.5)
     for c in ['time set 6000','weather clear','gamerule doMobSpawning false','gamerule doDaylightCycle false','gamerule keepInventory true','difficulty 1','setworldspawn 0 100 0']: cmd(c)
-    open(iso_d+r'\autoconnect.txt','w').write('10.0.2.2 %d %d\n'%(port,proto)); open(ses,'w').write('0 99 3 %s\n'%fin)
+    open(iso_d+r'\autoconnect.txt','w').write('10.0.2.2 %d %d\n'%(port,proto)); open(ses,'w').write('0 99 3 %s\n'%('book' if fin=='book' else 'leave'))
     shutil.copy2(BIN+r'\n17-%s.xbe'%nat,iso_d+r'\default.xbe')
     iso=BIN+r'\net245.iso'
     if os.path.exists(iso): os.remove(iso)
@@ -41,21 +41,26 @@ try:
         time.sleep(.5)
     print(n,'entra a los %d s'%(time.time()-t)); t0=time.time(); time.sleep(5)
     # Escena: suelo, cofre con diamantes en -1 100 3 y un portal del Nether en 5..8
-    for c in ['gamemode 0 Player','tp Player 0.5 101 0.5']+['setblock %d 99 %d stone'%(a,b) for a in range(-5,10) for b in range(-2,9)]: cmd(c)
-    for c in ['setblock 0 100 3 air','setblock -1 100 3 air','setblock -1 100 3 chest 2 replace {Items:[{Slot:0,id:264,Count:5,Damage:0}]}','clear Player','give Player dirt 5','effect Player 11 60 4']: cmd(c)
+    for c in ['setblock %d 99 %d stone'%(a,b) for a in range(-5,10) for b in range(-2,9)]+['tp Player 0.5 101 0.5','#','gamemode 0 Player']: cmd(c) if c!='#' else time.sleep(2)
+    for c in ['setblock 0 100 3 air','setblock -1 100 3 air','setblock -1 100 3 chest 2 replace {Items:[{Slot:0,id:264,Count:5,Damage:0}]}','clear Player','give Player dirt 5']: cmd(c)
     for y in range(100,105):
         for a in range(5,9): cmd('setblock %d %d 6 %s'%(a,y,'obsidian' if a in(5,8) or y in(100,104) else 'air'))
     cmd('setblock 6 101 6 fire'); cmd('tp Player 0.5 100 0.5')
     pide('testforblock 6 101 6 portal','Successfully')
-    espera('sesion245.*placed',60); pide('testforblock 0 100 3 dirt','Successfully'); cap(x.pid,CAP+'\\%s-1.png'%n)
-    espera('sesion245.*broken',20); pide('testforblock 0 100 3 air','Successfully')
-    espera('chest-open',25); time.sleep(.6); cap(x.pid,CAP+'\\%s-2.png'%n); espera('chest-closed',10)
-    pide('testforblock -1 100 3 chest -1 {Items:[{Slot:0}]}','did not have')
-    pide('effect Player 7 1 10','Given|given'); espera('respawn',15); time.sleep(4); cap(x.pid,CAP+'\\%s-3.png'%n)
-    cmd('tp Player 6.5 101 6.5'); espera(r'dimension -1',30); time.sleep(8); cap(x.pid,CAP+'\\%s-4.png'%n)
-    a=len(re.findall('respawn',rn())); pide('effect Player 7 1 10','Given|given'); espera(r'dimension -1[\s\S]*dimension 0',30); time.sleep(5); cap(x.pid,CAP+'\\%s-5.png'%n)
-    pide('clear Player diamond','emoved|leared|cleared')
-    espera('after-(lost|menu) 20' if fin=='leave' else 'after-(lost|menu) 20',max(10,215-(time.time()-t0))); cap(x.pid,CAP+'\\%s-6.png'%n)
+    if fin=='logro':   # paso 6: aviso de logro y tormenta mandados por el servidor
+        espera('sesion245.*chest-closed',90); cmd('gamerule sendCommandFeedback false')
+        pide('achievement give achievement.openInventory Player','uccessfully'); time.sleep(1.5); cap(x.pid,CAP+'\\%s-1.png'%n)
+        cmd('weather thunder'); time.sleep(14); cap(x.pid,CAP+'\\%s-2.png'%n); cmd('weather clear'); time.sleep(14); cap(x.pid,CAP+'\\%s-3.png'%n)
+    else:
+        espera('sesion245.*placed',60); pide('testforblock 0 100 3 dirt','Successfully'); cap(x.pid,CAP+'\\%s-1.png'%n)
+        espera('sesion245.*broken',20); pide('testforblock 0 100 3 air','Successfully')
+        espera('chest-open',25); time.sleep(.6); cap(x.pid,CAP+'\\%s-2.png'%n); espera('chest-closed',10)
+        pide('testforblock -1 100 3 chest -1 {Items:[{Slot:0}]}','did not have')
+        pide('effect Player 7 1 10','killed'); espera('respawn',15); time.sleep(4); cap(x.pid,CAP+'\\%s-3.png'%n)
+        cmd('tp Player 6.5 101 6.5'); espera(r'dimension -1',30); time.sleep(8); cap(x.pid,CAP+'\\%s-4.png'%n)
+        a=len(re.findall('respawn',rn())); pide('effect Player 7 1 10','killed'); espera(r'dimension -1[\s\S]*dimension 0',30); time.sleep(5); cap(x.pid,CAP+'\\%s-5.png'%n)
+        pide('clear Player diamond','emoved|leared|cleared')
+        espera('after-(lost|menu) 20' if fin=='leave' else 'after-(lost|menu) 20',max(10,215-(time.time()-t0))); cap(x.pid,CAP+'\\%s-6.png'%n)
     print('  dentro %d s; juego %s'%(time.time()-t0,'VIVO' if x.poll() is None else 'CERRADO'))
 finally:
     for p in (x,l):
