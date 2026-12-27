@@ -23,6 +23,13 @@ void TileEntitySkull::readFromNBT(NBTTagCompound *nbttagcompound)
 	{
 		extraType = nbttagcompound->getString("ExtraType");
 	}
+	// Java 1.7.10 writes the head's player as a profile; the name is all our skin lookup needs.
+	if (skullType == 3 && nbttagcompound->hasKey("Owner"))
+	{
+		NBTTagCompound *owner = nbttagcompound->getCompoundTag("Owner");
+		if (owner != nullptr && owner->hasKey("Name"))
+			extraType = owner->getString("Name");
+	}
 }
 
 void TileEntitySkull::setSkullType(int_t type, const std::string &extra)

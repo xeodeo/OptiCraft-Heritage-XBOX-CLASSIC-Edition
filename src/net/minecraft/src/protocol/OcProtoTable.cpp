@@ -248,6 +248,17 @@ bool OcProtoTable::loadFromMemory(const uint8_t *data, std::size_t size, uint32_
 		{
 			if (item.id < 512 || item.id >= 1024)
 				continue;
+			// Stairs are display items here, not block ids, so the block remap below misses
+			// them. Left alone, acacia/dark oak stairs had no wire id on the way out and the
+			// server got whatever item its registry holds at 163/164.
+			const int stair = g_nativeStairItemBlock != nullptr
+			    ? g_nativeStairItemBlock(item.id, item.damage) : -1;
+			if (stair >= 0)
+			{
+				item.id = static_cast<int16_t>(stair >> 4);
+				item.damage = static_cast<int16_t>(stair & 0xF);
+				continue;
+			}
 			const uint16_t packed = remap(static_cast<uint16_t>(item.id << 4 | (item.damage & 0xF)));
 			if ((packed >> 4) != static_cast<uint16_t>(item.id))
 			{

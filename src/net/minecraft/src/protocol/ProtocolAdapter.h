@@ -69,6 +69,10 @@ public:
 	// initial configuration payloads or initial chunks.
 	virtual bool suppressTimeoutKick() const { return false; }
 
+	// Native dialect this adapter reads and writes (Packet::wireProtocol): 61 (Java 1.5.2) or
+	// 78 (Java 1.6.4). Everything it hands to the Packet classes must be in that layout.
+	virtual int wireDialect() const { return 61; }
+
 	// Horses through this translator (encargo 212, see Packet::hasHorseWire):
 	// 0 = none (the 61 dialect only), 1 = horses, leads and horse inventory with a server
 	// that moves the mount itself (1.7/1.8), 2 = the same with a 1.9+ server, where the
