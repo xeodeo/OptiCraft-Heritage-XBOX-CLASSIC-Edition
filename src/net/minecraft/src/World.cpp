@@ -372,6 +372,18 @@ WorldChunkManager* World::getWorldChunkManager()
     return worldProvider->worldChunkMgr;
 }
 
+#if XBOX_AUTOPILOT
+void World::autotestGenRegions(int strongholdCx, int strongholdCz, bool haveStronghold)
+{
+    ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider);
+    if (provider == nullptr || worldProvider == nullptr)
+        return;
+    findingSpawnPoint = true;
+    provider->autotestGenRegions(worldProvider->worldType, strongholdCx, strongholdCz, haveStronghold);
+    findingSpawnPoint = false;
+}
+#endif
+
 World::~World()
 {
     // The same object can appear in the world list, a chunk list and an unload

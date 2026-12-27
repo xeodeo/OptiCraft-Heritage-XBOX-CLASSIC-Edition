@@ -4,6 +4,8 @@
 #include "Config.h"
 
 #include <cstdio>
+#include <cstdlib>
+#include <cstdint>
 #include <algorithm>
 #include <sstream>
 
@@ -11,6 +13,7 @@
 #include "WorldInfo.h"
 #include "WorldProvider.h"
 #include "Chunk.h"
+#include "EnumSkyBlock.h"
 #include "EmptyChunk.h"
 #include "IChunkLoader.h"
 #include "IProgressUpdate.h"
@@ -1663,6 +1666,81 @@ void ChunkProvider::saveChunkToFile(Chunk *chunk)
 static int_t s_unloadSaves = 0;
 static long_t s_unloadSaveNs = 0;
 static long_t s_unloadFreeNs = 0;
+#endif
+
+#if XBOX_AUTOPILOT
+// Test builds (buzon 247, from the 1.7.10 gentest): D:\gentest.txt lists chunk regions,
+// "dim cx cz size" per line ("dim S S size" centres it on the stronghold). Each one is
+// generated and populated here, on the main thread, in row order, with no ticks and no
+// worker in between, so two builds give the same populate order and every block,
+// metadata, height and light byte can be compared. World sets findingSpawnPoint around
+// the call, which makes the provider generate synchronously anywhere.
+void ChunkProvider::autotestGenRegions(int dimension, int strongholdCx, int strongholdCz, bool haveStronghold)
+{
+	FILE *f = std::fopen("D:\\gentest.txt", "r");
+	if (f == nullptr)
+		return;
+	char xs[16], zs[16];
+	int dim = 0, size = 0;
+	while (std::fscanf(f, "%d %15s %15s %d", &dim, xs, zs, &size) == 4)
+	{
+		if (dim != dimension || size <= 0)
+			continue;
+		int cx0 = 0, cz0 = 0;
+		if (xs[0] == 'S')
+		{
+			if (!haveStronghold)
+				continue;
+			cx0 = strongholdCx - size / 2;
+			cz0 = strongholdCz - size / 2;
+		}
+		else
+		{
+			cx0 = std::atoi(xs);
+			cz0 = std::atoi(zs);
+		}
+		const long_t start = System::nanoTime();
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+				prepareChunk(x, z);
+		MC_LOG_INFO("gentest", "region dim %d %d %d size %d: total=%.1fms\n", dim, cx0, cz0, size,
+			(System::nanoTime() - start) / 1e6);
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+			{
+				Chunk *chunk = provideChunk(x, z);
+				std::uint32_t blocks = 2166136261u, light = 2166136261u;
+				for (int_t y = 0; y < 256; ++y)
+					for (int_t bz = 0; bz < 16; ++bz)
+						for (int_t bx = 0; bx < 16; ++bx)
+						{
+							blocks = (blocks ^ static_cast<std::uint32_t>(chunk->getBlockID(bx, y, bz))) * 16777619u;
+							blocks = (blocks ^ static_cast<std::uint32_t>(chunk->getBlockMetadata(bx, y, bz))) * 16777619u;
+							light = (light ^ static_cast<std::uint32_t>(chunk->getSavedLightValue(EnumSkyBlock::Sky, bx, y, bz))) * 16777619u;
+							light = (light ^ static_cast<std::uint32_t>(chunk->getSavedLightValue(EnumSkyBlock::Block, bx, y, bz))) * 16777619u;
+						}
+				for (int_t i = 0; i < 256; ++i)
+					light = (light ^ static_cast<std::uint32_t>(chunk->heightMap[i])) * 16777619u;
+				MC_LOG_INFO("gentest", "chunk %d %d %d blocks %08x light %08x\n", dim, (int)x, (int)z, blocks, light);
+			}
+		// Drop the region without writing it to the test console's disk.
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+			{
+				auto it = chunkMap.find(chunkKey(x, z));
+				if (it == chunkMap.end() || it->second == nullptr || it->second == blankChunk)
+					continue;
+				Chunk *chunk = it->second;
+				chunk->neverSave = true;
+				unloadChunk(it->first, chunk);
+				chunkMap.erase(it);
+				chunkList.erase(std::remove(chunkList.begin(), chunkList.end(), chunk), chunkList.end());
+				markChunkTopologyChanged();
+			}
+	}
+	std::fclose(f);
+	MC_LOG_INFO("gentest", "done dim %d\n", dimension);
+}
 #endif
 
 void ChunkProvider::unloadChunk(std::uint64_t key, Chunk *chunk)
