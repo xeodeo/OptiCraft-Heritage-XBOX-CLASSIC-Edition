@@ -152,14 +152,14 @@ bool GuiChat::serverCompletes() const
 bool GuiChat::autocompleteStillApplies() const
 {
     return messageField != nullptr && messageField->getCursorPosition() == autocompleteCursor &&
-           messageField->getText() == autocompleteText;
+           messageField->getText().compare(autocompleteText) == 0;
 }
 
 // Java GuiTextField.func_146197_a(-1, cursor, false): after a space the word is a new, empty one.
 int_t GuiChat::currentWordStart() const
 {
     const int_t cursor = messageField->getCursorPosition();
-    if (cursor > 0 && String::substringUtf16(messageField->getText(), cursor - 1, cursor) == " ")
+    if (cursor > 0 && String::toUtf16(messageField->getText())[static_cast<std::size_t>(cursor) - 1] == ' ')
         return cursor;
     return messageField->getNthWordFromCursor(-1);
 }
