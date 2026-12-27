@@ -14,6 +14,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdlib>
 #include <cstring>
 #include <sstream>
 #include <stdexcept>
@@ -377,53 +378,10 @@ bool writeNativeSlotToPreFlat(ByteCursor &c, int targetProto, bool shortNbt, Byt
 	return true;
 }
 
-bool skipPreFlatMetadata17Or19(ByteCursor &c, bool is19, int16_t &itemIdOut,
+bool skipPreFlatMetadata19(ByteCursor &c, int16_t &itemIdOut,
                                 uint8_t &itemCountOut, int16_t &itemDmgOut, bool &gotSlotOut)
 {
 	gotSlotOut = false;
-	if (!is19)
-	{
-		// 1.7 metadata: key byte = (type<<5)|index, terminated by 0x7F
-		for (;;)
-		{
-			const uint8_t key = c.u8();
-			if (!c.ok) return false;
-			if (key == 0x7F) return true;
-			const uint8_t type = key >> 5;
-			const uint8_t index = key & 0x1F;
-			switch (type)
-			{
-			case 0: c.u8(); break;
-			case 1: c.i16(); break;
-			case 2: c.i32(); break;
-			case 3: c.f32(); break;
-			case 4: (void)c.utf8String(); break;
-			case 5:
-			{
-				const int16_t sid = c.i16();
-				if (sid >= 0)
-				{
-					const uint8_t cnt = c.u8();
-					const int16_t dmg = c.i16();
-					const int16_t nbtLen = c.i16();
-					if (!c.ok || nbtLen < -1) return false;
-					if (nbtLen > 0) c.skip(static_cast<std::size_t>(nbtLen));
-					if (index == 10)
-					{
-						gotSlotOut = true;
-						itemIdOut = sid;
-						itemCountOut = cnt;
-						itemDmgOut = dmg;
-					}
-				}
-				break;
-			}
-			case 6: c.i32(); c.i32(); c.i32(); break;
-			default: return false;
-			}
-		}
-	}
-
 	// 1.9..1.12.2 metadata: u8 index, 0xFF terminator, VarInt type
 	for (;;)
 	{
@@ -548,6 +506,7 @@ uint8_t mapObjectType(uint8_t srcType)
 {
 	switch (srcType)
 	{
+	case 50: // primed TNT, missing here, was invisible on 1.7 and 1.9-1.12.1 servers
 	case 1: case 2: case 10: case 51: case 60: case 61: case 62:
 	case 63: case 64: case 65: case 66: case 70: case 71: case 72:
 	case 73: case 75: case 76: case 90:
@@ -597,6 +556,52 @@ int64_t toFixed4096(double v)
 int32_t floorDiv128(int64_t v)
 {
 	return static_cast<int32_t>(v >= 0 ? v / 128 : -((-v + 127) / 128));
+}
+
+// 1.7 grouped the generic sounds as game.*; the pool has the files under their 1.6.4 names.
+std::string soundName164(const std::string &name)
+{
+	if (name.compare(0, 5, "game.") != 0)
+	{
+		if (name == "creeper.primed") return "random.fuse";
+		if (name == "gui.button.press") return "random.click";
+		return name;
+	}
+	const auto endsWith = [&name](const char *tail) {
+		const std::size_t n = std::strlen(tail);
+		return name.size() >= n && name.compare(name.size() - n, n, tail) == 0;
+	};
+	if (name == "game.tnt.primed") return "random.fuse";
+	if (name == "game.potion.smash") return "random.glass";
+	if (endsWith(".fall.big")) return "damage.fallbig";
+	if (endsWith(".fall.small")) return "damage.fallsmall";
+	if (endsWith(".swim.splash")) return "liquid.splash";
+	if (endsWith(".swim")) return "liquid.swim";
+	return "damage.hit"; // game.{player,neutral,hostile}.{hurt,die}
+}
+
+// 1.7 particle names carry "_id_meta" for blocks and "_id[_damage]" for items; ours take one id
+// and call the block ones tilecrack_. Empty: nothing to show.
+std::string particleName164(const std::string &name)
+{
+	const bool block = name.compare(0, 11, "blockcrack_") == 0 || name.compare(0, 10, "blockdust_") == 0;
+	const bool item = name.compare(0, 10, "iconcrack_") == 0;
+	if (!block && !item)
+		return name;
+	const char *p = name.c_str() + name.find('_') + 1;
+	char *end = nullptr;
+	const long id = std::strtol(p, &end, 10);
+	const long meta = (end != nullptr && *end == '_') ? std::strtol(end + 1, nullptr, 10) : 0;
+	if (end == p || id <= 0 || id > 32767)
+		return {};
+	if (block)
+	{
+		const MappedBlock mb = mapPreFlatteningBlock(static_cast<uint16_t>(id), static_cast<uint8_t>(meta & 0xF));
+		return mb.id == 0 ? std::string() : "tilecrack_" + std::to_string(mb.id);
+	}
+	const MappedItem mi = mapPreFlatteningItemToNative(static_cast<int16_t>(id), static_cast<int16_t>(meta),
+	                                                   &nativeItemExistsSafe);
+	return mi.id <= 0 ? std::string() : "iconcrack_" + std::to_string(mi.id);
 }
 
 uint8_t mapMobType(int proto, uint32_t srcType)
@@ -655,7 +660,8 @@ bool PreFlatteningAdapter::pollEncryptionActivated()
 
 void PreFlatteningAdapter::pushNative(uint8_t id, const std::vector<uint8_t> &payload)
 {
-	// Every emitter below writes Java 1.5.2 (protocol 61) wire layouts directly.
+	// Every emitter below writes the layout of wireDialect(): Java 1.6.4 (78) for 1.7
+	// servers, Java 1.5.2 (61) for 1.9+. They only differ in a handful of packets.
 	decodeWire61Packet(id, payload.data(), payload.size(), pending_);
 }
 
@@ -673,8 +679,15 @@ bool PreFlatteningAdapter::convertChunkSections17(uint16_t bitmask, uint16_t add
 {
 	if (bitmask == 0)
 	{
-		// Java 1.5.2 (proto 61): no Packet50; groundUp Packet51 with mask 0 unloads.
-		enqueueChunkUnload61(pending_, cx, cz);
+		// Only Map Chunk Bulk gets here (ChunkData with no sections is handled by the caller): a
+		// column with nothing but air, as around the End islands. It is loaded, not unloaded.
+		if (groundUp && len >= 256u)
+		{
+			uint8_t airBiomes[256];
+			for (int i = 0; i < 256; ++i)
+				airBiomes[i] = mapBiomeTo125(data[i]);
+			enqueueChunkColumn61(pending_, cx, cz, true, 0, 0, {}, airBiomes);
+		}
 		return true;
 	}
 
@@ -922,7 +935,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 	case 0x01: // JoinGame
 	{
 		const int32_t eid = c.i32();
-		const uint8_t mode = static_cast<uint8_t>(c.u8() & 0x7);
+		const uint8_t mode = static_cast<uint8_t>(c.u8() & 0xF);
 		const int8_t dim = c.i8();
 		const uint8_t diff = c.u8();
 		const uint8_t maxP = c.u8();
@@ -931,10 +944,19 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		entityId_.store(eid, std::memory_order_release);
 		dimension_.store(dim, std::memory_order_release);
 		openWindows_.clear();
-		pendingObjects_.clear();
-		entityKinds_.clear();
 		clearEntities();
-		appendLogin61(eid, level, mode, dim, diff, maxP, pending_);
+		{
+			// The mode byte is Java 1.6.4's too: game mode plus bit 8 for hardcore.
+			ByteWriter w;
+			w.i32(eid);
+			w.str16BE(level.empty() ? "default" : level);
+			w.u8(mode);
+			w.i8(dim);
+			w.u8(diff);
+			w.u8(128);
+			w.u8(maxP);
+			pushNative(1, w.buf);
+		}
 
 		// Emit 1.7.x MC|Brand ("vanilla") + ClientSettings so proxies stream cleanly
 		{
@@ -1011,7 +1033,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const float sat = c.f32();
 		if (!c.ok) break;
 		ByteWriter w;
-		w.i16(static_cast<int16_t>(std::max(0.0f, std::min(20.0f, hp + 0.5f))));
+		w.f32(hp); // rounding it said "dead" below half a point of health
 		w.i16(std::max<int16_t>(0, std::min<int16_t>(20, food)));
 		w.f32(sat);
 		pushNative(8, w.buf);
@@ -1026,13 +1048,11 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		if (!c.ok) break;
 		dimension_.store(dim, std::memory_order_release);
 		openWindows_.clear();
-		pendingObjects_.clear();
-		entityKinds_.clear();
 		clearEntities();
 		ByteWriter w;
 		w.i32(dim);
 		w.u8(diff);
-		w.u8(mode == 1 ? 1 : 0);
+		w.u8(mode);
 		w.i16(256);
 		w.str16BE(level.empty() ? "default" : level);
 		pushNative(9, w.buf);
@@ -1088,6 +1108,8 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const MappedItem m = curItem > 0
 		    ? mapPreFlatteningItemToNative(curItem, 0, &nativeItemExistsSafe)
 		    : MappedItem{0, 0};
+		std::vector<uint8_t> meta;
+		if (!convertMeta17(c, nullptr, meta)) break;
 		ByteWriter w;
 		w.i32(eid);
 		w.str16BE(name.empty() ? "Player" : truncateUtf8Safe(name, 16));
@@ -1097,7 +1119,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		w.i8(yaw);
 		w.i8(pitch);
 		w.i16(m.id > 0 ? m.id : 0);
-		w.u8(0x7F); // Java 1.5.2 (proto 61, Packet20): trailing empty DataWatcher
+		w.bytes(meta);
 		pushNative(20, w.buf);
 		break;
 	}
@@ -1118,21 +1140,8 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 			vz = c.i16();
 			if (!c.ok) break;
 		}
-		if (objType == 2 || objType == 73)
-		{
-			PendingObj po;
-			po.item = (objType == 2);
-			po.x = x;
-			po.y = y;
-			po.z = z;
-			po.hasVel = (data > 0);
-			po.vx = vx;
-			po.vy = vy;
-			po.vz = vz;
-			pendingObjects_[eid] = po;
-			entityKinds_[eid] = (objType == 2) ? 1 : 2;
-			break;
-		}
+		// Ground items (2) and thrown potions (73) are Java 1.6.4's: the stack follows in the
+		// metadata, the potion's damage is the data int.
 		const uint8_t mappedType = mapObjectType(objType);
 		if (mappedType == 0) break;
 		// Java 1.5.2 (proto 61, Packet23): pitch/yaw precede the thrower int. 1.7 falling
@@ -1170,17 +1179,13 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const int8_t yaw = c.i8(), pitch = c.i8(), headYaw = c.i8();
 		const int16_t mvx = c.i16(), mvy = c.i16(), mvz = c.i16();
 		if (!c.ok) break;
-		entityKinds_[eid] = (mobType == 63) ? 3 : 0;
-		// Horses keep their watcher (type, variant, saddle, chest, armor...): the 1.6.4
-		// client reads it in its own layout, which 1.7's is (encargo 214).
-		std::vector<uint8_t> horseMeta;
+		// Horses are also remembered: their inventory window needs the type (encargo 214).
+		std::vector<uint8_t> meta;
+		HorseState h;
+		if (!convertMeta17(c, mobType == 100 ? &h : nullptr, meta))
+			break;
 		if (mobType == 100)
-		{
-			HorseState h;
-			if (!convertHorseMeta17(c, h, horseMeta))
-				break;
 			horses_[eid] = h;
-		}
 		ByteWriter w;
 		w.i32(eid);
 		w.u8(mapMobType(targetProto_, mobType));
@@ -1194,10 +1199,7 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		w.i16(mvx);
 		w.i16(mvy);
 		w.i16(mvz);
-		if (!horseMeta.empty())
-			w.bytes(horseMeta);
-		else
-			w.u8(0x7F); // empty native metadata terminator
+		w.bytes(meta);
 		pushNative(24, w.buf);
 		break;
 	}
@@ -1219,8 +1221,6 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		{
 			const int32_t eid = c.i32();
 			if (!c.ok) break;
-			entityKinds_.erase(eid);
-			pendingObjects_.erase(eid);
 			forgetEntity(eid);
 			ids.push_back(eid);
 		}
@@ -1253,11 +1253,11 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		if (c.ok) pushNative(35, w.buf);
 		break;
 	}
-	case 0x1A: // EntityStatus (hurt, death, taming hearts/smoke...): Java 1.5.2 Packet38
+	case 0x1A: // EntityStatus: 0..18, also villager moods, witch, cured zombie, firework
 	{
 		const int32_t eid = c.i32();
 		const int8_t status = c.i8();
-		if (!c.ok || status < 0 || status > 11) break;
+		if (!c.ok || status < 0 || status > 18) break;
 		ByteWriter w;
 		w.i32(eid);
 		w.i8(status);
@@ -1277,45 +1277,20 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		pushNative(39, w.buf);
 		break;
 	}
-	case 0x20: // EntityProperties: horses only (speed, jump strength, max health)
-		pushHorseAttributes(c, true);
+	case 0x20: // EntityProperties (speed, jump strength, max health)
+		pushAttributes(c, true);
 		break;
 	case 0x1C: // EntityMetadata
 	{
 		const int32_t eid = c.i32();
 		const auto horse = horses_.find(eid);
-		if (horse != horses_.end())
-		{
-			std::vector<uint8_t> meta;
-			if (!convertHorseMeta17(c, horse->second, meta))
-				break;
-			ByteWriter w;
-			w.i32(eid);
-			w.bytes(meta);
-			pushNative(40, w.buf);
+		std::vector<uint8_t> meta;
+		if (!convertMeta17(c, horse != horses_.end() ? &horse->second : nullptr, meta))
 			break;
-		}
-		int16_t itemId = -1;
-		uint8_t itemCount = 0;
-		int16_t itemDmg = 0;
-		bool gotSlot = false;
-		if (!skipPreFlatMetadata17Or19(c, false, itemId, itemCount, itemDmg, gotSlot))
-			break;
-		const auto it = pendingObjects_.find(eid);
-		if (it != pendingObjects_.end() && gotSlot && itemId >= 0)
-		{
-			if (it->second.item)
-			{
-				const MappedItem m = mapPreFlatteningItemToNative(itemId, itemDmg, &nativeItemExistsSafe);
-				if (m.id >= 0)
-				{
-					appendGroundItem61(eid, it->second.x, it->second.y, it->second.z, it->second.hasVel,
-					                   it->second.vx, it->second.vy, it->second.vz, m.id, itemCount,
-					                   m.damage, pending_);
-				}
-			}
-			pendingObjects_.erase(it);
-		}
+		ByteWriter w;
+		w.i32(eid);
+		w.bytes(meta);
+		pushNative(40, w.buf);
 		break;
 	}
 	case 0x21: // ChunkData (1.7 zlib compressed Anvil column)
@@ -1327,6 +1302,14 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		const int32_t compLen = c.i32();
 		if (!c.ok || compLen <= 0 || !c.need(static_cast<std::size_t>(compLen)))
 			break;
+		if (primary == 0)
+		{
+			// Java handleChunkData: no sections with groundUp unloads the column; without it
+			// there is nothing to change (it used to unload the column too).
+			if (groundUp)
+				enqueueChunkUnload61(pending_, cx, cz);
+			break;
+		}
 		std::vector<uint8_t> raw;
 		if (!zlibDecompressRaw(c.p, static_cast<std::size_t>(compLen), 0, raw))
 			break;
@@ -1429,7 +1412,15 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 			}
 			break;
 		}
-		if (type > 5) break;
+		// 6 villager, 7 beacon, 8 anvil, 9 hopper, 10 dropper: same types and slots in 1.6.4.
+		if (type > 10)
+		{
+			// Not one of vanilla's: close it, or the server keeps the player in that window.
+			ByteWriter close;
+			close.u8(wid);
+			(void)writeNettyFrame(os, -1, 0x0D, close.buf.data(), close.buf.size(), true);
+			break;
+		}
 		openWindows_[wid] = (type == 2) ? WindowKind::Furnace : WindowKind::Other;
 		ByteWriter w;
 		w.u8(wid);
@@ -1527,8 +1518,275 @@ void PreFlatteningAdapter::handlePlay17(uint32_t id, const uint8_t *payload, std
 		pushKick(chatJsonToLegacy(c.utf8String()));
 		break;
 	default:
+		handlePlay17Effects(id, c);
 		break;
 	}
+}
+
+// The 1.7 packets that are Java 1.6.4's with a VarInt entity id or UTF-8 strings. Names are cut
+// to what the Packet classes read: over the limit they throw, which closes the connection.
+// Not here: 0x37 statistics (named, our counters go by number) and 0x3A tab completion (the
+// client has no list to show).
+void PreFlatteningAdapter::handlePlay17Effects(uint32_t id, ByteCursor &c)
+{
+	ByteWriter w;
+	uint8_t nativeId = 0;
+	switch (id)
+	{
+	case 0x09: // HeldItemChange
+		nativeId = 16;
+		w.i16(c.i8());
+		break;
+	case 0x0A: // UseBed
+		nativeId = 17;
+		w.i32(c.i32());
+		w.i8(0);
+		w.i32(c.i32());
+		w.u8(c.u8());
+		w.i32(c.i32());
+		break;
+	case 0x0B: // Animation: 1.7 renumbered them (0 swing, 1 hurt, 2 wake up, 4 crit, 5 magic crit)
+	{
+		const int32_t eid = c.varint();
+		const uint8_t anim = c.u8();
+		static const uint8_t kAnim[6] = {1, 2, 3, 0, 6, 7};
+		if (anim >= 6 || kAnim[anim] == 0) return;
+		nativeId = 18;
+		w.i32(eid);
+		w.u8(kAnim[anim]);
+		break;
+	}
+	case 0x0D: // CollectItem
+		nativeId = 22;
+		w.i32(c.i32());
+		w.i32(c.i32());
+		break;
+	case 0x10: // SpawnPainting
+		nativeId = 25;
+		w.i32(c.varint());
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 13));
+		for (int i = 0; i < 4; ++i) w.i32(c.i32());
+		break;
+	case 0x11: // SpawnExperienceOrb
+		nativeId = 26;
+		w.i32(c.varint());
+		for (int i = 0; i < 3; ++i) w.i32(c.i32());
+		w.i16(c.i16());
+		break;
+	case 0x1D: // EntityEffect
+		nativeId = 41;
+		w.i32(c.i32());
+		w.i8(c.i8());
+		w.i8(c.i8());
+		w.i16(c.i16());
+		break;
+	case 0x1E: // RemoveEntityEffect
+		nativeId = 42;
+		w.i32(c.i32());
+		w.u8(c.u8());
+		break;
+	case 0x1F: // SetExperience
+		nativeId = 43;
+		w.f32(c.f32());
+		w.i16(c.i16());
+		w.i16(c.i16());
+		break;
+	case 0x24: // BlockAction: chest lid, piston, note block
+	{
+		nativeId = 54;
+		w.i32(c.i32());
+		w.i16(c.i16());
+		w.i32(c.i32());
+		w.u8(c.u8());
+		w.u8(c.u8());
+		const MappedBlock mb = mapPreFlatteningBlock(static_cast<uint16_t>(c.varint() & 0xFFF), 0);
+		w.u16(static_cast<uint16_t>(mb.id & 0xFFF));
+		break;
+	}
+	case 0x25: // BlockBreakAnim
+		nativeId = 55;
+		w.i32(c.varint());
+		for (int i = 0; i < 3; ++i) w.i32(c.i32());
+		w.u8(c.u8());
+		break;
+	case 0x27: // Explosion: float centre here, double in 1.6.4
+	{
+		nativeId = 60;
+		for (int i = 0; i < 3; ++i) w.f64(static_cast<double>(c.f32()));
+		w.f32(c.f32());
+		const int32_t n = c.i32();
+		if (!c.ok || n < 0 || n > 8192 || !c.need(static_cast<std::size_t>(n) * 3u)) return;
+		w.i32(n);
+		w.bytes(c.p, static_cast<std::size_t>(n) * 3u);
+		c.skip(static_cast<std::size_t>(n) * 3u);
+		for (int i = 0; i < 3; ++i) w.f32(c.f32());
+		break;
+	}
+	case 0x28: // Effect: doors, records, block break...
+	{
+		nativeId = 61;
+		const int32_t type = c.i32();
+		w.i32(type);
+		w.i32(c.i32());
+		w.u8(c.u8());
+		w.i32(c.i32());
+		int32_t data = c.i32();
+		if (type == 2001) // broken block: id | meta << 12
+		{
+			const MappedBlock mb = mapPreFlatteningBlock(static_cast<uint16_t>(data & 0xFFF),
+			                                             static_cast<uint8_t>((data >> 12) & 0xF));
+			data = mb.id | (mb.meta << 12);
+		}
+		w.i32(data);
+		w.u8(c.u8() != 0 ? 1 : 0);
+		break;
+	}
+	case 0x29: // SoundEffect
+		nativeId = 62;
+		w.str16BE(truncateUtf8Safe(soundName164(c.utf8String()), 256));
+		for (int i = 0; i < 3; ++i) w.i32(c.i32());
+		w.f32(c.f32());
+		w.u8(c.u8());
+		break;
+	case 0x2A: // Particles
+	{
+		const std::string name = particleName164(c.utf8String());
+		if (name.empty()) return;
+		nativeId = 63;
+		w.str16BE(truncateUtf8Safe(name, 64));
+		for (int i = 0; i < 7; ++i) w.f32(c.f32());
+		w.i32(c.i32());
+		break;
+	}
+	case 0x2B: // ChangeGameState: bed, rain on/off, game mode, credits, arrow hit
+	{
+		const uint8_t reason = c.u8();
+		const float value = c.f32();
+		// 5 demo; 7/8 rain and thunder strength per tick: the client fades them by itself.
+		if (reason == 5 || reason > 6) return;
+		nativeId = 70;
+		w.u8(reason);
+		w.i8(static_cast<int8_t>(std::max(0.0f, std::min(100.0f, value)) + 0.5f));
+		break;
+	}
+	case 0x2C: // SpawnGlobalEntity: lightning
+		nativeId = 71;
+		w.i32(c.varint());
+		w.i8(c.i8());
+		for (int i = 0; i < 3; ++i) w.i32(c.i32());
+		break;
+	case 0x34: // Maps
+	{
+		nativeId = 131;
+		w.i16(358);
+		w.i16(static_cast<int16_t>(c.varint()));
+		const uint16_t n = c.u16();
+		if (!c.ok || !c.need(n)) return;
+		w.u16(n);
+		w.bytes(c.p, n);
+		break;
+	}
+	case 0x35: // UpdateTileEntity: spawner, command block, beacon, skull, flower pot
+	{
+		nativeId = 132;
+		w.i32(c.i32());
+		w.i16(c.i16());
+		w.i32(c.i32());
+		w.u8(c.u8());
+		const int16_t n = c.i16(); // gzipped NBT, same as 1.6.4
+		w.i16(n);
+		if (n > 0)
+		{
+			if (!c.need(static_cast<std::size_t>(n))) return;
+			w.bytes(c.p, static_cast<std::size_t>(n));
+		}
+		break;
+	}
+	case 0x36: // SignEditorOpen
+		nativeId = 133;
+		w.u8(0);
+		for (int i = 0; i < 3; ++i) w.i32(c.i32());
+		break;
+	case 0x3F: // CustomPayload: only the villager's trades are read by the client
+	{
+		if (c.utf8String() != "MC|TrList") return;
+		(void)c.u16(); // length
+		ByteWriter t;
+		t.i32(c.i32()); // window
+		const uint8_t n = c.u8();
+		t.u8(n);
+		for (uint8_t i = 0; i < n; ++i)
+		{
+			if (!readPreFlatSlotToNative(c, true, t) || !readPreFlatSlotToNative(c, true, t)) return;
+			const uint8_t second = c.u8();
+			t.u8(second);
+			if (second != 0 && !readPreFlatSlotToNative(c, true, t)) return;
+			t.u8(c.u8()); // disabled
+		}
+		if (!c.ok || t.buf.size() >= 32767) return;
+		nativeId = 250;
+		w.str16BE("MC|TrList");
+		w.i16(static_cast<int16_t>(t.buf.size()));
+		w.bytes(t.buf);
+		break;
+	}
+	case 0x39: // PlayerAbilities
+		nativeId = 202;
+		w.u8(c.u8());
+		w.f32(c.f32());
+		w.f32(c.f32());
+		break;
+	case 0x3B: // ScoreboardObjective
+		nativeId = 206;
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 32));
+		w.u8(c.u8());
+		break;
+	case 0x3C: // UpdateScore
+	{
+		nativeId = 207;
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+		const uint8_t action = c.u8();
+		w.u8(action);
+		if (action != 1)
+		{
+			w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+			w.i32(c.i32());
+		}
+		break;
+	}
+	case 0x3D: // DisplayScoreboard
+		nativeId = 208;
+		w.u8(c.u8());
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+		break;
+	case 0x3E: // Teams (1.7 allows 40-character members, no real player has more than 16)
+	{
+		nativeId = 209;
+		w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+		const uint8_t mode = c.u8();
+		w.u8(mode);
+		if (mode == 0 || mode == 2)
+		{
+			w.str16BE(truncateUtf8Safe(c.utf8String(), 32));
+			w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+			w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+			w.u8(c.u8());
+		}
+		if (mode == 0 || mode == 3 || mode == 4)
+		{
+			const int16_t n = c.i16();
+			w.i16(n);
+			for (int16_t i = 0; i < n && c.ok; ++i)
+				w.str16BE(truncateUtf8Safe(c.utf8String(), 16));
+		}
+		break;
+	}
+	default:
+		return;
+	}
+	if (c.ok)
+		pushNative(nativeId, w.buf);
 }
 
 void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
@@ -1687,12 +1945,12 @@ void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
 	}
 	case 202:
 	{
-		// Java 1.5.2 (proto 61, Packet202): flags + fly/walk speed bytes (value * 255).
+		// Dialect 78: the same flags and float speeds as 1.7.
 		const uint8_t fl = static_cast<uint8_t>(c.u8() & 0x0F);
-		const int8_t fly = c.i8();
-		const int8_t walk = c.i8();
+		const float fly = c.f32();
+		const float walk = c.f32();
 		if (!c.ok) break;
-		ByteWriter w; w.u8(fl); w.f32(static_cast<float>(fly) / 255.0f); w.f32(static_cast<float>(walk) / 255.0f);
+		ByteWriter w; w.u8(fl); w.f32(fly); w.f32(walk);
 		(void)writeNettyFrame(os, -1, 0x13, w.buf.data(), w.buf.size());
 		break;
 	}
@@ -1700,6 +1958,20 @@ void PreFlatteningAdapter::writePlay17(uint8_t nativeId, const uint8_t *payload,
 	{
 		ByteWriter w; w.u8(0);
 		(void)writeNettyFrame(os, -1, 0x16, w.buf.data(), w.buf.size());
+		break;
+	}
+	case 250:
+	{
+		// Trade choice, anvil name and beacon buttons: 1.7 reads the same bytes as 1.6.4. The
+		// brand already went out with the join (case 0x01).
+		const std::string channel = c.str16BE(20);
+		const int16_t n = c.i16();
+		if (!c.ok || channel == "MC|Brand" || n < 0 || !c.need(static_cast<std::size_t>(n))) break;
+		ByteWriter w;
+		w.utf8String(channel);
+		w.i16(n);
+		w.bytes(c.p, static_cast<std::size_t>(n));
+		(void)writeNettyFrame(os, -1, 0x17, w.buf.data(), w.buf.size(), true);
 		break;
 	}
 	default:
@@ -2136,7 +2408,7 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 		uint8_t itemCount = 0;
 		int16_t itemDmg = 0;
 		bool gotSlot = false;
-		if (!skipPreFlatMetadata17Or19(c, true, itemId, itemCount, itemDmg, gotSlot))
+		if (!skipPreFlatMetadata19(c, itemId, itemCount, itemDmg, gotSlot))
 			return;
 		const auto it = pendingObjects_.find(eid);
 		if (it != pendingObjects_.end() && gotSlot && itemId >= 0)
@@ -2543,7 +2815,7 @@ void PreFlatteningAdapter::handlePlay19(uint32_t id, const uint8_t *payload, std
 	}
 	if (id == tbl.cbEntityProperties)
 	{
-		pushHorseAttributes(c, false);
+		pushAttributes(c, false);
 		return;
 	}
 }
@@ -2907,10 +3179,9 @@ void PreFlatteningAdapter::relMove19(int32_t eid, int16_t dx, int16_t dy, int16_
 	t.nz = nz;
 }
 
-// 1.7 horse watcher -> Java 1.6.4: the same indices and value types (1.7 still has
-// EntityHorse with health float 6, flags 16, type 19, variant 20, owner 21, armor 22,
-// name 10/11, int age 12); only strings changed to UTF-8 with a VarInt length.
-bool PreFlatteningAdapter::convertHorseMeta17(ByteCursor &c, HorseState &h, std::vector<uint8_t> &out)
+// 1.7 metadata -> Java 1.6.4 DataWatcher bytes, terminator included. Types and indices are the
+// same in both; only the strings (UTF-8 -> UTF-16) and the item ids change.
+bool PreFlatteningAdapter::convertMeta17(ByteCursor &c, HorseState *h, std::vector<uint8_t> &out)
 {
 	ByteWriter w;
 	for (;;)
@@ -2922,44 +3193,40 @@ bool PreFlatteningAdapter::convertHorseMeta17(ByteCursor &c, HorseState &h, std:
 			break;
 		const uint8_t type = key >> 5;
 		const uint8_t index = key & 0x1F;
+		w.u8(key);
 		switch (type)
 		{
 		case 0:
 		{
-			const uint8_t v = c.u8();
-			if (index == 19)
-				h.horseType = v <= horsewire::kSkeletonHorse ? v : 0;
-			w.u8(key);
-			w.u8(index == 19 ? h.horseType : v);
+			uint8_t v = c.u8();
+			if (h != nullptr && index == 19)
+				v = h->horseType = v <= horsewire::kSkeletonHorse ? v : 0;
+			w.u8(v);
 			break;
 		}
-		case 1: w.u8(key); w.i16(c.i16()); break;
-		case 2: w.u8(key); w.i32(c.i32()); break;
-		case 3: w.u8(key); w.f32(c.f32()); break;
-		case 4: w.u8(key); w.str16BE(truncateUtf8Safe(c.utf8String(), 64)); break;
+		case 1: w.i16(c.i16()); break;
+		case 2: w.i32(c.i32()); break;
+		case 3: w.f32(c.f32()); break;
+		case 4: w.str16BE(truncateUtf8Safe(c.utf8String(), 64)); break; // DataWatcher reads 64
 		case 5:
 		{
-			// ItemStack: identical in 1.6.4 (short NBT length + gzip bytes).
-			w.u8(key);
-			const int16_t sid = c.i16();
-			w.i16(sid);
-			if (sid >= 0)
+			ByteWriter stack;
+			if (!readPreFlatSlotToNative(c, true, stack))
+				return false;
+			// A ground item (slot 10) of a modded server that we cannot map: show stone, an
+			// EntityItem without a stack is not a state the client handles.
+			if (index == 10 && stack.buf.size() == 2)
 			{
-				w.u8(c.u8());
-				w.i16(c.i16());
-				const int16_t nbtLen = c.i16();
-				w.i16(nbtLen);
-				if (nbtLen > 0)
-				{
-					if (!c.need(static_cast<std::size_t>(nbtLen)))
-						return false;
-					w.bytes(c.p, static_cast<std::size_t>(nbtLen));
-					c.skip(static_cast<std::size_t>(nbtLen));
-				}
+				w.i16(1);
+				w.u8(1);
+				w.i16(0);
+				w.i16(-1);
 			}
+			else
+				w.bytes(stack.buf);
 			break;
 		}
-		case 6: w.u8(key); w.i32(c.i32()); w.i32(c.i32()); w.i32(c.i32()); break;
+		case 6: w.i32(c.i32()); w.i32(c.i32()); w.i32(c.i32()); break;
 		default: return false;
 		}
 		if (!c.ok)
@@ -3090,11 +3357,13 @@ bool PreFlatteningAdapter::convertHorseMeta19(ByteCursor &c, HorseState &h, std:
 // Entity Properties -> Java 1.6.4 Packet44, horses only (movement speed, jump strength,
 // max health under their 1.6.4 names). The player's own attributes stay as they were in
 // the 61 dialect. 1.7 has an int entity id and a short modifier count, 1.9+ VarInts.
-void PreFlatteningAdapter::pushHorseAttributes(ByteCursor &c, bool is17)
+void PreFlatteningAdapter::pushAttributes(ByteCursor &c, bool is17)
 {
 	const int32_t eid = is17 ? c.i32() : c.varint();
 	const int32_t count = c.i32();
-	if (!c.ok || count < 0 || count > 64 || horses_.find(eid) == horses_.end())
+	if (!c.ok || count < 0 || count > 64)
+		return;
+	if (!is17 && horses_.find(eid) == horses_.end())
 		return;
 	ByteWriter body;
 	int32_t kept = 0;

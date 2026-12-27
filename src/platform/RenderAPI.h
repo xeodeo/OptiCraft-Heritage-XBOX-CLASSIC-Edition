@@ -288,6 +288,13 @@ void renderSetActiveTextureUnit(int textureUnit);
 void renderSetClientActiveTextureUnit(int textureUnit);
 void renderSetMultiTextureCoord(int textureUnit, float u, float v);
 void renderSetLightmapColors(const std::uint32_t* colors, int count);
+#if PLATFORM_XBOX
+// Shaders option: terrain vertices whose alpha is 255 - tag (tag 1..5, see RenderBlocks::waveTags)
+// sway on the GPU. seconds may wrap; strength 1 = calm weather.
+void renderSetWave(bool enabled, float waveA, float waveB, float strength);
+// What the water reflects: sky colour, direction (world axes) and colour of the sun or moon.
+void renderSetWaveLight(const float* sky, const float* direction, const float* glint);
+#endif
 void renderColor4f(float r, float g, float b, float a);
 void renderColor3f(float r, float g, float b);
 void renderNormal3f(float x, float y, float z);

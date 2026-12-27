@@ -1480,7 +1480,10 @@ bool ModernJavaAdapter::writeNativeSlotToWire(ByteCursor &c, ByteWriter &out) co
 	}
 	// Best-effort reverse lookup of native item: stick/stone safe or direct pass if id matches;
 	// the 1.6.4 items of ModernItems164 (lead, horse armour, carpets...) map back exactly.
+	// 423, our spawner minecart, is no Java item: a plain minecart.
 	int32_t wireId = protocol::findModernWireItem164(targetProto_, nid, dmg);
+	if (wireId < 0 && nid == 423)
+		wireId = table_.findWireItem(328, 0);
 	if (wireId < 0 && nid != 383)
 		wireId = protocol::findModernWireItem164(targetProto_, nid, 0);
 	// Everything else through the reverse of the .ocproto item table, the same table the

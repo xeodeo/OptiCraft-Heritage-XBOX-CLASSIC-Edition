@@ -34,6 +34,11 @@ public:
 	void clearOverrideBlockTexture() { overrideBlockTexture = -1; }
 	void renderBlockAllFaces(Block *block, int_t i, int_t j, int_t k); // func_31075_a
 	bool renderBlockByRenderType(Block *block, int_t i, int_t j, int_t k);
+#if PLATFORM_XBOX
+	// Shaders option: leaves, plants and water carry a sway tag in their alpha (wave.vsh).
+	static bool waveTags;
+	bool renderBlockByRenderTypeUntagged(Block *block, int_t i, int_t j, int_t k);
+#endif
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
 	bool renderSimpleOpaqueCubeLegacy(Block *block, int_t i, int_t j, int_t k, unsigned char faceMask);
 	bool renderSimpleOpaqueCubeWithColorMultiplierLegacy(Block *block, int_t i, int_t j, int_t k, unsigned char faceMask, int_t metadata, float red, float green, float blue, bool usePackedWhiteFaceState);

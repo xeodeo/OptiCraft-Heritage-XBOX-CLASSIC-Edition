@@ -31,6 +31,10 @@ extern bool (*g_nativeBlockExists)(int blockId);
 // registered there (NewFeatures::java164Replacement). Null = no change.
 extern uint16_t (*g_remapNativePacked)(uint16_t packed);
 
+// Optional hook on a NewFeatures stair display item (512..515 + variant): the Java block that
+// replaced it as (blockId << 4), or -1 (NewFeatures::java164ForStairItem). Null = no change.
+extern int (*g_nativeStairItemBlock)(int itemId, int damage);
+
 // O(1) lookup for pre-Flattening block ids 0..255 (plus native 512..923 passthrough).
 MappedBlock mapPreFlatteningBlock(uint16_t srcId, uint8_t srcMeta);
 
@@ -40,7 +44,7 @@ MappedItem mapPreFlatteningItemToNative(int16_t srcId, int16_t srcDamage, bool (
 // Native -> server item mapping for Place / WindowClick / CreativeSetSlot.
 MappedItem mapNativeItemToPreFlattening(int16_t nativeId, int16_t nativeDamage, int targetProtocol);
 
-// 1.7 - 1.12 biome id -> native 1.2.5 biome id (0..22).
+// 1.7 - 1.12 biome id -> native biome id (the same one on the 1.7.10 engine, else 0..22).
 uint8_t mapBiomeTo125(int32_t srcBiome);
 
 } // namespace protocol

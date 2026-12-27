@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate src/net/minecraft/src/protocol/ModernItems164.cpp: 1.13+ wire item ids of the
-items that exist natively in the 1.6.4 engine (saddle, horse armour, lead, name tag, hay,
+items that exist natively in the 1.6.4 / 1.7.10 engine (saddle, horse armour, lead, name tag, hay,
 carpets, hardened/stained clay, coal block, horse spawn eggs).
 
 Why: the .ocproto item tables in the pak were made for the 1.5.2 engine, which has none of
@@ -70,7 +70,24 @@ NATIVE = {
     "zombie_horse_spawn_egg": (383, 100 | (4 << 12)),
     "skeleton_horse_spawn_egg": (383, 100 | (5 << 12)),
 }
+# Java 1.7.10 items (this build has them). Without a row, a creative pick reached the server as
+# another item: the .ocproto tables fold them into 1.5.2 stand-ins, so the reverse lookup found
+# the stand-in (a blue orchid became a poppy) or nothing (packed ice went out as raw id 174).
+NATIVE.update({
+    "acacia_sapling": (6, 4), "dark_oak_sapling": (6, 5),
+    "blue_orchid": (38, 1), "allium": (38, 2), "azure_bluet": (38, 3), "red_tulip": (38, 4),
+    "orange_tulip": (38, 5), "white_tulip": (38, 6), "pink_tulip": (38, 7), "oxeye_daisy": (38, 8),
+    "acacia_slab": (126, 4), "dark_oak_slab": (126, 5),
+    "acacia_stairs": (163, 0), "dark_oak_stairs": (164, 0),
+    "packed_ice": (174, 0),
+    "sunflower": (175, 0), "lilac": (175, 1), "tall_grass": (175, 2), "large_fern": (175, 3),
+    "rose_bush": (175, 4), "peony": (175, 5),
+    "salmon": (349, 1), "tropical_fish": (349, 2), "pufferfish": (349, 3),
+    "cooked_salmon": (350, 1),
+    "command_block_minecart": (422, 0),
+})
 for i, c in enumerate(COLORS):
+    NATIVE[c + "_stained_glass_pane"] = (160, i)
     NATIVE[c + "_carpet"] = (171, i)
     NATIVE[c + "_terracotta"] = (159, i)
 

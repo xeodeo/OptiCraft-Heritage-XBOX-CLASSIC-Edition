@@ -132,12 +132,14 @@ void xboxTakeWorldDirtyStats();
 // 0 particles, 1 rain/snow, 2 clouds, 3 open menu screen, and inside the
 // screen (GuiContainer.cpp / GuiContainerCreative.cpp): 4 background (dark
 // overlay + container texture), 5 slot items, 6 foreground (labels, tooltip,
-// cursor), 7 creative tabs. Slot 3 used to be declared but never fed, so a
+// cursor), 7 creative tabs. Chunk streaming done inside the render pass
+// (EntityRenderer::renderWorld): 8 publishing chunks from the worker, with the
+// decoration that triggers, 9 the per-frame generation slice. Slot 3 used to be declared but never fed, so a
 // creative inventory costing 12-35 ms showed up as "render" time that none of
 // the listed sections added up to (log 16-12, rain + creative = 30 fps).
 namespace
 {
-constexpr int kFrameSlots = 8;
+constexpr int kFrameSlots = 10;
 unsigned long long s_frameSlotCycles[kFrameSlots] = {};
 unsigned long long s_reportSlotCycles[kFrameSlots] = {};
 // GPU probe results (ms, last probe) and how many were taken this report.
@@ -220,14 +222,15 @@ void xboxProfileFrameEnd(double frameMs, long long ticksNs, int ticks, long long
         for (int t = 0; t < 3 && top[t] >= 0; ++t)
             used += std::snprintf(phases + used, sizeof(phases) - used, "%s%s=%.1f", t ? " " : "",
                                   s_phaseNames[top[t]], s_framePhaseNs[top[t]] / 1e6);
-        MC_LOG_INFO("xbox.spike", "frame=%.0fms ticks=%.1fms(%d) world=%.1fms {%s} gen=%.1fms pop=%.1fms load=%.1fms save=%.1fms light=%.1fms render=%.1fms [build=%.1f opaque=%.1f ent=%.1f hud=%.1f sky=%.1f transl=%.1f hand=%.1f particles=%.1f weather=%.1f clouds=%.1f screen=%.1f{bg=%.1f items=%.1f fg=%.1f}] display=%.1fms\n",
+        MC_LOG_INFO("xbox.spike", "frame=%.0fms ticks=%.1fms(%d) world=%.1fms {%s} gen=%.1fms pop=%.1fms load=%.1fms save=%.1fms light=%.1fms render=%.1fms [build=%.1f opaque=%.1f ent=%.1f hud=%.1f sky=%.1f transl=%.1f hand=%.1f particles=%.1f weather=%.1f clouds=%.1f screen=%.1f{bg=%.1f items=%.1f fg=%.1f} publish=%.1f frameGen=%.1f] display=%.1fms\n",
                     frameMs, ticksNs / 1e6, ticks, s_frameTickNs / 1e6, phases, s_frameGenerateNs / 1e6,
                     s_framePopulateNs / 1e6, s_frameChunkLoadNs / 1e6, s_frameUnloadSaveNs / 1e6,
                     lightingNs / 1e6, renderNs / 1e6, s_frameRenderCycles[2] * c, s_frameRenderCycles[3] * c,
                     s_frameRenderCycles[4] * c, s_frameRenderCycles[7] * c, s_frameRenderCycles[0] * c,
                     s_frameRenderCycles[5] * c, s_frameRenderCycles[6] * c, s_frameSlotCycles[0] * c,
                     s_frameSlotCycles[1] * c, s_frameSlotCycles[2] * c, s_frameSlotCycles[3] * c,
-                    s_frameSlotCycles[4] * c, s_frameSlotCycles[5] * c, s_frameSlotCycles[6] * c, displayNs / 1e6);
+                    s_frameSlotCycles[4] * c, s_frameSlotCycles[5] * c, s_frameSlotCycles[6] * c,
+                    s_frameSlotCycles[8] * c, s_frameSlotCycles[9] * c, displayNs / 1e6);
     }
     s_gpuProbeArmed = false;   // a probe covers one frame only (menus without a world never re-arm it)
     for (int i = 0; i < s_phaseCount; ++i)
@@ -302,10 +305,11 @@ void xboxProfileReport(unsigned int frames, unsigned long elapsedMs, double pres
     }
     {
         const double slotMs = 1.0 / (kCyclesPerMs * frames);
-        MC_LOG_INFO("xbox.frame", "per frame: particles=%.2fms weather=%.2fms clouds=%.2fms screen=%.2fms [bg=%.2f items=%.2f fg=%.2f tabs=%.2f]\n",
+        MC_LOG_INFO("xbox.frame", "per frame: particles=%.2fms weather=%.2fms clouds=%.2fms screen=%.2fms [bg=%.2f items=%.2f fg=%.2f tabs=%.2f] publish=%.2fms frameGen=%.2fms\n",
                     s_reportSlotCycles[0] * slotMs, s_reportSlotCycles[1] * slotMs, s_reportSlotCycles[2] * slotMs,
                     s_reportSlotCycles[3] * slotMs, s_reportSlotCycles[4] * slotMs, s_reportSlotCycles[5] * slotMs,
-                    s_reportSlotCycles[6] * slotMs, s_reportSlotCycles[7] * slotMs);
+                    s_reportSlotCycles[6] * slotMs, s_reportSlotCycles[7] * slotMs,
+                    s_reportSlotCycles[8] * slotMs, s_reportSlotCycles[9] * slotMs);
         for (unsigned long long &c : s_reportSlotCycles)
             c = 0;
         if (s_gpuProbeCount > 0)

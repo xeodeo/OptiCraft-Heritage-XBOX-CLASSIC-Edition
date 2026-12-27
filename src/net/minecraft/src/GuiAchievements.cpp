@@ -152,12 +152,16 @@ void GuiAchievements::drawScreen(int_t i, int_t j, float_t f)
 		mouseState = 0;
 	}
 	// Java 1.7.10 GuiAchievements.drawScreen:106-125: the wheel zooms out to half size.
+	// On the consoles that wheel is the right stick, which already drags the map above: pushing
+	// it down zoomed out instead of moving down. There only the shoulder buttons zoom.
 	const int_t wheel = lwjgl::Mouse::getDWheel();
+#if !(PLATFORM_XBOX || PLATFORM_PS2)
 	if (wheel < 0)
 		setZoom(zoom + 0.25f);
 	else if (wheel > 0)
 		setZoom(zoom - 0.25f);
-#if PLATFORM_XBOX || PLATFORM_PS2
+#else
+	(void)wheel;
 	{
 		const PlatformTextInputSnapshot keys = platformTextInputSnapshot(platformMenuPad());
 		if ((keys.pressed & PLATFORM_TEXT_TAB_RIGHT) != 0)

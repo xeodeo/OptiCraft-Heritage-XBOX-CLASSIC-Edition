@@ -163,6 +163,7 @@
 #include "TileEntityHopper.h"
 #include "TileEntityDropper.h"
 #include "TileEntityCommandBlock.h"
+#include "TileEntityFlowerPot.h"
 #include "TileEntitySkull.h"
 #include "EncryptionAdapter_189.h"
 #include "MicrosoftAccount.h"
@@ -498,6 +499,10 @@ void NetClientHandler::handleVehicleSpawn(Packet23VehicleSpawn* packet)
         {
             entity->rotationPitch = static_cast<float>(packet->pitch * 360) / 256.0f;
             entity->rotationYaw = static_cast<float>(packet->yaw * 360) / 256.0f;
+            // A 1.9+ server sends the modern boat yaw, 90 degrees off the 1.6.4 one
+            // the boat keeps (EntityBoat.h); later packets go through setPositionAndRotation2.
+            if (packet->type == 1 && Packet::clientDrivesVehicle())
+                entity->rotationYaw = EntityBoat::legacyYawFromModern(entity->rotationYaw);
         }
 
         const std::vector<Entity *> parts = entity->getParts();
@@ -1365,6 +1370,20 @@ void NetClientHandler::handleAttachEntity(Packet39AttachEntity* packet)
         return;
     }
     
+    // 1.9+ servers (translator) send the whole passenger list each time, so the
+    // modern boat's two seats are filled in order and someone already aboard is
+    // left alone (mountEntity on the same vehicle would get him off). A 1.6.4
+    // server has one rider per vehicle: the old path below.
+    if (EntityBoat *boat = dynamic_cast<EntityBoat *>(vehicle))
+    {
+        if (Packet::clientDrivesVehicle())
+        {
+            if (entity->ridingEntity != boat && !boat->addPassenger(entity))
+                entity->mountEntity(vehicle);
+            return;
+        }
+    }
+    
     entity->mountEntity(vehicle);
 }
 
@@ -1856,9 +1875,14 @@ void NetClientHandler::handleTileEntityData(Packet132TileEntityData* packet)
         if ((packet->actionType == 1 && dynamic_cast<TileEntityMobSpawner *>(tileEntity) != nullptr) ||
             (packet->actionType == 2 && dynamic_cast<TileEntityCommandBlock *>(tileEntity) != nullptr) ||
             (packet->actionType == 3 && dynamic_cast<TileEntityBeacon *>(tileEntity) != nullptr) ||
-            (packet->actionType == 4 && dynamic_cast<TileEntitySkull *>(tileEntity) != nullptr))
+            (packet->actionType == 4 && dynamic_cast<TileEntitySkull *>(tileEntity) != nullptr) ||
+            // Java 1.7.10: what the flower pot holds left the metadata for its tile entity.
+            (packet->actionType == 5 && dynamic_cast<TileEntityFlowerPot *>(tileEntity) != nullptr))
         {
             tileEntity->readFromNBT(packet->customParamNbt);
+            // Same block, new content: nothing else rebuilds the section that draws the plant.
+            if (packet->actionType == 5)
+                mc->theWorld->markBlockNeedsUpdate(packet->xPosition, packet->yPosition, packet->zPosition);
             return;
         }
     }

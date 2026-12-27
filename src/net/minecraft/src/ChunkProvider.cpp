@@ -12,6 +12,7 @@
 #include "WorldProvider.h"
 #include "Chunk.h"
 #include "EmptyChunk.h"
+#include "EnumSkyBlock.h"
 #include "IChunkLoader.h"
 #include "IProgressUpdate.h"
 #include "ThreadedFileIOBase.h"
@@ -211,10 +212,19 @@ void ChunkProvider::markChunkTopologyChanged()
 	++chunkTopologyVersion;
 	if (chunkTopologyVersion == 0)
 		++chunkTopologyVersion;
+	if (worldObj != nullptr)
+		worldObj->chunkTopologyChanged();
 }
 
 void ChunkProvider::setCurrentChunkOver(int_t i, int_t j)
 {
+#if PLATFORM_XBOX && PLATFORM_ASYNC_CHUNK_GENERATION
+	// provideChunk() only gives chunks within the load radius of this centre, so
+	// a decoration still queued for the far edge would be skipped after the move
+	// and the chunk stay bare. Inline decoration ran before any move: finish first.
+	if ((i != curChunkX || j != curChunkZ) && !pendingDecorations.empty() && !runningDecoration)
+		runPendingDecorations(true);
+#endif
 #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
 	if (generationCenterInitialized)
 	{
@@ -483,12 +493,64 @@ bool ChunkProvider::drainAsyncGenerationRequests(int_t budget)
 		asyncGenerationScheduler->dispatch(budget, &ChunkProvider::acceptAsyncGenerationCoordinate, this);
 }
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+// Decoration run by publishPreparedChunk since the last reset, for the
+// "slow publish" line below.
+static long_t s_publishPopulateNs = 0;
+static int_t s_publishPopulateCount = 0;
+#endif
+
 bool ChunkProvider::drainAsyncGeneratedChunks(int_t budget)
 {
 	if (asyncGenerationScheduler == nullptr || budget <= 0)
 		return false;
 
 	bool published = false;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	// Where a slow publish goes: building the chunk (structures, skylight),
+	// putting it in the world, or decorating the chunks it completes.
+	const long_t drainStartNs = System::nanoTime();
+	long_t buildNs = 0;
+	int_t publishedCount = 0;
+	s_publishPopulateNs = 0;
+	s_publishPopulateCount = 0;
+	struct SlowPublishTrace
+	{
+		const long_t &start, &build;
+		const int_t &count;
+		~SlowPublishTrace()
+		{
+			const long_t total = System::nanoTime() - start;
+			if (total > 25000000LL)
+				MC_LOG_WARN("chunk", "slow publish %.1fms: chunks=%d build=%.1f decorate=%.1f(%d) rest=%.1f\n",
+					total / 1e6, (int)count, build / 1e6, s_publishPopulateNs / 1e6, (int)s_publishPopulateCount,
+					(total - build - s_publishPopulateNs) / 1e6);
+		}
+	} slowPublishTrace{drainStartNs, buildNs, publishedCount};
+#endif
+#if PLATFORM_XBOX
+	// Decorating a chunk costs 20-40 ms on the console and one new chunk can
+	// complete four, all in the same frame. The world tick and the render pass
+	// both come through here, so: at most one decoration per call, none in the
+	// call after it (the same frame's other caller), and nothing else is
+	// published until the queue is empty. Decorations therefore still run in
+	// the order, and over the same chunks, as when they ran inline; a tree that
+	// crosses a chunk border depends on that order.
+	const bool spreadDecorations = worldObj != nullptr && !worldObj->findingSpawnPoint;
+	if (spreadDecorations)
+	{
+		if (decoratedLastDrain)
+		{
+			decoratedLastDrain = false;
+			return false;
+		}
+		if (runPendingDecorations(false))
+		{
+			decoratedLastDrain = true;
+			return true;
+		}
+	}
+#endif
 	for (int_t n = 0; n < budget; ++n)
 	{
 		ChunkGenerationScheduler::Result result;
@@ -501,6 +563,9 @@ bool ChunkProvider::drainAsyncGeneratedChunks(int_t budget)
 			&& (worldObj == nullptr || worldObj->findingSpawnPoint || canChunkExist(result.x, result.z));
 
 		Chunk *chunk = nullptr;
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+		const long_t buildStartNs = System::nanoTime();
+#endif
 		if (wanted)
 		{
 			switch (result.kind)
@@ -542,20 +607,58 @@ bool ChunkProvider::drainAsyncGeneratedChunks(int_t budget)
 			}
 		}
 
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+		buildNs += System::nanoTime() - buildStartNs;
+		publishedCount += chunk != nullptr ? 1 : 0;
+#endif
 		if (chunk != nullptr)
 		{
 #if MC_LOG_LEVEL > 0
 			stat_adopted++;
 #endif
 			published = true;
+#if PLATFORM_XBOX
+			queueDecorations = spreadDecorations;
 			publishPreparedChunk(result.x, result.z, chunk);
+			queueDecorations = false;
+#else
+			publishPreparedChunk(result.x, result.z, chunk);
+#endif
 		}
 
 		delete result.chunk;
 		asyncGenerationScheduler->complete(result.x, result.z);
+#if PLATFORM_XBOX
+		if (runPendingDecorations(false))
+		{
+			decoratedLastDrain = true;
+			break;
+		}
+#endif
 	}
 	return published;
 }
+
+#if PLATFORM_XBOX
+// Runs queued decorations in order: all of them, or up to the first one that
+// really decorates a chunk. Returns whether any did.
+bool ChunkProvider::runPendingDecorations(bool all)
+{
+	bool decorated = false;
+	while (!pendingDecorations.empty())
+	{
+		const PendingDecoration next = pendingDecorations.front();
+		pendingDecorations.pop_front();
+		runningDecoration = true;
+		const bool ran = decorateCompletedChunk(next.x, next.z, next.candidate);
+		runningDecoration = false;
+		decorated = decorated || ran;
+		if (ran && !all)
+			break;
+	}
+	return decorated;
+}
+#endif
 #endif
 
 void ChunkProvider::publishPreparedChunk(int_t i, int_t j, Chunk *chunk)
@@ -563,6 +666,20 @@ void ChunkProvider::publishPreparedChunk(int_t i, int_t j, Chunk *chunk)
 	if (chunk == nullptr || chunk == blankChunk)
 		return;
 
+#if PLATFORM_XBOX && PLATFORM_ASYNC_CHUNK_GENERATION
+	// A chunk made on the game thread (the player outran the worker) must not
+	// get ahead of decorations that are still queued. Not while one is running:
+	// a decoration that loads a chunk always finished before its siblings.
+	if (!queueDecorations && !runningDecoration)
+		runPendingDecorations(true);
+#endif
+
+#if XBOX_AUTOPILOT
+	// With the "genpop" lines, lets a script check that chunks are decorated in
+	// the order Java's inline decoration would give for these publications.
+	MC_LOG_INFO("genpub", "pub %d %d populated=%d centre=%d %d radius=%d\n", (int)i, (int)j,
+		chunk->isTerrainPopulated ? 1 : 0, (int)curChunkX, (int)curChunkZ, (int)chunkLoadRadius);
+#endif
 	const std::uint64_t key = chunkKey(i, j);
 	chunkMap[key] = chunk;
 	markChunkTopologyChanged();
@@ -575,9 +692,7 @@ void ChunkProvider::publishPreparedChunk(int_t i, int_t j, Chunk *chunk)
 	notifyChunkPublished(chunk);
 #endif
 
-	const int_t eastX = JavaArithmetic::intAdd(i, 1);
 	const int_t westX = JavaArithmetic::intSub(i, 1);
-	const int_t southZ = JavaArithmetic::intAdd(j, 1);
 	const int_t northZ = JavaArithmetic::intSub(j, 1);
 #if PLATFORM_DEFERRED_POPULATE
 	const bool deferPopulate =
@@ -623,34 +738,69 @@ void ChunkProvider::publishPreparedChunk(int_t i, int_t j, Chunk *chunk)
 	}
 #endif
 
-	if (!chunk->isTerrainPopulated
-		&& chunkExistsForPopulate(eastX, southZ)
-		&& chunkExistsForPopulate(i, southZ)
-		&& chunkExistsForPopulate(eastX, j))
+#if PLATFORM_XBOX && PLATFORM_ASYNC_CHUNK_GENERATION
+	if (queueDecorations)
 	{
-		populate(this, i, j);
+		for (int_t candidate = 0; candidate < 4; ++candidate)
+			pendingDecorations.push_back(PendingDecoration{i, j, candidate});
+		return;
 	}
-	if (chunkExists(westX, j) && !provideChunk(westX, j)->isTerrainPopulated
-		&& chunkExistsForPopulate(westX, southZ)
-		&& chunkExistsForPopulate(i, southZ)
-		&& chunkExists(westX, j))
+#endif
+	for (int_t candidate = 0; candidate < 4; ++candidate)
+		decorateCompletedChunk(i, j, candidate);
+}
+
+// Java ChunkProviderServer.loadChunk: a new chunk can be the missing neighbour of
+// itself, its west, its north and its north-west one. Decorates that candidate
+// if it is loaded, still bare and complete. Returns whether it did.
+bool ChunkProvider::decorateCompletedChunk(int_t i, int_t j, int_t candidate)
+{
+	const int_t eastX = JavaArithmetic::intAdd(i, 1);
+	const int_t westX = JavaArithmetic::intSub(i, 1);
+	const int_t southZ = JavaArithmetic::intAdd(j, 1);
+	const int_t northZ = JavaArithmetic::intSub(j, 1);
+	int_t x = i, z = j;
+	bool complete = false;
+	switch (candidate)
 	{
-		populate(this, westX, j);
+	case 0:
+		// chunkExists: with the decoration queued, the chunk itself may be gone.
+		complete = chunkExists(i, j)
+			&& chunkExistsForPopulate(eastX, southZ)
+			&& chunkExistsForPopulate(i, southZ)
+			&& chunkExistsForPopulate(eastX, j);
+		break;
+	case 1:
+		x = westX;
+		complete = chunkExists(westX, j)
+			&& chunkExistsForPopulate(westX, southZ)
+			&& chunkExistsForPopulate(i, southZ)
+			&& chunkExists(i, j);
+		break;
+	case 2:
+		z = northZ;
+		complete = chunkExists(i, northZ)
+			&& chunkExistsForPopulate(eastX, northZ)
+			&& chunkExistsForPopulate(eastX, j)
+			&& chunkExists(i, j);
+		break;
+	default:
+		x = westX;
+		z = northZ;
+		complete = chunkExists(westX, northZ)
+			&& chunkExists(i, northZ)
+			&& chunkExists(westX, j)
+			&& chunkExists(i, j);
+		break;
 	}
-	if (chunkExists(i, northZ) && !provideChunk(i, northZ)->isTerrainPopulated
-		&& chunkExistsForPopulate(eastX, northZ)
-		&& chunkExists(i, northZ)
-		&& chunkExistsForPopulate(eastX, j))
-	{
-		populate(this, i, northZ);
-	}
-	if (chunkExists(westX, northZ) && !provideChunk(westX, northZ)->isTerrainPopulated
-		&& chunkExists(westX, northZ)
-		&& chunkExists(i, northZ)
-		&& chunkExists(westX, j))
-	{
-		populate(this, westX, northZ);
-	}
+	if (!complete)
+		return false;
+	// The shared blank chunk (never populated) if it is outside the load radius.
+	Chunk *chunk = provideChunk(x, z);
+	if (chunk->isTerrainPopulated || chunk == blankChunk)
+		return false;
+	populate(this, x, z);
+	return true;
 }
 
 Chunk *ChunkProvider::prepareChunk(int_t i, int_t j)
@@ -1665,8 +1815,77 @@ static long_t s_unloadSaveNs = 0;
 static long_t s_unloadFreeNs = 0;
 #endif
 
+#if XBOX_AUTOPILOT
+// Test builds: D:\\gentest.txt lists chunk regions ("cx cz size" per line). Each one is generated and
+// populated here, on the main thread, in row order, with no ticks and no worker in between: the only
+// way to get (a) CPU time per phase that no other thread interrupts and (b) the same populate order in
+// two builds, so every block, metadata, height and light byte can be compared between them. World
+// sets findingSpawnPoint around the call, which makes the provider generate synchronously anywhere.
+extern void autotestGenPhasesReset();
+extern void autotestGenPhasesLog(const char *label, int chunks, int populates);
+
+void ChunkProvider::autotestGenRegions()
+{
+	FILE *f = std::fopen("D:\\gentest.txt", "r");
+	if (f == nullptr)
+		return;
+	int cx0 = 0, cz0 = 0, size = 0;
+	while (std::fscanf(f, "%d %d %d", &cx0, &cz0, &size) == 3)
+	{
+		autotestGenPhasesReset();
+		const long_t start = System::nanoTime();
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+				prepareChunk(x, z);
+		const long_t total = System::nanoTime() - start;
+		MC_LOG_INFO("gentest", "region %d %d size %d: total=%.1fms\n", cx0, cz0, size, total / 1e6);
+		char label[48];
+		std::snprintf(label, sizeof(label), "%d %d", cx0, cz0);
+		autotestGenPhasesLog(label, size * size, (size - 1) * (size - 1));
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+			{
+				Chunk *chunk = provideChunk(x, z);
+				std::uint32_t blocks = 2166136261u, light = 2166136261u;
+				for (int_t y = 0; y < 256; ++y)
+					for (int_t bz = 0; bz < 16; ++bz)
+						for (int_t bx = 0; bx < 16; ++bx)
+						{
+							blocks = (blocks ^ static_cast<std::uint32_t>(chunk->getBlockID(bx, y, bz))) * 16777619u;
+							blocks = (blocks ^ static_cast<std::uint32_t>(chunk->getBlockMetadata(bx, y, bz))) * 16777619u;
+							light = (light ^ static_cast<std::uint32_t>(chunk->getSavedLightValue(EnumSkyBlock::Sky, bx, y, bz))) * 16777619u;
+							light = (light ^ static_cast<std::uint32_t>(chunk->getSavedLightValue(EnumSkyBlock::Block, bx, y, bz))) * 16777619u;
+						}
+				for (int_t i = 0; i < 256; ++i)
+					light = (light ^ static_cast<std::uint32_t>(chunk->heightMap[i])) * 16777619u;
+				MC_LOG_INFO("gentest", "chunk %d %d blocks %08x light %08x\n", (int)x, (int)z, blocks, light);
+			}
+		// Drop the region without writing it to the test console's disk.
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+			{
+				auto it = chunkMap.find(chunkKey(x, z));
+				if (it == chunkMap.end() || it->second == nullptr || it->second == blankChunk)
+					continue;
+				Chunk *chunk = it->second;
+				chunk->neverSave = true;
+				unloadChunk(it->first, chunk);
+				chunkMap.erase(it);
+				chunkList.erase(std::remove(chunkList.begin(), chunkList.end(), chunk), chunkList.end());
+				markChunkTopologyChanged();
+			}
+	}
+	std::fclose(f);
+	MC_LOG_INFO("gentest", "done\n");
+}
+#endif
+
 void ChunkProvider::unloadChunk(std::uint64_t key, Chunk *chunk)
 {
+#if XBOX_AUTOPILOT
+	if (chunk != nullptr)
+		MC_LOG_INFO("genpub", "gone %d %d\n", (int)chunk->xPosition, (int)chunk->zPosition);
+#endif
 	(void)key; // no longer needed: last-access tracking moved onto Chunk itself
 	if (chunk == nullptr || chunk == blankChunk)
 		return;
@@ -1800,8 +2019,30 @@ void ChunkProvider::populate(IChunkProvider *ichunkprovider, int_t i, int_t j)
 		chunk->isTerrainPopulated = true;
 		if (chunkProvider != nullptr)
 		{
+			struct SquareScope
+			{
+				World *world;
+				World::PopulationSquare previous;
+				SquareScope(World *w, int_t x, int_t z) : world(w)
+				{
+					if (world != nullptr)
+						previous = world->bindPopulationSquare(x, z);
+				}
+				~SquareScope()
+				{
+					if (world != nullptr)
+						world->restorePopulationSquare(previous);
+				}
+			} squareScope(worldObj, i, j);
+#if PLATFORM_XBOX && PLATFORM_ASYNC_CHUNK_GENERATION && MC_LOG_LEVEL > 0
+			const long_t populateStartNs = System::nanoTime();
+#endif
 			chunkProvider->populate(ichunkprovider, i, j);
 			chunk->setChunkModified();
+#if PLATFORM_XBOX && PLATFORM_ASYNC_CHUNK_GENERATION && MC_LOG_LEVEL > 0
+			s_publishPopulateNs += System::nanoTime() - populateStartNs;
+			++s_publishPopulateCount;
+#endif
 		}
 	}
 #endif
@@ -2003,9 +2244,20 @@ void ChunkProvider::drainPendingPopulate(int_t budget)
 
 bool ChunkProvider::saveChunks(bool flag, IProgressUpdate *iprogressupdate)
 {
+#if PLATFORM_XBOX && PLATFORM_ASYNC_CHUNK_GENERATION
+	// Leaving the world: finish what would already have been decorated.
+	if (flag)
+		runPendingDecorations(true);
+#endif
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t saveStartNs = System::nanoTime();
+#endif
 	// Structure data first: the chunk loop below may return early on autosaves.
 	if (chunkProvider != nullptr)
 		chunkProvider->saveStructureData(!flag);
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	const long_t saveStructuresNs = System::nanoTime() - saveStartNs;
+#endif
 	// Chunk persistence is region-file backed. Runtime autosaves call this with
 	// flag=false from inside World::tick(), so keep that path deliberately small:
 	// compressing and writing a large dirty batch synchronously produces a visible
@@ -2047,7 +2299,14 @@ bool ChunkProvider::saveChunks(bool flag, IProgressUpdate *iprogressupdate)
 		// Release 1.2.5 uses 24 here. Platform tuning may lower the batch on
 		// storage-constrained consoles without changing desktop/parity behavior.
 		if (saved == PLATFORM_INCREMENTAL_CHUNK_SAVE_LIMIT && !flag)
+		{
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+			// The pause menu calls this once per frame until nothing is left.
+			MC_LOG_INFO("save", "chunk batch %d in %.1fms (structures %.1f)\n", (int)saved,
+				(System::nanoTime() - saveStartNs) / 1e6, saveStructuresNs / 1e6);
+#endif
 			return false;
+		}
 		if (iprogressupdate != nullptr && totalToSave > 0 && ++progress % 10 == 0)
 			iprogressupdate->setLoadingProgress((progress * 100) / totalToSave);
 	}
@@ -2057,6 +2316,27 @@ bool ChunkProvider::saveChunks(bool flag, IProgressUpdate *iprogressupdate)
 		chunkLoader->saveExtraData();
 	}
 	return true;
+}
+
+int_t ChunkProvider::saveSomeChunks(int_t maxChunks, bool withStructures)
+{
+	// Same choice of chunks as saveChunks(false): the first dirty ones in
+	// chunkList; each is cleared as it is saved, so successive calls move on.
+	if (withStructures && chunkProvider != nullptr)
+		chunkProvider->saveStructureData(true);
+	int_t saved = 0;
+	for (Chunk *chunk : chunkList)
+	{
+		if (saved >= maxChunks)
+			break;
+		if (chunk == nullptr || chunk == blankChunk || !chunk->needsSaving(false))
+			continue;
+		saveChunkToFile(chunk);
+		chunk->isModified = false;
+		chunk->clearRuntimeSaveRequired();
+		++saved;
+	}
+	return saved;
 }
 
 bool ChunkProvider::unload100OldestChunks()

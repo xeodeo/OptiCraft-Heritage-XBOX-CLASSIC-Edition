@@ -176,6 +176,7 @@ TickBlame s_scheduledBlame = {};
 #include "WorldSettings.h"
 #include "MapStorage.h"
 #include "ISaveHandler.h"
+#include "SaveHandler.h"
 #include "ChunkProvider.h"
 #include "EntityPlayer.h"
 #include "InventoryPlayer.h"
@@ -1014,6 +1015,18 @@ void World::generateSpawnPoint()
     }
 }
 
+#if XBOX_AUTOPILOT
+void World::autotestGenRegions()
+{
+    ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider);
+    if (provider == nullptr)
+        return;
+    findingSpawnPoint = true;
+    provider->autotestGenRegions();
+    findingSpawnPoint = false;
+}
+#endif
+
 void World::getInitialSpawnLocation()
 {
     generateSpawnPoint();
@@ -1195,6 +1208,76 @@ bool World::quickSaveWorld(int_t progressStage)
 }
 
 
+// While a populate runs, the 2x2 chunks it decorates answer their own lookups. The provider would
+// return the same pointers after a load-radius test and usually a hash lookup, and a populate asks
+// tens of thousands of times, jumping between the four. Nothing in a populate unloads a chunk or
+// moves the load centre, so the answer cannot change halfway. This is only a lookup cache: unlike
+// the population fast path it defers no light, height or mesh work.
+inline Chunk *World::squareChunk(int_t chunkX, int_t chunkZ) const
+{
+    if (!populationSquare.bound)
+        return nullptr;
+    const std::uint32_t dx = static_cast<std::uint32_t>(chunkX) - static_cast<std::uint32_t>(populationSquare.baseX);
+    const std::uint32_t dz = static_cast<std::uint32_t>(chunkZ) - static_cast<std::uint32_t>(populationSquare.baseZ);
+    return dx < 2u && dz < 2u ? populationSquare.chunks[dz * 2 + dx] : nullptr;
+}
+
+World::PopulationSquare World::bindPopulationSquare(int_t chunkX, int_t chunkZ)
+{
+    const PopulationSquare previous = populationSquare;
+    populationSquare.bound = false;
+    PopulationSquare next;
+    next.baseX = chunkX;
+    next.baseZ = chunkZ;
+    for (int_t index = 0; index < 4; ++index)
+    {
+        // A chunk outside the load radius reads as the blank one even when it is in the map: leave
+        // the square unbound then, so every lookup keeps giving what it gives today.
+        const int_t cx = chunkX + (index & 1);
+        const int_t cz = chunkZ + (index >> 1);
+        Chunk *chunk = chunkExists(cx, cz) ? getChunkFromChunkCoords(cx, cz) : nullptr;
+        if (chunk == nullptr || chunk->isEmptyChunk())
+            return previous;
+        // provideChunk() stamps this on a map hit, which the lookups below no longer reach.
+        chunk->lastAccessTick = getTotalWorldTime();
+        next.chunks[index] = chunk;
+    }
+    next.bound = true;
+    populationSquare = next;
+    chunkTopologyChanged();
+    return previous;
+}
+
+void World::restorePopulationSquare(const PopulationSquare &previous)
+{
+    populationSquare = previous;
+    chunkTopologyChanged(); // a nested populate means a chunk was loaded since
+}
+
+const World::PopulationSquare *World::boundPopulationSquare() const
+{
+    return populationSquare.bound && !chunkLocalDecoration.isActive() && !populationFastPathActive ? &populationSquare : nullptr;
+}
+
+// doChunksNearChunkExist(x, 0, z, 16): the 3 x 3 chunks around the column's own. A tree asks it five
+// times for every column it raises, so a populate keeps the answers until a chunk comes or goes.
+bool World::skylightChunksLoaded(int_t x, int_t z)
+{
+    const std::uint32_t dx = static_cast<std::uint32_t>(JavaArithmetic::intShr(x, 4)) - static_cast<std::uint32_t>(populationSquare.baseX) + 1u;
+    const std::uint32_t dz = static_cast<std::uint32_t>(JavaArithmetic::intShr(z, 4)) - static_cast<std::uint32_t>(populationSquare.baseZ) + 1u;
+    if (!populationSquare.bound || dx >= 4u || dz >= 4u)
+        return doChunksNearChunkExist(x, 0, z, 16);
+    signed char &known = populationSquare.nearLoaded[dz * 4 + dx];
+    if (known < 0)
+        known = doChunksNearChunkExist(x, 0, z, 16) ? 1 : 0;
+    return known != 0;
+}
+
+void World::chunkTopologyChanged()
+{
+    std::fill(populationSquare.nearLoaded, populationSquare.nearLoaded + 16, static_cast<signed char>(-1));
+}
+
 Chunk *World::getPopulationFastChunk(int_t x, int_t y, int_t z) const
 {
     if (!populationFastPathActive)
@@ -1302,6 +1385,8 @@ bool World::checkChunksExist(int minX, int minY, int minZ, int maxX, int maxY, i
 
 bool World::chunkExists(int chunkX, int chunkZ)
 {
+    if (squareChunk(chunkX, chunkZ) != nullptr)
+        return true;
     if (isLimitedWorld() && (worldProvider == nullptr || worldProvider->worldType == 0))
     {
         const WorldInfo *info = getWorldInfo();
@@ -1415,6 +1500,8 @@ Chunk* World::getChunkFromBlockCoords(int x, int z)
 
 Chunk* World::getChunkFromChunkCoords(int chunkX, int chunkZ)
 {
+    if (Chunk *bound = squareChunk(chunkX, chunkZ))
+        return bound;
     return chunkProvider->provideChunk(chunkX, chunkZ);
 }
 
@@ -3427,6 +3514,11 @@ void World::onEntityRemoved(Entity* entity)
 
 void World::setEntityDead(Entity* entity)
 {
+    // The modern boat's second seat first: dropping the driver would move it forward.
+    if (Entity *second = entity->getSecondPassenger())
+    {
+        second->mountEntity(nullptr);
+    }
     if (entity->riddenByEntity != nullptr)
     {
         entity->riddenByEntity->mountEntity(nullptr);
@@ -4519,12 +4611,13 @@ void World::updateEntities()
         
         if (entity->ridingEntity != nullptr)
         {
-            if (!entity->ridingEntity->isDead && entity->ridingEntity->riddenByEntity == entity)
+            // isRiddenBy also counts the modern boat's second seat (buzon 225).
+            if (!entity->ridingEntity->isDead && entity->ridingEntity->isRiddenBy(entity))
             {
                 continue;
             }
             
-            entity->ridingEntity->riddenByEntity = nullptr;
+            entity->ridingEntity->detachRider(entity);
             entity->ridingEntity = nullptr;
         }
         
@@ -4967,6 +5060,25 @@ void World::updateEntityWithOptionalForce(Entity* entity, bool flag)
         else
         {
             updateEntity(entity->riddenByEntity);
+        }
+    }
+    // Java 1.16.5 World.updateEntity ticks every passenger of a vehicle; here only
+    // the modern boat has a second one (buzon 225), ticked like riddenByEntity.
+    if (flag && entity->addedToChunk)
+    {
+        Entity *second = entity->getSecondPassenger();
+        if (second != nullptr)
+        {
+            if (second->isDead || second->ridingEntity != entity)
+            {
+                if (second->ridingEntity == entity)
+                    second->ridingEntity = nullptr;
+                entity->detachRider(second);
+            }
+            else
+            {
+                updateEntity(second);
+            }
         }
     }
 }
@@ -6266,29 +6378,66 @@ void World::tick()
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
         // 11-12: autosave showed up as 66-136 ms spikes every minute or two in
         // the Nether log. Say which half costs it: level.dat/player/maps or
-        // the batch of chunk NBT trees.
+        // the batch of chunk NBT trees (logged on every autosave since 25-12).
         const long_t autosaveT0 = System::nanoTime();
+#endif
 #if PLATFORM_RUNTIME_AUTOSAVE_LEVEL_DATA
         const bool autosaveCanSave = chunkProvider->canSave(); // saveWorld() bails on both halves
         if (autosaveCanSave)
+        {
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO
+            // Experimental build: level.dat is gzipped and written on the file
+            // IO thread (SaveHandler::asyncLevelWrites); only its NBT is built here.
+            SaveHandler::asyncLevelWrites = true;
+#endif
             saveLevel();
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO
+            SaveHandler::asyncLevelWrites = false;
+#endif
+        }
 #else
         const bool autosaveCanSave = true;
 #endif
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
         const long_t autosaveT1 = System::nanoTime();
-        if (autosaveCanSave)
-            chunkProvider->saveChunks(false, nullptr);
-        const long_t autosaveT2 = System::nanoTime();
-        if (autosaveT2 - autosaveT0 > 40000000LL)
-            MC_LOG_WARN("save", "slow autosave %.1fms: level=%.1f chunks=%.1f\n",
-                        (double)(autosaveT2 - autosaveT0) / 1.0e6, (double)(autosaveT1 - autosaveT0) / 1.0e6,
-                        (double)(autosaveT2 - autosaveT1) / 1.0e6);
-#elif PLATFORM_RUNTIME_AUTOSAVE_LEVEL_DATA
-        saveWorld(false, nullptr);
-#else
-        chunkProvider->saveChunks(false, nullptr);
 #endif
+        int_t autosaveChunks = 0;
+        if (autosaveCanSave)
+        {
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO
+            // Experimental build: the batch of dirty chunks is saved one per
+            // tick over the next ticks instead of all in this one. Each chunk
+            // is still written whole in a single tick (its NBT is built at
+            // once), so nothing is torn; the batch was never atomic in Java.
+            if (ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider))
+            {
+                autosaveChunkTicksLeft = PLATFORM_INCREMENTAL_CHUNK_SAVE_LIMIT;
+                autosaveChunks = provider->saveSomeChunks(1, true);
+                --autosaveChunkTicksLeft;
+            }
+            else
+#endif
+            chunkProvider->saveChunks(false, nullptr);
+        }
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+        const long_t autosaveT2 = System::nanoTime();
+        MC_LOG_INFO("save", "autosave %.1fms: level=%.1f chunks=%.1f (%d now)\n",
+                    (double)(autosaveT2 - autosaveT0) / 1.0e6, (double)(autosaveT1 - autosaveT0) / 1.0e6,
+                    (double)(autosaveT2 - autosaveT1) / 1.0e6, autosaveChunks);
+#endif
+        (void)autosaveChunks;
     }
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO
+    else if (autosaveChunkTicksLeft > 0)
+    {
+        --autosaveChunkTicksLeft;
+        if (ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider))
+        {
+            if (provider->saveSomeChunks(1, false) == 0)
+                autosaveChunkTicksLeft = 0;
+        }
+    }
+#endif
 #else
     (void)autosavePeriod;
 #endif
@@ -7892,12 +8041,13 @@ void World::updateEntityList()
         
         if (entity->ridingEntity != nullptr)
         {
-            if (!entity->ridingEntity->isDead && entity->ridingEntity->riddenByEntity == entity)
+            // isRiddenBy also counts the modern boat's second seat (buzon 225).
+            if (!entity->ridingEntity->isDead && entity->ridingEntity->isRiddenBy(entity))
             {
                 continue;
             }
             
-            entity->ridingEntity->riddenByEntity = nullptr;
+            entity->ridingEntity->detachRider(entity);
             entity->ridingEntity = nullptr;
         }
         
@@ -8115,6 +8265,45 @@ bool World::isSafeToSave(int_t counter)
 {
     // Java func_650_a: this is not only a boolean check; it performs
     // incremental chunk saving while the pause menu shows "Saving level...".
+#if PLATFORM_XBOX
+    // The menu calls this every frame. saveAllChunks() built the NBT of four
+    // chunks (10-19 ms each on the console) plus the structure data in every
+    // one of them, so opening the pause gave 7-17 frames in a row of 50-120 ms
+    // (console log 26-12). Same chunks in the same order, one every few frames;
+    // "Saving level.." stays up until none is left. Save & Quit does not go
+    // through here: it still writes everything that is dirty.
+    // Finding nothing dirty does not end it: with the pause open the worker
+    // still delivers chunks, and decorating one also changes neighbours that
+    // were already saved. Stopping there lost those blocks in a power cut.
+    if (ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider))
+    {
+        constexpr int_t kFramesPerChunk = 3;
+        if (counter == 0)
+        {
+            pauseSaveFinished = false;
+            if (!provider->canSave())
+            {
+                pauseSaveFinished = true;
+                return true;
+            }
+#if XBOX_ASYNC_CHUNK_IO
+            // As the autosave: level.dat is compressed and written on the file
+            // IO thread, and any later synchronous save waits for it.
+            SaveHandler::asyncLevelWrites = true;
+#endif
+            saveLevel();
+#if XBOX_ASYNC_CHUNK_IO
+            SaveHandler::asyncLevelWrites = false;
+#endif
+            // No chunk in this frame, which already paid for level.dat.
+        }
+        else if (counter % kFramesPerChunk == 0)
+        {
+            pauseSaveFinished = provider->saveSomeChunks(1, true) == 0;
+        }
+        return pauseSaveFinished;
+    }
+#endif
     return saveAllChunks(counter);
 }
 

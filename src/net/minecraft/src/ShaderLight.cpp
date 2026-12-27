@@ -7,7 +7,10 @@ namespace
 {
 // Night is blue and dim but never black: a TV crushes the darkest steps, and there is no eye
 // adaptation as in the PC packs to bring them back.
-const float kDay[3] = {1.06f, 1.00f, 0.90f};
+const float kDay[3] = {1.12f, 1.02f, 0.78f};
+// Daylight that no longer sees the open sky: under trees and overhangs. Cool and darker, so the
+// warm sun next to it reads as sun (user 26-12: caves looked great, outdoors barely changed).
+const float kShade[3] = {0.60f, 0.72f, 0.96f};
 // A redder one (0.66, 0.40) turned dirt and the hand blood red once Brightness kept the hue.
 const float kSunset[3] = {1.10f, 0.77f, 0.54f};
 const float kNight[3] = {0.13f, 0.19f, 0.36f};
@@ -17,14 +20,15 @@ const float kFloor[3] = {0.035f, 0.038f, 0.050f};
 // Java gives the End a fixed green-grey ambient; a purple one here, about as bright.
 const float kEnd[3] = {0.24f, 0.20f, 0.30f};
 
-// Straight up to the knee, then bends towards 1. A plain clamp turned the torch core flat yellow.
+// Straight up to the knee, then bends; the caller clamps at 1. Bending towards 1 itself left full
+// sun at 0.87, darker and greyer than without the option.
 float shoulder(float x)
 {
     const float knee = 0.70f;
     if (x <= knee)
         return x;
     const float over = x - knee;
-    const float room = 1.0f - knee;
+    const float room = 0.80f;
     return knee + room * over / (over + room);
 }
 } // namespace
@@ -54,9 +58,12 @@ void ShaderLight::build(Table &table, const float *brightness, float daylight, f
         const float x = level / 15.0f;
         const float x2 = x * x;
         const float torch = (x * std::sqrt(x) * 0.72f + x2 * x2 * x2 * 0.45f) * (torchFlicker * 0.07f + 1.0f);
+        // 1 from the open sky down to 0 seven levels in; night, rain and lightning have no shade.
+        const float open = std::max(0.0f, std::min(1.0f, (level - 8) / 7.0f));
+        const float shade = lightning ? 0.0f : (1.0f - open * open) * day * (1.0f - rain);
         for (int_t c = 0; c < 3; ++c)
         {
-            table.sky[level][c] = hasSky ? brightness[level] * sun[c] : 0.0f;
+            table.sky[level][c] = hasSky ? brightness[level] * sun[c] * (1.0f + (kShade[c] - 1.0f) * shade) : 0.0f;
             table.torch[level][c] = torch * kTorch[c];
         }
     }

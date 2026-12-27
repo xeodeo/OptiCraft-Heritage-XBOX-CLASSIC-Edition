@@ -742,7 +742,47 @@ void RenderBlocks::renderBlockAllFaces(Block *block, int_t i, int_t j, int_t k)
 	renderAllFaces = false;
 }
 
+#if PLATFORM_XBOX
+bool RenderBlocks::waveTags = false;
+
 bool RenderBlocks::renderBlockByRenderType(Block *block, int_t i, int_t j, int_t k)
+{
+	// The break overlay (overrideBlockTexture) is drawn right away by the fixed pipeline.
+	if (!waveTags || overrideBlockTexture >= 0)
+		return renderBlockByRenderTypeUntagged(block, i, j, k);
+	const int_t type = block->getRenderType();
+	int_t low = 0, high = 0;
+	bool water = false;
+	if (block == Block::leaves || block == Block::leaves2)
+		low = high = 1;
+	else if (type == 40)
+	{
+		const bool top = BlockDoublePlant::isTop(accessGetBlockMetadata(i, j, k));
+		low = top ? 3 : 0;
+		high = top ? 4 : 3;
+	}
+	else if (type == 4 && block->blockMaterial == Material::water)
+	{
+		high = 5;
+		water = true;
+	}
+	// Reeds stack without telling which segment they are, so they stay still; webs and
+	// mushrooms do not catch the wind.
+	else if ((type == 1 || type == 6) && block != Block::web && block != Block::reed &&
+			 block != Block::mushroomBrown && block != Block::mushroomRed && block != Block::netherStalk)
+		high = 2;
+	if (low == 0 && high == 0)
+		return renderBlockByRenderTypeUntagged(block, i, j, k);
+	Tessellator::instance.beginWaveTags();
+	const bool rendered = renderBlockByRenderTypeUntagged(block, i, j, k);
+	Tessellator::instance.endWaveTags((tess_coord_t)j, low, high, water);
+	return rendered;
+}
+
+bool RenderBlocks::renderBlockByRenderTypeUntagged(Block *block, int_t i, int_t j, int_t k)
+#else
+bool RenderBlocks::renderBlockByRenderType(Block *block, int_t i, int_t j, int_t k)
+#endif
 {
 	if (XRayMode::active() && !XRayMode::isVisibleBlock(block->blockID))
 		return false;

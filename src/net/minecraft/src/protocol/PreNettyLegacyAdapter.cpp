@@ -1696,7 +1696,7 @@ void PreNettyLegacyAdapter::writeTranslated(Packet *packet, std::ostream &os)
 	// still go through the 29 encoder (Packet205(1) becomes Packet9 there).
 	std::vector<uint8_t> wire;
 	const bool encoded = targetProto_ >= 39 ? encodePacket61ToWire61Bytes(packet, wire)
-	                                        : encodePacket61ToWire29Bytes(packet, wire);
+	                                        : encodePacket61ToWire29Bytes(packet, wire, targetProto_);
 	if (!encoded || wire.empty())
 		return;
 	const uint8_t id = wire[0];

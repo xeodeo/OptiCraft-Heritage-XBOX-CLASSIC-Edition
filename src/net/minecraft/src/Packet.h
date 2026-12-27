@@ -46,9 +46,10 @@ public:
 	static void writeByteArray(std::ostream &os, const std::vector<byte_t> &bytes);
 
 	// Wire dialect of the current connection: 78 (Java 1.6.4) or 61 (Java 1.5.2).
-	// The 1.6.4 build talks 78 natively to 1.6.4 servers, but 1.5.2 servers and every
-	// protocol translator (189/340/PreFlattening/ModernJava/Bedrock/PreNetty) still
-	// produce and parse 1.5.2 bytes (decodeWire61Packet). Only 7 packets differ between
+	// The 1.6.4 build talks 78 natively to 1.6.4 servers, but 1.5.2 servers and the protocol
+	// translators (189/340/PreFlattening 1.9+/ModernJava/Bedrock/PreNetty) still produce and
+	// parse 1.5.2 bytes (decodeWire61Packet). The 1.7 half of PreFlattening uses 78, its
+	// format is nearly the same (IProtocolAdapter::wireDialect). Only 7 packets differ between
 	// 61 and 78, so they switch on this instead of a 61<->78 bridge. NetworkManager sets
 	// it once per connection, before its threads start; there is only ever one network
 	// connection (split screen is local), so a single value is enough.

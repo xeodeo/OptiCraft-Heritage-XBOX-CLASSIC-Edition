@@ -314,6 +314,21 @@ public:
 	int_t getHeight() override;
 	bool func_48452_a() override;
 	int_t getPrecipitationHeight(int_t x, int_t z);
+	// The four chunks of the running populate, [dz * 2 + dx] from the base (see World::squareChunk).
+	// bind returns the previous square: a populate can load a chunk, which populates another.
+	struct PopulationSquare
+	{
+		bool bound = false;
+		int_t baseX = 0;
+		int_t baseZ = 0;
+		Chunk *chunks[4] = {};
+		signed char nearLoaded[16] = {}; // skylightChunksLoaded() from chunk base - 1; -1: not asked yet
+	};
+	PopulationSquare bindPopulationSquare(int_t chunkX, int_t chunkZ);
+	void restorePopulationSquare(const PopulationSquare &previous);
+	const PopulationSquare *boundPopulationSquare() const;
+	bool skylightChunksLoaded(int_t x, int_t z);
+	void chunkTopologyChanged(); // the chunk provider calls it for every chunk added or removed
 	int_t getTopSolidOrLiquidBlock(int_t x, int_t z);
 	bool doesBlockHaveSolidTopSurface(int_t x, int_t y, int_t z) override;
 	bool isBlockTopFacingSurfaceSolid(Block *block, int_t metadata);
@@ -446,6 +461,9 @@ public:
 	void saveWorldIndirectly(IProgressUpdate *iprogressupdate);
 	bool isSafeToSave(int_t counter);
 	bool updatingLighting();
+#if XBOX_AUTOPILOT
+	void autotestGenRegions(); // see ChunkProvider::autotestGenRegions
+#endif
 	int_t getPendingLightingUpdateCount() const;
 	void updateAllLightTypes(int_t x, int_t y, int_t z);
 	void updateLightByType(EnumSkyBlock *type, int_t x, int_t y, int_t z);
@@ -623,7 +641,7 @@ private:
 #endif
 	std::vector<Entity *> unloadedEntityList;
 	std::set<NextTickListEntry *, NextTickListEntryComparator> scheduledTickTreeSet;
-	std::unordered_set<NextTickListEntry *, NextTickListEntryHash, NextTickListEntryEqual> scheduledTickSet;
+	std::unordered_set<NextTickListEntry *, NextTickListEntrySpreadHash, NextTickListEntryEqual> scheduledTickSet;
 	JavaHashSet<NextTickListEntry *, NextTickListEntryHash, NextTickListEntryEqual> scheduledTickOrder;
 	std::vector<NextTickListEntry *> field_94579_S;
 #if PLATFORM_PC_LEGACY || PLATFORM_XBOX
@@ -717,7 +735,13 @@ private:
 	// Legacy save icon for a moment after it.
 public:
 	static long_t lastAutosaveMillis;
+#if PLATFORM_XBOX && XBOX_ASYNC_CHUNK_IO
+	// Ticks left in which the autosave keeps saving one dirty chunk each.
+	int_t autosaveChunkTicksLeft = 0;
+#endif
 private:
+	// The pause menu's last look found no dirty chunk (isSafeToSave).
+	bool pauseSaveFinished = false;
 
 protected:
 	JavaHashSet<ChunkCoordIntPair, ChunkCoordIntPairValueHash, ChunkCoordIntPairValueEqual> positionsToUpdate;
@@ -768,6 +792,8 @@ public:
 
 private:
 	Chunk *getPopulationFastChunk(int_t x, int_t y, int_t z) const;
+	Chunk *squareChunk(int_t chunkX, int_t chunkZ) const;
+	PopulationSquare populationSquare;
 	std::array<int_t, 32768> lightUpdateBlockList{};
 #if PLATFORM_XBOX
 	// Light updates skipped because chunks within 17 blocks were not loaded

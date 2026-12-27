@@ -666,7 +666,7 @@ bool Chunk::skylightNeighboursLoaded(int_t worldX, int_t worldZ,
 	if (worldObj == nullptr)
 		return false;
 	if (neighbourhood == nullptr)
-		return worldObj->doChunksNearChunkExist(worldX, 0, worldZ, 16);
+		return worldObj->skylightChunksLoaded(worldX, worldZ);
 
 	// The rectangle World::checkChunksExist walks for range 16. Its Y guard is
 	// unconditionally satisfied at y == 0, so only the horizontal span matters.

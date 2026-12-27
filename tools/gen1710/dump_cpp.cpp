@@ -5,6 +5,9 @@
 //   dump_cpp biomes <seed> <out.bin> [blockMin=-256] [size=512]
 //   dump_cpp bench <seed> <chunkMin> <count>   per-chunk biome calls as ChunkProviderGenerate makes
 //                                               them; prints the time and an FNV hash of every result
+//   dump_cpp tbench <seed> <chunkMin> <count> [chunkMinZ]
+//                                               CPU time of each terrain phase (density+fill, surface,
+//                                               carvers) and one hash of every block and metadata byte
 //   dump_cpp terrain <seed> <out.bin> [chunkMin=-8] [count=16] [0|shape|surface] [chunkMinZ]
 #include "Biome1710.h"
 #include "GenLayer.h"
@@ -12,11 +15,16 @@
 #include "Terrain1710.h"
 #include "java/Random.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <string>
+#include <vector>
+
+#define NOMINMAX
+#include <windows.h>
 
 namespace
 {
@@ -74,6 +82,63 @@ int main(int argc, char **argv)
 			}
 		const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
 		std::printf("bench %d chunks: %.1f ms (%.3f ms/chunk) hash %08x\n", count * count, ms, ms / (count * count), hash);
+		return 0;
+	}
+	if (mode == "tbench")
+	{
+		// Times the three Terrain1710 phases apart. The hash covers the whole block and metadata
+		// buffers, so two builds that print the same hash generated the same chunks.
+		const int cmin = std::atoi(argv[3]);
+		const int count = argc > 4 ? std::atoi(argv[4]) : 32;
+		const int zmin = argc > 5 ? std::atoi(argv[5]) : cmin;
+		std::array<GenLayer::Ptr, 3> g = GenLayer::initializeAllBiomeGenerators(seed, GenLayer::KIND_DEFAULT);
+		Terrain1710::Generator gen(seed);
+		std::vector<byte_t> blocks(Terrain1710::BLOCKS), meta(Terrain1710::BLOCKS);
+		unsigned int hash = 2166136261u;
+		// Thread cycles, not wall time (other programs run on the PC), and the best of three passes
+		// for each chunk and phase.
+		const auto cycles = [] {
+			ULONG64 c = 0;
+			QueryThreadCycleTime(GetCurrentThread(), &c);
+			return static_cast<double>(c);
+		};
+		std::vector<double> best(static_cast<std::size_t>(count) * count * 3, 1e30);
+		for (int pass = 0; pass < 3; ++pass)
+		{
+			std::size_t slot = 0;
+			for (int cz = zmin; cz < zmin + count; ++cz)
+				for (int cx = cmin; cx < cmin + count; ++cx, slot += 3)
+				{
+					Random rand(static_cast<long_t>(cx) * 341873128712LL + static_cast<long_t>(cz) * 132897987541LL);
+					std::fill(blocks.begin(), blocks.end(), 0);
+					std::fill(meta.begin(), meta.end(), 0);
+					IntCache::resetIntCache();
+					const std::vector<int_t> b10 = g[0]->getInts(cx * 4 - 2, cz * 4 - 2, 10, 10);
+					IntCache::resetIntCache();
+					const std::vector<int_t> b16 = g[1]->getInts(cx * 16, cz * 16, 16, 16);
+					const double t0 = cycles();
+					gen.generateTerrain(cx, cz, b10.data(), blocks.data());
+					const double t1 = cycles();
+					gen.replaceBlocksForBiome(cx, cz, rand, b16.data(), blocks.data(), meta.data());
+					const double t2 = cycles();
+					gen.carve(cx, cz, b16.data(), blocks.data());
+					const double t3 = cycles();
+					best[slot] = std::min(best[slot], t1 - t0);
+					best[slot + 1] = std::min(best[slot + 1], t2 - t1);
+					best[slot + 2] = std::min(best[slot + 2], t3 - t2);
+					for (int i = 0; pass == 0 && i < Terrain1710::BLOCKS; ++i)
+					{
+						hash = (hash ^ static_cast<unsigned char>(blocks[i])) * 16777619u;
+						hash = (hash ^ static_cast<unsigned char>(meta[i])) * 16777619u;
+					}
+				}
+		}
+		double sum[3] = {0.0, 0.0, 0.0};
+		for (std::size_t i = 0; i < best.size(); ++i)
+			sum[i % 3] += best[i];
+		const double n = static_cast<double>(count) * count * 1000.0;
+		std::printf("tbench seed %lld at %d,%d: %d chunks, kcycles/chunk noise %.0f surface %.0f carve %.0f total %.0f hash %08x\n",
+			seed, cmin, zmin, count * count, sum[0] / n, sum[1] / n, sum[2] / n, (sum[0] + sum[1] + sum[2]) / n, hash);
 		return 0;
 	}
 	if (mode == "biomes")

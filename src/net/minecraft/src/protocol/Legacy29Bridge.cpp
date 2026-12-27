@@ -154,9 +154,24 @@ bool convertDataWatcher29To61(ByteCursor &c, ByteWriter &w)
 	}
 }
 
-void writeItemStackAs29(ItemStack *stack, ByteWriter &w)
+// Item ids a pre-1.3 server has (Block.java / Item.java of each version). Its
+// Packet.readItemStack does Item.itemsList[id].isDamageable() without a null check, so an id
+// it lacks throws in its network thread and the player is disconnected (picking a newer item
+// in creative was enough).
+bool pre13ServerHasItem(int32_t id, int targetProto)
 {
-	if (stack == nullptr)
+	int32_t lastBlock = 124, lastItem = 385, lastRecord = 2266; // 1.2.x (28, 29)
+	if (targetProto < 17)      { lastBlock = 96;  lastItem = 359; lastRecord = 2257; } // b1.7.3
+	else if (targetProto < 22) { lastBlock = 109; lastItem = 368; lastRecord = 2257; } // b1.8.1
+	else if (targetProto < 23) { lastBlock = 122; lastItem = 382; }                    // 1.0
+	else if (targetProto < 28) { lastBlock = 122; lastItem = 383; }                    // 1.1
+	return (id >= 1 && id <= lastBlock) || (id >= 256 && id <= lastItem) ||
+	       (id >= 2256 && id <= lastRecord);
+}
+
+void writeItemStackAs29(ItemStack *stack, ByteWriter &w, int targetProto)
+{
+	if (stack == nullptr || !pre13ServerHasItem(stack->itemID, targetProto))
 	{
 		w.i16(-1);
 		return;
@@ -164,7 +179,8 @@ void writeItemStackAs29(ItemStack *stack, ByteWriter &w)
 	w.i16(static_cast<int16_t>(stack->itemID));
 	w.u8(static_cast<uint8_t>(stack->stackSize));
 	w.i16(static_cast<int16_t>(stack->getItemDamage()));
-	if (nativeItemWantsNbtSafe(static_cast<int16_t>(stack->itemID)))
+	// Item NBT started with 1.0 (22); on b1.7.3/b1.8.1 the extra short would shift the stream.
+	if (targetProto >= 22 && nativeItemWantsNbtSafe(static_cast<int16_t>(stack->itemID)))
 	{
 		std::ostringstream nbtOs(std::ios::binary);
 		Packet::writeNBTTagCompound(stack->getTagCompound(), nbtOs);
@@ -680,7 +696,8 @@ void decodeNative29ToPackets61(uint8_t id29, const uint8_t *payload29, std::size
 	}
 }
 
-bool encodePacket61ToWire29(Packet *packet, uint8_t &outId29, std::vector<uint8_t> &outPayload29)
+bool encodePacket61ToWire29(Packet *packet, uint8_t &outId29, std::vector<uint8_t> &outPayload29,
+                            int targetProto)
 {
 	outPayload29.clear();
 	if (packet == nullptr)
@@ -721,7 +738,7 @@ bool encodePacket61ToWire29(Packet *packet, uint8_t &outId29, std::vector<uint8_
 		w.u8(static_cast<uint8_t>(pl->yPosition));
 		w.i32(pl->zPosition);
 		w.u8(static_cast<uint8_t>(pl->direction));
-		writeItemStackAs29(pl->itemStack, w);
+		writeItemStackAs29(pl->itemStack, w, targetProto);
 		outId29 = 15;
 		outPayload29 = std::move(w.buf);
 		return true;
@@ -734,7 +751,7 @@ bool encodePacket61ToWire29(Packet *packet, uint8_t &outId29, std::vector<uint8_
 		w.i8(static_cast<int8_t>(wc->mouseClick));
 		w.i16(static_cast<int16_t>(wc->action));
 		w.u8(wc->holdingShift == 1 ? 1 : 0);
-		writeItemStackAs29(wc->itemStack, w);
+		writeItemStackAs29(wc->itemStack, w, targetProto);
 		outId29 = 102;
 		outPayload29 = std::move(w.buf);
 		return true;
@@ -743,7 +760,7 @@ bool encodePacket61ToWire29(Packet *packet, uint8_t &outId29, std::vector<uint8_
 	{
 		auto *cs = static_cast<Packet107CreativeSetSlot *>(packet);
 		w.i16(static_cast<int16_t>(cs->slot));
-		writeItemStackAs29(cs->itemStack, w);
+		writeItemStackAs29(cs->itemStack, w, targetProto);
 		outId29 = 107;
 		outPayload29 = std::move(w.buf);
 		return true;
@@ -806,11 +823,11 @@ bool encodePacket61ToWire29(Packet *packet, uint8_t &outId29, std::vector<uint8_
 	}
 }
 
-bool encodePacket61ToWire29Bytes(Packet *packet, std::vector<uint8_t> &outWire29)
+bool encodePacket61ToWire29Bytes(Packet *packet, std::vector<uint8_t> &outWire29, int targetProto)
 {
 	uint8_t id29 = 0;
 	std::vector<uint8_t> payload;
-	if (!encodePacket61ToWire29(packet, id29, payload))
+	if (!encodePacket61ToWire29(packet, id29, payload, targetProto))
 	{
 		outWire29.clear();
 		return false;

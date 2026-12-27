@@ -191,14 +191,16 @@ long_t Random::nextLong()
 
 float Random::nextFloat()
 {
-	return next(24) / static_cast<float>(1LL << 24);
+	// Java divides by 2^24. Multiplying by 2^-24 is the same exact scaling without a division (a
+	// Pentium III spends 18-38 cycles on each).
+	return static_cast<float>(next(24)) * (1.0f / 16777216.0f);
 }
 
 double Random::nextDouble()
 {
 	const long_t high = next(26);
 	const long_t low = next(27);
-	return ((high << 27) + low) / static_cast<double>(1LL << 53);
+	return static_cast<double>((high << 27) + low) * (1.0 / 9007199254740992.0); // 2^-53, exact as in nextFloat
 }
 
 float Random::nextDoubleFloat()
@@ -266,6 +268,41 @@ int_t Random::nextInt5()
 			return r;
 		r = next(31);
 	}
+}
+
+void Random::skipNextInt5(int_t n)
+{
+	// One LCG step per call as in next(), without the division. Java's rejection loop draws again
+	// when next(31) is one of the top three values (2^31 is 3 more than a multiple of 5), so those
+	// draws must not count: next(31) >= 0x7FFFFFFD, tested on the top 16 bits first.
+	const std::uint32_t ml = static_cast<std::uint32_t>(RANDOM_MUL);
+	const std::uint32_t mh = static_cast<std::uint32_t>(RANDOM_MUL >> 32);
+	std::uint32_t lo = static_cast<std::uint32_t>(static_cast<ulong_t>(seed));
+	std::uint32_t hi = static_cast<std::uint32_t>(static_cast<ulong_t>(seed) >> 32);
+	while (n > 0)
+	{
+		const std::uint64_t p = static_cast<std::uint64_t>(lo) * ml + RANDOM_ADD;
+		hi = static_cast<std::uint32_t>(p >> 32) + hi * ml + lo * mh; // bits 16+ are ignored below
+		lo = static_cast<std::uint32_t>(p);
+		if ((~hi & 0xffffu) == 0 && (0x7fff8000u | (lo >> 17)) >= 0x7ffffffdu)
+			continue;
+		--n;
+	}
+	seed = static_cast<long_t>((static_cast<ulong_t>(hi & 0xffffu) << 32) | lo);
+}
+
+void Random::skipNext(int_t n)
+{
+	// n steps of s -> s*a + c are one step with a^n and c*(1 + a + ... + a^(n-1)), built by squaring.
+	ulong_t a = RANDOM_MUL, c = RANDOM_ADD, s = static_cast<ulong_t>(seed);
+	for (; n > 0; n >>= 1)
+	{
+		if ((n & 1) != 0)
+			s = s * a + c;
+		c = c * a + c;
+		a = a * a;
+	}
+	seed = static_cast<long_t>(s & RANDOM_AND);
 }
 
 int_t Random::nextIntDifference(int_t bound)

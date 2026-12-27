@@ -30,9 +30,11 @@ void decodeWire61ToPackets(uint8_t id61, const uint8_t *payload61, std::size_t l
 // Translates one native protocol-61 C->S Packet into a protocol-29 wire frame
 // (id29 + payload29) for legacy adapters. Returns false for 61-only packets
 // that protocol-29 adapters should ignore (e.g. Packet204ClientInfo).
-bool encodePacket61ToWire29(Packet *packet, uint8_t &outId29, std::vector<uint8_t> &outPayload29);
+// Items the server version (targetProto) does not have go out as an empty slot.
+bool encodePacket61ToWire29(Packet *packet, uint8_t &outId29, std::vector<uint8_t> &outPayload29,
+                            int targetProto);
 
 // Convenience overload writing `[id29][payload29]` into a single byte vector.
-bool encodePacket61ToWire29Bytes(Packet *packet, std::vector<uint8_t> &outWire29);
+bool encodePacket61ToWire29Bytes(Packet *packet, std::vector<uint8_t> &outWire29, int targetProto);
 
 } // namespace protocol

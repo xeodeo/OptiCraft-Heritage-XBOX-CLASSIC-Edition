@@ -731,6 +731,7 @@ uint8_t mapBiomeRaw(int32_t b)
 
 bool (*g_nativeBlockExists)(int blockId) = nullptr;
 uint16_t (*g_remapNativePacked)(uint16_t packed) = nullptr;
+int (*g_nativeStairItemBlock)(int itemId, int damage) = nullptr;
 
 namespace
 {
@@ -759,6 +760,30 @@ MappedBlock nfOr(uint16_t nfId, uint8_t nfMeta, uint16_t fbId, uint8_t fbMeta)
 // so a 1.2.5 engine keeps its legacy mapping automatically.
 MappedBlock mapPreFlatteningBlock152(uint16_t srcId, uint8_t m)
 {
+	// 1.7.10 engine (Block 175 registered): these are its own blocks with the server's ids and
+	// metadata, so they pass through. The stand-ins below stay for the older engines.
+	if (g_nativeBlockExists != nullptr && g_nativeBlockExists(175))
+	{
+		switch (srcId)
+		{
+		case 6: // saplings: acacia/dark oak (4/5), growth bit 8
+			return {6, static_cast<uint8_t>((m & 7) > 5 ? (m & 8) : m)};
+		case 38: // the nine red flowers
+			return {38, static_cast<uint8_t>(m > 8 ? 0 : m)};
+		case 125: case 126: // wooden slabs: acacia/dark oak (4/5), top-half bit 8
+			return {srcId, static_cast<uint8_t>((m & 7) > 5 ? (m & 8) : m)};
+		case 160: // stained glass pane, colour
+		case 161: // acacia/dark oak leaves, decay bits 4/8
+		case 162: // acacia/dark oak log, axis bits 4/8
+			return {srcId, m};
+		case 174: // packed ice
+			return {174, 0};
+		case 175: // double plant: type below, bit 8 = top half
+			return {175, m};
+		default:
+			break;
+		}
+	}
 	switch (srcId)
 	{
 	case 1: // stone + granite/diorite/andesite (1.8+)
@@ -1047,7 +1072,9 @@ MappedItem mapPreFlatteningItemToNative(int16_t srcId, int16_t srcDamage, bool (
 		return (nativeExists == nullptr || nativeExists(355)) ? MappedItem{355, 0} : MappedItem{-1, 0};
 	// 1.5.2 engine: map block-items (1..255) onto native 1.5.2 + NewFeatures items (concrete,
 	// terracotta, stained glass, prismarine, sea lantern, granite/diorite/andesite, woods, etc.).
-	if (srcId > 0 && srcId < 256 && g_nativeBlockExists != nullptr && g_nativeBlockExists(158))
+	// Not the lever: the block rule reads metadata 0 as "on the ceiling" and gave the item damage 5,
+	// so it did not stack with, or match, the server's.
+	if (srcId > 0 && srcId < 256 && srcId != 69 && g_nativeBlockExists != nullptr && g_nativeBlockExists(158))
 	{
 		const MappedBlock mb = mapPreFlatteningBlock152(static_cast<uint16_t>(srcId),
 		                                                static_cast<uint8_t>(srcDamage & 0xF));
@@ -1060,6 +1087,7 @@ MappedItem mapPreFlatteningItemToNative(int16_t srcId, int16_t srcDamage, bool (
 	if (nativeExists != nullptr &&
 	    ((srcId >= 123 && srcId <= 158) || (srcId >= 256 && srcId <= 409) ||
 	     (srcId >= 417 && srcId <= 421) || // 1.6.4: horse armor, lead, name tag (same ids)
+	     srcId == 422 ||                   // 1.7.10: command block minecart
 	     (srcId >= 512 && srcId <= 923) || (srcId >= 2256 && srcId <= 2267)) &&
 	    nativeExists(srcId))
 		return {srcId, srcDamage};
@@ -1127,6 +1155,10 @@ MappedItem mapNativeItemToPreFlattening(int16_t nativeId, int16_t nativeDamage, 
 		if (nativeId == 885) return (targetProtocol >= 210) ? MappedItem{213, 0} : MappedItem{87, 0}; // magma_block
 		return {1, 0};
 	}
+	// Our spawner minecart (no vanilla item) took id 423 in the 1.7.10 build, and 1.8+ servers
+	// have raw mutton there. A plain minecart is the closest thing the server knows.
+	if (nativeId == 423)
+		return {328, 0};
 	// Preserve native 1.5.2 block-items (123..158), items (386..409) and discs (2256..2267)
 	// directly when sending back to 1.5.2..1.12.2 servers (1:1 vanilla ID match).
 	if ((nativeId >= 123 && nativeId <= 158) ||
@@ -1159,6 +1191,14 @@ MappedItem mapNativeItemToPreFlattening(int16_t nativeId, int16_t nativeDamage, 
 
 uint8_t mapBiomeTo125(int32_t srcBiome)
 {
+	// The 1.7.10 engine registers every Java 1.7 biome with its own id (BiomeGenBase.cpp), so
+	// grass, foliage and water colours and the rain/snow come out as on the server. Newer ids
+	// (127 void) still go through the table.
+	if (g_nativeBlockExists != nullptr && g_nativeBlockExists(175) &&
+	    ((srcBiome >= 0 && srcBiome <= 39) || (srcBiome >= 129 && srcBiome <= 134) ||
+	     srcBiome == 140 || srcBiome == 149 || srcBiome == 151 ||
+	     (srcBiome >= 155 && srcBiome <= 158) || (srcBiome >= 160 && srcBiome <= 167)))
+		return static_cast<uint8_t>(srcBiome);
 	return mapBiomeRaw(srcBiome);
 }
 
