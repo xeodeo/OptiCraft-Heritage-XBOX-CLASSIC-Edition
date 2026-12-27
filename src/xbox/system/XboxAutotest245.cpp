@@ -107,13 +107,22 @@ void watchHand(Minecraft *mc)
 {
     static int s_last = -1;
     int items = 0;
+    std::string list;
     for (Entity *entity : mc->theWorld->loadedEntityList)
         if (EntityItem *item = dynamic_cast<EntityItem *>(entity))
-            items += item->getEntityItem() != nullptr ? item->getEntityItem()->stackSize : 0;
+        {
+            ItemStack *stack = item->getEntityItem();
+            items += stack != nullptr ? stack->stackSize : 0;
+            char text[64];
+            std::snprintf(text, sizeof(text), " %d:%dx%d@%.0f,%.0f,%.0f", static_cast<int>(item->entityId), stack != nullptr ? static_cast<int>(stack->itemID) : 0,
+                          stack != nullptr ? static_cast<int>(stack->stackSize) : 0, item->posX, item->posY, item->posZ);
+            if (list.size() < 160)
+                list += text;
+        }
     ItemStack *held = mc->thePlayer->inventory->getCurrentItem();
     const int now = (held != nullptr ? held->stackSize : 0) * 1000 + items;
     if (now != s_last)
-        MC_LOG_INFO("sesion245", "hand=%d ground=%d\n", now / 1000, items);
+        MC_LOG_INFO("sesion245", "hand=%d ground=%d%s\n", now / 1000, items, list.c_str());
     s_last = now;
 }
 
