@@ -749,7 +749,8 @@ void EntityRenderer::updateRenderer()
             {
                 // Above the trees, looking west at a low sun: glow, rays and lens spots.
                 w->setWorldTime(11700);
-                mc->gameSettings->shaders = step == 7;
+                mc->gameSettings->shaders = true;
+                SunGlare::testNoSpots = step == 6;
                 // Pans slowly across the sun, so the rays and the spots can be seen moving.
                 mc->thePlayer->prevRotationYaw = mc->thePlayer->rotationYaw;
                 mc->thePlayer->rotationYaw = 90.0f + 24.0f * MathHelper::sin(rendererUpdateCount * 0.035f);
@@ -1688,10 +1689,13 @@ void EntityRenderer::updateCameraAndRender(float partialTicks)
                 RenderBlocks::waveTags = sway;
                 mc->renderGlobal->loadRenderers();
             }
-            // Turns: 0.4 and 0.65 a second. 2000 ticks are whole turns of both, so the wrap is unseen.
+            // Turns: 0.17 and 0.26 a second, the pace of the slow sway in Complementary; 0.4 and 0.65
+            // looked nervous. A gust makes it stronger and weaker. 2000 ticks are whole turns of the
+            // three, so the wrap is unseen.
             const float ticks = static_cast<float>(rendererUpdateCount % 2000) + partialTicks;
-            renderSetWave(sway, ticks * 0.02f, ticks * 0.0325f,
-                          sway ? 1.0f + 0.8f * mc->theWorld->getRainStrength(partialTicks) : 1.0f);
+            const float gust = 1.0f + 0.25f * MathHelper::sin(ticks * 0.0035f * 6.2831853f);
+            renderSetWave(sway, ticks * 0.0085f, ticks * 0.013f,
+                          sway ? gust * (1.0f + 0.6f * mc->theWorld->getRainStrength(partialTicks)) : 1.0f);
             if (sway)
             {
                 // Same path as the sun quad of RenderGlobal.renderSky: rises at +x, sets at -x. The

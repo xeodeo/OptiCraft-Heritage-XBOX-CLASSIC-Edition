@@ -51,19 +51,55 @@ void fan(float x, float y, float radius, int sides, float r, float g, float b, f
     t.draw();
 }
 
-void skyFan(float y, float radius, float r, float g, float b, float alpha)
+// Glow with a curved fall-off, (1 - d)^2 in three rings. A single fan fades in a straight line, which
+// the eye reads as a disc with a rim. flat: on the sky plane at height y instead of the screen.
+void softGlow(float x, float y, float radius, int sides, float r, float g, float b, float alpha, bool flat)
 {
+    static const float kRing[4] = {0.0f, 0.22f, 0.52f, 1.0f};
     Tessellator &t = Tessellator::instance;
-    t.startDrawing(6);
-    t.setColorRGBA_F(r, g, b, alpha);
-    t.addVertex(0.0f, y, 0.0f);
-    t.setColorRGBA_F(r, g, b, 0.0f);
-    for (int i = 0; i <= 24; ++i)
-    {
-        const float a = kTurn * i / 24;
-        t.addVertex(MathHelper::cos(a) * radius, y, MathHelper::sin(a) * radius);
-    }
+    const auto point = [&](float a, float d) {
+        const float px = MathHelper::cos(a) * radius * d, py = MathHelper::sin(a) * radius * d;
+        t.setColorRGBA_F(r, g, b, alpha * (1.0f - d) * (1.0f - d));
+        if (flat)
+            t.addVertex(px, y, py);
+        else
+            t.addVertex(x + px, y + py, 0.0f);
+    };
+    t.startDrawing(7);
+    for (int ring = 0; ring < 3; ++ring)
+        for (int i = 0; i < sides; ++i)
+        {
+            const float a = -kTurn * i / sides, next = -kTurn * (i + 1) / sides;
+            point(a, kRing[ring]);
+            point(a, kRing[ring + 1]);
+            point(next, kRing[ring + 1]);
+            point(next, kRing[ring]);
+        }
     t.draw();
+}
+
+// One ray: bright along its middle line and nothing at both sides, fading out in a curve. A plain
+// triangle has hard edges and looks drawn with a ruler.
+void softRay(float x, float y, float angle, float length, float halfWidth, float r, float g, float b, float alpha)
+{
+    static const float kAlong[5] = {0.0f, 0.15f, 0.40f, 0.70f, 1.0f};
+    static const float kLight[5] = {0.0f, 1.0f, 0.55f, 0.18f, 0.0f}; // starts dark: the sun is already bright
+    static const float kWidth[5] = {0.5f, 1.0f, 0.9f, 0.6f, 0.2f};
+    Tessellator &t = Tessellator::instance;
+    const float ux = MathHelper::cos(angle), uy = MathHelper::sin(angle);
+    const auto point = [&](int i, float side) {
+        const float d = length * kAlong[i], s = halfWidth * kWidth[i] * side;
+        t.setColorRGBA_F(r, g, b, side == 0.0f ? alpha * kLight[i] : 0.0f);
+        t.addVertex(x + ux * d - uy * s, y + uy * d + ux * s, 0.0f);
+    };
+    for (int i = 0; i < 4; ++i)
+        for (float side = -1.0f; side <= 1.0f; side += 2.0f)
+        {
+            point(i, 0.0f);
+            point(i + 1, 0.0f);
+            point(i + 1, side);
+            point(i, side);
+        }
 }
 
 // How much of the sun gets past the blocks near the camera, 0..1. One ray a frame, turning through
@@ -104,6 +140,9 @@ float sunVisibility(World *world, double x, double y, double z, const float *dir
 
 namespace SunGlare
 {
+#if XBOX_AUTOPILOT
+bool testNoSpots = false;
+#endif
 
 void renderHalo(float celestialAngle, float clearSky)
 {
@@ -120,11 +159,12 @@ void renderHalo(float celestialAngle, float clearSky)
         sunColour(height, r, g, b);
         const float low = clamp01(1.0f - height / 0.45f);
         const float power = clamp01((height + 0.2f) * 5.0f) * clearSky;
-        skyFan(100.0f, 150.0f, r, g, b, (0.12f + 0.38f * low) * power);
-        skyFan(100.0f, 55.0f, r, g, b, (0.25f + 0.40f * low) * power);
+        // Small and faint at noon, wide at sunset, where the sky itself is coloured.
+        softGlow(0.0f, 100.0f, 90.0f + 70.0f * low, 24, r, g, b, (0.16f + 0.40f * low) * power, true);
+        softGlow(0.0f, 100.0f, 42.0f, 20, r, g, b, (0.24f + 0.28f * low) * power, true);
     }
     if (height < 0.2f)
-        skyFan(-100.0f, 60.0f, 0.55f, 0.68f, 1.0f, 0.30f * clamp01((0.2f - height) * 5.0f) * clearSky);
+        softGlow(0.0f, -100.0f, 65.0f, 20, 0.55f, 0.68f, 1.0f, 0.34f * clamp01((0.2f - height) * 5.0f) * clearSky, true);
     renderEnable(RenderCapability::CullFace);
     renderEnable(RenderCapability::Texture2D);
     renderShadeModel(RenderShadeModel::Flat);
@@ -189,38 +229,48 @@ void renderScreen(Minecraft *mc, float partialTicks, float fovDegrees)
     renderEnable(RenderCapability::Blend);
     renderShadeModel(RenderShadeModel::Smooth);
 
+    // How far the sun is from the middle of the picture, in picture heights. Straight ahead everything
+    // calms down, as if the eye adapted; the flare belongs to a sun at the side. BSL and Complementary
+    // do the same (falloffIn / falloffOut).
+    const float offX = (x - w * 0.5f) / h, offY = (y - h * 0.5f) / h;
+    const float off = std::sqrt(offX * offX + offY * offY);
+    const float aside = clamp01(off * 3.0f);
+    const float calm = 0.45f + 0.55f * aside * aside * (3.0f - 2.0f * aside);
+
     // Glow over whatever stands in front of the sky: mixed, like the halo, so it tints and never burns.
     renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
-    fan(x, y, h * 0.80f, 24, r, g, b, 0.34f * strength);
+    softGlow(x, y, h * 0.70f, 24, r, g, b, 0.30f * calm * strength, false);
     renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::One);
-    fan(x, y, h * 0.15f, 16, 1.0f, 0.5f + 0.5f * g, 0.4f + 0.6f * b, 0.40f * strength);
+    softGlow(x, y, h * 0.16f, 16, 1.0f, 0.5f + 0.5f * g, 0.4f + 0.6f * b, 0.26f * calm * strength, false);
 
-    // Rays: a few thin triangles from the sun, long and short, turning slowly with the camera. Few and
-    // faint on purpose: with 14 it looked like a drawn star.
+    // Rays: few, long and short, turning slowly with the camera. With 14 it looked like a drawn star.
     Tessellator &t = Tessellator::instance;
     const float spin = yaw * 0.35f + pitch * 0.2f;
-    t.startDrawing(4);
+    t.startDrawing(7);
     for (int i = 0; i < 6; ++i)
     {
+        const bool longRay = i % 2 == 0;
         const float a = spin + kTurn * i / 6;
-        const float length = h * (i % 2 == 0 ? 0.50f : 0.30f) * (0.85f + 0.15f * MathHelper::sin(a * 3.0f + yaw * 2.0f));
-        const float half = i % 2 == 0 ? 0.022f : 0.032f;
-        t.setColorRGBA_F(r, g, b, 0.17f * strength);
-        t.addVertex(x, y, 0.0f);
-        t.setColorRGBA_F(r, g, b, 0.0f);
-        t.addVertex(x + MathHelper::cos(a - half) * length, y + MathHelper::sin(a - half) * length, 0.0f);
-        t.addVertex(x + MathHelper::cos(a + half) * length, y + MathHelper::sin(a + half) * length, 0.0f);
+        const float length = h * (longRay ? 0.52f : 0.32f) * (0.85f + 0.15f * MathHelper::sin(a * 3.0f + yaw * 2.0f));
+        softRay(x, y, a, length, h * (longRay ? 0.020f : 0.026f), r, g, b, 0.20f * calm * strength);
     }
     t.draw();
 
-    // Lens spots on the line from the sun through the middle of the picture.
+    // Lens spots on the line from the sun through the middle of the picture, a little
+    // fainter when looking straight at it.
+    float lens = strength * (0.65f + 0.35f * aside * aside);
+#if XBOX_AUTOPILOT
+    if (testNoSpots)
+        lens = 0.0f;
+#endif
     struct Spot { float along, radius, r, g, b, alpha; };
     static const Spot kSpots[] = {
         {0.55f, 0.045f, 1.0f, 0.75f, 0.35f, 0.22f}, {0.85f, 0.025f, 0.6f, 1.0f, 0.6f, 0.20f},
         {1.25f, 0.075f, 0.45f, 0.75f, 1.0f, 0.16f}, {1.60f, 0.035f, 1.0f, 0.55f, 0.75f, 0.20f},
         {1.95f, 0.120f, 0.55f, 0.65f, 1.0f, 0.12f}};
-    for (const Spot &s : kSpots)
-        fan(x + (w * 0.5f - x) * s.along, y + (h * 0.5f - y) * s.along, h * s.radius, 8, s.r, s.g, s.b, s.alpha * strength);
+    if (lens > 0.02f)
+        for (const Spot &s : kSpots)
+            fan(x + (w * 0.5f - x) * s.along, y + (h * 0.5f - y) * s.along, h * s.radius, 12, s.r, s.g, s.b, s.alpha * 0.8f * lens);
 
     renderShadeModel(RenderShadeModel::Flat);
     renderBlendFunc(RenderBlendFactor::SrcAlpha, RenderBlendFactor::OneMinusSrcAlpha);
