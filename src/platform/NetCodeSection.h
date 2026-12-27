@@ -31,6 +31,10 @@ bool tryAddRef();
 void dropBootReference();
 // Current reference count, for test logs.
 int refCount();
+#if XBOX_AUTOPILOT
+// Test builds: fill memory before the next loads so XLoadSection really fails.
+void setTestHog(bool on);
+#endif
 #else
 inline bool acquire() { return true; }
 inline void release() {}

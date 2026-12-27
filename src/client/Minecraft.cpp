@@ -2091,6 +2091,14 @@ void Minecraft::runTick()
                 }
                 ++s_seqRound;
                 seqLog("menu");
+                // The server list only runs in round 1 (buzon 244: pings left
+                // running while the rounds after it play).
+                if (s_seqListTicks <= 0 || s_seqRound > 1)
+                {
+                    seqNext(s_seqWorldTicks > 0 ? SEQ_MENU2 : SEQ_MENU3);
+                    s_seqTicks = 1000; // already waited at this menu
+                    break;
+                }
                 displayGuiScreen(new GuiMultiplayer(new GuiMainMenu()));
                 seqNext(SEQ_LIST);
             }
@@ -2102,7 +2110,7 @@ void Minecraft::runTick()
             {
                 seqLog("list-leave");
                 displayGuiScreen(new GuiMainMenu());
-                seqNext(SEQ_MENU2);
+                seqNext(s_seqWorldTicks > 0 ? SEQ_MENU2 : SEQ_MENU3);
             }
             break;
         case SEQ_MENU2:
@@ -2135,8 +2143,28 @@ void Minecraft::runTick()
             {
                 const AutoSeqTarget &t = s_seqTargets[s_seqRound - 1];
                 seqLog("menu-after-world");
-                MC_LOG_INFO("memory", "autoseq round=%d connect %s:%d v%d\n", s_seqRound, t.host, t.port, t.version);
-                displayGuiScreen(new GuiConnecting(this, t.host, t.port, t.version));
+                if (std::strcmp(t.host, "local") == 0)
+                {
+                    // "local" target: a single-player world instead of a server.
+                    Random random;
+                    char folder[32];
+                    std::snprintf(folder, sizeof(folder), "seq%08x", static_cast<unsigned>(random.nextInt()));
+                    delete playerController;
+                    playerController = new PlayerControllerCreative(this);
+                    WorldSettings settings(20261008LL + s_seqRound, 1, true, false, WorldType::DEFAULT, 0);
+                    startWorld(folder, folder, &settings);
+                    displayGuiScreen(nullptr);
+                    seqNext(SEQ_SERVER);
+                    break;
+                }
+                // "hog" target: connect to the xemu host (10.0.2.2) with memory
+                // filled right before XLoadSection, so the real load fails.
+                const bool hog = std::strcmp(t.host, "hog") == 0;
+                const char *host = hog ? "10.0.2.2" : t.host;
+                NetCodeSection::setTestHog(hog);
+                MC_LOG_INFO("memory", "autoseq round=%d connect %s:%d v%d%s\n", s_seqRound, host, t.port, t.version,
+                            hog ? " (memory filled before load)" : "");
+                displayGuiScreen(new GuiConnecting(this, host, t.port, t.version));
                 seqNext(SEQ_SERVER);
             }
             break;
@@ -2145,14 +2173,17 @@ void Minecraft::runTick()
             static int s_inGameTicks = 0;
             if (s_seqTicks == 1)
                 s_inGameTicks = 0;
-            if (theWorld != nullptr && isMultiplayerWorld())
+            if (theWorld != nullptr)
             {
                 if (++s_inGameTicks == 100)
-                    seqLog("server-ingame");
+                    seqLog(isMultiplayerWorld() ? "server-ingame" : "local-ingame");
                 if (s_inGameTicks >= s_seqServerTicks)
                 {
-                    seqLog("server-leave");
-                    theWorld->sendQuittingDisconnectingPacket();
+                    seqLog(isMultiplayerWorld() ? "server-leave" : "local-leave");
+                    if (isMultiplayerWorld())
+                        theWorld->sendQuittingDisconnectingPacket();
+                    else
+                        statFileWriter->readStat(StatList::leaveGameStat, 1);
                     changeWorld1(nullptr);
                     displayGuiScreen(new GuiMainMenu());
                     seqNext(SEQ_MENU);
@@ -2161,6 +2192,7 @@ void Minecraft::runTick()
             else if (theWorld == nullptr && dynamic_cast<GuiConnecting *>(currentScreen) == nullptr && s_seqTicks > 20)
             {
                 // Connection failed or was dropped: GuiConnectFailed or similar.
+                NetCodeSection::setTestHog(false);
                 seqLog("connect-failed");
                 displayGuiScreen(new GuiMainMenu());
                 seqNext(SEQ_MENU);

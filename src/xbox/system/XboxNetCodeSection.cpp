@@ -35,6 +35,31 @@ bool s_bootDropped = false;
 // check the error paths; D:\keepsection.txt keeps the section resident, to
 // measure free memory without the change in the same build.
 bool s_failLoads = false;
+// D:\hogsection.txt: fill free memory right before XLoadSection so the real
+// call runs out of memory, then give the memory back.
+bool s_hogBeforeLoad = false;
+
+void *hogMemory(void **blocks, int maxBlocks, int &count)
+{
+    count = 0;
+    // 64 KB blocks until less than 128 KB is left (the section needs ~400 KB).
+    while (count < maxBlocks && platformHeapFreeKb() > 128)
+    {
+        void *b = VirtualAlloc(nullptr, 64 * 1024, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+        if (b == nullptr)
+            break;
+        blocks[count++] = b;
+    }
+    // Then 4 KB pages, so even page-sized leftovers are gone.
+    while (count < maxBlocks && platformHeapFreeKb() > 128)
+    {
+        void *b = VirtualAlloc(nullptr, 4096, MEM_COMMIT | MEM_RESERVE, PAGE_READWRITE);
+        if (b == nullptr)
+            break;
+        blocks[count++] = b;
+    }
+    return nullptr;
+}
 #endif
 
 struct Lock
@@ -57,9 +82,25 @@ bool acquire()
             MC_LOG_ERROR("memory", "network code section load refused (test), free=%ldKB\n", platformHeapFreeKb());
             return false;
         }
-#endif
+        void *hog[1024];
+        int hogCount = 0;
+        if (s_hogBeforeLoad)
+        {
+            hogMemory(hog, 1024, hogCount);
+            MC_LOG_INFO("memory", "network code section: memory filled for the test (%d blocks), free=%ldKB\n",
+                        hogCount, platformHeapFreeKb());
+        }
+        void *loaded = XLoadSection(kSection);
+        const DWORD loadError = GetLastError();
+        for (int i = 0; i < hogCount; ++i)
+            VirtualFree(hog[i], 0, MEM_RELEASE);
+        if (loaded == nullptr)
+        {
+            SetLastError(loadError);
+#else
         if (XLoadSection(kSection) == nullptr)
         {
+#endif
             MC_LOG_ERROR("memory", "network code section %s failed to load (error %lu, free=%ldKB)\n",
                          kSection, (unsigned long)GetLastError(), platformHeapFreeKb());
             return false;
@@ -105,6 +146,11 @@ void dropBootReference()
         std::fclose(f);
         s_failLoads = true;
     }
+    if (FILE *f = std::fopen("D:\\hogsection.txt", "r"))
+    {
+        std::fclose(f);
+        s_hogBeforeLoad = true;
+    }
     if (FILE *f = std::fopen("D:\\keepsection.txt", "r"))
     {
         std::fclose(f);
@@ -115,6 +161,14 @@ void dropBootReference()
     MC_LOG_INFO("memory", "network code section: dropping launch reference, free=%ldKB\n", platformHeapFreeKb());
     release();
 }
+
+#if XBOX_AUTOPILOT
+void setTestHog(bool on)
+{
+    Lock lock;
+    s_hogBeforeLoad = on;
+}
+#endif
 
 int refCount()
 {
