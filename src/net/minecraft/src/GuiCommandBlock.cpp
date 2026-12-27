@@ -9,8 +9,11 @@
 #include "GuiButton.h"
 #include "GuiTextField.h"
 #include "Minecraft.h"
+#include "NetClientHandler.h"
 #include "StatCollector.h"
 #include "TileEntityCommandBlock.h"
+#include "java/String.h"
+#include "protocol/java17/Data17.h"
 #include "pc/lwjgl/Keyboard.h"
 
 namespace
@@ -74,8 +77,16 @@ void GuiCommandBlock::initGui()
 	commandTextField = new GuiTextField(this, fontRenderer, fieldX, fieldY, fieldW, 20,
 	                                    commandBlock != nullptr ? commandBlock->getCommand()
 	                                    : commandCart != nullptr ? commandCart->getCommand() : std::string());
-	commandTextField->setMaxStringLength(256);
+	commandTextField->setMaxStringLength(mc->getJava17Connection() != nullptr ? 32767 : 256);
+	updateDone();
 	commandTextField->setFocused(true);
+}
+
+// Java 1.7.10: an empty command cannot be sent.
+void GuiCommandBlock::updateDone()
+{
+	if (doneBtn != nullptr && mc->getJava17Connection() != nullptr)
+		doneBtn->enabled = !String::trimJava(commandTextField->getText()).empty();
 }
 
 void GuiCommandBlock::onGuiClosed()
@@ -88,7 +99,10 @@ void GuiCommandBlock::onGuiClosed()
 void GuiCommandBlock::updateScreen()
 {
 	if (commandTextField != nullptr)
+	{
 		commandTextField->updateCursorCounter();
+		updateDone(); // the on-screen keyboard writes without keyTyped
+	}
 }
 
 void GuiCommandBlock::actionPerformed(GuiButton *button)
@@ -102,6 +116,17 @@ void GuiCommandBlock::actionPerformed(GuiButton *button)
 	}
 	else if (button->id == 0)
 	{
+		if (NetClientHandler *net = mc->getJava17Connection())
+		{
+			// The server stores it and sends the block or the cart back; nothing changes here.
+			const std::string command = commandTextField->getText();
+			if (commandBlock != nullptr)
+				protocol::java17::sendCommand(*net, 0, commandBlock->xCoord, commandBlock->yCoord, commandBlock->zCoord, command);
+			else if (commandCart != nullptr)
+				protocol::java17::sendCommand(*net, 1, commandCart->entityId, 0, 0, command);
+			mc->displayGuiScreen(nullptr);
+			return;
+		}
 		if (commandBlock != nullptr && commandTextField != nullptr)
 		{
 			commandBlock->setCommand(commandTextField->getText());

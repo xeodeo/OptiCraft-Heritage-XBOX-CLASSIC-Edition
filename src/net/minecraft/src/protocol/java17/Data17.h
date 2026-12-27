@@ -15,6 +15,7 @@
 #include "protocol/WireCodec.h"
 
 class ItemStack;
+class NetClientHandler;
 class Packet;
 
 namespace protocol
@@ -42,6 +43,12 @@ ItemStack *readStack(ByteCursor &c);
 // slot: its server would build an ItemStack without an item and drop the player.
 void writeStack(ByteWriter &w, ItemStack *stack);
 bool hasItem1710(int id);
+
+// C17PacketCustomPayload of the screens that send one. False, with the reason in the log, when
+// it does not fit: Java catches that in the screen and stays connected too.
+bool sendBook(NetClientHandler &net, ItemStack *book, bool sign);
+// kind 0: command block at x, y, z. kind 1: minecart, its entity id in x.
+bool sendCommand(NetClientHandler &net, int kind, int x, int y, int z, const std::string &command);
 
 // DataWatcher.readWatchedListFromPacketBuffer, rewritten as the Java 1.6.4 list the Packet
 // classes read: the only difference is how strings travel. Terminator included.

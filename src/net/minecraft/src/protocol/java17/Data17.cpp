@@ -3,8 +3,11 @@
 #include "CompressedStreamTools.h"
 #include "ItemStack.h"
 #include "NBTTagCompound.h"
+#include "NetClientHandler.h"
 #include "Packet.h"
+#include "Packet250CustomPayload.h"
 #include "java/String.h"
+#include "platform/Log.h"
 
 #include <memory>
 #include <stdexcept>
@@ -115,6 +118,56 @@ void writeStack(ByteWriter &w, ItemStack *stack)
 		throw std::runtime_error("NBT payload is outside protocol limits");
 	w.i16(static_cast<int16_t>(gz.size()));
 	w.bytes(reinterpret_cast<const uint8_t *>(gz.data()), gz.size());
+}
+
+static bool sendPayload(NetClientHandler &net, const char *channel, const ByteWriter &w)
+{
+	if (w.buf.size() >= 32767)
+	{
+		MC_LOG_WARN("net.java17", "%s not sent: %u bytes\n", channel, static_cast<unsigned>(w.buf.size()));
+		return false;
+	}
+	const byte_t *data = reinterpret_cast<const byte_t *>(w.buf.data());
+	net.addToSendQueue(Packet250CustomPayload::make(channel, std::vector<byte_t>(data, data + w.buf.size())));
+	return true;
+}
+
+bool sendBook(NetClientHandler &net, ItemStack *book, bool sign)
+{
+	const char *channel = sign ? "MC|BSign" : "MC|BEdit";
+	try
+	{
+		ByteWriter w;
+		writeStack(w, book);
+		return sendPayload(net, channel, w);
+	}
+	catch (const std::exception &e)
+	{
+		MC_LOG_WARN("net.java17", "%s not sent: %s\n", channel, e.what());
+		return false;
+	}
+}
+
+bool sendCommand(NetClientHandler &net, int kind, int x, int y, int z, const std::string &command)
+{
+	try
+	{
+		ByteWriter w;
+		w.i8(static_cast<int8_t>(kind));
+		w.i32(x);
+		if (kind == 0)
+		{
+			w.i32(y);
+			w.i32(z);
+		}
+		writeString(w, command);
+		return sendPayload(net, "MC|AdvCdm", w);
+	}
+	catch (const std::exception &e)
+	{
+		MC_LOG_WARN("net.java17", "MC|AdvCdm not sent: %s\n", e.what());
+		return false;
+	}
 }
 
 void appendMetadata78(ByteCursor &c, ByteWriter &out)

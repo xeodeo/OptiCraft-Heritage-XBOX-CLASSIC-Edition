@@ -26,6 +26,7 @@ protected:
 	void mouseClicked(int_t mouseX, int_t mouseY, int_t button) override;
 
 private:
+	void updateDone();
 	GuiTextField *commandTextField;
 	TileEntityCommandBlock *commandBlock;
 	class EntityMinecartCommandBlock *commandCart = nullptr;
