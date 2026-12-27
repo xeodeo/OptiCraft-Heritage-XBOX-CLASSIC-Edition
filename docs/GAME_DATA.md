@@ -52,6 +52,22 @@ In the commands below `<M>` is `mcp-diff` and `<A>` is the launcher's `assets` f
 The folder with `assets/` and `resources/` of the 1.2.5 game: textures, sounds, music and languages, plus this project's
 console menus, button icons and skins. It is what the README calls "game data", in `data/`.
 
+Make it from your own official files with one command:
+
+```text
+python -I scripts/build_base_data.py --jar <M>/v125/jars/minecraft.jar --assets <A> --out data
+```
+
+`--jar` is the 1.2.5 client jar, wherever you have it. The script checks it and every sound against Mojang's SHA-1, and
+then adds the art made for this project, from `resources/base_extras/`. The steps for 1.5.2, 1.6.4 and 1.7.10 work on top
+of this folder.
+
+It does not have what is not ours to share: the console edition art (skins, panoramas, tutorial world, some menu icons
+and sounds) and OptiFine's `ctm.png`. This reduced data has been compared file by file with ours, but not yet
+played on a console. The Nether sounds come from step 3 of the 1.5.2 section.
+
+More about this folder:
+
 - If you have an `assets.pak` of a 1.2.5 build, this opens it: `python scripts/unpack_pak.py assets.pak data`
 - The Xbox button icons are built with `scripts/xbox/make_button_atlas.py`, and the crafting menu ones with
   `scripts/xbox/make_crafting_icons.py`.
