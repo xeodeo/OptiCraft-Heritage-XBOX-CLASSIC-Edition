@@ -102,6 +102,18 @@ private:
 
 } // namespace
 
+namespace
+{
+// Java's per-id byte counters have 256 entries because an id was one byte on the wire.
+// Packet classes registered above 255 (the 1.7.10-only ones) have no slot: skip them
+// instead of writing past the table.
+void addPacketBytes(int_t (&table)[256], int_t id, int_t bytes)
+{
+	if (id >= 0 && id < 256)
+		table[id] += bytes;
+}
+} // namespace
+
 int_t NetworkManager::field_28145_d[256];
 int_t NetworkManager::field_28144_e[256];
 std::atomic<int_t> NetworkManager::numReadThreads{0};
@@ -438,7 +450,7 @@ bool NetworkManager::sendPacket()
 				nativeOutputEncrypted_.store(true, std::memory_order_release);
 				MC_LOG_INFO("proto", "native %d output encryption enabled\n", static_cast<int>(Packet::wireProtocol()));
 			}
-			field_28144_e[sentId] += packet->getPacketSize() + 1;
+			addPacketBytes(field_28144_e, sentId, packet->getPacketSize() + 1);
 			flag = true;
 		}
 
@@ -471,7 +483,7 @@ bool NetworkManager::sendPacket()
 				Packet::writePacket(packet1.get(), writeOs);
 			if (!customTransport && !writeOs.good())
 				throw std::runtime_error("Failed to write chunk packet");
-			field_28144_e[packet1->getPacketId()] += packet1->getPacketSize() + 1;
+			addPacketBytes(field_28144_e, packet1->getPacketId(), packet1->getPacketSize() + 1);
 			field_20100_w = 0;
 			flag = true;
 		}
@@ -592,7 +604,7 @@ bool NetworkManager::readPacket()
 			if (packetBytesSigned <= 0)
 				throw std::runtime_error("Invalid incoming packet size");
 			const std::size_t packetBytes = static_cast<std::size_t>(packetBytesSigned);
-			field_28145_d[packet->getPacketId()] += packetBytesSigned;
+			addPacketBytes(field_28145_d, packet->getPacketId(), packetBytesSigned);
 #if PLATFORM_PS2
 			if (packet->getPacketId() >= 20 && packet->getPacketId() <= 42)
 				receivedEntityPackets.fetch_add(1, std::memory_order_relaxed);
