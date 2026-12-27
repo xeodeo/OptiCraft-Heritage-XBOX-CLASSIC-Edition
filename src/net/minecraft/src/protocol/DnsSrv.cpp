@@ -29,6 +29,13 @@
 #include <unistd.h>
 #endif
 #endif
+#include "platform/NetCodeSection.h"
+#if PLATFORM_XBOX
+// Code from here on goes to the OCPROTO section, freed outside multiplayer
+// (platform/NetCodeSection.h, buzon 244). After the includes on purpose: inline
+// functions of shared headers must stay in .text.
+#pragma code_seg("OCPROTO")
+#endif
 
 namespace protocol
 {

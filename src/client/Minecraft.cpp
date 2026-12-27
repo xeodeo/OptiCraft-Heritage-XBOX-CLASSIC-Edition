@@ -25,6 +25,7 @@
 #include "platform/Diagnostics.h"
 #include "platform/Profiler.h"
 #include "platform/WorldLoadTrace.h"
+#include "platform/NetCodeSection.h"
 #include "client/ClientProfiler.h"
 #include "mods/ModManager.h"
 #include "net/minecraft/src/DynamicLights.h"
@@ -106,6 +107,8 @@ void xboxSoundMemoryPressure(bool low);  // platform/audio/SoundManager_XBOX.cpp
 #include "net/minecraft/src/StringTranslate.h"
 #include "net/minecraft/src/GuiContainerCreative.h"
 #include "net/minecraft/src/GuiMainMenu.h"
+#include "net/minecraft/src/GuiMultiplayer.h"
+#include "java/Random.h"
 #include "net/minecraft/src/VirtualKeyboard.h"
 #include "net/minecraft/src/GuiSleepMP.h"
 #include "net/minecraft/src/GuiUnused.h"
@@ -782,6 +785,10 @@ void Minecraft::startGame()
         displayGuiScreen(new GuiMainMenu());
     PLATFORM_BOOT_LOG(PLATFORM_BOOT_PREFIX " startGame end currentScreen=%p\n", (void*)currentScreen);
     platformMemoryCheckpoint("startGame end");
+    // Static constructors in the server-protocol code have run by now; drop the
+    // launch reference so its section leaves RAM until a server is used
+    // (platform/NetCodeSection.h, buzon 244).
+    NetCodeSection::dropBootReference();
 }
 
 // ─── loadScreen ──────────────────────────────────────────────────────────────
@@ -1989,6 +1996,30 @@ int g_autocycleLeft = 0;
 int g_autocycleWorldTicks = 0;
 int g_autocycleRound = 0;
 bool autotest243Tick(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
+
+// Autotest network sequence (buzon 244), D:\autoseq.txt:
+//   "rounds listSeconds worldSeconds serverSeconds" then one "host port version"
+//   line per round. Each round: menu -> server list (pings start) -> menu ->
+//   single-player world -> menu -> join that server -> menu, logging free
+//   memory and the OCPROTO reference count at every step, so the section is
+//   seen loading and freeing while ping threads outlive their screen.
+namespace
+{
+struct AutoSeqTarget
+{
+    char host[128];
+    int port;
+    int version;
+};
+enum AutoSeqPhase { SEQ_OFF, SEQ_MENU, SEQ_LIST, SEQ_MENU2, SEQ_WORLD, SEQ_MENU3, SEQ_SERVER, SEQ_DONE };
+AutoSeqPhase s_seqPhase = SEQ_OFF;
+int s_seqTicks = 0;
+int s_seqRound = 0;
+int s_seqRounds = 0;
+int s_seqListTicks = 0, s_seqWorldTicks = 0, s_seqServerTicks = 0;
+AutoSeqTarget s_seqTargets[8];
+bool s_seqRead = false;
+}
 #endif
 
 void Minecraft::runTick()
@@ -2017,6 +2048,139 @@ void Minecraft::runTick()
             changeWorld1(nullptr);
             displayGuiScreen(new GuiMainMenu());
             return;
+        }
+    }
+    if (!s_seqRead)
+    {
+        s_seqRead = true;
+        if (FILE *f = std::fopen("D:\\autoseq.txt", "r"))
+        {
+            int listSec = 0, worldSec = 0, serverSec = 0;
+            if (std::fscanf(f, "%d %d %d %d", &s_seqRounds, &listSec, &worldSec, &serverSec) == 4 &&
+                s_seqRounds > 0 && s_seqRounds <= 8)
+            {
+                for (int i = 0; i < s_seqRounds; ++i)
+                {
+                    s_seqTargets[i] = AutoSeqTarget{};
+                    if (std::fscanf(f, "%127s %d %d", s_seqTargets[i].host, &s_seqTargets[i].port,
+                                    &s_seqTargets[i].version) != 3)
+                        s_seqRounds = i;
+                }
+                s_seqListTicks = listSec * 20;
+                s_seqWorldTicks = worldSec * 20;
+                s_seqServerTicks = serverSec * 20;
+                s_seqPhase = s_seqRounds > 0 ? SEQ_MENU : SEQ_OFF;
+            }
+            std::fclose(f);
+        }
+    }
+    if (s_seqPhase != SEQ_OFF && s_seqPhase != SEQ_DONE)
+    {
+        ++s_seqTicks;
+        auto seqLog = [&](const char *step) {
+            MC_LOG_INFO("memory", "autoseq round=%d %s free=%ldKB netRefs=%d pings=%d\n", s_seqRound, step,
+                        platformHeapFreeKb(), NetCodeSection::refCount(), (int)GuiMultiplayer::getThreadsPending());
+        };
+        auto seqNext = [&](AutoSeqPhase next) { s_seqPhase = next; s_seqTicks = 0; };
+        const bool atMenu = theWorld == nullptr && dynamic_cast<GuiMainMenu *>(currentScreen) != nullptr;
+        switch (s_seqPhase)
+        {
+        case SEQ_MENU:
+            if (atMenu && s_seqTicks >= 300)
+            {
+                if (s_seqRound >= s_seqRounds)
+                {
+                    seqLog("end");
+                    seqNext(SEQ_DONE);
+                    break;
+                }
+                ++s_seqRound;
+                seqLog("menu");
+                displayGuiScreen(new GuiMultiplayer(new GuiMainMenu()));
+                seqNext(SEQ_LIST);
+            }
+            break;
+        case SEQ_LIST:
+            if (s_seqTicks == 100)
+                seqLog("list-open");
+            if (s_seqTicks >= s_seqListTicks)
+            {
+                seqLog("list-leave");
+                displayGuiScreen(new GuiMainMenu());
+                seqNext(SEQ_MENU2);
+            }
+            break;
+        case SEQ_MENU2:
+            if (atMenu && s_seqTicks >= 100)
+            {
+                seqLog("menu-after-list");
+                Random random;
+                char folder[32];
+                std::snprintf(folder, sizeof(folder), "seq%08x", static_cast<unsigned>(random.nextInt()));
+                delete playerController;
+                playerController = new PlayerControllerCreative(this);
+                WorldSettings settings(20261008LL + s_seqRound, 1, true, false, WorldType::DEFAULT, 0);
+                startWorld(folder, folder, &settings);
+                displayGuiScreen(nullptr);
+                seqNext(SEQ_WORLD);
+            }
+            break;
+        case SEQ_WORLD:
+            if (theWorld != nullptr && s_seqTicks >= s_seqWorldTicks)
+            {
+                seqLog("world");
+                statFileWriter->readStat(StatList::leaveGameStat, 1);
+                changeWorld1(nullptr);
+                displayGuiScreen(new GuiMainMenu());
+                seqNext(SEQ_MENU3);
+            }
+            break;
+        case SEQ_MENU3:
+            if (atMenu && s_seqTicks >= 300)
+            {
+                const AutoSeqTarget &t = s_seqTargets[s_seqRound - 1];
+                seqLog("menu-after-world");
+                MC_LOG_INFO("memory", "autoseq round=%d connect %s:%d v%d\n", s_seqRound, t.host, t.port, t.version);
+                displayGuiScreen(new GuiConnecting(this, t.host, t.port, t.version));
+                seqNext(SEQ_SERVER);
+            }
+            break;
+        case SEQ_SERVER:
+        {
+            static int s_inGameTicks = 0;
+            if (s_seqTicks == 1)
+                s_inGameTicks = 0;
+            if (theWorld != nullptr && isMultiplayerWorld())
+            {
+                if (++s_inGameTicks == 100)
+                    seqLog("server-ingame");
+                if (s_inGameTicks >= s_seqServerTicks)
+                {
+                    seqLog("server-leave");
+                    theWorld->sendQuittingDisconnectingPacket();
+                    changeWorld1(nullptr);
+                    displayGuiScreen(new GuiMainMenu());
+                    seqNext(SEQ_MENU);
+                }
+            }
+            else if (theWorld == nullptr && dynamic_cast<GuiConnecting *>(currentScreen) == nullptr && s_seqTicks > 20)
+            {
+                // Connection failed or was dropped: GuiConnectFailed or similar.
+                seqLog("connect-failed");
+                displayGuiScreen(new GuiMainMenu());
+                seqNext(SEQ_MENU);
+            }
+            else if (theWorld == nullptr && s_seqTicks >= 20 * 90)
+            {
+                // Still connecting after 90 s: leave like the Cancel button does.
+                seqLog("connect-timeout");
+                displayGuiScreen(new GuiMainMenu());
+                seqNext(SEQ_MENU);
+            }
+            break;
+        }
+        default:
+            break;
         }
     }
 #endif

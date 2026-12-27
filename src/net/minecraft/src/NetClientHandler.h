@@ -96,9 +96,16 @@ class ChunkCoordinates;
 class GuiPlayerInfo;
 
 #include "NetHandler.h"
+#include "platform/NetCodeSection.h"
 
 class NetClientHandler : public NetHandler
 {
+    // First member on purpose: built before the constructor body calls into the
+    // OCPROTO section (resetLocalOpLevel, NetworkManager and its adapters) and
+    // destroyed after the destructor has deleted the NetworkManager
+    // (platform/NetCodeSection.h, buzon 244).
+    NetCodeSection::Ref netCodeSection;
+
 public:
     NetClientHandler(Minecraft* minecraft, const std::string& host, int port, int protocolVersion = 61);
     ~NetClientHandler();

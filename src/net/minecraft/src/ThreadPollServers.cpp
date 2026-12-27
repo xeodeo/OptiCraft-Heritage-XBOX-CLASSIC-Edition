@@ -6,6 +6,7 @@
 #include "GuiMultiplayer.h"
 #include "ServerNBTStorage.h"
 #include "java/System.h"
+#include "platform/NetCodeSection.h"
 
 void ThreadPollServers::start(const std::shared_ptr<ServerNBTStorage> &server)
 {
@@ -26,6 +27,16 @@ void ThreadPollServers::run(std::shared_ptr<ServerNBTStorage> server)
         return;
     }
 
+    // pollServerUnified lives in the OCPROTO section (platform/NetCodeSection.h).
+    // Out of memory to load it: show the server as unreachable.
+    if (!NetCodeSection::acquire())
+    {
+        std::lock_guard<std::mutex> guard(server->stateMutex);
+        server->lag = -1;
+        server->motd = "\xC2\xA7" "4Can't reach server";
+        GuiMultiplayer::decrementThreadsPending();
+        return;
+    }
     try
     {
         const auto startTime = std::chrono::steady_clock::now();
@@ -78,5 +89,6 @@ void ThreadPollServers::run(std::shared_ptr<ServerNBTStorage> server)
 #endif
     }
 
+    NetCodeSection::release();
     GuiMultiplayer::decrementThreadsPending();
 }

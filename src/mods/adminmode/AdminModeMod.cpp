@@ -76,6 +76,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cstdio>
+#include "platform/NetCodeSection.h"
 #include <cstdlib>
 #include <cstring>
 
@@ -213,7 +214,13 @@ bool isServerHorse(const Entity *e)
     if (e != nullptr && IHorse::from(const_cast<Entity *>(e)) != nullptr)
         return true;
 #if ADMIN_HAS_OP_LEVEL
-    return e != nullptr && translator340::horseKindOf(e->entityId) != 0;
+    // horseKindOf is in the OCPROTO section: only ask while a server
+    // connection keeps it loaded; in single player there are no server horses.
+    if (e == nullptr || !NetCodeSection::tryAddRef())
+        return false;
+    const bool horse = translator340::horseKindOf(e->entityId) != 0;
+    NetCodeSection::release();
+    return horse;
 #else
     return false;
 #endif

@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <chrono>
+#include <cstdio>
 #include <memory>
 #include <sstream>
 #include <stdexcept>
@@ -122,6 +123,19 @@ void GuiMultiplayer::loadServerList()
     if (mc == nullptr || dataDir == nullptr)
         return;
 
+#if XBOX_AUTOPILOT
+    // Test builds (buzon 244): D:\autoservers.txt ("name address" per line)
+    // fills the list so the pings run unattended in xemu.
+    if (FILE *f = std::fopen("D:\\autoservers.txt", "r"))
+    {
+        char name[64], address[128];
+        while (std::fscanf(f, "%63s %127s", name, address) == 2)
+            serverList.push_back(std::make_shared<ServerNBTStorage>(name, address));
+        std::fclose(f);
+        if (!serverList.empty())
+            return;
+    }
+#endif
     const std::string path = PlatformStorage::join(dataDir->toString(), "servers.dat");
     if (!PlatformStorage::exists(path))
         return;
