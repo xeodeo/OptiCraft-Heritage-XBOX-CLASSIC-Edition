@@ -2302,8 +2302,22 @@ void NetClientHandler::handleAutoComplete(Packet203AutoComplete &packet)
 
 void NetClientHandler::handleTabComplete17(protocol::java17::PacketTabComplete17 &packet)
 {
+    if (autocompletePending > 0 && --autocompletePending > 0)
+        return; // the player has asked again since
     if (GuiChat *chatScreen = dynamic_cast<GuiChat *>(mc->currentScreen))
-        chatScreen->onAutocompleteResponse(packet.matches);
+        chatScreen->onAutocompleteResponse(packet.matches, autocompleteReplyLost);
+}
+
+void NetClientHandler::requestAutocomplete(const std::string &text)
+{
+    ++autocompletePending;
+    addToSendQueue(new Packet203AutoComplete(text));
+}
+
+void NetClientHandler::autocompleteLost()
+{
+    autocompletePending = 0;
+    autocompleteReplyLost = true;
 }
 
 void NetClientHandler::handleWeatherStrength17(protocol::java17::PacketWeatherStrength17 &packet)

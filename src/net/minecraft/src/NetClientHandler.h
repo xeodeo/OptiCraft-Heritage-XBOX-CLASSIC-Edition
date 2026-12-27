@@ -113,6 +113,10 @@ public:
     void processReadPackets();
     // At login and, on a Java 1.7.10 server, each time the options are saved.
     void sendClientSettings();
+    // Java 1.7.10 C14PacketTabComplete. The replies carry no number: they are counted, so that
+    // the answer to an older question is not taken for the last one.
+    void requestAutocomplete(const std::string &text);
+    void autocompleteLost();
     
     // Packet handlers - nombres basados en los de Java, renombrando ofuscados
     void handleLogin(Packet1Login* packet);
@@ -286,6 +290,8 @@ private:
     // (what was unlocked before joining, no notices) has arrived.
     std::unordered_map<std::string, int_t> serverAchievements;
     bool serverStatisticsStarted = false;
+    int_t autocompletePending = 0;
+    bool autocompleteReplyLost = false;
     unsigned long preChunkLoadCount = 0;
     unsigned long preChunkUnloadCount = 0;
     unsigned long mapChunkCount = 0;
