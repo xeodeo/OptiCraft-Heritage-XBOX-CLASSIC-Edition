@@ -89,11 +89,11 @@ Legacy console menus, split screen, 720p, Dolby Digital 5.1 and ~60 FPS on a 733
 | | **Java 1.2.5** | **Java 1.5.2** |
 |---|---|---|
 | Status | ✅ Stable, in the releases | 🧪 In testing |
-| Branch | `xbox-opti-30` (test: `opti30-cruceta`, `opti30-erluza`) | `port152-claude` (test: `port152-aldeanos`, `port152-erluza`) |
+| Branch | `opti30-erluza` | `xbox-igualada-0612` |
 | Highlights | The classic, lightest version | Villagers and trading, witches, the Wither, beacons, dyeable wolf collars and more |
 
 The newest work (fixes and optimizations brought in from other OptiCraft forks, the HUD safe area, identical
-options in both versions) lives in the `*-erluza` branches until it has been tested on a real console.
+options in both versions) lives in those branches until it has been tested on a real console.
 
 ---
 
