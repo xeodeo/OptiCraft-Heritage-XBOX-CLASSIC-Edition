@@ -688,6 +688,10 @@ protected:
 
 public:
 	bool findingSpawnPoint = false;
+#if XBOX_AUTOPILOT
+	// See ChunkProvider::autotestGenRegions (buzon 247).
+	void autotestGenRegions(int strongholdCx, int strongholdCz, bool haveStronghold);
+#endif
 
 private:
 	bool allPlayersSleeping = false;
