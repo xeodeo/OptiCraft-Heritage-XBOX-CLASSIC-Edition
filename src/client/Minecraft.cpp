@@ -132,6 +132,7 @@ void xboxSoundMemoryPressure(bool low);  // platform/audio/SoundManager_XBOX.cpp
 #include "xbox/input/XboxPad.h"
 #endif
 #include "net/minecraft/src/NetClientHandler.h"
+#include "net/minecraft/src/Packet.h"
 #include "net/minecraft/src/OpenGlHelper.h"
 #include "net/minecraft/src/PlayerController.h"
 #include "net/minecraft/src/PlayerControllerCreative.h"
@@ -2681,6 +2682,9 @@ void Minecraft::runTick()
             if (!(isSplitScreenActive() && isPlayerScreenActive(0)) &&
                 EntityHorse::handleInventoryKeyWhileRiding(thePlayer))
                 continue;
+            // Java 1.7.10: the server gives the "Taking Inventory" achievement.
+            if (NetClientHandler *net = getJava17Connection())
+                net->sendClientStatus(3);
             if (isSplitScreenActive())
             {
                 if (isPlayerScreenActive(0))
@@ -4157,6 +4161,17 @@ NetClientHandler *Minecraft::getSendQueue()
     if (mp != nullptr)
         return mp->sendQueue;
     return nullptr;
+}
+
+NetClientHandler *Minecraft::getJava17Connection()
+{
+    return Packet::isJava17() && thePlayer != nullptr && isMultiplayerWorld() ? getSendQueue() : nullptr;
+}
+
+StatFileWriter *Minecraft::getShownStatistics()
+{
+    NetClientHandler *net = getJava17Connection();
+    return net != nullptr ? net->getServerStatistics() : statFileWriter;
 }
 
 bool Minecraft::isScreenOwnedByPlayer2() const

@@ -16,7 +16,11 @@ class StatFileWriter
 {
 public:
 	StatFileWriter(Session *session, const std::string &file);
+	// In memory only: what a Java 1.7.10 server says about the player. Nothing is loaded or saved.
+	StatFileWriter();
 	~StatFileWriter();
+
+	void setStat(StatBase *statbase, int_t value);
 
 	void readStat(StatBase *statbase, int_t i);
 	std::map<StatBase*, int_t> getTempStats();

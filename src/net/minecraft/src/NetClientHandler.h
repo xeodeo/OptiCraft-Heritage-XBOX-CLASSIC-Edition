@@ -94,6 +94,7 @@ class ItemStack;
 class Explosion;
 class ChunkCoordinates;
 class GuiPlayerInfo;
+class StatFileWriter;
 
 #include "NetHandler.h"
 #include "platform/NetCodeSection.h"
@@ -117,6 +118,10 @@ public:
     // the answer to an older question is not taken for the last one.
     void requestAutocomplete(const std::string &text);
     void autocompleteLost();
+    // Java 1.7.10 C16PacketClientStatus: 2 asks for the statistics, 3 says the inventory opened.
+    void sendClientStatus(int_t status);
+    StatFileWriter *getServerStatistics() const { return serverStatistics.get(); }
+    bool wantsInventoryHint() const { return inventoryHint; }
     
     // Packet handlers - nombres basados en los de Java, renombrando ofuscados
     void handleLogin(Packet1Login* packet);
@@ -286,9 +291,10 @@ private:
     Random rand;
     std::unordered_map<jstring, std::unique_ptr<GuiPlayerInfo>> playerInfoMap;
     std::vector<GuiPlayerInfo*> playerNames;
-    // Java 1.7.10: what the server says this player has unlocked, and whether its first list
-    // (what was unlocked before joining, no notices) has arrived.
-    std::unordered_map<std::string, int_t> serverAchievements;
+    // Java 1.7.10: what the server says this player has done and unlocked, and whether its first
+    // list (what was unlocked before joining, no notices) has arrived.
+    std::unique_ptr<StatFileWriter> serverStatistics;
+    bool inventoryHint = false; // that first list had no achievement at all
     bool serverStatisticsStarted = false;
     int_t autocompletePending = 0;
     bool autocompleteReplyLost = false;

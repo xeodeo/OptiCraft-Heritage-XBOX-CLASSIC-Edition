@@ -63,7 +63,9 @@
 #include "Achievement.h"
 #include "AchievementList.h"
 #include "GuiAchievement.h"
+#include "GuiAchievements.h"
 #include "GuiChat.h"
+#include "GuiStats.h"
 #include "protocol/java17/Packets17.h"
 #include "EntityPickupFX.h"
 #include "EntityCrit2FX.h"
@@ -251,6 +253,7 @@ NetClientHandler::NetClientHandler(Minecraft* minecraft, const std::string& host
     terrainDownloaded = false;
     netManager = nullptr;
     mapStorage = new MapStorage(nullptr);
+    serverStatistics = std::make_unique<StatFileWriter>();
     
     mc = minecraft;
     serverHostname = host;
@@ -2314,6 +2317,11 @@ void NetClientHandler::requestAutocomplete(const std::string &text)
     addToSendQueue(new Packet203AutoComplete(text));
 }
 
+void NetClientHandler::sendClientStatus(int_t status)
+{
+    addToSendQueue(new Packet205ClientCommand(status));
+}
+
 void NetClientHandler::autocompleteLost()
 {
     autocompletePending = 0;
@@ -2330,22 +2338,31 @@ void NetClientHandler::handleStatistics17(protocol::java17::PacketStatistics17 &
 {
     // Java 1.7.10 NetHandlerPlayClient.handleStatistics: a notice for each achievement that
     // was not in the server's record before, except in the first list after joining. They stay
-    // out of this console's own statistics file, which Java does not touch either. The other
-    // counters only matter to the statistics screen, which does not ask the server for them.
+    // out of this console's own statistics file, which Java does not touch either; the
+    // statistics and achievements screens show this record while connected.
+    bool anyAchievement = false;
     for (const auto &value : packet.values)
     {
-        if (value.first.compare(0, 12, "achievement.") != 0)
-            continue;
-        int_t &known = serverAchievements[value.first];
-        if (value.second > 0 && known == 0 && serverStatisticsStarted && mc->guiAchievement != nullptr)
+        StatBase *stat = StatList::getStatByName(value.first);
+        if (stat == nullptr)
+            continue; // stat.horseOneCm and what a modified server adds
+        if (stat->isAchievement() && value.second > 0)
         {
-            for (Achievement *achievement : AchievementList::achievementList)
-                if (achievement != nullptr && achievement->statKey == value.first)
-                    mc->guiAchievement->queueTakenAchievement(achievement);
+            if (serverStatisticsStarted && serverStatistics->writeStat(stat) == 0 && mc->guiAchievement != nullptr)
+                mc->guiAchievement->queueTakenAchievement(static_cast<Achievement *>(stat));
+            if (stat == AchievementList::openInventory)
+                inventoryHint = false;
+            anyAchievement = true;
         }
-        known = value.second;
+        serverStatistics->setStat(stat, value.second);
     }
+    if (!serverStatisticsStarted && !anyAchievement)
+        inventoryHint = true;
     serverStatisticsStarted = true;
+    if (GuiStats *screen = dynamic_cast<GuiStats *>(mc->currentScreen))
+        screen->doneLoading();
+    else if (GuiAchievements *achievements = dynamic_cast<GuiAchievements *>(mc->currentScreen))
+        achievements->doneLoading();
 }
 
 void NetClientHandler::handleSetObjective(Packet206SetObjective &packet)

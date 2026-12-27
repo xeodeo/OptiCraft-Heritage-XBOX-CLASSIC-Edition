@@ -22,6 +22,8 @@ public:
 
 	void initGui() override;
 	void addButtons();
+	// Java 1.7.10 IProgressMeter: the server's record has arrived.
+	void doneLoading();
 	void drawScreen(int_t mouseX, int_t mouseY, float_t partialTick) override;
 
 protected:
@@ -57,6 +59,8 @@ private:
 	GuiSlotStatsItem    *field_27150_m;
 	GuiSlotStatsBlock   *field_27157_n;
 	GuiSlotStatsMobs    *mobStats = nullptr;
+	void buildLists();
+	bool loading = false;
 	StatFileWriter      *field_27156_o;
 	GuiSlot             *field_27155_p;
 

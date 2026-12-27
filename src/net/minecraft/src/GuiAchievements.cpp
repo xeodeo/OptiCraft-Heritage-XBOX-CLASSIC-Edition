@@ -4,6 +4,7 @@
 #include "java/Arithmetic.h"
 #include "AchievementList.h"
 #include "Achievement.h"
+#include "NetClientHandler.h"
 #include "StatFileWriter.h"
 #include "StatCollector.h"
 #include "GuiSmallButton.h"
@@ -56,6 +57,11 @@ GuiAchievements::GuiAchievements(StatFileWriter *statfilewriter)
 
 void GuiAchievements::initGui()
 {
+	if (NetClientHandler *net = mc->getJava17Connection())
+	{
+		loading = true;
+		net->sendClientStatus(2);
+	}
 	controlList.clear();
 	controlList.push_back(new GuiSmallButton(1, width / 2 + 24, height / 2 + 74, 80, 20, StatCollector::translateToLocal("gui.done")));
 }
@@ -103,6 +109,13 @@ void GuiAchievements::updateScreen()
 
 void GuiAchievements::drawScreen(int_t i, int_t j, float_t f)
 {
+	if (loading)
+	{
+		drawDefaultBackground();
+		drawCenteredString(fontRenderer, StatCollector::translateToLocal("multiplayer.downloadingStats"), width / 2, height / 2, 0xffffff);
+		GuiScreen::drawScreen(i, j, f); // Done stays usable: a server may never answer
+		return;
+	}
 #if PLATFORM_XBOX || PLATFORM_PS2  // PS2 had no way to scroll the map: the pad never holds a mouse button
 	// The right stick drags the map, as holding the mouse button and moving
 	// does on PC (the left stick keeps the pointer for the tooltips).

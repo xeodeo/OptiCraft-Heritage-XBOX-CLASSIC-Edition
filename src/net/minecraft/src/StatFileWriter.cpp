@@ -52,6 +52,18 @@ StatFileWriter::StatFileWriter(Session *session, const std::string &file) :
 #endif
 }
 
+StatFileWriter::StatFileWriter() :
+	hasUnsentStats(false),
+	statsSyncher(nullptr)
+{
+}
+
+void StatFileWriter::setStat(StatBase *statbase, int_t value)
+{
+	if (statbase != nullptr)
+		tempStats[statbase] = value; // the map the screens read
+}
+
 StatFileWriter::~StatFileWriter()
 {
 #if !PLATFORM_LOCAL_STATS

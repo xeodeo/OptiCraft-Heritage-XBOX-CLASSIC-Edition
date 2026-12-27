@@ -11,6 +11,8 @@ public:
 	GuiAchievements(StatFileWriter *statfilewriter);
 
 	void initGui() override;
+	// Java 1.7.10 IProgressMeter: the server's record has arrived.
+	void doneLoading() { loading = false; }
 	void updateScreen() override;
 	bool doesGuiPauseGame() override;
 	bool allowsPlatformPointerInput() const override { return true; }
@@ -46,5 +48,6 @@ protected:
 
 private:
 	int_t mouseState;
+	bool loading = false;
 	StatFileWriter *statFileWriter;
 };

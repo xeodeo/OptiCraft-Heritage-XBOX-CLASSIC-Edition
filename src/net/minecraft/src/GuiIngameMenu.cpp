@@ -195,11 +195,11 @@ void GuiIngameMenu::actionPerformed(GuiButton *button)
 	}
 	if (button->id == 5)
 	{
-		mc->displayGuiScreen(new GuiAchievements(mc->statFileWriter));
+		mc->displayGuiScreen(new GuiAchievements(mc->getShownStatistics()));
 	}
 	if (button->id == 6)
 	{
-		mc->displayGuiScreen(new GuiStats(this, mc->statFileWriter));
+		mc->displayGuiScreen(new GuiStats(this, mc->getShownStatistics()));
 	}
 }
 
