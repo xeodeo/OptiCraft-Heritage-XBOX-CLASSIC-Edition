@@ -106,6 +106,10 @@ public:
 	World(ISaveHandler *isavehandler, const jstring &s, long_t l, WorldProvider *worldprovider);
 	~World() override;
 
+private:
+	// The destructor's body; a constructor that throws runs it too.
+	void releaseOwnedResources();
+
 protected:
 	// Minecraft 1.2.5 names.  The OptiCraft names below remain as compatibility
 	// hooks for subclasses that still override the older translated API.
@@ -674,13 +678,13 @@ public:
 	Random randomDisplayRandom{0x4d43504cLL};
 #endif
 	bool isNewWorld;
-	WorldProvider *worldProvider;
+	WorldProvider *worldProvider = nullptr;
 
 protected:
 	std::vector<IWorldAccess *> worldAccesses;
-	IChunkProvider *chunkProvider;
-	ISaveHandler *saveHandler;
-	WorldInfo *worldInfo;
+	IChunkProvider *chunkProvider = nullptr;
+	ISaveHandler *saveHandler = nullptr;
+	WorldInfo *worldInfo = nullptr;
 
 public:
 	bool findingSpawnPoint = false;
@@ -820,7 +824,7 @@ private:
 	int_t thunderTime;
 	std::vector<Entity *> entitiesWithinAABBExcludingEntity;
 	std::vector<Entity *> entitiesWithinAABB;
-	MapStorage *mapStorage;
+	MapStorage *mapStorage = nullptr;
 	Scoreboard *worldScoreboard = nullptr;
 	bool ownsSaveHandler = true;
 	bool ownsMapStorage = true;
