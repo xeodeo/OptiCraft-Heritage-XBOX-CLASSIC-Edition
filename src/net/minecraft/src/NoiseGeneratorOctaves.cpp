@@ -82,6 +82,33 @@ TerrainNoiseBuffer &NoiseGeneratorOctaves::generateNoiseOctaves(
     return noise;
 }
 
+#if !PLATFORM_FLOAT_TERRAIN_NOISE
+bool NoiseGeneratorOctaves::generateFieldOctave(int_t octave, double *out, bool add, const unsigned *need,
+                                                int_t x, int_t z, double sxz, double sy) const
+{
+    if (octave < firstOctave || octave >= octaves)
+        return false;
+    // The same amplitude, origin and scale expressions as generateNoiseOctaves() for octave i,
+    // with y = 0 (the density grid starts at level 0).
+    const double amplitude = skippedOctaveAmplitude(octave);
+    double octaveX = static_cast<double>(x) * amplitude * sxz;
+    const double octaveY = 0.0 * amplitude * sy;
+    double octaveZ = static_cast<double>(z) * amplitude * sxz;
+    long_t wrappedX = MathHelper::floor_double_long(octaveX);
+    long_t wrappedZ = MathHelper::floor_double_long(octaveZ);
+    octaveX -= static_cast<double>(wrappedX);
+    octaveZ -= static_cast<double>(wrappedZ);
+    wrappedX %= 16777216LL;
+    wrappedZ %= 16777216LL;
+    octaveX += static_cast<double>(wrappedX);
+    octaveZ += static_cast<double>(wrappedZ);
+    (void)octaveY;
+    generatorCollection[static_cast<std::size_t>(octave)]->populateField(out, add, need, octaveX, octaveZ,
+        sxz * amplitude, sy * amplitude, sxz * amplitude, 1.0 / amplitude);
+    return true;
+}
+#endif
+
 TerrainNoiseBuffer &NoiseGeneratorOctaves::generateNoiseOctavesRange(
     TerrainNoiseBuffer &noise, double x, double y, double z,
     int_t sizeX, int_t sizeY, int_t sizeZ,

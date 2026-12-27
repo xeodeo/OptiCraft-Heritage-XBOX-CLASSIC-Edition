@@ -1,5 +1,7 @@
 #pragma once
 
+#include <vector>
+
 #include "WorldGenerator.h"
 
 class Chunk;
@@ -21,4 +23,6 @@ private:
 	int_t minableBlockId;
 	int_t numberOfBlocks;
 	int_t targetBlockId;
+	// sin(l * pi / numberOfBlocks) + 1 for each step of a vein, filled by the first one.
+	std::vector<double> stepWidth;
 };

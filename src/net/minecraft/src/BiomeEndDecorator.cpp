@@ -6,6 +6,9 @@
 #include "EntityDragon.h"
 #include "World.h"
 #include "WorldGenSpikes.h"
+#if XBOX_AUTOPILOT
+#include "platform/Log.h"
+#endif
 
 namespace
 {
@@ -53,6 +56,12 @@ void BiomeEndDecorator::decorate()
         const int_t x = chunk_X + randomGenerator->nextInt(16) + 8;
         const int_t z = chunk_Z + randomGenerator->nextInt(16) + 8;
         const int_t y = currentWorld->getTopSolidOrLiquidBlock(x, z);
+#if XBOX_AUTOPILOT
+        // Test builds: the spikes come from the World's shared Random, as in Java 1.6.4
+        // (ChunkProviderEnd.populate passes endWorld.rand), so they are not a function of the
+        // seed. The gentest logs them to tell them apart from the seeded End terrain.
+        MC_LOG_INFO("gentest", "end spike try %d %d %d\n", static_cast<int>(x), static_cast<int>(y), static_cast<int>(z));
+#endif
         spikeGen->generate(currentWorld, *randomGenerator, x, y, z);
     }
 

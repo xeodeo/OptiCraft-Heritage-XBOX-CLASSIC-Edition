@@ -214,6 +214,8 @@ void ChunkProvider::markChunkTopologyChanged()
 	++chunkTopologyVersion;
 	if (chunkTopologyVersion == 0)
 		++chunkTopologyVersion;
+	if (worldObj != nullptr)
+		worldObj->chunkTopologyChanged();
 }
 
 void ChunkProvider::setCurrentChunkOver(int_t i, int_t j)
@@ -1675,6 +1677,12 @@ static long_t s_unloadFreeNs = 0;
 // worker in between, so two builds give the same populate order and every block,
 // metadata, height and light byte can be compared. World sets findingSpawnPoint around
 // the call, which makes the provider generate synchronously anywhere.
+extern void autotestGenPhasesReset();          // ChunkProviderGenerate.cpp
+extern void autotestGenPhasesLog(const char *label);
+// The village nearest to spawn, found by Minecraft.cpp's autogen hook (region "V V size").
+int g_autotestVillageCx = 0, g_autotestVillageCz = 0;
+bool g_autotestHaveVillage = false;
+
 void ChunkProvider::autotestGenRegions(int dimension, int strongholdCx, int strongholdCz, bool haveStronghold)
 {
 	FILE *f = std::fopen("D:\\gentest.txt", "r");
@@ -1694,17 +1702,46 @@ void ChunkProvider::autotestGenRegions(int dimension, int strongholdCx, int stro
 			cx0 = strongholdCx - size / 2;
 			cz0 = strongholdCz - size / 2;
 		}
+		else if (xs[0] == 'V')
+		{
+			if (!g_autotestHaveVillage)
+				continue;
+			cx0 = g_autotestVillageCx - size / 2;
+			cz0 = g_autotestVillageCz - size / 2;
+		}
 		else
 		{
 			cx0 = std::atoi(xs);
 			cz0 = std::atoi(zs);
 		}
+		autotestGenPhasesReset();
 		const long_t start = System::nanoTime();
 		for (int_t z = cz0; z < cz0 + size; ++z)
 			for (int_t x = cx0; x < cx0 + size; ++x)
 				prepareChunk(x, z);
 		MC_LOG_INFO("gentest", "region dim %d %d %d size %d: total=%.1fms\n", dim, cx0, cz0, size,
 			(System::nanoTime() - start) / 1e6);
+		char label[48];
+		std::snprintf(label, sizeof(label), "%d %d %d", dim, cx0, cz0);
+		autotestGenPhasesLog(label);
+		// Which biomes the region covers, so a run can show it went through swamp, jungle, etc.
+		bool biomeSeen[256] = {};
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+			{
+				Chunk *chunk = provideChunk(x, z);
+				if (chunk == nullptr || chunk == blankChunk)
+					continue;
+				for (byte_t id : chunk->getBiomeArray())
+					biomeSeen[static_cast<std::uint8_t>(id)] = true;
+			}
+		char biomeList[256 * 4 + 1];
+		std::size_t used = 0;
+		biomeList[0] = 0;
+		for (int id = 0; id < 256; ++id)
+			if (biomeSeen[id] && used + 5 < sizeof(biomeList))
+				used += static_cast<std::size_t>(std::snprintf(biomeList + used, sizeof(biomeList) - used, " %d", id));
+		MC_LOG_INFO("gentest", "biomes %s:%s\n", label, biomeList);
 		for (int_t z = cz0; z < cz0 + size; ++z)
 			for (int_t x = cx0; x < cx0 + size; ++x)
 			{
@@ -1751,6 +1788,10 @@ void ChunkProvider::autotestGenRegions(int dimension, int strongholdCx, int stro
 		}
 		if (worldObj != nullptr)
 			worldObj->findingSpawnPoint = wasFindingSpawn;
+		// What the region leaves behind: chunks generated around it for its populates, biome
+		// cache, structure starts (8 far regions in one world ran out of memory, buzon 250).
+		MC_LOG_INFO("gentest", "after drop %s: free=%ldKB chunks=%d\n", label, platformHeapFreeKb(),
+			static_cast<int>(chunkList.size()));
 	}
 	std::fclose(f);
 	MC_LOG_INFO("gentest", "done dim %d\n", dimension);
@@ -1892,6 +1933,21 @@ void ChunkProvider::populate(IChunkProvider *ichunkprovider, int_t i, int_t j)
 		chunk->isTerrainPopulated = true;
 		if (chunkProvider != nullptr)
 		{
+			struct SquareScope
+			{
+				World *world;
+				World::PopulationSquare previous;
+				SquareScope(World *w, int_t x, int_t z) : world(w)
+				{
+					if (world != nullptr)
+						previous = world->bindPopulationSquare(x, z);
+				}
+				~SquareScope()
+				{
+					if (world != nullptr)
+						world->restorePopulationSquare(previous);
+				}
+			} squareScope(worldObj, i, j);
 			chunkProvider->populate(ichunkprovider, i, j);
 			chunk->setChunkModified();
 		}

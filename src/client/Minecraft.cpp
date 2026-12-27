@@ -2047,6 +2047,21 @@ void Minecraft::runTick()
                         }
                         else
                             MC_LOG_INFO("gentest", "seed %lld stronghold none\n", g_autogenSeeds[g_autogenStarted - 1]);
+                        // A village too, for gentest regions "V V size" (buzon 250).
+                        extern int g_autotestVillageCx, g_autotestVillageCz;
+                        extern bool g_autotestHaveVillage;
+                        g_autotestHaveVillage = false;
+                        if (ChunkPosition *village = theWorld->findClosestStructure("Village", spawn.x, 64, spawn.z))
+                        {
+                            MC_LOG_INFO("gentest", "seed %lld village %d %d %d\n", g_autogenSeeds[g_autogenStarted - 1],
+                                        (int)village->x, (int)village->y, (int)village->z);
+                            g_autotestVillageCx = village->x >> 4;
+                            g_autotestVillageCz = village->z >> 4;
+                            g_autotestHaveVillage = true;
+                            delete village;
+                        }
+                        else
+                            MC_LOG_INFO("gentest", "seed %lld village none\n", g_autogenSeeds[g_autogenStarted - 1]);
                     }
                     theWorld->autotestGenRegions(shX, shZ, haveStronghold);
                 }

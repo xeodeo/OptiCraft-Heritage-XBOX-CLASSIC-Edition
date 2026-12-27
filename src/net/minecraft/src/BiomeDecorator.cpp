@@ -24,6 +24,10 @@
 #include "platform/PlatformTuning.h"
 #include "platform/WorkProfiler.h"
 #include "platform/ExtendedProfiler.h"
+#if XBOX_AUTOPILOT
+#include "java/System.h"
+extern long_t g_autotestDecorNs[8]; // ChunkProviderGenerate.cpp: time per decoration group
+#endif
 
 namespace
 {
@@ -244,9 +248,24 @@ bool BiomeDecorator::advanceDecoration()
     {
         const DecorationStage *stage;
         std::uint32_t start;
+#if XBOX_AUTOPILOT
+        long_t autotestStart = System::nanoTime();
+#endif
         explicit StageScope(const DecorationStage *s)
             : stage(s), start(platformProfileRenderPhaseBegin()) {}
-        ~StageScope() { platformProfileDecorWork(start, stageName(*stage)); }
+        ~StageScope()
+        {
+            platformProfileDecorWork(start, stageName(*stage));
+#if XBOX_AUTOPILOT
+            // Test builds: ores, sand/clay, trees, plants, springs (ChunkProviderGenerate's gentest log).
+            const int s = static_cast<int>(*stage);
+            const int group = s <= static_cast<int>(DecorationStage::Lapis) ? 0
+                : s <= static_cast<int>(DecorationStage::GravelAsSand) ? 1
+                : s <= static_cast<int>(DecorationStage::Trees) ? 2
+                : s < static_cast<int>(DecorationStage::WaterSprings) ? 3 : 4;
+            g_autotestDecorNs[group] += System::nanoTime() - autotestStart;
+#endif
+        }
         StageScope(const StageScope &) = delete;
         StageScope &operator=(const StageScope &) = delete;
     } stageScope(&decorationStage);

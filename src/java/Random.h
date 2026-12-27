@@ -26,6 +26,10 @@ public:
 	double nextDouble();
 	float nextDoubleFloat();
 	int_t nextInt5();
+	// Leaves the generator as n calls of nextInt(5) would, for callers that drop the results.
+	void skipNextInt5(int_t n);
+	// Same for n raw next() steps (a nextDouble() is two), in log2(n) steps.
+	void skipNext(int_t n);
 
 	// C++ does not preserve Java's left-to-right evaluation order for every
 	// expression. These helpers sequence common multi-draw Java expressions.
