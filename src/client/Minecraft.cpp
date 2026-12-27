@@ -2135,6 +2135,40 @@ void Minecraft::autotestChestStep(int ticks)
 }
 #endif
 
+#if XBOX_AUTOPILOT
+// Test builds (buzon 250): D:\autowalk.txt ("blocksPerTick logEvery") moves the
+// player east in a straight line at y=120 from 15 s into the world, as normal play
+// does (chunks load ahead and unload behind through the usual queues), and logs
+// position, loaded chunks and free memory every logEvery ticks: does free memory
+// keep falling the way it did between far gentest regions in one world?
+void Minecraft::autotestWalkStep(int ticks)
+{
+    static int s_enabled = -1;
+    static float s_speed = 0.216f;  // walking speed, 4.3 m/s
+    static int s_every = 200;
+    if (s_enabled < 0)
+    {
+        s_enabled = 0;
+        if (FILE *f = std::fopen("D:\\autowalk.txt", "r"))
+        {
+            s_enabled = std::fscanf(f, "%f %d", &s_speed, &s_every) >= 1 ? 1 : 0;
+            if (s_every <= 0)
+                s_every = 200;
+            std::fclose(f);
+        }
+    }
+    if (s_enabled != 1 || ticks < 300)
+        return;
+    thePlayer->capabilities.isFlying = true;
+    thePlayer->setPosition(thePlayer->posX + s_speed, 120.0, thePlayer->posZ);
+    thePlayer->motionX = thePlayer->motionY = thePlayer->motionZ = 0.0;
+    if ((ticks - 300) % s_every == 0)
+        MC_LOG_INFO("autowalk", "t=%d x=%d chunks=%d tiles=%d entities=%d free=%ldKB\n", ticks, (int)thePlayer->posX,
+                    (int)theWorld->getLoadedChunkCount(), (int)theWorld->loadedTileEntityList.size(),
+                    (int)theWorld->loadedEntityList.size(), platformHeapFreeKb());
+}
+#endif
+
 void Minecraft::runTick()
 {
     if (gameSettings != nullptr && gameSettings->savePending)
@@ -2229,6 +2263,8 @@ void Minecraft::runTick()
             MC_LOG_INFO("memory", "autocycle inworld round=%d free=%ldKB\n", g_autocycleRound, platformHeapFreeKb());
         if (g_autocycleWorldTicks > 0 && theWorld != nullptr && thePlayer != nullptr)
             autotestChestStep(s_cycleTicks);
+        if (g_autocycleWorldTicks > 0 && theWorld != nullptr && thePlayer != nullptr)
+            autotestWalkStep(s_cycleTicks);
     }
 #endif
 #if PLATFORM_XBOX && MC_LOG_LEVEL >= 1
