@@ -1677,6 +1677,9 @@ static long_t s_unloadFreeNs = 0;
 // the call, which makes the provider generate synchronously anywhere.
 extern void autotestGenPhasesReset();          // ChunkProviderGenerate.cpp
 extern void autotestGenPhasesLog(const char *label);
+// The village nearest to spawn, found by Minecraft.cpp's autogen hook (region "V V size").
+int g_autotestVillageCx = 0, g_autotestVillageCz = 0;
+bool g_autotestHaveVillage = false;
 
 void ChunkProvider::autotestGenRegions(int dimension, int strongholdCx, int strongholdCz, bool haveStronghold)
 {
@@ -1696,6 +1699,13 @@ void ChunkProvider::autotestGenRegions(int dimension, int strongholdCx, int stro
 				continue;
 			cx0 = strongholdCx - size / 2;
 			cz0 = strongholdCz - size / 2;
+		}
+		else if (xs[0] == 'V')
+		{
+			if (!g_autotestHaveVillage)
+				continue;
+			cx0 = g_autotestVillageCx - size / 2;
+			cz0 = g_autotestVillageCz - size / 2;
 		}
 		else
 		{
