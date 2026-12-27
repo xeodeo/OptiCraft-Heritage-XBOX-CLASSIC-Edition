@@ -8,12 +8,17 @@
 // own commands, kills the player and sends it through a portal.
 // ending: "leave" quits after 75 s of the console clock (xemu runs it slower than real time); "book" sends then a stack whose NBT cannot fit in a
 // packet, which has to end in the "connection lost" screen and not in a closed game.
+// "orders": it obeys the chat lines that start with '#' (buzon-xbox/245-datos/paso7), the same
+// ones the real Java 1.7.10 client gets there, so what both send can be compared.
 #include "platform/PlatformConfig.h"
 
 #if XBOX_AUTOPILOT
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <sstream>
+#include <string>
 #include <vector>
 
 #include "Minecraft.h"
@@ -22,23 +27,32 @@
 #include "platform/Diagnostics.h"
 #include "platform/Log.h"
 #include "net/minecraft/src/Container.h"
+#include "net/minecraft/src/EntityItem.h"
 #include "net/minecraft/src/EntityPlayerSP.h"
+#include "net/minecraft/src/GameSettings.h"
+#include "net/minecraft/src/GuiAchievements.h"
+#include "net/minecraft/src/GuiButton.h"
+#include "net/minecraft/src/GuiChat.h"
 #include "net/minecraft/src/GuiConnectFailed.h"
 #include "net/minecraft/src/GuiContainer.h"
 #include "net/minecraft/src/GuiGameOver.h"
 #include "net/minecraft/src/GuiMainMenu.h"
+#include "net/minecraft/src/GuiStats.h"
 #include "net/minecraft/src/InventoryPlayer.h"
 #include "net/minecraft/src/Item.h"
 #include "net/minecraft/src/ItemStack.h"
+#include "net/minecraft/src/KeyBinding.h"
 #include "net/minecraft/src/NBTTagCompound.h"
 #include "net/minecraft/src/NetClientHandler.h"
 #include "net/minecraft/src/Packet102WindowClick.h"
 #include "net/minecraft/src/PlayerController.h"
+#include "net/minecraft/src/StringTranslate.h"
 #include "net/minecraft/src/World.h"
 
 namespace
 {
-enum class Ending { Unread, Off, Leave, Book, Done };
+enum class Ending { Unread, Off, Leave, Book, Orders, Done };
+std::vector<std::string> s_orders;
 Ending s_ending = Ending::Unread;
 int s_x = 0, s_y = 0, s_z = 0;
 int s_ticks = 0;     // since the world appeared
@@ -67,7 +81,129 @@ void sendHugeBook(Minecraft *mc)
     mc->getSendQueue()->addToSendQueue(new Packet102WindowClick(0, 36, 0, false, book, 1));
     delete book;
 }
+KeyBinding *keyNamed(Minecraft *mc, const std::string &name)
+{
+    GameSettings *g = mc->gameSettings;
+    return name == "forward" ? g->keyBindForward : name == "back" ? g->keyBindBack : name == "jump" ? g->keyBindJump
+         : name == "sneak" ? g->keyBindSneak : name == "attack" ? g->keyBindAttack : name == "use" ? g->keyBindUseItem
+         : name == "drop" ? g->keyBindDrop : g->keyBindInventory;
+}
+
+struct AnyScreen : GuiScreen // to reach the protected members of whatever screen is open
+{
+    static void press(GuiScreen *screen, int id)
+    {
+        for (GuiButton *button : screen->*(&AnyScreen::controlList))
+            if (button->id == id)
+            {
+                (screen->*(&AnyScreen::actionPerformed))(button);
+                return;
+            }
+    }
+};
+
+// Held item and dropped items near the player, each time they change: for the drop with lag.
+void watchHand(Minecraft *mc)
+{
+    static int s_last = -1;
+    int items = 0;
+    for (Entity *entity : mc->theWorld->loadedEntityList)
+        if (EntityItem *item = dynamic_cast<EntityItem *>(entity))
+            items += item->getEntityItem() != nullptr ? item->getEntityItem()->stackSize : 0;
+    ItemStack *held = mc->thePlayer->inventory->getCurrentItem();
+    const int now = (held != nullptr ? held->stackSize : 0) * 1000 + items;
+    if (now != s_last)
+        MC_LOG_INFO("sesion245", "hand=%d ground=%d\n", now / 1000, items);
+    s_last = now;
+}
+
+// True: the world was left.
+bool obey(Minecraft *mc, const std::string &order)
+{
+    std::istringstream in(order);
+    std::string verb, a, b;
+    in >> verb >> a >> b;
+    const std::string rest = order.find(' ') != std::string::npos ? order.substr(order.find(' ') + 1) : std::string();
+    EntityPlayerSP *player = mc->thePlayer;
+    if (verb == "key")
+    {
+        KeyBinding *key = keyNamed(mc, a);
+        key->pressed = b == "1";
+        key->pressTime += key->pressed ? 1 : 0;
+    }
+    else if (verb == "tap")
+        keyNamed(mc, a)->pressTime++;
+    else if (verb == "look")
+    {
+        player->rotationYaw = static_cast<float>(std::atof(a.c_str()));
+        player->rotationPitch = static_cast<float>(std::atof(b.c_str()));
+    }
+    else if (verb == "slot")
+        player->inventory->currentItem = std::atoi(a.c_str());
+    else if (verb == "chat")
+        mc->displayGuiScreen(new GuiChat(rest));
+    else if (verb == "keys" && mc->currentScreen != nullptr)
+        for (char c : rest)
+            mc->currentScreen->injectKeyTyped(static_cast<char_t>(c), 0);
+    else if (verb == "set") // the text changes without a key, as from the history
+    {
+        if (GuiChat *chat = dynamic_cast<GuiChat *>(mc->currentScreen))
+            chat->setMessage(rest);
+    }
+    else if (verb == "kc" && mc->currentScreen != nullptr)
+        mc->currentScreen->injectKeyTyped(0, std::atoi(a.c_str()));
+    else if (verb == "btn" && mc->currentScreen != nullptr)
+        AnyScreen::press(mc->currentScreen, std::atoi(a.c_str()));
+    else if (verb == "text")
+    {
+        GuiChat *chat = dynamic_cast<GuiChat *>(mc->currentScreen);
+        MC_LOG_INFO("sesion245", "text=%s\n", chat != nullptr ? chat->getMessage().c_str() : "(no chat)");
+    }
+    else if (verb == "close") // as the B button does: a container tells the server
+    {
+        if (dynamic_cast<GuiContainer *>(mc->currentScreen) != nullptr)
+            player->closeScreen();
+        else
+            mc->displayGuiScreen(nullptr);
+    }
+    else if (verb == "screen")
+        mc->displayGuiScreen(a == "stats" ? static_cast<GuiScreen *>(new GuiStats(nullptr, mc->getShownStatistics()))
+                                          : new GuiAchievements(mc->getShownStatistics()));
+    else if (verb == "opts")
+    {
+        mc->gameSettings->ofRenderDistanceFine = std::atoi(a.c_str()) * 16;
+        StringTranslate::getInstance()->setLanguage(b);
+        mc->gameSettings->saveOptions();
+    }
+    else if (verb == "mount")
+    {
+        Entity *nearest = nullptr;
+        for (Entity *entity : mc->theWorld->loadedEntityList)
+            if (entity != player && entity->canBeCollidedWith() &&
+                (nearest == nullptr || entity->getDistanceSqToEntity(player) < nearest->getDistanceSqToEntity(player)))
+                nearest = entity;
+        if (nearest != nullptr)
+            mc->playerController->interactWithEntity(player, nearest);
+    }
+    MC_LOG_INFO("sesion245", "did %s pos=%.3f,%.3f,%.3f ride=%d screen=%s free=%ldKB\n", order.c_str(), player->posX, player->posY,
+                player->posZ, player->ridingEntity != nullptr ? 1 : 0, mc->currentScreen != nullptr ? "yes" : "-", platformHeapFreeKb());
+    if (verb != "quit")
+        return false;
+    mc->theWorld->sendQuittingDisconnectingPacket();
+    mc->changeWorld1(nullptr);
+    mc->displayGuiScreen(new GuiMainMenu());
+    return true;
+}
 } // namespace
+
+// NetClientHandler::handleChat. True: the line was an order and is not shown.
+bool autotest245Chat(const std::string &line)
+{
+    if (s_ending != Ending::Orders || line.empty() || line[0] != '#')
+        return false;
+    s_orders.push_back(line.substr(1));
+    return true;
+}
 
 // Minecraft::runTick. True: the world was left, the tick must stop.
 bool autotest245Tick(Minecraft *mc)
@@ -79,7 +215,8 @@ bool autotest245Tick(Minecraft *mc)
         {
             char word[16] = {};
             if (std::fscanf(f, "%d %d %d %15s", &s_x, &s_y, &s_z, word) == 4)
-                s_ending = std::strcmp(word, "book") == 0 ? Ending::Book : Ending::Leave;
+                s_ending = std::strcmp(word, "book") == 0 ? Ending::Book
+                         : std::strcmp(word, "orders") == 0 ? Ending::Orders : Ending::Leave;
             std::fclose(f);
         }
     }
@@ -120,6 +257,20 @@ bool autotest245Tick(Minecraft *mc)
         return false;
     }
     s_deadTicks = 0;
+
+    if (s_ending == Ending::Orders)
+    {
+        std::vector<std::string> orders;
+        orders.swap(s_orders);
+        watchHand(mc);
+        for (const std::string &order : orders)
+            if (obey(mc, order))
+            {
+                s_ending = Ending::Done;
+                return true;
+            }
+        return false;
+    }
 
     // By the clock and not by ticks: xemu does not reach 20 a second while chunks arrive.
     static const int kStepSeconds[] = {25, 28, 31, 34, 37, 39, 75};

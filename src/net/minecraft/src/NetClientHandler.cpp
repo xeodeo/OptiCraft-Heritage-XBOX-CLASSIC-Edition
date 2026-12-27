@@ -1117,6 +1117,10 @@ void NetClientHandler::handleCollect(Packet22Collect* packet)
     }
 }
 
+#if XBOX_AUTOPILOT
+bool autotest245Chat(const std::string &line); // xbox/system/XboxAutotest245.cpp
+#endif
+
 void NetClientHandler::handleChat(Packet3Chat* packet)
 {
     // Mods see the line first (AutoLogin answers AuthMe prompts), from erluza 574be913.
@@ -1129,6 +1133,10 @@ void NetClientHandler::handleChat(Packet3Chat* packet)
         // work (Java 1.7.10 NetHandlerPlayClient.handleChat -> printChatMessage).
         const std::string json = packet->message.substr(1);
         packet->message = protocol::chatJsonToLegacy(json, &chatPatternFromLang);
+#if XBOX_AUTOPILOT
+        if (autotest245Chat(packet->message))
+            return;
+#endif
         ModManager::getInstance().onChatMessageReceived(packet->message);
         if (chat::ComponentPtr component = chat::fromJson(json))
             mc->ingameGUI->addChatComponent(component);
