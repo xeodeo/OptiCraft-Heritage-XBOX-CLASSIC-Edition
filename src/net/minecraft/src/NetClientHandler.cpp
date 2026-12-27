@@ -2361,8 +2361,13 @@ void NetClientHandler::handleStatistics17(protocol::java17::PacketStatistics17 &
             continue; // stat.horseOneCm and what a modified server adds
         if (stat->isAchievement() && value.second > 0)
         {
-            if (serverStatisticsStarted && serverStatistics->writeStat(stat) == 0 && mc->guiAchievement != nullptr)
-                mc->guiAchievement->queueTakenAchievement(static_cast<Achievement *>(stat));
+            if (serverStatisticsStarted && serverStatistics->writeStat(stat) == 0)
+            {
+                if (mc->guiAchievement != nullptr)
+                    mc->guiAchievement->queueTakenAchievement(static_cast<Achievement *>(stat));
+                if (stat == AchievementList::openInventory)
+                    sendClientSettings(); // Java saves its options here, and saving them sends them
+            }
             if (stat == AchievementList::openInventory)
                 inventoryHint = false;
             anyAchievement = true;
