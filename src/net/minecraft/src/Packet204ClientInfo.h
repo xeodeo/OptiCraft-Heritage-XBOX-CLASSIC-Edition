@@ -23,4 +23,6 @@ public:
 	bool chatColours = true;
 	int_t gameDifficulty = 1;
 	bool showCape = true;
+	// Java 1.7.10 only (java17/PlayOut17): the view distance in chunks. Not in the older bytes.
+	int_t renderDistanceChunks = 0;
 };

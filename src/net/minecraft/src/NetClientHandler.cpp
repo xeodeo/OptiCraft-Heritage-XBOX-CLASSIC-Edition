@@ -326,12 +326,25 @@ void NetClientHandler::handleLogin(Packet1Login* packet)
     currentServerMaxPlayers = static_cast<int_t>(static_cast<unsigned char>(packet->maxPlayers));
     static_cast<PlayerControllerMP *>(mc->playerController)->setCreative(packet->serverMode == 1);
     // Java 1.5.2 NetClientHandler.java:320: announce client settings and vanilla brand after login.
-    const int_t renderDist = (mc->gameSettings != nullptr) ? mc->gameSettings->renderDistance : 1;
-    const int_t diffSetting = (mc->gameSettings != nullptr) ? mc->gameSettings->difficulty : 2;
-    addToSendQueue(new Packet204ClientInfo("en_US", renderDist, 0, true, diffSetting, true));
+    sendClientSettings();
     const std::string brand = "vanilla";
     addToSendQueue(Packet250CustomPayload::make(
         "MC|Brand", std::vector<byte_t>(brand.begin(), brand.end())));
+}
+
+void NetClientHandler::sendClientSettings()
+{
+    const int_t renderDist = (mc->gameSettings != nullptr) ? mc->gameSettings->renderDistance : 1;
+    const int_t diffSetting = (mc->gameSettings != nullptr) ? mc->gameSettings->difficulty : 2;
+    Packet204ClientInfo *info = new Packet204ClientInfo("en_US", renderDist, 0, true, diffSetting, true);
+    if (Packet::isJava17() && mc->gameSettings != nullptr)
+    {
+        // Java 1.7.10 GameSettings.sendSettingsToServer: the player's own language and distance.
+        if (StringTranslate *translate = StringTranslate::getInstance())
+            info->language = translate->getCurrentLanguage();
+        info->renderDistanceChunks = std::max<int_t>(2, std::min<int_t>(16, mc->gameSettings->ofRenderDistanceFine / 16));
+    }
+    addToSendQueue(info);
 }
 
 void NetClientHandler::handlePickupSpawn(Packet21PickupSpawn* packet)

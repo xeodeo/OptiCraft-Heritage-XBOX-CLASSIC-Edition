@@ -69,6 +69,11 @@ public:
 	// vanilla client simulates it and sends Vehicle Move), so the client runs the horse and
 	// boat physics itself and Packet27 also carries the vehicle position.
 	static bool hasHorseWire() { return currentWireProtocol >= 78 || translatorHorses; }
+	// Native Java 1.7.10 connection (protocol/java17). The client then sends what that version
+	// sends, when it sends it; with any other server it behaves as before. Set per connection,
+	// like the dialect: single-player code must also ask for a multiplayer world.
+	static bool isJava17() { return java17Connection; }
+	static void setJava17(bool on) { java17Connection = on; }
 	static bool clientDrivesVehicle() { return translatorHorses && translatorDrivesVehicle; }
 	static void setTranslatorHorses(bool horses, bool clientDrives)
 	{
@@ -88,6 +93,7 @@ private:
 	static std::map<int_t, std::unique_ptr<PacketCounter>> packetStats;
 	static int_t totalPacketsCount;
 	static volatile int_t currentWireProtocol;
+	static volatile bool java17Connection;
 	static volatile bool translatorHorses;
 	static volatile bool translatorDrivesVehicle;
 };

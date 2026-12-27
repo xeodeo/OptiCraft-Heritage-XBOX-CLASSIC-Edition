@@ -111,6 +111,8 @@ public:
     ~NetClientHandler();
 
     void processReadPackets();
+    // At login and, on a Java 1.7.10 server, each time the options are saved.
+    void sendClientSettings();
     
     // Packet handlers - nombres basados en los de Java, renombrando ofuscados
     void handleLogin(Packet1Login* packet);

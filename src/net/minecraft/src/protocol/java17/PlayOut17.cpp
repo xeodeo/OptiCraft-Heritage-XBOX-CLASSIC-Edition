@@ -208,8 +208,8 @@ bool writePlay(Packet &packet, uint32_t &id, ByteWriter &w)
 		const auto &p = static_cast<Packet204ClientInfo &>(packet);
 		id = 0x15;
 		writeString(w, truncateUtf8Safe(p.language, 7));
-		// Ours is the 1.6.4 setting (0 far .. 3 tiny); 1.7 sends the radius in chunks.
-		w.i8(static_cast<int8_t>(16 >> (p.renderDistance & 3)));
+		// The other field is the 1.6.4 setting (0 far .. 3 tiny); 1.7 sends the radius in chunks.
+		w.i8(static_cast<int8_t>(p.renderDistanceChunks > 0 ? p.renderDistanceChunks : 16 >> (p.renderDistance & 3)));
 		w.i8(static_cast<int8_t>(p.chatVisible));
 		w.u8(p.chatColours ? 1 : 0);
 		w.i8(static_cast<int8_t>(p.gameDifficulty));

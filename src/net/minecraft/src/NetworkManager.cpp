@@ -226,6 +226,7 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 			horseWire = protocolAdapter_->horseWire();
 		Packet::setTranslatorHorses(horseWire != 0, horseWire == 2);
 	}
+	Packet::setJava17(protocolAdapter_ != nullptr && protocolAdapter_->java17());
 
 	const long freeAfterKb = platformHeapFreeKb();
 	MC_LOG_INFO("proto", "connect ready: proto=%d mode=%s wire=%d horses=%d/%d freeRamKb=%ld deltaKb=%ld\n",

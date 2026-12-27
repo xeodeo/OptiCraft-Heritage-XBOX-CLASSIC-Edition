@@ -18,7 +18,10 @@
 #include <unordered_set>
 
 #include "Config.h"
+#include "EntityPlayerSP.h"
 #include "KeyBinding.h"
+#include "NetClientHandler.h"
+#include "Packet.h"
 #include "platform/GameSettingsBackend.h"
 #include "platform/PlatformKeyBindings.h"
 #include "platform/PlatformTuning.h"
@@ -477,6 +480,10 @@ void GameSettings::saveOptions()
 #else
 	saveOptionsNow();
 #endif
+	// Java 1.7.10 GameSettings.saveOptions ends in sendSettingsToServer.
+	if (Packet::isJava17() && mc != nullptr && mc->thePlayer != nullptr && mc->isMultiplayerWorld())
+		if (NetClientHandler *net = mc->getSendQueue())
+			net->sendClientSettings();
 }
 
 void GameSettings::flushPendingSave(bool force)

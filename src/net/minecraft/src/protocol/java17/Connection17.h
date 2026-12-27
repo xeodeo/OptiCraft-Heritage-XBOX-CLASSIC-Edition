@@ -38,6 +38,7 @@ public:
 	// float health and horses.
 	int wireDialect() const override { return 78; }
 	int horseWire() const override { return 1; }
+	bool java17() const override { return true; }
 
 private:
 	enum class State
