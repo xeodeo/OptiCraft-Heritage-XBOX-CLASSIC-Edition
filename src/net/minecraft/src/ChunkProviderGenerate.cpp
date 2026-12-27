@@ -712,13 +712,29 @@ void ChunkProviderGenerate::replaceBlocksForBiome(int_t chunkX, int_t chunkZ, by
 			byte_t fillerBlock = biome->fillerBlock;
 
 			const int_t columnIndex = localZ * 16 + localX;
+#if !PLATFORM_FLOAT_TERRAIN_NOISE
+			// Java draws the bedrock nextInt(5) at every y, but it is at most 4, so above y 4 the
+			// test is always false. Those draws are only counted here and made together
+			// (Random::skipNextInt5, no division) before the next draw whose value is used, so
+			// the chunk's Random goes through exactly the same states (buzon 250, from 1.7.10).
+			int_t owedBedrockDraws = 0;
+#endif
 			for (int_t y = 127; y >= 0; --y)
 			{
 				const int_t index = columnIndex * 128 + y;
 #if PLATFORM_FLOAT_TERRAIN_NOISE
 				if (y <= rand.nextInt5())
 #else
-				if (y <= rand.nextInt(5))
+				bool bedrock = false;
+				if (y > 4)
+					++owedBedrockDraws;
+				else
+				{
+					rand.skipNextInt5(owedBedrockDraws);
+					owedBedrockDraws = 0;
+					bedrock = y <= rand.nextInt(5);
+				}
+				if (bedrock)
 #endif
 				{
 					blocks[index] = static_cast<byte_t>(Block::bedrock->blockID);
@@ -767,6 +783,10 @@ void ChunkProviderGenerate::replaceBlocksForBiome(int_t chunkX, int_t chunkZ, by
 					blocks[index] = fillerBlock;
 					if (remainingDepth == 0 && fillerBlock == static_cast<byte_t>(Block::sand->blockID))
 					{
+#if !PLATFORM_FLOAT_TERRAIN_NOISE
+						rand.skipNextInt5(owedBedrockDraws);
+						owedBedrockDraws = 0;
+#endif
 						remainingDepth = rand.nextInt(4);
 						fillerBlock = static_cast<byte_t>(Block::sandStone->blockID);
 					}
