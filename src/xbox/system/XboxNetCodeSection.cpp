@@ -4,6 +4,8 @@
 #include "platform/Log.h"
 #include "xbox/XboxXtl.h"
 
+#include <cstdio>
+
 // Buzon 244: see platform/NetCodeSection.h. The count and XLoadSection /
 // XFreeSection are kept under one lock because ping threads, the connect
 // thread and the main thread all take and drop references.
@@ -28,6 +30,12 @@ CRITICAL_SECTION &lockObject()
 // Starts at 1: the section is preloaded with the image.
 int s_refs = 1;
 bool s_bootDropped = false;
+#if XBOX_AUTOPILOT
+// Test builds only (buzon 244): D:\failsection.txt makes every load fail, to
+// check the error paths; D:\keepsection.txt keeps the section resident, to
+// measure free memory without the change in the same build.
+bool s_failLoads = false;
+#endif
 
 struct Lock
 {
@@ -43,6 +51,13 @@ bool acquire()
     Lock lock;
     if (s_refs == 0)
     {
+#if XBOX_AUTOPILOT
+        if (s_failLoads)
+        {
+            MC_LOG_ERROR("memory", "network code section load refused (test), free=%ldKB\n", platformHeapFreeKb());
+            return false;
+        }
+#endif
         if (XLoadSection(kSection) == nullptr)
         {
             MC_LOG_ERROR("memory", "network code section %s failed to load (error %lu, free=%ldKB)\n",
@@ -84,7 +99,26 @@ void dropBootReference()
             return;
         s_bootDropped = true;
     }
+#if XBOX_AUTOPILOT
+    if (FILE *f = std::fopen("D:\\failsection.txt", "r"))
+    {
+        std::fclose(f);
+        s_failLoads = true;
+    }
+    if (FILE *f = std::fopen("D:\\keepsection.txt", "r"))
+    {
+        std::fclose(f);
+        MC_LOG_INFO("memory", "network code section kept loaded (test), free=%ldKB\n", platformHeapFreeKb());
+        return;
+    }
+#endif
     MC_LOG_INFO("memory", "network code section: dropping launch reference, free=%ldKB\n", platformHeapFreeKb());
     release();
+}
+
+int refCount()
+{
+    Lock lock;
+    return s_refs;
 }
 } // namespace NetCodeSection

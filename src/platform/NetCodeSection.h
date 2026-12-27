@@ -29,6 +29,8 @@ void release();
 bool tryAddRef();
 // Drops the launch-time reference. Main thread, once, after startup.
 void dropBootReference();
+// Current reference count, for test logs.
+int refCount();
 #else
 inline bool acquire() { return true; }
 inline void release() {}
