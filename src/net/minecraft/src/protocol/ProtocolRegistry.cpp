@@ -331,6 +331,16 @@ struct ChatParser
 		return false;
 	}
 
+	// End of a list element. Broken JSON such as "[}" leaves an element that takes no
+	// characters: without this step the list loops never ended and the network thread hung
+	// on one bad chat packet.
+	void endElement(const char *before)
+	{
+		(void)consume(',');
+		if (p == before && p < end)
+			++p;
+	}
+
 	void skipValue()
 	{
 		if (depth > 20)
@@ -371,8 +381,9 @@ struct ChatParser
 			++p;
 			while (p < end && !consume(']'))
 			{
+				const char *before = p;
 				skipValue();
-				(void)consume(',');
+				endElement(before);
 			}
 			--depth;
 			return;
@@ -402,8 +413,9 @@ struct ChatParser
 			std::string out;
 			while (p < end && !consume(']'))
 			{
+				const char *before = p;
 				out += parseComponent();
-				(void)consume(',');
+				endElement(before);
 			}
 			--depth;
 			return out;
@@ -444,8 +456,9 @@ struct ChatParser
 					++p;
 					while (p < end && !consume(']'))
 					{
+						const char *before = p;
 						withArgs.push_back(parseComponent());
-						(void)consume(',');
+						endElement(before);
 					}
 				}
 				else if (key == "extra" && peek('['))
@@ -453,8 +466,9 @@ struct ChatParser
 					++p;
 					while (p < end && !consume(']'))
 					{
+						const char *before = p;
 						extraText += parseComponent();
-						(void)consume(',');
+						endElement(before);
 					}
 				}
 				else if (key == "color" && peek('"'))
