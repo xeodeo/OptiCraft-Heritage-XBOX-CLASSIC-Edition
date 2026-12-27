@@ -1999,6 +1999,7 @@ int g_autocycleLeft = 0;
 int g_autocycleWorldTicks = 0;
 int g_autocycleRound = 0;
 bool autotest243Tick(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
+bool autotest245Tick(Minecraft *mc);   // xbox/system/XboxAutotest245.cpp
 
 // Autotest network sequence (buzon 244), D:\autoseq.txt:
 //   "rounds listSeconds worldSeconds serverSeconds" then one "host port version"
@@ -2030,7 +2031,7 @@ void Minecraft::runTick()
     if (gameSettings != nullptr && gameSettings->savePending)
         gameSettings->flushPendingSave(false);
 #if XBOX_AUTOPILOT
-    if (autotest243Tick(this))
+    if (autotest243Tick(this) || autotest245Tick(this))
         return;
     // Same steps as GuiIngameMenu's "Save and Quit" so the cycle measures the
     // real leave-world path.

@@ -13,6 +13,7 @@
 #include "protocol/PreNettyLegacyAdapter.h"
 #include "protocol/RakNetClient.h"
 #include "protocol/WireCodec.h"
+#include "protocol/java17/Connection17.h"
 
 #include <chrono>
 #include <cstdlib>
@@ -416,6 +417,15 @@ std::unique_ptr<IProtocolAdapter> createProtocolAdapter(int id, const std::strin
 		adapterName = "ModernJavaAdapter";
 		adapter = std::make_unique<ModernJavaAdapter>(id, host, port);
 	}
+#if OPTICRAFT_NATIVE17
+	// 1.7.10 read and written directly (buzon 245). 1.7.2 stays in the adapter below, and so
+	// does 1.7.10 when the option is off.
+	else if (id == kProtocol1710)
+	{
+		adapterName = "Connection17";
+		adapter = std::make_unique<java17::Connection17>(host, port);
+	}
+#endif
 	else if (isPreFlatteningNettyProtocol(id))
 	{
 		adapterName = "PreFlatteningAdapter";
