@@ -295,7 +295,8 @@ EntityItem *EntityClientPlayerMP::dropOneItem()
 	// back, so on a 1.20.1 server the dropped item stayed in our hotbar
 	// (user 17-12). Taking it out here, as the modern LocalPlayer.drop does,
 	// is harmless on older servers: they still answer with the real slot.
-	if (inventory != nullptr)
+	// The native 1.7.10 connection does as Java: the server's SetSlot takes it out.
+	if (inventory != nullptr && !Packet::isJava17())
 		delete inventory->decrStackSize(inventory->currentItem, 1);
 	if (sendQueue != nullptr)
 		sendQueue->addToSendQueue(new Packet14BlockDig(4, 0, 0, 0, 0));
