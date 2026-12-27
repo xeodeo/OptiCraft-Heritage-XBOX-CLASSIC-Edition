@@ -1306,6 +1306,26 @@ void Chunk::removeChunkBlockTileEntityIfSame(int_t i, int_t j, int_t k, TileEnti
 		removeChunkBlockTileEntity(i, j, k);
 }
 
+// Java's removeChunkBlockTileEntity also does nothing while !isChunkLoaded, which
+// leaves the entry in the map. There the object stays alive (the map keeps it), so
+// the next setChunkBlockTileEntity at that spot invalidates a real object. Here the
+// World paths that call this then delete the tile entity, which left the map with a
+// dangling pointer: the later invalidate() through it went through a freed vtable
+// (the stronghold library crash, buzon 247/250). Callers that delete use this to
+// drop the entry first; no invalidate, no renderer notice -- they did that already.
+void Chunk::detachTileEntityEntry(int_t i, int_t j, int_t k, TileEntity *tileentity)
+{
+	if (tileentity == nullptr || !isValidLocalPosition(i, j, k))
+		return;
+	ChunkPosition chunkposition(i, j, k);
+	auto it = chunkTileEntityMap.find(chunkposition);
+	if (it == chunkTileEntityMap.end() || it->second != tileentity)
+		return;
+	chunkTileEntityMap.erase(it);
+	chunkTileEntityOrder.remove(chunkposition);
+	isModified = true;
+}
+
 void Chunk::removeChunkBlockTileEntity(int_t i, int_t j, int_t k)
 {
 	if (!isValidLocalPosition(i, j, k))

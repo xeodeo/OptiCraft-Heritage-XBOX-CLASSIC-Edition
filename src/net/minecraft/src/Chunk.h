@@ -104,6 +104,8 @@ public:
 	virtual void removeChunkBlockTileEntity(int_t i, int_t j, int_t k);
 	// Removes the entry only while it still holds tileentity (not in Java, see World::updateEntities).
 	void removeChunkBlockTileEntityIfSame(int_t i, int_t j, int_t k, TileEntity *tileentity);
+	// Drops the map entry if it still holds tileentity, loaded or not; for callers about to delete it.
+	void detachTileEntityEntry(int_t i, int_t j, int_t k, TileEntity *tileentity);
 
 	virtual void onChunkLoad();
 	virtual void onChunkUnload();
