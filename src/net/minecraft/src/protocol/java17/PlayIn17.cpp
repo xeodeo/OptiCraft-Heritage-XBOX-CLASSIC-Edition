@@ -14,7 +14,6 @@
 #include "Packet16BlockItemSwitch.h"
 #include "Packet17Sleep.h"
 #include "Packet18Animation.h"
-#include "Packet20NamedEntitySpawn.h"
 #include "Packet22Collect.h"
 #include "Packet23VehicleSpawn.h"
 #include "Packet24MobSpawn.h"
@@ -59,7 +58,6 @@
 #include "Packet133TileEditorOpen.h"
 #include "Packet201PlayerInfo.h"
 #include "Packet202PlayerAbilities.h"
-#include "Packet203AutoComplete.h"
 #include "Packet206SetObjective.h"
 #include "Packet207SetScore.h"
 #include "Packet208SetDisplayObjective.h"
@@ -67,6 +65,7 @@
 #include "Packet250CustomPayload.h"
 #include "WorldType.h"
 #include "protocol/java17/Data17.h"
+#include "protocol/java17/Packets17.h"
 
 #include <cmath>
 #include <cstdlib>
@@ -163,12 +162,18 @@ std::unique_ptr<Packet> readSpawnPlayer(ByteCursor &c)
 {
 	ByteWriter w; // the 1.6.4 layout: the metadata list is private to the class
 	w.i32(c.varint());
-	(void)readString(c, 36); // UUID
+	auto p = std::make_unique<PacketSpawnPlayer17>();
+	p->uuid = readString(c, 36);
 	w.str16BE(readString(c, 16));
 	const int32_t properties = c.varint(); // signed skin and cape of the session server
 	for (int32_t i = 0; i < properties; ++i)
-		for (int part = 0; part < 3; ++part) // name, value, signature
-			(void)readString(c, 32767);
+	{
+		const std::string name = readString(c, 32767);
+		std::string value = readString(c, 32767);
+		(void)readString(c, 32767); // signature
+		if (name == "textures")
+			p->textures = std::move(value);
+	}
 	for (int i = 0; i < 3; ++i)
 		w.i32(c.i32());
 	w.i8(c.i8()); // yaw
@@ -176,7 +181,6 @@ std::unique_ptr<Packet> readSpawnPlayer(ByteCursor &c)
 	const int16_t held = c.i16();
 	w.i16(hasItem1710(held) ? held : 0); // the handler builds an ItemStack from it
 	appendMetadata78(c, w);
-	auto p = std::make_unique<Packet20NamedEntitySpawn>();
 	readInto(*p, w.buf.data(), w.buf.size());
 	return p;
 }
@@ -519,9 +523,15 @@ std::unique_ptr<Packet> readWorld(uint32_t id, ByteCursor &c)
 	{
 		const uint8_t reason = c.u8();
 		const float value = c.f32();
-		// 5 is the demo's messages. 7 and 8 set the rain and thunder strength, which this
-		// packet class cannot carry: the client fades the rain by itself after 1 and 2.
-		if (reason == 5 || reason > 6)
+		if (reason == 7 || reason == 8)
+		{
+			auto weather = std::make_unique<PacketWeatherStrength17>();
+			weather->thunder = reason == 8;
+			weather->strength = value;
+			return weather;
+		}
+		// 5 is the demo: its messages name keyboard keys, and there is no demo here.
+		if (reason == 5 || reason > 8)
 			return nullptr;
 		auto p = std::make_unique<Packet70Bed>();
 		p->bedState = reason;
@@ -639,15 +649,16 @@ std::unique_ptr<Packet> readInterface(uint32_t id, ByteCursor &c)
 		p->zPosition = c.i32();
 		return p;
 	}
-	case 0x37: // S37PacketStatistics: by name, while our counters go by number
+	case 0x37: // S37PacketStatistics
 	{
+		auto p = std::make_unique<PacketStatistics17>();
 		const int32_t count = c.varint();
 		for (int32_t i = 0; i < count; ++i)
 		{
-			(void)readString(c, 32767);
-			(void)c.varint();
+			std::string name = readString(c, 32767);
+			p->values.emplace_back(std::move(name), c.varint());
 		}
-		return nullptr;
+		return p;
 	}
 	case 0x38: // S38PacketPlayerListItem
 	{
@@ -669,16 +680,12 @@ std::unique_ptr<Packet> readInterface(uint32_t id, ByteCursor &c)
 		p->walkSpeed = c.f32();
 		return p;
 	}
-	case 0x3A: // S3APacketTabComplete: one string per match; 1.6.4 joined them with \0
+	case 0x3A: // S3APacketTabComplete
 	{
-		auto p = std::make_unique<Packet203AutoComplete>();
+		auto p = std::make_unique<PacketTabComplete17>();
 		const int32_t count = c.varint();
 		for (int32_t i = 0; i < count; ++i)
-		{
-			if (i > 0)
-				p->text.push_back('\0');
-			p->text += readString(c, 32767);
-		}
+			p->matches.push_back(readString(c, 32767));
 		return p;
 	}
 	case 0x3B: // S3BPacketScoreboardObjective

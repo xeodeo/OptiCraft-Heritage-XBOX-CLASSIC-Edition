@@ -1303,6 +1303,13 @@ void WorldClient::updateWeather()
 	if (worldProvider->hasNoSky) return;
 	if (field_27172_i > 0)
 		--field_27172_i;
+	if (serverWeather)
+	{
+		// Java 1.7.10 World.updateWeather does nothing on a client.
+		prevRainingStrength = rainingStrength;
+		prevThunderingStrength = thunderingStrength;
+		return;
+	}
 	prevRainingStrength = rainingStrength;
 	rainingStrength = worldInfo->getRaining()
 		? (float)((double)rainingStrength + 0.01)
@@ -1315,6 +1322,21 @@ void WorldClient::updateWeather()
 		: (float)((double)thunderingStrength - 0.01);
 	if (thunderingStrength < 0.0f) thunderingStrength = 0.0f;
     if (thunderingStrength > 1.0f) thunderingStrength = 1.0f;
+}
+
+void WorldClient::setServerWeatherStrength(bool thunder, float strength)
+{
+	// Also drops a NaN, which the clamps in updateWeather() would keep forever.
+	if (!(strength >= 0.0f && strength <= 1.0f))
+		return;
+	serverWeather = true;
+	if (thunder)
+	{
+		prevThunderingStrength = strength;
+		thunderingStrength = strength;
+	}
+	else
+		setRainStrength(strength);
 }
 
 void WorldClient::forgetParkedColumn(int_t chunkX, int_t chunkZ)

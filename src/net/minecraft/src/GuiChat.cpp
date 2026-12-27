@@ -495,6 +495,48 @@ void GuiChat::completePlayerName()
     messageField->writeText(cand);
 }
 
+void GuiChat::onAutocompleteResponse(const std::vector<std::string> &matches)
+{
+    if (!waitingOnAutocomplete || messageField == nullptr)
+        return;
+    waitingOnAutocomplete = false;
+    playerNamesFound = false;
+    autocompleteNames.clear();
+    for (const std::string &match : matches)
+        if (!match.empty())
+            autocompleteNames.push_back(match);
+    if (autocompleteNames.empty())
+        return;
+
+    std::string common = autocompleteNames.front();
+    for (const std::string &match : autocompleteNames)
+    {
+        std::size_t same = 0;
+        while (same < common.size() && same < match.size() && common[same] == match[same])
+            ++same;
+        // Whole characters only: the texts are UTF-8.
+        while (same > 0 && same < common.size() && (static_cast<unsigned char>(common[same]) & 0xc0) == 0x80)
+            --same;
+        common.resize(same);
+    }
+
+    const int_t cursor = messageField->getCursorPosition();
+    const int_t wordStart = messageField->getNthWordFromCursor(-1);
+    const std::string word = String::substringUtf16(messageField->getText(), wordStart, cursor);
+    messageField->deleteFromCursor(wordStart - cursor);
+    if (!common.empty() && String::toLowerCaseJava(word) != String::toLowerCaseJava(common))
+        messageField->writeText(common);
+    else
+    {
+        // Nothing to add: the first match, and the next presses go through the others.
+        playerNamesFound = true;
+        autocompleteWordStart = wordStart;
+        autocompleteIndex = 1;
+        messageField->writeText(autocompleteNames.front());
+    }
+    liveSuggestions = autocompleteNames;
+}
+
 void GuiChat::getSentHistory(int_t direction)
 {
     if (messageField == nullptr)

@@ -243,6 +243,10 @@ public:
     void handleSetScore(Packet207SetScore &p) override;
     void handleSetDisplayObjective(Packet208SetDisplayObjective &p) override;
     void handleSetPlayerTeam(Packet209SetPlayerTeam &p) override;
+    // Java 1.7.10 (protocol/java17/Packets17.h)
+    void handleStatistics17(protocol::java17::PacketStatistics17 &p) override;
+    void handleWeatherStrength17(protocol::java17::PacketWeatherStrength17 &p) override;
+    void handleTabComplete17(protocol::java17::PacketTabComplete17 &p) override;
     void handleUpdateAttributes(Packet44UpdateAttributes &p) override;
     void handleTileEditorOpen(Packet133TileEditorOpen &p) override;
     void handleSharedKey(Packet252SharedKey &p) override;
@@ -276,6 +280,10 @@ private:
     Random rand;
     std::unordered_map<jstring, std::unique_ptr<GuiPlayerInfo>> playerInfoMap;
     std::vector<GuiPlayerInfo*> playerNames;
+    // Java 1.7.10: what the server says this player has unlocked, and whether its first list
+    // (what was unlocked before joining, no notices) has arrived.
+    std::unordered_map<std::string, int_t> serverAchievements;
+    bool serverStatisticsStarted = false;
     unsigned long preChunkLoadCount = 0;
     unsigned long preChunkUnloadCount = 0;
     unsigned long mapChunkCount = 0;

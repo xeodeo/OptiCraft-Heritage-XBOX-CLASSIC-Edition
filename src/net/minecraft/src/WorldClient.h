@@ -101,6 +101,11 @@ protected:
 	void updateWeather() override;
 
 public:
+	// Java 1.7.10 S2BPacketChangeGameState 7 and 8. From the first one on, the strengths of
+	// this world are the server's: the local fade would undo them (it does not know when it
+	// is thundering, no packet says so).
+	void setServerWeatherStrength(bool thunder, float strength);
+
 	// Any packet that edits a column must call this first (no-op unless parked).
 	void ensureColumnUnparked(int_t chunkX, int_t chunkZ);
 	// A full column replace or an unload makes a parked copy obsolete.
@@ -183,6 +188,7 @@ private:
 	ulong_t deferredEntityChunkPromotions = 0;
 	std::size_t entityRetryCursor = 0;
 	std::vector<WorldBlockPositionType *> pendingBlockChanges;
+	bool serverWeather = false;
 	NetClientHandler *sendQueue;
 	ChunkProviderClient *clientChunkProvider;
 	MCHash *entityHash;

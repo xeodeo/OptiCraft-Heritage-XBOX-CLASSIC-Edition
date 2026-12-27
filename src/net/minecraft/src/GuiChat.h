@@ -20,6 +20,8 @@ public:
 	void handleMouseInput() override;
 	void confirmClicked(bool confirmed, int_t id) override;
 	void completePlayerName();
+	// Java 1.7.10 GuiChat.onAutocompleteResponse: the server's matches for the word typed.
+	void onAutocompleteResponse(const std::vector<std::string> &matches);
 	void getSentHistory(int_t direction);
 
 protected:
@@ -46,6 +48,7 @@ private:
 	std::string historyBuffer;
 	int_t sentHistoryCursor;
 	bool playerNamesFound;
+	bool waitingOnAutocomplete = false; // set by whoever sends the request
 	int_t autocompleteIndex;
 	// Usuario 28-11: sugerencias con navegacion arriba/abajo. Cuando el popup
 	// esta visible, el stick/cruceta mueve este cursor y el boton completar
