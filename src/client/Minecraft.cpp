@@ -59,6 +59,7 @@
 #include "net/minecraft/src/BlockGrass.h"
 #include "net/minecraft/src/ChunkCoordinates.h"
 #include "net/minecraft/src/IntCache.h"
+#include "net/minecraft/src/ChunkPosition.h"
 #include "net/minecraft/src/ChunkProviderLoadOrGenerate.h"
 #include "net/minecraft/src/ChunkProvider.h"
 #include "net/minecraft/src/ColorizerFoliage.h"
@@ -1872,8 +1873,99 @@ void Minecraft::startCheckHasPaidThread()
 
 // ─── runTick ─────────────────────────────────────────────────────────────────
 
+#if XBOX_AUTOPILOT
+// Autotest world cycle (D:\autocycle.txt, read by GuiMainMenu): rounds left,
+// ticks to stay in each world, rounds done (buzon 239/247).
+int g_autocycleLeft = 0;
+int g_autocycleWorldTicks = 0;
+int g_autocycleRound = 0;
+// Autotest terrain fingerprints (D:\autogen.txt "structures seed seed...", read
+// by GuiMainMenu): seeds to create in turn. Each world runs the D:\gentest.txt
+// regions in the overworld, the Nether and the End, logs spawn and stronghold,
+// and quits to the menu for the next seed (buzon 247).
+int g_autogenCount = 0;
+int g_autogenStarted = 0;
+long long g_autogenSeeds[8];
+int g_autogenStructures = 1;
+#endif
+
 void Minecraft::runTick()
 {
+#if XBOX_AUTOPILOT
+    {
+        static World *s_cycleWorld = nullptr;
+        static int s_cycleTicks = 0;
+        static bool s_dimDone[3] = {false, false, false}; // overworld, Nether, End
+        static int s_seedInProgress = -1;
+        if (theWorld != s_cycleWorld)
+        {
+            s_cycleWorld = theWorld;
+            s_cycleTicks = 0;
+            if (theWorld != nullptr && g_autogenCount > 0 && theWorld->worldProvider != nullptr)
+            {
+                if (s_seedInProgress != g_autogenStarted)
+                {
+                    s_seedInProgress = g_autogenStarted;
+                    s_dimDone[0] = s_dimDone[1] = s_dimDone[2] = false;
+                }
+                const int dim = theWorld->worldProvider->worldType;
+                const int slot = dim == 0 ? 0 : (dim == -1 ? 1 : 2);
+                if (!s_dimDone[slot])
+                {
+                    s_dimDone[slot] = true;
+                    int shX = 0, shZ = 0;
+                    bool haveStronghold = false;
+                    if (dim == 0)
+                    {
+                        const ChunkCoordinates spawn = theWorld->getSpawnPoint();
+                        MC_LOG_INFO("gentest", "seed %lld spawn %d %d %d\n", g_autogenSeeds[g_autogenStarted - 1],
+                                    (int)spawn.x, (int)spawn.y, (int)spawn.z);
+                        // Same call as an eye of ender; places strongholds with the biome layers.
+                        if (ChunkPosition *sh = theWorld->findClosestStructure("Stronghold", spawn.x, 64, spawn.z))
+                        {
+                            MC_LOG_INFO("gentest", "seed %lld stronghold %d %d %d\n", g_autogenSeeds[g_autogenStarted - 1],
+                                        (int)sh->x, (int)sh->y, (int)sh->z);
+                            shX = sh->x >> 4;
+                            shZ = sh->z >> 4;
+                            haveStronghold = true;
+                            delete sh;
+                        }
+                        else
+                            MC_LOG_INFO("gentest", "seed %lld stronghold none\n", g_autogenSeeds[g_autogenStarted - 1]);
+                    }
+                    theWorld->autotestGenRegions(shX, shZ, haveStronghold);
+                }
+                // Overworld, then Nether, then End; the End is left by quitting
+                // (its exit portal would roll the credits).
+                if (!s_dimDone[1])
+                    usePortal(dim == 0 ? -1 : 0);
+                else if (!s_dimDone[2])
+                    usePortal(dim == 0 ? 1 : 0);
+                else
+                {
+                    MC_LOG_INFO("gentest", "seed %lld finished free=%ldKB\n", g_autogenSeeds[g_autogenStarted - 1],
+                                platformHeapFreeKb());
+                    changeWorld1(nullptr);
+                    displayGuiScreen(new GuiMainMenu());
+                    return;
+                }
+            }
+        }
+        else if (g_autocycleWorldTicks > 0 && theWorld != nullptr && ++s_cycleTicks == g_autocycleWorldTicks)
+        {
+            // Same steps as GuiIngameMenu's "Save and Quit" so the cycle measures
+            // the real leave-world path.
+            MC_LOG_INFO("memory", "autocycle quit round=%d free=%ldKB\n", g_autocycleRound, platformHeapFreeKb());
+            statFileWriter->readStat(StatList::leaveGameStat, 1);
+            changeWorld1(nullptr);
+            displayGuiScreen(new GuiMainMenu());
+            return;
+        }
+        // In-world free memory once the spawn area has settled (buzon 247).
+        if (g_autocycleWorldTicks > 0 && theWorld != nullptr && s_cycleTicks == 600)
+            MC_LOG_INFO("memory", "autocycle inworld round=%d free=%ldKB\n", g_autocycleRound, platformHeapFreeKb());
+    }
+#endif
     if (rightClickDelayTimer > 0)
         --rightClickDelayTimer;
 

@@ -27,6 +27,13 @@
 #include "RenderEngine.h"
 #include "Minecraft.h"
 #include "GameSettings.h"
+#if XBOX_AUTOPILOT
+#include "PlayerControllerSP.h"
+#include "WorldSettings.h"
+#include "WorldType.h"
+#include "PlayerControllerCreative.h"
+#include "platform/Diagnostics.h"
+#endif
 #include "SoundManager.h"
 #include "pc/lwjgl/Keyboard.h"
 #include "platform/Input.h"
@@ -169,6 +176,77 @@ void GuiMainMenu::updateScreen()
 {
     ++panoramaTimer;
 #if XBOX_AUTOPILOT
+    // Test builds (buzon 239/247): D:\autocycle.txt ("cycles worldSeconds")
+    // creates a world, quits to this menu after worldSeconds and creates the
+    // next, logging free memory at the menu 15 s after each return.
+    // D:\autogen.txt ("structures seed seed ...") creates one world per seed
+    // for the terrain fingerprints (see Minecraft::runTick).
+    {
+        extern int g_autocycleLeft, g_autocycleWorldTicks, g_autocycleRound;
+        extern int g_autogenCount, g_autogenStarted, g_autogenStructures;
+        extern long long g_autogenSeeds[8];
+        static bool cycleRead = false;
+        if (!cycleRead)
+        {
+            cycleRead = true;
+            if (FILE *f = std::fopen("D:\\autocycle.txt", "r"))
+            {
+                int cycles = 0, seconds = 0;
+                if (std::fscanf(f, "%d %d", &cycles, &seconds) == 2 && cycles > 0 && seconds > 0)
+                {
+                    g_autocycleLeft = cycles;
+                    g_autocycleWorldTicks = seconds * 20;
+                }
+                std::fclose(f);
+            }
+            if (FILE *f = std::fopen("D:\\autogen.txt", "r"))
+            {
+                if (std::fscanf(f, "%d", &g_autogenStructures) == 1)
+                    while (g_autogenCount < 8 && std::fscanf(f, "%lld", &g_autogenSeeds[g_autogenCount]) == 1)
+                        ++g_autogenCount;
+                std::fclose(f);
+            }
+        }
+        const bool cycleStep = g_autocycleWorldTicks > 0 && panoramaTimer == 300;
+        const bool genStep = g_autogenCount > 0 && panoramaTimer == 100;
+        if ((cycleStep || genStep) && mc != nullptr)
+        {
+            long long seed = 0;
+            bool structures = true;
+            if (cycleStep)
+            {
+                MC_LOG_INFO("memory", "autocycle menu round=%d free=%ldKB\n", g_autocycleRound, platformHeapFreeKb());
+                if (g_autocycleLeft <= 0)
+                    return;
+                --g_autocycleLeft;
+                ++g_autocycleRound;
+                seed = 20261008LL + g_autocycleRound;
+            }
+            else
+            {
+                MC_LOG_INFO("memory", "autogen menu free=%ldKB\n", platformHeapFreeKb());
+                if (g_autogenStarted >= g_autogenCount)
+                {
+                    MC_LOG_INFO("gentest", "all seeds done\n");
+                    g_autogenCount = 0;
+                    return;
+                }
+                seed = g_autogenSeeds[g_autogenStarted++];
+                structures = g_autogenStructures != 0;
+            }
+            Random random;
+            char folder[32];
+            std::snprintf(folder, sizeof(folder), "cyc%08x", static_cast<unsigned>(random.nextInt()));
+            delete mc->playerController;
+            mc->playerController = new PlayerControllerCreative(mc);
+            WorldSettings settings(seed, 1, structures, false, WorldType::DEFAULT, 0);
+            mc->startWorld(folder, folder, &settings);
+            mc->displayGuiScreen(nullptr);
+            return;
+        }
+        if (g_autocycleWorldTicks > 0 || g_autogenCount > 0)
+            return;
+    }
     // Test builds: D:\autoconnect.txt ("host port version") joins a server
     // straight from the title screen, so multiplayer runs unattended in xemu.
     static bool autoConnectTried = false;
