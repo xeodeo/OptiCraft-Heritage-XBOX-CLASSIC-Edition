@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 #include <stdexcept>
 
 #include "BiomeEndDecorator.h"
@@ -183,6 +184,16 @@ Chunk *ChunkProviderEnd::provideChunk(int_t x, int_t z)
 	replaceBlocksForBiome(x, z, blocks.data(), biomesForGeneration);
 #if PLATFORM_XBOX && MC_LOG_LEVEL > 0
 	const long_t tReplace = System::nanoTime();
+#endif
+#if XBOX_AUTOPILOT
+	{
+		// Test builds: the seeded End terrain before population (spikes come later, from the
+		// World's shared Random; see BiomeEndDecorator).
+		std::uint32_t hash = 2166136261u;
+		for (byte_t b : blocks)
+			hash = (hash ^ static_cast<std::uint8_t>(b)) * 16777619u;
+		MC_LOG_INFO("genhash", "end %d %d %08x\n", static_cast<int>(x), static_cast<int>(z), static_cast<unsigned>(hash));
+	}
 #endif
 
 	Chunk *chunk = new Chunk(endWorld, blocks, x, z);

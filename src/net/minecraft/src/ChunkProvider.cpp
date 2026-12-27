@@ -1776,6 +1776,10 @@ void ChunkProvider::autotestGenRegions(int dimension, int strongholdCx, int stro
 		}
 		if (worldObj != nullptr)
 			worldObj->findingSpawnPoint = wasFindingSpawn;
+		// What the region leaves behind: chunks generated around it for its populates, biome
+		// cache, structure starts (8 far regions in one world ran out of memory, buzon 250).
+		MC_LOG_INFO("gentest", "after drop %s: free=%ldKB chunks=%d\n", label, platformHeapFreeKb(),
+			static_cast<int>(chunkList.size()));
 	}
 	std::fclose(f);
 	MC_LOG_INFO("gentest", "done dim %d\n", dimension);
