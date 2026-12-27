@@ -30,6 +30,11 @@ private:
 	const std::string &src;
 	std::size_t pos = 0;
 	bool ok = true;
+	int depth = 0;
+	// Chat text comes from the server: thousands of nested brackets fit in one chat packet
+	// and the recursion would run off the console's 256 KB stack. Real chat and login
+	// answers stay far below this; deeper documents are refused.
+	static constexpr int kMaxDepth = 64;
 
 	void skipSpace()
 	{
@@ -159,10 +164,15 @@ private:
 		if (!ok || pos >= src.size())
 			return fail();
 		const char c = src[pos];
-		if (c == '{')
-			return parseObject(out);
-		if (c == '[')
-			return parseArray(out);
+		if (c == '{' || c == '[')
+		{
+			if (depth >= kMaxDepth)
+				return fail();
+			++depth;
+			const bool parsed = c == '{' ? parseObject(out) : parseArray(out);
+			--depth;
+			return parsed;
+		}
 		if (c == '"')
 		{
 			if (!consume('"'))
