@@ -1,4 +1,6 @@
 #include "platform/Log.h"
+#include "xbox/system/XboxWatchdog.h"
+#include "java/System.h"
 #include "NetClientHandler.h"
 #include "java/Arithmetic.h"
 #include <algorithm>
@@ -670,6 +672,7 @@ void NetClientHandler::handleMultiBlockChange(Packet52MultiBlockChange* packet)
 
 void NetClientHandler::handleMapChunk(Packet51MapChunk* packet)
 {
+    XBOX_WATCHDOG_SUBPHASE("worldTick", "mapChunk");
     mapChunkCount++;
 #if PLATFORM_MP_DEFERRED_CHUNKS
     // Keep the initialize packet plus subsequent section deltas compressed for
@@ -1173,6 +1176,9 @@ void NetClientHandler::handleRespawn(Packet9Respawn* packet)
 {
     if (packet == nullptr || mc == nullptr || mc->thePlayer == nullptr)
         return;
+    XBOX_WATCHDOG_SUBPHASE("worldTick", "handleRespawn");
+    const long_t t0 = System::currentTimeMillis();
+    const int_t oldDim = mc->thePlayer->dimension;
 
     if (packet->respawnDimension != mc->thePlayer->dimension)
     {
@@ -1190,6 +1196,9 @@ void NetClientHandler::handleRespawn(Packet9Respawn* packet)
     PlayerControllerMP *controller = dynamic_cast<PlayerControllerMP *>(mc->playerController);
     if (controller != nullptr)
         controller->setCreative(packet->creativeMode == 1);
+    MC_LOG_INFO("net.respawn", "handleRespawn oldDim=%d newDim=%d elapsed=%lldms\n",
+                (int)oldDim, (int)packet->respawnDimension,
+                (long long)(System::currentTimeMillis() - t0));
 }
 
 void NetClientHandler::handleExplosion(Packet60Explosion* packet)

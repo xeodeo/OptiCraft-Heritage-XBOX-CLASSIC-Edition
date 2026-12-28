@@ -107,6 +107,11 @@ LONG toDsVolume(float volume)
 // 352 KB and 279 ms to decode); with the mob-cap and light fixes of 07-12 the
 // Nether sits at 7.6-9 MB free, so 3.5 MB.
 constexpr size_t kSfxCacheBudget = 3584 * 1024;
+// Console log 07-12-2026: after a long Nether session free memory sat at
+// 2.2 MB (212 KB at worst) and the low-memory relief freed nothing. Under
+// pressure the cache shrinks to this and stays there until memory recovers.
+constexpr size_t kSfxLowMemoryBudget = 1024 * 1024;
+size_t s_sfxBudget = kSfxCacheBudget;
 constexpr size_t kSfxMaxSample = 384 * 1024;      // 384 KB fits explode2..4 (280 KB) and fuse (244 KB)
 constexpr int kSfxVoices = 16;
 
@@ -136,6 +141,15 @@ std::unordered_set<std::string> s_sfxRejected;
 // Xbox log of 07-12-2026.
 std::unordered_map<std::string, DWORD> s_sfxRetryAt;
 constexpr DWORD kSfxRetryDelayMs = 10000;
+// Console log 10-12-2026, basalt deltas: with memory low the cache is 1 MB and
+// lava.ogg (352 KB) was evicted and decoded again every few seconds, 87-97 ms of
+// game thread each time. While the cache is in its low-memory size, a sound that
+// took 50 ms or more to decode is decoded again at most once every 30 s; in
+// between it is skipped (ambient lava/fire, a piglin grunt). Plenty of memory:
+// unchanged, the 3.5 MB cache keeps them.
+std::unordered_map<std::string, DWORD> s_sfxSlowNextDecode;
+constexpr DWORD kSfxSlowDecodeMs = 50;
+constexpr DWORD kSfxSlowRedecodeGapMs = 30000;
 size_t s_sfxCacheBytes = 0;
 // resources/sound3, newsound and sound hold the same file under the same name
 // 167 times (lava, pigmen, steps...); the pool lists each copy as a variant,
@@ -274,11 +288,21 @@ const SfxSample *getSfxSample(const std::string &path)
         }
     }
 
+    const bool lowMemoryCache = s_sfxBudget < kSfxCacheBudget;
+    if (lowMemoryCache)
+    {
+        auto slow = s_sfxSlowNextDecode.find(path);
+        if (slow != s_sfxSlowNextDecode.end() && static_cast<long>(GetTickCount() - slow->second) < 0)
+            return nullptr;
+    }
+
     int channels = 0, rate = 0;
     short *pcm = nullptr;
     const DWORD decodeStart = GetTickCount();
     int frames = platformDecodeVorbis(path, &channels, &rate, &pcm);
     const DWORD decodeMs = GetTickCount() - decodeStart;
+    if (decodeMs >= kSfxSlowDecodeMs)
+        s_sfxSlowNextDecode[path] = GetTickCount() + kSfxSlowRedecodeGapMs;
     if (decodeMs >= 30)
         MC_LOG_WARN("sound", "sfx decode %lums: %s (cache %luKB)\n", static_cast<unsigned long>(decodeMs),
                     path.c_str(), static_cast<unsigned long>(s_sfxCacheBytes / 1024));
@@ -300,10 +324,10 @@ const SfxSample *getSfxSample(const std::string &path)
         s_sfxRejected.insert(path);
         return nullptr;
     }
-    while (s_sfxCacheBytes + bytes > kSfxCacheBudget && evictOneSfx())
+    while (s_sfxCacheBytes + bytes > s_sfxBudget && evictOneSfx())
     {
     }
-    if (s_sfxCacheBytes + bytes > kSfxCacheBudget)
+    if (s_sfxCacheBytes + bytes > s_sfxBudget)
     {
         std::free(pcm);   // everything resident is playing; drop this one
         s_sfxRetryAt[path] = GetTickCount() + kSfxRetryDelayMs;
@@ -549,6 +573,16 @@ void releaseDirectSound()
     s_ds = nullptr;
 }
 } // namespace
+
+// Called by the game's low-memory relief (Minecraft::runTick).
+void xboxSoundMemoryPressure(bool low)
+{
+    DsLock lock;
+    s_sfxBudget = low ? kSfxLowMemoryBudget : kSfxCacheBudget;
+    while (s_sfxCacheBytes > s_sfxBudget && evictOneSfx())
+    {
+    }
+}
 
 SoundManager::SoundManager()
     : soundPoolSounds(), soundPoolStreaming(), soundPoolMusic(), soundVolume(0),
