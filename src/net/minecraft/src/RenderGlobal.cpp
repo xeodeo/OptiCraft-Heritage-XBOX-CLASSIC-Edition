@@ -1860,6 +1860,14 @@ void RenderGlobal::renderSky(float f)
 		float endSkyBlue = 24.0f / 255.0f;
 		applyPs2LegacyAtmosphereRgb(mc, endSkyRed, endSkyGreen, endSkyBlue);
 
+#if PLATFORM_XBOX
+		// Java draws this cube 100 blocks out with a far plane of 128 or more blocks times two. Here the
+		// far plane can be 128, and the corners (173 away) were cut off in straight lines, showing the
+		// fog colour behind. A smaller cube around the camera looks the same and fits.
+		const float kEndSkyHalf = 60.0f;
+#else
+		const float kEndSkyHalf = 100.0f;
+#endif
 		for (int_t face = 0; face < 6; ++face)
 		{
 			renderPushMatrix();
@@ -1876,10 +1884,10 @@ void RenderGlobal::renderSky(float f)
 
 			tessellator->startDrawingQuads();
 			tessellator->setColorRGBA_F(endSkyRed, endSkyGreen, endSkyBlue, 1.0f);
-			tessellator->addVertexWithUV(-100.0f, -100.0f, -100.0f, 0.0f, 0.0f);
-			tessellator->addVertexWithUV(-100.0f, -100.0f, 100.0f, 0.0f, 16.0f);
-			tessellator->addVertexWithUV(100.0f, -100.0f, 100.0f, 16.0f, 16.0f);
-			tessellator->addVertexWithUV(100.0f, -100.0f, -100.0f, 16.0f, 0.0f);
+			tessellator->addVertexWithUV(-kEndSkyHalf, -kEndSkyHalf, -kEndSkyHalf, 0.0f, 0.0f);
+			tessellator->addVertexWithUV(-kEndSkyHalf, -kEndSkyHalf, kEndSkyHalf, 0.0f, 16.0f);
+			tessellator->addVertexWithUV(kEndSkyHalf, -kEndSkyHalf, kEndSkyHalf, 16.0f, 16.0f);
+			tessellator->addVertexWithUV(kEndSkyHalf, -kEndSkyHalf, -kEndSkyHalf, 16.0f, 0.0f);
 			tessellator->draw();
 			renderPopMatrix();
 		}
