@@ -14,13 +14,17 @@
 // off by default.
 namespace LauncherWifi
 {
+// The launcher's list shows 13 rows. Nothing here knows version names: any folder
+// the release's list has is offered, so a new version needs no new launcher.
+const int kMaxReleaseFolders = 13;
+
 enum class State { Idle, Running, Done, Failed };
 enum class CheckState { NotYet, Checking, Done, Failed };
 
 struct Progress
 {
     State state;
-    char version[16];        // what is being installed ("1.5.2", "1.2.5", "todo")
+    char version[24];        // folder being installed ("1.5.2"), "launcher" (only its files) or "todo" (all)
     char file[96];           // file being downloaded
     int fileIndex, fileCount;
     unsigned bytes, total;   // whole install, in bytes still to download
@@ -39,7 +43,7 @@ bool startInstall(const char* version);
 // once). start() runs it when the network comes up.
 void startCheck();
 CheckState checkState();
-// Newer files for that folder ("1.5.2"), or for anything when folder is "".
+// Newer files for that folder ("1.5.2"), or for the launcher itself when folder is "".
 bool updateAvailable(const char* folder);
 void latestBuild(char* out, int size);
 // Version folders the release has ("1.2.5", "1.5.2"...) and their size; 0 before the check is done.

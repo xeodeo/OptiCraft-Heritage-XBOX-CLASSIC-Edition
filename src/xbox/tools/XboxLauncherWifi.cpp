@@ -11,6 +11,7 @@
 #define XBOX_LAUNCHER_WEB 0
 #endif
 
+#include <cctype>
 #include <cstdarg>
 #include <cstdio>
 #include <cstdlib>
@@ -54,7 +55,7 @@ struct Lock {
 
 void setMessage(const char* fmt, ...)
 {
-    char buf[160];
+    char buf[200];
     va_list ap;
     va_start(ap, fmt);
     std::vsnprintf(buf, sizeof(buf), fmt, ap);
@@ -279,6 +280,28 @@ std::string folderOf(const std::string& path)
     return first == "data" ? std::string() : first;
 }
 
+// The list comes from the network: a path must stay inside the launcher's folder,
+// and may not name the launcher's own records nor anything that looks like a saved
+// game (worlds live in U:, but an old build kept them beside the XBE).
+bool safePath(const std::string& p)
+{
+    if (p.empty() || p[0] == '\\' || p.back() == '\\') return false;
+    if (p.find("..") != std::string::npos || p.find(':') != std::string::npos) return false;
+    std::string low = "\\" + p;
+    for (char& ch : low) ch = static_cast<char>(tolower(static_cast<unsigned char>(ch)));
+    if (low.find("\\saves\\") != std::string::npos) return false;
+    return low != "\\launcher.ini" && low != "\\instalado.txt";
+}
+
+// The list is split on spaces, so a space inside a path travels as %20
+// (montar_ultima.py): "Legacy Console.pak" is a pack we ship.
+std::string decodeSpaces(std::string s)
+{
+    size_t p = 0;
+    while ((p = s.find("%20", p)) != std::string::npos) s.replace(p++, 3, " ");
+    return s;
+}
+
 std::vector<Entry> parseManifest(const std::string& manifest, char* build, int buildSize)
 {
     std::vector<Entry> entries;
@@ -298,10 +321,10 @@ std::vector<Entry> parseManifest(const std::string& manifest, char* build, int b
         unsigned long long size = 0;
         if (std::sscanf(line.c_str(), "%199s %llu %79s %199s", path, &size, sha, asset) != 4) continue;
         Entry e;
-        e.path = path;
+        e.path = decodeSpaces(path);
         for (char& ch : e.path)
             if (ch == '/') ch = '\\';
-        if (e.path.find("..") != std::string::npos || e.path[0] == '\\' || e.path.find(':') != std::string::npos) continue;
+        if (!safePath(e.path)) continue;
         e.size = size;
         e.sha = sha;
         e.asset = asset;
@@ -455,7 +478,7 @@ void finish(LauncherWifi::State st)
 }
 
 // Result of the last update check, per version folder.
-const int kMaxFolders = 8;
+const int kMaxFolders = LauncherWifi::kMaxReleaseFolders;
 struct Check {
     LauncherWifi::CheckState state;
     char folder[kMaxFolders][24];
@@ -513,7 +536,7 @@ DWORD WINAPI checkThread(void*)
 
 DWORD WINAPI installThread(void*)
 {
-    char version[16];
+    char version[sizeof(g_progress.version)];
     {
         Lock l;
         std::snprintf(version, sizeof(version), "%s", g_progress.version);
@@ -535,8 +558,15 @@ DWORD WINAPI installThread(void*)
     }
     char build[64] = "";
     std::vector<Entry> entries;
-    for (const Entry& e : parseManifest(manifest, build, sizeof(build)))
-        if (all || folderOf(e.path) == version) entries.push_back(e);
+    bool known = all || strcmp(version, "launcher") == 0;
+    for (const Entry& e : parseManifest(manifest, build, sizeof(build))) {
+        const std::string folder = folderOf(e.path);
+        if (folder == version) known = true;
+        // The launcher's own files come along with any version: there is no other
+        // button for them, and a future version may need a newer launcher.
+        if (all || folder == version || folder.empty()) entries.push_back(e);
+    }
+    if (!known) entries.clear();
     {
         Lock l;
         std::snprintf(g_progress.build, sizeof(g_progress.build), "%s", build);
@@ -636,7 +666,7 @@ DWORD WINAPI installThread(void*)
         Lock l;
         for (int i = 0; i < g_check.count; ++i)
             if (all || strcmp(g_check.folder[i], version) == 0) g_check.outdated[i] = false;
-        if (all) g_check.launcherOutdated = false;
+        g_check.launcherOutdated = false;
     }
     if (test)
         setMessage("Test OK: %d files downloaded and checked into T: (a disc cannot be updated).",
@@ -887,14 +917,10 @@ bool updateAvailable(const char* folder)
 {
     Lock l;
     if (g_check.state != CheckState::Done) return false;
-    if (!folder || !*folder) {
-        for (int i = 0; i < g_check.count; ++i)
-            if (g_check.outdated[i]) return true;
-        return g_check.launcherOutdated;
-    }
+    if (!folder || !*folder) return g_check.launcherOutdated;
     for (int i = 0; i < g_check.count; ++i)
-        if (_stricmp(g_check.folder[i], folder) == 0) return g_check.outdated[i];
-    return true;   // the release has it and this console does not
+        if (_stricmp(g_check.folder[i], folder) == 0) return g_check.outdated[i] || g_check.launcherOutdated;
+    return false;   // a folder of the user's own, not in the release
 }
 
 int releaseFolders(char (*names)[24], unsigned* megabytes, int max)

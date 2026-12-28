@@ -21,7 +21,11 @@
 // The game picks 720p from "720" in its own file name (XboxVideoMode.cpp), so
 // the launcher only has to start the right file. It reads its art from
 // D:\data\assets and draws plain colors if it is missing.
-// It always opens on the first folder.
+// It opens on the version started last time.
+//
+// Versions come from two places and neither is a fixed list: the folders beside
+// default.xbe, and the folders in the release's manifest.txt (XboxLauncherWifi.h),
+// shown as "1.8.9 (get)" until they are downloaded.
 
 #include "XboxXtl.h"
 #include "xbox/tools/XboxLauncherWifi.h"
@@ -218,9 +222,9 @@ void findVersions()
     scanRoot("D:\\");
     if (_stricmp(g_root, "D:\\") != 0) scanRoot(g_root);
     // Versions the release has and this console does not: listed to download.
-    char names[8][24];
-    unsigned mb[8];
-    const int n = LauncherWifi::releaseFolders(names, mb, 8);
+    char names[LauncherWifi::kMaxReleaseFolders][24];
+    unsigned mb[LauncherWifi::kMaxReleaseFolders];
+    const int n = LauncherWifi::releaseFolders(names, mb, LauncherWifi::kMaxReleaseFolders);
     for (int i = 0; i < n && g_versionCount < kMaxVersions; ++i) {
         if (haveFolder(names[i])) continue;
         Version& out = g_versions[g_versionCount++];
@@ -613,8 +617,7 @@ void drawNews(const State& st)
         text("No versions found", x + 14, y + 12, 3, 0xFFFF6060);
         const float ty = paragraph("Put each version in its own folder next to default.xbe, "
                   "for example 1.2.5\\OptiCraft.xbe with its data.", x + 14, y + 46, w - 28, 2, 0xFFE0E0E0);
-        paragraph("Or press Y to download the newest build over the network.", x + 14, ty + 8, w - 28, 2,
-                  0xFFB0E0A0);
+        paragraph("Or press Y to look for versions to download.", x + 14, ty + 8, w - 28, 2, 0xFFB0E0A0);
         return;
     }
     const int sel = st.selected;
@@ -637,6 +640,29 @@ void drawNews(const State& st)
     }
     if (st.error) paragraph(st.error, x + 14, y + h - 52, w - 28, 2, 0xFFFF6060);
     text("A choose  START play  Y update  X exp  BLACK 720p", x + 14, y + h - 22, 2, 0xFF909090);
+}
+
+// One line between the logo and the news panel when the release has a version this
+// console lacks. Only when something is installed: on an empty console every row is
+// "(get)" already.
+void drawNewVersion()
+{
+    const Version* fresh = nullptr;
+    int installed = 0, count = 0;
+    for (int i = 0; i < g_versionCount; ++i) {
+        if (!g_versions[i].remote) { ++installed; continue; }
+        fresh = &g_versions[i];   // the last one: folders come in name order
+        ++count;
+    }
+    if (!installed || !fresh) return;
+    char line[96];
+    if (count == 1)
+        std::snprintf(line, sizeof(line), "New version: %s. Pick it in the list to get it.", fresh->folder);
+    else
+        std::snprintf(line, sizeof(line), "%d new versions in the list, up to %s.", count, fresh->folder);
+    const int width = textWidth(line, 2);
+    fill((kWidth - width) / 2.0f - 8, 126, width + 16.0f, 22, 0xB0000000);
+    textCentered(line, kWidth / 2.0f, 129, 2, 0xFF80FF60);
 }
 
 void drawLogo()
@@ -719,6 +745,7 @@ void draw(const State& st, const char* overlay = nullptr)
     drawBackground(st);
     drawLogo();
     drawNews(st);
+    drawNewVersion();
     drawBar(st);
 
     if (overlay) {
@@ -754,11 +781,17 @@ void launch(State& st)
     st.error = "Could not start that version.";   // only reached if the launch failed
 }
 
-// The selected version's folder, or everything when nothing is installed yet.
+// The selected version's folder. With nothing to select yet (empty console, no network
+// at boot) it looks for the release's list again instead: "todo" would fetch every
+// version, several hundred MB nobody asked for.
 void startUpdate(const State& st)
 {
-    const char* v = g_versionCount && g_versions[st.selected].folder[0] ? g_versions[st.selected].folder : "todo";
-    LauncherWifi::startInstall(v);
+    if (g_versionCount == 0) {
+        LauncherWifi::startCheck();
+        return;
+    }
+    const char* v = g_versions[st.selected].folder;
+    LauncherWifi::startInstall(v[0] ? v : "launcher");   // "": an XBE beside default.xbe
 }
 
 } // namespace
