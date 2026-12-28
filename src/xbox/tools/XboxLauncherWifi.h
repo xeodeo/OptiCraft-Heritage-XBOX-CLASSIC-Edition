@@ -7,6 +7,8 @@
 // fetched one by one over HTTPS into <path>.part, checked, and only when all of
 // them are good do they replace the installed ones. Files that already match
 // are skipped, so an update only downloads what changed. No zip.
+// A download that stops keeps its .part; the next one continues it (HTTP Range),
+// also after switching the console off.
 //
 // Everything happens on the console, like the Classic Xbox Store: the launcher
 // checks for a newer build when the network comes up and the Update button (or

@@ -111,44 +111,73 @@ bool parseUrl(const std::string& url, bool& https, std::string& host, int& port,
     return !host.empty();
 }
 
-// Body sink: returns false to abort.
-typedef bool (*Sink)(void* ctx, const char* data, int len);
+// Where a body goes. begin() comes once per reply, before the first byte.
+struct Body {
+    std::string error;   // why begin() or data() returned false
+    virtual ~Body() {}
+    // `from`: offset the server really starts at. `total`: size of the whole file, or -1.
+    virtual bool begin(unsigned long long from, long long total) = 0;
+    virtual bool data(const char* bytes, int len) = 0;
+};
 
-// GET with redirects. `length` gets Content-Length or -1. Returns "" or an error.
-std::string httpGet(std::string url, Sink sink, void* ctx, long long* length)
+enum class Net {
+    Ok,
+    Retry,     // cut, timeout, busy server, expired link: ask again from the release URL
+    Restart,   // the server rejects our offset: start the file from zero
+    Stop,      // asking again cannot help
+};
+struct Reply {
+    Net net;
+    std::string text;
+};
+
+// GET with redirects, from byte `from`. HTTP/1.0 keeps the body plain (no chunks) and
+// GitHub's download host still answers a Range on it with 206.
+Reply httpGet(std::string url, Body& body, unsigned long long from)
 {
+    if (!XboxNetwork::hasLink()) return {Net::Retry, "no network"};
     for (int hop = 0; hop < 8; ++hop) {
         bool https;
         std::string host, path;
         int port;
-        if (!parseUrl(url, https, host, port, path)) return "URL invalida";
+        if (!parseUrl(url, https, host, port, path)) return {Net::Stop, "bad address"};
         Conn c;
+        // Every return below has to close the socket and free the TLS session.
+        struct Closer {
+            Conn& c;
+            ~Closer() { c.close(); }
+        } closer = {c};
         c.socket = XboxNetwork::tcpConnectTimeout(host.c_str(), port, kTimeoutMs);
-        if (c.socket == XboxNetwork::kInvalidSocket) return "No conecta con " + host;
+        if (c.socket == XboxNetwork::kInvalidSocket) return {Net::Retry, "cannot reach " + host};
+        // XNet's default receive window is 16 KB, which caps a far server at 16 KB per
+        // round trip. The launcher has the RAM to spare; if XNet refuses, the default stays.
+        int window = 64 * 1024 - 1;
+        setsockopt(static_cast<SOCKET>(c.socket), SOL_SOCKET, SO_RCVBUF, reinterpret_cast<const char*>(&window),
+                   sizeof(window));
         if (https) {
             char err[96] = "";
             c.tls = XboxTls::open(c.socket, host.c_str(), kTimeoutMs, err, sizeof(err));
-            if (!c.tls) {
-                c.close();
-                return std::string("HTTPS fallo: ") + err;
-            }
+            if (!c.tls) return {Net::Retry, std::string("HTTPS: ") + err};
         }
-        const std::string req = "GET " + path + " HTTP/1.0\r\nHost: " + host +
-                                "\r\nUser-Agent: OptiCraft-Launcher\r\nAccept: */*\r\nConnection: close\r\n\r\n";
-        if (!c.sendAll(req.data(), static_cast<int>(req.size()))) {
-            c.close();
-            return "No se pudo enviar la peticion";
+        std::string req = "GET " + path + " HTTP/1.0\r\nHost: " + host +
+                          "\r\nUser-Agent: OptiCraft-Launcher\r\nAccept: */*\r\nConnection: close\r\n";
+        if (from) {
+            char range[48];
+            std::snprintf(range, sizeof(range), "Range: bytes=%llu-\r\n", from);
+            req += range;
         }
+        req += "\r\n";
+        if (!c.sendAll(req.data(), static_cast<int>(req.size()))) return {Net::Retry, "the connection was cut"};
         // Headers.
         std::string head;
         char buf[8192];
         size_t bodyAt = std::string::npos;
         while (bodyAt == std::string::npos) {
             const int n = c.recv(buf, sizeof(buf));
-            if (n <= 0) { c.close(); return "Conexion cortada"; }
+            if (n <= 0) return {Net::Retry, "the connection was cut"};
             head.append(buf, n);
             bodyAt = head.find("\r\n\r\n");
-            if (head.size() > 32768) { c.close(); return "Respuesta rara"; }
+            if (bodyAt == std::string::npos && head.size() > 32768) return {Net::Stop, "strange reply"};
         }
         const std::string body0 = head.substr(bodyAt + 4);
         head.resize(bodyAt + 2);
@@ -168,63 +197,93 @@ std::string httpGet(std::string url, Sink sink, void* ctx, long long* length)
         };
         if (status >= 300 && status < 400) {
             const std::string loc = header("Location");
-            c.close();
-            if (loc.empty()) return "Redireccion sin destino";
-            if (loc[0] == '/') url = (https ? "https://" : "http://") + host + loc;
-            else url = loc;
+            if (loc.empty()) return {Net::Stop, "redirect without a target"};
+            if (loc[0] == '/') {
+                const size_t root = url.find('/', url.find("://") + 3);
+                url = url.substr(0, root) + loc;
+            } else {
+                url = loc;
+            }
             continue;
         }
-        if (status != 200) {
-            c.close();
+        if (status == 416) return {Net::Restart, "the server rejected the resume"};
+        if (status != 200 && status != 206) {
             char e[48];
-            std::snprintf(e, sizeof(e), "El servidor dio %d", status);
-            return e;
+            std::snprintf(e, sizeof(e), "the server answered %d", status);
+            // GitHub redirects to a signed link that lives a few minutes, so an error
+            // from the second host only means the link expired: worth a fresh one.
+            const bool again = hop > 0 || status == 403 || status == 408 || status == 429 || status >= 500;
+            return {again ? Net::Retry : Net::Stop, e};
         }
         const std::string cl = header("Content-Length");
         const long long expected = cl.empty() ? -1 : _atoi64(cl.c_str());
-        if (length) *length = expected;
+        unsigned long long start = 0;
+        long long total = expected;
+        if (status == 206) {
+            unsigned long long last = 0, whole = 0;
+            if (std::sscanf(header("Content-Range").c_str(), "bytes %llu-%llu/%llu", &start, &last, &whole) != 3 ||
+                start != from)
+                return {Net::Restart, "the server resumed at the wrong place"};
+            total = static_cast<long long>(whole);
+        }
+        if (!body.begin(start, total)) return {Net::Stop, body.error};
         long long got = 0;
         if (!body0.empty()) {
-            if (!sink(ctx, body0.data(), static_cast<int>(body0.size()))) { c.close(); return "Cancelado"; }
+            if (!body.data(body0.data(), static_cast<int>(body0.size()))) return {Net::Stop, body.error};
             got += body0.size();
         }
         while (expected < 0 || got < expected) {
             const int n = c.recv(buf, sizeof(buf));
             if (n == 0 && expected < 0) break;
-            if (n <= 0) { c.close(); return "Descarga cortada"; }
-            if (!sink(ctx, buf, n)) { c.close(); return "Cancelado"; }
+            if (n <= 0) return {Net::Retry, "the connection was cut"};
+            if (!body.data(buf, n)) return {Net::Stop, body.error};
             got += n;
         }
-        c.close();
-        return std::string();
+        return {Net::Ok, std::string()};
     }
-    return "Demasiadas redirecciones";
+    return {Net::Stop, "too many redirects"};
 }
 
-bool memorySink(void* ctx, const char* data, int len)
+// Waits between tries: 2, 4, 8, then 15 s. Seven tries in a row without one new byte
+// is about a minute and a half of dead network.
+const int kMaxTries = 7;
+void pauseBeforeTry(int tries)
 {
-    std::string& s = *static_cast<std::string*>(ctx);
-    if (s.size() + len > 256 * 1024) return false;
-    s.append(data, len);
-    return true;
+    Sleep(tries >= 4 ? 15000 : 1000u << tries);
 }
 
-struct FileSink {
-    HANDLE file;
-    mbedtls_sha256_context sha;
-    unsigned long long written;
+// The file list, small enough for RAM.
+struct TextBody : Body {
+    std::string text;
+    bool begin(unsigned long long, long long) override
+    {
+        text.clear();   // a retry starts over
+        return true;
+    }
+    bool data(const char* bytes, int len) override
+    {
+        if (text.size() + len > 256 * 1024) {
+            error = "the list is too long";
+            return false;
+        }
+        text.append(bytes, len);
+        return true;
+    }
 };
 
-bool fileSink(void* ctx, const char* data, int len)
+// "" and the list in `out`, or the error.
+std::string fetchManifest(std::string& out, int maxTries)
 {
-    FileSink& f = *static_cast<FileSink*>(ctx);
-    DWORD out = 0;
-    if (!WriteFile(f.file, data, len, &out, NULL) || out != static_cast<DWORD>(len)) return false;
-    mbedtls_sha256_update(&f.sha, reinterpret_cast<const unsigned char*>(data), len);
-    f.written += len;
-    Lock l;
-    g_progress.bytes += len;
-    return true;
+    TextBody body;
+    for (int tries = 1;; ++tries) {
+        const Reply r = httpGet(std::string(kReleaseBase) + "manifest.txt", body, 0);
+        if (r.net == Net::Ok) {
+            out.swap(body.text);
+            return std::string();
+        }
+        if (r.net == Net::Stop || tries >= maxTries) return r.text;
+        pauseBeforeTry(tries);
+    }
 }
 
 void toHex(const unsigned char* d, int n, char* out)
@@ -249,10 +308,10 @@ std::string fileSha(const std::string& path, unsigned long long expectedSize)
     mbedtls_sha256_context sha;
     mbedtls_sha256_init(&sha);
     mbedtls_sha256_starts(&sha, 0);
-    static char buf[64 * 1024];
+    std::vector<unsigned char> buf(64 * 1024);
     DWORD got = 0;
-    while (ReadFile(f, buf, sizeof(buf), &got, NULL) && got > 0)
-        mbedtls_sha256_update(&sha, reinterpret_cast<unsigned char*>(buf), got);
+    while (ReadFile(f, buf.data(), static_cast<DWORD>(buf.size()), &got, NULL) && got > 0)
+        mbedtls_sha256_update(&sha, buf.data(), got);
     CloseHandle(f);
     unsigned char d[32];
     mbedtls_sha256_finish(&sha, d);
@@ -290,7 +349,7 @@ bool safePath(const std::string& p)
     std::string low = "\\" + p;
     for (char& ch : low) ch = static_cast<char>(tolower(static_cast<unsigned char>(ch)));
     if (low.find("\\saves\\") != std::string::npos) return false;
-    return low != "\\launcher.ini" && low != "\\instalado.txt";
+    return low != "\\launcher.ini" && low != "\\instalado.txt" && low != "\\descarga.txt";
 }
 
 // The list is split on spaces, so a space inside a path travels as %20
@@ -385,87 +444,264 @@ std::string installRoot(bool* test)
     return "T:\\wifi-prueba\\";
 }
 
-// What is known to be installed: "<path> <size> <sha256>" per file, in
-// <root>instalado.txt, so checking for updates does not hash every file.
-struct Installed {
-    std::vector<std::string> path, sha;
-    std::vector<unsigned long long> size;
+// Last write time of a file, "0" if it is not there.
+unsigned long long writeTime(const std::string& path)
+{
+    HANDLE f = CreateFileA(path.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (f == INVALID_HANDLE_VALUE) return 0;
+    FILETIME t = {0, 0};
+    GetFileTime(f, NULL, NULL, &t);
+    CloseHandle(f);
+    return (static_cast<unsigned long long>(t.dwHighDateTime) << 32) | t.dwLowDateTime;
+}
+
+// A text file with one "<path> <size> <sha256> <write time>" per line. Two of them:
+//   <root>instalado.txt  what is on the disk, so a check does not hash every file
+//   <root>descarga.txt   which file each .part belongs to, so a later run can resume it
+struct Records {
+    struct Row {
+        std::string path, sha;
+        unsigned long long size, time;
+    };
+    std::vector<Row> rows;
 
     int find(const std::string& p) const
     {
-        for (size_t i = 0; i < path.size(); ++i)
-            if (_stricmp(path[i].c_str(), p.c_str()) == 0) return static_cast<int>(i);
+        for (size_t i = 0; i < rows.size(); ++i)
+            if (_stricmp(rows[i].path.c_str(), p.c_str()) == 0) return static_cast<int>(i);
         return -1;
     }
-    void set(const Entry& e)
+    void set(const Entry& e, const std::string& sha, unsigned long long time)
     {
+        const Row r = {e.path, sha, e.size, time};
         const int i = find(e.path);
-        if (i >= 0) {
-            sha[i] = e.sha;
-            size[i] = e.size;
-        } else {
-            path.push_back(e.path);
-            sha.push_back(e.sha);
-            size.push_back(e.size);
-        }
+        if (i >= 0) rows[i] = r;
+        else rows.push_back(r);
     }
-    void load(const std::string& root)
+    void remove(const std::string& p)
     {
-        HANDLE f = CreateFileA((root + "instalado.txt").c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+        const int i = find(p);
+        if (i >= 0) rows.erase(rows.begin() + i);
+    }
+    void load(const std::string& file)
+    {
+        rows.clear();
+        HANDLE f = CreateFileA(file.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
         if (f == INVALID_HANDLE_VALUE) return;
         const DWORD n = GetFileSize(f, NULL);
         std::string text(n, '\0');
         DWORD got = 0;
         ReadFile(f, &text[0], n, &got, NULL);
         CloseHandle(f);
+        text.resize(got);
         size_t pos = 0;
         while (pos < text.size()) {
             size_t nl = text.find('\n', pos);
             if (nl == std::string::npos) nl = text.size();
             char p[200], s[80];
-            unsigned long long z = 0;
-            if (std::sscanf(text.substr(pos, nl - pos).c_str(), "%199s %llu %79s", p, &z, s) == 3) {
+            unsigned long long z = 0, t = 0;
+            // Records of the first launchers have no time: 0 never matches, so those
+            // files are hashed once more and rewritten.
+            if (std::sscanf(text.substr(pos, nl - pos).c_str(), "%199s %llu %79s %llu", p, &z, s, &t) >= 3) {
                 Entry e;
-                e.path = p;
+                e.path = decodeSpaces(p);
                 e.size = z;
-                e.sha = s;
-                set(e);
+                set(e, s, t);
             }
             pos = nl + 1;
         }
     }
-    void save(const std::string& root) const
+    void save(const std::string& file) const
     {
         std::string text;
-        for (size_t i = 0; i < path.size(); ++i) {
-            char line[320];
-            std::snprintf(line, sizeof(line), "%s %llu %s\n", path[i].c_str(), size[i], sha[i].c_str());
+        for (const Row& r : rows) {
+            std::string p;
+            for (char ch : r.path) p += ch == ' ' ? std::string("%20") : std::string(1, ch);
+            char line[360];
+            std::snprintf(line, sizeof(line), "%s %llu %s %llu\n", p.c_str(), r.size, r.sha.c_str(), r.time);
             text += line;
         }
-        HANDLE f = CreateFileA((root + "instalado.txt").c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
+        HANDLE f = CreateFileA(file.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
         if (f == INVALID_HANDLE_VALUE) return;
         DWORD out = 0;
         WriteFile(f, text.data(), static_cast<DWORD>(text.size()), &out, NULL);
         CloseHandle(f);
     }
-    // Same file as the manifest entry? Uses the record when the size on disk
-    // still matches; hashes the file only when there is no record. `learn`
-    // stores what a hash found.
+    // Is the installed file the one in the list? The record answers while size and write
+    // time are the ones it was made for. The time matters: XBEs of two builds often have
+    // the same size, and one copied over by FTP must not pass for the release's.
     bool matches(const std::string& root, const Entry& e, bool* learned)
     {
-        HANDLE f = CreateFileA((root + e.path).c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+        const std::string full = root + e.path;
+        HANDLE f = CreateFileA(full.c_str(), GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
         if (f == INVALID_HANDLE_VALUE) return false;
         const DWORD onDisk = GetFileSize(f, NULL);
         CloseHandle(f);
         if (onDisk != e.size) return false;
+        const unsigned long long time = writeTime(full);
         const int i = find(e.path);
-        if (i >= 0 && size[i] == e.size) return sha[i] == e.sha;
-        if (fileSha(root + e.path, e.size) != e.sha) return false;
-        set(e);
+        if (i >= 0 && time && rows[i].size == e.size && rows[i].time == time) return rows[i].sha == e.sha;
+        const std::string sha = fileSha(full, e.size);
+        if (sha.empty()) return false;
+        set(e, sha, time);   // also when it differs, or every start would hash it again
         if (learned) *learned = true;
-        return true;
+        return sha == e.sha;
     }
 };
+
+const char* const kInstalledFile = "instalado.txt";
+const char* const kPendingFile = "descarga.txt";
+
+// <path>.part: the download of one file. It goes to the disk in 64 KB pieces, never whole
+// into RAM (an assets.pak is 160 MB, the console has 64), and stays there when the
+// download stops, so the next try asks only for the rest.
+struct PartFile : Body {
+    HANDLE file = INVALID_HANDLE_VALUE;
+    mbedtls_sha256_context sha;
+    unsigned long long size = 0;       // of the finished file
+    unsigned long long have = 0;       // received, hashed, and on disk or in `buffer`
+    unsigned long long flushed = 0;
+    std::vector<char> buffer;
+    std::string status;                // progress line, put back after a retry
+
+    PartFile()
+    {
+        mbedtls_sha256_init(&sha);
+        buffer.reserve(kPiece);
+    }
+    ~PartFile()
+    {
+        close();
+        mbedtls_sha256_free(&sha);
+    }
+
+    bool open(const std::string& path, unsigned long long finalSize, bool resume)
+    {
+        size = finalSize;
+        file = CreateFileA(path.c_str(), GENERIC_READ | GENERIC_WRITE, 0, NULL, resume ? OPEN_ALWAYS : CREATE_ALWAYS, 0, NULL);
+        if (file == INVALID_HANDLE_VALUE) return false;
+        mbedtls_sha256_starts(&sha, 0);
+        if (GetFileSize(file, NULL) > size) return restart();
+        // The hash needs every byte, so what an earlier run left is read once.
+        std::vector<char> old(kPiece);
+        DWORD got = 0;
+        while (ReadFile(file, old.data(), kPiece, &got, NULL) && got > 0) {
+            mbedtls_sha256_update(&sha, reinterpret_cast<unsigned char*>(old.data()), got);
+            advance(got);
+        }
+        return true;
+    }
+    bool restart()
+    {
+        buffer.clear();
+        {
+            Lock l;
+            g_progress.bytes -= static_cast<unsigned>(have);
+        }
+        have = flushed = 0;
+        mbedtls_sha256_starts(&sha, 0);
+        return SetFilePointer(file, 0, NULL, FILE_BEGIN) == 0 && SetEndOfFile(file);
+    }
+    bool begin(unsigned long long from, long long total) override
+    {
+        setMessage("%s", status.c_str());
+        if (total >= 0 && static_cast<unsigned long long>(total) != size) {
+            error = "the release is being updated, try later";
+            return false;
+        }
+        // A server without Range sends the whole file again from the start.
+        if (from == 0 && have > 0 && !restart()) {
+            error = "cannot write to the disk";
+            return false;
+        }
+        return true;
+    }
+    bool data(const char* bytes, int len) override
+    {
+        if (have + len > size) {
+            error = "the file is longer than the list says";
+            return false;
+        }
+        mbedtls_sha256_update(&sha, reinterpret_cast<const unsigned char*>(bytes), len);
+        buffer.insert(buffer.end(), bytes, bytes + len);
+        advance(len);
+        return buffer.size() < kPiece - 8192 || writeOut();
+    }
+    bool writeOut()
+    {
+        if (buffer.empty()) return true;
+        DWORD out = 0;
+        const DWORD want = static_cast<DWORD>(buffer.size());
+        const bool ok = WriteFile(file, buffer.data(), want, &out, NULL) && out == want;
+        buffer.clear();
+        if (!ok) {
+            error = "the disk is full";
+            return false;
+        }
+        // FATX keeps the new length in RAM until a flush: without this, switching the
+        // console off would leave an empty .part and nothing to resume.
+        if (have - flushed >= 4 * 1024 * 1024) {
+            FlushFileBuffers(file);
+            flushed = have;
+        }
+        return true;
+    }
+    std::string finishSha()
+    {
+        unsigned char d[32];
+        mbedtls_sha256_finish(&sha, d);
+        char hex[65];
+        toHex(d, 32, hex);
+        return hex;
+    }
+    void close()
+    {
+        if (file == INVALID_HANDLE_VALUE) return;
+        writeOut();
+        FlushFileBuffers(file);
+        CloseHandle(file);
+        file = INVALID_HANDLE_VALUE;
+    }
+
+private:
+    static const DWORD kPiece = 64 * 1024;
+    void advance(DWORD n)
+    {
+        have += n;
+        Lock l;
+        g_progress.bytes += n;
+    }
+};
+
+// Downloads one file into its .part and checks it. "" or the error.
+std::string download(const Entry& e, PartFile& part)
+{
+    bool secondCopy = false;
+    int tries = 0;
+    for (;;) {
+        const unsigned long long before = part.have;
+        // Always from the release URL: the link it redirects to is only good for minutes.
+        Reply r = {Net::Ok, std::string()};
+        if (part.have < e.size) r = httpGet(std::string(kReleaseBase) + e.asset, part, part.have);
+        if (r.net == Net::Stop) return r.text;
+        if (r.net == Net::Ok && part.have == e.size) {
+            if (!part.writeOut()) return part.error;
+            if (part.finishSha() == e.sha) return std::string();
+            // One clean second copy: the bad bytes may come from an old .part or a proxy.
+            if (secondCopy) return "the file arrived damaged";
+            secondCopy = true;
+            r = {Net::Restart, "the file arrived damaged"};
+        }
+        if (r.net == Net::Restart) {
+            if (!part.restart()) return "cannot write to the disk";
+        }
+        if (part.have > before) tries = 0;
+        if (++tries > kMaxTries) return r.text.empty() ? "the connection was cut" : r.text;
+        setMessage("%s: %s. Trying again (%d of %d)...", e.path.c_str(),
+                   r.text.empty() ? "the connection was cut" : r.text.c_str(), tries, kMaxTries);
+        pauseBeforeTry(tries);
+    }
+}
 
 void finish(LauncherWifi::State st)
 {
@@ -497,7 +733,7 @@ DWORD WINAPI checkThread(void*)
         g_check.state = LauncherWifi::CheckState::Checking;
     }
     std::string manifest;
-    const std::string err = httpGet(std::string(kReleaseBase) + "manifest.txt", memorySink, &manifest, nullptr);
+    const std::string err = fetchManifest(manifest, 2);
     XboxTls::shutdown();
     if (!err.empty()) {
         Lock l;
@@ -508,8 +744,8 @@ DWORD WINAPI checkThread(void*)
     memset(&c, 0, sizeof(c));
     const std::vector<Entry> entries = parseManifest(manifest, c.build, sizeof(c.build));
     const std::string root = installRoot(nullptr);
-    Installed inst;
-    inst.load(root);
+    Records inst;
+    inst.load(root + kInstalledFile);
     bool learned = false;
     for (const Entry& e : entries) {
         const std::string folder = folderOf(e.path);
@@ -527,7 +763,7 @@ DWORD WINAPI checkThread(void*)
         if (!ok) c.outdated[i] = true;
         c.bytes[i] += e.size;
     }
-    if (learned) inst.save(root);
+    if (learned) inst.save(root + kInstalledFile);
     c.state = LauncherWifi::CheckState::Done;
     Lock l;
     g_check = c;
@@ -549,8 +785,10 @@ DWORD WINAPI installThread(void*)
     }
 
     setMessage("Getting the file list...");
+    // A check still running reads and writes the same records: let it end first.
+    while (LauncherWifi::checkState() == LauncherWifi::CheckState::Checking) Sleep(50);
     std::string manifest;
-    std::string err = httpGet(std::string(kReleaseBase) + "manifest.txt", memorySink, &manifest, nullptr);
+    std::string err = fetchManifest(manifest, 4);
     if (!err.empty()) {
         setMessage("Could not get the file list: %s", err.c_str());
         finish(LauncherWifi::State::Failed);
@@ -579,8 +817,8 @@ DWORD WINAPI installThread(void*)
 
     bool test = false;
     const std::string root = installRoot(&test);
-    Installed inst;
-    inst.load(root);
+    Records inst;
+    inst.load(root + kInstalledFile);
 
     // Skip what is already installed and identical.
     setMessage("Checking what you already have...");
@@ -598,11 +836,14 @@ DWORD WINAPI installThread(void*)
         g_progress.bytes = 0;
     }
     if (todo.empty()) {
-        inst.save(root);
+        inst.save(root + kInstalledFile);
         setMessage("You already have the newest %s. Nothing to download.", all ? "build" : version);
         finish(LauncherWifi::State::Done);
         return 0;
     }
+
+    Records pending;
+    pending.load(root + kPendingFile);
 
     // Download every file next to its final name, checked.
     for (size_t i = 0; i < todo.size(); ++i) {
@@ -612,32 +853,35 @@ DWORD WINAPI installThread(void*)
             g_progress.fileIndex = static_cast<int>(i) + 1;
             std::snprintf(g_progress.file, sizeof(g_progress.file), "%s", e.path.c_str());
         }
-        setMessage("Downloading %s (%d of %d)", e.path.c_str(), static_cast<int>(i) + 1, static_cast<int>(todo.size()));
-        const std::string part = root + e.path + ".part";
-        makeDirs(part);
-        FileSink fs;
-        fs.file = CreateFileA(part.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
-        if (fs.file == INVALID_HANDLE_VALUE) {
+        const std::string partPath = root + e.path + ".part";
+        makeDirs(partPath);
+        // Resume only a .part of this very file: after a new release the old one is
+        // useless, and its bytes would only show up as damage at the end.
+        const int known = pending.find(e.path);
+        const bool resume = known >= 0 && pending.rows[known].sha == e.sha;
+        if (!resume) {
+            DeleteFileA(partPath.c_str());
+            pending.set(e, e.sha, 0);
+            pending.save(root + kPendingFile);
+        }
+        PartFile part;
+        {
+            char line[160];
+            std::snprintf(line, sizeof(line), "Downloading %s (%d of %d)", e.path.c_str(), static_cast<int>(i) + 1,
+                          static_cast<int>(todo.size()));
+            part.status = line;
+        }
+        setMessage("%s", part.status.c_str());
+        if (!part.open(partPath, e.size, resume)) {
             setMessage("Cannot write %s (disk full?)", e.path.c_str());
             finish(LauncherWifi::State::Failed);
             return 0;
         }
-        fs.written = 0;
-        mbedtls_sha256_init(&fs.sha);
-        mbedtls_sha256_starts(&fs.sha, 0);
-        long long length = -1;
-        err = httpGet(std::string(kReleaseBase) + e.asset, fileSink, &fs, &length);
-        CloseHandle(fs.file);
-        unsigned char d[32];
-        mbedtls_sha256_finish(&fs.sha, d);
-        mbedtls_sha256_free(&fs.sha);
-        char hex[65];
-        toHex(d, 32, hex);
-        if (err.empty() && (fs.written != e.size || e.sha != hex))
-            err = "the file arrived damaged";
+        err = download(e, part);
+        part.close();
         if (!err.empty()) {
-            DeleteFileA(part.c_str());
-            setMessage("%s failed: %s. Nothing was changed.", e.path.c_str(), err.c_str());
+            // The .part stays: Update again asks only for what is missing.
+            setMessage("%s: %s. Your game was not changed. Press Update to continue.", e.path.c_str(), err.c_str());
             finish(LauncherWifi::State::Failed);
             return 0;
         }
@@ -653,14 +897,16 @@ DWORD WINAPI installThread(void*)
         if (!MoveFileA((dst + ".part").c_str(), dst.c_str())) {
             MoveFileA(bak.c_str(), dst.c_str());
             setMessage("Could not replace %s.", e.path.c_str());
-            inst.save(root);
+            inst.save(root + kInstalledFile);
             finish(LauncherWifi::State::Failed);
             return 0;
         }
         DeleteFileA(bak.c_str());
-        inst.set(e);
+        inst.set(e, e.sha, writeTime(dst));
+        pending.remove(e.path);
     }
-    inst.save(root);
+    inst.save(root + kInstalledFile);
+    pending.save(root + kPendingFile);
     {
         // The check result is stale now: whatever was installed is current.
         Lock l;
@@ -882,14 +1128,14 @@ bool startInstall(const char* version)
         memset(&g_progress, 0, sizeof(g_progress));
         g_progress.state = State::Running;
         std::snprintf(g_progress.version, sizeof(g_progress.version), "%s", version);
-        std::snprintf(g_progress.message, sizeof(g_progress.message), "Empezando...");
+        std::snprintf(g_progress.message, sizeof(g_progress.message), "Starting...");
     }
     // TLS + SHA-256 + a 64 KB read buffer: give it room.
     HANDLE t = CreateThread(NULL, 256 * 1024, installThread, NULL, 0, NULL);
     if (!t) {
         Lock l;
         g_progress.state = State::Failed;
-        std::snprintf(g_progress.message, sizeof(g_progress.message), "No se pudo crear el hilo.");
+        std::snprintf(g_progress.message, sizeof(g_progress.message), "Not enough memory to start.");
         return false;
     }
     CloseHandle(t);
