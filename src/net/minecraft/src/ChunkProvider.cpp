@@ -1860,20 +1860,35 @@ void ChunkProvider::autotestGenRegions()
 					light = (light ^ static_cast<std::uint32_t>(chunk->heightMap[i])) * 16777619u;
 				MC_LOG_INFO("gentest", "chunk %d %d blocks %08x light %08x\n", (int)x, (int)z, blocks, light);
 			}
-		// Drop the region without writing it to the test console's disk.
+		// Drop the region without writing it to the test console's disk. Every
+		// chunk leaves the map first and they are freed after, with
+		// findingSpawnPoint off: a chest invalidated on unload looks at its
+		// neighbour, and one chunk at a time that neighbour was either freed
+		// already or, still in synchronous mode, generated again in the middle
+		// of the unload (the 1.6.4 harness crashed that way, buzon 247; from
+		// 641c3dfe there).
+		const bool wasFindingSpawn = worldObj != nullptr && worldObj->findingSpawnPoint;
+		if (worldObj != nullptr)
+			worldObj->findingSpawnPoint = false;
+		std::vector<std::pair<std::uint64_t, Chunk *>> dropped;
 		for (int_t z = cz0; z < cz0 + size; ++z)
 			for (int_t x = cx0; x < cx0 + size; ++x)
 			{
 				auto it = chunkMap.find(chunkKey(x, z));
 				if (it == chunkMap.end() || it->second == nullptr || it->second == blankChunk)
 					continue;
-				Chunk *chunk = it->second;
-				chunk->neverSave = true;
-				unloadChunk(it->first, chunk);
+				dropped.emplace_back(it->first, it->second);
+				chunkList.erase(std::remove(chunkList.begin(), chunkList.end(), it->second), chunkList.end());
 				chunkMap.erase(it);
-				chunkList.erase(std::remove(chunkList.begin(), chunkList.end(), chunk), chunkList.end());
-				markChunkTopologyChanged();
 			}
+		markChunkTopologyChanged();
+		for (const auto &entry : dropped)
+		{
+			entry.second->neverSave = true;
+			unloadChunk(entry.first, entry.second);
+		}
+		if (worldObj != nullptr)
+			worldObj->findingSpawnPoint = wasFindingSpawn;
 	}
 	std::fclose(f);
 	MC_LOG_INFO("gentest", "done\n");
