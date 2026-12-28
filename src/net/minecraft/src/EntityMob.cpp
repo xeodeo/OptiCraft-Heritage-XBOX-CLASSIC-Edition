@@ -17,6 +17,7 @@
 #include "PotionEffect.h"
 #include "SharedMonsterAttributes.h"
 #include "World.h"
+#include "WorldProvider.h"
 #include "platform/PlatformConfig.h"
 
 EntityMob::EntityMob(World *world)
@@ -149,7 +150,9 @@ bool EntityMob::isValidLightLevel()
 	// monster. A chunk that has just come in from the background thread may
 	// not have its sky light filled in yet, which let creepers spawn in the
 	// sun on fresh terrain; this keeps the vanilla result without waiting.
-	if (!worldObj->isThundering() && worldObj->isDaytime() && worldObj->canBlockSeeTheSky(x, y, z))
+	// Only where there is a sky: the End's clock stands at noon, so without the
+	// hasNoSky test no enderman ever spawned on its surface.
+	if (!worldObj->worldProvider->hasNoSky && !worldObj->isThundering() && worldObj->isDaytime() && worldObj->canBlockSeeTheSky(x, y, z))
 		return false;
 #endif
 	if (worldObj->getSavedLightValue(EnumSkyBlock::Sky, x, y, z) > rand.nextInt(32))
