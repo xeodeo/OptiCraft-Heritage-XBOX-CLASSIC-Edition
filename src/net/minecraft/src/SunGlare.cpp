@@ -61,7 +61,13 @@ void softGlow(float x, float y, float radius, int sides, float r, float g, float
         const float px = MathHelper::cos(a) * radius * d, py = MathHelper::sin(a) * radius * d;
         t.setColorRGBA_F(r, g, b, alpha * (1.0f - d) * (1.0f - d));
         if (flat)
-            t.addVertex(px, y, py);
+        {
+            // Pulled in along the line of sight to 100 blocks, where it looks the same. Flat, the rim
+            // was up to 188 away, past the far plane (128 with a short render distance), which cut the
+            // glow in a straight line: the sunset had a rectangular edge.
+            const float pull = 100.0f / std::sqrt(px * px + y * y + py * py);
+            t.addVertex(px * pull, y * pull, py * pull);
+        }
         else
             t.addVertex(x + px, y + py, 0.0f);
     };
