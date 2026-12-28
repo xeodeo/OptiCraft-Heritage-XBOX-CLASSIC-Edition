@@ -7,6 +7,40 @@
 #include "NBTTagList.h"
 #include "World.h"
 
+#include <atomic>
+#include <thread>
+#include <unordered_set>
+
+// Every live chest, so one being invalidated or freed can find the chests that
+// still point at it. Java only resets the neighbours it finds through the world
+// (updateContainingBlockInfo + checkForAdjacentChests in invalidate) and leaves
+// their adjacentChest* fields as they were; the garbage collector keeps the old
+// half alive, so that is harmless there. Here the old half is deleted, and a
+// neighbour the world cannot hand back -- its chunk still in the map but outside
+// the load radius, where lookups go to the blank chunk -- kept a pointer to freed
+// memory and its "checked" flag, so it never looked for its partner again and
+// stayed half drawn (buzon 250). Chests are made on chunk loader threads too,
+// hence the lock. Both are constant-initialised: ChestItemRenderHelper makes two
+// chests during static initialisation, possibly before this file's statics.
+namespace
+{
+std::atomic_flag s_liveChestsLock = ATOMIC_FLAG_INIT;
+std::unordered_set<TileEntityChest *> *s_liveChests = nullptr;
+
+struct LiveChestsGuard
+{
+	LiveChestsGuard()
+	{
+		// One core on the Xbox: give the holder the CPU instead of spinning out a slice.
+		while (s_liveChestsLock.test_and_set(std::memory_order_acquire))
+			std::this_thread::yield();
+		if (s_liveChests == nullptr)
+			s_liveChests = new std::unordered_set<TileEntityChest *>();
+	}
+	~LiveChestsGuard() { s_liveChestsLock.clear(std::memory_order_release); }
+};
+}
+
 TileEntityChest::TileEntityChest()
 	: adjacentChestChecked(false),
 	  adjacentChestZNeg(nullptr),
@@ -20,10 +54,17 @@ TileEntityChest::TileEntityChest()
 {
 	for (int_t i = 0; i < 36; ++i)
 		chestContents[i] = nullptr;
+	LiveChestsGuard guard;
+	s_liveChests->insert(this);
 }
 
 TileEntityChest::~TileEntityChest()
 {
+	detachFromNeighbours();
+	{
+		LiveChestsGuard guard;
+		s_liveChests->erase(this);
+	}
 	for (int_t i = 0; i < 36; ++i)
 	{
 		delete chestContents[i];
@@ -253,9 +294,35 @@ void TileEntityChest::closeChest()
 		worldObj->playNoteAt(xCoord, yCoord, zCoord, 1, numUsingPlayers);
 }
 
+void TileEntityChest::detachFromNeighbours()
+{
+	// A chest that pointed here forgets it and searches again on its next tick
+	// or draw: it shows as a single chest while its partner is away and joins
+	// it again once the partner's chunk is back.
+	LiveChestsGuard guard;
+	for (TileEntityChest *other : *s_liveChests)
+	{
+		if (other == this)
+			continue;
+		bool pointed = false;
+		TileEntityChest **slots[4] = {&other->adjacentChestZNeg, &other->adjacentChestXPos,
+		                              &other->adjacentChestXNeg, &other->adjacentChestZPos};
+		for (TileEntityChest **slot : slots)
+			if (*slot == this)
+			{
+				*slot = nullptr;
+				pointed = true;
+			}
+		if (pointed)
+			other->adjacentChestChecked = false;
+	}
+}
+
 void TileEntityChest::invalidate()
 {
 	updateContainingBlockInfo();
 	checkForAdjacentChests();
+	// Also the neighbours the world lookup above cannot reach (see the top of the file).
+	detachFromNeighbours();
 	TileEntity::invalidate();
 }

@@ -37,6 +37,8 @@ public:
 	void invalidate() override;
 
 	void checkForAdjacentChests();
+	// Not in Java: drops every other chest's pointer to this one (see the .cpp).
+	void detachFromNeighbours();
 
 	bool adjacentChestChecked;
 	TileEntityChest *adjacentChestZNeg;
