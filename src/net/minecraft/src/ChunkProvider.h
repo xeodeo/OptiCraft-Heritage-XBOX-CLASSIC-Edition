@@ -110,6 +110,12 @@ private:
 	void   saveExtraChunkData(Chunk *chunk);  // func_28063_a
 	void   saveChunkToFile(Chunk *chunk);     // func_28062_b
 	void   unloadChunk(std::uint64_t key, Chunk *chunk);
+public:
+#if XBOX_AUTOPILOT
+	// Test builds: D:\gentest.txt regions for this dimension (buzon 247).
+	void   autotestGenRegions(int dimension, int strongholdCx, int strongholdCz, bool haveStronghold);
+#endif
+private:
 	long_t currentWorldTime() const;
 	bool   isOutsideUnloadRadius(int_t i, int_t j) const;
 	void   markChunkTopologyChanged();

@@ -136,8 +136,8 @@ EntityPlayer::EntityPlayer(World *world)
 
 EntityPlayer::~EntityPlayer()
 {
-	if (craftingInventory != inventorySlots)
-		delete craftingInventory;
+	// craftingInventory is only borrowed: the GuiContainer that opened it deletes it. Deleting
+	// it here too freed it twice when a server kicked the player with a chest open.
 	delete inventorySlots;
 	delete inventory;
 	delete theInventoryEnderChest; theInventoryEnderChest = nullptr;
