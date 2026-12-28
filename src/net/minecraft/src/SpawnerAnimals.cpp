@@ -151,7 +151,15 @@ int_t SpawnerAnimals::performSpawning(World *world, bool spawnHostiles, bool spa
         return 0;
     s_spawnPhase = 0;
 
-    if (liveMobs >= PLATFORM_MAX_LIVE_MOBS)
+    // The End biome spawns nothing but endermen, so there the general cap is the
+    // enderman count: 40 on the Xbox, half of Java's 70 * 289 / 256 = 79, and the
+    // island looked empty (console log 28-12: exactly 40, at 60 fps).
+    int_t liveMobCap = PLATFORM_MAX_LIVE_MOBS;
+#ifdef PLATFORM_END_MAX_LIVE_MOBS
+    if (world->worldProvider != nullptr && world->worldProvider->worldType == 1)
+        liveMobCap = PLATFORM_END_MAX_LIVE_MOBS;
+#endif
+    if (liveMobs >= liveMobCap)
         return 0;
 #endif
 
@@ -364,7 +372,7 @@ int_t SpawnerAnimals::performSpawning(World *world, bool spawnHostiles, bool spa
 
                         totalSpawned += spawnedInGroup;
 #if PLATFORM_MOB_SPAWN_INTERVAL_TICKS > 1 || PLATFORM_MAX_LIVE_MOBS < 0x7fffffff
-                        if (liveMobs >= PLATFORM_MAX_LIVE_MOBS)
+                        if (liveMobs >= liveMobCap)
                             return totalSpawned;
 #endif
                     }
