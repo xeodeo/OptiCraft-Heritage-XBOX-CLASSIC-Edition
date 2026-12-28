@@ -249,6 +249,15 @@ bool initialize()
         memset(&params, 0, sizeof(params));
         params.cfgSizeOfStruct = sizeof(params);
         params.cfgFlags = XNET_STARTUP_BYPASS_SECURITY;
+#if XBOX_LAUNCHER
+        // The launcher downloads files of 160 MB and has the RAM free that the game has
+        // not. A 16 KB window (the default) moves at most 16 KB per round trip; a bigger
+        // one also needs the pool that holds received data (48 KB by default) and the
+        // packet queue to grow, or XNet drops packets and each loss costs a second.
+        params.cfgSockDefaultRecvBufsizeInK = 64;
+        params.cfgPrivatePoolSizeInPages = 96;    // 384 KB
+        params.cfgEnetReceiveQueueLength = 64;    // 128 KB
+#endif
         WSADATA wsa;
         if (XNetStartup(&params) == 0 && WSAStartup(MAKEWORD(2, 2), &wsa) == 0)
         {

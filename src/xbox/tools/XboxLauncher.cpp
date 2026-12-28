@@ -33,8 +33,11 @@
 #include <xgraphics.h>
 #include <mmintrin.h>
 
+#include <cstdarg>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <string>
 #include <vector>
 
 #define STBI_NO_THREAD_LOCALS
@@ -802,6 +805,10 @@ void startUpdate(const State& st)
     LauncherWifi::startInstall(v[0] ? v : "launcher");   // "": an XBE beside default.xbe
 }
 
+#if XBOX_LAUNCHER_TEST
+#include "xbox/tools/XboxLauncherTest.inl"
+#endif
+
 } // namespace
 
 void __cdecl main()
@@ -842,7 +849,11 @@ void __cdecl main()
         }
 
         bool plugged = false;
-        const unsigned held = readButtons(&plugged);
+        unsigned held = readButtons(&plugged);
+#if XBOX_LAUNCHER_TEST
+        plugged = false;
+        held = testButtons(st);
+#endif
         if (plugged || now - startTick < 500) {
             previous = held;
             draw(st);
@@ -876,6 +887,13 @@ void __cdecl main()
             LauncherWifi::progress(wp);
             if (wp.state == LauncherWifi::State::Running) {
                 if (pressed & kB) LauncherWifi::cancel();
+#if XBOX_LAUNCHER_TEST
+                // xemu spends most of its time on our one-quad-per-letter text; drawing
+                // a few times a second leaves it to the download.
+                static DWORD drawn = 0;
+                if (now - drawn < 500) { Sleep(10); continue; }
+                drawn = now;
+#endif
                 draw(st);   // only the progress while it installs
                 continue;
             }
@@ -885,7 +903,10 @@ void __cdecl main()
                 continue;
             }
         }
-        if (pressed & kY) startUpdate(st);
+        if (pressed & kY) {
+            st.listOpen = false;   // it would cover the progress panel's hint
+            startUpdate(st);
+        }
         if (pressed & (kX | kBlack)) {
             if (pressed & kX) g_exp = !g_exp;
             if (pressed & kBlack) g_hd = !g_hd;

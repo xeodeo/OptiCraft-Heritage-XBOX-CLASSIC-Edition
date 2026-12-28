@@ -59,4 +59,7 @@ void installRootPath(char* out, int size);
 void clear();
 // True once after an install finished, so the launcher re-reads its folders.
 bool takeFinished();
+#if XBOX_LAUNCHER_TEST
+extern volatile long g_testSwapCut;   // n > 0: the console "loses power" after n files were swapped
+#endif
 } // namespace LauncherWifi

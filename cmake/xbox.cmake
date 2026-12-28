@@ -37,6 +37,7 @@ enable_language(ASM_MASM)
 # --- Options ------------------------------------------------------------------
 option(XBOX_BRINGUP "Build only the Xbox toolchain smoke test instead of the game" OFF)
 option(XBOX_LAUNCHER "Build only the version launcher (default.xbe that starts OptiCraft*.xbe)" OFF)
+option(XBOX_LAUNCHER_TEST "Launcher only: run D:/prueba.txt in xemu and log to its host (never published)" OFF)
 option(XBOX_ENABLE_SOUND "Enable the DirectSound backend" OFF)
 option(XBOX_ENABLE_NETWORK "Experimental: multiplayer over XNet TCP (Minecraft 1.2.5 servers)" OFF)
 option(XBOX_AUTOPILOT "Test build: replay a scripted controller from D:/autopilot.txt (never deployed)" OFF)
@@ -195,6 +196,8 @@ target_compile_definitions(OptiCraft PRIVATE
     $<$<NOT:$<BOOL:${XBOX_ENABLE_NETWORK}>>:NO_NETWORK>
     MC_LOG_LEVEL=${MC_LOG_LEVEL}
     XBOX_AUTOPILOT=$<BOOL:${XBOX_AUTOPILOT}>
+    XBOX_LAUNCHER=$<BOOL:${XBOX_LAUNCHER}>
+    XBOX_LAUNCHER_TEST=$<BOOL:${XBOX_LAUNCHER_TEST}>
     XBOX_ASYNC_CHUNK_IO=$<BOOL:${XBOX_ASYNC_CHUNK_IO}>
     # With /arch:SSE (no SSE2) the UCRT evaluates floats in x87 precision and
     # typedefs float_t/double_t as long double, which clashes with the Java

@@ -19,6 +19,11 @@
 #include <string>
 #include <vector>
 
+#if XBOX_LAUNCHER_TEST
+extern "C" __declspec(dllimport) void __stdcall HalReturnToFirmware(int routine);
+volatile long LauncherWifi::g_testSwapCut = 0;
+#endif
+
 namespace {
 
 const char* const kDefaultBase =
@@ -164,11 +169,6 @@ Reply httpGetOnce(std::string url, Body& body, unsigned long long from)
             g_installSocket = c.socket;
         }
         if (body.cancelled()) return {Net::Cancelled, std::string()};
-        // XNet's default receive window is 16 KB, which caps a far server at 16 KB per
-        // round trip. The launcher has the RAM to spare; if XNet refuses, the default stays.
-        int window = 64 * 1024 - 1;
-        setsockopt(static_cast<SOCKET>(c.socket), SOL_SOCKET, SO_RCVBUF, reinterpret_cast<const char*>(&window),
-                   sizeof(window));
         if (https) {
             char err[96] = "";
             c.tls = XboxTls::open(c.socket, host.c_str(), kTimeoutMs, err, sizeof(err));
@@ -459,7 +459,12 @@ std::string installRoot(bool* test)
     static bool cleaned = false;
     if (!cleaned) {
         cleaned = true;
-        if (GetFileAttributesA("D:\\wifi-limpiar.txt") != (DWORD)-1 && !canWrite("D:\\"))
+        bool wanted = GetFileAttributesA("D:\\wifi-limpiar.txt") != (DWORD)-1;
+#if XBOX_LAUNCHER_TEST
+        // A script that restarts the console has to find its own downloads again.
+        wanted = wanted && GetFileAttributesA("T:\\paso.txt") == (DWORD)-1;
+#endif
+        if (wanted && !canWrite("D:\\"))
             deleteTree("T:\\wifi-prueba\\");
     }
     if (canWrite("D:\\")) {
@@ -620,6 +625,9 @@ std::string swapIn(const std::string& root, const std::vector<Entry>& files, Rec
             undoSwap(root);
             return e.path;
         }
+#if XBOX_LAUNCHER_TEST
+        if (LauncherWifi::g_testSwapCut > 0 && --LauncherWifi::g_testSwapCut == 0) HalReturnToFirmware(2);
+#endif
     }
     // From here the new files count. The list goes first: a power cut before this line
     // brings the old version back whole, one after it keeps the new one whole.
@@ -643,7 +651,7 @@ void countSpeed(int len)
     static DWORD since = 0;
     static unsigned bytes = 0;
     const DWORD now = GetTickCount();
-    if (now - since > 10000) {   // first bytes, or back from a cut
+    if (!since || now - since > 10000) {   // first bytes, or back from a cut
         since = now;
         bytes = 0;
     }
@@ -793,7 +801,10 @@ std::string download(const Entry& e, PartFile& part)
             if (!part.writeOut()) return part.error;
             if (part.finishSha() == e.sha) return std::string();
             // One clean second copy: the bad bytes may come from an old .part or a proxy.
-            if (secondCopy) return "the file arrived damaged";
+            if (secondCopy) {
+                part.restart();   // nothing in it is worth continuing next time
+                return "the file arrived damaged";
+            }
             secondCopy = true;
             r = {Net::Restart, "the file arrived damaged"};
         }
