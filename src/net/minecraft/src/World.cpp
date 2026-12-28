@@ -251,7 +251,24 @@ WorldChunkManager* World::getWorldChunkManager()
     return worldProvider->worldChunkMgr;
 }
 
+#if XBOX_AUTOPILOT
+void World::autotestGenRegions(int strongholdCx, int strongholdCz, bool haveStronghold)
+{
+    ChunkProvider *provider = dynamic_cast<ChunkProvider *>(chunkProvider);
+    if (provider == nullptr || worldProvider == nullptr)
+        return;
+    findingSpawnPoint = true;
+    provider->autotestGenRegions(worldProvider->worldType, strongholdCx, strongholdCz, haveStronghold);
+    findingSpawnPoint = false;
+}
+#endif
+
 World::~World()
+{
+    releaseOwnedResources();
+}
+
+void World::releaseOwnedResources()
 {
     // The same object can appear in the world list, a chunk list and an unload
     // queue.  Destroy each allocation once, after providers no longer use it.
@@ -288,11 +305,15 @@ World::~World()
     delete villageCollectionObj;
     villageCollectionObj = nullptr;
     delete worldProvider;
+    worldProvider = nullptr;
     delete worldInfo;
+    worldInfo = nullptr;
     if (ownsMapStorage)
         delete mapStorage;
+    mapStorage = nullptr;
     if (ownsSaveHandler)
         delete saveHandler;
+    saveHandler = nullptr;
 }
 
 World::World(ISaveHandler* saveHandler, const jstring& name, WorldProvider* worldProvider, long_t seed)
@@ -437,54 +458,68 @@ World::World(ISaveHandler* saveHandler, const jstring& name, WorldSettings* sett
     multiplayerWorld = false;
 
     this->saveHandler = saveHandler;
-    WorldLoadTrace::step("mapStorage");
-    this->mapStorage = new MapStorage(saveHandler);
-    WorldLoadTrace::step("loadWorldInfo");
-    this->worldInfo = saveHandler->loadWorldInfo();
-    this->isNewWorld = (this->worldInfo == nullptr);
-
-    WorldLoadTrace::step("worldProvider");
-    if (worldProvider != nullptr)
+    // Running out of memory in here (the spawn search generates chunks) used to
+    // leak everything already made -- chunk provider, its chunks, world info,
+    // map storage, the save handler -- because a constructor that throws never
+    // runs its destructor; the console then sat almost out of memory and every
+    // later world failed too (buzon 239/247, from 1.7.10 238dbed4). Free what
+    // was made, then let the OOM path go on.
+    try
     {
-        this->worldProvider = worldProvider;
-    }
-    else if (this->worldInfo != nullptr && this->worldInfo->getDimension() != 0)
-    {
-        this->worldProvider = WorldProvider::getProviderForDimension(this->worldInfo->getDimension());
-    }
-    else
-    {
-        this->worldProvider = WorldProvider::getProviderForDimension(0);
-    }
+        WorldLoadTrace::step("mapStorage");
+        this->mapStorage = new MapStorage(saveHandler);
+        WorldLoadTrace::step("loadWorldInfo");
+        this->worldInfo = saveHandler->loadWorldInfo();
+        this->isNewWorld = (this->worldInfo == nullptr);
 
-    WorldLoadTrace::step("worldInfo");
-    bool newWorld = false;
-    if (this->worldInfo == nullptr)
-    {
-        this->worldInfo = new WorldInfo(settings, name);
-        newWorld = true;
+        WorldLoadTrace::step("worldProvider");
+        if (worldProvider != nullptr)
+        {
+            this->worldProvider = worldProvider;
+        }
+        else if (this->worldInfo != nullptr && this->worldInfo->getDimension() != 0)
+        {
+            this->worldProvider = WorldProvider::getProviderForDimension(this->worldInfo->getDimension());
+        }
+        else
+        {
+            this->worldProvider = WorldProvider::getProviderForDimension(0);
+        }
+
+        WorldLoadTrace::step("worldInfo");
+        bool newWorld = false;
+        if (this->worldInfo == nullptr)
+        {
+            this->worldInfo = new WorldInfo(settings, name);
+            newWorld = true;
+        }
+        else
+        {
+            this->worldInfo->setWorldName(name);
+        }
+
+        WorldLoadTrace::step("villages");
+        this->villageCollectionObj = new VillageCollection(this);
+        this->villageSiegeObj = new VillageSiege(this);
+        WorldLoadTrace::step("registerWorld");
+        this->worldProvider->registerWorld(this);
+        WorldLoadTrace::step("chunkProvider");
+        this->chunkProvider = getChunkProvider();
+
+        WorldLoadTrace::step("initialSpawn");
+        if (newWorld)
+            getInitialSpawnLocation();
+
+        WorldLoadTrace::step("initialSkylight");
+        calculateInitialSkylight();
+        WorldLoadTrace::step("weather");
+        initializeWeatherStrengths();
     }
-    else
+    catch (...)
     {
-        this->worldInfo->setWorldName(name);
+        releaseOwnedResources();
+        throw;
     }
-
-    WorldLoadTrace::step("villages");
-    this->villageCollectionObj = new VillageCollection(this);
-    this->villageSiegeObj = new VillageSiege(this);
-    WorldLoadTrace::step("registerWorld");
-    this->worldProvider->registerWorld(this);
-    WorldLoadTrace::step("chunkProvider");
-    this->chunkProvider = getChunkProvider();
-
-    WorldLoadTrace::step("initialSpawn");
-    if (newWorld)
-        getInitialSpawnLocation();
-
-    WorldLoadTrace::step("initialSkylight");
-    calculateInitialSkylight();
-    WorldLoadTrace::step("weather");
-    initializeWeatherStrengths();
 }
 
 World::World(ISaveHandler* saveHandler, const jstring& name, long_t seed)
@@ -3836,6 +3871,10 @@ void World::updateEntities()
                 // piston stayed stuck behind a moving block that never finished.
                 chunk->removeChunkBlockTileEntityIfSame(tileEntity->xCoord & 0xf, tileEntity->yCoord,
                                                         tileEntity->zCoord & 0xf, tileEntity);
+                // The call above skips a chunk that is not loaded; the delete
+                // below must not leave the map pointing at it (buzon 250).
+                chunk->detachTileEntityEntry(tileEntity->xCoord & 0xf, tileEntity->yCoord,
+                                             tileEntity->zCoord & 0xf, tileEntity);
             }
             // The pending queue below is walked after this loop and would
             // otherwise dereference this pointer -- and could even reinstall it
@@ -4671,6 +4710,9 @@ void World::removeBlockTileEntity(int x, int y, int z)
         if (chunk != nullptr)
         {
             chunk->removeChunkBlockTileEntity(x & 0xf, y, z & 0xf);
+            // removeChunkBlockTileEntity skips a chunk that is not loaded (as in
+            // Java); the delete below must not leave the map pointing at it.
+            chunk->detachTileEntityEntry(x & 0xf, y, z & 0xf, tileEntity);
         }
 
         // Chunk only removes its non-owning index entry: some callers (notably

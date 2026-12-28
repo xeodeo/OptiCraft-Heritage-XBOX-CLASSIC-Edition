@@ -15,6 +15,10 @@ public:
     static Array &getIntCache(int_t requestedSize);
     static int_t checkedAreaSize(int_t width, int_t height);
     static void resetIntCache();
+    // Frees every pooled array (calling thread's slot, and the worker's while
+    // no worker is bound). For leaving a world and for the OOM path: nothing
+    // may hold an array from getIntCache() across this call.
+    static void releaseAll();
 
 #if PLATFORM_WII || PLATFORM_XBOX
     // Claims the second storage slot for the calling thread, which the async
@@ -29,17 +33,20 @@ private:
 
     struct Storage
     {
-        int_t intCacheSize = 256;
         std::vector<OwnedArray> freeSmallArrays;
         std::vector<OwnedArray> inUseSmallArrays;
         std::vector<OwnedArray> freeLargeArrays;
         std::vector<OwnedArray> inUseLargeArrays;
-        std::vector<OwnedArray> retiredLargeArrays;
+        std::size_t freeLargeInts = 0;   // ints held by freeLargeArrays
     };
 
     // The only part that differs per platform: which Storage the calling thread
     // owns. Everything above operates on whatever this returns.
     static Storage &storage();
+#if PLATFORM_WII || PLATFORM_XBOX
+    static Storage &generationStorageSlot();
+#endif
+    static void releaseStorage(Storage &store);
 
     static Array &acquire(std::vector<OwnedArray> &freeArrays,
                           std::vector<OwnedArray> &inUseArrays,

@@ -6,6 +6,8 @@
 #include "java/System.h"
 
 #include <cstdio>
+#include <cstring>
+#include <exception>
 
 namespace
 {
@@ -45,6 +47,11 @@ bool onLoadThread()
 // Rebuilt on every push and pop so a reader -- the OOM screen, a debugger, a
 // watchdog -- never has to walk the stack itself.
 char s_path[192] = {};
+// The path at the moment an exception started unwinding the load. The Scope
+// destructors pop the stack before any catch runs, so without this copy the
+// bad_alloc handler only ever saw an empty path (buzon 239: "out of memory"
+// creating a 1.7.10 world, with no stage named).
+char s_failedPath[192] = {};
 
 void rebuildPath()
 {
@@ -148,6 +155,11 @@ void popTo(int target)
 {
     if (target < 0)
         target = 0;
+    if (s_failedPath[0] == '\0' && s_depth > target && std::uncaught_exceptions() > 0)
+    {
+        std::strncpy(s_failedPath, s_path, sizeof(s_failedPath) - 1);
+        s_failedPath[sizeof(s_failedPath) - 1] = '\0';
+    }
     while (depth() > target)
         end();
 }
@@ -200,6 +212,14 @@ void end()
 const char* currentStage()
 {
     return s_path;
+}
+
+const char* takeFailedStage()
+{
+    static char copy[192];
+    std::memcpy(copy, s_failedPath, sizeof(copy));
+    s_failedPath[0] = '\0';
+    return copy;
 }
 
 long elapsedMs()

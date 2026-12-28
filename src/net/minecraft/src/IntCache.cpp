@@ -43,11 +43,19 @@ std::atomic<std::uintptr_t> generationThreadId{0};
 } // namespace
 #endif
 
+#if PLATFORM_WII || PLATFORM_XBOX
+IntCache::Storage &IntCache::generationStorageSlot()
+{
+    static Storage generationStorage;
+    return generationStorage;
+}
+#endif
+
 IntCache::Storage &IntCache::storage()
 {
 #if PLATFORM_WII || PLATFORM_XBOX
     static Storage mainStorage;
-    static Storage generationStorage;
+    Storage &generationStorage = generationStorageSlot();
 
     // The bound flag is separate from the id because no platform promises that
     // a valid thread id is non-zero, so the id alone has no free sentinel.
@@ -108,6 +116,24 @@ int_t IntCache::checkedAreaSize(int_t width, int_t height)
     return static_cast<int_t>(area);
 }
 
+namespace
+{
+// What a reset keeps for the next query. Java keeps every array it ever made
+// (minus one per reset), all of them intCacheSize long; that is fine on a PC
+// and was the 1.7.10 Xbox "out of memory" (buzon 239). One spawn search grew
+// intCacheSize to 17956 ints (70 KB), and the stronghold search right after it
+// runs the 1.7.10 chain -- far deeper and more branched than 1.6.4's -- through
+// 217 large arrays, every one made 70 KB long although most layers asked for
+// a few thousand ints: 12.6 MB in 66 ms on the first chunk of a new world,
+// held for good in a static pool. Arrays are now made at the size asked for
+// (that search then costs ~0.6 MB), reused best-fit, and a reset frees
+// whatever exceeds this budget, which a normal chunk's chain stays under so
+// generation does not churn the heap. The values the layers write are the
+// same, so no seed changes.
+constexpr std::size_t kRetainLargeInts = 512u * 1024u;   // 2 MB
+constexpr std::size_t kRetainSmallArrays = 256u;         // 256 KB
+}
+
 IntCache::Array &IntCache::getIntCache(int_t requestedSize)
 {
     if (requestedSize < 0)
@@ -118,35 +144,88 @@ IntCache::Array &IntCache::getIntCache(int_t requestedSize)
     if (requestedSize <= 256)
         return acquire(store.freeSmallArrays, store.inUseSmallArrays, 256);
 
-    if (requestedSize > store.intCacheSize)
+    const std::size_t wanted = static_cast<std::size_t>(requestedSize);
+    std::size_t best = store.freeLargeArrays.size();
+    for (std::size_t i = 0; i < store.freeLargeArrays.size(); ++i)
     {
-        store.intCacheSize = requestedSize;
-        store.freeLargeArrays.clear();
-
-        for (OwnedArray &array : store.inUseLargeArrays)
-            store.retiredLargeArrays.push_back(std::move(array));
-        store.inUseLargeArrays.clear();
+        const std::size_t have = store.freeLargeArrays[i]->size();
+        if (have >= wanted && (best == store.freeLargeArrays.size() ||
+                               have < store.freeLargeArrays[best]->size()))
+        {
+            best = i;
+            if (have == wanted)
+                break;
+        }
     }
 
-    return acquire(store.freeLargeArrays, store.inUseLargeArrays, store.intCacheSize);
+    OwnedArray array;
+    if (best < store.freeLargeArrays.size())
+    {
+        store.freeLargeInts -= store.freeLargeArrays[best]->size();
+        array = std::move(store.freeLargeArrays[best]);
+        store.freeLargeArrays[best] = std::move(store.freeLargeArrays.back());
+        store.freeLargeArrays.pop_back();
+    }
+    else
+        array = std::make_unique<Array>(wanted, 0);
+
+    store.inUseLargeArrays.push_back(std::move(array));
+    return *store.inUseLargeArrays.back();
 }
 
 void IntCache::resetIntCache()
 {
     Storage &store = storage();
 
-    store.retiredLargeArrays.clear();
-
-    if (!store.freeLargeArrays.empty())
-        store.freeLargeArrays.pop_back();
-    if (!store.freeSmallArrays.empty())
-        store.freeSmallArrays.pop_back();
-
     for (OwnedArray &array : store.inUseLargeArrays)
+    {
+        store.freeLargeInts += array->size();
         store.freeLargeArrays.push_back(std::move(array));
+    }
     for (OwnedArray &array : store.inUseSmallArrays)
         store.freeSmallArrays.push_back(std::move(array));
 
     store.inUseLargeArrays.clear();
     store.inUseSmallArrays.clear();
+
+    // Over budget only after an unusually big query (spawn or structure
+    // search): drop the largest arrays first, they are the ones a normal chunk
+    // never needs again.
+    while (store.freeLargeInts > kRetainLargeInts && !store.freeLargeArrays.empty())
+    {
+        std::size_t largest = 0;
+        for (std::size_t i = 1; i < store.freeLargeArrays.size(); ++i)
+            if (store.freeLargeArrays[i]->size() > store.freeLargeArrays[largest]->size())
+                largest = i;
+        store.freeLargeInts -= store.freeLargeArrays[largest]->size();
+        store.freeLargeArrays[largest] = std::move(store.freeLargeArrays.back());
+        store.freeLargeArrays.pop_back();
+    }
+    if (store.freeSmallArrays.size() > kRetainSmallArrays)
+        store.freeSmallArrays.resize(kRetainSmallArrays);
 }
+
+void IntCache::releaseStorage(Storage &store)
+{
+    store.freeSmallArrays.clear();
+    store.freeSmallArrays.shrink_to_fit();
+    store.inUseSmallArrays.clear();
+    store.inUseSmallArrays.shrink_to_fit();
+    store.freeLargeArrays.clear();
+    store.freeLargeArrays.shrink_to_fit();
+    store.inUseLargeArrays.clear();
+    store.inUseLargeArrays.shrink_to_fit();
+    store.freeLargeInts = 0;
+}
+
+void IntCache::releaseAll()
+{
+    releaseStorage(storage());
+#if PLATFORM_WII || PLATFORM_XBOX
+    // The worker's slot too, but only while no worker owns it: it is the
+    // worker's scratch memory and the worker does not lock it.
+    if (!generationThreadBound.load(std::memory_order_acquire))
+        releaseStorage(generationStorageSlot());
+#endif
+}
+

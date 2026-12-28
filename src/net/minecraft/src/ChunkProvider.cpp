@@ -4,6 +4,8 @@
 #include "Config.h"
 
 #include <cstdio>
+#include <cstdlib>
+#include <cstdint>
 #include <algorithm>
 #include <sstream>
 
@@ -11,6 +13,7 @@
 #include "WorldInfo.h"
 #include "WorldProvider.h"
 #include "Chunk.h"
+#include "EnumSkyBlock.h"
 #include "EmptyChunk.h"
 #include "IChunkLoader.h"
 #include "IProgressUpdate.h"
@@ -1636,6 +1639,99 @@ void ChunkProvider::saveChunkToFile(Chunk *chunk)
 		MC_LOG_ERROR("chunk", "ChunkProvider::saveChunkToFile - exception\n");
 	}
 }
+
+#if XBOX_AUTOPILOT
+// Test builds (buzon 247, from the 1.7.10 gentest): D:\gentest.txt lists chunk regions,
+// "dim cx cz size" per line ("dim S S size" centres it on the stronghold). Each one is
+// generated and populated here, on the main thread, in row order, with no ticks and no
+// worker in between, so two builds give the same populate order and every block,
+// metadata, height and light byte can be compared. World sets findingSpawnPoint around
+// the call, which makes the provider generate synchronously anywhere.
+void ChunkProvider::autotestGenRegions(int dimension, int strongholdCx, int strongholdCz, bool haveStronghold)
+{
+	FILE *f = std::fopen("D:\\gentest.txt", "r");
+	if (f == nullptr)
+		return;
+	char xs[16], zs[16];
+	int dim = 0, size = 0;
+	while (std::fscanf(f, "%d %15s %15s %d", &dim, xs, zs, &size) == 4)
+	{
+		if (dim != dimension || size <= 0)
+			continue;
+		int cx0 = 0, cz0 = 0;
+		if (xs[0] == 'S')
+		{
+			if (!haveStronghold)
+				continue;
+			cx0 = strongholdCx - size / 2;
+			cz0 = strongholdCz - size / 2;
+		}
+		else
+		{
+			cx0 = std::atoi(xs);
+			cz0 = std::atoi(zs);
+		}
+		const long_t start = System::nanoTime();
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+				prepareChunk(x, z);
+		MC_LOG_INFO("gentest", "region dim %d %d %d size %d: total=%.1fms\n", dim, cx0, cz0, size,
+			(System::nanoTime() - start) / 1e6);
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+			{
+				Chunk *chunk = provideChunk(x, z);
+				std::uint32_t blocks = 2166136261u, light = 2166136261u;
+				for (int_t y = 0; y < 256; ++y)
+					for (int_t bz = 0; bz < 16; ++bz)
+						for (int_t bx = 0; bx < 16; ++bx)
+						{
+							blocks = (blocks ^ static_cast<std::uint32_t>(chunk->getBlockID(bx, y, bz))) * 16777619u;
+							blocks = (blocks ^ static_cast<std::uint32_t>(chunk->getBlockMetadata(bx, y, bz))) * 16777619u;
+							light = (light ^ static_cast<std::uint32_t>(chunk->getSavedLightValue(EnumSkyBlock::Sky, bx, y, bz))) * 16777619u;
+							light = (light ^ static_cast<std::uint32_t>(chunk->getSavedLightValue(EnumSkyBlock::Block, bx, y, bz))) * 16777619u;
+						}
+				for (int_t i = 0; i < 256; ++i)
+					light = (light ^ static_cast<std::uint32_t>(chunk->heightMap[i])) * 16777619u;
+				MC_LOG_INFO("gentest", "chunk %d %d %d blocks %08x light %08x\n", dim, (int)x, (int)z, blocks, light);
+			}
+		// Drop the region without writing it to the test console's disk. Every
+		// chunk leaves the map first and they are freed after, with
+		// findingSpawnPoint off: a chest invalidated on unload looks at its
+		// neighbour, and one chunk at a time that neighbour was either freed
+		// already or, still in synchronous mode, generated again in the middle
+		// of the unload (c0000005/c000001d in the first runs, buzon 247).
+		const bool wasFindingSpawn = worldObj != nullptr && worldObj->findingSpawnPoint;
+		if (worldObj != nullptr)
+			worldObj->findingSpawnPoint = false;
+		std::vector<std::pair<std::uint64_t, Chunk *>> dropped;
+		for (int_t z = cz0; z < cz0 + size; ++z)
+			for (int_t x = cx0; x < cx0 + size; ++x)
+			{
+				auto it = chunkMap.find(chunkKey(x, z));
+				if (it == chunkMap.end() || it->second == nullptr || it->second == blankChunk)
+					continue;
+				dropped.emplace_back(it->first, it->second);
+				chunkList.erase(std::remove(chunkList.begin(), chunkList.end(), it->second), chunkList.end());
+				chunkMap.erase(it);
+			}
+		markChunkTopologyChanged();
+		for (const auto &entry : dropped)
+		{
+			entry.second->neverSave = true;
+			unloadChunk(entry.first, entry.second);
+		}
+		if (worldObj != nullptr)
+			worldObj->findingSpawnPoint = wasFindingSpawn;
+		// What the region leaves behind: chunks generated around it for its populates, biome
+		// cache, structure starts (8 far regions in one world ran out of memory, buzon 250).
+		MC_LOG_INFO("gentest", "after drop %d %d: free=%ldKB chunks=%d\n", cx0, cz0, platformHeapFreeKb(),
+			static_cast<int>(chunkList.size()));
+	}
+	std::fclose(f);
+	MC_LOG_INFO("gentest", "done dim %d\n", dimension);
+}
+#endif
 
 void ChunkProvider::unloadChunk(std::uint64_t key, Chunk *chunk)
 {
