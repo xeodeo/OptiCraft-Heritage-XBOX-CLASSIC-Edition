@@ -7,8 +7,7 @@
 #include "NBTTagList.h"
 #include "World.h"
 
-#include <atomic>
-#include <thread>
+#include <mutex>
 #include <unordered_set>
 
 // Every live chest, so one being invalidated or freed can find the chests that
@@ -20,24 +19,27 @@
 // the load radius, where lookups go to the blank chunk -- kept a pointer to freed
 // memory and its "checked" flag, so it never looked for its partner again and
 // stayed half drawn (buzon 250). Chests are made on chunk loader threads too,
-// hence the lock. Both are constant-initialised: ChestItemRenderHelper makes two
-// chests during static initialisation, possibly before this file's statics.
+// hence the lock: a real std::mutex, not a spin on yield(). The chunk worker runs
+// below normal priority and yield() only hands the CPU to equal or higher
+// priority, so a main thread spinning while the worker held the lock would never
+// let it finish; the CRT's SRW lock under std::mutex sleeps after a short spin
+// (src/xbox/runtime/XboxCrtShim.cpp). std::mutex has a constexpr constructor and
+// the set starts as a null pointer, so both are constant-initialised:
+// ChestItemRenderHelper makes two chests during static initialisation, possibly
+// before this file's dynamic initialisers would have run.
 namespace
 {
-std::atomic_flag s_liveChestsLock = ATOMIC_FLAG_INIT;
+std::mutex s_liveChestsMutex;
 std::unordered_set<TileEntityChest *> *s_liveChests = nullptr;
 
 struct LiveChestsGuard
 {
-	LiveChestsGuard()
+	LiveChestsGuard() : lock(s_liveChestsMutex)
 	{
-		// One core on the Xbox: give the holder the CPU instead of spinning out a slice.
-		while (s_liveChestsLock.test_and_set(std::memory_order_acquire))
-			std::this_thread::yield();
 		if (s_liveChests == nullptr)
 			s_liveChests = new std::unordered_set<TileEntityChest *>();
 	}
-	~LiveChestsGuard() { s_liveChestsLock.clear(std::memory_order_release); }
+	std::lock_guard<std::mutex> lock;
 };
 }
 
