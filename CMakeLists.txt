@@ -40,7 +40,7 @@ endif()
 # (protocol/java17), OFF goes through the 1.7 adapter and the 1.6.4 byte dialect. Only one
 # file looks at it, so switching rebuilds one object. Before the platform branches: they
 # share this directory's source properties.
-option(OPTICRAFT_NATIVE17 "Speak the 1.7.10 protocol natively instead of through the 1.7 adapter" OFF)
+option(OPTICRAFT_NATIVE17 "Speak the 1.7.10 protocol natively instead of through the 1.7 adapter" ON)
 set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/net/minecraft/src/protocol/ProtocolAdapterFactory.cpp"
     APPEND PROPERTY COMPILE_DEFINITIONS "OPTICRAFT_NATIVE17=$<BOOL:${OPTICRAFT_NATIVE17}>")
 
