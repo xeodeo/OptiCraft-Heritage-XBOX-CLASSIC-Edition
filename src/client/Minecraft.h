@@ -74,6 +74,10 @@ public:
     void run();
     void startGame();
     void runTick();
+#if XBOX_AUTOPILOT
+    void autotestChestStep(int ticks);  // D:\autochest.txt test (buzon 250)
+    void autotestWalkStep(int ticks);   // D:\autowalk.txt test (buzon 250)
+#endif
     void shutdown();
 
     void displayGuiScreen(GuiScreen *guiscreen);
