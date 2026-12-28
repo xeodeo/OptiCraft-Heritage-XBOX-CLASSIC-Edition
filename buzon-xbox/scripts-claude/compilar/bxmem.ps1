@@ -17,9 +17,10 @@ if (-not (Test-Path "$bd\CMakeCache.txt")) {
 }
 Set-DepsCodepage (Join-Path $root $bd)
 $p = Start-Process -FilePath $c -ArgumentList "--build `"$bd`" -- -k 0" -RedirectStandardOutput "$sp\$tag.log" -RedirectStandardError "$sp\$tag.err" -PassThru -WindowStyle Hidden
+$null = $p.Handle  # without this ExitCode stays empty (PowerShell quirk)
 if (-not $p.WaitForExit($Seconds * 1000)) {
   & taskkill /T /F /PID $p.Id | Out-Null
   "stopped after $Seconds s (resume next batch)"
-} else { "build exit $($p.ExitCode)" }
+} else { $p.WaitForExit(); "build exit $($p.ExitCode)" }
 Select-String -Path "$sp\$tag.log" -Pattern "error C|error LNK|FAILED:|fatal error" | Select-Object -First 15 | ForEach-Object { $_.Line }
 (Get-Content "$sp\$tag.log" -Tail 1)

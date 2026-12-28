@@ -112,3 +112,21 @@ Loading libraries, please wait...
 [00:21:48 INFO]: Starting remote control listener
 [00:21:48 INFO]: RCON running on 0.0.0.0:25635
 [00:21:48 INFO]: Timings Reset
+[00:22:15 INFO]: UUID of player Player is a01e3843-e521-3998-958a-f459800e4d11
+[00:22:15 INFO]: Player[/127.0.0.1:53020] logged in with entity id 76 at ([world]76.5, 101.0, 46.5)
+[00:22:27 INFO]: Opped Player
+[00:22:27 INFO]: Set the time to 6000
+[00:22:27 INFO]: Set Player's game mode to Creative Mode
+[00:22:27 INFO]: Given [Blue Stained Glass Pane] * 3 to Player
+[00:22:27 INFO]: Given [Raw Mutton] * 1 to Player
+[00:22:27 INFO]: Given [Rose Bush] * 1 to Player
+[00:23:31 INFO]: Player lost connection: Internal Exception: java.io.IOException: Se ha forzado la interrupción de una conexión existente por el host remoto
+[00:23:31 INFO]: Player left the game
+[00:23:32 INFO]: Stopping the server
+[00:23:32 INFO]: Stopping server
+[00:23:32 INFO]: [OptiDupe] Disabling OptiDupe v1.0
+[00:23:32 INFO]: Saving players
+[00:23:32 INFO]: Saving worlds
+[00:23:32 INFO]: Saving chunks for level 'world'/overworld
+[00:23:32 INFO]: Saving chunks for level 'world_nether'/the_nether
+[00:23:32 INFO]: Saving chunks for level 'world_the_end'/the_end

@@ -1,0 +1,2032 @@
+[20:30:23] [main/ERROR]: Can't find the resource index file: C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\245-pruebas\java1710\juego\assets\indexes\1.7.10.json
+[20:30:23] [main/INFO]: Setting user: Player
+[20:30:23] [main/INFO]: (Session ID is token:0:Player)
+[20:30:23] [Client thread/INFO]: LWJGL Version: 2.9.1
+If on Windows, make sure to provide all of the necessary dll's as specified in the twitchsdk README. Also, make sure to set the PATH environment variable to point to the directory containing the dll's.
+[20:30:24] [Client thread/ERROR]: Couldn't initialize twitch stream
+[20:30:24] [Client thread/INFO]: Reloading ResourceManager: Default
+
+Starting up SoundSystem...
+Initializing LWJGL OpenAL
+    (The LWJGL binding of OpenAL.  For more information, see http://www.lwjgl.org)
+OpenAL initialized.
+[20:30:24] [Client thread/INFO]: Created: 512x256 textures/blocks-atlas
+[20:30:24] [Client thread/INFO]: Created: 256x256 textures/items-atlas
+[20:30:24] [Client thread/INFO]: Connecting to 127.0.0.1, 25645
+
+[20:30:24] [Sound Library Loader/INFO]: Sound engine started
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:30] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:30:31] [Client thread/INFO]: [CHAT] Your game mode has been updated
+[20:30:31] [Client thread/INFO]: [CHAT] [Server: Set Player's game mode to Survival Mode]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat Your game mode has been updated
+REF chat [Server: Set Player's game mode to Survival Mode]
+[20:30:32] [Client thread/INFO]: [CHAT] [Server: Teleported Player to 0.5,100.5,0.5]
+REF chat [Server: Teleported Player to 0.5,100.5,0.5]
+[20:30:38] [Client thread/INFO]: [CHAT] #look 0 0
+REF look 0 0 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:41] [Client thread/INFO]: [CHAT] #key forward 1
+REF key forward 1 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:42] [Client thread/INFO]: [CHAT] #key forward 0
+REF key forward 0 pos=0.5,101.62000000476837,4.5575807523492 ride=null screen=-
+[20:30:43] [Client thread/INFO]: [CHAT] [Server: Teleported Player to 0.5,112.5,0.5]
+REF chat [Server: Teleported Player to 0.5,112.5,0.5]
+[20:30:46] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:46] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:46] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+[20:30:46] [Client thread/INFO]: [CHAT] [Server: Given [Stone Pickaxe] * 1 to Player]
+REF chat [Server: Given [Stone Pickaxe] * 1 to Player]
+[20:30:47] [Client thread/INFO]: [CHAT] [Server: Given [Stone Shovel] * 1 to Player]
+REF chat [Server: Given [Stone Shovel] * 1 to Player]
+[20:30:47] [Client thread/INFO]: [CHAT] [Server: Given [Dirt] * 5 to Player]
+REF chat [Server: Given [Dirt] * 5 to Player]
+[20:30:48] [Client thread/INFO]: [CHAT] [Server: Teleported Player to 0.5,100.5,0.5]
+REF chat [Server: Teleported Player to 0.5,100.5,0.5]
+[20:30:49] [Client thread/INFO]: [CHAT] #slot 3
+REF slot 3 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:50] [Client thread/INFO]: [CHAT] #look 0 5
+REF look 0 5 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:50] [Client thread/INFO]: [CHAT] #key attack 1
+REF key attack 1 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:51] [Client thread/INFO]: [CHAT] #key attack 0
+REF key attack 0 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:52] [Client thread/INFO]: [CHAT] #key attack 1
+REF key attack 1 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:53] [Client thread/INFO]: [CHAT] #look -35 5
+REF look -35 5 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:54] [Client thread/INFO]: [CHAT] #key attack 0
+REF key attack 0 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:55] [Client thread/INFO]: [CHAT] #look 0 5
+REF look 0 5 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:55] [Client thread/INFO]: [CHAT] #key attack 1
+REF key attack 1 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:56] [Client thread/INFO]: [CHAT] #slot 1
+REF slot 1 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:57] [Client thread/INFO]: [CHAT] #key attack 0
+REF key attack 0 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:58] [Client thread/INFO]: [CHAT] #look 35 5
+REF look 35 5 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:30:59] [Client thread/INFO]: [CHAT] #key attack 1
+REF key attack 1 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:02] [Client thread/INFO]: [CHAT] #key attack 0
+REF key attack 0 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:03] [Client thread/INFO]: [CHAT] [Server: Cleared the inventory of Player, removing 5 items]
+REF chat [Server: Cleared the inventory of Player, removing 5 items]
+[20:31:03] [Client thread/INFO]: [CHAT] [Server: Given [Dirt] * 5 to Player]
+REF chat [Server: Given [Dirt] * 5 to Player]
+[20:31:04] [Client thread/INFO]: [CHAT] #slot 2
+REF slot 2 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:05] [Client thread/INFO]: [CHAT] #look 180 0
+REF look 180 0 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:05] [Client thread/INFO]: [CHAT] #tap drop
+REF tap drop pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:07] [Client thread/INFO]: [CHAT] #tap drop
+REF tap drop pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:09] [Client thread/INFO]: [CHAT] [Server: Cleared the inventory of Player, removing 3 items]
+REF chat [Server: Cleared the inventory of Player, removing 3 items]
+[20:31:10] [Client thread/INFO]: [CHAT] #look 0 0
+REF look 0 0 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:11] [Client thread/INFO]: [CHAT] #chat /gamem
+REF chat /gamem pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:11] [Client thread/INFO]: [CHAT] #kc 15
+REF kc 15 pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:13] [Client thread/INFO]: [CHAT] #text
+REF text=/gamemode
+REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:13] [Client thread/INFO]: [CHAT] #keys  c
+REF keys  c pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:14] [Client thread/INFO]: [CHAT] #kc 15
+REF kc 15 pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:15] [Client thread/INFO]: [CHAT] #text
+REF text=/gamemode creative
+REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:16] [Client thread/INFO]: [CHAT] #close
+REF close pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:17] [Client thread/INFO]: [CHAT] #chat /give Pl
+REF chat /give Pl pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:17] [Client thread/INFO]: [CHAT] #kc 15
+REF kc 15 pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:19] [Client thread/INFO]: [CHAT] #text
+REF text=/give Player
+REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:19] [Client thread/INFO]: [CHAT] #close
+REF close pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:20] [Client thread/INFO]: [CHAT] #chat /g
+REF chat /g pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:21] [Client thread/INFO]: [CHAT] #kc 15
+REF kc 15 pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:21] [Client thread/INFO]: [CHAT] /gamemode, /give, /gamerule
+REF chat /gamemode, /give, /gamerule
+[20:31:22] [Client thread/INFO]: [CHAT] #text
+REF text=/gamemode
+REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:23] [Client thread/INFO]: [CHAT] #kc 15
+[20:31:23] [Client thread/INFO]: [CHAT] /gamemode, /give, /gamerule
+REF kc 15 pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+REF chat /gamemode, /give, /gamerule
+[20:31:24] [Client thread/INFO]: [CHAT] #text
+REF text=/give
+REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:25] [Client thread/INFO]: [CHAT] #kc 15
+[20:31:25] [Client thread/INFO]: [CHAT] /gamemode, /give, /gamerule
+REF kc 15 pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+REF chat /gamemode, /give, /gamerule
+[20:31:26] [Client thread/INFO]: [CHAT] #text
+REF text=/gamerule
+REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+[20:31:28] [Client thread/INFO]: [CHAT] #close
+REF close pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:28] [Client thread/INFO]: [CHAT] #screen stats
+REF screen stats pos=0.5,101.62000000476837,0.5 ride=null screen=GuiStats
+[20:31:32] [Client thread/INFO]: [CHAT] #close
+REF close pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:32] [Client thread/INFO]: [CHAT] #screen ach
+REF screen ach pos=0.5,101.62000000476837,0.5 ride=null screen=GuiAchievements
+[20:31:35] [Client thread/INFO]: [CHAT] #close
+REF close pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:36] [Client thread/INFO]: [CHAT] #tap inventory
+REF tap inventory pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:36] [Client thread/INFO]: [CHAT] Player has just earned the achievement [Taking Inventory]
+REF chat Player has just earned the achievement [Taking Inventory]
+[20:31:39] [Client thread/INFO]: [CHAT] #close
+REF close pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:40] [Client thread/INFO]: [CHAT] [Server: Cleared the inventory of Player, removing 2 items]
+REF chat [Server: Cleared the inventory of Player, removing 2 items]
+[20:31:40] [Client thread/INFO]: [CHAT] [Server: Given [Book and Quill] * 1 to Player]
+REF chat [Server: Given [Book and Quill] * 1 to Player]
+[20:31:41] [Client thread/INFO]: [CHAT] #slot 0
+REF slot 0 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:41] [Client thread/INFO]: [CHAT] #look 0 -60
+REF look 0 -60 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:42] [Client thread/INFO]: [CHAT] #tap use
+REF tap use pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:43] [Client thread/INFO]: [CHAT] #keys Hola mundo
+REF keys Hola mundo pos=0.5,101.62000000476837,0.5 ride=null screen=GuiScreenBook
+[20:31:43] [Client thread/INFO]: [CHAT] #btn 0
+REF btn 0 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:44] [Client thread/INFO]: [CHAT] [Server: Saved the world]
+REF chat [Server: Saved the world]
+[20:31:46] [Client thread/INFO]: [CHAT] #tap use
+REF tap use pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:47] [Client thread/INFO]: [CHAT] #btn 3
+REF btn 3 pos=0.5,101.62000000476837,0.5 ride=null screen=GuiScreenBook
+[20:31:48] [Client thread/INFO]: [CHAT] #keys Titulo
+REF keys Titulo pos=0.5,101.62000000476837,0.5 ride=null screen=GuiScreenBook
+[20:31:48] [Client thread/INFO]: [CHAT] #btn 5
+REF btn 5 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:49] [Client thread/INFO]: [CHAT] [Server: Saved the world]
+REF chat [Server: Saved the world]
+[20:31:51] [Client thread/INFO]: [CHAT] [Server: Saved the world]
+REF chat [Server: Saved the world]
+[20:31:52] [Client thread/INFO]: [CHAT] Your game mode has been updated
+[20:31:52] [Client thread/INFO]: [CHAT] [Server: Set Player's game mode to Creative Mode]
+REF chat Your game mode has been updated
+REF chat [Server: Set Player's game mode to Creative Mode]
+[20:31:52] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+[20:31:53] [Client thread/INFO]: [CHAT] #look 0 5
+REF look 0 5 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:54] [Client thread/INFO]: [CHAT] #tap use
+REF tap use pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:57] [Client thread/INFO]: [CHAT] #keys say hola
+REF keys say hola pos=0.5,101.62000000476837,0.5 ride=null screen=GuiCommandBlock
+[20:31:57] [Client thread/INFO]: [CHAT] #btn 0
+REF btn 0 pos=0.5,101.62000000476837,0.5 ride=null screen=-
+[20:31:57] [Client thread/INFO]: [CHAT] Command set: say hola
+REF chat Command set: say hola
+[20:31:59] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+[20:31:59] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+[20:31:59] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+[20:31:59] [Client thread/INFO]: [CHAT] [Server: Object successfully summoned]
+REF chat [Server: Object successfully summoned]
+[20:32:00] [Client thread/INFO]: [CHAT] [Server: Teleported Player to -4.5,100.5,-5.5]
+REF chat [Server: Teleported Player to -4.5,100.5,-5.5]
+[20:32:02] [Client thread/INFO]: [CHAT] #look 0 45
+REF look 0 45 pos=-4.5,101.62000000476837,-5.5 ride=null screen=-
+[20:32:02] [Client thread/INFO]: [CHAT] #mount
+REF mount EntityMinecartCommandBlock['entity.MinecartCommandBlock.name'/1683, l='MpServer', x=-4,50, y=100,84, z=-3,50]
+REF mount pos=-4.5,101.62000000476837,-5.5 ride=null screen=GuiCommandBlock
+[20:32:03] [Client thread/INFO]: [CHAT] #keys say carro
+REF keys say carro pos=-4.5,101.62000000476837,-5.5 ride=null screen=GuiCommandBlock
+[20:32:04] [Client thread/INFO]: [CHAT] #btn 0
+REF btn 0 pos=-4.5,101.62000000476837,-5.5 ride=null screen=-
+[20:32:04] [Client thread/INFO]: [CHAT] Command set: say carro
+REF chat Command set: say carro
+[20:32:04] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:04] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:05] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:05] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:05] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:05] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:05] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:05] [Client thread/INFO]: [CHAT] Your game mode has been updated
+[20:32:05] [Client thread/INFO]: [CHAT] [Server: Set Player's game mode to Survival Mode]
+REF chat Your game mode has been updated
+REF chat [Server: Set Player's game mode to Survival Mode]
+[20:32:05] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:05] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:06] [Client thread/INFO]: [CHAT] [Server: Object successfully summoned]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Object successfully summoned]
+[20:32:07] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:07] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:07] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:07] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:07] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:07] [Client thread/INFO]: [CHAT] [Server: Teleported Player to 0.5,100.5,4.2]
+REF chat [@] carro
+REF chat [Server: Teleported Player to 0.5,100.5,4.2]
+[20:32:08] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:08] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:08] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:08] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:08] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:08] [Client thread/INFO]: [CHAT] #look 0 20
+REF chat [@] carro
+REF look 0 20 pos=0.5,101.62000000476837,4.2 ride=null screen=-
+[20:32:09] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:09] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:09] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:09] [Client thread/INFO]: [CHAT] #mount
+REF chat [@] carro
+REF mount EntityBoat['Boat'/1686, l='MpServer', x=0,50, y=100,11, z=6,50]
+REF mount pos=0.5,101.62000000476837,4.2 ride=null screen=-
+[20:32:09] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:09] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:10] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:10] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:10] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:10] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:10] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:10] [Client thread/INFO]: [CHAT] #key forward 1
+REF key forward 1 pos=0.9,100.9647782892117,6.5 ride=EntityBoat['Boat'/1686, l='MpServer', x=0,50, y=100,14, z=6,50] screen=-
+[20:32:11] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:11] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:11] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:11] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:11] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:12] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:12] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:12] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:12] [Client thread/INFO]: [CHAT] #key forward 0
+REF chat [@] carro
+REF key forward 0 pos=0.5,100.97910775080297,8.69724433743749 ride=EntityBoat['Boat'/1686, l='MpServer', x=0,50, y=100,16, z=9,10] screen=-
+[20:32:12] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:12] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:13] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:13] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:13] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:13] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:13] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:14] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:14] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:14] [Client thread/INFO]: [CHAT] #key sneak 1
+REF key sneak 1 pos=0.5,101.01179036829656,15.49177625881664 ride=EntityBoat['Boat'/1686, l='MpServer', x=0,50, y=100,19, z=15,89] screen=-
+[20:32:14] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:14] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:14] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:14] [Client thread/INFO]: [CHAT] #key sneak 0
+REF key sneak 0 pos=1.5,99.37549199518321,15.788218425412829 ride=null screen=-
+[20:32:15] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:15] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:15] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:15] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:15] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:15] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:15] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:15] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:15] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:15] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:15] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:15] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:15] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:16] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [@] carro
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+REF chat [@] carro
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Block placed]
+[20:32:17] [Client thread/INFO]: [CHAT] [Server: Object successfully summoned]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Block placed]
+REF chat [Server: Object successfully summoned]
+[20:32:17] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:17] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:17] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:17] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:18] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:18] [Client thread/INFO]: [CHAT] [Server: Teleported Player to 5.5,100.5,-3.5]
+REF chat [Server: Teleported Player to 5.5,100.5,-3.5]
+[20:32:18] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:18] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:18] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:18] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:19] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:19] [Client thread/INFO]: [CHAT] #look 180 20
+REF look 180 20 pos=5.5,101.62000000476837,-3.5 ride=null screen=-
+[20:32:19] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:19] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:19] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:19] [Client thread/INFO]: [CHAT] #mount
+REF mount EntityHorse['Horse'/1697, l='MpServer', x=7,50, y=100,00, z=-3,50]
+REF mount pos=5.5,101.62000000476837,-3.5 ride=null screen=-
+[20:32:19] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:20] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:20] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:20] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:20] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:20] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:21] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:21] [Client thread/INFO]: [CHAT] #key forward 1
+REF key forward 1 pos=7.5,102.32000002264977,-3.5 ride=EntityHorse['Horse'/1697, l='MpServer', x=7,50, y=100,00, z=-3,50] screen=-
+[20:32:21] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:21] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:21] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:21] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:22] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:22] [Client thread/INFO]: [CHAT] #key forward 0
+REF key forward 0 pos=7.5,102.32000002264977,3.670138888888889 ride=EntityHorse['Horse'/1697, l='MpServer', x=7,50, y=100,00, z=3,67] screen=-
+[20:32:22] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:22] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:22] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:22] [Client thread/INFO]: [CHAT] #key jump 1
+REF key jump 1 pos=7.5,101.3095833559831,6.302083333333333 ride=EntityHorse['Horse'/1697, l='MpServer', x=7,50, y=98,99, z=6,30] screen=-
+[20:32:22] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:23] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:23] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:23] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:23] [Client thread/INFO]: [CHAT] #key jump 0
+REF key jump 0 pos=8.5,100.87759021727192,6.473914065960196 ride=null screen=-
+[20:32:23] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:23] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:24] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:24] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:24] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:24] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:24] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:25] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:25] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:25] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:25] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:25] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:25] [Client thread/INFO]: [CHAT] #tap inventory
+REF tap inventory pos=8.5,96.24050595309399,6.473914065960196 ride=null screen=-
+[20:32:26] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:26] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:26] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:26] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:26] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:26] [Client thread/INFO]: [CHAT] #close
+REF close pos=8.5,94.24050942522868,6.473914065960196 ride=null screen=-
+[20:32:27] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:27] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:27] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:27] [Client thread/INFO]: [CHAT] #key sneak 1
+REF key sneak 1 pos=8.5,93.04050939271289,6.473914065960196 ride=null screen=-
+[20:32:27] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:27] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:28] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:28] [Client thread/INFO]: [CHAT] #key sneak 0
+REF key sneak 0 pos=8.5,91.7605093182056,6.473914065960196 ride=null screen=-
+[20:32:28] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:28] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:28] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:28] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:29] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:29] [Client thread/INFO]: [CHAT] #opts 6 fr_FR
+REF opts 6 fr_FR pos=8.5,89.84050920397465,6.473914065960196 ride=null screen=-
+[20:32:29] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:29] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:29] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:29] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:30] [Client thread/INFO]: [CHAT] [@] carro
+REF chat [@] carro
+[20:32:30] [Client thread/INFO]: [CHAT] #quit
+REF quit pos=- screen=GuiMainMenu

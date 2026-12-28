@@ -1,0 +1,26 @@
+== auto1 10:13
+native ON configure exit 0
+autotest build exit 0
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_MSC_VER=1900' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:RuntimeLibrary=MT_StaticRelease' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_string=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_vector=0' encountered; ignored
+
+Name              Length    LastWriteTime            
+----              ------    -------------            
+iso                         27/12/2026 10:14:53 a.ÿm.
+n17-OFF.map       9640932   27/12/2026 12:28:22 a.ÿm.
+n17-OFF.xbe       8429568   27/12/2026 12:28:42 a.ÿm.
+n17-ON.map        9702434   27/12/2026 9:31:03 a.ÿm. 
+n17-ON.xbe        8474624   27/12/2026 9:31:22 a.ÿm. 
+net245.iso        112984064 27/12/2026 9:39:52 a.ÿm. 
+OptiCraft.exe     8916992   27/12/2026 10:14:52 a.ÿm.
+OptiCraft.exe.map 9719313   27/12/2026 10:14:23 a.ÿm.
+OptiCraft.iso     113049600 27/12/2026 10:14:54 a.ÿm.
+saveimage.xpr     4096      27/12/2026 10:14:00 a.ÿm.
+titleimage.xpr    10240     27/12/2026 10:14:00 a.ÿm.
+
+
+libre 10:14

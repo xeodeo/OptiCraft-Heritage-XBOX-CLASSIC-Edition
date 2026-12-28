@@ -1,0 +1,33 @@
+sucessfully created OptiCraft.iso (2549 files totalling 104472801 bytes added)
+lock released 20:27:53
+iso h152-despues-12345 kept
+sucessfully created OptiCraft.iso (2549 files totalling 104472804 bytes added)
+lock released 20:29:23
+iso h152-despues-20261008 kept
+sucessfully created OptiCraft.iso (1579 files totalling 88963164 bytes added)
+lock released 20:41:19
+iso h125-despues-12345 kept
+sucessfully created OptiCraft.iso (1579 files totalling 88963167 bytes added)
+lock released 20:44:31
+iso h125-despues-20261008 kept
+Auto-merging src/client/Minecraft.cpp
+CONFLICT (content): Merge conflict in src/client/Minecraft.cpp
+Auto-merging src/net/minecraft/src/World.cpp
+Auto-merging src/net/minecraft/src/World.h
+error: could not revert 2ce624fe... Xbox 1.2.5: release the biome IntCache and a half-built World (from 1.6.4 b5142f63)
+hint: after resolving the conflicts, mark the corrected paths
+hint: with 'git add <paths>' or 'git rm <paths>'
+hint: Disable this message with "git config set advice.mergeConflict false"
+sucessfully created OptiCraft.iso (1579 files totalling 88963164 bytes added)
+lock released 20:51:18
+iso h125-antes-12345 kept
+sucessfully created OptiCraft.iso (1579 files totalling 88963167 bytes added)
+lock released 20:55:44
+iso h125-antes-20261008 kept
+lock released 21:01:13
+lock released 21:08:32
+lock released 21:15:26
+lock released 21:20:43
+lock released 10:20:26
+lock released 10:25:56
+cola huellas done 10:25

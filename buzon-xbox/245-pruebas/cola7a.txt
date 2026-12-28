@@ -1,0 +1,22 @@
+== auto1 10:05
+native ON configure exit 0
+autotest build exit 2
+FAILED: [code=2] CMakeFiles/OptiCraft.dir/src/net/minecraft/src/GuiChat.cpp.obj 
+C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\wt-1710-net\src\net\minecraft\src\GuiChat.cpp(155): error C2666: 'operator ==': las funciones sobrecargadas tienen conversiones similares
+[72/348] Building CXX object CMakeFiles\OptiCraft.dir\src\net\minecraft\src\GuiConnectFailed.cpp.obj
+
+Name              Length    LastWriteTime            
+----              ------    -------------            
+iso                         27/12/2026 9:39:52 a.ÿm. 
+n17-OFF.map       9640932   27/12/2026 12:28:22 a.ÿm.
+n17-OFF.xbe       8429568   27/12/2026 12:28:42 a.ÿm.
+n17-ON.map        9702434   27/12/2026 9:31:03 a.ÿm. 
+n17-ON.xbe        8474624   27/12/2026 9:31:22 a.ÿm. 
+net245.iso        112984064 27/12/2026 9:39:52 a.ÿm. 
+OptiCraft.exe.map 9702434   27/12/2026 9:31:03 a.ÿm. 
+OptiCraft.iso     112984064 27/12/2026 9:31:22 a.ÿm. 
+saveimage.xpr     4096      27/12/2026 9:30:51 a.ÿm. 
+titleimage.xpr    10240     27/12/2026 9:30:51 a.ÿm. 
+
+
+libre 10:07

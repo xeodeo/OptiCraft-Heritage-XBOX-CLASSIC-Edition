@@ -1,0 +1,4 @@
+== 9e19faef 20:58 Autotest: list the dropped items one by one
+ninja: no work to do.
+iguales 31 de 31
+FIN 21:04

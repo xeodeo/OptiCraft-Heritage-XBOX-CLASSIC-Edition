@@ -1,8 +1,17 @@
-# ARRANQUE OptiCraft (generado 27-12-2026 00:18 por scripts-claude/contexto_arranque.py)
+# ARRANQUE OptiCraft (generado 28-12-2026 10:30 por scripts-claude/contexto_arranque.py)
 
 Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `opticraft` si vas a tocar código. Al cambiar de tarea o antes de cerrar, ACTUALIZA buzon-xbox/AHORA.md (3-8 líneas).
 
-## AHORA (a mano, 27-12 00:13)
+## AHORA (a mano, 28-12 10:28)
+- 28-12 10:25 net-1710 paso 7 (9e19faef) REVISADO y aceptado; hace el 8 (activar el nativo) SOLO en port1710-net, para y avisa. mem-1710: lleva 701e1a66 (cierre doble del contenedor) a port164-mem, igualada-mem y opti30-mem, y aclara el End de la 1.5.2 (8/25 y 1/25 distintos; normal y Nether 0). 1.6.4 1b69a425 sigue esperando a la Xbox (la cola acaba ~11:30; relanzar subir-cola.sh subir164.sh).
+- 27-12 15:28 OJO netlog.txt: lineas 809830-813706 (BUILD 1.5.2 27-12, 3d6d2c7c) son de xemu de mem-1710, NO de la consola. Corregido con XBOX_NETLOG_PORT=9998 en igualada-mem 657bef33 y opti30-mem 4442053f; no se borra nada. 1.6.4 1b69a425 en el lanzador y GitHub desde 09:53, cola-164gen.sh espera a la Xbox hasta ~18:00 (relanzar subir-cola.sh subir164.sh si se acaba). mem-1710: 66b4589a (tile entities 1.7.10) sin revisar.
+- 27-12 09:49 net-1710 pasos 4, 5 y 6 (hasta 14c1ef87) REVISADOS y aceptados; sigue el 7, para antes del 8 (activarlo). Opcion a 0: el online de la consola no cambia. Pendiente mio: juntar port1710-net en port1710 y pasar 14c1ef87 (chat con numeros) a las demas. Servidores del usuario 25565 y 25569 parados desde no se sabe cuando; NO tocarlos sin preguntar.
+- 27-12 09:48 1.6.4 generacion rapida REVISADA (XBE limpio 8035dac1, semilla 12345: 0 distintos) y juntada en port164 1b69a425; cola-164gen.sh compila exp+normal, copia al lanzador, push y espera a la Xbox para subir. mem-1710 sigue con cofres.
+- 27-12 00:24 USUARIO: el cofre doble debe quedar bien. mem-1710 punto 2 ampliado (adjacentChest + tile entity del mapa, prueba con objetos en las dos mitades). Fortaleza del Nether (246): falta que el usuario la vea en la 1.6.4 nueva.
+- 27-12 00:19 mem-1710: IntCache+World compila exp en igualada-mem f8a77f60 y opti30-mem 2ce624fe (push), SIN huellas ni xemu. Encargo: 1) 1.6.4 XBE limpio 8035dac1 + semilla 12345 + exp/normal, 2) tile entities, 3) gentest y huellas 1.5.2/1.2.5 + normal, 4) memoria en viajes largos.
+- 27-12 00:08 mem-1710 generacion 1.6.4 (250): diff entero y huellas REVISADOS por mi (960 normal + 108 Nether, 0 distintos; End solo pinchos). NO juntado: los XBE probados decian 89497a29+ (arbol sin commit, 23:00) y no 8035dac1; falta 1 semilla con el XBE limpio y compilar exp+normal. Zip de prueba 1.7.10 bb4bca65 en el Escritorio para un tester.
+- 27-12 RAMAS: borradas 77 de GitHub ya incluidas en las 4 buenas (253-RAMAS-BORRADAS-27-12.md, copia en refs/archivo). respaldo-datos NO se toca (usuario). README de main y RESTAURAR.md al dia.
+- 27-12 Respaldo privado: respaldo-privado.sh + subir-respaldo-privado.sh en marcha hacia Desktop/RESPALDO-OPTICRAFT; espera a que el usuario cree el repo PRIVADO xeodeo/OptiCraft-respaldo-privado. Al publico no se sube.
 - 27-12 00:14 Script publico scripts/build_base_data.py (base 1.2.5 desde jar+launcher) + resources/base_extras (solo arte nuestro) en las 4 ramas, push hecho (49fb1ef1, 8ce25023, c42b2f70, 76a0958c). Cadena de datos 1.2.5->1.7.10 comparada: igual a la nuestra menos LCE/ctm/sound1165. No probado en consola.
 - 27-12 00:14 USUARIO va a FORMATEAR: scripts-claude/respaldo-privado.sh hace los 7z con clave (paks, datos, iconos, XDK, PS2, codigo sin subir). Ensayo en Desktop/RESPALDO-ENSAYO (clave temporal, borrar). Falta: contrasena del usuario y repo PRIVADO; repetirlo justo antes de formatear.
 - 26-12 23:59 REPOS.md nuevo: lista unica de todos los repos (Wii U = LCEReborn). OptiJuegos en GitHub responde 451.
@@ -33,22 +42,16 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 - 26-12 19:45 SUBIDAS a la Xbox y verificadas por MD5: 1.7.10 d069e3e7, 1.6.4 6b08e77f, 1.5.2 07188ba7, 1.2.5 93c35548 (normal+exp, 480+720). Escuchador UDP 9999 abierto (pid 19444, xbox-spike/netlog.txt). Usuario probando. Revisión de net-1710 a medias: visto todo menos PreFlatteningAdapter/Mappings.
 - 26-12 19:37 1.7.10 d069e3e7 completa OK en xemu (247-mezcla) y terreno 0/1176 distintos: en el lanzador. subir-cola.sh sube 1.7.10+1.6.4+1.5.2+1.2.5 al responder la Xbox. En wt-1710-shader SIN commit: glintFade (cuadro blanco en agua a mediodia), sin compilar.
 - 26-12 19:30 TERRENO 1.7.10 de la mezcla (62e92cd6+optmenu+246): ver 242-datos/merge, cmp contra n3. d069e3e7 (con seccion de red) compilada 19:23 y push; cola-mezcla.sh la arranca en xemu (247-mezcla). Si va bien, copiar al lanzador y subir.
-- 26-12 19:23 mem-1710: nuevo encargo, IntCache de 238dbed4 a 1.6.4 (wt-164-mem / port164-mem, informe 247), huellas de terreno obligatorias.
-- 26-12 19:20 mem-1710 juntado en port1710 local (sin push hasta compilar; cola-1710red.sh). XBE de 4fbec955 (shader, sin sección) guardados en wt-1710/bin/listo-4fbec955: subir esos si terreno-merge2 (B00 A04 B05) da 0 distintos. A00 = 0.
-- 26-12 18:33 1.2.5 compilada, commit y push, en el lanzador. subir-cola.sh sube 1.6.4+1.5.2+1.2.5 al responder la Xbox. net-1710 tiene el candado (xemu 1.7.10/1.6.4).
-- 26-12 18:32 1.5.2 07188ba7 (push) en el lanzador; subir-cola.sh sube 1.6.4+1.5.2 cuando la Xbox responda (8 h). 1.7.10 4fbec955 (push) compilada 17:45, SIN copiar al lanzador hasta que terreno-merge acabe (A00: 0 de 294 distintos; faltan B00 A04 B05). mem-1710 a40d3965 (+388 KB) revisado, NO juntado: espera prueba con servidor real.
-- 26-12 17:42 sol.mp4 con 6 rayos abierto al usuario (falta su OK). 1.6.4 6b08e77f (push) con RAM al salir en el lanzador; la Xbox está apagada/en juego (sin red), subir164.sh xbe espera 1 h. bx1710 compilando con todo el shader.
-- 26-12 17:38 net-1710 llevaba desde 17:10 sin turno (miraba cada 30 s): le dije bucle de 1 s y turnos partidos; mientras, diseño del protocolo 5 en 245.
-- 26-12 17:37 Usuario: el destello tenía muchos rayos -> 6 finos y suaves, commit en port1710-shader y juntado en port1710. cola-shader5.sh regraba sol.mp4; abrírselo.
-- 26-12 17:35 Shader (viento+olas+reflejo+destello del sol) commit 4057f835 (push) y juntado en port1710 local a6154d7f, SIN push. Lo compila cola-246 (bx1710). terreno-merge.sh ya compiló, faltan las tandas. Subir 1.7.10 solo si terreno = 0 distintos.
-- 26-12 17:36 RAM: sin fuga dentro del mundo (log consola); al salir 1.6.4 perdía 8-11 MB frente al arranque. releaseWorldOnlyTextures pasado a wt-164/igualada/opti30 SIN commit; cola-164ram.sh recompila 1.6.4; 1.5.2/1.2.5 van en cola-246. IntCache sin portar (239).
 
-## Chat anterior (27-12 00:17): últimos pedidos del usuario
+## Chat anterior (28-12 10:26): últimos pedidos del usuario
 - hola continuando con lo anterio no leas loos chat viejos buegan, necesito esto y un .rar o .zip con los que ya tengo para subirlos a github con los archivos necesarios de todo loo que se usa para compialr es que voy a fo
 - el rar oo zip debe llevar loos .pak de trodsa las cetriosnes que tenemos icones eect
 - no la borres prnese que no estaba el rar subido pero si quiero la 123 ootra vezs no la borres y sibe y de paso anlzia que ramas ya no se unas y borralas o algo
+- no no a ninguno proivado al normal subelo dale
+- solo una rama
+- sube los de la 1.7.10
 Última respuesta de Claude:
-Entendido: `respaldo-datos` no se toca y la clave es 123. Miro cómo acabó el ensayo y analizo las ramas, sin borrar nada todavía.
+Los archivos de la 1.7.10 son de Mojang, así que tampoco los subo al repo público. Pero quizá no haga falta: compruebo si se pueden rehacer idénticos con lo que ya tienes en GitHub más el jar oficial.
 
 ## Encargos recientes (agy)
 - 244-INFORME-1710-ram-secciones.md: informe entregado (¿revisado por Claude?)
@@ -56,25 +59,25 @@ Entendido: `respaldo-datos` no se toca y la clave es 123. Miro cómo acabó el e
 - 247-INFORME-164-memoria.md: informe entregado (¿revisado por Claude?)
 - 250-INFORME-164-generacion.md: informe entregado (¿revisado por Claude?)
 
-## Tareas abiertas más recientes (143 abiertas; detalle en buzon-xbox/estado/)
+## Tareas abiertas más recientes (146 abiertas; detalle en buzon-xbox/estado/)
+- [en_marcha] 1.5.2: 1.5.2 y 1.2.5: liberar memoria de la generación sin cambiar el terreno
+- [en_marcha] 1.7.10: 1.7.10: protocolo propio (5), portado del Java
+- [en_marcha] todas: Caída si el servidor te echa con un cofre abierto
+- [en_marcha] 1.7.10: 1.7.10: protocolo propio (como las otras versiones) y traductores
+- [en_marcha] todas: Cofre doble entre dos chunks: que se vea entero y no cierre el juego
+- [en_marcha] 1.6.4: 1.6.4: cierre al crear la biblioteca de una fortaleza
+- [en_marcha] 1.6.4: Mundo más rápido, como en la 1.7.10, en las demás versiones
 - [por_probar] 1.7.10: 1.7.10: rayos y destello del sol (Shaders)
 - [en_marcha] 1.7.10: Chat mal formado cuelga la red
 - [por_probar] 1.7.10: 1.7.10: barco moderno de la 1.6.4 (dos asientos, remos)
-- [en_marcha] 1.7.10: 1.7.10: protocolo propio (5), portado del Java
-- [en_marcha] 1.7.10: 1.7.10: protocolo propio (como las otras versiones) y traductores
-- [en_marcha] 1.6.4: 1.6.4: cierre al crear la biblioteca de una fortaleza
-- [en_marcha] 1.6.4: Mundo más rápido, como en la 1.7.10, en las demás versiones
 - [falta] 1.7.10: Servidores 1.8 a 1.12.1: cosas que no se muestran
 - [fallo] 1.7.10: 1.7.10: decoración distinta a Java en algunos chunks (altura 0)
-- [falta] 1.7.10: 1.7.10: agua, lava y fuego animados más ligeros (de la 1.6.4)
-- [por_probar] 1.7.10: 1.7.10: paneles de cristal tintado transparentes y sin parpadeo
-- [por_probar] 1.7.10: 1.7.10: lados de la hierba del color de arriba en mesa, sabana, pantano y taiga
 
 ## Entorno ahora
-- BUILD.lock: PUESTO (net-1710: xemu 245-datos/prueba_net.py 'C:\Users\xeodeo\Desktop\Minecraft en xbo)
+- BUILD.lock: PUESTO (mem-1710: run 250 10:29)
 - USB PS2: no conectada
 - Escuchador log UDP 9999: abierto
-- Buzón, lo último tocado: 245-capturas (27-12 00:17), BUILD.lock (27-12 00:17), AHORA.md (27-12 00:13), scripts-claude (27-12 00:11), 250-INFORME-164-generacion.md (27-12 00:07), ARRANQUE.md (27-12 00:04)
+- Buzón, lo último tocado: BUILD.lock (28-12 10:29), 245-pruebas (28-12 10:28), AHORA.md (28-12 10:28), 245-datos (28-12 10:26), ESTADO-OPTICRAFT.html (28-12 10:26), estado (28-12 10:26)
 
 ## Ramas y árboles
 - PS2 1.5.2 (port152-ps2) `wt-152-ps2` rama `port152-erluza-0612`, 2 ficheros SIN COMMIT

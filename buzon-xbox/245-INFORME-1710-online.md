@@ -162,7 +162,7 @@ demás traductores está en 6.10; Bedrock sigue sin ella.
   (`ProtocolRegistry.cpp`); `wt-152-ps2` no tiene ese fichero. La recursión sin tope de `AuthJson.cpp` está en los cuatro. Sin tocar.
 - **1.9 a 1.12.1** (`handlePlay19`): no trata sonidos, partículas, explosiones, XP, efectos ni marcador. También anterior.
 
-## 6. Diseño: protocolo 5 nativo (aprobado; pasos 0 a 3 hechos, ver 6.10)
+## 6. Diseño: protocolo 5 nativo (aprobado; pasos 0 a 7 hechos, ver 6.10, 6.12 y 6.13)
 
 ### 6.1 Idea
 Un lector y un escritor propios de la 1.7.10 que van **de los bytes a los objetos `Packet`**, sin pasar por bytes 61/78.
@@ -308,10 +308,119 @@ la 1.7.2, y nada de `java17/` dentro del juego en la Xbox: solo compila (autotes
   0x3B a 0x3E marcador y equipos.
 - **1.9 a 1.12.1** (`handlePlay19`): sonidos, partículas, explosiones, XP, efectos de poción, marcador y equipos.
 
+### 6.12 Pasos 4 a 6: hechos (27-12). Parado antes del 7
+
+| Paso | Commit | Qué |
+|---|---|---|
+| 4 | `c7be8a81` | contadores por id de `NetworkManager` acotados a 256 |
+| 4 | `aac379c9` | opción `OPTICRAFT_NATIVE17`, **a 0 de fábrica**, y la sesión automática del autotest |
+| 5 | sin commit | el cifrado funciona sin tocar código |
+| 6 | `efbdbe75` | `Packets17`: estadísticas, fuerza de lluvia y truenos, respuesta de autocompletar, skin de otros jugadores |
+| aparte | `14c1ef87` | el chat enseñaba la clave en los mensajes con números ("Teleported Player to commands.tp.success.coordinates"), con las dos vías |
+
+**Base con la opción a 0:** 31 de 31 grabaciones idénticas, con el código del 4, con el del 6 y con el arreglo del chat.
+
+**xemu contra el servidor 1.7.10 real** (`245-datos/sesion17.py`, fotos y registros en `245-capturas/17-*`). Comprobado en el servidor:
+
+| | Opción a 0 (adaptador) | Opción a 1 (nativo) |
+|---|---|---|
+| colocar tierra, romperla, sacar 5 diamantes del cofre | bien | bien |
+| morir y reaparecer, al Nether, morir allí y volver | bien | bien |
+| tiempo dentro | unos 165 s | unos 165 s |
+| RAM libre al conectar | 34 564 KB | 34 540 KB |
+| RAM libre antes de salir | 15 376 KB | 13 964 KB |
+| RAM libre en el menú, 20 ticks después de salir | 27 532 KB | 27 308 KB |
+
+Una sesión por columna: la RAM dentro depende de los trozos cargados y varía entre sesiones (13 964 y 10 628 KB en dos con el nativo, la
+segunda saliendo desde el Nether). No es una medida fina de la diferencia.
+
+- **Nativo, además:** aviso de logro, y tormenta y cielo despejado mandados por el servidor, vistos en pantalla.
+- **Arreglo del chat, con el nativo:** ya pone "Teleported Player to 6.5,101.5,6.5". En esa pasada xemu iba a medio ritmo desde el menú (el PC
+  acababa de salir de suspensión): el guion marcó pasos como no llegados, pero el registro del juego los tiene todos.
+  Las fotos 1 y 2 de `17-ON-leave` son de esa pasada y salieron negras. La tabla es de la pasada anterior.
+- **Libro enorme** (60 000 caracteres): pantalla "Connection Lost", "Internal exception: NBT payload is outside protocol limits",
+  vuelve al menú y el juego sigue. El adaptador, en el PC, tira el libro y sigue conectado.
+- **Con la opción a 1, otras versiones:** 1.5.2 y 1.12.2 entran y aguantan unos 75 s. Las demás solo por la base del PC.
+
+**Cifrado (paso 5), en el PC:** con el `NetworkManager` de verdad y un intermediario que usa el `CryptManager` de Java delante del
+servidor real, adaptador y nativo, con y sin cifrar: entran, 121 columnas, testigo correcto. Hash de sesión: 12 de 12 iguales a Java.
+
+**Tamaño:** OCPROTO pasa de 387 338 + 17 841 a 418 383 + 20 785 bytes (unos 33 KB más, solo con la opción a 1; se descarga fuera del
+multijugador). XBE de autotest: 8 429 568 con 0 y 8 474 624 con 1. Con 0: exp 8 392 704 y normal 8 372 224, 8 KB más que en el paso 3.
+
+**Paquetes en cola (paso 6):** `245-datos/vtables.py` sobre los mapas de exp, normal y autotest con 1: ninguna vtable, destructor ni método
+de `Packet` en OCPROTO, y ninguna función inline. Las 87 vtables están en la sección 0008.
+
+**No probado:** entrar con cuenta real (lo hace el usuario); skins de otros jugadores en vivo; 1.7.2; las otras seis versiones en xemu
+con la opción a 1; nada en la consola. Autocompletar recibe la respuesta, pero el chat aún no la pide: es del paso 7. Tampoco se piden las
+estadísticas; las que no son logros se tiran. 0x2B con motivo 5 (demo) se tira a propósito.
+
+### 6.13 Paso 7: hecho (27-12). Parado antes del 8
+
+Todo solo con cable 5; la opción sigue a 0 de fábrica. Commits en `port1710-net`, uno por punto:
+
+| Punto de 6.5 | Commit |
+|---|---|
+| 1 ajustes (idioma y chunks reales, y otra vez al guardar) | e40c68a5; a36d4e37 los repite con el logro del inventario, como Java |
+| 2 dejar de picar (0x07 con estado 1) | 11492079 |
+| 3 movimiento 0,03 o 20 ticks; nada si falta el trozo propio | e1882274 |
+| 7 objeto tirado: espera al servidor | ba01b289 |
+| 4 autocompletar / estadísticas, logros e inventario | 22ae0904 / 1ce9c4e3 |
+| 5 libros y bloque de comandos | 56d58b85 |
+| 8 grietas de otros y modo aventura | 6e451ac9 |
+| 6 salir sin mandar nada | sin cambios: visto en el cable |
+| arreglos | b5f86640 (compila en la Xbox), 701e1a66 (contenedor borrado dos veces) |
+| solo autotest | 06c70ddc, 9e19faef |
+
+De 22ae0904 a 6e451ac9 no compilan sueltos con el compilador de la Xbox (dos comparaciones en `GuiChat.cpp`); sí en el PC. Desde b5f86640, todo.
+
+**Cómo se comparó con Java.** `245-datos/paso7/`: el cliente Java 1.7.10 de verdad (`Ref17.java`) y el nuestro en xemu obedecen el mismo guion,
+y un intermediario (`puente.py`) apunta lo que manda cada uno. `python compara7.py A-cable.txt B-cable.txt` los pone lado a lado.
+Guion `todo`, 83 tramos: mismos paquetes, en el mismo orden y con los mismos datos, menos:
+- nombre del servidor, idioma y distancia (cada cliente tenía los suyos) e identificadores de entidad;
+- cuántos `brazo` y paquetes de movimiento caben en cada tramo (xemu da menos ticks por segundo de reloj);
+- BEdit, BSign y AdvCdm: Java rellena con ceros hasta 256 bytes y nosotros mandamos lo justo. El servidor guarda lo mismo.
+
+**Comprobado en el servidor o en pantalla:**
+- Cavar: soltar, girar y cambiar de herramienta a medias, y romper del todo.
+- Movimiento: quieto, andando, cayendo, en barco y a caballo (salto e inventario del caballo incluidos).
+- Libro escrito y firmado, y comando en bloque y en vagoneta: guardados.
+- Estadísticas y logros en sus pantallas; un solo aviso de logro.
+- **Tirar con 400 ms por sentido:** 5, 4, 3, 2 en la mano; cada objeto aparece una vez en el suelo, con su número propio, y el servidor cuenta 2 y 3.
+- **Autocompletar con 400 ms por sentido:** cambiando el texto o cerrando el chat antes de la respuesta, no escribe nada. Con 6 s por sentido:
+  pulsar otra vez mientras espera no pide nada, a los 100 ticks se puede volver a pedir, y las respuestas viejas no tocan la palabra nueva.
+  En ese caso la nueva tampoco se escribe si antes llegó una vieja: hay que pulsar otra vez.
+- **Aventura:** sin herramienta no cava, con pico sí, igual que Java. **Grietas:** se ven las de otro jugador y se quitan cuando lo deja.
+- **Al salir:** ningún paquete antes de cerrar.
+
+**Fallo encontrado, también en las otras ramas.** `~EntityPlayer` borraba el contenedor abierto, que ya borra su pantalla. Al salir tras cerrar el
+inventario del caballo desde el guion, el juego se cayó. Arreglado en 701e1a66. Por el código, también pasaría si el servidor te echa con un cofre abierto;
+con el arreglo eso se probó y sale el mensaje sin caída (no pulsé "Back to title screen"). wt-164, wt-xbox-igualada y wt-opti30 tienen las mismas dos líneas.
+
+**Base del PC:** 31 de 31 en cada uno de los 13 commits, de e40c68a5 a 9e19faef (`245-pruebas/por-commit7*.txt`).
+**Compilado limpio en 9e19faef:** exp 8 404 992 y normal 8 388 608 bytes con la opción a 0, autotest con 1 8 491 008. Vtables de `Packet`: ninguna en OCPROTO.
+
+**Sesiones con build limpia y xemu a ritmo normal** (`17-OFF-leave-*`, BUILD 06c70ddc; `17-ON-leave-*`, BUILD 9e19faef; entre los dos solo cambia una
+línea de registro del autotest). Poner, romper, cofre, morir, Nether, morir, volver y salir: todo BIEN en las dos, sin caídas y con las seis fotos buenas.
+
+| KB libres | al conectar | antes de salir | en el menú |
+|---|---|---|---|
+| opción a 0 | 34 564 | 20 544 | 28 112 |
+| opción a 1 | 34 508 | 18 828 | 27 588 |
+
+**Sin tocar, para decidir:**
+- Con los demás servidores, libros y bloques de comandos no mandan nada (como antes). Y `writeItemStack` no manda la etiqueta de los objetos que no
+  se gastan (`Item::func_46056_k` da siempre falso).
+- Java manda 0x08 después de usar el bloque y no lo manda si el bloque no cabe; nosotros lo mandamos antes.
+- El arreglo del chat (14c1ef87) no entra en 1.6.4, 1.5.2 ni 1.2.5: no tienen `ChatComponent.cpp`. Su chat pasa por `ProtocolRegistry.cpp`; la 1.6.4 ya
+  resuelve %d y %.2f; 1.5.2 y 1.2.5 solo %s y %N$s, así que ahí un %d podría salir tal cual (sin probar).
+
+**No probado:** consola real, cuenta real, 1.7.2 con la opción a 1, y los otros servidores en xemu en este paso (solo la base del PC).
+
 ## 7. Lista de paquetes del protocolo 5
 
-**Nativo** (`java17/`, sin enganchar): 24 de 24 de salida. De entrada, 63 de 65 dan su objeto; 37 se lee y no se guarda, y 2B solo
-con los motivos 0 a 4 y 6. 0C sin UUID ni skin. Lo de abajo es lo que hace **el adaptador**, el que usa hoy el juego.
+**Nativo** (`java17/`, con `OPTICRAFT_NATIVE17` a 1): 24 de 24 de salida y 65 de 65 de entrada. De 37 solo se usan los logros, y 2B va
+sin el motivo 5 (demo). Lo de abajo es lo que hace **el adaptador**, el que usa hoy el juego.
 "Bot" = llegó del servidor 1.7.10 real y se leyó bien en el PC. "Leído" = hay código, no ha llegado en ninguna prueba.
 
 **Del servidor (65)**

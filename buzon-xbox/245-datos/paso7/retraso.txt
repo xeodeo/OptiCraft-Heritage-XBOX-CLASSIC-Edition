@@ -1,0 +1,5 @@
+# con retraso: tirar sin duplicar ni perder; la respuesta tardia de autocompletar no escribe
+cmd('give Player dirt 5',1.5); o('slot 0'); o('look 180 0',1); o('tap drop',2.5); o('tap drop',.1); o('tap drop',3); mira('clear Player dirt','removing 2 ')
+o('chat /gamem',1); o('kc 15',.05); o('set hola',2.5); o('text',1); o('close',1)
+o('chat /gamem',1); o('kc 15',.05); o('close',.05); o('chat /tp',2.5); o('text',1); o('close',1)
+o('chat /gamem',1); o('kc 15',2.5); o('text',1); o('close',1)

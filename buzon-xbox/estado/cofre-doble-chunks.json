@@ -1,0 +1,9 @@
+{
+ "version": "todas",
+ "estado": "en_marcha",
+ "area": "Mundo",
+ "nombre": "Cofre doble entre dos chunks: que se vea entero y no cierre el juego",
+ "nota": "Arreglo escrito en las 4 versiones de Xbox, sin revisar ni juntar. En la 1.6.4, en el emulador, un cofre a caballo entre dos chunks conservó los objetos al alejarse y volver. Falta probar: la otra dirección, cofre trampa y guardar/cargar. PS2 por mirar.",
+ "ref": "247 / 250",
+ "orden": 2
+}

@@ -1,0 +1,29 @@
+# quieto, andar, caer
+o('look 0 0'); time.sleep(3); o('key forward 1',1); o('key forward 0',1); cmd('tp Player 0.5 112 0.5',3)
+# cavar: soltar a medias, girar a medias, cambiar de herramienta a medias, hasta el final
+for a in (0,1): cmd('setblock %d 101 2 stone'%a)
+cmd('setblock -1 101 2 dirt'); cmd('give Player stone_pickaxe 1'); cmd('give Player stone_shovel 1'); cmd('give Player dirt 5',1); cmd('tp Player 0.5 100 0.5',1.5)
+o('slot 3'); o('look 0 5'); o('key attack 1',1); o('key attack 0',1); o('key attack 1',1); o('look -35 5',1); o('key attack 0'); o('look 0 5'); o('key attack 1',.8); o('slot 1',.8); o('key attack 0',1)
+o('look 35 5'); o('key attack 1',3); o('key attack 0',.5); mira('testforblock -1 101 2 air','Successfully')
+# tirar
+cmd('clear Player dirt'); cmd('give Player dirt 5',1); o('slot 2'); o('look 180 0'); o('tap drop',2); o('tap drop',2); mira('clear Player dirt','removing 3 '); o('look 0 0')
+# autocompletar
+o('chat /gamem'); o('kc 15',1.5); o('text'); o('keys  c'); o('kc 15',1.5); o('text'); o('close'); o('chat /give Pl'); o('kc 15',1.5); o('text'); o('close')
+o('chat /g'); o('kc 15',1.5); o('text'); o('kc 15',1.5); o('text'); o('kc 15',1); o('text'); foto('tab'); o('close')
+# estadisticas, logros, inventario
+o('screen stats',2); foto('stats'); o('close'); o('screen ach',2); foto('logros'); o('close'); o('tap inventory',1.5); foto('inventario'); o('close',1)
+# libro
+cmd('clear Player'); cmd('give Player writable_book 1',1); o('slot 0'); o('look 0 -60'); o('tap use',1); o('keys Hola mundo'); o('btn 0',1); guardado('Hola mundo')
+o('tap use',1); o('btn 3'); o('keys Titulo'); o('btn 5',1); guardado('Titulo'); guardado('written_book',387)
+# bloque de comandos
+cmd('gamemode 1 Player'); cmd('setblock 0 101 2 command_block',1); o('look 0 5'); o('tap use',1.2); foto('comandos'); o('keys say hola'); o('btn 0',1); mira('testforblock 0 101 2 command_block -1 {Command:"say hola"}','Successfully')
+cmd('setblock 0 101 2 air'); cmd('setblock -5 99 -4 redstone_block'); cmd('setblock -5 100 -4 activator_rail'); cmd('summon MinecartCommandBlock -4.5 100 -3.5',1); cmd('tp Player -4.5 100 -5.5',1.2); o('look 0 45'); o('mount',1.2); o('keys say carro'); o('btn 0',1.5); print('  carro', 'BIEN' if 'carro' in rd() else 'MAL')
+# barco y caballo
+cmd('gamemode 0 Player')
+for a in range(-6,10):
+    for b in range(5,16): cmd('setblock %d 99 %d water'%(a,b),.004)
+cmd('summon Boat 0.5 100 6.5',1); cmd('tp Player 0.5 100 4.2',1); o('look 0 20'); o('mount',1.5); o('key forward 1',1.5); o('key forward 0',.6); foto('barco'); o('key sneak 1',.6); o('key sneak 0',1);
+[cmd('setblock %d 99 %d stone'%(p,q),.004) for p in range(4,12) for q in range(-34,-5)]
+cmd('summon EntityHorse 7.5 100 -3.5 {Tame:1,Type:0,SaddleItem:{id:329,Count:1}}',1); cmd('tp Player 5.5 100 -3.5',1); o('look 180 20'); o('mount',1.5); o('key forward 1',1); o('key forward 0',.5); o('key jump 1',.8); o('key jump 0',1); foto('caballo'); o('tap inventory',1); o('close'); o('key sneak 1',.6); o('key sneak 0',1)
+# ajustes y salida
+o('opts 6 fr_FR',1); o('quit',2)

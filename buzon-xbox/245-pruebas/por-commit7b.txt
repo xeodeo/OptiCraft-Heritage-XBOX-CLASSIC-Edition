@@ -1,0 +1,13 @@
+== b5f86640 10:40 Protocol 5: the chat completion builds for the Xbox
+[3/4] Linking CXX executable p_base.exe
+iguales 31 de 31
+== 701e1a66 10:43 The open container belongs to its screen, not to the player
+[3/4] Linking CXX executable p_base.exe
+iguales 31 de 31
+== a36d4e37 10:46 Protocol 5: the inventory achievement sends the settings again
+[3/4] Linking CXX executable p_base.exe
+iguales 31 de 31
+== 06c70ddc 10:49 Autotest: the 1.7.10 session obeys orders written in the chat
+[3/4] Linking CXX executable p_base.exe
+iguales 31 de 31
+FIN 10:52

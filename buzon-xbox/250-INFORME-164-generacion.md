@@ -97,6 +97,50 @@ Media de las 5 regiones del mundo normal de cada semilla, en el hilo principal y
 - **Efecto visible posible:** el cofre A se puede quedar sin dibujar (cree que lo dibuja la otra mitad) hasta que algo cambie un bloque vecino o vuelva a cargarse B.
 - **Riesgo:** cualquier código futuro que desreferencie esos punteros sin volver a buscar leería memoria libre. Arreglo natural, sin hacer: que el destructor de TileEntityChest, o su `invalidate`, avise a los vecinos que lo apuntan aunque no los encuentre por el mundo, o que los punteros se vuelvan a buscar siempre.
 
+
+## Revisión del jefe (27-12): XBE limpio, tile entities y memoria al andar
+
+### 1. Huella con el árbol limpio de 8035dac1 (MEDIDO)
+- **Huella:** el gentest de la semilla 12345 lleva `BUILD 1.6.4 27-12 00:19 8035dac1`, sin "+". Contra `netlog-250-antes-12345`:
+  - mundo normal: 320 chunks, 0 distintos;
+  - Nether: 36 chunks, 0 distintos;
+  - genhash: 353 iguales;
+  - terreno del End sin poblar: 50/50 iguales;
+  - spawn, fortaleza y pueblo iguales;
+  - log: `netlog-250-limpio8035-12345.txt`.
+- **Release exp y normal de 8035dac1:** 0 errores.
+- **Entrar a un mundo:** la release no se puede manejar sin mando, así que usé la prueba automática que crea y cierra mundos, compilada con cada preset sobre el mismo árbol.
+  - Normal: 36,1 MB libres en el menú, 21,8 MB dentro, 33,5 MB al volver.
+  - Exp: 2 mundos, 36,1 → 25,6 → 33,5 y 29,3 → 33,5 MB.
+  - Sin caídas. Logs: `netlog-250-ciclo8035-{normal,exp}.txt`.
+
+### 2. Tile entities: quitar siempre la entrada del mapa antes del delete
+- **1.6.4** 65a76034:
+  - `Chunk::detachTileEntityEntry` quita la entrada del mapa y de `chunkTileEntityOrder` si sigue apuntando a ese objeto, mire o no `isChunkLoaded`;
+  - la llaman antes del delete las dos rutas de World que borran: `removeBlockTileEntity` y la pasada de inválidos de `updateEntities`;
+  - en partida normal el chunk está cargado y la entrada ya se había quitado, así que no cambia nada.
+- **Semilla de la caída con el arreglo:** 20261008 y luego -4172144997902289642, regiones del 247. Pasa la región de la biblioteca (-23 35) y el Nether de la segunda semilla sin caer. El End de la segunda no llegó a terminar en 285 s porque xemu fue más lento esta vez (avisos del vigilante, sin caída). Lo que se generó sale igual que antes. Log: `netlog-250-caida-te164.txt`.
+- **Prueba nueva: cofre doble a caballo entre dos chunks** (5ce6339e, `D:\autochest.txt`).
+  - Pone un cofre doble en x=783/784 (chunks 48/49), lejos del spawn residente.
+  - Se aleja chunk a chunk hasta que el chunk del este se descarga con el del oeste aún en el mapa, y vuelve.
+  - **Resultado:** al descargarse el este, el oeste queda con `adjacentChestXPos` a nulo (el invalidate del este lo encontró y lo reseteó), sin puntero colgante.
+  - Al volver: las dos mitades enlazadas con la nueva mitad del este y los objetos intactos (7 y 9). `done OK`. Log: `netlog-250-cofre-164b.txt`.
+  - El hueco descrito arriba (vecino fuera del radio de carga pero dentro del de descarga) no salió aquí.
+- **Llevado a las otras versiones:** 1.7.10 66b4589a (port1710-mem), 1.5.2 3d6d2c7c (igualada-mem), 1.2.5 77405232 (opti30-mem). Entró sin conflictos en el mismo sitio.
+
+### 4. ¿Baja la memoria al andar lejos en partida normal? (MEDIDO, xemu)
+- **Prueba nueva** (9a2bad20, `D:\autowalk.txt`): el jugador va en línea recta hacia el este a y=120 desde los 15 s. Se anotan posición, chunks cargados y memoria libre cada 10 s.
+- **A paso de andar (4,3 m/s), 870 bloques:**
+  - la memoria sigue a los chunks cargados;
+  - de 80 a 125 chunks bajó de 29,4 a 15,5 MB, cuando la generación alcanzó el radio entero;
+  - luego se queda en 15,4-16,7 MB durante los últimos 350 bloques, con 124-128 chunks.
+  - Log: `netlog-250-andar-164.txt`.
+- **A 8,6 m/s, 1680 bloques:**
+  - la generación va por detrás (55-62 chunks) y la memoria se queda en 27,7-28,5 MB durante 1000 bloques;
+  - solo baja cuando vuelven a subir los chunks.
+  - Log: `netlog-250-andar2-164.txt`.
+- **Conclusión:** en partida no se pierde memoria por distancia; depende solo de cuántos chunks hay cargados (~300 KB por chunk con su malla). Lo de 4-5 MB por región es cosa del gentest: genera regiones enteras sin un solo tick entre ellas, y con los ticks se vacían las listas de entidades descargadas, las cachés y las colas. No busqué más porque en partida no pasa.
+
 ## IntCache + World en la 1.5.2 y la 1.2.5 (27-12)
 - **1.5.2:** rama `igualada-mem` (worktree `wt-152-mem`, sale de xbox-igualada-0612), commit f8a77f60.
 - **1.2.5:** rama `opti30-mem` (worktree `wt-125-mem`, sale de opti30-erluza), commit 2ce624fe. La 1.2.5 no tiene marcador, así que el try/catch del constructor de World se puso a mano.

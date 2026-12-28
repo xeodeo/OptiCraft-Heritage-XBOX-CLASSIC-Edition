@@ -109,6 +109,14 @@ texturas\                    <-- packs y texturas sueltas
 - Auditoría 1.6.4: informe 210 (hecha), tandas en 213, tanda 3 en 224.
 - El 24-12 se borraron los ISO de los worktrees viejos; solo quedan los de wt-164, wt-xbox-igualada y wt-opti30.
 
+**ACTUALIZADO 28-12-2026 (manda sobre lo de abajo):**
+- 1.6.4 `1b69a425` (generación rápida) en `port164`. Ramas de memoria: `port164-mem`, `port1710-mem`, `igualada-mem`
+  (`wt-152-mem`), `opti30-mem` (`wt-125-mem`): cofre doble, tile entities e IntCache, sin juntar hasta revisarlas (250).
+- Protocolo 5 de la 1.7.10: pasos 0-7 revisados en `port1710-net` (`9e19faef`), opción `OPTICRAFT_NATIVE17`; el 8 lo enciende (245 §6.13).
+- Las pantallas son dueñas de su contenedor (`ownsContainer=true`); `~EntityPlayer` no debe borrar `craftingInventory`.
+- `netlog.txt` líneas 809830-813706 son de xemu, no de la consola. Los builds de prueba llevan `XBOX_NETLOG_PORT=9998`.
+- Contexto: `sh contexto-respaldo/actualizar-contexto.sh` (copia y hace push de la rama `contexto`).
+
 **ACTUALIZADO 27-12-2026 (manda sobre lo de abajo):**
 - 77 ramas ya incluidas en las 4 buenas borradas de GitHub: lista y hashes en `buzon-xbox/253-RAMAS-BORRADAS-27-12.md`,
   copia local en `refs/archivo/*`. La rama `respaldo-datos` se queda (lo dijo el usuario).

@@ -1,0 +1,688 @@
+  28.567 C entrada 00050831302e302e322e32642d02
+  28.567 C entrada 0006506c61796572
+  29.041 S login 02
+  29.055 S 37 2 bytes 
+  29.059 S 08 34 bytes 
+  29.059 S 2f 6 bytes ffffffffff
+  29.783 C ajustes en_US dist 6 chat 0 color 1 dif 2 capa 1
+  29.783 C plugin MC|Brand 7 bytes b'vanilla'
+  29.783 C pos_mirada -1.5000 64.0000 (65.6200) 0.5000 0.00 0.00 suelo=0
+  30.075 C pos -1.5000 64.0000 (65.6200) 0.5000 suelo=0
+  30.178 C quieto suelo=1
+  30.198 C quieto suelo=1
+  30.219 C quieto suelo=1
+  30.292 C quieto suelo=1
+  30.332 C quieto suelo=1
+  30.395 C quieto suelo=1
+  30.455 C quieto suelo=1
+  30.515 C quieto suelo=1
+  30.592 C quieto suelo=1
+  30.652 C quieto suelo=1
+  30.724 C quieto suelo=1
+  30.764 C quieto suelo=1
+  30.839 C quieto suelo=1
+  30.900 C quieto suelo=1
+  30.965 C quieto suelo=1
+  31.026 C quieto suelo=1
+  31.077 C quieto suelo=1
+  31.153 C quieto suelo=1
+  31.214 C quieto suelo=1
+  31.287 C quieto suelo=1
+  31.342 C pos -1.5000 64.0000 (65.6200) 0.5000 suelo=1
+  31.381 C quieto suelo=1
+  31.453 C quieto suelo=1
+  31.518 C quieto suelo=1
+  31.518 C keepalive 
+  31.583 C quieto suelo=1
+  31.636 C quieto suelo=1
+  31.689 C quieto suelo=1
+  31.753 C quieto suelo=1
+  31.824 C quieto suelo=1
+  31.877 C quieto suelo=1
+  31.953 C quieto suelo=1
+  32.002 C quieto suelo=1
+  32.103 C quieto suelo=1
+  32.144 C quieto suelo=1
+  32.213 C quieto suelo=1
+  32.272 C quieto suelo=1
+  32.312 C quieto suelo=1
+  32.364 C quieto suelo=1
+  32.454 C quieto suelo=1
+  32.493 C quieto suelo=1
+  32.573 C quieto suelo=1
+  32.632 C pos -1.5000 64.0000 (65.6200) 0.5000 suelo=1
+  32.696 C quieto suelo=1
+  32.748 C quieto suelo=1
+  32.827 C quieto suelo=1
+  32.847 C quieto suelo=1
+  32.933 C quieto suelo=1
+  32.972 C quieto suelo=1
+  33.031 C quieto suelo=1
+  33.135 C quieto suelo=1
+  33.179 C quieto suelo=1
+  33.231 C quieto suelo=1
+  33.314 C quieto suelo=1
+  33.358 C quieto suelo=1
+  33.410 C quieto suelo=1
+  33.494 C quieto suelo=1
+  33.546 C quieto suelo=1
+  33.606 C quieto suelo=1
+  33.606 C keepalive 
+  33.646 C quieto suelo=1
+  33.730 C quieto suelo=1
+  33.786 C quieto suelo=1
+  33.857 C quieto suelo=1
+  33.897 C pos -1.5000 64.0000 (65.6200) 0.5000 suelo=1
+  33.973 C quieto suelo=1
+  34.045 C quieto suelo=1
+  34.098 C quieto suelo=1
+  34.144 C quieto suelo=1
+  34.236 C quieto suelo=1
+  34.257 C quieto suelo=1
+  34.323 C quieto suelo=1
+  34.394 C quieto suelo=1
+  34.446 C quieto suelo=1
+  34.511 C quieto suelo=1
+  34.583 C quieto suelo=1
+  34.661 C quieto suelo=1
+  34.680 C quieto suelo=1
+  34.753 C quieto suelo=1
+  34.840 C quieto suelo=1
+  34.885 C quieto suelo=1
+  34.945 C quieto suelo=1
+  34.985 C quieto suelo=1
+  35.064 C quieto suelo=1
+  35.134 C quieto suelo=1
+  35.174 C pos -1.5000 64.0000 (65.6200) 0.5000 suelo=1
+  35.239 C quieto suelo=1
+  35.287 S 2f 6 bytes ffffffffff
+  35.302 C quieto suelo=1
+  35.373 C quieto suelo=1
+  35.385 S 08 34 bytes 
+  35.385 S 08 34 bytes 
+  35.405 C quieto suelo=1
+  35.481 C quieto suelo=1
+  35.541 C quieto suelo=1
+  35.627 C quieto suelo=1
+  35.627 C keepalive 
+  35.647 C quieto suelo=1
+  35.710 C quieto suelo=1
+  35.789 C quieto suelo=1
+  35.863 C quieto suelo=1
+  35.863 C pos_mirada -1.5000 64.0000 (65.6200) 0.5000 0.00 0.00 suelo=0
+  35.863 C pos_mirada 0.5000 100.5000 (102.1200) 0.5000 0.00 0.00 suelo=0
+  35.904 C pos 0.5000 100.5000 (102.1200) 0.5000 suelo=0
+  35.955 C pos 0.5000 100.4216 (102.0416) 0.5000 suelo=0
+  36.027 C pos 0.5000 100.2664 (101.8864) 0.5000 suelo=0
+  36.086 S 08 34 bytes 
+  36.092 C pos 0.5000 100.0358 (101.6558) 0.5000 suelo=0
+  36.164 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  36.216 C quieto suelo=1
+  36.256 C quieto suelo=1
+  36.339 C quieto suelo=1
+  36.403 C quieto suelo=1
+  36.466 C quieto suelo=1
+  36.519 C quieto suelo=1
+  36.519 C pos_mirada 0.5000 100.5000 (102.1200) 0.5000 0.00 0.00 suelo=0
+  36.551 C pos 0.5000 100.5000 (102.1200) 0.5000 suelo=0
+  36.603 C pos 0.5000 100.4216 (102.0416) 0.5000 suelo=0
+  36.694 C pos 0.5000 100.2664 (101.8864) 0.5000 suelo=0
+  36.733 C pos 0.5000 100.0358 (101.6558) 0.5000 suelo=0
+  36.786 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  36.858 C quieto suelo=1
+  36.921 C quieto suelo=1
+  36.961 C quieto suelo=1
+  37.034 C quieto suelo=1
+  37.093 C quieto suelo=1
+  37.165 C quieto suelo=1
+  37.218 C quieto suelo=1
+  37.269 C quieto suelo=1
+  37.354 C quieto suelo=1
+  37.406 C quieto suelo=1
+  37.458 C quieto suelo=1
+  37.508 C quieto suelo=1
+  37.591 C quieto suelo=1
+  37.655 C quieto suelo=1
+  37.694 C quieto suelo=1
+  37.694 C keepalive 
+  37.759 C quieto suelo=1
+  37.842 C quieto suelo=1
+  37.894 C quieto suelo=1
+  37.934 C quieto suelo=1
+  38.007 C quieto suelo=1
+  38.059 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  38.131 C quieto suelo=1
+  38.164 C quieto suelo=1
+  38.257 C quieto suelo=1
+  38.308 C quieto suelo=1
+  38.360 C quieto suelo=1
+  38.432 C quieto suelo=1
+  38.495 C quieto suelo=1
+  38.567 C quieto suelo=1
+  38.607 C quieto suelo=1
+  38.659 C quieto suelo=1
+  38.743 C quieto suelo=1
+  38.782 C quieto suelo=1
+  38.835 C quieto suelo=1
+  38.888 C quieto suelo=1
+  38.961 C quieto suelo=1
+  39.033 C quieto suelo=1
+  39.121 C quieto suelo=1
+  39.152 C quieto suelo=1
+  39.222 C quieto suelo=1
+  39.272 C quieto suelo=1
+  39.326 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  39.397 C quieto suelo=1
+  39.456 C quieto suelo=1
+  39.496 C quieto suelo=1
+  39.601 C quieto suelo=1
+  39.620 C quieto suelo=1
+  39.706 C quieto suelo=1
+  39.789 C quieto suelo=1
+  39.789 C keepalive 
+  39.810 C quieto suelo=1
+  39.892 C quieto suelo=1
+  39.961 C quieto suelo=1
+  40.014 C quieto suelo=1
+  40.067 C quieto suelo=1
+  40.148 C quieto suelo=1
+  40.188 C quieto suelo=1
+  40.261 C quieto suelo=1
+  40.324 C quieto suelo=1
+  40.376 C quieto suelo=1
+  40.428 C quieto suelo=1
+  40.501 C quieto suelo=1
+  40.573 C quieto suelo=1
+  40.613 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  40.665 C quieto suelo=1
+  40.738 C quieto suelo=1
+  40.801 C quieto suelo=1
+  40.841 C quieto suelo=1
+  40.946 C quieto suelo=1
+  40.999 C quieto suelo=1
+  41.031 C quieto suelo=1
+  41.135 C quieto suelo=1
+  41.156 C quieto suelo=1
+  41.228 C quieto suelo=1
+  41.280 C quieto suelo=1
+  41.340 C quieto suelo=1
+  41.426 C quieto suelo=1
+  41.437 S 0e 28 bytes 
+  41.478 C quieto suelo=1
+  41.537 S 2f 11 bytes 0000240003050000ffff
+  41.538 C quieto suelo=1
+  41.618 C quieto suelo=1
+  41.638 S 0e 28 bytes 
+  41.641 S 13 6 bytes 
+  41.658 C quieto suelo=1
+  41.718 C quieto suelo=1
+  41.802 C quieto suelo=1
+  41.802 C keepalive 
+  41.834 C quieto suelo=1
+  41.918 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  41.987 C quieto suelo=1
+  42.043 C quieto suelo=1
+  42.083 C quieto suelo=1
+  42.163 C quieto suelo=1
+  42.203 C quieto suelo=1
+  42.269 C quieto suelo=1
+  42.350 C quieto suelo=1
+  42.389 C quieto suelo=1
+  42.473 C quieto suelo=1
+  42.525 C quieto suelo=1
+  42.598 C quieto suelo=1
+  42.670 C quieto suelo=1
+  42.691 C quieto suelo=1
+  42.771 C quieto suelo=1
+  42.830 C quieto suelo=1
+  42.903 C quieto suelo=1
+  42.934 --- slot 0
+  42.957 C quieto suelo=1
+  43.016 C quieto suelo=1
+  43.069 C quieto suelo=1
+  43.129 C quieto suelo=1
+  43.214 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  43.265 C quieto suelo=1
+  43.306 C quieto suelo=1
+  43.390 C quieto suelo=1
+  43.475 C quieto suelo=1
+  43.495 C quieto suelo=1
+  43.534 C quieto suelo=1
+  43.535 --- look 180 0
+  43.627 C quieto suelo=1
+  43.699 C quieto suelo=1
+  43.751 C quieto suelo=1
+  43.790 C quieto suelo=1
+  43.844 C quieto suelo=1
+  43.844 C keepalive 
+  43.916 C quieto suelo=1
+  43.966 C quieto suelo=1
+  44.038 C quieto suelo=1
+  44.091 C mirada 180.00 0.00 suelo=1
+  44.176 C quieto suelo=1
+  44.228 C quieto suelo=1
+  44.301 C quieto suelo=1
+  44.321 C quieto suelo=1
+  44.425 C quieto suelo=1
+  44.445 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  44.535 --- tap drop
+  44.542 C quieto suelo=1
+  44.563 C quieto suelo=1
+  44.633 C quieto suelo=1
+  44.694 C quieto suelo=1
+  44.745 C quieto suelo=1
+  44.817 C quieto suelo=1
+  44.871 C quieto suelo=1
+  44.957 C quieto suelo=1
+  45.007 C quieto suelo=1
+  45.070 C cavar estado 4 en 0 0 0 cara 0
+  45.070 C quieto suelo=1
+  45.121 C quieto suelo=1
+  45.206 C quieto suelo=1
+  45.258 C quieto suelo=1
+  45.291 C quieto suelo=1
+  45.345 C quieto suelo=1
+  45.449 C quieto suelo=1
+  45.487 S 0e 28 bytes 
+  45.512 C quieto suelo=1
+  45.536 S 2f 11 bytes 0000240003040000ffff
+  45.563 C quieto suelo=1
+  45.615 C quieto suelo=1
+  45.697 C quieto suelo=1
+  45.729 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  45.810 C quieto suelo=1
+  45.851 C quieto suelo=1
+  45.916 C quieto suelo=1
+  45.916 C keepalive 
+  46.001 C quieto suelo=1
+  46.053 C quieto suelo=1
+  46.137 C quieto suelo=1
+  46.157 C quieto suelo=1
+  46.207 C quieto suelo=1
+  46.268 C quieto suelo=1
+  46.340 C quieto suelo=1
+  46.424 C quieto suelo=1
+  46.476 C quieto suelo=1
+  46.547 C quieto suelo=1
+  46.587 C quieto suelo=1
+  46.658 C quieto suelo=1
+  46.711 C quieto suelo=1
+  46.762 C quieto suelo=1
+  46.834 C quieto suelo=1
+  46.895 C quieto suelo=1
+  46.967 C quieto suelo=1
+  47.027 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  47.036 --- tap drop
+  47.067 C quieto suelo=1
+  47.136 --- tap drop
+  47.159 C quieto suelo=1
+  47.178 C quieto suelo=1
+  47.271 C quieto suelo=1
+  47.334 C quieto suelo=1
+  47.404 C quieto suelo=1
+  47.456 C quieto suelo=1
+  47.489 C quieto suelo=1
+  47.560 C cavar estado 4 en 0 0 0 cara 0
+  47.560 C quieto suelo=1
+  47.645 C quieto suelo=1
+  47.705 C cavar estado 4 en 0 0 0 cara 0
+  47.705 C quieto suelo=1
+  47.757 C quieto suelo=1
+  47.817 C quieto suelo=1
+  47.885 S 0e 28 bytes 
+  47.888 C quieto suelo=1
+  47.951 C quieto suelo=1
+  47.951 C keepalive 
+  47.972 C quieto suelo=1
+  47.986 S 0e 28 bytes 
+  48.038 S 2f 11 bytes 0000240003030000ffff
+  48.056 C quieto suelo=1
+  48.107 C quieto suelo=1
+  48.135 S 0e 28 bytes 
+  48.187 S 2f 11 bytes 0000240003020000ffff
+  48.192 C quieto suelo=1
+  48.245 C quieto suelo=1
+  48.317 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  48.368 C quieto suelo=1
+  48.421 C quieto suelo=1
+  48.485 C quieto suelo=1
+  48.557 C quieto suelo=1
+  48.597 C quieto suelo=1
+  48.650 C quieto suelo=1
+  48.733 C quieto suelo=1
+  48.735 S 13 6 bytes 
+  48.806 C quieto suelo=1
+  48.838 S 13 6 bytes 
+  48.857 C quieto suelo=1
+  48.922 C quieto suelo=1
+  48.974 C quieto suelo=1
+  49.014 C quieto suelo=1
+  49.097 C quieto suelo=1
+  49.149 C quieto suelo=1
+  49.246 C quieto suelo=1
+  49.266 C quieto suelo=1
+  49.349 C quieto suelo=1
+  49.389 C quieto suelo=1
+  49.472 C quieto suelo=1
+  49.524 C quieto suelo=1
+  49.596 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  49.647 C quieto suelo=1
+  49.720 C quieto suelo=1
+  49.760 C quieto suelo=1
+  49.811 C quieto suelo=1
+  49.928 C quieto suelo=1
+  49.968 C quieto suelo=1
+  49.969 C keepalive 
+  50.008 C quieto suelo=1
+  50.069 C quieto suelo=1
+  50.121 C quieto suelo=1
+  50.187 S 2f 6 bytes 000024ffff
+  50.187 S 2f 6 bytes ffffffffff
+  50.236 C quieto suelo=1
+  50.256 C quieto suelo=1
+  50.341 C quieto suelo=1
+  50.393 C quieto suelo=1
+  50.466 C quieto suelo=1
+  50.518 C quieto suelo=1
+  50.578 C quieto suelo=1
+  50.638 C quieto suelo=1
+  50.722 C quieto suelo=1
+  50.774 C quieto suelo=1
+  50.827 C quieto suelo=1
+  50.891 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  50.955 --- chat /gamem
+  50.955 C quieto suelo=1
+  51.009 C quieto suelo=1
+  51.094 C quieto suelo=1
+  51.113 C quieto suelo=1
+  51.185 C quieto suelo=1
+  51.257 C quieto suelo=1
+  51.329 C quieto suelo=1
+  51.413 C quieto suelo=1
+  51.446 C quieto suelo=1
+  51.519 C quieto suelo=1
+  51.559 C quieto suelo=1
+  51.611 C quieto suelo=1
+  51.704 C quieto suelo=1
+  51.786 C quieto suelo=1
+  51.819 C quieto suelo=1
+  51.903 C quieto suelo=1
+  51.923 C quieto suelo=1
+  51.955 --- kc 15
+  52.005 C quieto suelo=1
+  52.006 C keepalive 
+  52.006 --- set hola
+  52.086 C quieto suelo=1
+  52.107 C quieto suelo=1
+  52.189 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  52.260 C quieto suelo=1
+  52.311 C quieto suelo=1
+  52.393 C quieto suelo=1
+  52.454 C quieto suelo=1
+  52.534 C tab /gamem
+  52.534 C quieto suelo=1
+  52.586 C quieto suelo=1
+  52.656 C quieto suelo=1
+  52.687 C quieto suelo=1
+  52.771 C quieto suelo=1
+  52.812 C quieto suelo=1
+  52.863 C quieto suelo=1
+  52.935 C quieto suelo=1
+  52.986 S 3a 12 bytes 
+  53.006 C quieto suelo=1
+  53.100 C quieto suelo=1
+  53.120 C quieto suelo=1
+  53.203 C quieto suelo=1
+  53.265 C quieto suelo=1
+  53.326 C quieto suelo=1
+  53.389 C quieto suelo=1
+  53.450 C quieto suelo=1
+  53.521 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  53.574 C quieto suelo=1
+  53.654 C quieto suelo=1
+  53.724 C quieto suelo=1
+  53.743 C quieto suelo=1
+  53.836 C quieto suelo=1
+  53.903 C quieto suelo=1
+  53.943 C quieto suelo=1
+  54.014 C quieto suelo=1
+  54.067 C quieto suelo=1
+  54.098 C keepalive 
+  54.118 C quieto suelo=1
+  54.200 C quieto suelo=1
+  54.252 C quieto suelo=1
+  54.301 C quieto suelo=1
+  54.394 C quieto suelo=1
+  54.476 C quieto suelo=1
+  54.496 C quieto suelo=1
+  54.507 --- text
+  54.578 C quieto suelo=1
+  54.642 C quieto suelo=1
+  54.682 C quieto suelo=1
+  54.763 C quieto suelo=1
+  54.823 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  54.874 C quieto suelo=1
+  54.955 C quieto suelo=1
+  55.024 C quieto suelo=1
+  55.064 C quieto suelo=1
+  55.160 C quieto suelo=1
+  55.180 C quieto suelo=1
+  55.263 C quieto suelo=1
+  55.323 C quieto suelo=1
+  55.375 C quieto suelo=1
+  55.436 C quieto suelo=1
+  55.487 C quieto suelo=1
+  55.507 --- close
+  55.567 C quieto suelo=1
+  55.630 C quieto suelo=1
+  55.682 C quieto suelo=1
+  55.752 C quieto suelo=1
+  55.824 C quieto suelo=1
+  55.864 C quieto suelo=1
+  55.928 C quieto suelo=1
+  56.013 C quieto suelo=1
+  56.054 C quieto suelo=1
+  56.114 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  56.135 C keepalive 
+  56.176 C quieto suelo=1
+  56.238 C quieto suelo=1
+  56.298 C quieto suelo=1
+  56.381 C quieto suelo=1
+  56.433 C quieto suelo=1
+  56.508 --- chat /gamem
+  56.517 C quieto suelo=1
+  56.537 C quieto suelo=1
+  56.629 C quieto suelo=1
+  56.682 C quieto suelo=1
+  56.743 C quieto suelo=1
+  56.816 C quieto suelo=1
+  56.879 C quieto suelo=1
+  56.962 C quieto suelo=1
+  56.983 C quieto suelo=1
+  57.055 C quieto suelo=1
+  57.107 C quieto suelo=1
+  57.177 C quieto suelo=1
+  57.248 C quieto suelo=1
+  57.279 C quieto suelo=1
+  57.368 C quieto suelo=1
+  57.440 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  57.508 --- kc 15
+  57.522 C quieto suelo=1
+  57.542 C quieto suelo=1
+  57.559 --- close
+  57.609 --- chat /tp
+  57.635 C quieto suelo=1
+  57.655 C quieto suelo=1
+  57.737 C quieto suelo=1
+  57.821 C quieto suelo=1
+  57.842 C quieto suelo=1
+  57.912 C quieto suelo=1
+  57.975 C quieto suelo=1
+  58.057 C tab /gamem
+  58.057 C quieto suelo=1
+  58.128 C quieto suelo=1
+  58.189 C quieto suelo=1
+  58.189 C keepalive 
+  58.240 C quieto suelo=1
+  58.291 C quieto suelo=1
+  58.374 C quieto suelo=1
+  58.394 C quieto suelo=1
+  58.475 C quieto suelo=1
+  58.484 S 3a 12 bytes 
+  58.571 C quieto suelo=1
+  58.591 C quieto suelo=1
+  58.664 C quieto suelo=1
+  58.714 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  58.795 C quieto suelo=1
+  58.888 C quieto suelo=1
+  58.919 C quieto suelo=1
+  59.003 C quieto suelo=1
+  59.023 C quieto suelo=1
+  59.113 C quieto suelo=1
+  59.165 C quieto suelo=1
+  59.246 C quieto suelo=1
+  59.319 C quieto suelo=1
+  59.339 C quieto suelo=1
+  59.417 C quieto suelo=1
+  59.476 C quieto suelo=1
+  59.583 C quieto suelo=1
+  59.622 C quieto suelo=1
+  59.703 C quieto suelo=1
+  59.735 C quieto suelo=1
+  59.806 C quieto suelo=1
+  59.878 C quieto suelo=1
+  59.943 C quieto suelo=1
+  59.995 C quieto suelo=1
+  60.046 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  60.098 C quieto suelo=1
+  60.110 --- text
+  60.168 C quieto suelo=1
+  60.263 C quieto suelo=1
+  60.263 C keepalive 
+  60.295 C quieto suelo=1
+  60.377 C quieto suelo=1
+  60.429 C quieto suelo=1
+  60.500 C quieto suelo=1
+  60.561 C quieto suelo=1
+  60.631 C quieto suelo=1
+  60.683 C quieto suelo=1
+  60.764 C quieto suelo=1
+  60.785 C quieto suelo=1
+  60.866 C quieto suelo=1
+  60.916 C quieto suelo=1
+  60.999 C quieto suelo=1
+  61.083 C quieto suelo=1
+  61.111 --- close
+  61.136 C quieto suelo=1
+  61.196 C quieto suelo=1
+  61.276 C quieto suelo=1
+  61.297 C quieto suelo=1
+  61.370 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  61.442 C quieto suelo=1
+  61.526 C quieto suelo=1
+  61.577 C quieto suelo=1
+  61.647 C quieto suelo=1
+  61.730 C quieto suelo=1
+  61.751 C quieto suelo=1
+  61.837 C quieto suelo=1
+  61.877 C quieto suelo=1
+  61.961 C quieto suelo=1
+  62.026 C quieto suelo=1
+  62.076 C quieto suelo=1
+  62.111 --- chat /gamem
+  62.149 C quieto suelo=1
+  62.212 C quieto suelo=1
+  62.263 C quieto suelo=1
+  62.264 C keepalive 
+  62.346 C quieto suelo=1
+  62.410 C quieto suelo=1
+  62.492 C quieto suelo=1
+  62.513 C quieto suelo=1
+  62.609 C quieto suelo=1
+  62.663 C quieto suelo=1
+  62.725 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  62.808 C quieto suelo=1
+  62.860 C quieto suelo=1
+  62.922 C quieto suelo=1
+  63.005 C quieto suelo=1
+  63.024 C quieto suelo=1
+  63.106 C quieto suelo=1
+  63.112 --- kc 15
+  63.198 C quieto suelo=1
+  63.219 C quieto suelo=1
+  63.299 C quieto suelo=1
+  63.378 C quieto suelo=1
+  63.438 C quieto suelo=1
+  63.485 S 0e 28 bytes 
+  63.517 C quieto suelo=1
+  63.590 C quieto suelo=1
+  63.610 C tab /gamem
+  63.611 C quieto suelo=1
+  63.702 C quieto suelo=1
+  63.753 C quieto suelo=1
+  63.822 C quieto suelo=1
+  63.894 C quieto suelo=1
+  63.943 C quieto suelo=1
+  64.034 S 3a 12 bytes 
+  64.036 C quieto suelo=1
+  64.086 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  64.150 C quieto suelo=1
+  64.199 C quieto suelo=1
+  64.272 C quieto suelo=1
+  64.354 C quieto suelo=1
+  64.354 C keepalive 
+  64.404 C quieto suelo=1
+  64.494 C quieto suelo=1
+  64.544 C quieto suelo=1
+  64.596 C quieto suelo=1
+  64.676 C quieto suelo=1
+  64.726 C quieto suelo=1
+  64.809 C quieto suelo=1
+  64.860 C quieto suelo=1
+  64.911 C quieto suelo=1
+  65.021 C quieto suelo=1
+  65.053 C quieto suelo=1
+  65.135 C quieto suelo=1
+  65.185 C quieto suelo=1
+  65.277 C quieto suelo=1
+  65.297 C quieto suelo=1
+  65.377 C quieto suelo=1
+  65.460 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  65.512 C quieto suelo=1
+  65.572 C quieto suelo=1
+  65.612 --- text
+  65.653 C quieto suelo=1
+  65.734 C quieto suelo=1
+  65.755 C quieto suelo=1
+  65.824 C quieto suelo=1
+  65.920 C quieto suelo=1
+  65.959 C quieto suelo=1
+  66.031 C quieto suelo=1
+  66.083 C quieto suelo=1
+  66.153 C quieto suelo=1
+  66.223 C quieto suelo=1
+  66.305 C quieto suelo=1
+  66.356 C quieto suelo=1
+  66.436 C quieto suelo=1
+  66.436 C keepalive 
+  66.517 C quieto suelo=1
+  66.548 C quieto suelo=1
+  66.612 --- close
+  66.628 C quieto suelo=1
+  66.692 C quieto suelo=1
+  66.772 C quieto suelo=1
+  66.793 C pos 0.5000 100.0000 (101.6200) 0.5000 suelo=1
+  66.884 C quieto suelo=1
+  66.967 C quieto suelo=1
+  67.029 C quieto suelo=1
+  67.049 C quieto suelo=1
+  67.129 C quieto suelo=1
+  67.222 C quieto suelo=1
+  67.274 C quieto suelo=1
+  67.326 C quieto suelo=1
+  67.390 C quieto suelo=1
+  67.487 C quieto suelo=1
+  67.550 C quieto suelo=1
+  67.569 C quieto suelo=1
+  67.651 C FIN
+  68.052 S FIN

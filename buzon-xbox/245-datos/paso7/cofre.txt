@@ -1,0 +1,2 @@
+# expulsado con el cofre abierto: el contenedor es de la pantalla, no del jugador
+cmd('tp Player 0.5 100 0.5',1.5); cmd('setblock 0 100 2 chest',1); o('look 0 30'); o('tap use',1.5); foto('cofre'); cmd('kick Player fuera',6); foto('fuera'); print('  ',[l for l in rn().splitlines() if 'crash]' in l][:3])

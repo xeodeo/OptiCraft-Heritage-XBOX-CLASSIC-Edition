@@ -1,0 +1,7 @@
+# expulsado con el cofre abierto, "Back to title screen" y entrar otra vez
+cmd('tp Player 0.5 100 0.5',1.5); cmd('setblock 0 100 2 chest',1); o('look 0 30'); o('tap use',1.5); foto('cofre'); a=len(rd()); cmd('kick Player fuera',6); foto('fuera')
+t=time.time()
+while 'joined the game' not in rd()[a:] and time.time()-t<150: time.sleep(.5)
+print('  vuelve a entrar','BIEN' if 'joined the game' in rd()[a:] else 'MAL','a los %d s'%(time.time()-t)); time.sleep(8); foto('dentro'); o('look 0 30'); o('tap use',1.5); foto('cofre2'); o('close',1); foto('cerrado')
+for q in rn().splitlines():
+    if 'sesion245' in q or 'crash]' in q: print('  '+q[:170])

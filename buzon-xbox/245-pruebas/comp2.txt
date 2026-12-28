@@ -1,0 +1,243 @@
+* (entrar) quieto:228/173 pos:16/14 pos_mirada:3/3
+    - entrada 0005093132372e302e302e31642d02
+    + entrada 00050831302e302e322e32642d02
+      entrada 0006506c61796572
+    - ajustes es_ES dist 4 chat 0 color 1 dif 2 capa 1
+    + ajustes en_US dist 6 chat 0 color 1 dif 2 capa 1
+      plugin MC|Brand 7 bytes b'vanilla'
+= look 0 0 quieto:69/52 pos:3/2
+= key forward 1 quieto:1/2 pos:19/12
+= key forward 0 quieto:100/60 pos:34/34 pos_mirada:4/6
+= slot 3 quieto:12/7 pos:0/1
+      ranura 3
+= look 0 5 quieto:10/8 pos:1/0 mirada:1/1
+* key attack 1 quieto:19/12 pos:1/1
+      brazo 
+      cavar estado 0 en 0 101 2 cara 2
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+= key attack 0 quieto:19/13 pos:1/0
+      brazo 
+      brazo 
+      cavar estado 1 en 0 101 2 cara -1
+* key attack 1 quieto:19/13 pos:1/1
+      brazo 
+      cavar estado 0 en 0 101 2 cara 2
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+* look -35 5 quieto:18/11 pos:1/1 mirada:1/1
+      brazo 
+      brazo 
+      cavar estado 1 en 0 101 2 cara 2
+      cavar estado 0 en 1 101 2 cara 2
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+= key attack 0 quieto:12/9
+      brazo 
+      brazo 
+      cavar estado 1 en 1 101 2 cara -1
+= look 0 5 quieto:10/7 pos:1/0 mirada:1/1
+* key attack 1 quieto:15/10 pos:1/1
+      brazo 
+      cavar estado 0 en 0 101 2 cara 2
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+* slot 1 quieto:16/11
+      brazo 
+      brazo 
+      ranura 1
+      cavar estado 1 en 0 101 2 cara 2
+      cavar estado 0 en 0 101 2 cara 2
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+      brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+    - brazo 
+* key attack 0 quieto:20/12 pos:1/1
+    - brazo 
+      brazo 
+      cavar estado 1 en 0 101 2 cara -1
+= look 35 5 quieto:10/7 pos:1/0 mirada:1/1
+= key attack 1 quieto:57/38 pos:3/2
+      brazo 
+      cavar estado 0 en -1 101 2 cara 2
+      brazo 
+      brazo 
+      brazo 
+      cavar estado 2 en -1 101 2 cara 2
+      brazo 
+= key attack 0 quieto:45/29 pos:2/2
+= slot 2 quieto:11/8 pos:1/0
+      ranura 2
+= look 180 0 quieto:11/6 pos:0/1 mirada:1/1
+= tap drop quieto:38/25 pos:2/1
+      cavar estado 4 en 0 0 0 cara 0
+= tap drop quieto:54/34 pos:3/1
+      cavar estado 4 en 0 0 0 cara 0
+= look 0 0 quieto:11/6 pos:0/1 mirada:1/1
+= chat /gamem quieto:11/8 pos:1/0
+= kc 15 quieto:29/19 pos:1/1
+      tab /gamem
+= text quieto:11/7 pos:1/1
+= keys  c quieto:12/7
+= kc 15 quieto:28/19 pos:2/1
+      tab /gamemode c
+= text quieto:12/8
+= close quieto:11/7 pos:1/1
+= chat /give Pl quieto:11/8 pos:1/0
+= kc 15 quieto:29/18 pos:1/1
+      tab /give Pl
+= text quieto:11/8 pos:1/0
+= close quieto:12/7 pos:0/1
+= chat /g quieto:11/8 pos:1/0
+= kc 15 quieto:29/18 pos:1/1
+      tab /g
+= text quieto:11/8 pos:1/0
+= kc 15 quieto:29/19 pos:1/1
+= text quieto:11/6 pos:1/1
+= kc 15 quieto:19/13 pos:1/0
+= text quieto:26/12 pos:1/1
+= close quieto:11/7 pos:1/0
+= screen stats quieto:51/29 pos:2/2
+      estado 1
+= close quieto:11/8 pos:1/0
+= screen ach quieto:49/31 pos:2/2
+      estado 1
+= close quieto:11/7 pos:1/0
+* tap inventory quieto:42/23 pos:2/1
+      estado 2
+    - ajustes es_ES dist 4 chat 0 color 1 dif 2 capa 1
+    + ajustes en_US dist 6 chat 0 color 1 dif 2 capa 1
+= close quieto:39/25 pos:2/1
+      cierra 0
+= slot 0 quieto:12/7 pos:0/1
+      ranura 0
+= look 0 -60 quieto:10/6 pos:1/0 mirada:1/1
+= tap use quieto:19/12 pos:1/1
+      poner -1 255 -1 cara -1 objeto 386
+= keys Hola mundo quieto:12/7
+* btn 0 quieto:48/31 pos:3/1
+    - plugin MC|BEdit 256 bytes b'\x01\x82\x01\x00\x00\x001'
+    + plugin MC|BEdit 59 bytes b'\x01\x82\x01\x00\x00\x004'
+= tap use quieto:19/12 pos:1/1
+      poner -1 255 -1 cara -1 objeto 386
+= btn 3 quieto:12/8
+= keys Titulo quieto:11/6 pos:1/1
+* btn 5 quieto:96/63 pos:5/3
+    - plugin MC|BSign 256 bytes b'\x01\x83\x01\x00\x00\x00R'
+    + plugin MC|BSign 89 bytes b'\x01\x83\x01\x00\x00\x00R'
+= look 0 5 quieto:11/7 mirada:1/1
+= tap use quieto:36/19 pos:2/1
+      poner 0 101 2 cara 2 objeto 387
+      brazo 
+= keys say hola quieto:11/7 pos:1/1
+* btn 0 quieto:76/47 pos:7/7 pos_mirada:2/2
+    - plugin MC|AdvCdm 256 bytes b'\x00\x00\x00\x00\x00\x00\x00\x00e\x00\x00\x00\x02\x08say hola\x00\x00\x00\x00\x00\x00\x00\x00\x00\x
+    + plugin MC|AdvCdm 22 bytes b'\x00\x00\x00\x00\x00\x00\x00\x00e\x00\x00\x00\x02\x08say hola'
+= look 0 45 quieto:11/7 mirada:0/1 pos_mirada:1/0
+* mount quieto:23/14 pos:1/1
+    - usar_entidad id 1681 interactua
+    + usar_entidad id 1680 interactua
+= keys say carro quieto:12/8 pos:1/0
+* btn 0 quieto:80/48 pos:8/7 pos_mirada:2/2
+    - plugin MC|AdvCdm 256 bytes b'\x01\x00\x00\x06\x91\tsay carro\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00
+    + plugin MC|AdvCdm 15 bytes b'\x01\x00\x00\x06\x90\tsay carro'
+= look 0 20 quieto:9/7 pos:1/0 mirada:1/1
+= mount quieto:3/4 mirada:28/17 pos_mirada:1/1 montura:28/17
+      usar_entidad id 1682 interactua
+= key forward 1 mirada:30/22 montura:30/22
+= key forward 0 mirada:19/15 montura:19/15
+= key sneak 1 pos:9/4 mirada:3/3 pos_mirada:2/3 montura:3/3
+      accion accion 1 dato 0
+= key sneak 0 quieto:15/9 pos:45/54 pos_mirada:2/2
+      accion accion 2 dato 0
+= look 0 20 quieto:11/8 pos:1/0 mirada:0/1
+* mount quieto:1/3 mirada:29/20 pos_mirada:1/2 montura:28/20
+    - usar_entidad id 1684 interactua
+    + usar_entidad id 1691 interactua
+= key forward 1 mirada:20/16 montura:20/16
+= key forward 0 mirada:10/8 montura:10/8
+= key jump 1 pos:11/6 mirada:5/8 pos_mirada:2/2 montura:5/8
+= key jump 0 pos:26/21
+= tap inventory pos:20/16
+      estado 2
+= close pos:12/9
+      cierra 0
+= key sneak 1 pos:12/9
+      accion accion 1 dato 0
+= key sneak 0 pos:20/15
+      accion accion 2 dato 0
+= opts 6 fr_FR pos:20/15
+      ajustes fr_FR dist 6 chat 0 color 1 dif 2 capa 1
+= quit pos:2/2
+      FIN
+tramos 83 83 distintos 14

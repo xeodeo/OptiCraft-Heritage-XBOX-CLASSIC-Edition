@@ -1,0 +1,2 @@
+# 6 s por sentido: la respuesta llega despues del limite (100 ticks). Con el mismo texto se puede volver a pedir; la vieja no escribe sobre otra palabra
+time.sleep(5); o('chat /gamem',1); o('kc 15',2); o('kc 15',7.5); o('kc 15',1); o('set /tel',.2); o('kc 15',3); o('text',13); o('text',1); o('close',8)

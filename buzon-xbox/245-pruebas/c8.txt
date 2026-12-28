@@ -1,0 +1,35 @@
+== auto1 10:26
+native ON configure exit 0
+autotest build exit 0
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_MSC_VER=1900' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:RuntimeLibrary=MT_StaticRelease' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_string=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_vector=0' encountered; ignored
+
+Name              Length    LastWriteTime            
+----              ------    -------------            
+iso                         28/12/2026 10:27:33 a.ÿm.
+n17-OFF.map       9658828   27/12/2026 10:49:05 a.ÿm.
+n17-OFF.xbe       8450048   27/12/2026 10:49:29 a.ÿm.
+n17-ON.map        9719793   27/12/2026 8:28:16 p.ÿm. 
+n17-ON.xbe        8491008   27/12/2026 8:28:44 p.ÿm. 
+net245.iso        113049600 28/12/2026 10:20:31 a.ÿm.
+OptiCraft.exe     8916992   28/12/2026 10:27:32 a.ÿm.
+OptiCraft.exe.map 9723119   28/12/2026 10:27:03 a.ÿm.
+OptiCraft.iso     113049600 28/12/2026 10:27:34 a.ÿm.
+saveimage.xpr     4096      28/12/2026 10:26:44 a.ÿm.
+titleimage.xpr    10240     28/12/2026 10:26:44 a.ÿm.
+
+
+libre 10:27
+== exp0 10:28
+xbox-release-exp exit 0
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_MSC_VER=1900' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:RuntimeLibrary=MT_StaticRelease' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_string=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_vector=0' encountered; ignored
+libre 10:29

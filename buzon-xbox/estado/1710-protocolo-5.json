@@ -4,6 +4,6 @@
  "nombre": "1.7.10: protocolo propio (5), portado del Java",
  "ref": "245",
  "orden": 1,
- "nota": "Leer, escribir y conectar ya está hecho y probado en el PC contra un servidor 1.7.10. Todavía no se usa en el juego: ahora se conecta, apagado de fábrica, y se prueba en el emulador. Faltan los pasos 4 a 9.",
+ "nota": "Pasos 1 a 7 de 9 hechos y revisados (9e19faef). En marcha el 8: encenderlo y probarlo en los 8 servidores. Todavía no está en la consola.",
  "estado": "en_marcha"
 }

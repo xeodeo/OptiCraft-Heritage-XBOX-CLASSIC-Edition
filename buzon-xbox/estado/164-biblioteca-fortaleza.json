@@ -3,7 +3,7 @@
  "estado": "en_marcha",
  "area": "Mundo",
  "nombre": "1.6.4: cierre al crear la biblioteca de una fortaleza",
- "nota": "Causa confirmada por el agente repitiendo la semilla: lo provocaba la prueba al soltar chunks con un cofre doble en el borde, no una partida normal. Con el arreglo de 641c3dfe no cae. Falta: quitar siempre el cofre del mapa antes de borrarlo, y probarlo.",
- "ref": "247",
+ "nota": "Lo provocaba la prueba al soltar chunks con un cofre doble en el borde, no una partida normal. El arreglo completo está en port164-mem (65a76034) y la semilla ya pasa por la biblioteca sin caer, según el agente. Falta revisarlo y juntarlo.",
+ "ref": "247 / 250",
  "orden": 2
 }

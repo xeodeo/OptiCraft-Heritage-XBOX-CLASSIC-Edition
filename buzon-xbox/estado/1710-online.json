@@ -3,7 +3,7 @@
  "estado": "en_marcha",
  "area": "Online",
  "nombre": "1.7.10: protocolo propio (como las otras versiones) y traductores",
- "nota": "Protocolo 5 nativo escrito (leer, escribir y login) y probado en el PC contra el servidor 1.7.10; falta engancharlo en el juego (paso 4, a la espera de revisión). El juego sigue entrando por el adaptador. Falta probar en consola: poner y romper los bloques nuevos y abrir ventanas en un servidor 1.7.10.",
+ "nota": "Pasos 1 a 7 hechos y revisados: manda lo mismo que el Java 1.7.10, con pocas diferencias anotadas. Sigue apagado: el juego de la consola entra por el adaptador. En marcha el paso 8 (encenderlo), solo en su rama. Falta probar: los 8 servidores con él encendido, cuenta real y consola.",
  "ref": "245 (port1710-net)",
  "orden": 2
 }

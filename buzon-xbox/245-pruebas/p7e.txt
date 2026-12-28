@@ -1,0 +1,68 @@
+##### cd 245-datos/paso7 && python paso7.py ON muda 3000 21:15:27
+7-ON-muda-3000ms entra a los 23 s
+3 textos
+  juego VIVO
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox.perf] fps=89.3 frame=11.2ms present=16.1ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+  [MC][I][xbox.spike] frame=86ms ticks=84.6ms(2) world=35.6ms {dynTex=35.3 mouseOver=0.2 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=1.0ms [build=0.0 opaque=0.0 ent=0.0 hud=0
+  [MC][I][xbox.spike] frame=53ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.1ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0
+  [MC][I][proto] adapter=Connection17 proto=5 (1.7.6 - 1.7.10) port=25645
+  [MC][I][xbox.perf] fps=86.0 frame=11.6ms present=14.8ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+  [MC][I][xbox.spike] frame=51ms ticks=0.1ms(1) world=0.0ms {mouseOver=0.0 stats=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=13.3ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0
+  [MC][I][xbox.spike] frame=421ms ticks=322.8ms(1) world=4.9ms {worldTick=4.6 input=0.3 mouseOver=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=1.0ms render=96.2ms [build=9.8 opaque=16.5 ent=0.1 
+  [MC][I][sesion245] hand=0 ground=0
+  [MC][I][xbox.spike] frame=108ms ticks=66.7ms(2) world=45.5ms {worldTick=19.2 entities=18.7 entTick=18.3} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.1ms render=40.6ms [build=22.0 opaque=8.5 ent=
+  [MC][I][xbox.spike] frame=55ms ticks=15.6ms(1) world=15.5ms {worldTick=12.0 entities=2.4 entTick=2.4} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=39.6ms [build=26.2 opaque=9.2 ent=0.1
+  [MC][I][xbox.perf] fps=75.6 frame=13.2ms present=14.5ms | sky=0.0 frustum=0.1 build=0.5 opaque=0.8 ent=0.0 transl=0.0 hand=0.1 hud=0.1
+  [MC][I][xbox.spike] frame=60ms ticks=27.2ms(1) world=27.0ms {worldTick=21.7 entities=3.6 entTick=3.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=7.7ms render=25.3ms [build=5.4 opaque=11.8 ent=0.1
+  [MC][I][xbox.spike] frame=49ms ticks=10.2ms(1) world=10.1ms {worldTick=6.0 entities=2.5 entTick=2.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=5.9ms render=32.5ms [build=5.2 opaque=15.9 ent=0.1 
+  [MC][I][xbox.spike] frame=58ms ticks=10.4ms(1) world=10.3ms {worldTick=5.9 entities=2.7 entTick=2.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.7ms render=38.2ms [build=6.5 opaque=16.7 ent=0.1 
+  [MC][I][xbox.spike] frame=49ms ticks=12.1ms(1) world=11.9ms {worldTick=6.0 entities=3.3 entTick=2.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=8.0ms render=28.2ms [build=5.5 opaque=16.0 ent=0.1 
+  [MC][I][xbox.perf] fps=40.5 frame=24.7ms present=0.0ms | sky=0.4 frustum=2.3 build=6.4 opaque=12.2 ent=0.1 transl=0.0 hand=0.3 hud=0.9
+  [MC][I][sesion245] hand=0 ground=1 1669:175x1@-33,65,1
+  [MC][I][sesion245] hand=0 ground=2 1669:175x1@-32,64,-0 1670:6x1@14,72,37
+  [MC][I][xbox.perf] fps=39.9 frame=25.0ms present=0.1ms | sky=0.4 frustum=2.2 build=7.2 opaque=11.6 ent=0.1 transl=0.0 hand=0.3 hud=1.7
+  [MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=6.5ms render=40.4ms [build=4.2 opaque=8.1 ent=0.1 hud=1.9
+  [MC][I][xbox.spike] frame=47ms ticks=3.9ms(1) world=3.3ms {entities=1.9 entTick=1.8 worldTick=0.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.2ms render=42.9ms [build=11.4 opaque=10.8 ent=0.2 h
+  [MC][I][xbox.spike] frame=52ms ticks=4.1ms(1) world=3.8ms {entities=2.2 entTick=2.2 randomDisplay=0.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=47.3ms [build=27.2 opaque=11.7 ent=0
+  [MC][I][xbox.spike] frame=47ms ticks=4.1ms(1) world=3.6ms {entities=2.5 entTick=2.5 randomDisplay=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=42.7ms [build=3.5 opaque=31.3 ent=0.
+  [MC][I][xbox.spike] frame=86ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=85.4ms [build=3.8 opaque=72.3 ent=0.2 hud=3.
+  [MC][I][xbox.spike] frame=47ms ticks=12.6ms(2) world=11.7ms {entities=7.7 entTick=7.7 worldTick=1.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=32.8ms [build=5.1 opaque=14.2 ent=0.1 
+  [MC][I][xbox.spike] frame=46ms ticks=5.9ms(1) world=4.2ms {entities=2.7 entTick=2.7 randomDisplay=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=39.0ms [build=3.9 opaque=12.0 ent=0.
+  [MC][I][xbox.spike] frame=51ms ticks=4.1ms(1) world=3.6ms {entities=2.5 entTick=2.5 randomDisplay=0.4} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.8ms [build=4.3 opaque=12.3 ent=0.
+  [MC][I][xbox.spike] frame=52ms ticks=5.0ms(1) world=4.6ms {entities=2.8 entTick=2.8 mouseOver=0.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=46.3ms [build=4.8 opaque=13.2 ent=0.1 hu
+  [MC][I][xbox.spike] frame=47ms ticks=4.6ms(1) world=4.2ms {entities=2.8 entTick=2.8 worldTick=0.4} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=42.1ms [build=14.5 opaque=18.2 ent=0.1 h
+  [MC][I][xbox.spike] frame=56ms ticks=4.9ms(1) world=4.4ms {entities=2.1 entTick=2.0 worldTick=1.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=50.8ms [build=16.4 opaque=21.9 ent=0.1 h
+  [MC][I][xbox.spike] frame=51ms ticks=5.7ms(1) world=5.4ms {entities=3.5 entTick=3.5 randomDisplay=0.8} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=44.5ms [build=8.1 opaque=13.7 ent=0.
+  [MC][I][xbox.spike] frame=49ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=48.4ms [build=18.4 opaque=14.8 ent=0.1 hud=9
+  [MC][I][xbox.spike] frame=46ms ticks=4.2ms(1) world=3.9ms {entities=2.6 entTick=2.6 randomDisplay=0.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=42.1ms [build=3.7 opaque=17.2 ent=0.
+  [MC][I][xbox.spike] frame=51ms ticks=4.6ms(1) world=4.1ms {entities=2.3 entTick=2.3 worldTick=0.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.8ms [build=22.3 opaque=12.7 ent=0.2 h
+  [MC][I][xbox.spike] frame=47ms ticks=2.7ms(1) world=2.5ms {entities=1.4 entTick=1.3 randomDisplay=0.3} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=44.0ms [build=24.7 opaque=10.1 ent=0
+  [MC][I][xbox.spike] frame=46ms ticks=3.6ms(1) world=3.4ms {entities=2.6 entTick=2.6 randomDisplay=0.4} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=42.3ms [build=6.2 opaque=11.8 ent=0.
+  [MC][I][xbox.spike] frame=46ms ticks=4.4ms(1) world=3.9ms {entities=2.4 entTick=2.4 randomDisplay=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=41.4ms [build=14.3 opaque=9.4 ent=0.
+  [MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.7ms [build=12.9 opaque=11.8 ent=0.1 hud=2
+  [MC][I][xbox.perf] fps=35.0 frame=28.5ms present=0.0ms | sky=0.6 frustum=2.7 build=7.9 opaque=14.8 ent=0.1 transl=0.0 hand=0.4 hud=2.5
+  [MC][I][xbox.spike] frame=46ms ticks=4.0ms(1) world=3.5ms {entities=2.2 entTick=2.2 randomDisplay=0.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=41.7ms [build=7.9 opaque=12.2 ent=0.
+  [MC][I][xbox.spike] frame=48ms ticks=4.9ms(1) world=4.4ms {entities=2.6 entTick=2.6 worldTick=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=43.3ms [build=7.5 opaque=11.9 ent=0.2 hu
+  [MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.4ms [build=4.3 opaque=22.1 ent=0.2 hud=11
+  [MC][I][xbox.spike] frame=46ms ticks=5.9ms(1) world=4.7ms {entities=3.1 entTick=3.1 worldTick=0.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=40.3ms [build=3.2 opaque=13.3 ent=0.1 hu
+  [MC][I][xbox.spike] frame=45ms ticks=4.6ms(1) world=3.6ms {entities=2.3 entTick=2.3 randomDisplay=0.4} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.3ms render=40.0ms [build=3.3 opaque=15.9 ent=0.
+  [MC][I][xbox.spike] frame=45ms ticks=4.8ms(1) world=4.4ms {entities=2.7 entTick=2.6 worldTick=0.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=40.4ms [build=22.2 opaque=9.8 ent=0.1 hu
+  [MC][I][xbox.spike] frame=49ms ticks=5.5ms(1) world=5.0ms {entities=3.3 entTick=3.2 worldTick=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=43.0ms [build=8.9 opaque=11.6 ent=0.1 hu
+  [MC][I][xbox.spike] frame=52ms ticks=4.6ms(1) world=4.1ms {entities=2.4 entTick=2.3 randomDisplay=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=47.1ms [build=1.6 opaque=13.5 ent=0.
+  [MC][I][xbox.spike] frame=47ms ticks=5.5ms(1) world=5.1ms {entities=3.5 entTick=3.5 worldTick=0.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=41.5ms [build=14.5 opaque=17.8 ent=0.1 h
+  [MC][I][xbox.spike] frame=48ms ticks=2.9ms(1) world=2.7ms {entities=1.6 entTick=1.6 randomDisplay=0.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.2ms [build=18.4 opaque=11.6 ent=0
+  [MC][I][xbox.spike] frame=49ms ticks=3.2ms(1) world=3.0ms {entities=2.0 entTick=2.0 randomDisplay=0.4} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.7ms [build=10.9 opaque=9.4 ent=0.
+  [MC][I][xbox.spike] frame=47ms ticks=4.1ms(1) world=3.8ms {entities=2.4 entTick=2.3 worldTick=0.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=43.0ms [build=18.9 opaque=15.4 ent=0.1 h
+  [MC][I][sesion245] text=/tel
+  [MC][I][sesion245] hand=0 ground=3 1669:175x1@-32,64,-0 1670:6x1@13,64,39 1671:175x1@-46,65,4
+  [MC][I][sesion245] text=/tel
+  [MC][I][xbox.perf] fps=36.5 frame=27.4ms present=0.0ms | sky=0.4 frustum=3.2 build=7.7 opaque=15.3 ent=0.1 transl=0.0 hand=0.3 hud=2.7
+  [MC][I][xbox.spike] frame=48ms ticks=6.7ms(1) world=4.2ms {entities=3.0 entTick=2.9 worldTick=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.1ms render=40.5ms [build=17.8 opaque=13.7 ent=0.1 h
+  [MC][I][xbox.spike] frame=47ms ticks=4.4ms(1) world=3.7ms {entities=2.2 entTick=2.2 randomDisplay=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=42.3ms [build=3.1 opaque=16.5 ent=0.
+  [MC][I][xbox.spike] frame=49ms ticks=4.3ms(1) world=4.0ms {entities=2.3 entTick=2.3 randomDisplay=1.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.1ms render=44.7ms [build=4.6 opaque=11.5 ent=0.
+  [MC][I][xbox.spike] frame=50ms ticks=4.7ms(1) world=4.4ms {entities=2.6 entTick=2.5 randomDisplay=0.9} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.1ms render=44.6ms [build=17.5 opaque=18.7 ent=0
+  [MC][I][xbox.spike] frame=45ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.3ms [build=4.0 opaque=13.3 ent=0.1 hud=2.
+  [MC][I][sesion245] text=/tell
+  [MC][I][xbox.spike] frame=47ms ticks=3.1ms(1) world=2.9ms {entities=1.7 entTick=1.6 randomDisplay=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=43.3ms [build=20.2 opaque=10.3 ent=0
+libre 21:16:37

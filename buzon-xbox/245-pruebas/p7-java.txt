@@ -1,0 +1,28 @@
+##### cd 245-datos/paso7 && python paso7.py JAVA todo 10:20:20
+7-JAVA-todo entra a los 2 s
+  testforblock -1 101 2 air                                    BIEN | : Successfully found the block at -1,101,2.
+  clear Player dirt 0 0                                        BIEN | : Cleared the inventory of Player, removing 5 items
+  testfor Player {Inventory:[{id:386s,tag:{pages:["Hola mundo" MAL | : /testfor <player>
+  testfor Player {Inventory:[{id:387s,tag:{title:"Titulo",auth MAL | : /testfor <player>
+  testforblock 0 101 2 command_block -1 {Command:"say hola"}   BIEN | : Successfully found the block at 0,101,2.
+  testfor @e[type=MinecartCommandBlock] {Command:"say carro"}  MAL | : /testfor <player>
+  juego VIVO
+  REF text=/gamemode
+  REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+  REF text=/gamemode creative
+  REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+  REF text=/give Player
+  REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+  REF text=/gamemode
+  REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+  REF text=/give
+  REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+  REF text=/gamerule
+  REF text pos=0.5,101.62000000476837,0.5 ride=null screen=GuiChat
+  REF mount EntityMinecartCommandBlock['entity.MinecartCommandBlock.name'/244, l='MpServer', x=0,50, y=100,84, z=2,50]
+  REF mount pos=0.5,101.62000000476837,0.5 ride=null screen=GuiCommandBlock
+  REF mount EntityMinecartCommandBlock['entity.MinecartCommandBlock.name'/244, l='MpServer', x=0,50, y=100,84, z=2,50]
+  REF mount pos=0.5,101.62000000476837,4.2 ride=null screen=GuiCommandBlock
+  REF mount EntityMinecartCommandBlock['entity.MinecartCommandBlock.name'/244, l='MpServer', x=0,50, y=100,84, z=2,50]
+  REF mount pos=0.5,101.62000000476837,0.5 ride=null screen=GuiCommandBlock
+libre 10:22:28

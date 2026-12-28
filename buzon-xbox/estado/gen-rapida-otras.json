@@ -4,6 +4,6 @@
  "nombre": "Mundo más rápido, como en la 1.7.10, en las demás versiones",
  "ref": "242",
  "orden": 2,
- "nota": "En marcha en la 1.6.4: se compara el terreno bloque a bloque antes y después. Luego 1.5.2 y 1.2.5.",
+ "nota": "1.6.4: hecho (1b69a425), mismo terreno en las semillas comparadas; en el lanzador, falta subirlo a la Xbox y que lo pruebes. 1.5.2 y 1.2.5: sin empezar.",
  "estado": "en_marcha"
 }

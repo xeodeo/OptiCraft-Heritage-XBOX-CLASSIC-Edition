@@ -1,0 +1,5 @@
+# modo aventura: sin herramienta no se cava; con pico si. Y las grietas de otro jugador
+import tp7
+cmd('setblock 0 101 2 stone'); cmd('setblock 1 101 2 stone'); cmd('give Player stone_pickaxe 1',1); cmd('tp Player 0.5 100 0.5'); cmd('gamemode 2 Player',1.5); o('slot 3'); o('look 0 5'); o('key attack 1',2); o('key attack 0',1); mira('testforblock 0 101 2 stone','Successfully')
+o('slot 0'); o('key attack 1',2); o('key attack 0',1); mira('testforblock 0 101 2 air','Successfully')
+cmd('gamemode 0 Player',1); o('look -25 5'); b=tp7.Bot('Otro',25640); time.sleep(1.5); cmd('gamemode 0 Otro'); cmd('tp Otro 3.5 100 0.5',1.5); b.cava(1,101,2); time.sleep(4); foto('grietas'); b.suelta(1,101,2); time.sleep(1.5); foto('singrietas'); b.cierra()

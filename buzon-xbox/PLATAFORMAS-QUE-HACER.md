@@ -11,16 +11,18 @@ Página de estado: `ESTADO-OPTICRAFT.html`. Ramas: `ESTADO-ACTUAL.md`.
 | Rayas claras entre bloques | en Xbox | en Xbox | en Xbox | en Xbox | mirarlo |
 | Agua, lava y grava (cola de ticks) | en Xbox | en Xbox | en Xbox | en Xbox | escrito, sin compilar |
 | Liberar texturas del mundo al salir | en Xbox | en Xbox | en Xbox | en Xbox | mirarlo |
-| Memoria de la generación al salir (IntCache) | en Xbox | en Xbox (247) | falta, mismo código | falta, mismo código | mirarlo |
+| Memoria de la generación al salir (IntCache) | en Xbox | en Xbox (247) | en igualada-mem, falta aclarar el End (250) | en opti30-mem, falta comparar el End (250) | mirarlo |
 | Pausa, autoguardado y decoración (243) | en Xbox | falta | falta | falta | falta, hay que adaptarlo |
 | Código de servidores fuera de memoria (244) | en Xbox | falta | falta | falta | no aplica |
 | Shader: luz, viento, olas (241) | en Xbox | falta | falta | falta | por estudiar |
 | Sol difuminado sin estrella y viento lento (241) | en Xbox | falta | falta | falta | por estudiar |
 | Barco moderno (225) | en Xbox | en Xbox | falta decidir | falta decidir | falta decidir |
 | Texturas animadas más ligeras (e43095b5) | falta | en Xbox, por confirmar | mirarlo | mirarlo | no aplica |
-| Generación y decoración más rápidas (242) | en Xbox, confirmado | en marcha (250) | falta | falta | mirarlo |
+| Generación y decoración más rápidas (242) | en Xbox, confirmado | hecho 1b69a425, falta subir | falta | falta | mirarlo |
 | Chat mal formado cuelga la red (245) | hecho, entra en la próxima | en Xbox | en Xbox | en Xbox | no tiene ese código |
-| Protocolo propio de la 1.7.10 (5) (245) | en marcha, paso 4 de 9 | no aplica (usa 78) | no aplica (usa 61) | no aplica (usa 29) | no aplica |
+| Protocolo propio de la 1.7.10 (5) (245) | en marcha, paso 8 de 9 | no aplica (usa 78) | no aplica (usa 61) | no aplica (usa 29) | no aplica |
+| Cofre doble y mapa de tile entities (250) | port1710-mem, sin revisar | port164-mem, sin revisar | igualada-mem, sin revisar | opti30-mem, sin revisar | mirarlo |
+| Caída si te echan con un cofre abierto (701e1a66) | port1710-net | pasándolo | pasándolo | pasándolo | mirarlo |
 | Límite de tiempo al conectar | falta | falta | falta | falta | falta |
 | Objetos que tumban la conexión en servidores 1.2.5 o anteriores | en Xbox | falta | mirarlo | no aplica | mirarlo |
 

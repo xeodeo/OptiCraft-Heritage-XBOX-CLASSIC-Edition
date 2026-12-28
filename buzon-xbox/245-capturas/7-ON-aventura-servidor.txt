@@ -1,0 +1,467 @@
+[20:55:52] [Server thread/INFO]: Starting minecraft server version 1.7.10
+[20:55:52] [Server thread/INFO]: Loading properties
+[20:55:52] [Server thread/INFO]: Default game type: CREATIVE
+[20:55:52] [Server thread/INFO]: Generating keypair
+[20:55:52] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25640
+[20:55:52] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[20:55:52] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[20:55:52] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[20:55:52] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[20:55:52] [Server thread/INFO]: Preparing level "world"
+[20:55:52] [Server thread/INFO]: Preparing start region for level 0
+[20:55:53] [Server thread/INFO]: Preparing spawn area: 29%
+[20:55:54] [Server thread/INFO]: Preparing spawn area: 70%
+[20:55:55] [Server thread/INFO]: Done (2,688s)! For help, type "help" or "?"
+[20:55:55] [Server thread/INFO]: Starting remote control listener
+[20:55:55] [RCON Listener #1/INFO]: RCON running on 127.0.0.1:25641
+[20:55:55] [Server thread/INFO]: Set the time to 6000
+[20:55:55] [Server thread/INFO]: Changing to clear weather
+[20:55:55] [Server thread/INFO]: Game rule has been updated
+[20:55:55] [Server thread/INFO]: Game rule has been updated
+[20:55:55] [Server thread/INFO]: Game rule has been updated
+[20:55:55] [Server thread/INFO]: Game rule has been updated
+[20:55:55] [Server thread/INFO]: Set game difficulty to Easy
+[20:55:55] [Server thread/INFO]: Set the world spawn point to (0, 100, 0)
+[20:55:55] [Server thread/INFO]: Opped Player
+[20:56:25] [Server thread/INFO]: Player[/127.0.0.1:51980] logged in with entity id 1666 at (-4.5, 61.0, 4.5)
+[20:56:25] [Server thread/INFO]: Player joined the game
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: Block placed
+[20:56:29] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: The block couldn't be placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:30] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: Block placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: The block couldn't be placed
+[20:56:31] [Server thread/INFO]: Could not clear the inventory of Player, no items to remove
+[20:56:31] [Server thread/INFO]: You must specify which player you wish to perform this action on.
+[20:56:31] [Server thread/INFO]: Teleported Player to 0.5,100.5,0.5
+[20:56:38] [Server thread/INFO]: Block placed
+[20:56:38] [Server thread/INFO]: Block placed
+[20:56:38] [Server thread/INFO]: Given [Stone Pickaxe] * 1 to Player
+[20:56:39] [Server thread/INFO]: Teleported Player to 0.5,100.5,0.5
+[20:56:44] [Server thread/INFO]: Successfully found the block at 0,101,2.
+[20:56:49] [Server thread/INFO]: Successfully found the block at 0,101,2.
+[20:56:51] [Server thread/INFO]: Otro[/127.0.0.1:52065] logged in with entity id 1672 at (-3.5, 100.0, -2.5)
+[20:56:51] [Server thread/INFO]: Otro joined the game
+[20:56:53] [Server thread/INFO]: Teleported Otro to 3.5,100.5,0.5
+[20:57:02] [Server thread/INFO]: Otro lost connection: TranslatableComponent{key='disconnect.genericReason', args=[Internal Exception: java.io.IOException: Se ha forzado la interrupción de una conexión existente por el host remoto], siblings=[], style=Style{hasParent=false, color=null, bold=null, italic=null, underlined=null, obfuscated=null, clickEvent=null, hoverEvent=null}}
+[20:57:02] [Server thread/INFO]: Otro left the game
+[20:57:02] [Server thread/INFO]: Player lost connection: TextComponent{text='Disconnected', siblings=[], style=Style{hasParent=false, color=null, bold=null, italic=null, underlined=null, obfuscated=null, clickEvent=null, hoverEvent=null}}
+[20:57:02] [Server thread/INFO]: Player left the game
+[20:57:03] [Server thread/INFO]: Stopping the server
+[20:57:03] [Server thread/INFO]: Stopping server
+[20:57:03] [Server thread/INFO]: Saving players
+[20:57:03] [Server thread/INFO]: Saving worlds
+[20:57:03] [Server thread/INFO]: Saving chunks for level 'world'/Overworld
+[20:57:03] [Server thread/INFO]: Saving chunks for level 'world'/Nether
+[20:57:03] [Server thread/INFO]: Saving chunks for level 'world'/The End
+[20:57:03] [Server Shutdown Thread/INFO]: Stopping server

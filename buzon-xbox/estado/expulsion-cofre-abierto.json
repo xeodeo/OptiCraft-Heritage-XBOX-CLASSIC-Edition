@@ -1,0 +1,9 @@
+{
+ "version": "todas",
+ "area": "Online",
+ "nombre": "Caída si el servidor te echa con un cofre abierto",
+ "ref": "245 (701e1a66)",
+ "orden": 2,
+ "estado": "en_marcha",
+ "nota": "El juego borraba dos veces la ventana abierta. Arreglado en la rama del online de la 1.7.10; 1.6.4, 1.5.2 y 1.2.5 tienen el mismo código y se les está pasando. PS2 por mirar."
+}
