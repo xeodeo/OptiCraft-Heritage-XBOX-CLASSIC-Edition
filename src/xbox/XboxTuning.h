@@ -143,6 +143,9 @@
 // Mob cap.
 #undef  PLATFORM_MAX_LIVE_MOBS
 #define PLATFORM_MAX_LIVE_MOBS                   40
+// In the End, Java's own limit (70 * 289 / 256, tested with <=). An idle enderman
+// is cheap: 40 of them kept 60 fps on the console.
+#define PLATFORM_END_MAX_LIVE_MOBS               80
 
 // Chunk generation around the player (bounded-world streaming).
 // Only the 3x3 columns around the player generate on demand; the rest go
