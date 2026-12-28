@@ -17,7 +17,7 @@ struct ProtocolVersionInfo
 namespace ProtocolVersions
 {
 	constexpr int_t kAutoVersion = protocol::kAutoProtocol;
-	constexpr int_t kNativeVersion = protocol::kNativeProtocol;
+	constexpr int_t kDefaultVersion = protocol::kDefaultProtocol;
 
 	inline bool isEnabledForAdapter(int id)
 	{
@@ -71,7 +71,7 @@ namespace ProtocolVersions
 			return protocolId;
 		const int_t index = indexOf(protocolId);
 		return index >= 0 && all()[static_cast<std::size_t>(index)].supported
-			? protocolId : kNativeVersion;
+			? protocolId : kDefaultVersion;
 	}
 
 	inline std::string displayName(int_t protocolId)

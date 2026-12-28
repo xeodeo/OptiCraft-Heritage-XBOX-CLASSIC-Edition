@@ -17,8 +17,8 @@ const std::vector<ProtocolDescriptor> &buildProtocolList()
 	static const std::vector<ProtocolDescriptor> kProtocols = {
 	    {kAutoProtocol, "Auto (Detect)", "AUTO", ProtocolEra::Auto, ProtocolFamily::Native125, true, 25565},
 
-	    // Native 1.6.4 (78) and 1.5.2 (61), then Pre-Netty Legacy through PreNettyLegacyAdapter
-	    {kNativeProtocol, "1.6.4 (Native)", "1.6.4", ProtocolEra::Legacy, ProtocolFamily::Native125, true, 25565},
+	    // 1.6.4 (78) and 1.5.2 (61) without an adapter, then Pre-Netty Legacy through PreNettyLegacyAdapter
+	    {kNative164Protocol, "1.6.4", "1.6.4", ProtocolEra::Legacy, ProtocolFamily::Native125, true, 25565},
 	    {kNative152Protocol, "1.5.2", "1.5.2", ProtocolEra::Legacy, ProtocolFamily::Native125, true, 25565},
 	    {14, "Beta 1.7.3", "b1.7.3", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
 	    {17, "Beta 1.8.1", "b1.8.1", ProtocolEra::Legacy, ProtocolFamily::PreNettyLegacy, true, 25565},
@@ -31,7 +31,7 @@ const std::vector<ProtocolDescriptor> &buildProtocolList()
 
 	    // Pre-Flattening Netty (1.7.2 - 1.12.2)
 	    {4, "1.7.2 - 1.7.5", "1.7.2", ProtocolEra::PreFlattening, ProtocolFamily::PreFlatteningNetty, true, 25565},
-	    {5, "1.7.6 - 1.7.10", "1.7.10", ProtocolEra::PreFlattening, ProtocolFamily::PreFlatteningNetty, true, 25565},
+	    {kProtocol1710, "1.7.10 (Native)", "1.7.10", ProtocolEra::PreFlattening, ProtocolFamily::PreFlatteningNetty, true, 25565},
 	    {47, "1.8 - 1.8.9", "1.8.9", ProtocolEra::PreFlattening, ProtocolFamily::PreFlatteningNetty, true, 25565},
 	    {107, "1.9", "1.9", ProtocolEra::PreFlattening, ProtocolFamily::PreFlatteningNetty, true, 25565},
 	    {108, "1.9.1", "1.9.1", ProtocolEra::PreFlattening, ProtocolFamily::PreFlatteningNetty, true, 25565},
@@ -640,7 +640,7 @@ int nextProtocolInList(int currentId, int delta)
 {
 	const auto &list = buildProtocolList();
 	if (list.empty())
-		return kNativeProtocol;
+		return kDefaultProtocol;
 	std::size_t idx = 0;
 	for (std::size_t i = 0; i < list.size(); ++i)
 	{

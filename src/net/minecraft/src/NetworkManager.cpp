@@ -213,7 +213,7 @@ NetworkManager::NetworkManager(const std::string &host, int_t port, const std::s
 	// asks for 78 (IProtocolAdapter::wireDialect). Set before the network
 	// threads start and before ThreadConnectToServer queues the first packet.
 	Packet::setWireProtocol(
-	    protocolVersion == protocol::kNativeProtocol ? protocol::kNativeProtocol
+	    protocolVersion == protocol::kNative164Protocol ? protocol::kNative164Protocol
 	    : protocolAdapter_ != nullptr                ? protocolAdapter_->wireDialect()
 	                                                 : protocol::kNative152Protocol);
 	// The 1.12.2 translator and the Java adapters that know horses add the 78 horse fields

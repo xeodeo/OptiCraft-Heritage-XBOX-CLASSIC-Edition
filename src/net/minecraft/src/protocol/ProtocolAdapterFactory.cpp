@@ -273,7 +273,8 @@ bool pollPreNettySlp(const std::string &host, int port, int requestedProto,
 		req.resize(1);
 	// Java 1.6.4 Packet254ServerPing.writePacketData: FE 01 then a Packet250 "MC|PingHost"
 	// (protocol byte, host, port). A 1.6 server only answers right away once it has that
-	// tail; 1.4/1.5 servers reply to FE 01 and close, ignoring the rest.
+	// tail; 1.4/1.5 servers reply to FE 01 and close, ignoring the rest. The byte is always
+	// 78: this is the 1.6 ping, whatever version this build is.
 	if (requestedProto == kAutoProtocol || requestedProto >= 73)
 	{
 		auto put16 = [&req](int v) {
@@ -291,7 +292,7 @@ bool pollPreNettySlp(const std::string &host, int port, int requestedProto,
 		req.push_back(0xFA);
 		putStr16("MC|PingHost");
 		put16(static_cast<int>(1 + 2 + 2 * host.size() + 4));
-		req.push_back(static_cast<uint8_t>(kNativeProtocol));
+		req.push_back(static_cast<uint8_t>(kNative164Protocol));
 		putStr16(host);
 		req.push_back(static_cast<uint8_t>((port >> 24) & 0xFF));
 		req.push_back(static_cast<uint8_t>((port >> 16) & 0xFF));
@@ -494,7 +495,7 @@ bool pollServerUnified(const std::string &host, int port, int requestedVersion,
 
 	if (requestedVersion == kAutoProtocol)
 	{
-		int protoOut = kNativeProtocol;
+		int protoOut = kDefaultProtocol;
 		if (pollNettySlp(targetHost, targetPort, host, port, kProtocol189, protoOut, motdOut,
 		                 onlineOut, maxOut, pingMsOut, playerNamesOut, faviconOut))
 		{
@@ -509,6 +510,7 @@ bool pollServerUnified(const std::string &host, int port, int requestedVersion,
 			resolvedVersionOut = protoOut;
 			return logPollResult("auto/netty-769", true);
 		}
+		protoOut = kNative164Protocol; // it answers the old ping but may not say its version
 		if (pollPreNettySlp(targetHost, targetPort, kAutoProtocol, protoOut, motdOut,
 		                    onlineOut, maxOut, pingMsOut))
 		{
