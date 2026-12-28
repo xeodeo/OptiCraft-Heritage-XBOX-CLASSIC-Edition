@@ -60,6 +60,14 @@
 #include "EntityClientPlayerMP.h"
 #include "Chunk.h"
 #include "GuiConnectFailed.h"
+#include "Achievement.h"
+#include "AchievementList.h"
+#include "GuiAchievement.h"
+#include "GuiAchievements.h"
+#include "GuiChat.h"
+#include "GuiStats.h"
+#include "RenderGlobal.h"
+#include "protocol/java17/Packets17.h"
 #include "EntityPickupFX.h"
 #include "EntityCrit2FX.h"
 #include "EffectRenderer.h"
@@ -246,6 +254,7 @@ NetClientHandler::NetClientHandler(Minecraft* minecraft, const std::string& host
     terrainDownloaded = false;
     netManager = nullptr;
     mapStorage = new MapStorage(nullptr);
+    serverStatistics = std::make_unique<StatFileWriter>();
     
     mc = minecraft;
     serverHostname = host;
@@ -320,13 +329,35 @@ void NetClientHandler::handleLogin(Packet1Login* packet)
     mc->thePlayer->entityId = packet->protocolVersion;
     currentServerMaxPlayers = static_cast<int_t>(static_cast<unsigned char>(packet->maxPlayers));
     static_cast<PlayerControllerMP *>(mc->playerController)->setCreative(packet->serverMode == 1);
+    applyAdventure17(packet->serverMode);
     // Java 1.5.2 NetClientHandler.java:320: announce client settings and vanilla brand after login.
-    const int_t renderDist = (mc->gameSettings != nullptr) ? mc->gameSettings->renderDistance : 1;
-    const int_t diffSetting = (mc->gameSettings != nullptr) ? mc->gameSettings->difficulty : 2;
-    addToSendQueue(new Packet204ClientInfo("en_US", renderDist, 0, true, diffSetting, true));
+    sendClientSettings();
     const std::string brand = "vanilla";
     addToSendQueue(Packet250CustomPayload::make(
         "MC|Brand", std::vector<byte_t>(brand.begin(), brand.end())));
+}
+
+// Java 1.7.10 WorldSettings.GameType.configurePlayerCapabilities: in adventure the player only
+// breaks what the tool in hand allows. Older servers keep correcting the client as before.
+void NetClientHandler::applyAdventure17(int_t gameType)
+{
+    if (Packet::isJava17() && mc->thePlayer != nullptr)
+        mc->thePlayer->capabilities.allowEdit = gameType != 2;
+}
+
+void NetClientHandler::sendClientSettings()
+{
+    const int_t renderDist = (mc->gameSettings != nullptr) ? mc->gameSettings->renderDistance : 1;
+    const int_t diffSetting = (mc->gameSettings != nullptr) ? mc->gameSettings->difficulty : 2;
+    Packet204ClientInfo *info = new Packet204ClientInfo("en_US", renderDist, 0, true, diffSetting, true);
+    if (Packet::isJava17() && mc->gameSettings != nullptr)
+    {
+        // Java 1.7.10 GameSettings.sendSettingsToServer: the player's own language and distance.
+        if (StringTranslate *translate = StringTranslate::getInstance())
+            info->language = translate->getCurrentLanguage();
+        info->renderDistanceChunks = std::max<int_t>(2, std::min<int_t>(16, mc->gameSettings->ofRenderDistanceFine / 16));
+    }
+    addToSendQueue(info);
 }
 
 void NetClientHandler::handlePickupSpawn(Packet21PickupSpawn* packet)
@@ -654,6 +685,14 @@ void NetClientHandler::handleNamedEntitySpawn(Packet20NamedEntitySpawn* packet)
     }
     
     otherPlayer->setPositionAndRotation(posX, posY, posZ, yaw, pitch);
+    // 1.7.10 brings the skin in the profile. Before the player joins the world: that is
+    // when its image is asked for.
+    if (const auto *spawn17 = dynamic_cast<protocol::java17::PacketSpawnPlayer17 *>(packet))
+    {
+        const std::string skin = spawn17->skinUrl();
+        if (!skin.empty())
+            otherPlayer->skinUrl = skin;
+    }
     worldClient->addEntityToWorld(packet->entityId, otherPlayer);
     auto meta = packet->getWatchedMetadata();
     if (!meta.empty())
@@ -1078,6 +1117,10 @@ void NetClientHandler::handleCollect(Packet22Collect* packet)
     }
 }
 
+#if XBOX_AUTOPILOT
+bool autotest245Chat(const std::string &line); // xbox/system/XboxAutotest245.cpp
+#endif
+
 void NetClientHandler::handleChat(Packet3Chat* packet)
 {
     // Mods see the line first (AutoLogin answers AuthMe prompts), from erluza 574be913.
@@ -1090,6 +1133,10 @@ void NetClientHandler::handleChat(Packet3Chat* packet)
         // work (Java 1.7.10 NetHandlerPlayClient.handleChat -> printChatMessage).
         const std::string json = packet->message.substr(1);
         packet->message = protocol::chatJsonToLegacy(json, &chatPatternFromLang);
+#if XBOX_AUTOPILOT
+        if (autotest245Chat(packet->message))
+            return;
+#endif
         ModManager::getInstance().onChatMessageReceived(packet->message);
         if (chat::ComponentPtr component = chat::fromJson(json))
             mc->ingameGUI->addChatComponent(component);
@@ -1477,6 +1524,7 @@ void NetClientHandler::handleRespawn(Packet9Respawn* packet)
     PlayerControllerMP *controller = dynamic_cast<PlayerControllerMP *>(mc->playerController);
     if (controller != nullptr)
         controller->setCreative(packet->creativeMode == 1);
+    applyAdventure17(packet->creativeMode);
     MC_LOG_INFO("net.respawn", "handleRespawn oldDim=%d newDim=%d elapsed=%lldms\n",
                 (int)oldDim, (int)packet->respawnDimension,
                 (long long)(System::currentTimeMillis() - t0));
@@ -1965,6 +2013,7 @@ void NetClientHandler::handleBedEvent(Packet70Bed* packet)
         PlayerControllerMP *controller = dynamic_cast<PlayerControllerMP *>(mc->playerController);
         if (controller != nullptr)
             controller->setCreative(packet->gameMode == 1);
+        applyAdventure17(packet->gameMode);
     }
     else if (eventType == 4)
     {
@@ -2128,8 +2177,9 @@ void NetClientHandler::handleBlockItemSwitch(Packet16BlockItemSwitch &packet)
 
 void NetClientHandler::handleBlockDestroy(Packet55BlockDestroy &packet)
 {
-    // Block break crack overlay from remote players (render hook optional on console builds).
-    (void)packet;
+    // Only the native 1.7.10 connection so far: the older servers never showed them here.
+    if (Packet::isJava17() && mc->renderGlobal != nullptr)
+        mc->renderGlobal->destroyBlockPartially(packet.entityId, packet.posX, packet.posY, packet.posZ, packet.destroyedStage);
 }
 
 void NetClientHandler::handleMapChunks(Packet56MapChunks &packet)
@@ -2272,6 +2322,73 @@ void NetClientHandler::handleWorldParticles(Packet63WorldParticles &packet)
 void NetClientHandler::handleAutoComplete(Packet203AutoComplete &packet)
 {
     (void)packet;
+}
+
+void NetClientHandler::handleTabComplete17(protocol::java17::PacketTabComplete17 &packet)
+{
+    if (autocompletePending > 0 && --autocompletePending > 0)
+        return; // the player has asked again since
+    if (GuiChat *chatScreen = dynamic_cast<GuiChat *>(mc->currentScreen))
+        chatScreen->onAutocompleteResponse(packet.matches, autocompleteReplyLost);
+}
+
+void NetClientHandler::requestAutocomplete(const std::string &text)
+{
+    ++autocompletePending;
+    addToSendQueue(new Packet203AutoComplete(text));
+}
+
+void NetClientHandler::sendClientStatus(int_t status)
+{
+    addToSendQueue(new Packet205ClientCommand(status));
+}
+
+void NetClientHandler::autocompleteLost()
+{
+    autocompletePending = 0;
+    autocompleteReplyLost = true;
+}
+
+void NetClientHandler::handleWeatherStrength17(protocol::java17::PacketWeatherStrength17 &packet)
+{
+    if (worldClient != nullptr)
+        worldClient->setServerWeatherStrength(packet.thunder, packet.strength);
+}
+
+void NetClientHandler::handleStatistics17(protocol::java17::PacketStatistics17 &packet)
+{
+    // Java 1.7.10 NetHandlerPlayClient.handleStatistics: a notice for each achievement that
+    // was not in the server's record before, except in the first list after joining. They stay
+    // out of this console's own statistics file, which Java does not touch either; the
+    // statistics and achievements screens show this record while connected.
+    bool anyAchievement = false;
+    for (const auto &value : packet.values)
+    {
+        StatBase *stat = StatList::getStatByName(value.first);
+        if (stat == nullptr)
+            continue; // stat.horseOneCm and what a modified server adds
+        if (stat->isAchievement() && value.second > 0)
+        {
+            if (serverStatisticsStarted && serverStatistics->writeStat(stat) == 0)
+            {
+                if (mc->guiAchievement != nullptr)
+                    mc->guiAchievement->queueTakenAchievement(static_cast<Achievement *>(stat));
+                if (stat == AchievementList::openInventory)
+                    sendClientSettings(); // Java saves its options here, and saving them sends them
+            }
+            if (stat == AchievementList::openInventory)
+                inventoryHint = false;
+            anyAchievement = true;
+        }
+        serverStatistics->setStat(stat, value.second);
+    }
+    if (!serverStatisticsStarted && !anyAchievement)
+        inventoryHint = true;
+    serverStatisticsStarted = true;
+    if (GuiStats *screen = dynamic_cast<GuiStats *>(mc->currentScreen))
+        screen->doneLoading();
+    else if (GuiAchievements *achievements = dynamic_cast<GuiAchievements *>(mc->currentScreen))
+        achievements->doneLoading();
 }
 
 void NetClientHandler::handleSetObjective(Packet206SetObjective &packet)

@@ -22,6 +22,8 @@ public:
 	static void cleanup();
 
 	static StatBase* getStatById(int_t i);
+	// The other way round from StatBase::criteriaName.
+	static StatBase* getStatByName(const std::string &name);
 
 	static std::unordered_map<int_t, StatBase*> statMap;
 	static std::vector<StatBase*> allStats;

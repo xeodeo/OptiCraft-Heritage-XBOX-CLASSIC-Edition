@@ -22,6 +22,7 @@
 #include "HudSafeArea.h"
 #include "Minecraft.h"
 #include "NetClientHandler.h"
+#include "Packet.h"
 #include "StringTranslate.h"
 #include "commands/ICommandSender.h"
 #include "commands/ServerCommandManager.h"
@@ -121,12 +122,46 @@ void GuiChat::onGuiClosed()
     mc->ingameGUI->resetChatScroll();
     if (messageField != nullptr)
         messageField->setFocused(false);
+    waitingOnAutocomplete = false;
 }
 
 void GuiChat::updateScreen()
 {
     if (messageField != nullptr)
         messageField->updateCursorCounter();
+    if (waitingOnAutocomplete)
+    {
+        if (!autocompleteStillApplies())
+            waitingOnAutocomplete = false;
+        else if (++autocompleteTicks >= 100)
+        {
+            waitingOnAutocomplete = false;
+            if (NetClientHandler *net = mc->getSendQueue())
+                net->autocompleteLost();
+        }
+    }
+}
+
+// Java 1.7.10 server on its own protocol: it completes the words, not the lists kept here.
+bool GuiChat::serverCompletes() const
+{
+    return Packet::isJava17() && mc != nullptr && mc->thePlayer != nullptr && mc->isMultiplayerWorld() &&
+           mc->getSendQueue() != nullptr;
+}
+
+bool GuiChat::autocompleteStillApplies() const
+{
+    return messageField != nullptr && messageField->getCursorPosition() == autocompleteCursor &&
+           messageField->getText().compare(autocompleteText) == 0;
+}
+
+// Java GuiTextField.func_146197_a(-1, cursor, false): after a space the word is a new, empty one.
+int_t GuiChat::currentWordStart() const
+{
+    const int_t cursor = messageField->getCursorPosition();
+    if (cursor > 0 && String::toUtf16(messageField->getText())[static_cast<std::size_t>(cursor) - 1] == ' ')
+        return cursor;
+    return messageField->getNthWordFromCursor(-1);
 }
 
 bool GuiChat::usesSpecializedMenuNavigation() const
@@ -238,6 +273,7 @@ void GuiChat::keyTyped(char_t c, int_t key)
         return;
     }
     playerNamesFound = false;
+    waitingOnAutocomplete = false;
 
     if (key == lwjgl::Keyboard::KEY_ESCAPE)
     {
@@ -257,6 +293,7 @@ void GuiChat::keyTyped(char_t c, int_t key)
         {
             const int_t n = static_cast<int_t>(liveSuggestions.size());
             suggestionCursor = (suggestionCursor + n - 1) % n;
+            suggestionPicked = true;
             // Que la sesion siguiente de completar arranque desde la resaltada.
             autocompleteIndex = suggestionCursor;
             playerNamesFound = false;
@@ -272,6 +309,7 @@ void GuiChat::keyTyped(char_t c, int_t key)
         {
             const int_t n = static_cast<int_t>(liveSuggestions.size());
             suggestionCursor = (suggestionCursor + 1) % n;
+            suggestionPicked = true;
             autocompleteIndex = suggestionCursor;
             playerNamesFound = false;
             return;
@@ -431,6 +469,7 @@ void GuiChat::collectAutocompleteCandidates(std::vector<std::string> &out, int_t
 void GuiChat::updateLiveSuggestions()
 {
     liveSuggestions.clear();
+    suggestionPicked = false;
     if (messageField == nullptr)
         return;
     const std::string fullText = messageField->getText();
@@ -468,7 +507,29 @@ void GuiChat::completePlayerName()
     else
     {
         int_t wordStart = 0;
-        collectAutocompleteCandidates(autocompleteNames, wordStart);
+        if (serverCompletes())
+        {
+            if (!suggestionPicked)
+            {
+                // Java 1.7.10 sendAutocompleteRequest: the text up to the cursor.
+                const std::string prefix = String::substringUtf16(messageField->getText(), 0, messageField->getCursorPosition());
+                if (prefix.empty() || (waitingOnAutocomplete && autocompleteStillApplies()))
+                    return; // pressing again before the answer asks nothing new
+                autocompleteText = messageField->getText();
+                autocompleteCursor = messageField->getCursorPosition();
+                autocompleteTicks = 0;
+                waitingOnAutocomplete = true;
+                mc->getSendQueue()->requestAutocomplete(prefix);
+                return;
+            }
+            // The one the player moved to, from the list on screen.
+            suggestionPicked = false;
+            waitingOnAutocomplete = false;
+            autocompleteNames = liveSuggestions;
+            wordStart = currentWordStart();
+        }
+        else
+            collectAutocompleteCandidates(autocompleteNames, wordStart);
         if (autocompleteNames.empty())
             return;
 
@@ -493,6 +554,57 @@ void GuiChat::completePlayerName()
             cand = cand.substr(sp + 1);
     }
     messageField->writeText(cand);
+}
+
+void GuiChat::onAutocompleteResponse(const std::vector<std::string> &matches, bool checkWord)
+{
+    if (!waitingOnAutocomplete || messageField == nullptr)
+        return;
+    waitingOnAutocomplete = false;
+    // The text can change by other ways than a key (history, a click on a chat component).
+    if (!autocompleteStillApplies())
+        return;
+    const int_t cursor = messageField->getCursorPosition();
+    const int_t wordStart = currentWordStart();
+    const std::string word = String::substringUtf16(messageField->getText(), wordStart, cursor);
+    if (checkWord)
+        for (const std::string &match : matches)
+            if (String::toLowerCaseJava(match).compare(0, word.size(), String::toLowerCaseJava(word)) != 0)
+                return;
+    playerNamesFound = false;
+    autocompleteNames.clear();
+    for (const std::string &match : matches)
+        if (!match.empty())
+            autocompleteNames.push_back(match);
+    if (autocompleteNames.empty())
+        return;
+
+    std::string common = autocompleteNames.front();
+    for (const std::string &match : autocompleteNames)
+    {
+        std::size_t same = 0;
+        while (same < common.size() && same < match.size() && common[same] == match[same])
+            ++same;
+        // Whole characters only: the texts are UTF-8.
+        while (same > 0 && same < common.size() && (static_cast<unsigned char>(common[same]) & 0xc0) == 0x80)
+            --same;
+        common.resize(same);
+    }
+
+    messageField->deleteFromCursor(wordStart - cursor);
+    if (!common.empty() && String::toLowerCaseJava(word) != String::toLowerCaseJava(common))
+        messageField->writeText(common);
+    else
+    {
+        // Nothing to add: the first match, and the next presses go through the others.
+        playerNamesFound = true;
+        autocompleteWordStart = wordStart;
+        autocompleteIndex = 1;
+        messageField->writeText(autocompleteNames.front());
+    }
+    liveSuggestions = autocompleteNames;
+    suggestionCursor = 0;
+    suggestionPicked = false;
 }
 
 void GuiChat::getSentHistory(int_t direction)

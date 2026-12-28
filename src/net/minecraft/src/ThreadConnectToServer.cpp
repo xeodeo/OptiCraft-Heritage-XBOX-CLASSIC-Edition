@@ -144,7 +144,7 @@ void ThreadConnectToServer::run()
 			}
 			protocol = (ok && detected > 0)
 			    ? ProtocolVersions::resolveSupported(static_cast<int_t>(detected))
-			    : ProtocolVersions::kNativeVersion;
+			    : ProtocolVersions::kDefaultVersion; // Java 1.7.10 would just try its own
 			MC_LOG_INFO("proto", "auto-detect result: detected=%d -> using=%d (%s) port=%d\n",
 			            detected, static_cast<int>(protocol),
 			            ProtocolVersions::displayName(protocol).c_str(), static_cast<int>(port));

@@ -56,6 +56,7 @@
 #include "Item.h"
 #include "ItemStack.h"
 #include "Achievement.h"
+#include "NetClientHandler.h"
 #include "EffectRenderer.h"
 #include "DamageSource.h"
 #include "GuiAchievement.h"
@@ -143,7 +144,9 @@ void EntityPlayerSP::onLivingUpdate()
 	// The "Press E to open your inventory" reminder is a Java Edition prompt;
 	// the Legacy UI has its own control prompts on the HUD, so it is not shown
 	// there. Earned achievements still pop up as usual.
-	if (!mc->gameSettings->legacyUI &&
+	// On a Java 1.7.10 server, only to a player with no achievement at all there.
+	NetClientHandler *net17 = mc->getJava17Connection();
+	if (!mc->gameSettings->legacyUI && (net17 == nullptr || net17->wantsInventoryHint()) &&
 	    !mc->statFileWriter->hasAchievementUnlocked(AchievementList::openInventory))
 		mc->guiAchievement->queueAchievementInformation(AchievementList::openInventory);
 
@@ -776,7 +779,8 @@ void EntityPlayerSP::addStat(StatBase *statbase, int_t i)
 		Achievement *achievement = static_cast<Achievement *>(statbase);
 		if (achievement->parentAchievement == nullptr || mc->statFileWriter->hasAchievementUnlocked(achievement->parentAchievement))
 		{
-			if (!mc->statFileWriter->hasAchievementUnlocked(achievement))
+			// A Java 1.7.10 server gives them itself (handleStatistics17): one notice, not two.
+			if (!mc->statFileWriter->hasAchievementUnlocked(achievement) && mc->getJava17Connection() == nullptr)
 				mc->guiAchievement->queueTakenAchievement(achievement);
 			mc->statFileWriter->readStat(statbase, i);
 		}

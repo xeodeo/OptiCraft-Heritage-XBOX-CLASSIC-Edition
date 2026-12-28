@@ -200,9 +200,10 @@ void GuiScreenAddServer::cycleVersion()
 {
     if (selectedEra == protocol::ProtocolEra::Auto)
     {
-        // Quick toggle from Auto straight into Legacy (1.2.5 native first).
-        selectedEra = protocol::ProtocolEra::Legacy;
-        version = ProtocolVersions::kNativeVersion;
+        // Quick toggle from Auto straight to this build's own version, in its era's list.
+        version = ProtocolVersions::kDefaultVersion;
+        if (const auto *d = protocol::findProtocol(static_cast<int>(version)))
+            selectedEra = d->era;
         return;
     }
     const auto list = protocol::protocolsInEra(selectedEra);

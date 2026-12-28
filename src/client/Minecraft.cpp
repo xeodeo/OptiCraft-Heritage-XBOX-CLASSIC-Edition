@@ -135,6 +135,7 @@ void xboxSoundMemoryPressure(bool low);  // platform/audio/SoundManager_XBOX.cpp
 #include "xbox/input/XboxPad.h"
 #endif
 #include "net/minecraft/src/NetClientHandler.h"
+#include "net/minecraft/src/Packet.h"
 #include "net/minecraft/src/OpenGlHelper.h"
 #include "net/minecraft/src/PlayerController.h"
 #include "net/minecraft/src/PlayerControllerCreative.h"
@@ -2002,6 +2003,7 @@ int g_autocycleLeft = 0;
 int g_autocycleWorldTicks = 0;
 int g_autocycleRound = 0;
 bool autotest243Tick(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
+bool autotest245Tick(Minecraft *mc);   // xbox/system/XboxAutotest245.cpp
 
 // Autotest network sequence (buzon 244), D:\autoseq.txt:
 //   "rounds listSeconds worldSeconds serverSeconds" then one "host port version"
@@ -2320,7 +2322,7 @@ void Minecraft::runTick()
     if (gameSettings != nullptr && gameSettings->savePending)
         gameSettings->flushPendingSave(false);
 #if XBOX_AUTOPILOT
-    if (autotest243Tick(this))
+    if (autotest243Tick(this) || autotest245Tick(this))
         return;
     // Same steps as GuiIngameMenu's "Save and Quit" so the cycle measures the
     // real leave-world path.
@@ -3004,6 +3006,9 @@ void Minecraft::runTick()
             if (!(isSplitScreenActive() && isPlayerScreenActive(0)) &&
                 EntityHorse::handleInventoryKeyWhileRiding(thePlayer))
                 continue;
+            // Java 1.7.10: the server gives the "Taking Inventory" achievement.
+            if (NetClientHandler *net = getJava17Connection())
+                net->sendClientStatus(3);
             if (isSplitScreenActive())
             {
                 if (isPlayerScreenActive(0))
@@ -4480,6 +4485,17 @@ NetClientHandler *Minecraft::getSendQueue()
     if (mp != nullptr)
         return mp->sendQueue;
     return nullptr;
+}
+
+NetClientHandler *Minecraft::getJava17Connection()
+{
+    return Packet::isJava17() && thePlayer != nullptr && isMultiplayerWorld() ? getSendQueue() : nullptr;
+}
+
+StatFileWriter *Minecraft::getShownStatistics()
+{
+    NetClientHandler *net = getJava17Connection();
+    return net != nullptr ? net->getServerStatistics() : statFileWriter;
 }
 
 bool Minecraft::isScreenOwnedByPlayer2() const

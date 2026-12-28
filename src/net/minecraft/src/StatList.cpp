@@ -4,6 +4,8 @@
 #include "java/HashSet.h"
 #include <algorithm>
 #include "StatBase.h"
+#include "Achievement.h"
+#include "AchievementList.h"
 #include "StatBasic.h"
 #include "StatCrafting.h"
 #include "StatCollector.h"
@@ -21,6 +23,41 @@ std::unordered_map<int_t, StatBase*> StatList::statMap;
 std::vector<StatBase*> StatList::allStats;
 std::map<int_t, StatBase *> StatList::killEntityStats;
 std::map<int_t, StatBase *> StatList::entityKilledByStats;
+
+// A server sends hundreds of these at once: the numbered ones go straight to their array instead
+// of building the name of every statistic to compare it.
+StatBase *StatList::getStatByName(const std::string &name)
+{
+	struct Numbered { const char *prefix; StatBase **stats; int_t count; };
+	const Numbered numbered[] = {
+		{"stat.mineBlock.", mineBlockStatArray, 256}, {"stat.craftItem.", craftItemStatArray, Item::ITEM_LIST_SIZE},
+		{"stat.useItem.", useItemStatArray, Item::ITEM_LIST_SIZE}, {"stat.breakItem.", breakItemStatArray, Item::ITEM_LIST_SIZE}};
+	for (const Numbered &n : numbered)
+	{
+		const std::size_t length = std::char_traits<char>::length(n.prefix);
+		if (name.compare(0, length, n.prefix) != 0)
+			continue;
+		int_t id = -1;
+		return String::tryParseInt(name.substr(length), id) && id >= 0 && id < n.count ? n.stats[id] : nullptr;
+	}
+	const auto byName = [&name](const std::map<int_t, StatBase *> &stats) -> StatBase * {
+		for (const auto &entry : stats)
+			if (entry.second != nullptr && entry.second->criteriaName() == name)
+				return entry.second;
+		return nullptr;
+	};
+	if (name.compare(0, 16, "stat.killEntity.") == 0)
+		return byName(killEntityStats);
+	if (name.compare(0, 20, "stat.entityKilledBy.") == 0)
+		return byName(entityKilledByStats);
+	for (Achievement *achievement : AchievementList::achievementList)
+		if (achievement != nullptr && achievement->statKey == name)
+			return achievement;
+	for (StatBase *stat : generalStats)
+		if (stat != nullptr && stat->criteriaName() == name)
+			return stat;
+	return nullptr;
+}
 
 StatBase *StatList::getKillEntityStat(int_t entityId)
 {

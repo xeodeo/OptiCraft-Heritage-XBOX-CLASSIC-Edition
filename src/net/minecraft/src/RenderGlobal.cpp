@@ -467,6 +467,7 @@ void RenderGlobal::changeWorld(World *world)
 	if (RenderManager::instance != nullptr)
 		RenderManager::instance->setWorld(world);
 	clearWorldRenderers();
+	damagedBlocks.clear();
 	delete globalRenderBlocks;
 	globalRenderBlocks = nullptr;
 	worldObj = world;
@@ -1902,6 +1903,68 @@ int_t RenderGlobal::renderSortedRenderers(int_t i, int_t j, int_t k, double d)
 void RenderGlobal::updateClouds()
 {
 	cloudOffsetX++;
+	// Java drops the ones the server has not spoken of for 20 seconds.
+	for (auto it = damagedBlocks.begin(); it != damagedBlocks.end();)
+		it = cloudOffsetX - it->second.tick > 400 ? damagedBlocks.erase(it) : std::next(it);
+}
+
+void RenderGlobal::destroyBlockPartially(int_t entityId, int_t x, int_t y, int_t z, int_t stage)
+{
+	if (stage < 0 || stage >= 10)
+		damagedBlocks.erase(entityId);
+	else
+		damagedBlocks[entityId] = {x, y, z, stage, cloudOffsetX};
+}
+
+// Java 1.7.10 drawBlockDamageTexture. The player's own cracks stay in drawBlockBreaking.
+void RenderGlobal::drawOthersBlockDamage(EntityLivingBase *camera, float f)
+{
+	if (damagedBlocks.empty() || worldObj == nullptr || globalRenderBlocks == nullptr)
+		return;
+	const double camX = camera->lastTickPosX + (camera->posX - camera->lastTickPosX) * (double)f;
+	const double camY = camera->lastTickPosY + (camera->posY - camera->lastTickPosY) * (double)f;
+	const double camZ = camera->lastTickPosZ + (camera->posZ - camera->lastTickPosZ) * (double)f;
+	Tessellator *tessellator = &Tessellator::instance;
+	bool drawing = false;
+	for (auto it = damagedBlocks.begin(); it != damagedBlocks.end();)
+	{
+		const BlockDamage &d = it->second;
+		const double dx = d.x - camX, dy = d.y - camY, dz = d.z - camZ;
+		if (dx * dx + dy * dy + dz * dz > 1024.0)
+		{
+			it = damagedBlocks.erase(it);
+			continue;
+		}
+		const int_t id = worldObj->getBlockId(d.x, d.y, d.z);
+		Block *block = id > 0 && id < Block::BLOCK_REGISTRY_SIZE ? Block::blocksList[id] : nullptr;
+		if (block != nullptr)
+		{
+			if (!drawing)
+			{
+				drawing = true;
+				renderEnable(RenderCapability::Blend);
+				renderBlendFunc(RenderBlendFactor::DstColor, RenderBlendFactor::SrcColor);
+				renderBindTexture(renderEngine->getTexture("/terrain.png"));
+				renderColor4f(1.0f, 1.0f, 1.0f, 0.5f);
+				renderPolygonOffset(-3.0f, -3.0f);
+				renderEnable(RenderCapability::PolygonOffsetFill);
+				renderEnable(RenderCapability::AlphaTest);
+				tessellator->startDrawingQuads();
+				tessellator->setTranslationD(-camX, -camY, -camZ);
+				tessellator->disableColor();
+			}
+			globalRenderBlocks->renderBlockUsingTexture(block, d.x, d.y, d.z, 240 + d.stage);
+		}
+		++it;
+	}
+	if (!drawing)
+		return;
+	tessellator->draw();
+	tessellator->setTranslationD(0.0, 0.0, 0.0);
+	renderPolygonOffset(0.0f, 0.0f);
+	renderDisable(RenderCapability::PolygonOffsetFill);
+	renderDisable(RenderCapability::Blend);
+	renderDepthMask(true);
 }
 
 void RenderGlobal::renderSky(float f)

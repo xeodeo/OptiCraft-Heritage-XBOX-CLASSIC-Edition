@@ -94,6 +94,7 @@
 #include "Packet253ServerAuthData.h"
 #include "Packet254ServerPing.h"
 #include "Packet255KickDisconnect.h"
+#include "protocol/java17/Packets17.h"
 
 std::map<int_t, std::function<std::unique_ptr<Packet>()>> Packet::packetIdToFactoryMap;
 std::map<std::type_index, int_t> Packet::packetClassToIdMap;
@@ -103,6 +104,7 @@ std::map<int_t, std::unique_ptr<PacketCounter>> Packet::packetStats;
 int_t Packet::totalPacketsCount = 0;
 volatile int_t Packet::currentWireProtocol = 61;
 volatile bool Packet::translatorHorses = false;
+volatile bool Packet::java17Connection = false;
 volatile bool Packet::translatorDrivesVehicle = false;
 
 namespace
@@ -207,6 +209,11 @@ void initPacketMappings()
 		Packet::addIdClassMapping(253, true, false, createPacket<Packet253ServerAuthData>);
 		Packet::addIdClassMapping(254, false, true, createPacket<Packet254ServerPing>);
 		Packet::addIdClassMapping(255, true, true, createPacket<Packet255KickDisconnect>);
+		// Java 1.7.10 only (protocol/java17). Neither side may read them from a one-byte id.
+		Packet::addIdClassMapping(300, false, false, createPacket<protocol::java17::PacketStatistics17>);
+		Packet::addIdClassMapping(301, false, false, createPacket<protocol::java17::PacketWeatherStrength17>);
+		Packet::addIdClassMapping(302, false, false, createPacket<protocol::java17::PacketTabComplete17>);
+		Packet::addIdClassMapping(303, false, false, createPacket<protocol::java17::PacketSpawnPlayer17>);
 	});
 }
 

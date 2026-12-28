@@ -134,6 +134,10 @@ public:
     static File *getMinecraftDir();
 
     NetClientHandler *getSendQueue();
+    // The connection when it speaks Java 1.7.10's own protocol, null otherwise.
+    NetClientHandler *getJava17Connection();
+    // What the statistics and achievements screens show: that server's record, or our own.
+    StatFileWriter *getShownStatistics();
 
     bool isScreenOwnedByPlayer2() const;
     void setScreenOwnedByPlayer2(bool val);

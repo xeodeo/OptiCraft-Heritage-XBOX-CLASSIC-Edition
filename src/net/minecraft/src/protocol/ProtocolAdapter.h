@@ -79,6 +79,9 @@ public:
 	// client drives the mount and the translator sends Vehicle Move.
 	virtual int horseWire() const { return 0; }
 
+	// The native Java 1.7.10 connection (Packet::isJava17).
+	virtual bool java17() const { return false; }
+
 	// Flush/keepalive hook driven once per tick if needed by UDP transports.
 	virtual void tick() {}
 };

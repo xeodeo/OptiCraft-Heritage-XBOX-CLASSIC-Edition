@@ -36,6 +36,14 @@ elseif(MSVC)
     )
 endif()
 
+# Java 1.7.10 servers (protocol 5): ON reads and writes the protocol directly
+# (protocol/java17), OFF goes through the 1.7 adapter and the 1.6.4 byte dialect. Only one
+# file looks at it, so switching rebuilds one object. Before the platform branches: they
+# share this directory's source properties.
+option(OPTICRAFT_NATIVE17 "Speak the 1.7.10 protocol natively instead of through the 1.7 adapter" ON)
+set_property(SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/src/net/minecraft/src/protocol/ProtocolAdapterFactory.cpp"
+    APPEND PROPERTY COMPILE_DEFINITIONS "OPTICRAFT_NATIVE17=$<BOOL:${OPTICRAFT_NATIVE17}>")
+
 # PlayStation 2 build. The EE toolchain (psdevwindows/ps2sdk/ps2dev.cmake, wired
 # in by the ps2-* presets) defines PS2; -DPLATFORM=PS2 works too. All PS2 logic
 # lives in cmake/ps2.cmake, which builds its own target and return()s so none of

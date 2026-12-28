@@ -18,6 +18,7 @@
 #include "NetClientHandler.h"
 #include "Packet250CustomPayload.h"
 #include "java/String.h"
+#include "protocol/java17/Data17.h"
 #include "pc/lwjgl/Keyboard.h"
 #include "platform/PlatformConfig.h"
 #include "platform/RenderAPI.h"
@@ -214,16 +215,19 @@ void GuiScreenBook::sendBookToServer(bool isSigning)
                 itemstackBook->setTagInfo("pages", bookPages);
             }
 
+            NetClientHandler *net17 = mc->getJava17Connection();
             if (isSigning)
             {
                 std::string author = editingPlayer != nullptr ? editingPlayer->username : "Player";
                 itemstackBook->setTagInfo("author", new NBTTagString("author", author));
-                itemstackBook->setTagInfo("title", new NBTTagString("title", bookTitle));
+                itemstackBook->setTagInfo("title", new NBTTagString("title", net17 != nullptr ? String::trimJava(bookTitle) : bookTitle));
                 if (Item::writtenBook != nullptr)
                 {
                     itemstackBook->itemID = Item::writtenBook->shiftedIndex;
                 }
             }
+            if (net17 != nullptr)
+                protocol::java17::sendBook(*net17, itemstackBook, isSigning);
         }
     }
 }

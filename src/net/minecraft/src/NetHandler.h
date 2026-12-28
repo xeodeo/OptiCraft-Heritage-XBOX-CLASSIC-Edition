@@ -83,6 +83,15 @@ class Packet252SharedKey;
 class Packet253ServerAuthData;
 class Packet254ServerPing;
 class Packet255KickDisconnect;
+namespace protocol
+{
+namespace java17
+{
+class PacketStatistics17;
+class PacketWeatherStrength17;
+class PacketTabComplete17;
+} // namespace java17
+} // namespace protocol
 
 // net.minecraft.src.NetHandler
 class NetHandler
@@ -173,6 +182,10 @@ public:
 	virtual void handleSetScore(Packet207SetScore &) {}
 	virtual void handleSetDisplayObjective(Packet208SetDisplayObjective &) {}
 	virtual void handleSetPlayerTeam(Packet209SetPlayerTeam &) {}
+	// Java 1.7.10 (protocol/java17/Packets17.h)
+	virtual void handleStatistics17(protocol::java17::PacketStatistics17 &) {}
+	virtual void handleWeatherStrength17(protocol::java17::PacketWeatherStrength17 &) {}
+	virtual void handleTabComplete17(protocol::java17::PacketTabComplete17 &) {}
 	virtual void handleSharedKey(Packet252SharedKey &) {}
 	virtual void handleServerAuthData(Packet253ServerAuthData &) {}
 	// Java 1.6.4 (protocol 78): func_110773_a / func_142031_a.

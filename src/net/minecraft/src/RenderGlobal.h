@@ -1,5 +1,6 @@
 #pragma once
 
+#include <map>
 #include <cstdint>
 #if !defined(PS2_PLATFORM)
 #include <unordered_set>
@@ -91,6 +92,10 @@ public:
 	bool updateRenderers(EntityLivingBase *entityliving, bool flag);
 	void drawBlockBreaking(EntityPlayer *entityplayer, MovingObjectPosition *movingobjectposition, int_t i, ItemStack *itemstack, float f);
 	void drawSelectionBox(EntityPlayer *entityplayer, MovingObjectPosition *movingobjectposition, int_t i, ItemStack *itemstack, float f);
+	// Java 1.7.10: the cracks other players make, sent by the server (Packet55). One block per
+	// player; a stage out of 0..9 removes it.
+	void destroyBlockPartially(int_t entityId, int_t x, int_t y, int_t z, int_t stage);
+	void drawOthersBlockDamage(EntityLivingBase *camera, float f);
 	void updateClouds();
 	void clipRenderersByFrustrum(ICamera *icamera, float f);
 #if !PLATFORM_PS2
@@ -112,6 +117,8 @@ public:
 	float damagePartialTime = 0.0f;
 
 private:
+	struct BlockDamage { int_t x, y, z, stage, tick; };
+	std::map<int_t, BlockDamage> damagedBlocks; // by the entity id of the player digging
 	// func_949_a — marks all WorldRenderers whose chunk coords fall in [i..l, j..i1, k..j1] dirty
 	void markRenderersInRange(int_t i, int_t j, int_t k, int_t l, int_t i1, int_t j1);
 	void renderStars();

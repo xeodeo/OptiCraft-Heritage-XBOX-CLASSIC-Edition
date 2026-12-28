@@ -20,6 +20,9 @@ public:
 	void handleMouseInput() override;
 	void confirmClicked(bool confirmed, int_t id) override;
 	void completePlayerName();
+	// Java 1.7.10 GuiChat.onAutocompleteResponse: the server's matches for the word typed.
+	// checkWord: a reply was lost before, so this one may belong to an older question.
+	void onAutocompleteResponse(const std::vector<std::string> &matches, bool checkWord);
 	void getSentHistory(int_t direction);
 
 protected:
@@ -36,6 +39,9 @@ public:
 private:
 	void collectAutocompleteCandidates(std::vector<std::string> &out, int_t &outWordStart) const;
 	void updateLiveSuggestions();
+	bool serverCompletes() const;
+	bool autocompleteStillApplies() const;
+	int_t currentWordStart() const;
 	void submitCurrentMessage();
 	// Java 1.7.10 GuiChat.mouseClicked: ClickEvent of a chat component.
 	bool handleComponentClick(int_t rawMouseX, int_t rawMouseY);
@@ -46,6 +52,13 @@ private:
 	std::string historyBuffer;
 	int_t sentHistoryCursor;
 	bool playerNamesFound;
+	// Java 1.7.10: a request to the server is on its way. The answer only counts for the text
+	// and the cursor it was asked with; updateScreen gives up on it otherwise, or after 5 s.
+	bool waitingOnAutocomplete = false;
+	std::string autocompleteText;
+	int_t autocompleteCursor = 0;
+	int_t autocompleteTicks = 0;
+	bool suggestionPicked = false; // the player moved to one in the list: use it, do not ask
 	int_t autocompleteIndex;
 	// Usuario 28-11: sugerencias con navegacion arriba/abajo. Cuando el popup
 	// esta visible, el stick/cruceta mueve este cursor y el boton completar

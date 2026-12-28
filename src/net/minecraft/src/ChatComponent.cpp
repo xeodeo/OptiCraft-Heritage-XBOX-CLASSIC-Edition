@@ -245,6 +245,13 @@ void walkTranslation(const Component &c, const Style &style, std::vector<Run> &r
 			explicitIndex = std::atoi(format.substr(p, digitsEnd - p).c_str()) - 1;
 			p = digitsEnd + 1;
 		}
+		// Java's StringTranslate turns %d, %f and %.2f into %s when it loads the language
+		// ("%(\d+\$)?[\d\.]*[df]"). Our table keeps them, so accept them here: without this
+		// "Teleported %s to %.2f,..." showed its key.
+		size_t numeric = p;
+		while (numeric < format.size() && ((format[numeric] >= '0' && format[numeric] <= '9') || format[numeric] == '.')) ++numeric;
+		if (numeric < format.size() && (format[numeric] == 'd' || format[numeric] == 'f'))
+			p = numeric;
 		const char conv = p < format.size() ? format[p] : '\0';
 		emit(runs, formatLiteral(literal), style);
 		literal.clear();
@@ -252,7 +259,7 @@ void walkTranslation(const Component &c, const Style &style, std::vector<Run> &r
 		{
 			emit(runs, "%", style);
 		}
-		else if (conv == 's' || conv == 'd')
+		else if (conv == 's' || conv == 'd' || conv == 'f')
 		{
 			const int index = explicitIndex >= 0 ? explicitIndex : nextArg++;
 			if (!argRun(index))

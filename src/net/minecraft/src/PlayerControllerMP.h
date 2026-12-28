@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 #include "PlayerController.h"
 
 class NetClientHandler;
@@ -39,6 +41,9 @@ public:
 	bool extendedReach() override;
 
 private:
+	bool sameToolAndBlock(int_t i, int_t j, int_t k);
+	void rememberDigTool();
+	std::unique_ptr<ItemStack> digTool; // Java 1.7.10 only: what was in hand when the dig began
 	void syncCurrentPlayItem();
 
 	int_t currentBlockX;

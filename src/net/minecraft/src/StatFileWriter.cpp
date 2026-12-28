@@ -52,6 +52,18 @@ StatFileWriter::StatFileWriter(Session *session, const std::string &file) :
 #endif
 }
 
+StatFileWriter::StatFileWriter() :
+	hasUnsentStats(false),
+	statsSyncher(nullptr)
+{
+}
+
+void StatFileWriter::setStat(StatBase *statbase, int_t value)
+{
+	if (statbase != nullptr)
+		tempStats[statbase] = value; // the map the screens read
+}
+
 StatFileWriter::~StatFileWriter()
 {
 #if !PLATFORM_LOCAL_STATS
@@ -241,7 +253,8 @@ std::string StatFileWriter::serializeStats(const std::string &s, const std::stri
 
 bool StatFileWriter::hasAchievementUnlocked(Achievement *achievement)
 {
-	return tempStats.find(achievement) != tempStats.end();
+	// Java 1.7.10: the value counts, not the entry. A server can list an achievement with 0.
+	return writeStat(achievement) > 0;
 }
 
 bool StatFileWriter::canUnlockAchievement(Achievement *achievement)

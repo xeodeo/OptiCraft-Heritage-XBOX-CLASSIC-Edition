@@ -10,19 +10,22 @@ namespace protocol
 {
 
 constexpr int kAutoProtocol = 0;
-// Java 1.6.4 (protocol 78) is the native client wire protocol of the 1.6.4 build (each
-// OptiCraft version speaks its own real protocol: 1.2.5=29, 1.5.2=61, 1.6.4=78).
-constexpr int kNativeProtocol = 78;
+constexpr int kProtocol172 = 4;
+constexpr int kProtocol1710 = 5;
+// The version of this build, 1.7.10: what is used when nothing else says which one (each
+// OptiCraft version has its own: 1.2.5=29, 1.5.2=61, 1.6.4=78, 1.7.10=5). It says nothing
+// about how it is read: that is isNativeWireProtocol and createProtocolAdapter.
+constexpr int kDefaultProtocol = kProtocol1710;
+// Java 1.6.4 (protocol 78): the Packet classes read and write it themselves, no adapter.
+constexpr int kNative164Protocol = 78;
 // Java 1.5.2 (protocol 61) is also spoken natively, without an adapter: only 7 packets
 // differ from 78 and they switch on Packet::wireProtocol(). The translators keep
 // emitting 61 bytes too.
 constexpr int kNative152Protocol = 61;
 inline bool isNativeWireProtocol(int id)
 {
-	return id == kNativeProtocol || id == kNative152Protocol;
+	return id == kNative164Protocol || id == kNative152Protocol;
 }
-constexpr int kProtocol172 = 4;
-constexpr int kProtocol1710 = 5;
 constexpr int kProtocol189 = 47;
 constexpr int kProtocol1122 = 340;
 constexpr int kProtocol1132 = 404;
@@ -44,11 +47,11 @@ enum class ProtocolEra
 
 struct ProtocolDescriptor
 {
-	int id = kNativeProtocol;
-	const char *name = "1.2.5";
-	const char *badge = "1.2.5";
-	ProtocolEra era = ProtocolEra::Legacy;
-	ProtocolFamily family = ProtocolFamily::Native125;
+	int id = kDefaultProtocol;
+	const char *name = "1.7.10";
+	const char *badge = "1.7.10";
+	ProtocolEra era = ProtocolEra::PreFlattening;
+	ProtocolFamily family = ProtocolFamily::PreFlatteningNetty;
 	bool supported = true;
 	int defaultPort = 25565;
 };

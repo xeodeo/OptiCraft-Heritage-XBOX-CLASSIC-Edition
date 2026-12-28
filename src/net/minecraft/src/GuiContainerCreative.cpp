@@ -1226,9 +1226,9 @@ void GuiContainerCreative::drawPlayerOnGui(Minecraft *mc, int_t x, int_t y, int_
 void GuiContainerCreative::actionPerformed(GuiButton *button)
 {
     if (button->id == 0)
-        mc->displayGuiScreen(new GuiAchievements(mc->statFileWriter));
+        mc->displayGuiScreen(new GuiAchievements(mc->getShownStatistics()));
     else if (button->id == 1)
-        mc->displayGuiScreen(new GuiStats(this, mc->statFileWriter));
+        mc->displayGuiScreen(new GuiStats(this, mc->getShownStatistics()));
 }
 
 bool GuiContainerCreative::holdRepeatTakeOne(Slot *slot)

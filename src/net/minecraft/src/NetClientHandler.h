@@ -94,6 +94,7 @@ class ItemStack;
 class Explosion;
 class ChunkCoordinates;
 class GuiPlayerInfo;
+class StatFileWriter;
 
 #include "NetHandler.h"
 #include "platform/NetCodeSection.h"
@@ -111,6 +112,16 @@ public:
     ~NetClientHandler();
 
     void processReadPackets();
+    // At login and, on a Java 1.7.10 server, each time the options are saved.
+    void sendClientSettings();
+    // Java 1.7.10 C14PacketTabComplete. The replies carry no number: they are counted, so that
+    // the answer to an older question is not taken for the last one.
+    void requestAutocomplete(const std::string &text);
+    void autocompleteLost();
+    // Java 1.7.10 C16PacketClientStatus: 2 asks for the statistics, 3 says the inventory opened.
+    void sendClientStatus(int_t status);
+    StatFileWriter *getServerStatistics() const { return serverStatistics.get(); }
+    bool wantsInventoryHint() const { return inventoryHint; }
     
     // Packet handlers - nombres basados en los de Java, renombrando ofuscados
     void handleLogin(Packet1Login* packet);
@@ -243,6 +254,10 @@ public:
     void handleSetScore(Packet207SetScore &p) override;
     void handleSetDisplayObjective(Packet208SetDisplayObjective &p) override;
     void handleSetPlayerTeam(Packet209SetPlayerTeam &p) override;
+    // Java 1.7.10 (protocol/java17/Packets17.h)
+    void handleStatistics17(protocol::java17::PacketStatistics17 &p) override;
+    void handleWeatherStrength17(protocol::java17::PacketWeatherStrength17 &p) override;
+    void handleTabComplete17(protocol::java17::PacketTabComplete17 &p) override;
     void handleUpdateAttributes(Packet44UpdateAttributes &p) override;
     void handleTileEditorOpen(Packet133TileEditorOpen &p) override;
     void handleSharedKey(Packet252SharedKey &p) override;
@@ -264,6 +279,7 @@ public:
 
 private:
     Entity* getEntityByID(int entityId);
+    void applyAdventure17(int_t gameType);
 
     bool disconnected;
     bool playerControllerOwnsHandler = false;
@@ -276,6 +292,13 @@ private:
     Random rand;
     std::unordered_map<jstring, std::unique_ptr<GuiPlayerInfo>> playerInfoMap;
     std::vector<GuiPlayerInfo*> playerNames;
+    // Java 1.7.10: what the server says this player has done and unlocked, and whether its first
+    // list (what was unlocked before joining, no notices) has arrived.
+    std::unique_ptr<StatFileWriter> serverStatistics;
+    bool inventoryHint = false; // that first list had no achievement at all
+    bool serverStatisticsStarted = false;
+    int_t autocompletePending = 0;
+    bool autocompleteReplyLost = false;
     unsigned long preChunkLoadCount = 0;
     unsigned long preChunkUnloadCount = 0;
     unsigned long mapChunkCount = 0;

@@ -2707,6 +2707,7 @@ void EntityRenderer::renderWorld(float partialTicks, int64_t renderTimeLimitNano
 #endif
         }
 #endif
+        renderglobal->drawOthersBlockDamage(entityliving, partialTicks);
         
         // Lluvia y nieve
 #if !PLATFORM_SKIP_RAIN_SNOW

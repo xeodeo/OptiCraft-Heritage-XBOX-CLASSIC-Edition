@@ -15,6 +15,7 @@
 #include "FontRenderer.h"
 #include "Tessellator.h"
 #include "Item.h"
+#include "NetClientHandler.h"
 #include "ItemStack.h"
 #include "Minecraft.h"
 #include "platform/RenderAPI.h"
@@ -57,6 +58,30 @@ void GuiStats::initGui()
 	field_27157_n = nullptr;
 	field_27155_p = nullptr;
 	field_27154_i = StatCollector::translateToLocal("gui.stats");
+	if (NetClientHandler *net = mc->getJava17Connection())
+	{
+		// The lists only hold what has a value, so they wait for the server's record. Done
+		// stays there meanwhile: a server may never answer.
+		loading = true;
+		controlList.clear();
+		controlList.push_back(new GuiButton(0, width / 2 + 4, height - 28, 150, 20, StringTranslate::getInstance()->translateKey("gui.done")));
+		net->sendClientStatus(2);
+		return;
+	}
+	buildLists();
+}
+
+void GuiStats::doneLoading()
+{
+	if (!loading)
+		return;
+	loading = false;
+	controlList.clear();
+	buildLists();
+}
+
+void GuiStats::buildLists()
+{
 	field_27151_l = new GuiSlotStatsGeneral(this);
 	field_27151_l->registerScrollButtons(controlList, 1, 1);
 	field_27150_m = new GuiSlotStatsItem(this);
@@ -117,6 +142,13 @@ void GuiStats::actionPerformed(GuiButton *guibutton)
 
 void GuiStats::drawScreen(int_t i, int_t j, float_t f)
 {
+	if (loading)
+	{
+		drawDefaultBackground();
+		drawCenteredString(fontRenderer, StatCollector::translateToLocal("multiplayer.downloadingStats"), width / 2, height / 2, 0xffffff);
+		GuiScreen::drawScreen(i, j, f);
+		return;
+	}
 	field_27155_p->drawScreen(i, j, f);
 	drawCenteredString(fontRenderer, field_27154_i, width / 2, 20, 0xffffff);
 	GuiScreen::drawScreen(i, j, f);
