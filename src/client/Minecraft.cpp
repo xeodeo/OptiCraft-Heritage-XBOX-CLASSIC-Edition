@@ -625,7 +625,7 @@ void Minecraft::startGame()
         lwjgl::Display::setDisplayMode(lwjgl::DisplayMode(displayWidth, displayHeight));
     }
 
-    lwjgl::Display::setTitle("Minecraft Minecraft 1.6.4");
+    lwjgl::Display::setTitle("Minecraft Minecraft 1.7.10");
     lwjgl::Display::create();
     MC_LOG_DEBUG("client.display", "Display created %dx%d\n", displayWidth, displayHeight);
 
