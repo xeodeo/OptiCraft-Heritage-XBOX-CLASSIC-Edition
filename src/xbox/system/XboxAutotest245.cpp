@@ -8,6 +8,7 @@
 // own commands, kills the player and sends it through a portal.
 // ending: "leave" quits after 75 s of the console clock (xemu runs it slower than real time); "book" sends then a stack whose NBT cannot fit in a
 // packet, which has to end in the "connection lost" screen and not in a closed game.
+// "again": as "orders", and after being kicked it goes back to the title and joins again.
 // "orders": it obeys the chat lines that start with '#' (buzon-xbox/245-datos/paso7), the same
 // ones the real Java 1.7.10 client gets there, so what both send can be compared.
 #include "platform/PlatformConfig.h"
@@ -34,9 +35,11 @@
 #include "net/minecraft/src/GuiButton.h"
 #include "net/minecraft/src/GuiChat.h"
 #include "net/minecraft/src/GuiConnectFailed.h"
+#include "net/minecraft/src/GuiConnecting.h"
 #include "net/minecraft/src/GuiContainer.h"
 #include "net/minecraft/src/GuiGameOver.h"
 #include "net/minecraft/src/GuiMainMenu.h"
+#include "net/minecraft/src/GuiMultiplayer.h"
 #include "net/minecraft/src/GuiStats.h"
 #include "net/minecraft/src/InventoryPlayer.h"
 #include "net/minecraft/src/Item.h"
@@ -46,6 +49,7 @@
 #include "net/minecraft/src/NetClientHandler.h"
 #include "net/minecraft/src/Packet102WindowClick.h"
 #include "net/minecraft/src/PlayerController.h"
+#include "net/minecraft/src/ServerNBTStorage.h"
 #include "net/minecraft/src/StringTranslate.h"
 #include "net/minecraft/src/World.h"
 
@@ -60,6 +64,7 @@ int s_step = 0;
 long_t s_startMs = 0;
 int s_deadTicks = 0;
 int s_dimension = 0;
+bool s_again = false; // "again": orders, and after a kick back to the title and in again
 
 void note(const char *step, int value)
 {
@@ -203,6 +208,93 @@ bool obey(Minecraft *mc, const std::string &order)
     mc->displayGuiScreen(new GuiMainMenu());
     return true;
 }
+
+void type(GuiScreen *screen, const std::string &text)
+{
+    for (char c : text)
+        screen->injectKeyTyped(static_cast<char_t>(c), 0);
+}
+
+// D:\\guardado.txt "address era version": a server added with the buttons of the Add screen
+// (that many presses of each), read back from servers.dat by a new list, deleted from it (the
+// file may hold the servers of whoever uses this xemu) and joined with what was read.
+void savedServerTick(Minecraft *mc)
+{
+    static int s_wait = 0;
+    static char s_address[128] = {};
+    static int s_era = 0, s_version = 0;
+    static GuiMultiplayer *s_list = nullptr;
+    if (++s_wait == 1)
+    {
+        FILE *f = std::fopen("D:\\guardado.txt", "r");
+        if (f == nullptr || std::fscanf(f, "%127s %d %d", s_address, &s_era, &s_version) != 3)
+            s_address[0] = 0;
+        if (f != nullptr)
+            std::fclose(f);
+    }
+    if (s_address[0] == 0)
+        return;
+    if (s_wait == 100)
+        mc->displayGuiScreen(s_list = new GuiMultiplayer(new GuiMainMenu()));
+    else if (s_wait == 120)
+        AnyScreen::press(s_list, 3);
+    else if (s_wait == 140)
+    {
+        GuiScreen *add = mc->currentScreen;
+        type(add, "prueba245");
+        type(add, "\r");
+        type(add, s_address);
+        for (int n = 0; n < s_era; ++n)
+            AnyScreen::press(add, 13);
+        for (int n = 0; n < s_version; ++n)
+            AnyScreen::press(add, 12);
+    }
+    else if (s_wait == 200)
+        AnyScreen::press(mc->currentScreen, 0);
+    else if (s_wait == 220)
+        mc->displayGuiScreen(s_list = new GuiMultiplayer(new GuiMainMenu()));
+    else if (s_wait == 240)
+    {
+        const auto &servers = s_list->getServerList();
+        const int last = static_cast<int>(servers.size()) - 1;
+        if (last < 0 || servers[last]->name.find("prueba245") == std::string::npos)
+        {
+            note("saved-missing", last);
+            return;
+        }
+        const std::shared_ptr<ServerNBTStorage> server = servers[last];
+        note("saved-version", server->version);
+        s_list->setSelectedServer(last);
+        AnyScreen::press(s_list, 2);
+        s_list->confirmClicked(true, last);
+        note("saved-left", static_cast<int>(s_list->getServerList().size()));
+        s_list->joinServer(server);
+    }
+}
+
+void joinAgainTick(Minecraft *mc)
+{
+    static int s_wait = 0;
+    if (dynamic_cast<GuiConnectFailed *>(mc->currentScreen) == nullptr && dynamic_cast<GuiMainMenu *>(mc->currentScreen) == nullptr)
+        return;
+    if (++s_wait == 160)
+    {
+        note("back-to-title", 0);
+        AnyScreen::press(mc->currentScreen, 0);
+    }
+    else if (s_wait == 260)
+    {
+        note("again", dynamic_cast<GuiMainMenu *>(mc->currentScreen) != nullptr ? 1 : 0);
+        char host[128] = {};
+        int port = 0, version = 0;
+        if (FILE *f = std::fopen("D:\\autoconnect.txt", "r"))
+        {
+            if (std::fscanf(f, "%127s %d %d", host, &port, &version) == 3)
+                mc->displayGuiScreen(new GuiConnecting(mc, host, port, version));
+            std::fclose(f);
+        }
+    }
+}
 } // namespace
 
 // NetClientHandler::handleChat. True: the line was an order and is not shown.
@@ -225,10 +317,13 @@ bool autotest245Tick(Minecraft *mc)
             char word[16] = {};
             if (std::fscanf(f, "%d %d %d %15s", &s_x, &s_y, &s_z, word) == 4)
                 s_ending = std::strcmp(word, "book") == 0 ? Ending::Book
-                         : std::strcmp(word, "orders") == 0 ? Ending::Orders : Ending::Leave;
+                         : std::strcmp(word, "orders") == 0 || std::strcmp(word, "again") == 0 ? Ending::Orders : Ending::Leave;
+            s_again = std::strcmp(word, "again") == 0;
             std::fclose(f);
         }
     }
+    if (mc->theWorld == nullptr && s_ticks == 0)
+        savedServerTick(mc);
     if (s_ending == Ending::Off)
         return false;
     if (mc->theWorld == nullptr || mc->thePlayer == nullptr)
@@ -238,6 +333,8 @@ bool autotest245Tick(Minecraft *mc)
         if (s_ticks > 0 && ++s_afterTicks % 200 == 0 && s_afterTicks <= 600)
             note(dynamic_cast<GuiConnectFailed *>(mc->currentScreen) != nullptr ? "after-lost" : "after-menu",
                  s_afterTicks / 20);
+        if (s_ticks > 0 && s_again)
+            joinAgainTick(mc);
         return false;
     }
     if (s_ending == Ending::Done)
