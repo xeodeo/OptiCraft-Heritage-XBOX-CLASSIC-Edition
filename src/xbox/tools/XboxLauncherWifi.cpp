@@ -47,6 +47,8 @@ LauncherWifi::Progress g_progress;
 char g_address[20];
 volatile LONG g_finished;
 volatile LONG g_started;
+volatile LONG g_cancel;                                  // B was pressed during an install
+intptr_t g_installSocket = XboxNetwork::kInvalidSocket;  // under g_lock; cancel() shuts it down
 
 struct Lock {
     Lock() { EnterCriticalSection(&g_lock); }
@@ -87,6 +89,11 @@ struct Conn {
     }
     void close()
     {
+        {
+            // Before the handle dies: cancel() must never touch a reused one.
+            Lock l;
+            if (g_installSocket == socket) g_installSocket = XboxNetwork::kInvalidSocket;
+        }
         if (tls) XboxTls::close(tls);
         tls = nullptr;
         if (socket != XboxNetwork::kInvalidSocket) XboxNetwork::tcpClose(socket);
@@ -113,8 +120,10 @@ bool parseUrl(const std::string& url, bool& https, std::string& host, int& port,
 
 // Where a body goes. begin() comes once per reply, before the first byte.
 struct Body {
-    std::string error;   // why begin() or data() returned false
+    std::string error;         // why begin() or data() returned false
+    bool cancellable = true;   // false for the background check: B stops an install only
     virtual ~Body() {}
+    bool cancelled() const { return cancellable && g_cancel != 0; }
     // `from`: offset the server really starts at. `total`: size of the whole file, or -1.
     virtual bool begin(unsigned long long from, long long total) = 0;
     virtual bool data(const char* bytes, int len) = 0;
@@ -125,6 +134,7 @@ enum class Net {
     Retry,     // cut, timeout, busy server, expired link: ask again from the release URL
     Restart,   // the server rejects our offset: start the file from zero
     Stop,      // asking again cannot help
+    Cancelled,
 };
 struct Reply {
     Net net;
@@ -133,7 +143,7 @@ struct Reply {
 
 // GET with redirects, from byte `from`. HTTP/1.0 keeps the body plain (no chunks) and
 // GitHub's download host still answers a Range on it with 206.
-Reply httpGet(std::string url, Body& body, unsigned long long from)
+Reply httpGetOnce(std::string url, Body& body, unsigned long long from)
 {
     if (!XboxNetwork::hasLink()) return {Net::Retry, "no network"};
     for (int hop = 0; hop < 8; ++hop) {
@@ -149,6 +159,11 @@ Reply httpGet(std::string url, Body& body, unsigned long long from)
         } closer = {c};
         c.socket = XboxNetwork::tcpConnectTimeout(host.c_str(), port, kTimeoutMs);
         if (c.socket == XboxNetwork::kInvalidSocket) return {Net::Retry, "cannot reach " + host};
+        if (body.cancellable) {
+            Lock l;
+            g_installSocket = c.socket;
+        }
+        if (body.cancelled()) return {Net::Cancelled, std::string()};
         // XNet's default receive window is 16 KB, which caps a far server at 16 KB per
         // round trip. The launcher has the RAM to spare; if XNet refuses, the default stays.
         int window = 64 * 1024 - 1;
@@ -233,6 +248,7 @@ Reply httpGet(std::string url, Body& body, unsigned long long from)
             got += body0.size();
         }
         while (expected < 0 || got < expected) {
+            if (body.cancelled()) return {Net::Cancelled, std::string()};
             const int n = c.recv(buf, sizeof(buf));
             if (n == 0 && expected < 0) break;
             if (n <= 0) return {Net::Retry, "the connection was cut"};
@@ -244,12 +260,22 @@ Reply httpGet(std::string url, Body& body, unsigned long long from)
     return {Net::Stop, "too many redirects"};
 }
 
+// B shuts the socket down, which reaches httpGetOnce as a cut: tell the two apart here.
+Reply httpGet(const std::string& url, Body& body, unsigned long long from)
+{
+    const Reply r = httpGetOnce(url, body, from);
+    if (r.net != Net::Ok && body.cancelled()) return {Net::Cancelled, std::string()};
+    return r;
+}
+
 // Waits between tries: 2, 4, 8, then 15 s. Seven tries in a row without one new byte
 // is about a minute and a half of dead network.
 const int kMaxTries = 7;
-void pauseBeforeTry(int tries)
+void pauseBeforeTry(int tries, const Body& body)
 {
-    Sleep(tries >= 4 ? 15000 : 1000u << tries);
+    const DWORD wait = tries >= 4 ? 15000 : 1000u << tries;
+    const DWORD start = GetTickCount();
+    while (GetTickCount() - start < wait && !body.cancelled()) Sleep(50);
 }
 
 // The file list, small enough for RAM.
@@ -272,17 +298,18 @@ struct TextBody : Body {
 };
 
 // "" and the list in `out`, or the error.
-std::string fetchManifest(std::string& out, int maxTries)
+std::string fetchManifest(std::string& out, int maxTries, bool cancellable)
 {
     TextBody body;
+    body.cancellable = cancellable;
     for (int tries = 1;; ++tries) {
         const Reply r = httpGet(std::string(kReleaseBase) + "manifest.txt", body, 0);
         if (r.net == Net::Ok) {
             out.swap(body.text);
             return std::string();
         }
-        if (r.net == Net::Stop || tries >= maxTries) return r.text;
-        pauseBeforeTry(tries);
+        if (r.net == Net::Stop || r.net == Net::Cancelled || tries >= maxTries) return r.text;
+        pauseBeforeTry(tries, body);
     }
 }
 
@@ -349,7 +376,7 @@ bool safePath(const std::string& p)
     std::string low = "\\" + p;
     for (char& ch : low) ch = static_cast<char>(tolower(static_cast<unsigned char>(ch)));
     if (low.find("\\saves\\") != std::string::npos) return false;
-    return low != "\\launcher.ini" && low != "\\instalado.txt" && low != "\\descarga.txt";
+    return low != "\\launcher.ini" && low != "\\instalado.txt" && low != "\\descarga.txt" && low != "\\cambio.txt";
 }
 
 // The list is split on spaces, so a space inside a path travels as %20
@@ -511,7 +538,7 @@ struct Records {
             pos = nl + 1;
         }
     }
-    void save(const std::string& file) const
+    bool save(const std::string& file) const
     {
         std::string text;
         for (const Row& r : rows) {
@@ -522,10 +549,12 @@ struct Records {
             text += line;
         }
         HANDLE f = CreateFileA(file.c_str(), GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, 0, NULL);
-        if (f == INVALID_HANDLE_VALUE) return;
+        if (f == INVALID_HANDLE_VALUE) return false;
         DWORD out = 0;
-        WriteFile(f, text.data(), static_cast<DWORD>(text.size()), &out, NULL);
+        const bool ok = WriteFile(f, text.data(), static_cast<DWORD>(text.size()), &out, NULL) && out == text.size();
+        FlushFileBuffers(f);   // these files exist to survive a power cut
         CloseHandle(f);
+        return ok;
     }
     // Is the installed file the one in the list? The record answers while size and write
     // time are the ones it was made for. The time matters: XBEs of two builds often have
@@ -551,6 +580,80 @@ struct Records {
 
 const char* const kInstalledFile = "instalado.txt";
 const char* const kPendingFile = "descarga.txt";
+const char* const kSwapFile = "cambio.txt";
+
+bool exists(const std::string& path) { return GetFileAttributesA(path.c_str()) != (DWORD)-1; }
+
+// Undoes a swap that did not finish (a rename failed, or the console went off in the
+// middle): the files listed in cambio.txt go back to .part and the old ones to their
+// names. A version is never left half old and half new, and nothing is downloaded again.
+void undoSwap(const std::string& root)
+{
+    Records journal;
+    journal.load(root + kSwapFile);
+    for (const Records::Row& r : journal.rows) {
+        const std::string dst = root + r.path;
+        // Every .part existed when the list was written, so a missing one was moved in.
+        if (!exists(dst + ".part") && exists(dst)) MoveFileA(dst.c_str(), (dst + ".part").c_str());
+        if (exists(dst + ".bak") && !exists(dst)) MoveFileA((dst + ".bak").c_str(), dst.c_str());
+    }
+    DeleteFileA((root + kSwapFile).c_str());
+}
+
+// Puts the checked .part files in place, all or none. "" or the file that failed.
+std::string swapIn(const std::string& root, const std::vector<Entry>& files, Records& inst, Records& pending)
+{
+    if (files.empty()) return std::string();
+    Records journal;
+    for (const Entry& e : files) {
+        journal.set(e, e.sha, 0);
+        DeleteFileA((root + e.path + ".bak").c_str());
+    }
+    if (!journal.save(root + kSwapFile)) {
+        DeleteFileA((root + kSwapFile).c_str());
+        return kSwapFile;
+    }
+    for (const Entry& e : files) {
+        const std::string dst = root + e.path;
+        if ((exists(dst) && !MoveFileA(dst.c_str(), (dst + ".bak").c_str())) ||
+            !MoveFileA((dst + ".part").c_str(), dst.c_str())) {
+            undoSwap(root);
+            return e.path;
+        }
+    }
+    // From here the new files count. The list goes first: a power cut before this line
+    // brings the old version back whole, one after it keeps the new one whole.
+    DeleteFileA((root + kSwapFile).c_str());
+    for (const Entry& e : files) {
+        inst.set(e, e.sha, writeTime(root + e.path));
+        pending.remove(e.path);
+    }
+    inst.save(root + kInstalledFile);
+    pending.save(root + kPendingFile);
+    for (const Entry& e : files) DeleteFileA((root + e.path + ".bak").c_str());
+    return std::string();
+}
+
+// FATX hands out whole clusters.
+unsigned long long onDisk(unsigned long long size) { return (size + 16383) / 16384 * 16384; }
+
+// Download speed for the progress line, averaged over about two seconds.
+void countSpeed(int len)
+{
+    static DWORD since = 0;
+    static unsigned bytes = 0;
+    const DWORD now = GetTickCount();
+    if (now - since > 10000) {   // first bytes, or back from a cut
+        since = now;
+        bytes = 0;
+    }
+    bytes += len;
+    if (now - since < 2000) return;
+    Lock l;
+    g_progress.speed = static_cast<unsigned>(static_cast<unsigned long long>(bytes) * 1000 / (now - since));
+    since = now;
+    bytes = 0;
+}
 
 // <path>.part: the download of one file. It goes to the disk in 64 KB pieces, never whole
 // into RAM (an assets.pak is 160 MB, the console has 64), and stays there when the
@@ -585,7 +688,7 @@ struct PartFile : Body {
         // The hash needs every byte, so what an earlier run left is read once.
         std::vector<char> old(kPiece);
         DWORD got = 0;
-        while (ReadFile(file, old.data(), kPiece, &got, NULL) && got > 0) {
+        while (!cancelled() && ReadFile(file, old.data(), kPiece, &got, NULL) && got > 0) {
             mbedtls_sha256_update(&sha, reinterpret_cast<unsigned char*>(old.data()), got);
             advance(got);
         }
@@ -625,6 +728,7 @@ struct PartFile : Body {
         mbedtls_sha256_update(&sha, reinterpret_cast<const unsigned char*>(bytes), len);
         buffer.insert(buffer.end(), bytes, bytes + len);
         advance(len);
+        countSpeed(len);
         return buffer.size() < kPiece - 8192 || writeOut();
     }
     bool writeOut()
@@ -679,11 +783,12 @@ std::string download(const Entry& e, PartFile& part)
     bool secondCopy = false;
     int tries = 0;
     for (;;) {
+        if (part.cancelled()) return std::string();   // the caller looks at g_cancel
         const unsigned long long before = part.have;
         // Always from the release URL: the link it redirects to is only good for minutes.
         Reply r = {Net::Ok, std::string()};
         if (part.have < e.size) r = httpGet(std::string(kReleaseBase) + e.asset, part, part.have);
-        if (r.net == Net::Stop) return r.text;
+        if (r.net == Net::Stop || r.net == Net::Cancelled) return r.text;
         if (r.net == Net::Ok && part.have == e.size) {
             if (!part.writeOut()) return part.error;
             if (part.finishSha() == e.sha) return std::string();
@@ -699,7 +804,7 @@ std::string download(const Entry& e, PartFile& part)
         if (++tries > kMaxTries) return r.text.empty() ? "the connection was cut" : r.text;
         setMessage("%s: %s. Trying again (%d of %d)...", e.path.c_str(),
                    r.text.empty() ? "the connection was cut" : r.text.c_str(), tries, kMaxTries);
-        pauseBeforeTry(tries);
+        pauseBeforeTry(tries, part);
     }
 }
 
@@ -733,7 +838,7 @@ DWORD WINAPI checkThread(void*)
         g_check.state = LauncherWifi::CheckState::Checking;
     }
     std::string manifest;
-    const std::string err = fetchManifest(manifest, 2);
+    const std::string err = fetchManifest(manifest, 2, false);
     XboxTls::shutdown();
     if (!err.empty()) {
         Lock l;
@@ -770,6 +875,15 @@ DWORD WINAPI checkThread(void*)
     return 0;
 }
 
+// What was downloaded stays for the next time.
+bool stopped()
+{
+    if (!g_cancel) return false;
+    setMessage("Stopped. Your game was not changed, and what was downloaded is kept: press Update to continue.");
+    finish(LauncherWifi::State::Stopped);
+    return true;
+}
+
 DWORD WINAPI installThread(void*)
 {
     char version[sizeof(g_progress.version)];
@@ -786,9 +900,10 @@ DWORD WINAPI installThread(void*)
 
     setMessage("Getting the file list...");
     // A check still running reads and writes the same records: let it end first.
-    while (LauncherWifi::checkState() == LauncherWifi::CheckState::Checking) Sleep(50);
+    while (LauncherWifi::checkState() == LauncherWifi::CheckState::Checking && !g_cancel) Sleep(50);
     std::string manifest;
-    std::string err = fetchManifest(manifest, 4);
+    std::string err = fetchManifest(manifest, 4, true);
+    if (stopped()) return 0;
     if (!err.empty()) {
         setMessage("Could not get the file list: %s", err.c_str());
         finish(LauncherWifi::State::Failed);
@@ -797,7 +912,8 @@ DWORD WINAPI installThread(void*)
     char build[64] = "";
     std::vector<Entry> entries;
     bool known = all || strcmp(version, "launcher") == 0;
-    for (const Entry& e : parseManifest(manifest, build, sizeof(build))) {
+    const std::vector<Entry> listed = parseManifest(manifest, build, sizeof(build));
+    for (const Entry& e : listed) {
         const std::string folder = folderOf(e.path);
         if (folder == version) known = true;
         // The launcher's own files come along with any version: there is no other
@@ -825,6 +941,7 @@ DWORD WINAPI installThread(void*)
     std::vector<Entry> todo;
     unsigned long long total = 0;
     for (const Entry& e : entries) {
+        if (stopped()) return 0;
         if (inst.matches(root, e, nullptr)) continue;
         todo.push_back(e);
         total += e.size;
@@ -844,6 +961,38 @@ DWORD WINAPI installThread(void*)
 
     Records pending;
     pending.load(root + kPendingFile);
+    // Leftovers of files the release no longer has, in this form or at all, only take
+    // room. A .part of another version still in the list stays: it can be continued.
+    for (size_t i = pending.rows.size(); i-- > 0;) {
+        bool useful = false;
+        for (const Entry& e : listed)
+            if (_stricmp(e.path.c_str(), pending.rows[i].path.c_str()) == 0) useful = e.sha == pending.rows[i].sha;
+        if (useful) continue;
+        DeleteFileA((root + pending.rows[i].path + ".part").c_str());
+        pending.rows.erase(pending.rows.begin() + i);
+    }
+
+    // The new files wait beside the old ones until all are checked, so the disk needs
+    // room for everything still missing, on top of what is installed.
+    unsigned long long need = 8 * 1024 * 1024;   // folders and the records
+    for (const Entry& e : todo) {
+        DeleteFileA((root + e.path + ".bak").c_str());
+        need += onDisk(e.size);
+        HANDLE f = pending.find(e.path) < 0 ? INVALID_HANDLE_VALUE
+                                            : CreateFileA((root + e.path + ".part").c_str(), GENERIC_READ, FILE_SHARE_READ,
+                                                          NULL, OPEN_EXISTING, 0, NULL);
+        if (f == INVALID_HANDLE_VALUE) continue;
+        const unsigned long long have = onDisk(GetFileSize(f, NULL));
+        CloseHandle(f);
+        need -= have < onDisk(e.size) ? have : onDisk(e.size);
+    }
+    ULARGE_INTEGER freeBytes;
+    if (GetDiskFreeSpaceExA(root.c_str(), &freeBytes, NULL, NULL) && freeBytes.QuadPart < need) {
+        setMessage("Not enough space: this needs %u MB and the disk has %u MB free. Nothing was downloaded.",
+                   static_cast<unsigned>((need + 1048575) / 1048576), static_cast<unsigned>(freeBytes.QuadPart / 1048576));
+        finish(LauncherWifi::State::Failed);
+        return 0;
+    }
 
     // Download every file next to its final name, checked.
     for (size_t i = 0; i < todo.size(); ++i) {
@@ -866,7 +1015,7 @@ DWORD WINAPI installThread(void*)
         }
         PartFile part;
         {
-            char line[160];
+            char line[200];
             std::snprintf(line, sizeof(line), "Downloading %s (%d of %d)", e.path.c_str(), static_cast<int>(i) + 1,
                           static_cast<int>(todo.size()));
             part.status = line;
@@ -879,6 +1028,7 @@ DWORD WINAPI installThread(void*)
         }
         err = download(e, part);
         part.close();
+        if (stopped()) return 0;
         if (!err.empty()) {
             // The .part stays: Update again asks only for what is missing.
             setMessage("%s: %s. Your game was not changed. Press Update to continue.", e.path.c_str(), err.c_str());
@@ -887,38 +1037,32 @@ DWORD WINAPI installThread(void*)
         }
     }
 
-    // All good: swap them in.
+    // All good: swap them in. The version and the launcher go apart, so a launcher that
+    // cannot be replaced (its own XBE is the one running) does not hold the game back.
     setMessage("Installing...");
-    for (const Entry& e : todo) {
-        const std::string dst = root + e.path;
-        const std::string bak = dst + ".bak";
-        DeleteFileA(bak.c_str());
-        MoveFileA(dst.c_str(), bak.c_str());
-        if (!MoveFileA((dst + ".part").c_str(), dst.c_str())) {
-            MoveFileA(bak.c_str(), dst.c_str());
-            setMessage("Could not replace %s.", e.path.c_str());
-            inst.save(root + kInstalledFile);
-            finish(LauncherWifi::State::Failed);
-            return 0;
-        }
-        DeleteFileA(bak.c_str());
-        inst.set(e, e.sha, writeTime(dst));
-        pending.remove(e.path);
+    std::vector<Entry> game, launcher;
+    for (const Entry& e : todo) (folderOf(e.path).empty() ? launcher : game).push_back(e);
+    err = swapIn(root, game, inst, pending);
+    if (!err.empty()) {
+        setMessage("Could not replace %s. The version you had is still there.", err.c_str());
+        finish(LauncherWifi::State::Failed);
+        return 0;
     }
-    inst.save(root + kInstalledFile);
-    pending.save(root + kPendingFile);
+    err = swapIn(root, launcher, inst, pending);
+    const char* note = launcher.empty() ? "" : err.empty() ? " The launcher is new too: it changes the next time you open it."
+                                                           : " The launcher itself could not be replaced.";
     {
         // The check result is stale now: whatever was installed is current.
         Lock l;
         for (int i = 0; i < g_check.count; ++i)
             if (all || strcmp(g_check.folder[i], version) == 0) g_check.outdated[i] = false;
-        g_check.launcherOutdated = false;
+        if (err.empty()) g_check.launcherOutdated = false;
     }
     if (test)
         setMessage("Test OK: %d files downloaded and checked into T: (a disc cannot be updated).",
                    static_cast<int>(todo.size()));
     else
-        setMessage("Done: %s updated (%d files).", all ? "everything" : version, static_cast<int>(todo.size()));
+        setMessage("Done: %s is ready (%d files).%s", all ? "everything" : version, static_cast<int>(todo.size()), note);
     finish(LauncherWifi::State::Done);
     return 0;
 }
@@ -962,7 +1106,7 @@ std::string statusJson()
 {
     LauncherWifi::Progress p;
     LauncherWifi::progress(p);
-    const char* st[] = {"idle", "running", "done", "failed"};
+    const char* st[] = {"idle", "running", "done", "failed", "stopped"};
     char buf[512];
     std::snprintf(buf, sizeof(buf),
                   "{\"state\":\"%s\",\"version\":\"%s\",\"file\":%d,\"files\":%d,\"bytes\":%u,\"total\":%u,"
@@ -1104,6 +1248,7 @@ void start()
     InitializeCriticalSection(&g_lock);
     memset(&g_progress, 0, sizeof(g_progress));
     loadBase();
+    undoSwap(installRoot(nullptr));   // before the launcher lists the folders
     HANDLE t = CreateThread(NULL, 64 * 1024, serverThread, NULL, 0, NULL);
     if (t) CloseHandle(t);
 }
@@ -1130,6 +1275,7 @@ bool startInstall(const char* version)
         std::snprintf(g_progress.version, sizeof(g_progress.version), "%s", version);
         std::snprintf(g_progress.message, sizeof(g_progress.message), "Starting...");
     }
+    InterlockedExchange(&g_cancel, 0);
     // TLS + SHA-256 + a 64 KB read buffer: give it room.
     HANDLE t = CreateThread(NULL, 256 * 1024, installThread, NULL, 0, NULL);
     if (!t) {
@@ -1140,6 +1286,15 @@ bool startInstall(const char* version)
     }
     CloseHandle(t);
     return true;
+}
+
+void cancel()
+{
+    Lock l;
+    if (g_progress.state != State::Running || InterlockedExchange(&g_cancel, 1)) return;
+    std::snprintf(g_progress.message, sizeof(g_progress.message), "Stopping...");
+    // Wakes the install thread if it is waiting for the server.
+    if (g_installSocket != XboxNetwork::kInvalidSocket) XboxNetwork::tcpShutdown(g_installSocket, false);
 }
 
 void startCheck()

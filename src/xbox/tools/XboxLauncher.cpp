@@ -605,12 +605,20 @@ void drawNews(const State& st)
             fill(x + 14, by, bw, 16, 0xFF000000);
             frame(x + 14, by, bw, 16, 0xFF808080);
             fill(x + 16, by + 2, (bw - 4) * (float(wp.bytes) / float(wp.total)), 12, 0xFF5BB33A);
-            char line[64];
-            std::snprintf(line, sizeof(line), "%u / %u KB", wp.bytes / 1024, wp.total / 1024);
+            char line[96];
+            int n = std::snprintf(line, sizeof(line), "%u.%u / %u.%u MB", wp.bytes / 1048576,
+                                  wp.bytes % 1048576 * 10 / 1048576, wp.total / 1048576,
+                                  wp.total % 1048576 * 10 / 1048576);
+            if (wp.speed >= 1024 && wp.total > wp.bytes) {
+                const unsigned left = (wp.total - wp.bytes) / wp.speed;
+                n += std::snprintf(line + n, sizeof(line) - n, "  %u KB/s", wp.speed / 1024);
+                if (left >= 60) std::snprintf(line + n, sizeof(line) - n, "  %u min left", (left + 59) / 60);
+                else std::snprintf(line + n, sizeof(line) - n, "  %u s left", left);
+            }
             text(line, x + 14, by + 22, 2, 0xFFC0C0C0);
         }
-        if (wp.state != LauncherWifi::State::Running)
-            text("B close", x + 14, y + h - 22, 2, 0xFF909090);
+        text(wp.state == LauncherWifi::State::Running ? "B stop (it can continue later)" : "B close", x + 14,
+             y + h - 22, 2, 0xFF909090);
         return;
     }
     if (g_versionCount == 0) {
@@ -867,6 +875,7 @@ void __cdecl main()
             LauncherWifi::Progress wp;
             LauncherWifi::progress(wp);
             if (wp.state == LauncherWifi::State::Running) {
+                if (pressed & kB) LauncherWifi::cancel();
                 draw(st);   // only the progress while it installs
                 continue;
             }

@@ -20,7 +20,7 @@ namespace LauncherWifi
 // the release's list has is offered, so a new version needs no new launcher.
 const int kMaxReleaseFolders = 13;
 
-enum class State { Idle, Running, Done, Failed };
+enum class State { Idle, Running, Done, Failed, Stopped };
 enum class CheckState { NotYet, Checking, Done, Failed };
 
 struct Progress
@@ -30,7 +30,8 @@ struct Progress
     char file[96];           // file being downloaded
     int fileIndex, fileCount;
     unsigned bytes, total;   // whole install, in bytes still to download
-    char message[160];       // last status line (Spanish, shown on TV and phone)
+    unsigned speed;          // bytes per second, 0 until it is known
+    char message[200];       // last status line
     char build[64];          // "# build ..." line of the manifest
 };
 
@@ -41,6 +42,8 @@ void address(char* out, int size);
 void progress(Progress& out);
 // Starts an install in the background; false if one is already running.
 bool startInstall(const char* version);
+// Stops the running install soon after; the partial download is kept.
+void cancel();
 // Looks for a newer build (only the file list; files with no record are hashed
 // once). start() runs it when the network comes up.
 void startCheck();
@@ -52,7 +55,7 @@ void latestBuild(char* out, int size);
 int releaseFolders(char (*names)[24], unsigned* megabytes, int max);
 // Where installs go: "D:\" (the launcher's folder), or "T:\wifi-prueba\" when D: is a disc.
 void installRootPath(char* out, int size);
-// Back to Idle after a finished/failed install (the TV hides the result).
+// Back to Idle after an install ended, well or not (the TV hides the result).
 void clear();
 // True once after an install finished, so the launcher re-reads its folders.
 bool takeFinished();
