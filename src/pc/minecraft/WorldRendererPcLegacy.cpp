@@ -147,6 +147,8 @@ bool WorldRenderer::lastTerrainBuildStepDidWork() const
     return pcLegacyStepDidWork;
 }
 
+std::uint32_t WorldRenderer::pcLegacyVisibilityRevision = 0;
+
 std::uint8_t WorldRenderer::pcLegacyVisibleFacesFrom(int_t face) const
 {
     if (!isInitialized || face < 0 || face >= 6)
@@ -293,6 +295,13 @@ void WorldRenderer::pcLegacyPublishBuild(PcLegacyTerrainStaging &staging)
 #endif
 
     tileEntityRenderers = rebuiltTileEntityRenderers;
+    // Most rebuilds (light, a block swapped for another, redstone) leave the same
+    // ways through the section. Those must not repeat the flood, or it would run
+    // every frame while chunks load. The masks are read as the flood reads them:
+    // a section never built counts as open.
+    std::uint8_t facesBefore[6];
+    for (int_t face = 0; face < 6; ++face)
+        facesBefore[face] = pcLegacyVisibleFacesFrom(face);
     if (staging.sectionCache.has_value())
     {
         for (int_t face = 0; face < 6; ++face)
@@ -300,6 +309,14 @@ void WorldRenderer::pcLegacyPublishBuild(PcLegacyTerrainStaging &staging)
     }
     isChunkLit = pcLegacyBuildChunkLit;
     isInitialized = true;
+    for (int_t face = 0; face < 6; ++face)
+    {
+        if (pcLegacyVisibleFacesFrom(face) != facesBefore[face])
+        {
+            ++pcLegacyVisibilityRevision;
+            break;
+        }
+    }
     const bool dirtyDuringBuild = pcLegacyBuildDirtyDuringBuild;
     needsUpdate = dirtyDuringBuild;
     ++chunksUpdated;

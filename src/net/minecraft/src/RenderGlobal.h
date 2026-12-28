@@ -235,6 +235,20 @@ private:
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
 	std::vector<std::uint8_t> pcLegacyVisibilityEntryMasks;
 	std::vector<int_t> pcLegacyVisibilityQueue;
+	// What the pcLegacyCpuVisible flags in the sections were computed from.
+	// Split screen draws both views with the same sections: with the camera
+	// section in here, the second view reuses the first one's flags only when
+	// both players stand in the same section, where the result is the same.
+	struct PcLegacyVisibilityKey
+	{
+		bool valid = false;
+		std::uint32_t revision = 0;
+		int_t cameraX = 0;
+		int_t cameraY = 0;
+		int_t cameraZ = 0;
+		int_t verticalStart = 0;
+	};
+	PcLegacyVisibilityKey pcLegacyVisibilityKey;
 #endif
 #if !PLATFORM_PS2
 	RenderList *allRenderLists[4];

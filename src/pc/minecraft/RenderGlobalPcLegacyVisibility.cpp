@@ -63,14 +63,9 @@ void RenderGlobal::updatePcLegacySectionVisibility(EntityLivingBase *viewer)
     if (total <= 0)
         return;
 
-    for (int_t i = 0; i < total; ++i)
-    {
-        if (worldRenderers[i] != nullptr)
-            worldRenderers[i]->pcLegacyCpuVisible = false;
-    }
-
     if (viewer == nullptr)
     {
+        pcLegacyVisibilityKey.valid = false;
         for (int_t i = 0; i < total; ++i)
         {
             if (worldRenderers[i] != nullptr)
@@ -82,6 +77,33 @@ void RenderGlobal::updatePcLegacySectionVisibility(EntityLivingBase *viewer)
     const int_t cameraSectionX = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posX), 4);
     const int_t cameraSectionY = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posY), 4);
     const int_t cameraSectionZ = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posZ), 4);
+
+    // The flood never looks at the view direction, only at the camera's section
+    // and at the sections themselves, so the flags of the last one still hold
+    // until one of those changes. It cost 2.8 ms per frame on the real console
+    // (median, 1.7.10, 26-12) to get the same answer in most of them.
+    PcLegacyVisibilityKey key;
+    key.valid = true;
+    key.revision = WorldRenderer::pcLegacyVisibilityRevision;
+    key.cameraX = cameraSectionX;
+    key.cameraY = cameraSectionY;
+    key.cameraZ = cameraSectionZ;
+    key.verticalStart = verticalStartSection;
+    if (pcLegacyVisibilityKey.valid && pcLegacyVisibilityKey.revision == key.revision &&
+        pcLegacyVisibilityKey.cameraX == key.cameraX && pcLegacyVisibilityKey.cameraY == key.cameraY &&
+        pcLegacyVisibilityKey.cameraZ == key.cameraZ &&
+        pcLegacyVisibilityKey.verticalStart == key.verticalStart)
+    {
+        return;
+    }
+    pcLegacyVisibilityKey = key;
+
+    for (int_t i = 0; i < total; ++i)
+    {
+        if (worldRenderers[i] != nullptr)
+            worldRenderers[i]->pcLegacyCpuVisible = false;
+    }
+
     const int_t cameraIndex = pcLegacyRendererIndexAtSection(cameraSectionX, cameraSectionY, cameraSectionZ);
     if (cameraIndex < 0)
     {

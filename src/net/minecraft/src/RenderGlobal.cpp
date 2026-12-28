@@ -496,6 +496,10 @@ void RenderGlobal::loadRenderers()
 	if (Block::leaves2 != nullptr) static_cast<BlockLeaves *>(Block::leaves2)->setGraphicsLevel(Config::isTreesFancy());
 	renderDistance = mc->gameSettings->renderDistance;
 	worldRenderersToUpdate.clear();
+#if PLATFORM_INCREMENTAL_TERRAIN_BUILD
+	// New sections (world, dimension or render distance): the old flood is void.
+	pcLegacyVisibilityKey.valid = false;
+#endif
 #if (PLATFORM_PS2 || PLATFORM_WII || PLATFORM_XBOX) && PLATFORM_CENTER_VERTICAL_RENDERERS
 	verticalWindowInitialized = false;
 #endif
@@ -4272,6 +4276,9 @@ bool RenderGlobal::isCloudFog(double x, double y, double z, float partialTicks)
 
 void RenderGlobal::clearWorldRenderers() // func_28137_f
 {
+#if PLATFORM_INCREMENTAL_TERRAIN_BUILD
+	pcLegacyVisibilityKey.valid = false;
+#endif
 	if (worldRenderers != nullptr)
 	{
 		int_t total = renderChunksWide * renderChunksTall * renderChunksDeep;
