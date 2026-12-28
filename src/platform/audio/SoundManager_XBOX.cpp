@@ -657,8 +657,18 @@ void SoundManager::addStreaming(const jstring &s, const std::string &file)
 
 void SoundManager::addMusic(const jstring &s, const std::string &file)
 {
-    if (audioPathHasExtension(file, ".ogg"))
-        soundPoolMusic.addSound(s, file);
+    if (!audioPathHasExtension(file, ".ogg"))
+        return;
+    // stb_vorbis only decodes Vorbis. newmusic/falorito.ogg is an Opus stream in
+    // an .ogg file: every time the dice picked it the stream failed to open and
+    // the wait for the next song started over, so 1 song in 13 meant silence.
+    // Look at the codec, not the extension (same check as port1710 5a34d21c).
+    if (!platformOggIsVorbis(file))
+    {
+        MC_LOG_WARN("audio", "music %s is not Vorbis, skipped\n", file.c_str());
+        return;
+    }
+    soundPoolMusic.addSound(s, file);
 }
 
 bool SoundManager::playMusicFileNow(const std::string &file)
