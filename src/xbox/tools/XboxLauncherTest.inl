@@ -17,6 +17,7 @@
 //                     D: can be written like on a real console
 //   reboot            opens the launcher again
 //   swapcut <n>       resets the console when the next install has swapped n files
+//   cluster <bytes>   counts the space with clusters of that size (0: the real one)
 //   ls                logs every file under the install folder
 
 extern "C" {
@@ -211,6 +212,7 @@ unsigned testButtons(const State& st)
     } else if (cmd == "end") {
         done = p.state != LauncherWifi::State::Running;
         if (done) testLog("END state=%d bytes=%u/%u [%s]", int(p.state), p.bytes, p.total, p.message);
+        if (done) testLog("SPACE cluster=%d need=%d KB", int(LauncherWifi::g_testClusterUsed), int(LauncherWifi::g_testNeedKb));
     } else if (cmd == "bytes") {
         done = p.bytes >= static_cast<unsigned>(atoi(arg.c_str())) * 1048576u || p.state != LauncherWifi::State::Running;
     } else if (cmd == "pick") {
@@ -235,6 +237,8 @@ unsigned testButtons(const State& st)
         testLog("ls done");
     } else if (cmd == "swapcut") {
         LauncherWifi::g_testSwapCut = atoi(arg.c_str());
+    } else if (cmd == "cluster") {
+        LauncherWifi::g_testCluster = atoi(arg.c_str());
     } else if (cmd == "reboot") {
         testSaveStep(step + 1);
         XLaunchNewImage("D:\\default.xbe", NULL);

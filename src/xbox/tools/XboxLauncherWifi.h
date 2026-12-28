@@ -61,5 +61,7 @@ void clear();
 bool takeFinished();
 #if XBOX_LAUNCHER_TEST
 extern volatile long g_testSwapCut;   // n > 0: the console "loses power" after n files were swapped
+extern volatile long g_testCluster;   // pretends the disk has clusters of this size
+extern volatile long g_testClusterUsed, g_testNeedKb;   // what the space check counted
 #endif
 } // namespace LauncherWifi

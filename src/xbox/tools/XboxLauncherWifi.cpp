@@ -22,6 +22,9 @@
 #if XBOX_LAUNCHER_TEST
 extern "C" __declspec(dllimport) void __stdcall HalReturnToFirmware(int routine);
 volatile long LauncherWifi::g_testSwapCut = 0;
+volatile long LauncherWifi::g_testCluster = 0;
+volatile long LauncherWifi::g_testClusterUsed = 0;
+volatile long LauncherWifi::g_testNeedKb = 0;
 #endif
 
 namespace {
@@ -642,8 +645,21 @@ std::string swapIn(const std::string& root, const std::vector<Entry>& files, Rec
     return std::string();
 }
 
-// FATX hands out whole clusters.
-unsigned long long onDisk(unsigned long long size) { return (size + 16383) / 16384 * 16384; }
+// FATX hands out whole clusters: 16 KB on the stock partitions, 32 or 64 KB on the big
+// F: and G: of a replaced hard disk, which is where most people keep their games.
+unsigned long long clusterSize(const std::string& root)
+{
+#if XBOX_LAUNCHER_TEST
+    if (LauncherWifi::g_testCluster) return LauncherWifi::g_testCluster;
+#endif
+    const DWORD size = XGetDiskClusterSizeA(root.c_str());
+    // No answer: count with the biggest, asking for too much is the safe mistake.
+    return size >= 512 && size <= 1024 * 1024 ? size : 64 * 1024;
+}
+unsigned long long onDisk(unsigned long long size, unsigned long long cluster)
+{
+    return (size + cluster - 1) / cluster * cluster;
+}
 
 // Download speed for the progress line, averaged over about two seconds.
 void countSpeed(int len)
@@ -985,18 +1001,23 @@ DWORD WINAPI installThread(void*)
 
     // The new files wait beside the old ones until all are checked, so the disk needs
     // room for everything still missing, on top of what is installed.
+    const unsigned long long cluster = clusterSize(root);
     unsigned long long need = 8 * 1024 * 1024;   // folders and the records
     for (const Entry& e : todo) {
         DeleteFileA((root + e.path + ".bak").c_str());
-        need += onDisk(e.size);
+        need += onDisk(e.size, cluster);
         HANDLE f = pending.find(e.path) < 0 ? INVALID_HANDLE_VALUE
                                             : CreateFileA((root + e.path + ".part").c_str(), GENERIC_READ, FILE_SHARE_READ,
                                                           NULL, OPEN_EXISTING, 0, NULL);
         if (f == INVALID_HANDLE_VALUE) continue;
-        const unsigned long long have = onDisk(GetFileSize(f, NULL));
+        const unsigned long long have = onDisk(GetFileSize(f, NULL), cluster);
         CloseHandle(f);
-        need -= have < onDisk(e.size) ? have : onDisk(e.size);
+        need -= have < onDisk(e.size, cluster) ? have : onDisk(e.size, cluster);
     }
+#if XBOX_LAUNCHER_TEST
+    LauncherWifi::g_testNeedKb = static_cast<long>(need / 1024);
+    LauncherWifi::g_testClusterUsed = static_cast<long>(cluster);
+#endif
     ULARGE_INTEGER freeBytes;
     if (GetDiskFreeSpaceExA(root.c_str(), &freeBytes, NULL, NULL) && freeBytes.QuadPart < need) {
         setMessage("Not enough space: this needs %u MB and the disk has %u MB free. Nothing was downloaded.",
