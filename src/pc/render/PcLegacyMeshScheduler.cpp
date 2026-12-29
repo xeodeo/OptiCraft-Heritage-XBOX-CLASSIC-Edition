@@ -8,7 +8,9 @@
 #include <vector>
 
 #include "java/Arithmetic.h"
+#include "net/minecraft/src/Chunk.h"
 #include "net/minecraft/src/EntityLivingBase.h"
+#include "net/minecraft/src/ExtendedBlockStorage.h"
 #include "net/minecraft/src/World.h"
 #include "net/minecraft/src/WorldRenderer.h"
 #include "pc/tuning/PcLegacyTuning.h"
@@ -28,6 +30,75 @@ namespace
     };
 
     static std::vector<PcLegacyMeshCandidate> s_candidates;
+    // Sections whose neighbour columns are not loaded yet: they cannot be built.
+    static std::vector<PcLegacyMeshCandidate> s_waiting;
+    static std::size_t s_waitingTurn = 0;
+
+    // Which columns are loaded, looked up once per scheduler call. Slots are the
+    // column modulo 32, wider than any renderer grid plus its border.
+    class PcLegacyColumnLookup
+    {
+    public:
+        explicit PcLegacyColumnLookup(World *w) : world(w) { ++stamp; }
+
+        // Same test as pcLegacyBuildRendererStep: the 3x3 columns, or only its own
+        // when the section is air.
+        bool canBuild(WorldRenderer *renderer)
+        {
+            const int_t cx = JavaArithmetic::intShr(renderer->posX, 4);
+            const int_t cz = JavaArithmetic::intShr(renderer->posZ, 4);
+            Column &own = column(cx, cz);
+            if (own.chunk == nullptr)
+                return false;
+            if (own.ready < 0)
+            {
+                own.ready = 1;
+                for (int_t dx = -1; dx <= 1 && own.ready != 0; ++dx)
+                    for (int_t dz = -1; dz <= 1; ++dz)
+                        if (column(cx + dx, cz + dz).chunk == nullptr)
+                        {
+                            own.ready = 0;
+                            break;
+                        }
+            }
+            if (own.ready != 0)
+                return true;
+            if (renderer->posY < 0 || own.chunk->isEmptyChunk())
+                return false;
+            const ExtendedBlockStorage *storage = own.chunk->getBlockStorage(JavaArithmetic::intShr(renderer->posY, 4));
+            return storage == nullptr || storage->getIsEmpty();
+        }
+
+    private:
+        struct Column
+        {
+            std::uint32_t stamp;
+            int_t x, z;
+            Chunk *chunk;
+            int ready; // -1 not worked out yet
+        };
+
+        Column &column(int_t cx, int_t cz)
+        {
+            Column &c = columns[(cx & 31) * 32 + (cz & 31)];
+            if (c.stamp != stamp || c.x != cx || c.z != cz)
+            {
+                c.stamp = stamp;
+                c.x = cx;
+                c.z = cz;
+                c.chunk = world->chunkExists(cx, cz) ? world->getChunkFromChunkCoords(cx, cz) : nullptr;
+                c.ready = -1;
+            }
+            return c;
+        }
+
+        World *world;
+        static Column columns[32 * 32];
+        static std::uint32_t stamp;
+    };
+    PcLegacyColumnLookup::Column PcLegacyColumnLookup::columns[32 * 32];
+    std::uint32_t PcLegacyColumnLookup::stamp = 0;
+
     // Scheduler counters since the last take (Xbox profile report).
     static long s_statPending = 0;
     static long s_statSteps = 0;
@@ -203,6 +274,15 @@ void pcLegacyRunMeshScheduler(
         s_candidates.reserve(fixedRendererCapacity);
 
     s_candidates.clear();
+    s_waiting.clear();
+    World *world = nullptr;
+    for (WorldRenderer *candidate : pending)
+        if (candidate != nullptr && candidate->worldObj != nullptr)
+        {
+            world = candidate->worldObj;
+            break;
+        }
+    PcLegacyColumnLookup columns(world);
     ++s_statCalls;
     s_statPending += static_cast<long>(pending.size());
     for (WorldRenderer *candidate : pending)
@@ -273,11 +353,16 @@ void pcLegacyRunMeshScheduler(
             }
         }
 #endif
-        s_candidates.push_back({candidate, distance, active, inFrustum,
+        // Buzon 263: the edge of the loaded area never gets its outer neighbours, and
+        // those sections, in view and never built, sorted first and used up the few
+        // steps of every frame. Nothing off screen was ever built while standing
+        // still (queue stuck at 2550), and turning around showed the holes.
+        const bool canBuild = active || candidate->worldObj != world || world == nullptr || columns.canBuild(candidate);
+        (canBuild ? s_candidates : s_waiting).push_back({candidate, distance, active, inFrustum,
             inFrustum && !candidate->hasPublishedTerrain()});
     }
 
-    if (s_candidates.empty())
+    if (s_candidates.empty() && s_waiting.empty())
         return;
 
     const bool firstBuildTurn = s_firstBuildTurn;
@@ -355,6 +440,16 @@ void pcLegacyRunMeshScheduler(
         // frame pass. This prevents a missing source chunk from consuming the
         // entire Legacy meshing budget while another visible section is ready.
         current = nullptr;
+    }
+
+    // One waiting section per frame still asks for its missing columns, in turns
+    // among the first ones as before: that request may be what loads them.
+    if (!s_waiting.empty())
+    {
+        const std::size_t count = std::min<std::size_t>(
+            s_waiting.size(), static_cast<std::size_t>(PC_LEGACY_RENDERER_UPDATE_CANDIDATES_PER_FRAME));
+        std::partial_sort(s_waiting.begin(), s_waiting.begin() + count, s_waiting.end(), priority);
+        budget.run(s_waiting[s_waitingTurn++ % count].renderer);
     }
 
     // Back to nearest-first when the turn could not start anything, so holes whose
