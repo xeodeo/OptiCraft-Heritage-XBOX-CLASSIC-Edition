@@ -3674,7 +3674,11 @@ void EntityRenderer::setupFog(int fogMode, float partialTicks)
                 fogEnd = effectiveFar;
                 const float fogStartOpt = Config::getFogStart();
                 const float minClear = 12.0f * (fogStartOpt / 0.8f);
-                const float scaledStart = fogEnd * (0.45f * fogStartOpt);
+                // The End a bit clearer than the Nether (user 28-12): the fog starts at 0.56
+                // of the distance instead of 0.36. It still ends at the last chunk, so the
+                // edge of the loaded island stays hidden.
+                const float startScale = mc->theWorld->worldProvider->worldType == 1 ? 0.7f : 0.45f;
+                const float scaledStart = fogEnd * (startScale * fogStartOpt);
                 fogStart = std::max(minClear, scaledStart);
                 if (fogStart > fogEnd * 0.65f)
                     fogStart = fogEnd * 0.65f;
