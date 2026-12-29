@@ -44,6 +44,7 @@
 #include <iterator>
 #include <map>
 #include <mutex>
+#include <chrono>
 #include <thread>
 
 // The 1.5.2 port has the compiled 1.5 cell table; 1.2.5 does not.
@@ -209,6 +210,31 @@ JavaNetwork::HttpStreamOptions apiOptions(const std::atomic<bool> *cancel)
     return o;
 }
 
+// texturepacks\.modrinth-<version>.json, written on the PC by the same script: the usable
+// packs already in Modrinth's own search format. WHY: each search page is a new HTTPS
+// connection of 5-10 s on the Xbox, so listing them online took minutes (28-12 console log).
+bool readPcList(TexDl::SearchPage &page)
+{
+    FILE *f = std::fopen(PlatformStorage::join(packDir(), std::string(".modrinth-") + kGameVersion + ".json").c_str(), "rb");
+    if (f == nullptr)
+        return false;
+    std::vector<char> text;
+    std::fseek(f, 0, SEEK_END);
+    const long size = std::ftell(f);
+    std::fseek(f, 0, SEEK_SET);
+    bool ok = size > 0 && static_cast<std::size_t>(size) <= kMaxJsonBytes;
+    if (ok)
+    {
+        text.resize(static_cast<std::size_t>(size));
+        ok = std::fread(text.data(), 1, text.size(), f) == text.size();
+    }
+    std::fclose(f);
+    if (ok && TexDl::parseSearch(text.data(), text.size(), page) && !page.hits.empty())
+        return true;
+    page = TexDl::SearchPage();
+    return false;
+}
+
 std::string readGameResource(const char *path)
 {
     std::unique_ptr<std::istream> in = GameResources::open(path);
@@ -253,6 +279,9 @@ struct GuiTexturePackDownload::PageJob
     int verifyTotal = 0;
     TexDl::SearchPage page;
     std::vector<Icon> iconsOut;
+    // PC list: only the icons of the page on screen are fetched. Hundreds of packs at one
+    // HTTPS connection each would keep the network busy for as long as the screen is open.
+    std::vector<std::pair<std::string, std::string>> iconsWanted; // guarded by mtx
 };
 
 struct GuiTexturePackDownload::VersionJob
@@ -618,7 +647,9 @@ void GuiTexturePackDownload::requestPage()
         // User 14-12: the search "takes longer" in 1.2.5 (the log showed ~30 s before the result).
         // Time each attempt to tell a slow TLS handshake from a first attempt that timed out.
         const int64_t searchStartMs = System::currentTimeMillis();
-        JavaNetwork::HttpResult result =
+        TexDl::SearchPage page;
+        const bool usePcList = job->fetchAll && readPcList(page);
+        JavaNetwork::HttpResult result = usePcList ? JavaNetwork::HttpResult::Ok :
             JavaNetwork::httpGetToMemory(job->url, body, kMaxJsonBytes, &status, apiOptions(&job->cancel));
         MC_LOG_INFO("texdl", "search attempt 1 -> %d (http %d) %ld bytes in %ld ms\n", static_cast<int>(result), status,
             static_cast<long>(body.size()), static_cast<long>(System::currentTimeMillis() - searchStartMs));
@@ -630,11 +661,10 @@ void GuiTexturePackDownload::requestPage()
             MC_LOG_INFO("texdl", "search attempt 2 -> %d (http %d) in %ld ms\n", static_cast<int>(result), status,
                 static_cast<long>(System::currentTimeMillis() - retryStartMs));
         }
-        TexDl::SearchPage page;
-        bool parsed = result == JavaNetwork::HttpResult::Ok &&
-            TexDl::parseSearch(reinterpret_cast<const char *>(body.data()), body.size(), page);
+        bool parsed = usePcList || (result == JavaNetwork::HttpResult::Ok &&
+            TexDl::parseSearch(reinterpret_cast<const char *>(body.data()), body.size(), page));
         std::vector<unsigned char>().swap(body);
-        if (job->fetchAll && parsed)
+        if (job->fetchAll && parsed && !usePcList)
         {
             // Old-format packs only; the rest of the pages one after another.
             std::vector<TexDl::SearchHit> kept;
@@ -673,7 +703,7 @@ void GuiTexturePackDownload::requestPage()
             job->result = result;
             job->parsed = parsed;
             for (const TexDl::SearchHit &h : page.hits)
-                if (std::find(job->cachedIcons.begin(), job->cachedIcons.end(), h.projectId) == job->cachedIcons.end())
+                if (!usePcList && std::find(job->cachedIcons.begin(), job->cachedIcons.end(), h.projectId) == job->cachedIcons.end())
                     wanted.emplace_back(h.projectId, h.iconUrl);
             job->page = std::move(page);
             job->verifyTotal = static_cast<int>(candidates.size());
@@ -681,10 +711,34 @@ void GuiTexturePackDownload::requestPage()
         job->pageDone.store(true);
 
         // Icons of this page, one at a time; the newest page wins (cancel).
-        for (const auto &w : wanted)
+        // With the PC list the screen asks for them page by page (showLocalPage).
+        for (std::size_t next = 0;;)
         {
             if (job->cancel.load())
                 return;
+            std::pair<std::string, std::string> w;
+            if (usePcList)
+            {
+                {
+                    std::lock_guard<std::mutex> lock(job->mtx);
+                    if (!job->iconsWanted.empty())
+                    {
+                        w = job->iconsWanted.front();
+                        job->iconsWanted.erase(job->iconsWanted.begin());
+                    }
+                }
+                if (w.first.empty())
+                {
+                    std::this_thread::sleep_for(std::chrono::milliseconds(100));
+                    continue;
+                }
+            }
+            else
+            {
+                if (next >= wanted.size())
+                    break;
+                w = wanted[next++];
+            }
             PageJob::Icon icon;
             icon.projectId = w.first;
             if (!w.second.empty() && !loadCachedIcon(w.first, icon.rgba))
@@ -900,6 +954,7 @@ void GuiTexturePackDownload::pollJobs()
                 {
                     localPages = true;
                     showLocalPage();
+                    requestLocalIcons(); // mtx is held here
                 }
                 if (hits.empty())
                     pageError = es ? "No hay packs aqu\xC3\xAD." : "No packs here.";
@@ -1157,9 +1212,25 @@ void GuiTexturePackDownload::changePage(int delta)
     page = next;
     play("random.click");
     if (localPages)
+    {
         showLocalPage();
+        if (pageJob != nullptr)
+        {
+            std::lock_guard<std::mutex> lock(pageJob->mtx);
+            requestLocalIcons();
+        }
+    }
     else
         requestPage();
+}
+
+// Call with pageJob->mtx held. Only read by the worker when it runs from the PC list.
+void GuiTexturePackDownload::requestLocalIcons()
+{
+    pageJob->iconsWanted.clear();
+    for (const auto &hit : hits)
+        if (iconFor(hit->raw.projectId) < 0)
+            pageJob->iconsWanted.emplace_back(hit->raw.projectId, hit->raw.iconUrl);
 }
 
 void GuiTexturePackDownload::showLocalPage()

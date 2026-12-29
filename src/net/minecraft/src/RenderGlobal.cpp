@@ -3851,6 +3851,25 @@ void RenderGlobal::playAuxSFX(EntityPlayer *entityplayer, int_t i, int_t j, int_
 	case 1008:
 		worldObj->playSoundEffect((double)j + 0.5, (double)k + 0.5, (double)l + 0.5, "mob.ghast.fireball", 10.0f, random.nextFloatDifference() * 0.2f + 1.0f);
 		break;
+	case 1503:
+		worldObj->playSoundEffect((double)j + 0.5, (double)k + 0.5, (double)l + 0.5, "portal.eyeplace", 1.0f, 1.0f);
+		break;
+	case 1038:
+	{
+		// The End portal opening is heard by everyone: from that direction, 2 blocks away.
+		EntityLiving *viewer = mc->renderViewEntity;
+		if (viewer != nullptr)
+		{
+			const double dx = (double)j - viewer->posX;
+			const double dy = (double)k - viewer->posY;
+			const double dz = (double)l - viewer->posZ;
+			const double dist = MathHelper::sqrt_double(dx * dx + dy * dy + dz * dz);
+			const double pull = dist > 0.0 ? 2.0 / dist : 0.0;
+			worldObj->playSoundEffect(viewer->posX + dx * pull, viewer->posY + dy * pull, viewer->posZ + dz * pull,
+				"portal.endportal", 1.0f, 1.0f);
+		}
+		break;
+	}
 	case 1010:
 		worldObj->playSoundEffect((double)j + 0.5, (double)k + 0.5, (double)l + 0.5, "mob.zombie.wood", 2.0f, random.nextFloatDifference() * 0.2f + 1.0f);
 		break;
