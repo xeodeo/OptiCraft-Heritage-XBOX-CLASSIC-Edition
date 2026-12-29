@@ -4497,3 +4497,5 @@
 /c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/260-capturas/r1/log.txt
 /c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/260-capturas/r1/paso4-sh1-old1.png
 /c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/260-capturas/r1/paso5-sh1-old0.png
+/c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/261-salir/mundo.txt
+/c/Users/xeodeo/Desktop/Minecraft en xboox clasico/contexto-respaldo/buzon-xbox/262-packs-portal/log.txt

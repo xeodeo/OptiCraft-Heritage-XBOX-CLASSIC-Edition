@@ -1,8 +1,13 @@
-# ARRANQUE OptiCraft (generado 28-12-2026 18:14 por scripts-claude/contexto_arranque.py)
+# ARRANQUE OptiCraft (generado 28-12-2026 20:01 por scripts-claude/contexto_arranque.py)
 
 Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `opticraft` si vas a tocar código. Al cambiar de tarea o antes de cerrar, ACTUALIZA buzon-xbox/AHORA.md (3-8 líneas).
 
-## AHORA (a mano, 28-12 17:18)
+## AHORA (a mano, 28-12 20:00)
+- 28-12 19:45 1.7.10 514a4117: salir arreglado (9c9f3a12, xemu: sin arreglo se cae, con arreglo no, tambien tras un mundo; falta tras un servidor) y niebla del End mas lejos (solo 1.7.10; si gusta, a las otras 3). En lanzador y GitHub; publica rehecha y release remontada (189 entradas, 0 fallos). FALTA subirla a la Xbox: `sh subir1710.sh xbe` cuando este en su menu. OCPROTO a otras versiones: llevar SIEMPRE holdForExit.
+- 28-12 19:50 FALLO visto por el usuario: la 1.7.10 (8cb2c6df, y ya antes: a40d3965) se cae al SALIR del menu. exit() llama al destructor de g_horseKinds (ProtocolTranslator340Packets), que vive en la seccion OCPROTO ya soltada. Arreglo sin commit en wt-1710: NetCodeSection::holdForExit(); prueba cola-salir1710.sh (261-salir). Solo 1.7.10 (las otras no tienen OCPROTO). NO PUBLICAR la release hasta rehacer la 1.7.10.
+- 28-12 19:29 SUBIDAS a la Xbox las 4 de prueba con log (16 XBE OK): 1.7.10 8cb2c6df, 1.2.5 3808cf25, 1.5.2 c169baf4, 1.6.4 8982f593. El usuario prueba; mirar fps del End 1.7.10 en netlog (antes 26-57, dragon 31-64 ms). El lanzador nuevo NO esta en la consola.
+- 28-12 18:25 RELEASE MONTADA en Desktop/release nueva: OptiCraft (publicas 1.2.5 3808cf25, 1.5.2 c169baf4, 1.6.4 8982f593, 1.7.10 8cb2c6df + lanzador 1efcb453, paks MD5 = lanzador) y para-github/subir (manifest, etiqueta 'ultima'). La sube EL USUARIO, mejor tras probar. End de mem-1710 comprobado: terreno 0 distintos, los pinchos cambian tambien entre pasadas de la misma build. Las 4 de prueba (con log) en el lanzador y GitHub; subir-cola espera a la Xbox (sin red a las 18:14). La cola anterior la paro Claude Code por poca RAM del PC.
+- 28-12 17:20 Sol cortado y cunas oscuras del End REPRODUCIDOS en xemu y arreglados (260-capturas). Commits: 1.7.10 8cb2c6df, 1.6.4 8982f593, 1.5.2 c169baf4, 1.2.5 3808cf25 (dragon, cielo del End; 1.2.5 +5 arreglos de la 1.5.2). cola-260 + cola-final260.sh: compilan con log, copian al lanzador, push, suben a la Xbox (si estan las 4) y rehacen las 4 publicas. Pendiente en 1.2.5: columnas aparcadas en servidores. Sin explicar: mancha oscura de la foto del sol.
 - 28-12 17:03 USUARIO: en la 1.7.10 el End baja de fps y tiene niebla rara, y el sol (shader) sale con borde recto. Causa del dragon: el arreglo 96297410 solo estaba en la 1.2.5. Auditoria en 260. Cambios SIN commit en wt-1710, wt-164, wt-xbox-igualada y wt-opti30 (parche 260-fix1710.patch); prueba cola-end1710.sh en xemu. Las 4 publicas ya compiladas hay que REHACERLAS con esto.
 - 28-12 16:49 Publicas de las 4 compiladas (FIN 16:49). Usuario vio 'menu songs=0' en el log: es antes de escanear (luego music=12). Portado el salto de falorito.ogg (Opus) a 1.6.4 b418c444, 1.5.2 f742de05, 1.2.5 23406328; cola-publicas3.sh recompila esas 3. Sin push todavia. Menu de la 1.7.10: sin canciones propias (menu=0), solo suena la del arranque.
 - 28-12 16:47 SUBIDAS a la Xbox a las 16:42 (12 XBE + 4 de la 1.2.5, OK, con log): 1.2.5 cb17cacc, 1.7.10 1c10137f, 1.6.4 0183c226, 1.5.2 0829da7e; no llevan cofres ni red nativa. Publicas compiladas: 1.7.10 de6db9ed, 1.6.4 90c312ca, 1.5.2 d5941f1e; falta 1.2.5. HTML: tarjetas pasadas a por_probar y 13 con estado mal escrito corregidas (solo valen probado, por_probar, en_marcha, falta, fallo, aparcado).
@@ -37,13 +42,8 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 - 27-12 00:24 USUARIO: el cofre doble debe quedar bien. mem-1710 punto 2 ampliado (adjacentChest + tile entity del mapa, prueba con objetos en las dos mitades). Fortaleza del Nether (246): falta que el usuario la vea en la 1.6.4 nueva.
 - 27-12 00:19 mem-1710: IntCache+World compila exp en igualada-mem f8a77f60 y opti30-mem 2ce624fe (push), SIN huellas ni xemu. Encargo: 1) 1.6.4 XBE limpio 8035dac1 + semilla 12345 + exp/normal, 2) tile entities, 3) gentest y huellas 1.5.2/1.2.5 + normal, 4) memoria en viajes largos.
 - 27-12 00:08 mem-1710 generacion 1.6.4 (250): diff entero y huellas REVISADOS por mi (960 normal + 108 Nether, 0 distintos; End solo pinchos). NO juntado: los XBE probados decian 89497a29+ (arbol sin commit, 23:00) y no 8035dac1; falta 1 semilla con el XBE limpio y compilar exp+normal. Zip de prueba 1.7.10 bb4bca65 en el Escritorio para un tester.
-- 27-12 RAMAS: borradas 77 de GitHub ya incluidas en las 4 buenas (253-RAMAS-BORRADAS-27-12.md, copia en refs/archivo). respaldo-datos NO se toca (usuario). README de main y RESTAURAR.md al dia.
-- 27-12 Respaldo privado: respaldo-privado.sh + subir-respaldo-privado.sh en marcha hacia Desktop/RESPALDO-OPTICRAFT; espera a que el usuario cree el repo PRIVADO xeodeo/OptiCraft-respaldo-privado. Al publico no se sube.
-- 27-12 00:14 Script publico scripts/build_base_data.py (base 1.2.5 desde jar+launcher) + resources/base_extras (solo arte nuestro) en las 4 ramas, push hecho (49fb1ef1, 8ce25023, c42b2f70, 76a0958c). Cadena de datos 1.2.5->1.7.10 comparada: igual a la nuestra menos LCE/ctm/sound1165. No probado en consola.
-- 27-12 00:14 USUARIO va a FORMATEAR: scripts-claude/respaldo-privado.sh hace los 7z con clave (paks, datos, iconos, XDK, PS2, codigo sin subir). Ensayo en Desktop/RESPALDO-ENSAYO (clave temporal, borrar). Falta: contrasena del usuario y repo PRIVADO; repetirlo justo antes de formatear.
-- 26-12 23:59 REPOS.md nuevo: lista unica de todos los repos (Wii U = LCEReborn). OptiJuegos en GitHub responde 451.
 
-## Chat anterior (28-12 17:17): últimos pedidos del usuario
+## Chat anterior (28-12 19:17): últimos pedidos del usuario
 - hola continuando con lo anterio no leas loos chat viejos buegan, necesito esto y un .rar o .zip con los que ya tengo para subirlos a github con los archivos necesarios de todo loo que se usa para compialr es que voy a fo
 - el rar oo zip debe llevar loos .pak de trodsa las cetriosnes que tenemos icones eect
 - no la borres prnese que no estaba el rar subido pero si quiero la 123 ootra vezs no la borres y sibe y de paso anlzia que ramas ya no se unas y borralas o algo
@@ -54,30 +54,30 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 Los archivos de la 1.7.10 son de Mojang, así que tampoco los subo al repo público. Pero quizá no haga falta: compruebo si se pueden rehacer idénticos con lo que ya tienes en GitHub más el jar oficial.
 
 ## Encargos recientes (agy)
-- 255-INFORME-render-oldgencraft.md: informe entregado (¿revisado por Claude?)
 - 257-INFORME-lanzador.md: informe entregado (¿revisado por Claude?)
 - 258-INFORME-sodium-nvidium.md: informe entregado (¿revisado por Claude?)
 - 259-INFORME-portal-congela.md: informe entregado (¿revisado por Claude?)
+- 262-ENCARGO-terreno-lejano.md: informe entregado (¿revisado por Claude?)
 
-## Tareas abiertas más recientes (153 abiertas; detalle en buzon-xbox/estado/)
+## Tareas abiertas más recientes (158 abiertas; detalle en buzon-xbox/estado/)
+- [en_marcha] 1.7.10: Ver más lejos: 2 chunks completos y hasta 4 simplificados
+- [por_probar] 1.7.10: Niebla del End como la 1.2.5
+- [por_probar] 1.7.10: Texture packs: buscaba los de otra versión y tardaba mucho
+- [por_probar] ambas: Portal del End: sonido al poner los ojos y al abrirse
+- [por_probar] 1.7.10: 1.7.10: se cerraba con error al salir del juego
+- [por_probar] 1.7.10: 1.7.10: brillo del sol del shader sin borde recto
+- [por_probar] ambas: End: el dragón sin tirones y el cielo sin cuñas oscuras
+- [por_probar] 1.2.5: 1.2.5: cinco arreglos que ya tenían las otras
 - [falta] 1.2.5: 1.2.5: menos memoria en servidores
-- [en_marcha] 1.2.5: 1.2.5: cinco arreglos que ya tenían las otras
-- [en_marcha] ambas: End: el dragón sin tirones y el cielo sin cuñas oscuras
-- [en_marcha] 1.7.10: 1.7.10: brillo del sol del shader sin borde recto
 - [por_probar] todas: Música: una de cada 13 canciones era silencio
 - [por_probar] 1.5.2: Server 1.12.2: abrir tolvas, mesa de encantar, soporte de pociones, faro y yunque (1.5.2)
 - [por_probar] PS2: PS2: fondo del menú con las panorámicas de Wii U (castillo y templos)
-- [por_probar] PS2: PS2: skins descargadas no se usan ni se guardan (van a la memory card)
-- [por_probar] PS2: PS2: Multijugador se congela al refrescar con un server apagado
-- [por_probar] PS2: PS2: con Bloques 26.3 parpadea/desaparece el pasto del mundo
-- [por_probar] PS2: PS2: login con cuenta Microsoft y cifrado 1.12.2 (servers premium)
-- [por_probar] 1.5.2: PS2 consola real: se cuelga al volver del menu de pausa (un jugador)
 
 ## Entorno ahora
-- BUILD.lock: libre
+- BUILD.lock: PUESTO (publicas 1.7.10 20:00)
 - USB PS2: no conectada
 - Escuchador log UDP 9999: abierto
-- Buzón, lo último tocado: ESTADO-OPTICRAFT.html (28-12 17:18), estado (28-12 17:18), AHORA.md (28-12 17:18), 260-capturas (28-12 17:18), 260-AUDITORIA-arreglos-perdidos-28-12.md (28-12 17:03), 260-fix1710.patch (28-12 17:01)
+- Buzón, lo último tocado: 262-datos (28-12 20:01), ESTADO-OPTICRAFT.html (28-12 20:00), PLATAFORMAS-QUE-HACER.md (28-12 20:00), estado (28-12 20:00), AHORA.md (28-12 20:00), BUILD.lock (28-12 20:00)
 
 ## Ramas y árboles
 - PS2 1.5.2 (port152-ps2) `wt-152-ps2` rama `port152-erluza-0612`, 2 ficheros SIN COMMIT
@@ -89,9 +89,9 @@ Los archivos de la 1.7.10 son de Mojang, así que tampoco los subo al repo públ
     3e7fcd6c 04-12 10:31 Server list: store the latency of the old 0xFE ping (signal bars for 1.2.5-1.5.2 servers)
     eccd52fd 03-12 11:51 Create world: don't reopen the name keyboard when coming back from Game Options
 - Xbox 1.2.5 (opti30-erluza) `wt-opti30` rama `opti30-erluza`
+    51b4fa8b 28-12 19:58 Pack list: use this branch's own pack folder constant
+    2d8a48e3 28-12 19:53 End portal sounds and pack list from a PC file (same as port1710 ce2c7748)
     3808cf25 28-12 17:11 Xbox: End sky cube inside the far plane
-    aeff2169 28-12 17:11 Xbox 1.2.5: bring over five fixes of 1.5.2
-    23406328 28-12 16:49 Xbox music: skip songs that are not Vorbis (one in 13 was silence)
 - ELF de prueba USB `wt-ps2-usb` rama `HEAD`, 16 ficheros SIN COMMIT
     87374100 03-12 15:04 ps2: enable Modrinth texture pack downloader and skin HTTPS TLS cleanup
     a76749ad 03-12 14:59 net: share ConsoleHttp across Xbox/PS2 and enable PS2 DNS + HTTPS

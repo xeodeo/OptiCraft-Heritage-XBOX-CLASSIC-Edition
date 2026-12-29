@@ -270,3 +270,5 @@ Hecho en Xbox: 1.6.4 598c3d9b (port164), 1.5.2 8075d652 (xbox-igualada-0612), 1.
 - 28-12 (260) Cielo del End dentro del plano lejano (cubo de 60): las 4 de Xbox. PS2: MIRAR su plano lejano.
 - 28-12 (260) 1.2.5 recibe 5 arreglos de la 1.5.2 (aeff2169): sonido con poca memoria, lava, ticks compactos, lava sin cargar el chunk vecino, reaparecer en servidor. FALTA en 1.2.5: columnas lejanas comprimidas en servidores (5e19ff79 + 93c34173, chocan).
 - 28-12 (260) Solo 1.7.10, portar tras la release: shader, autoguardado repartido 0823b4b2, guardar en pausa 8d915aef, decoración de una en una 53f2d9e1, OCPROTO a40d3965. Solo 1.6.4 y 1.7.10: barco moderno, 806998bf, generación rápida.
+- 28-12 (262) Sonidos del portal del End (1503, 1038) y lista de packs del PC: 1.7.10 ce2c7748, 1.6.4 d756087e, 1.5.2 de04a31a, 1.2.5 51b4fa8b. PS2 1.5.2: FALTA (sonidos en .adp). Límite de packs hasta 1.8.9 solo en 1.6.4 y 1.7.10.
+- 28-12 (262) port1710-vis juntado en 1.7.10; pasar a las otras si va bien en consola.
