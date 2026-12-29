@@ -15,6 +15,11 @@ it writes the line "# opticraft-index complete", which the game's line reader
 ignores; when present, the game asks Modrinth only for the packs marked 1 (a
 few requests) instead of searching and checking everything.
 
+It also writes .modrinth-<version>.json: the usable packs themselves (title,
+author, icon url...) as one Modrinth search answer. The game lists that file
+without a single search request (user 28-12: 1.7.10 took minutes, one new
+HTTPS connection of 5-10 s per page of the search).
+
 Only the public Modrinth API, with a generic User-Agent and nothing personal.
 
 Usage:
@@ -35,7 +40,7 @@ API = "https://api.modrinth.com/v2"
 USER_AGENT = "OptiCraft-pack-index"
 # Same as TexDl::kNewestOldFormat in TexDlJson.h (newest version whose packs
 # the converter takes). Keep both in step.
-NEWEST_OLD_FORMAT = (1, 7, 10)
+NEWEST_OLD_FORMAT = (1, 8, 9)
 HEADER = "# opticraft-index complete"
 DEFAULT_OUT = Path(r"C:/Users/xeodeo/Downloads/ClassicXboxLoader/downloads/OptiCraft_extracted/OptiCraft/1.6.4/texturepacks")
 
@@ -202,6 +207,21 @@ def main() -> int:
     lines += [f"{pid} {1 if ok else 0}" for pid, ok in results.items() if ok is not None]
     path.write_bytes(("\n".join(lines) + "\n").encode("ascii"))
     good = sum(1 for ok in results.values() if ok)
+    if not failed:
+        usable, seen = [], set()
+        for h in hits:  # already sorted by downloads
+            pid = h.get("project_id")
+            if not pid or not results.get(pid) or pid in seen:
+                continue
+            seen.add(pid)
+            usable.append({"project_id": pid, "slug": h.get("slug") or "", "title": h.get("title") or "",
+                           "author": h.get("author") or "", "description": (h.get("description") or "")[:200],
+                           "icon_url": h.get("icon_url") or "", "downloads": h.get("downloads") or 0,
+                           "follows": h.get("follows") or 0})
+        doc = {"hits": usable, "offset": 0, "total_hits": len(usable)}
+        jpath = args.out / f".modrinth-{args.version}.json"
+        jpath.write_bytes(json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8"))
+        print(f"{jpath}: {len(usable)} packs, {jpath.stat().st_size} bytes")
     print(f"{path}: {len(lines)} lines, {good} usable, {len(failed)} without answer"
           + ("" if failed else " (complete)"))
     return 0 if not failed else 1

@@ -14,9 +14,11 @@ namespace TexDl
 // on the 1.6.4 build every 1.6 pack was thrown out as multi-version (user 15-12:
 // "no carga los packs"). 1.6.x and 1.7.x packs are pack_format 1 with the
 // assets/minecraft/textures/{blocks,items} layout TexDlConvert reads, and Java
-// 1.6.4 itself loads them, so the 1.6.4 build takes up to 1.7.10 (buzon 203).
+// 1.6.4 itself loads them (buzon 203). pack_format 1 runs from 1.6.1 to 1.8.9,
+// and most packs publish one zip for that whole range ("1.6.1 - 1.8.9", Bare
+// Bones for one): a 1.7.10 limit hid nearly all of them (user 28-12: 4 found).
 // scripts/port164/hacer_cache_modrinth.py uses the same limit.
-constexpr int kNewestOldFormat[3] = {1, 7, 10};
+constexpr int kNewestOldFormat[3] = {1, 8, 9};
 inline bool newerThanOldFormat(const int parts[3])
 {
     for (int i = 0; i < 3; ++i)

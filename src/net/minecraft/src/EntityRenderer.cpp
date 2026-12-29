@@ -464,12 +464,15 @@ void EntityRenderer::updateLightmap()
 
     const float daylight = world->func_35464_b(1.0f);
 #if PLATFORM_XBOX
-    const bool shaderLight = mc->gameSettings->shaders;
+    // Never in the End: its purple light under the grey fog, darkened again by the dragon's
+    // boss tint, read as a strange fog (user 28-12: "como la niebla que tenia la 1.2.5").
+    // Java's own fixed End light below replaces both, exactly as on 1.2.5.
+    const bool shaderLight = mc->gameSettings->shaders && world->worldProvider->worldType != 1;
     ShaderLight::Table shaderTable;
     if (shaderLight)
         ShaderLight::build(shaderTable, world->worldProvider->lightBrightnessTable, daylight,
                            world->getCelestialAngle(1.0f), world->getRainStrength(1.0f), torchFlickerX,
-                           !world->worldProvider->hasNoSky, world->worldProvider->worldType == 1,
+                           !world->worldProvider->hasNoSky,
                            world->field_27172_i > 0);
 #endif
     for (int_t i = 0; i < 256; ++i)
@@ -501,11 +504,7 @@ void EntityRenderer::updateLightmap()
             blue = blue * (1.0f - bossColorModifier) + blue * 0.6f * bossColorModifier;
         }
 
-#if PLATFORM_XBOX
-        if (world->worldProvider->worldType == 1 && !shaderLight)
-#else
         if (world->worldProvider->worldType == 1)
-#endif
         {
             red = 0.22f + block * 0.75f;
             green = 0.28f + greenBlock * 0.75f;
@@ -3674,11 +3673,7 @@ void EntityRenderer::setupFog(int fogMode, float partialTicks)
                 fogEnd = effectiveFar;
                 const float fogStartOpt = Config::getFogStart();
                 const float minClear = 12.0f * (fogStartOpt / 0.8f);
-                // The End a bit clearer than the Nether (user 28-12): the fog starts at 0.56
-                // of the distance instead of 0.36. It still ends at the last chunk, so the
-                // edge of the loaded island stays hidden.
-                const float startScale = mc->theWorld->worldProvider->worldType == 1 ? 0.7f : 0.45f;
-                const float scaledStart = fogEnd * (startScale * fogStartOpt);
+                const float scaledStart = fogEnd * (0.45f * fogStartOpt);
                 fogStart = std::max(minClear, scaledStart);
                 if (fogStart > fogEnd * 0.65f)
                     fogStart = fogEnd * 0.65f;

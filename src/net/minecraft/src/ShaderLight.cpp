@@ -17,8 +17,6 @@ const float kNight[3] = {0.13f, 0.19f, 0.36f};
 const float kRain[3] = {0.62f, 0.68f, 0.76f};
 const float kTorch[3] = {1.15f, 0.66f, 0.32f};
 const float kFloor[3] = {0.035f, 0.038f, 0.050f};
-// Java gives the End a fixed green-grey ambient; a purple one here, about as bright.
-const float kEnd[3] = {0.24f, 0.20f, 0.30f};
 
 // Straight up to the knee, then bends; the caller clamps at 1. Bending towards 1 itself left full
 // sun at 0.87, darker and greyer than without the option.
@@ -34,7 +32,7 @@ float shoulder(float x)
 } // namespace
 
 void ShaderLight::build(Table &table, const float *brightness, float daylight, float celestialAngle,
-                        float rain, float torchFlicker, bool hasSky, bool isEnd, bool lightning)
+                        float rain, float torchFlicker, bool hasSky, bool lightning)
 {
     const float sunHeight = std::cos(celestialAngle * 6.2831853f);
     const float day = std::max(0.0f, std::min(1.0f, (daylight - 0.2f) / 0.8f));
@@ -67,12 +65,12 @@ void ShaderLight::build(Table &table, const float *brightness, float daylight, f
             table.torch[level][c] = torch * kTorch[c];
         }
     }
-    // Nether and End have no sky light: their brightness table carries Java's ambient light, kept
+    // The Nether has no sky light (the End never comes here): its brightness table carries Java's ambient light, kept
     // so they do not turn darker than without the option.
     if (!hasSky)
         for (int_t level = 0; level < 16; ++level)
             for (int_t c = 0; c < 3; ++c)
-                table.sky[level][c] = isEnd ? kEnd[c] : brightness[0];
+                table.sky[level][c] = brightness[0];
 }
 
 void ShaderLight::combine(const Table &table, int_t skyLevel, int_t torchLevel, float &red, float &green, float &blue)

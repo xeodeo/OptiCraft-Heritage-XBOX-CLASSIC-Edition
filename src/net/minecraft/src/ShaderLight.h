@@ -20,7 +20,7 @@ struct Table
 
 // daylight: World::func_35464_b (0.2 night .. 1 noon). celestialAngle: 0 noon, 0.5 midnight.
 void build(Table &table, const float *brightness, float daylight, float celestialAngle, float rain,
-           float torchFlicker, bool hasSky, bool isEnd, bool lightning);
+           float torchFlicker, bool hasSky, bool lightning);
 void combine(const Table &table, int_t skyLevel, int_t torchLevel, float &red, float &green, float &blue);
 
 } // namespace ShaderLight
