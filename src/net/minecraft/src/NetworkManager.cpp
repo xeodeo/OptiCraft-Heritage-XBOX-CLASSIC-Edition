@@ -19,6 +19,8 @@
 
 #include "CryptoStreamBuf189.h"
 #include "EncryptionAdapter_189.h"
+#include "GuiDownloadTerrain.h"
+#include "Minecraft.h"
 #include "NetHandler.h"
 #include "Packet.h"
 #include "ProtocolTranslator340IO.h"
@@ -736,8 +738,32 @@ void NetworkManager::processReadPackets()
 	// Limit packet dispatch work per game tick on PS2. A large burst remains
 	// queued for subsequent ticks instead of monopolizing the EE and causing a
 	// visible frame hitch.
+#if PLATFORM_XBOX
+	// 1000 packets with no time limit put a whole burst of the server in one frame: 239 hitches of
+	// about 44 ms on a 1.14.4 server (console, 29-12-2026). The rest waits for the next tick, in
+	// order. The limit grows with the backlog so the queue always drains, and there is none while
+	// the terrain screen is up, where nobody sees the hitch.
+	std::size_t backlogBytes, backlogCount;
+	{
+		std::lock_guard<PlatformMutex> guard(readQueueLock);
+		backlogBytes = readQueueByteLength;
+		backlogCount = readPackets.size();
+	}
+	const Minecraft *const mc = Minecraft::getMinecraft();
+	const bool unlimited = terminating || mc == nullptr || mc->thePlayer == nullptr ||
+		dynamic_cast<GuiDownloadTerrain *>(mc->currentScreen) != nullptr;
+	const std::uint64_t budgetUs = backlogBytes > 512u * 1024u || backlogCount > 600 ? 40000u
+		: backlogBytes > 192u * 1024u || backlogCount > 250 ? 20000u : 8000u;
+	const std::uint64_t readStartUs = PlatformCompat::getMonotonicMicros();
+	std::uint64_t lastUs = readStartUs, slowestUs = 0;
+	int slowestId = -1, handled = 0;
+#endif
 	for (int_t i = MAX_PACKETS_PER_TICK; i-- > 0;)
 	{
+#if PLATFORM_XBOX
+		if (!unlimited && handled > 0 && lastUs - readStartUs >= budgetUs)
+			break;
+#endif
 		std::unique_ptr<Packet> packet;
 		{
 			std::lock_guard<PlatformMutex> guard(readQueueLock);
@@ -762,6 +788,16 @@ void NetworkManager::processReadPackets()
 						static_cast<long long>(System::currentTimeMillis() - packet->creationTimeMillis));
 #endif
 				packet->processPacket(*netHandler);
+#if PLATFORM_XBOX
+				const std::uint64_t nowUs = PlatformCompat::getMonotonicMicros();
+				if (nowUs - lastUs > slowestUs)
+				{
+					slowestUs = nowUs - lastUs;
+					slowestId = packet->getPacketId();
+				}
+				lastUs = nowUs;
+				++handled;
+#endif
 			}
 			catch (std::exception &exception)
 			{
@@ -782,6 +818,13 @@ void NetworkManager::processReadPackets()
 			}
 		}
 	}
+
+#if PLATFORM_XBOX && MC_LOG_LEVEL > 0
+	if (lastUs - readStartUs > 12000u)
+		MC_LOG_WARN("net.read", "slow read %.1fms: packets=%d slowest id=%d %.1fms | queued before=%u (%uKB) limit=%s\n",
+			(lastUs - readStartUs) / 1000.0, handled, slowestId, slowestUs / 1000.0,
+			(unsigned)backlogCount, (unsigned)(backlogBytes / 1024u), unlimited ? "none" : "on");
+#endif
 
 	wakeThreads();
 
