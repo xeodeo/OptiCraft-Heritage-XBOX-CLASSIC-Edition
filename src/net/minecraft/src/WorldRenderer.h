@@ -109,6 +109,11 @@ public:
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
 	std::uint8_t pcLegacyVisibleFacesFrom(int_t face) const;
 	bool pcLegacyCpuVisible = true;
+	// Bumped by anything outside the section flood that can change its result: a
+	// section moved, created or recycled, or with other faces to see through.
+	// RenderGlobal repeats the flood only when this or the camera section
+	// changes. One counter for all sections, touched by the render thread only.
+	static std::uint32_t pcLegacyVisibilityRevision;
 #endif
 #endif
 #ifdef PS2_PLATFORM

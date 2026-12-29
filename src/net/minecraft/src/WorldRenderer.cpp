@@ -668,6 +668,10 @@ void WorldRenderer::setDontDraw()
 	for (int_t face = 0; face < 6; ++face)
 		pcLegacyPublishedVisibility[face] = 0x3f;
 	pcLegacyCpuVisible = true;
+	// Always, even if the masks were already open: the flag above no longer says
+	// what the last flood said, and the caller usually moves the section next.
+	// The constructor gets here too, through setPosition().
+	++pcLegacyVisibilityRevision;
 #endif
 	removeTileEntityRenderersFromGlobalList();
 #ifdef WII_PLATFORM
@@ -806,6 +810,7 @@ size_t WorldRenderer::releaseXboxPublishedMeshForBudget()
 	for (int_t face = 0; face < 6; ++face)
 		pcLegacyPublishedVisibility[face] = 0x3f;
 	pcLegacyCpuVisible = true;
+	++pcLegacyVisibilityRevision;
 	isVisibleFromPosition = false;
 	isInitialized = false;
 	needsUpdate = true;
