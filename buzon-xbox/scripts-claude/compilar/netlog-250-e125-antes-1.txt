@@ -1,0 +1,1949 @@
+[MC][I][xbox] crash log installed (main thread 12)
+[MC][I][xbox] D: -> \Device\CdRom0 (status 00000000)
+[MC][I][xbox] BUILD 1.2.5 28-12 16:16 af9285e1+
+[MC][I][xbox] writable root T:, debug.log disabled, build Dec 28 2026 12:17:51
+[MC][I][xbox] cpu: cpuid_sse2=0 isa=0->0 sse2_math=0 mxcsr=1f80->1f80
+[MC][I][xbox.selftest] step fpu cw=027f sw=0000
+[MC][I][xbox.selftest] step int ok (42); next %.0f 0.0
+[MC][I][xbox.selftest] step zero ok (0); next controlfp
+[MC][I][xbox.selftest] step controlfp ok (0009001f); next fegetenv
+[MC][I][xbox.selftest] step fegetenv ok; next feholdexcept
+[MC][I][xbox.selftest] step feholdexcept ok; next fesetenv
+[MC][I][xbox.selftest] step fesetenv ok; next log10
+[MC][I][xbox.selftest] step log10 ok (301); next ceil
+[MC][I][xbox.selftest] step ceil ok (1); next %.0f 2.0
+[MC][I][xbox.selftest] step two ok (2); next %.3f 1.5
+[MC][I][xbox.selftest] snprintf(%.3f,1.5) ret=5 chars=49,46,53,48,48
+[MC][I][xbox.selftest] PASS Random(42).nextInt got=-1170105035 expected=-1170105035
+[MC][I][xbox.selftest] PASS Random(42).nextDouble got=0.72756368003286809 expected=0.72756368003286809
+[MC][I][xbox.selftest] PASS Random(0).nextLong got=-4.9627684656763822e+18 expected=-4.9627684656763822e+18
+[MC][I][xbox.selftest] PASS int64 mul got=3.1129510725363425e+18 expected=3.1129510725363425e+18
+[MC][I][xbox.selftest] PASS int64 mask48 got=119305093197809 expected=119305093197809
+[MC][I][xbox.selftest] PASS int64 sar got=-4 expected=-4
+[MC][I][xbox.selftest] PASS floor_double(-1.5) got=-2 expected=-2
+[MC][I][xbox.selftest] PASS floor_double(2.7) got=2 expected=2
+[MC][I][xbox.selftest] PASS (int)-2.7 got=-2 expected=-2
+[MC][I][xbox.selftest] PASS (int)1e10 saturates java-style got=10000000000 expected=10000000000
+[MC][I][xbox.selftest] PASS sqrt(2) got=1.4142135623730951 expected=1.4142135623730951
+[MC][I][xbox.selftest] PASS 1/3*3 got=1 expected=1
+[MC][I][xbox.selftest] PASS sin(0.5) got=0.47942553860420301 expected=0.47942553860420301
+[MC][I][xbox.selftest] PASS atan2(1,0.5) got=1.1071487177940904 expected=1.1071487177940904
+[MC][I][xbox.selftest] PASS MathHelper::sin(1) got=0.84145140647888184 expected=0.8414709848078965
+[MC][I][xbox.selftest] PASS MathHelper::sqrt_double(16) got=4 expected=4
+[MC][I][xbox.selftest] done: 0 failure(s)
+[MC][I][xbox] main() entered
+[MC][I][xbox] initializing display...
+[MC][I][xbox] video: image asks 720p=0, dashboard flags=00000009 -> 640x480
+[MC][I][xbox] CreateDevice hr=00000000 device=0048CCD0 video=00000009
+[MC][I][xbox] display ready
+[MC][I][xbox] handing off to Minecraft::start()
+[MC][I][client.boot] [CLIENT] ctor: static init begin
+[MC][I][assets] [pak] no D:/assets.pak; reading loose files
+[MC][I][recipe] 182 recipes
+[MC][I][game] 27 achievements
+[MC][I][client.boot] [CLIENT] ctor: static init done, allocating subsystems
+[MC][I][client.boot] [CLIENT] ctor: done
+[MC][I][client.boot] [CLIENT] run() begin
+[MC][I][client.boot] [CLIENT] startGame begin
+[MC][D][client.display] Display created 640x480
+[MC][I][client.boot] [CLIENT] getMinecraftDir begin
+[MC][I][client.boot] [CLIENT] getMinecraftDir ready: T:/.minecraft
+[MC][I][client.boot] [CLIENT] SaveConverter begin
+[MC][I][client.boot] [CLIENT] SaveConverter ready
+[MC][I][client.boot] [CLIENT] GameSettings begin
+[MC][D][config] 
+[MC][D][config] OpenGL: Xbox NV2A (Direct3D 8) version 1.1, NVIDIA
+[MC][D][config] OpenGL Fancy fog: Not available (GL_NV_fog_distance)
+[MC][D][config] OpenGL Occlussion culling: Not available (GL_ARB_occlusion_query)
+[MC][I][client.boot] [CLIENT] GameSettings ready
+[MC][D][client.config] renderDistance=2 preload=32 blocks cache=5 unload=6 gen=1/tick mesh=1/5ms loadMin=0ms warmup=0ms
+[MC][I][client.boot] [CLIENT] TexturePackList begin
+[MC][I][client.boot] [CLIENT] TexturePackList ready
+[MC][I][client.boot] [CLIENT] RenderEngine begin
+[MC][I][client.boot] [CLIENT] RenderEngine ready
+[MC][D][memory] startGame RenderEngine   total=65536KB free=50832KB
+[MC][I][client.boot] [CLIENT] FontRenderer begin
+[MC][I][client.boot] [CLIENT] FontRenderer ready
+[MC][I][client.boot] [CLIENT] Colorizers begin
+[MC][D][client.resources] water colormap=65536 (expected 65536)
+[MC][D][client.resources] grass colormap=65536 (expected 65536)
+[MC][D][client.resources] foliage colormap=65536 (expected 65536)
+[MC][I][client.boot] [CLIENT] Colorizers ready
+[MC][D][memory] startGame Colorizers     total=65536KB free=49792KB
+[MC][D][memory] startGame texture preload total=65536KB free=49792KB
+[MC][I][client.boot] [CLIENT] render helpers begin
+[MC][I][client.boot] [CLIENT] render helpers ready
+[MC][I][client.boot] [CLIENT] sound settings begin
+[MC][I][audio] DirectSound ready (16 voices, stream ok, stereo)
+[MC][I][client.boot] [CLIENT] sound settings ready
+[MC][I][client.boot] [CLIENT] startup presentation begin
+[MC][I][xbox.fpu] frame=1 cw=027f sw=0100 tag=ffff double53=1 freeKB=44996
+[MC][I][xbox.tex] id=6 640x480 storage=1024x512 cpuKB=0 totalKB=2048 dynamic=0
+[MC][I][xbox.mem] lists=0 (0KB) vbPools=0 textures=6 (2305KB)
+[MC][D][client.startup] Legacy startup music: D:/data/resources/music/calm3.ogg
+[MC][I][xbox.fpu] frame=301 cw=027f sw=0100 tag=ffff double53=1 freeKB=44728
+[MC][I][xbox.mem] lists=0 (0KB) vbPools=0 textures=6 (2305KB)
+[MC][I][xbox.terrain] per frame: visibility=0.00ms sort=0.00ms select=0.00ms submit=0.00ms
+[MC][I][xbox.mesh] per frame: queue=0 steps=0 (0.00ms) | sections published in 5.0s: 0 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.00ms setTransform=0.00ms textureStage=0.01ms
+[MC][I][xbox.tex] uploads per s=1.4 (partial 0.0) | per frame lock=0.00ms swizzle=0.01ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.00ms) upDraws=1 upVerts=5 viewSets=0
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.00ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=88.2 frame=11.3ms present=16.0ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+[MC][I][xbox.perf] loop per frame: ticks=0.0ms (0.0 tps) lighting=0.0ms render=0.0ms display=0.0ms
+[MC][I][xbox.perf] world per frame: entities=0.0ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.fpu] frame=601 cw=027f sw=0100 tag=ffff double53=1 freeKB=44728
+[MC][I][xbox.mem] lists=0 (0KB) vbPools=0 textures=6 (2305KB)
+[MC][I][client.boot] [CLIENT] startup presentation done
+[MC][I][client.boot] [CLIENT] render capabilities ready
+[MC][I][client.boot] [CLIENT] texture FX begin
+[MC][I][client.boot] [CLIENT] texture FX core ready
+[MC][I][client.boot] [CLIENT] texture FX ready
+[MC][D][memory] startGame textureFX      total=65536KB free=46776KB
+[MC][I][client.boot] [CLIENT] RenderGlobal begin
+[MC][I][xbox.render] compact vertex shaders ready/ready
+[MC][I][client.boot] [CLIENT] RenderGlobal ready
+[MC][D][memory] startGame RenderGlobal   total=65536KB free=45664KB
+[MC][D][audio] resource scan: 558 files under D:/data/resources
+[MC][D][client.resources] resource thread start requested
+[MC][I][client.boot] [CLIENT] IngameGUI begin
+[MC][I][client.boot] [CLIENT] IngameGUI ready
+[MC][I][client.boot] [CLIENT] ModManager init begin
+[MC][I][mods] Rei & Xaero Minimap initialized (enabled=0, mem=0 KB)
+[MC][I][mods] ChocoCraft 4.1.5 items, blocks & recipes registered (blocks=210..212, items=2156..2177)
+[MC][I][mods] ModManager initialized with 10 mods.
+[MC][I][client.boot] [CLIENT] ModManager init ready
+[MC][I][client.boot] [CLIENT] displayGuiScreen begin
+[MC][I][gui] screen -> class GuiMainMenu
+[MC][I][client.boot] [CLIENT] startGame end currentScreen=00A472B0
+[MC][D][memory] startGame end            total=65536KB free=45552KB
+[MC][I][xbox.tex] twiddle self-test ok: animated tiles written in place
+[MC][I][xbox.spike] frame=56ms ticks=54.9ms(2) world=25.8ms {dynTex=25.7 mouseOver=0.1 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=1.1ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=140.6{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.spike] frame=53ms ticks=0.1ms(1) world=0.1ms {dynTex=0.1 mouseOver=0.0 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=29.1ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=29.0{bg=0.0 items=0.0 fg=0.0}] display=23.6ms
+[MC][I][xbox.spike] frame=51ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.4ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.3{bg=0.0 items=0.0 fg=0.0}] display=22.1ms
+[MC][I][xbox.spike] frame=54ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.2ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.0{bg=0.0 items=0.0 fg=0.0}] display=25.6ms
+[MC][I][xbox.spike] frame=52ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.8ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.7{bg=0.0 items=0.0 fg=0.0}] display=22.8ms
+[MC][I][xbox.terrain] per frame: visibility=0.00ms sort=0.00ms select=0.00ms submit=0.00ms
+[MC][I][xbox.mesh] per frame: queue=0 steps=0 (0.00ms) | sections published in 5.0s: 0 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.00ms setTransform=0.00ms textureStage=0.02ms
+[MC][I][xbox.tex] uploads per s=2.8 (partial 1.4) | per frame lock=0.00ms swizzle=0.01ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.00ms) upDraws=14 upVerts=382 viewSets=0
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.00ms screen=1.41ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=85.7 frame=11.7ms present=15.0ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+[MC][I][xbox.perf] loop per frame: ticks=0.1ms (9.0 tps) lighting=0.0ms render=1.5ms display=4.2ms
+[MC][I][xbox.perf] world per frame: entities=0.1ms mesh=0.0ms(0) gen=0.0ms(0) pop=0.0ms load=0.0ms save=0.0ms
+[MC][I][xbox.spike] frame=81ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=52.6ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=52.4{bg=0.0 items=0.0 fg=0.0}] display=27.9ms
+[MC][I][xbox.spike] frame=51ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.6ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.5{bg=0.0 items=0.0 fg=0.0}] display=22.4ms
+[MC][I][xbox.spike] frame=51ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=26.3ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=26.1{bg=0.0 items=0.0 fg=0.0}] display=24.7ms
+[MC][I][xbox.fpu] frame=901 cw=027f sw=0100 tag=ffff double53=1 freeKB=41440
+[MC][I][xbox.tex] id=9 1230x216 storage=2048x256 cpuKB=0 totalKB=2048 dynamic=0
+[MC][I][xbox.tex] id=10 995x205 storage=1024x256 cpuKB=0 totalKB=1024 dynamic=0
+[MC][I][xbox.tex] id=11 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=12 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=13 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=14 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.mem] lists=3 (42KB) vbPools=0 textures=11 (4353KB)
+[MC][I][xbox.spike] frame=53ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.8ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.8{bg=0.0 items=0.0 fg=0.0}] display=23.8ms
+[MC][I][xbox.spike] frame=54ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.4ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.3{bg=0.0 items=0.0 fg=0.0}] display=25.3ms
+[MC][I][memory] autogen menu free=41440KB
+[MC][D][worldload] === startWorld begin ===
+[MC][D][memory] worldload begin          total=65536KB free=45388KB
+[MC][D][memory] changeWorld renderGlobal ready total=65536KB free=43340KB
+[MC][D][worldload] changeWorld1              89ms free=43340KB (-2048KB)
+[MC][D][worldload] getSaveLoader             24ms free=43340KB (+0KB)
+[MC][D][worldload]     fields                     0ms free=43172KB (+0KB)
+[MC][D][save] idcounts read begin
+[MC][D][save] idcounts read MISS, 0 bytes
+[MC][D][worldload]     mapStorage                 1ms free=43172KB (+0KB)
+[MC][D][worldload]     loadWorldInfo              0ms free=43172KB (+0KB)
+[MC][D][worldload]     worldProvider              0ms free=43172KB (+0KB)
+[MC][D][worldload]     worldInfo                  1ms free=43172KB (+0KB)
+[MC][D][worldload]     villages                   0ms free=43172KB (+0KB)
+[MC][D][worldload]     registerWorld              2ms free=43172KB (+0KB)
+[MC][D][worldload]       Chunk fill                 0ms free=42944KB (+0KB)
+[MC][D][worldload]     chunkProvider              6ms free=42516KB (-656KB)
+[MC][D][worldload]         findBiomePosition         29ms free=41192KB (-1324KB)
+[MC][D][worldload]             loadChunkFromFile         15ms free=41192KB (+0KB)
+[MC][D][worldload] provideChunk 14,15
+[MC][D][worldload]                 terrain                   14ms free=42060KB (+868KB)
+[MC][D][worldload]                 biomes                     8ms free=42196KB (+136KB)
+[MC][D][worldload]                 caves                      7ms free=42196KB (+0KB)
+[MC][D][worldload]                 ravines                    1ms free=42196KB (+0KB)
+[MC][I][genhash] 14 15 b979d3d9
+[MC][D][worldload]                 structures                20ms free=40676KB (-1520KB)
+[MC][D][worldload]                   Chunk fill                 1ms free=40648KB (-28KB)
+[MC][D][worldload]                 newChunk                   1ms free=40648KB (-28KB)
+[MC][D][worldload]                 biomeArray                 0ms free=40648KB (+0KB)
+[MC][D][worldload]                     columns                    0ms free=40648KB (+0KB)
+[MC][D][worldload]                     markBlocksDirty            0ms free=40648KB (+0KB)
+[MC][D][worldload]                     propagateOcclusion         0ms free=40648KB (+0KB)
+[MC][D][worldload]                   generateSkylightMap        0ms free=40648KB (+0KB)
+[MC][D][worldload]                 generateSkylightMap        1ms free=40648KB (+0KB)
+[MC][D][worldload]               provideChunk              57ms free=40648KB (-544KB)
+[MC][D][worldload]             generate                  58ms free=40648KB (-544KB)
+[MC][D][worldload]           prepareChunk              74ms free=40648KB (-544KB)
+[MC][D][worldload]         canCoordinateBeSpawn      75ms free=40648KB (-544KB)
+[MC][D][worldload]         findTopSpawnBlockY         0ms free=40648KB (+0KB)
+[MC][D][worldload]       generateSpawnPoint       106ms free=40648KB (-1868KB)
+[MC][D][worldload]     initialSpawn             106ms free=40648KB (-1868KB)
+[MC][D][worldload]     initialSkylight            0ms free=40648KB (+0KB)
+[MC][D][worldload]     weather                    0ms free=40648KB (+0KB)
+[MC][D][worldload]   World ctor               119ms free=40648KB (-2524KB)
+[MC][D][worldload] new World                120ms free=40648KB (-2692KB)
+[MC][D][memory] changeWorld pre-preload  total=65536KB free=40640KB
+[MC][D][memory] preloadWorld begin       total=65536KB free=40640KB
+[MC][D][worldload]     loadChunkFromFile          2ms free=40640KB (+0KB)
+[MC][D][worldload] provideChunk 12,13
+[MC][D][worldload]         terrain                    9ms free=40712KB (+72KB)
+[MC][D][worldload]         biomes                    16ms free=40996KB (+284KB)
+[MC][D][worldload]         caves                      2ms free=40996KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40996KB (+0KB)
+[MC][I][genhash] 12 13 58aa11d3
+[MC][D][worldload]         structures                 0ms free=40996KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=40956KB (-40KB)
+[MC][D][worldload]         newChunk                   0ms free=40956KB (-40KB)
+[MC][D][worldload]         biomeArray                 0ms free=40956KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40956KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40956KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40956KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40956KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40956KB (+0KB)
+[MC][D][worldload]       provideChunk              30ms free=40956KB (+316KB)
+[MC][D][worldload]     generate                  31ms free=40956KB (+316KB)
+[MC][D][worldload]   prepareChunk              33ms free=40956KB (+316KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=40956KB (+0KB)
+[MC][D][worldload] provideChunk 12,14
+[MC][D][worldload]         terrain                    9ms free=41028KB (+72KB)
+[MC][D][worldload]         biomes                     4ms free=41320KB (+292KB)
+[MC][D][worldload]         caves                      4ms free=41320KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=41320KB (+0KB)
+[MC][I][genhash] 12 14 9c02a283
+[MC][D][worldload]         structures                 0ms free=41320KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=41264KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=41264KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=41264KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=41264KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=41264KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=41264KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=41264KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=41264KB (+0KB)
+[MC][D][worldload]       provideChunk              20ms free=41264KB (+308KB)
+[MC][D][worldload]     generate                  20ms free=41264KB (+308KB)
+[MC][D][worldload]   prepareChunk              21ms free=41264KB (+308KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=41264KB (+0KB)
+[MC][D][worldload] provideChunk 12,15
+[MC][D][worldload]         terrain                    8ms free=41332KB (+68KB)
+[MC][D][worldload]         biomes                     5ms free=41624KB (+292KB)
+[MC][D][worldload]         caves                      4ms free=41624KB (+0KB)
+[MC][D][worldload]         ravines                    1ms free=41624KB (+0KB)
+[MC][I][genhash] 12 15 5e568cd6
+[MC][D][worldload]         structures                 0ms free=41624KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=41572KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=41572KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=41572KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=41572KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=41572KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=41572KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=41572KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=41572KB (+0KB)
+[MC][D][worldload]       provideChunk              21ms free=41572KB (+308KB)
+[MC][D][worldload]     generate                  21ms free=41572KB (+308KB)
+[MC][D][worldload]   prepareChunk              21ms free=41572KB (+308KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=41572KB (+0KB)
+[MC][D][worldload] provideChunk 12,16
+[MC][D][worldload]         terrain                    9ms free=41644KB (+72KB)
+[MC][D][worldload]         biomes                     5ms free=41932KB (+288KB)
+[MC][D][worldload]         caves                      4ms free=41932KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=41932KB (+0KB)
+[MC][I][genhash] 12 16 7f2148d9
+[MC][D][worldload]         structures                 0ms free=41932KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=41880KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=41880KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=41880KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=41880KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=41880KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=41880KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=41880KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=41880KB (+0KB)
+[MC][D][worldload]       provideChunk              21ms free=41880KB (+308KB)
+[MC][D][worldload]     generate                  22ms free=41880KB (+308KB)
+[MC][D][worldload]   prepareChunk              22ms free=41880KB (+308KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=41880KB (+0KB)
+[MC][D][worldload] provideChunk 12,17
+[MC][D][worldload]         terrain                    9ms free=41804KB (-76KB)
+[MC][D][worldload]         biomes                     7ms free=41876KB (+72KB)
+[MC][D][worldload]         caves                      3ms free=41876KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=41876KB (+0KB)
+[MC][I][genhash] 12 17 03db9664
+[MC][D][worldload]         structures                 0ms free=41876KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=41824KB (-48KB)
+[MC][D][worldload]         newChunk                   0ms free=41824KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=41824KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=41824KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=41824KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=41824KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=41824KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=41824KB (+0KB)
+[MC][D][worldload]       provideChunk              23ms free=41824KB (-56KB)
+[MC][D][worldload]     generate                  23ms free=41824KB (-56KB)
+[MC][D][worldload]   prepareChunk              24ms free=41824KB (-56KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=41824KB (+0KB)
+[MC][D][worldload] provideChunk 13,13
+[MC][D][worldload]         terrain                    9ms free=41748KB (-76KB)
+[MC][D][worldload]         biomes                     6ms free=41820KB (+72KB)
+[MC][D][worldload]         caves                      4ms free=41820KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=41820KB (+0KB)
+[MC][I][genhash] 13 13 fcd11aa3
+[MC][D][worldload]         structures                 0ms free=41820KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=41764KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=41764KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=41764KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=41764KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=41764KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=41764KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=41764KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=41764KB (+0KB)
+[MC][D][worldload]       provideChunk              22ms free=41764KB (-60KB)
+[MC][D][worldload]     generate                  22ms free=41764KB (-60KB)
+[MC][D][worldload]   prepareChunk              22ms free=41764KB (-60KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=41764KB (+0KB)
+[MC][D][worldload] provideChunk 13,14
+[MC][D][worldload]         terrain                   13ms free=41688KB (-76KB)
+[MC][D][worldload]         biomes                     6ms free=41760KB (+72KB)
+[MC][D][worldload]         caves                      4ms free=41760KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=41760KB (+0KB)
+[MC][I][genhash] 13 14 edd299a6
+[MC][D][worldload]         structures                 0ms free=41760KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=41704KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=41704KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=41704KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=41704KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=41704KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=41704KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=41704KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=41704KB (+0KB)
+[MC][D][worldload]       provideChunk              26ms free=41704KB (-60KB)
+[MC][D][worldload]     generate                  55ms free=41568KB (-196KB)
+[MC][D][worldload]   prepareChunk              55ms free=41568KB (-196KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=41568KB (+0KB)
+[MC][D][worldload] provideChunk 13,15
+[MC][D][worldload]         terrain                    9ms free=41492KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=41568KB (+76KB)
+[MC][D][worldload]         caves                      6ms free=41568KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=41568KB (+0KB)
+[MC][I][genhash] 13 15 646dc6fd
+[MC][D][worldload]         structures                 0ms free=41568KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=41532KB (-36KB)
+[MC][D][worldload]         newChunk                   0ms free=41532KB (-36KB)
+[MC][D][worldload]         biomeArray                 0ms free=41532KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=41532KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=41532KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=41532KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=41532KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=41532KB (+0KB)
+[MC][D][worldload]       provideChunk              24ms free=41532KB (-36KB)
+[MC][D][worldload]         columns                    0ms free=41448KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=41448KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=41448KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        1ms free=41448KB (+0KB)
+[MC][D][worldload]     generate                  53ms free=41448KB (-120KB)
+[MC][D][worldload]   prepareChunk              54ms free=41448KB (-120KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=41320KB (+0KB)
+[MC][D][worldload] provideChunk 13,16
+[MC][D][worldload]         terrain                    9ms free=41244KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=41316KB (+72KB)
+[MC][D][worldload]         caves                      4ms free=41316KB (+0KB)
+[MC][D][worldload]         ravines                    1ms free=41316KB (+0KB)
+[MC][I][genhash] 13 16 ad16417a
+[MC][D][worldload]         structures                 0ms free=41316KB (+0KB)
+[MC][D][worldload]           Chunk fill                 1ms free=41260KB (-52KB)
+[MC][D][worldload]         newChunk                   1ms free=41260KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=41260KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=41260KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=41260KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=41260KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=41260KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=41260KB (+0KB)
+[MC][D][worldload]       provideChunk              24ms free=41260KB (-60KB)
+[MC][D][worldload]     generate                  39ms free=41228KB (-92KB)
+[MC][D][worldload]   prepareChunk              40ms free=41228KB (-92KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=41228KB (+0KB)
+[MC][D][worldload] provideChunk 13,17
+[MC][D][worldload]         terrain                    9ms free=41152KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=41228KB (+76KB)
+[MC][D][worldload]         caves                      4ms free=41228KB (+0KB)
+[MC][D][worldload]         ravines                    1ms free=41228KB (+0KB)
+[MC][I][genhash] 13 17 0990cee2
+[MC][D][worldload]         structures                 0ms free=41228KB (+0KB)
+[MC][D][worldload]           Chunk fill                 1ms free=41176KB (-52KB)
+[MC][D][worldload]         newChunk                   2ms free=41176KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=41176KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=41176KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=41176KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=41176KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=41176KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=41176KB (+0KB)
+[MC][D][worldload]       provideChunk              24ms free=41176KB (-52KB)
+[MC][D][worldload]         columns                    0ms free=41112KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=41112KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=41112KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        1ms free=41112KB (+0KB)
+[MC][D][worldload]         columns                    0ms free=41100KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=41100KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=41100KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        1ms free=41100KB (+0KB)
+[MC][D][worldload]     generate                  48ms free=41100KB (-128KB)
+[MC][D][worldload]   prepareChunk              49ms free=41100KB (-128KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=40988KB (+0KB)
+[MC][D][worldload] provideChunk 14,13
+[MC][D][worldload]         terrain                    9ms free=40912KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40984KB (+72KB)
+[MC][D][worldload]         caves                      4ms free=40984KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40984KB (+0KB)
+[MC][I][genhash] 14 13 6088c152
+[MC][D][worldload]         structures                 0ms free=40984KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=40928KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=40928KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=40928KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40928KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40928KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40928KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40928KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40928KB (+0KB)
+[MC][D][worldload]       provideChunk              21ms free=40928KB (-60KB)
+[MC][D][worldload]     generate                  21ms free=40928KB (-60KB)
+[MC][D][worldload]   prepareChunk              22ms free=40928KB (-60KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=40928KB (+0KB)
+[MC][D][worldload] provideChunk 14,14
+[MC][D][worldload]         terrain                    8ms free=40852KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40924KB (+72KB)
+[MC][D][worldload]         caves                      4ms free=40924KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40924KB (+0KB)
+[MC][I][genhash] 14 14 7d7807b3
+[MC][D][worldload]         structures                 0ms free=40924KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=40868KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=40868KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=40868KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40868KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40868KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40868KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40868KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40868KB (+0KB)
+[MC][D][worldload]       provideChunk              22ms free=40868KB (-60KB)
+[MC][D][worldload]         columns                    0ms free=40796KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=40796KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=40796KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        1ms free=40796KB (+0KB)
+[MC][D][worldload]         columns                    1ms free=40788KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=40788KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=40788KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        1ms free=40788KB (+0KB)
+[MC][D][worldload]         columns                    0ms free=40776KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=40776KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=40776KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        0ms free=40776KB (+0KB)
+[MC][D][worldload]         columns                    0ms free=40708KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=40708KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=40708KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        1ms free=40708KB (+0KB)
+[MC][D][worldload]         columns                    0ms free=40704KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=40704KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=40704KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        0ms free=40704KB (+0KB)
+[MC][D][worldload]     generate                  70ms free=40704KB (-224KB)
+[MC][D][worldload]   prepareChunk              70ms free=40704KB (-224KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=40704KB (+0KB)
+[MC][D][worldload] provideChunk 14,16
+[MC][D][worldload]         terrain                    9ms free=40628KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40700KB (+72KB)
+[MC][D][worldload]         caves                      6ms free=40700KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40700KB (+0KB)
+[MC][I][genhash] 14 16 ef930218
+[MC][D][worldload]         structures                 0ms free=40700KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=40644KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=40644KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=40644KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40644KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40644KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40644KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40644KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40644KB (+0KB)
+[MC][D][worldload]       provideChunk              24ms free=40644KB (-60KB)
+[MC][D][worldload]     generate                  44ms free=40596KB (-108KB)
+[MC][D][worldload]   prepareChunk              44ms free=40596KB (-108KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=40592KB (-4KB)
+[MC][D][worldload] provideChunk 14,17
+[MC][D][worldload]         terrain                    8ms free=40516KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40584KB (+68KB)
+[MC][D][worldload]         caves                      4ms free=40584KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40584KB (+0KB)
+[MC][I][genhash] 14 17 ba448b2c
+[MC][D][worldload]         structures                 0ms free=40584KB (+0KB)
+[MC][D][worldload]           Chunk fill                 1ms free=40532KB (-52KB)
+[MC][D][worldload]         newChunk                   1ms free=40532KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=40532KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40532KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40532KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40532KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40532KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40532KB (+0KB)
+[MC][D][worldload]       provideChunk              22ms free=40532KB (-60KB)
+[MC][D][worldload]     generate                  37ms free=40476KB (-116KB)
+[MC][D][worldload]   prepareChunk              38ms free=40476KB (-120KB)
+[MC][D][worldload]     loadChunkFromFile         13ms free=40476KB (+0KB)
+[MC][D][worldload] provideChunk 15,13
+[MC][D][worldload]         terrain                    9ms free=40400KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40468KB (+68KB)
+[MC][D][worldload]         caves                      6ms free=40468KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40468KB (+0KB)
+[MC][I][genhash] 15 13 b5010b85
+[MC][D][worldload]         structures                 0ms free=40468KB (+0KB)
+[MC][D][worldload]           Chunk fill                 1ms free=40412KB (-56KB)
+[MC][D][worldload]         newChunk                   1ms free=40412KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=40412KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40412KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40412KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40412KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40412KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40412KB (+0KB)
+[MC][D][worldload]       provideChunk              24ms free=40412KB (-64KB)
+[MC][D][worldload]     generate                  24ms free=40412KB (-64KB)
+[MC][D][worldload]   prepareChunk              38ms free=40412KB (-64KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=40412KB (+0KB)
+[MC][D][worldload] provideChunk 15,14
+[MC][D][worldload]         terrain                    9ms free=40336KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40408KB (+72KB)
+[MC][D][worldload]         caves                      5ms free=40408KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40408KB (+0KB)
+[MC][I][genhash] 15 14 fbee2f20
+[MC][D][worldload]         structures                 0ms free=40408KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=40356KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=40356KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=40356KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40356KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40356KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40356KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40356KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40356KB (+0KB)
+[MC][D][worldload]       provideChunk              22ms free=40356KB (-56KB)
+[MC][D][worldload]         columns                    0ms free=40268KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=40268KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=40268KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        1ms free=40268KB (+0KB)
+[MC][D][worldload]     generate                  43ms free=40268KB (-144KB)
+[MC][D][worldload]   prepareChunk              43ms free=40268KB (-144KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=40268KB (+0KB)
+[MC][D][worldload] provideChunk 15,15
+[MC][D][worldload]         terrain                    9ms free=40192KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40264KB (+72KB)
+[MC][D][worldload]         caves                      5ms free=40264KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40264KB (+0KB)
+[MC][I][genhash] 15 15 2871f8b9
+[MC][D][worldload]         structures                 0ms free=40264KB (+0KB)
+[MC][D][worldload]           Chunk fill                 1ms free=40208KB (-56KB)
+[MC][D][worldload]         newChunk                   1ms free=40208KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=40208KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40208KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40208KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40208KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40208KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40208KB (+0KB)
+[MC][D][worldload]       provideChunk              23ms free=40208KB (-60KB)
+[MC][D][worldload]         columns                    1ms free=40148KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=40148KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=40148KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        1ms free=40148KB (+0KB)
+[MC][D][worldload]     generate                  42ms free=40148KB (-120KB)
+[MC][D][worldload]   prepareChunk              42ms free=40148KB (-120KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=40148KB (+0KB)
+[MC][D][worldload] provideChunk 15,16
+[MC][D][worldload]         terrain                    9ms free=40072KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40140KB (+68KB)
+[MC][D][worldload]         caves                     11ms free=40140KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40140KB (+0KB)
+[MC][I][genhash] 15 16 fa35928f
+[MC][D][worldload]         structures                 0ms free=40140KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=40088KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=40088KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=40088KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40088KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40088KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40088KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40088KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40088KB (+0KB)
+[MC][D][worldload]       provideChunk              28ms free=40088KB (-60KB)
+[MC][D][worldload]     generate                  44ms free=40064KB (-84KB)
+[MC][D][worldload]   prepareChunk              45ms free=40064KB (-84KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=40064KB (+0KB)
+[MC][D][worldload] provideChunk 15,17
+[MC][D][worldload]         terrain                   10ms free=39988KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40056KB (+68KB)
+[MC][D][worldload]         caves                      6ms free=40056KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40056KB (+0KB)
+[MC][I][genhash] 15 17 63ef9183
+[MC][D][worldload]         structures                 0ms free=40056KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=40000KB (-56KB)
+[MC][D][worldload]         newChunk                   1ms free=40000KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=40000KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40000KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40000KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40000KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40000KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40000KB (+0KB)
+[MC][D][worldload]       provideChunk              25ms free=40000KB (-64KB)
+[MC][D][worldload]         columns                    0ms free=39952KB (+0KB)
+[MC][D][worldload]         markBlocksDirty            0ms free=39952KB (+0KB)
+[MC][D][worldload]         propagateOcclusion         0ms free=39952KB (+0KB)
+[MC][D][worldload]       generateSkylightMap        1ms free=39952KB (+0KB)
+[MC][D][worldload]     generate                  48ms free=39952KB (-112KB)
+[MC][D][worldload]   prepareChunk              48ms free=39952KB (-112KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39952KB (+0KB)
+[MC][D][worldload] provideChunk 16,13
+[MC][D][worldload]         terrain                   13ms free=39876KB (-76KB)
+[MC][D][worldload]         biomes                     9ms free=39944KB (+68KB)
+[MC][D][worldload]         caves                      4ms free=39944KB (+0KB)
+[MC][D][worldload]         ravines                    1ms free=39944KB (+0KB)
+[MC][I][genhash] 16 13 883391a7
+[MC][D][worldload]         structures                 0ms free=39944KB (+0KB)
+[MC][D][worldload]           Chunk fill                 1ms free=39892KB (-48KB)
+[MC][D][worldload]         newChunk                   1ms free=39892KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=39892KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39892KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39892KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39892KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39892KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39892KB (+0KB)
+[MC][D][worldload]       provideChunk              33ms free=39892KB (-60KB)
+[MC][D][worldload]     generate                  33ms free=39892KB (-60KB)
+[MC][D][worldload]   prepareChunk              34ms free=39892KB (-60KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39892KB (+0KB)
+[MC][D][worldload] provideChunk 16,14
+[MC][D][worldload]         terrain                   15ms free=39816KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39888KB (+72KB)
+[MC][D][worldload]         caves                      3ms free=39888KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39888KB (+0KB)
+[MC][I][genhash] 16 14 1d51b5e2
+[MC][D][worldload]         structures                 0ms free=39888KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39828KB (-56KB)
+[MC][D][worldload]         newChunk                   1ms free=39828KB (-60KB)
+[MC][D][worldload]         biomeArray                 0ms free=39828KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39828KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39828KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39828KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39828KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39828KB (+0KB)
+[MC][D][worldload]       provideChunk              28ms free=39828KB (-64KB)
+[MC][D][worldload]     generate                  49ms free=39728KB (-164KB)
+[MC][D][worldload]   prepareChunk              50ms free=39728KB (-164KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39728KB (+0KB)
+[MC][D][worldload] provideChunk 16,15
+[MC][D][worldload]         terrain                    9ms free=39652KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39724KB (+72KB)
+[MC][D][worldload]         caves                      3ms free=39724KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39724KB (+0KB)
+[MC][I][genhash] 16 15 b86808c0
+[MC][D][worldload]         structures                 0ms free=39724KB (+0KB)
+[MC][D][worldload]           Chunk fill                 1ms free=39664KB (-56KB)
+[MC][D][worldload]         newChunk                   1ms free=39664KB (-60KB)
+[MC][D][worldload]         biomeArray                 0ms free=39664KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39664KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39664KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39664KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39664KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39664KB (+0KB)
+[MC][D][worldload]       provideChunk              22ms free=39664KB (-64KB)
+[MC][D][worldload]     generate                  39ms free=39568KB (-160KB)
+[MC][D][worldload]   prepareChunk              40ms free=39568KB (-160KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39568KB (+0KB)
+[MC][D][worldload] provideChunk 16,16
+[MC][D][worldload]         terrain                   10ms free=39492KB (-76KB)
+[MC][D][worldload]         biomes                     4ms free=39564KB (+72KB)
+[MC][D][worldload]         caves                      6ms free=39564KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39564KB (+0KB)
+[MC][I][genhash] 16 16 43818778
+[MC][D][worldload]         structures                 0ms free=39564KB (+0KB)
+[MC][D][worldload]           Chunk fill                 1ms free=39524KB (-40KB)
+[MC][D][worldload]         newChunk                   2ms free=39524KB (-40KB)
+[MC][D][worldload]         biomeArray                 0ms free=39524KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39524KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39524KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39524KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39524KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39524KB (+0KB)
+[MC][D][worldload]       provideChunk              26ms free=39524KB (-44KB)
+[MC][D][worldload]     generate                  39ms free=39512KB (-56KB)
+[MC][D][worldload]   prepareChunk              40ms free=39512KB (-56KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39512KB (+0KB)
+[MC][D][worldload] provideChunk 16,17
+[MC][D][worldload]         terrain                    9ms free=39436KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39504KB (+68KB)
+[MC][D][worldload]         caves                      7ms free=39504KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39504KB (+0KB)
+[MC][I][genhash] 16 17 df09c83a
+[MC][D][worldload]         structures                 0ms free=39504KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39452KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=39452KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=39452KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39452KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39452KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39452KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39452KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39452KB (+0KB)
+[MC][D][worldload]       provideChunk              25ms free=39452KB (-60KB)
+[MC][D][worldload]     generate                  47ms free=39404KB (-108KB)
+[MC][D][worldload]   prepareChunk              48ms free=39404KB (-108KB)
+[MC][D][memory] preloadWorld end         total=65536KB free=39404KB
+[MC][D][memory] changeWorld post-preload total=65536KB free=39404KB
+[MC][D][memory] changeWorld player created total=65536KB free=39396KB
+[MC][D][memory] changeWorld player spawned total=65536KB free=39396KB
+[MC][D][memory] changeWorld player ready total=65536KB free=39396KB
+[MC][D][memory] changeWorld controller ready total=65536KB free=39396KB
+[MC][D][memory] changeWorld pre-spawnChunks total=65536KB free=39396KB
+[MC][D][memory] changeWorld post-spawnChunks total=65536KB free=39396KB
+[MC][D][save] [world save] saveLevel begin
+[MC][D][save] level.dat (with player) write OK, 799 bytes
+[MC][D][save] [world save] saveLevel end
+[MC][D][save] [world save] saveChunks begin full=1
+[MC][E][xbox.watchdog] main stuck 2000ms phase=frameBegin subphase=- frame=354 pending=0 freeKB=38400
+[MC][D][save] [world save] saveChunks end full=1 done=1
+[MC][D][memory] changeWorld renderGlobal ready total=65536KB free=38992KB
+[MC][D][worldload] changeWorld2            2181ms free=38992KB (-1656KB)
+[MC][D][worldload] === world load end, 2416ms ===
+[MC][D][memory] worldload end            total=65536KB free=38992KB
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][xbox.async] workerMs=0 sync=0 async=0 queued=0 qFull=0 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.holes] jump to 236.5 73.6 252.5 (346 blocks)
+[MC][I][xbox.holes] at 14,15 r=4: sections=1296 dirty=1296 notQueued=0 neverBuilt=1296 (in view 192) stale=0 | missingCols=56 18,18 10,18 11,18 12,18 13,18 14,18 15,18 16,18 17,18 18,19 10,19 11,19 12,19 13,19 | queue=1296 pressure=none
+[MC][I][xbox.spike] frame=2587ms ticks=2472.2ms(1) world=26.4ms {worldTick=15.0 randomBlocks=10.1 entities=9.3} gen=656.7ms pop=0.0ms load=35.0ms save=0.0ms light=19.5ms render=94.5ms [build=28.8 opaque=6.4 ent=0.1 hud=15.1 sky=6.9 transl=0.0 hand=6.5 particles=0.3 weather=0.1 clouds=11.1 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.2ms
+[MC][I][gentest] seed 12345 spawn 236 71 252
+[MC][I][gentest] seed 12345 stronghold 552 64 216
+[MC][I][gentest] done dim 0
+[MC][D][world] Changing dimension 0 -> -1
+[MC][D][save] idcounts read begin
+[MC][D][save] idcounts read MISS, 0 bytes
+[MC][D][save] [world save] saveLevel begin
+[MC][D][save] level.dat (with player) write OK, 484 bytes
+[MC][D][save] [world save] saveLevel end
+[MC][I][genhash] 18 18 b3846f7f
+[MC][D][save] [world save] saveChunks begin full=1
+[MC][I][genhash] 11 18 919665e1
+[MC][I][genhash] 12 18 46254e28
+[MC][D][save] [world save] saveChunks end full=1 done=1
+[MC][D][memory] portal old world pre-delete total=65536KB free=37900KB
+[MC][I][genhash] 13 18 51e38a3e
+[MC][D][memory] portal old world deleted total=65536KB free=41508KB
+[MC][I][xbox.terrain] per frame: visibility=0.11ms sort=0.00ms select=0.00ms submit=0.00ms
+[MC][I][xbox.mesh] per frame: queue=1296 steps=0 (0.06ms) | sections published in 5.0s: 0 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.00ms setTransform=0.00ms textureStage=0.03ms
+[MC][I][xbox.tex] uploads per s=1.2 (partial 0.0) | per frame lock=0.00ms swizzle=0.01ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.00ms) upDraws=39 upVerts=1100 viewSets=2
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.05ms screen=3.08ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=46.7 frame=21.4ms present=11.6ms | sky=0.0 frustum=0.0 build=0.2 opaque=0.1 ent=0.0 transl=0.0 hand=0.0 hud=0.1
+[MC][I][xbox.perf] loop per frame: ticks=10.7ms (11.0 tps) lighting=0.2ms render=3.8ms display=11.7ms
+[MC][I][xbox.perf] world per frame: entities=0.1ms mesh=0.0ms(0) gen=2.8ms(25) pop=0.0ms load=0.1ms save=0.0ms
+[MC][D][memory] changeWorld pre-preload  total=65536KB free=41508KB
+[MC][D][memory] preloadWorld begin       total=65536KB free=41508KB
+[MC][W][nether.gen] sync (-1,-1) total=29.1ms terrain=21.5 replace=4.2 caves=2.1 bridge=0.3 chunk=1.0
+[MC][W][nether.gen] sync (-1,0) total=16.2ms terrain=9.1 replace=3.1 caves=2.1 bridge=0.1 chunk=1.8
+[MC][W][nether.gen] sync (-1,1) total=15.1ms terrain=9.5 replace=3.1 caves=1.5 bridge=0.1 chunk=0.8
+[MC][W][nether.gen] sync (-1,2) total=18.1ms terrain=9.8 replace=3.3 caves=3.6 bridge=0.1 chunk=1.3
+[MC][W][nether.gen] sync (-1,3) total=15.9ms terrain=8.5 replace=3.2 caves=2.8 bridge=0.2 chunk=1.2
+[MC][W][nether.gen] sync (0,-1) total=21.2ms terrain=9.5 replace=3.3 caves=1.7 bridge=5.3 chunk=1.4
+[MC][W][nether.gen] sync (0,0) total=15.8ms terrain=9.0 replace=3.2 caves=1.9 bridge=0.1 chunk=1.7
+[MC][W][nether.gen] sync (0,1) total=15.5ms terrain=8.7 replace=3.4 caves=1.2 bridge=0.1 chunk=2.1
+[MC][W][nether.gen] sync (0,2) total=16.1ms terrain=8.6 replace=3.7 caves=1.7 bridge=0.1 chunk=2.0
+[MC][W][nether.gen] sync (0,3) total=16.9ms terrain=8.4 replace=3.4 caves=4.4 bridge=0.1 chunk=0.7
+[MC][W][nether.gen] sync (1,-1) total=15.1ms terrain=9.0 replace=3.4 caves=1.9 bridge=0.1 chunk=0.8
+[MC][W][nether.gen] sync (2,-1) total=16.4ms terrain=10.0 replace=3.3 caves=2.1 bridge=0.1 chunk=1.0
+[MC][W][nether.gen] sync (2,0) total=16.1ms terrain=8.6 replace=3.2 caves=2.1 bridge=0.3 chunk=2.0
+[MC][W][nether.gen] sync (3,0) total=15.8ms terrain=9.3 replace=3.4 caves=2.2 bridge=0.1 chunk=0.9
+[MC][W][nether.gen] sync (3,1) total=15.7ms terrain=9.0 replace=3.1 caves=2.3 bridge=0.1 chunk=1.2
+[MC][W][nether.gen] sync (3,2) total=15.2ms terrain=8.6 replace=3.3 caves=2.1 bridge=0.1 chunk=1.2
+[MC][D][memory] preloadWorld end         total=65536KB free=39440KB
+[MC][D][memory] changeWorld post-preload total=65536KB free=39440KB
+[MC][D][memory] changeWorld player ready total=65536KB free=39440KB
+[MC][D][memory] changeWorld controller ready total=65536KB free=39440KB
+[MC][D][memory] changeWorld pre-spawnChunks total=65536KB free=39440KB
+[MC][D][memory] changeWorld post-spawnChunks total=65536KB free=39440KB
+[MC][D][memory] changeWorld renderGlobal ready total=65536KB free=39176KB
+[MC][E][xbox.watchdog] main stuck 2000ms phase=frameBegin subphase=- frame=358 pending=0 freeKB=39176
+[MC][E][xbox.watchdog] main still stuck 7000ms phase=frameBegin subphase=- frame=358 pending=0 freeKB=39164
+[MC][D][heap] Deleting deferred GUI ptr=00A472B0 type=class GuiMainMenu
+[MC][I][xbox.async] workerMs=0 sync=96 async=4 queued=10 qFull=672 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.terrain] per frame: visibility=0.00ms sort=0.00ms select=0.00ms submit=0.00ms
+[MC][I][xbox.mesh] per frame: queue=0 steps=0 (0.00ms) | sections published in 9.3s: 0 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.00ms setTransform=0.00ms textureStage=0.01ms
+[MC][I][xbox.tex] uploads per s=0.4 (partial 0.4) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.00ms) upDraws=9 upVerts=282 viewSets=0
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.00ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=1.0 frame=1032.2ms present=1.2ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+[MC][I][xbox.perf] loop per frame: ticks=1086.5ms (0.1 tps) lighting=0.1ms render=0.0ms display=0.0ms
+[MC][I][xbox.perf] world per frame: entities=1.6ms mesh=0.0ms(0) gen=46.6ms(26) pop=0.0ms load=6.4ms save=0.0ms
+[MC][I][xbox.holes] jump to 29.5 71.1 33.0 (302 blocks)
+[MC][I][xbox.holes] at 1,2 r=4: sections=1152 dirty=1152 notQueued=0 neverBuilt=1152 (in view 587) stale=0 | missingCols=47 4,0 5,0 -3,0 -2,0 4,1 5,1 -3,1 -2,1 4,2 5,2 -3,2 -2,2 4,3 5,3 -3,3 -2,3 0,4 1,4 2,4 | queue=1296 pressure=none
+[MC][I][xbox.spike] frame=9803ms ticks=9778.2ms(1) world=14.0ms {worldTick=9.0 chunkUnload=6.0 randomDisplay=2.5} gen=419.5ms pop=0.0ms load=57.8ms save=0.0ms light=1.3ms render=21.6ms [build=4.9 opaque=4.1 ent=0.0 hud=0.4 sky=0.0 transl=0.0 hand=0.3 particles=5.6 weather=0.0 clouds=0.0 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=1.0ms
+[MC][I][gentest] done dim -1
+[MC][D][world] Changing dimension -1 -> 0
+[MC][D][save] idcounts read begin
+[MC][D][save] idcounts read MISS, 0 bytes
+[MC][D][save] [world save] saveLevel begin
+[MC][D][save] level.dat (with player) write OK, 485 bytes
+[MC][D][save] [world save] saveLevel end
+[MC][D][save] [world save] saveChunks begin full=1
+[MC][D][save] [world save] saveChunks end full=1 done=1
+[MC][D][memory] portal old world pre-delete total=65536KB free=37860KB
+[MC][D][memory] portal old world deleted total=65536KB free=40288KB
+[MC][D][memory] changeWorld pre-preload  total=65536KB free=40288KB
+[MC][D][memory] preloadWorld begin       total=65536KB free=40288KB
+[MC][I][genhash] 12 18 46254e28
+[MC][I][genhash] 13 18 51e38a3e
+[MC][I][genhash] 14 18 30c9b1b4
+[MC][I][genhash] 15 18 ef8c3183
+[MC][I][xbox.player] pos=236.000 72.740 264.000 motionY=-0.0784 onGround=0 menu=0
+[MC][I][genhash] 16 18 79778ada
+[MC][D][memory] preloadWorld end         total=65536KB free=37776KB
+[MC][D][memory] changeWorld post-preload total=65536KB free=37776KB
+[MC][D][memory] changeWorld player ready total=65536KB free=37776KB
+[MC][D][memory] changeWorld controller ready total=65536KB free=37776KB
+[MC][D][memory] changeWorld pre-spawnChunks total=65536KB free=37776KB
+[MC][D][memory] changeWorld post-spawnChunks total=65536KB free=37776KB
+[MC][D][memory] changeWorld renderGlobal ready total=65536KB free=37468KB
+[MC][E][xbox.watchdog] main stuck 2000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=37464
+[MC][E][xbox.watchdog] main still stuck 7000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=37464
+[MC][E][xbox.watchdog] main still stuck 12000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=37464
+[MC][E][xbox.watchdog] main still stuck 17000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=37272
+[MC][E][xbox.watchdog] main still stuck 22000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=37164
+[MC][E][xbox.watchdog] main still stuck 27000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 32000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 37000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 42000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 47000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 52000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 57000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 62000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 67000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 72000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 77000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 82000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 87000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 92000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][E][xbox.watchdog] main still stuck 97000ms phase=frameBegin subphase=- frame=363 pending=0 freeKB=36892
+[MC][I][xbox.async] workerMs=0 sync=5 async=4 queued=12 qFull=4915200 popN=0 adopted=0 pending=16 done=0
+[MC][I][xbox.terrain] per frame: visibility=1.47ms sort=0.07ms select=0.06ms submit=0.11ms
+[MC][I][xbox.mesh] per frame: queue=1296 steps=0 (1.19ms) | sections published in 100.8s: 3 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.06ms setTransform=0.00ms textureStage=0.01ms
+[MC][I][xbox.tex] uploads per s=0.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.02ms) upDraws=12 upVerts=287 viewSets=4
+[MC][I][xbox.frame] per frame: particles=0.40ms weather=0.00ms clouds=0.00ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=0.1 frame=6719.5ms present=1.5ms | sky=0.0 frustum=0.2 build=1.4 opaque=1.7 ent=0.0 transl=0.0 hand=0.1 hud=0.1
+[MC][I][xbox.perf] loop per frame: ticks=6718.1ms (0.0 tps) lighting=2.1ms render=6.2ms display=0.1ms
+[MC][I][xbox.perf] world per frame: entities=0.6ms mesh=0.0ms(0) gen=8.9ms(5) pop=0.0ms load=29.6ms save=0.0ms
+[MC][I][xbox.holes] jump to 230.5 74.1 261.0 (304 blocks)
+[MC][I][xbox.holes] at 14,16 r=4: sections=1296 dirty=1296 notQueued=0 neverBuilt=1296 (in view 224) stale=0 | missingCols=51 18,18 10,18 11,18 17,18 18,19 10,19 11,19 12,19 13,19 14,19 15,19 16,19 17,19 18,20 | queue=1296 pressure=none
+[MC][I][xbox.spike] frame=100813ms ticks=100771.8ms(1) world=9.1ms {worldTick=5.4 randomBlocks=4.2 entities=3.0} gen=133.3ms pop=0.0ms load=443.9ms save=0.0ms light=15.2ms render=25.4ms [build=18.2 opaque=4.8 ent=0.0 hud=0.3 sky=0.2 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.8ms
+[MC][D][world] Changing dimension 0 -> 1
+[MC][D][save] idcounts read begin
+[MC][D][save] idcounts read MISS, 0 bytes
+[MC][D][save] [world save] saveLevel begin
+[MC][I][genhash] 10 12 57fb8de8
+[MC][D][save] level.dat (with player) write OK, 481 bytes
+[MC][D][save] [world save] saveLevel end
+[MC][D][save] [world save] saveChunks begin full=1
+[MC][I][genhash] 10 13 fc8b695f
+[MC][I][genhash] 10 14 dbe6865c
+[MC][I][genhash] 10 15 8579c09b
+[MC][I][genhash] 10 16 05a8193c
+[MC][I][genhash] 10 17 534576f2
+[MC][I][genhash] 10 18 d95ec8ec
+[MC][I][genhash] 9 11 a481f823
+[MC][I][genhash] 10 11 afd52faf
+[MC][D][save] [world save] saveChunks end full=1 done=1
+[MC][D][memory] portal old world pre-delete total=65536KB free=36300KB
+[MC][I][genhash] 9 12 35514a5e
+[MC][D][memory] portal old world deleted total=65536KB free=40500KB
+[MC][D][memory] changeWorld pre-preload  total=65536KB free=40500KB
+[MC][D][memory] preloadWorld begin       total=65536KB free=40500KB
+[MC][I][genhash] end 4 -2 91ccf8f8
+[MC][I][genhash] end 4 -1 3873d8dd
+[MC][I][genhash] end 4 0 7244a409
+[MC][I][genhash] end 4 1 c514cdd4
+[MC][I][genhash] end 4 2 25fc3839
+[MC][I][genhash] end 5 -2 6ca5f26e
+[MC][I][genhash] end 5 -1 ffa2976c
+[MC][I][genhash] end 5 0 4932724d
+[MC][I][genhash] end 5 1 a3981587
+[MC][I][genhash] end 5 2 9dc87dec
+[MC][I][genhash] end 6 -2 3010cdac
+[MC][I][genhash] end 6 -1 f432daa1
+[MC][I][genhash] end 6 0 aa538815
+[MC][I][gentest] end spike try 96 46 -6
+[MC][I][genhash] end 6 1 8f3182f9
+[MC][I][genhash] end 6 2 efb69dc5
+[MC][I][genhash] end 7 -2 0225accc
+[MC][I][genhash] end 7 -1 eda937e3
+[MC][I][genhash] end 7 0 efb69dc5
+[MC][I][genhash] end 7 1 efb69dc5
+[MC][I][genhash] end 7 2 efb69dc5
+[MC][I][gentest] end spike try 104 -1 36
+[MC][I][genhash] end 8 -2 efb69dc5
+[MC][I][genhash] end 8 -1 efb69dc5
+[MC][I][gentest] end spike try 123 -1 -16
+[MC][I][genhash] end 8 0 efb69dc5
+[MC][I][genhash] end 8 1 efb69dc5
+[MC][I][genhash] end 8 2 efb69dc5
+[MC][I][gentest] end spike try 120 -1 33
+[MC][D][memory] preloadWorld resident region begin total=65536KB free=40172KB
+[MC][I][genhash] end -6 -6 efb69dc5
+[MC][I][genhash] end -6 -5 db5cb86f
+[MC][I][genhash] end -6 -4 dba4bbf8
+[MC][I][genhash] end -6 -3 ab460688
+[MC][I][genhash] end -6 -2 4e937120
+[MC][I][genhash] end -6 -1 6d673de8
+[MC][I][genhash] end -6 0 62f9ebfe
+[MC][I][genhash] end -6 1 d7b72449
+[MC][I][genhash] end -6 2 3852796b
+[MC][I][genhash] end -6 3 d6a5270e
+[MC][I][genhash] end -6 4 2dc30893
+[MC][I][genhash] end -6 5 9beb777c
+[MC][I][genhash] end -6 6 4283af92
+[MC][I][genhash] end -5 -6 efb69dc5
+[MC][I][genhash] end -5 -5 efb69dc5
+[MC][I][genhash] end -5 -4 e54f9552
+[MC][I][genhash] end -5 -3 2bde9d3d
+[MC][I][genhash] end -5 -2 ecbbf236
+[MC][I][genhash] end -5 -1 88309be9
+[MC][I][genhash] end -5 0 1f302a7e
+[MC][I][genhash] end -5 1 539d7271
+[MC][I][genhash] end -5 2 9dd5ce1c
+[MC][I][gentest] end spike try -77 60 32
+[MC][I][genhash] end -5 3 d4ddada6
+[MC][I][genhash] end -5 4 b1f9a5c8
+[MC][I][gentest] end spike try -80 59 69
+[MC][I][genhash] end -5 5 a5b8e59f
+[MC][I][genhash] end -5 6 0ca0ac2d
+[MC][I][genhash] end -4 -6 efb69dc5
+[MC][I][genhash] end -4 -5 1719e28d
+[MC][I][genhash] end -4 -4 eca7bb61
+[MC][I][genhash] end -4 -3 4e20ee77
+[MC][I][genhash] end -4 -2 c5b8b661
+[MC][I][genhash] end -4 -1 38a592ce
+[MC][I][genhash] end -4 0 2408a252
+[MC][I][genhash] end -4 1 3eeafe06
+[MC][I][gentest] end spike try -71 58 9
+[MC][I][genhash] end -4 2 db02296c
+[MC][I][genhash] end -4 3 8d920c78
+[MC][I][gentest] end spike try -67 61 48
+[MC][I][genhash] end -4 4 1e964175
+[MC][I][genhash] end -4 5 d4ed0e10
+[MC][I][genhash] end -4 6 8a6690c9
+[MC][I][genhash] end -3 -6 efb69dc5
+[MC][I][genhash] end -3 -5 22652e3f
+[MC][I][genhash] end -3 -4 ce7485ac
+[MC][I][gentest] end spike try -41 58 -59
+[MC][I][genhash] end -3 -3 62aa1966
+[MC][I][genhash] end -3 -2 1b8be30f
+[MC][I][genhash] end -3 -1 4caa64ea
+[MC][I][gentest] end spike try -47 62 -12
+[MC][I][genhash] end -3 0 1a1814fa
+[MC][I][genhash] end -3 1 1f830724
+[MC][I][genhash] end -3 2 3c91288e
+[MC][I][genhash] end -3 3 df2bb805
+[MC][I][gentest] end spike try -44 63 43
+[MC][I][genhash] end -3 4 6a8adc23
+[MC][I][gentest] end spike try -42 62 60
+[MC][I][genhash] end -3 5 b38f498f
+[MC][I][genhash] end -3 6 f34d493c
+[MC][I][genhash] end -2 -6 7ebb0b8b
+[MC][I][genhash] end -2 -5 f7a1cfcd
+[MC][I][genhash] end -2 -4 0c510c98
+[MC][I][genhash] end -2 -3 8a7a497a
+[MC][I][genhash] end -2 -2 c40ace7a
+[MC][I][genhash] end -2 -1 4fcbda9b
+[MC][I][genhash] end -2 0 d60d11bf
+[MC][I][gentest] end spike try -27 64 0
+[MC][I][genhash] end -2 1 76da1376
+[MC][I][genhash] end -2 2 fd359d39
+[MC][I][gentest] end spike try -31 63 27
+[MC][I][genhash] end -2 3 b559a6b3
+[MC][I][genhash] end -2 4 a05503f8
+[MC][I][genhash] end -2 5 d7de495b
+[MC][I][genhash] end -2 6 56fb4b33
+[MC][I][gentest] end spike try -31 60 95
+[MC][I][genhash] end -1 -6 4bfd6cfd
+[MC][I][genhash] end -1 -5 dc1f06dc
+[MC][I][gentest] end spike try -20 57 -83
+[MC][I][genhash] end -1 -4 a46134c2
+[MC][I][genhash] end -1 -3 cee33ef3
+[MC][I][genhash] end -1 -2 8502dce3
+[MC][I][gentest] end spike try -12 62 -34
+[MC][I][genhash] end -1 -1 9dddc26a
+[MC][I][gentest] end spike try -21 62 -18
+[MC][I][genhash] end -1 0 53c9e071
+[MC][I][genhash] end -1 1 f8f0cdc5
+[MC][I][gentest] end spike try -24 64 10
+[MC][I][genhash] end -1 2 8cddb2e8
+[MC][I][genhash] end -1 3 f079e70b
+[MC][E][xbox.watchdog] main stuck 2000ms phase=frameBegin subphase=- frame=367 pending=0 freeKB=37064
+[MC][I][genhash] end -1 4 a090fff1
+[MC][I][genhash] end -1 5 050a4b47
+[MC][I][genhash] end -1 6 0867a067
+[MC][I][genhash] end 0 -6 cad2cdb3
+[MC][I][genhash] end 0 -5 b3833c41
+[MC][I][genhash] end 0 -4 63e602d9
+[MC][I][genhash] end 0 -3 17525080
+[MC][I][genhash] end 0 -2 01680eaa
+[MC][I][genhash] end 0 -1 da8f859e
+[MC][I][genhash] end 0 0 e23d16c0
+[MC][I][genhash] end 0 1 373c589d
+[MC][I][genhash] end 0 2 d19a7ed8
+[MC][I][genhash] end 0 3 afb0152c
+[MC][I][genhash] end 0 4 1e2d1715
+[MC][I][gentest] end spike try -1 62 64
+[MC][I][genhash] end 0 5 97d9ae8b
+[MC][I][genhash] end 0 6 e8280e53
+[MC][I][genhash] end 1 -6 e3cea92e
+[MC][W][end.gen] sync (1,-6) total=16.1ms terrain=14.3 replace=0.2 chunk=1.6
+[MC][I][genhash] end 1 -5 89cefa30
+[MC][I][genhash] end 1 -4 eaa2920a
+[MC][I][genhash] end 1 -3 12ea67cd
+[MC][I][gentest] end spike try 12 64 -54
+[MC][I][genhash] end 1 -2 7face54c
+[MC][I][gentest] end spike try 13 65 -40
+[MC][I][genhash] end 1 -1 0178dbb8
+[MC][I][gentest] end spike try 16 66 -14
+[MC][I][genhash] end 1 0 06f697d6
+[MC][I][genhash] end 1 1 bf372bed
+[MC][I][genhash] end 1 2 a4a5f47d
+[MC][I][gentest] end spike try 11 64 27
+[MC][I][genhash] end 1 3 616d409c
+[MC][I][genhash] end 1 4 c6845c56
+[MC][I][genhash] end 1 5 7db21a7b
+[MC][I][genhash] end 1 6 2686a58a
+[MC][I][genhash] end 2 -6 b45daba2
+[MC][I][genhash] end 2 -5 38ddae1b
+[MC][I][genhash] end 2 -4 e97e93b9
+[MC][I][gentest] end spike try 25 62 -64
+[MC][I][genhash] end 2 -3 0648aa48
+[MC][I][xbox.player] pos=100.500 53.240 0.500 motionY=-0.0784 onGround=0 menu=0
+[MC][I][genhash] end 2 -2 8afa438a
+[MC][I][genhash] end 2 -1 2e7f3ba5
+[MC][I][genhash] end 2 0 f7ce231c
+[MC][I][genhash] end 2 1 f92c799b
+[MC][I][genhash] end 2 2 96f74f99
+[MC][I][genhash] end 2 3 67b8901a
+[MC][I][gentest] end spike try 38 61 46
+[MC][I][genhash] end 2 4 b89ad14b
+[MC][I][genhash] end 2 5 db10c841
+[MC][I][genhash] end 2 6 2a821ebf
+[MC][I][genhash] end 3 -6 4519e099
+[MC][I][genhash] end 3 -5 34226ee7
+[MC][I][gentest] end spike try 50 57 -84
+[MC][I][genhash] end 3 -4 bc859fd3
+[MC][I][genhash] end 3 -3 f9a432cd
+[MC][I][genhash] end 3 -2 dade88a6
+[MC][I][gentest] end spike try 51 61 -25
+[MC][I][genhash] end 3 -1 1ad30413
+[MC][I][genhash] end 3 0 53c05050
+[MC][I][genhash] end 3 1 6285c052
+[MC][I][genhash] end 3 2 46c50fcc
+[MC][I][gentest] end spike try 44 61 29
+[MC][I][genhash] end 3 3 78dcf189
+[MC][I][genhash] end 3 4 d431aa97
+[MC][I][genhash] end 3 5 3c3ccaa5
+[MC][I][genhash] end 3 6 ab0cb392
+[MC][I][genhash] end 4 -6 f99376ba
+[MC][I][genhash] end 4 -5 f96b6f36
+[MC][I][genhash] end 4 -4 e044689c
+[MC][I][genhash] end 4 -3 26ed1934
+[MC][I][genhash] end 4 3 d4e396b6
+[MC][I][gentest] end spike try 71 57 43
+[MC][I][genhash] end 4 4 065390d4
+[MC][I][genhash] end 4 5 352ec7d2
+[MC][I][genhash] end 4 6 efb69dc5
+[MC][I][genhash] end 5 -6 c412e785
+[MC][I][genhash] end 5 -5 214150fa
+[MC][I][genhash] end 5 -4 180f259e
+[MC][I][genhash] end 5 -3 a1a41b6e
+[MC][I][genhash] end 5 3 efb69dc5
+[MC][I][genhash] end 5 4 efb69dc5
+[MC][I][genhash] end 5 5 efb69dc5
+[MC][I][genhash] end 5 6 efb69dc5
+[MC][I][genhash] end 6 -6 e709790c
+[MC][I][genhash] end 6 -5 eea271de
+[MC][I][genhash] end 6 -4 0fcc6871
+[MC][I][genhash] end 6 -3 99423556
+[MC][I][genhash] end 6 3 efb69dc5
+[MC][I][genhash] end 6 4 efb69dc5
+[MC][I][genhash] end 6 5 efb69dc5
+[MC][I][genhash] end 6 6 efb69dc5
+[MC][I][gentest] end spike try 95 -1 90
+[MC][D][memory] preloadWorld resident region end total=65536KB free=33912KB
+[MC][D][memory] preloadWorld end         total=65536KB free=33912KB
+[MC][D][memory] changeWorld post-preload total=65536KB free=33912KB
+[MC][D][memory] changeWorld player ready total=65536KB free=33912KB
+[MC][D][memory] changeWorld controller ready total=65536KB free=33912KB
+[MC][D][memory] changeWorld pre-spawnChunks total=65536KB free=33912KB
+[MC][D][memory] changeWorld post-spawnChunks total=65536KB free=33912KB
+[MC][D][memory] changeWorld renderGlobal ready total=65536KB free=33876KB
+[MC][I][xbox.holes] jump to 100.5 53.2 0.5 (291 blocks)
+[MC][I][xbox.holes] at 6,0 r=4: sections=1152 dirty=1152 notQueued=0 neverBuilt=1152 (in view 506) stale=0 | missingCols=22 9,0 10,0 9,1 10,1 9,2 10,2 9,3 10,3 7,3 8,3 9,-4 10,-4 7,-4 8,-4 9,-3 10,-3 7,-3 8,-3 | queue=1296 pressure=none
+[MC][I][xbox.spike] frame=3706ms ticks=3672.7ms(1) world=14.3ms {entities=6.4 entTick=6.4 worldTick=3.5} gen=1378.7ms pop=0.0ms load=126.1ms save=0.0ms light=5.2ms render=26.9ms [build=7.9 opaque=4.5 ent=0.0 hud=0.4 sky=12.5 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.0 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][I][xbox.spike] frame=49ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.4ms render=45.9ms [build=3.1 opaque=3.9 ent=32.9 hud=0.8 sky=0.2 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.0 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][genhash] end -8 -3 300c9ad0
+[MC][I][genhash] end -7 -3 f28284de
+[MC][I][genhash] end -8 -2 efb69dc5
+[MC][I][genhash] end -7 -2 e490c2b4
+[MC][I][genhash] end -8 -1 efb69dc5
+[MC][I][genhash] end -7 -1 efb69dc5
+[MC][I][genhash] end -8 0 efb69dc5
+[MC][I][genhash] end -7 0 a05f9cdc
+[MC][I][genhash] end -8 1 cf0f6157
+[MC][I][genhash] end -7 1 a61db718
+[MC][I][gentest] region dim 1 -8 -3 size 5: total=143.1ms
+[MC][I][gentest] chunk 1 -8 -3 blocks 5a4aa8c4 light 3b07c8ac
+[MC][I][gentest] chunk 1 -7 -3 blocks df4ec614 light 206d29b0
+[MC][I][gentest] chunk 1 -6 -3 blocks eab4508c light 07503c10
+[MC][I][gentest] chunk 1 -5 -3 blocks 07462125 light 8b9ef61d
+[MC][I][gentest] chunk 1 -4 -3 blocks 7c3ab3cd light 6b6d0e7c
+[MC][I][gentest] chunk 1 -8 -2 blocks 3b849dc5 light 74edd1c5
+[MC][I][gentest] chunk 1 -7 -2 blocks 32477e34 light 34b3a8fd
+[MC][I][gentest] chunk 1 -6 -2 blocks 012a5f14 light 5eb895f0
+[MC][I][gentest] chunk 1 -5 -2 blocks a69adadc light 362cab38
+[MC][I][gentest] chunk 1 -4 -2 blocks deb96045 light 4d27ee35
+[MC][I][gentest] chunk 1 -8 -1 blocks 3b849dc5 light 74edd1c5
+[MC][I][gentest] chunk 1 -7 -1 blocks 3b849dc5 light 74edd1c5
+[MC][I][gentest] chunk 1 -6 -1 blocks 30c302fc light ccb27fcb
+[MC][I][gentest] chunk 1 -5 -1 blocks b684a3bd light 6132afb6
+[MC][I][gentest] chunk 1 -4 -1 blocks 7a316f1c light eb246b73
+[MC][I][gentest] chunk 1 -8 0 blocks 3b849dc5 light 74edd1c5
+[MC][I][gentest] chunk 1 -7 0 blocks b4f32d3c light 91588dbc
+[MC][I][gentest] chunk 1 -6 0 blocks ca05fabc light 112f08a4
+[MC][I][gentest] chunk 1 -5 0 blocks c6c16a69 light 09c9e5c1
+[MC][I][gentest] chunk 1 -4 0 blocks e9bc33ac light 13829af5
+[MC][I][gentest] chunk 1 -8 1 blocks de83913d light 8981d13b
+[MC][I][gentest] chunk 1 -7 1 blocks 1ada0ffc light 54a8761c
+[MC][I][gentest] chunk 1 -6 1 blocks f0949e6d light 03f7f974
+[MC][I][gentest] chunk 1 -5 1 blocks f95d49e4 light 83349a53
+[MC][I][gentest] chunk 1 -4 1 blocks e8c94e84 light b1b588f0
+[MC][I][gentest] after drop -8 -3: free=33584KB chunks=164
+[MC][I][gentest] done dim 1
+[MC][I][gentest] seed 12345 finished free=33592KB
+[MC][D][save] [world save] saveLevel begin
+[MC][D][save] level.dat (with player) write OK, 830 bytes
+[MC][D][save] [world save] saveLevel end
+[MC][D][save] [world save] saveChunks begin full=1
+[MC][I][xbox.terrain] per frame: visibility=0.47ms sort=0.04ms select=0.03ms submit=0.01ms
+[MC][I][xbox.mesh] per frame: queue=1295 steps=0 (0.46ms) | sections published in 5.1s: 5 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=2 replay=0.06ms setTransform=0.00ms textureStage=0.02ms
+[MC][I][xbox.tex] uploads per s=0.8 (partial 0.0) | per frame lock=0.00ms swizzle=0.01ms
+[MC][I][xbox.draw] per frame: vbDraws=19 (in D3D 0.01ms) upDraws=13 upVerts=494 viewSets=4
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.02ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=9.6 frame=104.0ms present=0.1ms | sky=0.3 frustum=0.1 build=0.9 opaque=0.5 ent=0.7 transl=0.0 hand=0.0 hud=0.1
+[MC][I][xbox.perf] loop per frame: ticks=75.0ms (0.2 tps) lighting=0.5ms render=3.1ms display=0.0ms
+[MC][I][xbox.perf] world per frame: entities=0.3ms mesh=0.0ms(0) gen=29.7ms(189) pop=0.0ms load=2.6ms save=0.0ms
+[MC][D][save] [world save] saveChunks end full=1 done=1
+[MC][D][memory] changeWorld renderGlobal ready total=65536KB free=33760KB
+[MC][I][gui] screen -> class GuiMainMenu
+[MC][I][xbox.spike] frame=1526ms ticks=1515.3ms(1) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=78.1ms pop=0.0ms load=1.7ms save=0.0ms light=0.0ms render=8.9ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=8.8{bg=0.0 items=0.0 fg=0.0}] display=0.1ms
+[MC][D][memory] world delete x1 pre      total=65536KB free=33504KB
+[MC][D][heap] Deleting deferred World ptr=017CFA90
+[MC][D][memory] world delete post        total=65536KB free=39976KB
+[MC][I][memory] back to menu: 9 world textures freed, 8 kept
+[MC][D][memory] back-to-menu post-trim   total=65536KB free=41216KB
+[MC][I][xbox.fpu] frame=1201 cw=027f sw=0100 tag=ffff double53=1 freeKB=40964
+[MC][I][xbox.tex] id=11 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=13 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=14 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=19 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=20 1230x216 storage=2048x256 cpuKB=0 totalKB=2048 dynamic=0
+[MC][I][xbox.tex] id=26 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.tex] id=27 256x256 storage=256x256 cpuKB=0 totalKB=256 dynamic=0
+[MC][I][xbox.mem] lists=18 (49KB) vbPools=1 textures=12 (3842KB)
+[MC][I][xbox.spike] frame=53ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.2ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.0{bg=0.0 items=0.0 fg=0.0}] display=25.0ms
+[MC][I][xbox.spike] frame=45ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=32.4ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=32.3{bg=0.0 items=0.0 fg=0.0}] display=12.9ms
+[MC][I][xbox.spike] frame=47ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.7ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.4{bg=0.0 items=0.0 fg=0.0}] display=18.5ms
+[MC][I][xbox.spike] frame=54ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.3ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=28.1{bg=0.0 items=0.0 fg=0.0}] display=26.0ms
+[MC][I][xbox.spike] frame=52ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=27.3ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=27.2{bg=0.0 items=0.0 fg=0.0}] display=24.5ms
+[MC][I][xbox.spike] frame=53ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=15.8ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=15.7{bg=0.0 items=0.0 fg=0.0}] display=37.1ms
+[MC][I][xbox.spike] frame=53ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.0ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=27.9{bg=0.0 items=0.0 fg=0.0}] display=24.7ms
+[MC][I][xbox.spike] frame=53ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=40.2ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=40.0{bg=0.0 items=0.0 fg=0.0}] display=12.6ms
+[MC][I][xbox.fpu] frame=1501 cw=027f sw=0100 tag=ffff double53=1 freeKB=40964
+[MC][I][xbox.mem] lists=18 (49KB) vbPools=1 textures=12 (3842KB)
+[MC][I][xbox.spike] frame=52ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=41.2ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=41.1{bg=0.0 items=0.0 fg=0.0}] display=10.5ms
+[MC][I][xbox.spike] frame=66ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=32.9ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=32.7{bg=0.0 items=0.0 fg=0.0}] display=33.2ms
+[MC][I][xbox.spike] frame=95ms ticks=0.1ms(1) world=0.1ms {dynTex=0.0 mouseOver=0.0 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=65.6ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=65.5{bg=0.0 items=0.0 fg=0.0}] display=29.5ms
+[MC][I][xbox.spike] frame=63ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=0.9ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=0.8{bg=0.0 items=0.0 fg=0.0}] display=62.4ms
+[MC][I][xbox.spike] frame=65ms ticks=0.1ms(1) world=0.1ms {dynTex=0.1 mouseOver=0.0 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=33.5ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=33.4{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.spike] frame=97ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=35.1ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=35.0{bg=0.0 items=0.0 fg=0.0}] display=61.7ms
+[MC][I][xbox.spike] frame=131ms ticks=0.2ms(1) world=0.1ms {dynTex=0.1 mouseOver=0.0 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=67.2ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=67.0{bg=0.0 items=0.0 fg=0.0}] display=63.4ms
+[MC][I][xbox.spike] frame=61ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=0.9ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=0.7{bg=0.0 items=0.0 fg=0.0}] display=60.3ms
+[MC][I][xbox.spike] frame=98ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=66.7ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=66.7{bg=0.0 items=0.0 fg=0.0}] display=30.8ms
+[MC][I][xbox.spike] frame=64ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=1.1ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=1.0{bg=0.0 items=0.0 fg=0.0}] display=62.5ms
+[MC][I][xbox.spike] frame=64ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=0.8ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=0.7{bg=0.0 items=0.0 fg=0.0}] display=63.7ms
+[MC][I][xbox.spike] frame=97ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=68.1ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0 sky=0.0 transl=0.0 hand=0.0 particles=0.0 weather=0.0 clouds=0.0 screen=68.0{bg=0.0 items=0.0 fg=0.0}] display=28.6ms
+[MC][I][memory] autogen menu free=40964KB
+[MC][D][worldload] === startWorld begin ===
+[MC][D][memory] worldload begin          total=65536KB free=43280KB
+[MC][D][memory] changeWorld renderGlobal ready total=65536KB free=41236KB
+[MC][D][worldload] changeWorld1              85ms free=41236KB (-2044KB)
+[MC][D][worldload] getSaveLoader              6ms free=41236KB (+0KB)
+[MC][D][worldload]     fields                     0ms free=41068KB (+0KB)
+[MC][D][save] idcounts read begin
+[MC][D][save] idcounts read MISS, 0 bytes
+[MC][D][worldload]     mapStorage                 0ms free=41068KB (+0KB)
+[MC][D][worldload]     loadWorldInfo              0ms free=41068KB (+0KB)
+[MC][D][worldload]     worldProvider              0ms free=41068KB (+0KB)
+[MC][D][worldload]     worldInfo                  0ms free=41068KB (+0KB)
+[MC][D][worldload]     villages                   0ms free=41068KB (+0KB)
+[MC][D][worldload]     registerWorld              0ms free=41068KB (+0KB)
+[MC][D][worldload]       Chunk fill                 0ms free=40960KB (+0KB)
+[MC][D][worldload]     chunkProvider              4ms free=40620KB (-448KB)
+[MC][D][worldload]         findBiomePosition         25ms free=38644KB (-1976KB)
+[MC][D][worldload]             loadChunkFromFile          7ms free=38632KB (-12KB)
+[MC][D][worldload] provideChunk 6,15
+[MC][D][worldload]                 terrain                    9ms free=38632KB (+0KB)
+[MC][D][worldload]                 biomes                     5ms free=38924KB (+292KB)
+[MC][D][worldload]                 caves                      1ms free=38924KB (+0KB)
+[MC][D][worldload]                 ravines                    0ms free=38924KB (+0KB)
+[MC][I][genhash] 6 15 1712c3c0
+[MC][D][worldload]                 structures                17ms free=39072KB (+148KB)
+[MC][D][worldload]                   Chunk fill                 1ms free=39056KB (-16KB)
+[MC][D][worldload]                 newChunk                   1ms free=39056KB (-16KB)
+[MC][D][worldload]                 biomeArray                 0ms free=39056KB (+0KB)
+[MC][D][worldload]                     columns                    0ms free=39056KB (+0KB)
+[MC][D][worldload]                     markBlocksDirty            0ms free=39056KB (+0KB)
+[MC][D][worldload]                     propagateOcclusion         0ms free=39056KB (+0KB)
+[MC][D][worldload]                   generateSkylightMap        0ms free=39056KB (+0KB)
+[MC][D][worldload]                 generateSkylightMap        0ms free=39056KB (+0KB)
+[MC][D][worldload]               provideChunk              36ms free=39056KB (+424KB)
+[MC][D][worldload]             generate                  36ms free=39056KB (+424KB)
+[MC][D][worldload]           prepareChunk              44ms free=39056KB (+412KB)
+[MC][D][world] spawn probe 0 at 104,252
+[MC][D][worldload]             loadChunkFromFile          0ms free=39056KB (+0KB)
+[MC][D][worldload] provideChunk 5,17
+[MC][D][worldload]                 terrain                    8ms free=39056KB (+0KB)
+[MC][D][worldload]                 biomes                     5ms free=39352KB (+296KB)
+[MC][D][worldload]                 caves                      0ms free=39352KB (+0KB)
+[MC][D][worldload]                 ravines                    0ms free=39352KB (+0KB)
+[MC][I][genhash] 5 17 709ac0f0
+[MC][I][xbox.gen] per chunk (avg of 32): biomes=22.1ms noise=21.2ms fill=1.3ms surface=4.9ms caves=12.8ms ravines=1.9ms
+[MC][D][worldload]                 structures                 0ms free=39352KB (+0KB)
+[MC][D][worldload]                   Chunk fill                 0ms free=39312KB (-40KB)
+[MC][D][worldload]                 newChunk                   0ms free=39312KB (-40KB)
+[MC][D][worldload]                 biomeArray                 0ms free=39312KB (+0KB)
+[MC][D][worldload]                     columns                    0ms free=39312KB (+0KB)
+[MC][D][worldload]                     markBlocksDirty            0ms free=39312KB (+0KB)
+[MC][D][worldload]                     propagateOcclusion         0ms free=39312KB (+0KB)
+[MC][D][worldload]                   generateSkylightMap        0ms free=39312KB (+0KB)
+[MC][D][worldload]                 generateSkylightMap        0ms free=39312KB (+0KB)
+[MC][D][worldload]               provideChunk              17ms free=39312KB (+256KB)
+[MC][D][worldload]             generate                  17ms free=39312KB (+256KB)
+[MC][D][worldload]           prepareChunk              17ms free=39312KB (+256KB)
+[MC][D][world] spawn probe 1 at 94,274
+[MC][D][worldload]             loadChunkFromFile          0ms free=39312KB (+0KB)
+[MC][D][worldload] provideChunk 6,16
+[MC][D][worldload]                 terrain                   13ms free=39384KB (+72KB)
+[MC][D][worldload]                 biomes                     5ms free=39672KB (+288KB)
+[MC][D][worldload]                 caves                      1ms free=39672KB (+0KB)
+[MC][D][worldload]                 ravines                    0ms free=39672KB (+0KB)
+[MC][I][genhash] 6 16 a4e3391a
+[MC][D][worldload]                 structures                 0ms free=39672KB (+0KB)
+[MC][D][worldload]                   Chunk fill                 0ms free=39632KB (-40KB)
+[MC][D][worldload]                 newChunk                   0ms free=39632KB (-40KB)
+[MC][D][worldload]                 biomeArray                 0ms free=39632KB (+0KB)
+[MC][D][worldload]                     columns                    0ms free=39632KB (+0KB)
+[MC][D][worldload]                     markBlocksDirty            0ms free=39632KB (+0KB)
+[MC][D][worldload]                     propagateOcclusion         0ms free=39632KB (+0KB)
+[MC][D][worldload]                   generateSkylightMap        0ms free=39632KB (+0KB)
+[MC][D][worldload]                 generateSkylightMap        0ms free=39632KB (+0KB)
+[MC][D][worldload]               provideChunk              23ms free=39632KB (+320KB)
+[MC][D][worldload]             generate                  23ms free=39632KB (+320KB)
+[MC][D][worldload]           prepareChunk              23ms free=39632KB (+320KB)
+[MC][D][world] spawn probe 2 at 96,260
+[MC][D][worldload]             loadChunkFromFile          0ms free=39632KB (+0KB)
+[MC][D][worldload] provideChunk 4,16
+[MC][D][worldload]                 terrain                    8ms free=39704KB (+72KB)
+[MC][D][worldload]                 biomes                     5ms free=39992KB (+288KB)
+[MC][D][worldload]                 caves                      1ms free=39992KB (+0KB)
+[MC][D][worldload]                 ravines                    0ms free=39992KB (+0KB)
+[MC][I][genhash] 4 16 3939fe69
+[MC][D][worldload]                 structures                 0ms free=39992KB (+0KB)
+[MC][D][worldload]                   Chunk fill                 0ms free=39940KB (-52KB)
+[MC][D][worldload]                 newChunk                   1ms free=39940KB (-52KB)
+[MC][D][worldload]                 biomeArray                 0ms free=39940KB (+0KB)
+[MC][D][worldload]                     columns                    0ms free=39940KB (+0KB)
+[MC][D][worldload]                     markBlocksDirty            0ms free=39940KB (+0KB)
+[MC][D][worldload]                     propagateOcclusion         0ms free=39940KB (+0KB)
+[MC][D][worldload]                   generateSkylightMap        0ms free=39940KB (+0KB)
+[MC][D][worldload]                 generateSkylightMap        0ms free=39940KB (+0KB)
+[MC][D][worldload]               provideChunk              18ms free=39940KB (+308KB)
+[MC][D][worldload]             generate                  18ms free=39940KB (+308KB)
+[MC][D][worldload]           prepareChunk              18ms free=39940KB (+308KB)
+[MC][D][world] spawn probe 3 at 67,258
+[MC][D][worldload]             loadChunkFromFile          0ms free=39940KB (+0KB)
+[MC][D][worldload] provideChunk 4,14
+[MC][D][worldload]                 terrain                    9ms free=40016KB (+76KB)
+[MC][D][worldload]                 biomes                     5ms free=40300KB (+284KB)
+[MC][D][worldload]                 caves                      1ms free=40300KB (+0KB)
+[MC][D][worldload]                 ravines                    0ms free=40300KB (+0KB)
+[MC][I][genhash] 4 14 968d3d86
+[MC][D][worldload]                 structures                 0ms free=40300KB (+0KB)
+[MC][D][worldload]                   Chunk fill                 1ms free=40244KB (-56KB)
+[MC][D][worldload]                 newChunk                   1ms free=40244KB (-56KB)
+[MC][D][worldload]                 biomeArray                 0ms free=40244KB (+0KB)
+[MC][D][worldload]                     columns                    0ms free=40244KB (+0KB)
+[MC][D][worldload]                     markBlocksDirty            0ms free=40244KB (+0KB)
+[MC][D][worldload]                     propagateOcclusion         0ms free=40244KB (+0KB)
+[MC][D][worldload]                   generateSkylightMap        0ms free=40244KB (+0KB)
+[MC][D][worldload]                 generateSkylightMap        0ms free=40244KB (+0KB)
+[MC][D][worldload]               provideChunk              19ms free=40244KB (+304KB)
+[MC][D][worldload]             generate                  19ms free=40244KB (+304KB)
+[MC][D][worldload]           prepareChunk              19ms free=40244KB (+304KB)
+[MC][D][world] spawn probe 4 at 65,234
+[MC][D][worldload]             loadChunkFromFile          0ms free=40244KB (+0KB)
+[MC][D][worldload] provideChunk 5,12
+[MC][D][worldload]                 terrain                    9ms free=40244KB (+0KB)
+[MC][D][worldload]                 biomes                     6ms free=40316KB (+72KB)
+[MC][D][worldload]                 caves                      2ms free=40316KB (+0KB)
+[MC][D][worldload]                 ravines                    0ms free=40316KB (+0KB)
+[MC][I][genhash] 5 12 f94f0dbb
+[MC][D][worldload]                 structures                 0ms free=40316KB (+0KB)
+[MC][D][worldload]                   Chunk fill                 0ms free=40260KB (-52KB)
+[MC][D][worldload]                 newChunk                   0ms free=40260KB (-56KB)
+[MC][D][worldload]                 biomeArray                 0ms free=40260KB (+0KB)
+[MC][D][worldload]                     columns                    0ms free=40260KB (+0KB)
+[MC][D][worldload]                     markBlocksDirty            0ms free=40260KB (+0KB)
+[MC][D][worldload]                     propagateOcclusion         0ms free=40260KB (+0KB)
+[MC][D][worldload]                   generateSkylightMap        0ms free=40260KB (+0KB)
+[MC][D][worldload]                 generateSkylightMap        0ms free=40260KB (+0KB)
+[MC][D][worldload]               provideChunk              21ms free=40260KB (+16KB)
+[MC][D][worldload]             generate                  21ms free=40260KB (+16KB)
+[MC][D][worldload]           prepareChunk              21ms free=40260KB (+16KB)
+[MC][D][world] spawn probe 5 at 95,205
+[MC][D][worldload]             loadChunkFromFile          0ms free=40260KB (+0KB)
+[MC][D][worldload] provideChunk 5,14
+[MC][D][worldload]                 terrain                   10ms free=40184KB (-76KB)
+[MC][D][worldload]                 biomes                     5ms free=40256KB (+72KB)
+[MC][D][worldload]                 caves                      1ms free=40256KB (+0KB)
+[MC][D][worldload]                 ravines                    0ms free=40256KB (+0KB)
+[MC][I][genhash] 5 14 85dd4c61
+[MC][D][worldload]                 structures                 0ms free=40256KB (+0KB)
+[MC][D][worldload]                   Chunk fill                 0ms free=40212KB (-44KB)
+[MC][D][worldload]                 newChunk                   0ms free=40212KB (-44KB)
+[MC][D][worldload]                 biomeArray                 0ms free=40212KB (+0KB)
+[MC][D][worldload]                     columns                    0ms free=40212KB (+0KB)
+[MC][D][worldload]                     markBlocksDirty            0ms free=40212KB (+0KB)
+[MC][D][worldload]                     propagateOcclusion         0ms free=40212KB (+0KB)
+[MC][D][worldload]                   generateSkylightMap        0ms free=40212KB (+0KB)
+[MC][D][worldload]                 generateSkylightMap        0ms free=40212KB (+0KB)
+[MC][D][worldload]               provideChunk              19ms free=40212KB (-48KB)
+[MC][D][worldload]             generate                  19ms free=40212KB (-48KB)
+[MC][D][worldload]           prepareChunk              19ms free=40212KB (-48KB)
+[MC][D][world] spawn probe 6 at 88,230
+[MC][D][worldload]             loadChunkFromFile          0ms free=40212KB (+0KB)
+[MC][D][worldload] provideChunk 4,13
+[MC][D][worldload]                 terrain                    8ms free=40136KB (-76KB)
+[MC][D][worldload]                 biomes                     6ms free=40208KB (+72KB)
+[MC][D][worldload]                 caves                      2ms free=40208KB (+0KB)
+[MC][D][worldload]                 ravines                    0ms free=40208KB (+0KB)
+[MC][I][genhash] 4 13 a8977116
+[MC][D][worldload]                 structures                 0ms free=40208KB (+0KB)
+[MC][D][worldload]                   Chunk fill                 0ms free=40152KB (-52KB)
+[MC][D][worldload]                 newChunk                   0ms free=40152KB (-56KB)
+[MC][D][worldload]                 biomeArray                 0ms free=40152KB (+0KB)
+[MC][D][worldload]                     columns                    0ms free=40152KB (+0KB)
+[MC][D][worldload]                     markBlocksDirty            0ms free=40152KB (+0KB)
+[MC][D][worldload]                     propagateOcclusion         0ms free=40152KB (+0KB)
+[MC][D][worldload]                   generateSkylightMap        0ms free=40152KB (+0KB)
+[MC][D][worldload]                 generateSkylightMap        1ms free=40152KB (+0KB)
+[MC][D][worldload]               provideChunk              20ms free=40152KB (-60KB)
+[MC][D][worldload]             generate                  20ms free=40152KB (-60KB)
+[MC][D][worldload]           prepareChunk              21ms free=40152KB (-60KB)
+[MC][D][world] spawn probe 7 at 69,215
+[MC][D][worldload]         canCoordinateBeSpawn     187ms free=40152KB (+1508KB)
+[MC][D][worldload]             loadChunkFromFile          0ms free=40152KB (+0KB)
+[MC][D][worldload] provideChunk 5,11
+[MC][D][worldload]                 terrain                   10ms free=40076KB (-76KB)
+[MC][D][worldload]                 biomes                     5ms free=40152KB (+76KB)
+[MC][D][worldload]                 caves                      3ms free=40152KB (+0KB)
+[MC][D][worldload]                 ravines                    0ms free=40152KB (+0KB)
+[MC][I][genhash] 5 11 9cb2cd98
+[MC][D][worldload]                 structures                 0ms free=40152KB (+0KB)
+[MC][D][worldload]                   Chunk fill                 0ms free=40096KB (-52KB)
+[MC][D][worldload]                 newChunk                   0ms free=40096KB (-56KB)
+[MC][D][worldload]                 biomeArray                 0ms free=40096KB (+0KB)
+[MC][D][worldload]                     columns                    0ms free=40096KB (+0KB)
+[MC][D][worldload]                     markBlocksDirty            0ms free=40096KB (+0KB)
+[MC][D][worldload]                     propagateOcclusion         0ms free=40096KB (+0KB)
+[MC][D][worldload]                   generateSkylightMap        0ms free=40096KB (+0KB)
+[MC][D][worldload]                 generateSkylightMap        0ms free=40096KB (+0KB)
+[MC][D][worldload]               provideChunk              22ms free=40096KB (-56KB)
+[MC][D][worldload]             generate                  22ms free=40096KB (-56KB)
+[MC][D][worldload]           prepareChunk              23ms free=40096KB (-56KB)
+[MC][D][worldload]         findTopSpawnBlockY        23ms free=40096KB (-56KB)
+[MC][D][worldload]       generateSpawnPoint       236ms free=40096KB (-524KB)
+[MC][D][worldload]     initialSpawn             236ms free=40096KB (-524KB)
+[MC][D][worldload]     initialSkylight            0ms free=40096KB (+0KB)
+[MC][D][worldload]     weather                    0ms free=40096KB (+0KB)
+[MC][D][worldload]   World ctor               242ms free=40096KB (-972KB)
+[MC][D][worldload] new World                243ms free=40096KB (-1140KB)
+[MC][I][xbox.terrain] per frame: visibility=0.00ms sort=0.00ms select=0.00ms submit=0.00ms
+[MC][I][xbox.mesh] per frame: queue=0 steps=0 (0.00ms) | sections published in 5.1s: 0 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.00ms setTransform=0.00ms textureStage=0.18ms
+[MC][I][xbox.tex] uploads per s=2.4 (partial 1.8) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.00ms) upDraws=42 upVerts=1173 viewSets=1
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.00ms screen=3.67ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=96.6 frame=10.4ms present=13.4ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+[MC][I][xbox.perf] loop per frame: ticks=3.2ms (19.6 tps) lighting=0.0ms render=3.9ms display=13.5ms
+[MC][I][xbox.perf] world per frame: entities=0.0ms mesh=0.0ms(0) gen=0.4ms(9) pop=0.0ms load=0.0ms save=0.0ms
+[MC][D][memory] changeWorld pre-preload  total=65536KB free=40096KB
+[MC][D][memory] preloadWorld begin       total=65536KB free=40096KB
+[MC][D][worldload]     loadChunkFromFile          0ms free=40096KB (+0KB)
+[MC][D][worldload] provideChunk 3,9
+[MC][D][worldload]         terrain                    9ms free=40020KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40092KB (+72KB)
+[MC][D][worldload]         caves                      2ms free=40092KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40092KB (+0KB)
+[MC][I][genhash] 3 9 78666561
+[MC][D][worldload]         structures                 0ms free=40092KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=40040KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=40040KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=40040KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=40040KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=40040KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=40040KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=40040KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=40040KB (+0KB)
+[MC][D][worldload]       provideChunk              20ms free=40040KB (-56KB)
+[MC][D][worldload]     generate                  20ms free=40040KB (-56KB)
+[MC][D][worldload]   prepareChunk              21ms free=40040KB (-56KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=40040KB (+0KB)
+[MC][D][worldload] provideChunk 3,10
+[MC][D][worldload]         terrain                   13ms free=39964KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=40036KB (+72KB)
+[MC][D][worldload]         caves                      1ms free=40036KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=40036KB (+0KB)
+[MC][I][genhash] 3 10 b75770ff
+[MC][D][worldload]         structures                 0ms free=40036KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39980KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=39980KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=39980KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39980KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39980KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39980KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39980KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39980KB (+0KB)
+[MC][D][worldload]       provideChunk              24ms free=39980KB (-60KB)
+[MC][D][worldload]     generate                  24ms free=39980KB (-60KB)
+[MC][D][worldload]   prepareChunk              24ms free=39980KB (-60KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39980KB (+0KB)
+[MC][D][worldload] provideChunk 3,11
+[MC][D][worldload]         terrain                   10ms free=39904KB (-76KB)
+[MC][D][worldload]         biomes                     6ms free=39976KB (+72KB)
+[MC][D][worldload]         caves                      2ms free=39976KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39976KB (+0KB)
+[MC][I][genhash] 3 11 5920cb79
+[MC][D][worldload]         structures                 0ms free=39976KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39920KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=39920KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=39920KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39920KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39920KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39920KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39920KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39920KB (+0KB)
+[MC][D][worldload]       provideChunk              21ms free=39920KB (-60KB)
+[MC][D][worldload]     generate                  21ms free=39920KB (-60KB)
+[MC][D][worldload]   prepareChunk              21ms free=39920KB (-60KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39920KB (+0KB)
+[MC][D][worldload] provideChunk 3,12
+[MC][D][worldload]         terrain                    9ms free=39844KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39916KB (+72KB)
+[MC][D][worldload]         caves                      2ms free=39916KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39916KB (+0KB)
+[MC][I][genhash] 3 12 5dbaa910
+[MC][D][worldload]         structures                 0ms free=39916KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39864KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=39864KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=39864KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39864KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39864KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39864KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39864KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39864KB (+0KB)
+[MC][D][worldload]       provideChunk              20ms free=39864KB (-56KB)
+[MC][D][worldload]     generate                  20ms free=39864KB (-56KB)
+[MC][D][worldload]   prepareChunk              21ms free=39864KB (-56KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39864KB (+0KB)
+[MC][D][worldload] provideChunk 3,13
+[MC][D][worldload]         terrain                    9ms free=39788KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39864KB (+76KB)
+[MC][D][worldload]         caves                      2ms free=39864KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39864KB (+0KB)
+[MC][I][genhash] 3 13 df2c89e7
+[MC][D][worldload]         structures                 0ms free=39864KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39812KB (-48KB)
+[MC][D][worldload]         newChunk                   0ms free=39812KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=39812KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39812KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39812KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39812KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        1ms free=39812KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        1ms free=39812KB (+0KB)
+[MC][D][worldload]       provideChunk              21ms free=39812KB (-52KB)
+[MC][D][worldload]     generate                  21ms free=39812KB (-52KB)
+[MC][D][worldload]   prepareChunk              21ms free=39812KB (-52KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39812KB (+0KB)
+[MC][D][worldload] provideChunk 4,9
+[MC][D][worldload]         terrain                    9ms free=39736KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39804KB (+68KB)
+[MC][D][worldload]         caves                      2ms free=39804KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39804KB (+0KB)
+[MC][I][genhash] 4 9 c1d44719
+[MC][D][worldload]         structures                 0ms free=39804KB (+0KB)
+[MC][D][worldload]           Chunk fill                 4ms free=39752KB (-52KB)
+[MC][D][worldload]         newChunk                   5ms free=39752KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=39752KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39752KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39752KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39752KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39752KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39752KB (+0KB)
+[MC][D][worldload]       provideChunk              25ms free=39752KB (-60KB)
+[MC][D][worldload]     generate                  25ms free=39752KB (-60KB)
+[MC][D][worldload]   prepareChunk              25ms free=39752KB (-60KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39752KB (+0KB)
+[MC][D][worldload] provideChunk 4,10
+[MC][D][worldload]         terrain                    9ms free=39676KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39748KB (+72KB)
+[MC][D][worldload]         caves                      2ms free=39748KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39748KB (+0KB)
+[MC][I][genhash] 4 10 7d4d4c98
+[MC][D][worldload]         structures                 0ms free=39748KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39692KB (-56KB)
+[MC][D][worldload]         newChunk                   0ms free=39692KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=39692KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39692KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39692KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39692KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39692KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39692KB (+0KB)
+[MC][D][worldload]       provideChunk              20ms free=39692KB (-60KB)
+[MC][D][worldload]     generate                  35ms free=39604KB (-148KB)
+[MC][D][worldload]   prepareChunk              35ms free=39604KB (-148KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39604KB (+0KB)
+[MC][D][worldload] provideChunk 4,11
+[MC][D][worldload]         terrain                    9ms free=39528KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39604KB (+76KB)
+[MC][D][worldload]         caves                      1ms free=39604KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39604KB (+0KB)
+[MC][I][genhash] 4 11 e3afba3d
+[MC][D][worldload]         structures                 0ms free=39604KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39552KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=39552KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=39552KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39552KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39552KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39552KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39552KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39552KB (+0KB)
+[MC][D][worldload]       provideChunk              19ms free=39552KB (-52KB)
+[MC][D][worldload]     generate                  32ms free=39528KB (-76KB)
+[MC][D][worldload]   prepareChunk              33ms free=39528KB (-76KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39528KB (+0KB)
+[MC][D][worldload] provideChunk 4,12
+[MC][D][worldload]         terrain                   10ms free=39452KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39528KB (+76KB)
+[MC][D][worldload]         caves                      3ms free=39528KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39528KB (+0KB)
+[MC][I][genhash] 4 12 009cbe68
+[MC][D][worldload]         structures                 0ms free=39528KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39484KB (-44KB)
+[MC][D][worldload]         newChunk                   0ms free=39484KB (-44KB)
+[MC][D][worldload]         biomeArray                 0ms free=39484KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39484KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39484KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39484KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39484KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39484KB (+0KB)
+[MC][D][worldload]       provideChunk              22ms free=39484KB (-44KB)
+[MC][D][worldload]     generate                  59ms free=39336KB (-192KB)
+[MC][D][worldload]   prepareChunk              60ms free=39336KB (-192KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39336KB (+0KB)
+[MC][D][worldload] provideChunk 5,9
+[MC][D][worldload]         terrain                    9ms free=39260KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39336KB (+76KB)
+[MC][D][worldload]         caves                      2ms free=39336KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39336KB (+0KB)
+[MC][I][genhash] 5 9 00a0a2da
+[MC][D][worldload]         structures                 0ms free=39336KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39308KB (-28KB)
+[MC][D][worldload]         newChunk                   0ms free=39308KB (-28KB)
+[MC][D][worldload]         biomeArray                 0ms free=39308KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39308KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39308KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39308KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39308KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39308KB (+0KB)
+[MC][D][worldload]       provideChunk              21ms free=39308KB (-28KB)
+[MC][D][worldload]     generate                  21ms free=39308KB (-28KB)
+[MC][D][worldload]   prepareChunk              21ms free=39308KB (-28KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39308KB (+0KB)
+[MC][D][worldload] provideChunk 5,10
+[MC][D][worldload]         terrain                    9ms free=39232KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39304KB (+72KB)
+[MC][D][worldload]         caves                      3ms free=39304KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39304KB (+0KB)
+[MC][I][genhash] 5 10 3dc7d651
+[MC][D][worldload]         structures                 0ms free=39304KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39252KB (-48KB)
+[MC][D][worldload]         newChunk                   0ms free=39252KB (-52KB)
+[MC][D][worldload]         biomeArray                 0ms free=39252KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39252KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39252KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39252KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39252KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39252KB (+0KB)
+[MC][D][worldload]       provideChunk              20ms free=39252KB (-56KB)
+[MC][D][worldload]     generate                  51ms free=39140KB (-168KB)
+[MC][D][worldload]   prepareChunk              52ms free=39140KB (-168KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39140KB (+0KB)
+[MC][D][worldload] provideChunk 5,13
+[MC][D][worldload]         terrain                    9ms free=39064KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39132KB (+68KB)
+[MC][D][worldload]         caves                      2ms free=39132KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39132KB (+0KB)
+[MC][I][genhash] 5 13 b65d869d
+[MC][D][worldload]         structures                 0ms free=39132KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=39088KB (-40KB)
+[MC][D][worldload]         newChunk                   1ms free=39088KB (-44KB)
+[MC][D][worldload]         biomeArray                 0ms free=39088KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=39088KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=39088KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=39088KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=39088KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=39088KB (+0KB)
+[MC][D][worldload]       provideChunk              21ms free=39088KB (-52KB)
+[MC][D][worldload]     generate                  50ms free=39008KB (-132KB)
+[MC][D][worldload]   prepareChunk              51ms free=39008KB (-132KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=39008KB (+0KB)
+[MC][D][worldload] provideChunk 6,9
+[MC][D][worldload]         terrain                    9ms free=38932KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=39000KB (+68KB)
+[MC][D][worldload]         caves                      3ms free=39000KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=39000KB (+0KB)
+[MC][I][genhash] 6 9 2a10b47c
+[MC][D][worldload]         structures                 0ms free=39000KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=38944KB (-52KB)
+[MC][D][worldload]         newChunk                   1ms free=38944KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=38944KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=38944KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=38944KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=38944KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=38944KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=38944KB (+0KB)
+[MC][D][worldload]       provideChunk              23ms free=38944KB (-64KB)
+[MC][D][worldload]     generate                  23ms free=38944KB (-64KB)
+[MC][D][worldload]   prepareChunk              23ms free=38944KB (-64KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=38944KB (+0KB)
+[MC][D][worldload] provideChunk 6,10
+[MC][D][worldload]         terrain                    9ms free=38868KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=38940KB (+72KB)
+[MC][D][worldload]         caves                      3ms free=38940KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=38940KB (+0KB)
+[MC][I][genhash] 6 10 94b6d132
+[MC][D][worldload]         structures                 0ms free=38940KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=38884KB (-52KB)
+[MC][D][worldload]         newChunk                   1ms free=38884KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=38884KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=38884KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=38884KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=38884KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=38884KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=38884KB (+0KB)
+[MC][D][worldload]       provideChunk              21ms free=38884KB (-60KB)
+[MC][D][worldload]     generate                  33ms free=38820KB (-124KB)
+[MC][D][worldload]   prepareChunk              34ms free=38820KB (-124KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=38820KB (+0KB)
+[MC][D][worldload] provideChunk 6,11
+[MC][D][worldload]         terrain                    9ms free=38744KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=38816KB (+72KB)
+[MC][D][worldload]         caves                      3ms free=38816KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=38816KB (+0KB)
+[MC][I][genhash] 6 11 3cc0d957
+[MC][D][worldload]         structures                 0ms free=38816KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=38760KB (-52KB)
+[MC][D][worldload]         newChunk                   0ms free=38760KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=38760KB (+0KB)
+[MC][D][worldload]             columns                    1ms free=38760KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=38760KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=38760KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        1ms free=38760KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        1ms free=38760KB (+0KB)
+[MC][D][worldload]       provideChunk              21ms free=38760KB (-60KB)
+[MC][D][worldload]     generate                  34ms free=38712KB (-108KB)
+[MC][D][worldload]   prepareChunk              35ms free=38712KB (-108KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=38712KB (+0KB)
+[MC][D][worldload] provideChunk 6,12
+[MC][D][worldload]         terrain                    9ms free=38636KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=38704KB (+68KB)
+[MC][D][worldload]         caves                      3ms free=38704KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=38704KB (+0KB)
+[MC][I][genhash] 6 12 6fe3f707
+[MC][D][worldload]         structures                 0ms free=38704KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=38660KB (-44KB)
+[MC][D][worldload]         newChunk                   0ms free=38660KB (-44KB)
+[MC][D][worldload]         biomeArray                 0ms free=38660KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=38660KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=38660KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=38660KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=38660KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=38660KB (+0KB)
+[MC][D][worldload]       provideChunk              21ms free=38660KB (-52KB)
+[MC][D][worldload]     generate                  39ms free=38604KB (-108KB)
+[MC][D][worldload]   prepareChunk              40ms free=38604KB (-108KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=38604KB (+0KB)
+[MC][D][worldload] provideChunk 6,13
+[MC][D][worldload]         terrain                    8ms free=38528KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=38596KB (+68KB)
+[MC][D][worldload]         caves                      2ms free=38596KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=38596KB (+0KB)
+[MC][I][genhash] 6 13 106484ac
+[MC][D][worldload]         structures                 0ms free=38596KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=38552KB (-40KB)
+[MC][D][worldload]         newChunk                   0ms free=38552KB (-44KB)
+[MC][D][worldload]         biomeArray                 0ms free=38552KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=38552KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=38552KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=38552KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=38552KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=38552KB (+0KB)
+[MC][D][worldload]       provideChunk              19ms free=38552KB (-52KB)
+[MC][D][worldload]     generate                  33ms free=38480KB (-124KB)
+[MC][D][worldload]   prepareChunk              33ms free=38480KB (-124KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=38480KB (+0KB)
+[MC][D][worldload] provideChunk 7,9
+[MC][D][worldload]         terrain                    9ms free=38404KB (-76KB)
+[MC][D][worldload]         biomes                     6ms free=38472KB (+68KB)
+[MC][D][worldload]         caves                      3ms free=38472KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=38472KB (+0KB)
+[MC][I][genhash] 7 9 1ebe9d38
+[MC][D][worldload]         structures                 0ms free=38472KB (+0KB)
+[MC][D][worldload]           Chunk fill                 1ms free=38416KB (-52KB)
+[MC][D][worldload]         newChunk                   1ms free=38416KB (-56KB)
+[MC][D][worldload]         biomeArray                 0ms free=38416KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=38416KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=38416KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=38416KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=38416KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=38416KB (+0KB)
+[MC][D][worldload]       provideChunk              23ms free=38416KB (-64KB)
+[MC][D][worldload]     generate                  23ms free=38416KB (-64KB)
+[MC][D][worldload]   prepareChunk              23ms free=38416KB (-64KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=38416KB (+0KB)
+[MC][D][worldload] provideChunk 7,10
+[MC][D][worldload]         terrain                    9ms free=38340KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=38412KB (+72KB)
+[MC][D][worldload]         caves                      5ms free=38412KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=38412KB (+0KB)
+[MC][I][genhash] 7 10 b7889531
+[MC][D][worldload]         structures                 0ms free=38412KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=38352KB (-60KB)
+[MC][D][worldload]         newChunk                   1ms free=38352KB (-60KB)
+[MC][D][worldload]         biomeArray                 0ms free=38352KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=38352KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=38352KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=38352KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=38352KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=38352KB (+0KB)
+[MC][D][worldload]       provideChunk              23ms free=38352KB (-64KB)
+[MC][D][worldload]     generate                  44ms free=38332KB (-84KB)
+[MC][D][worldload]   prepareChunk              44ms free=38332KB (-84KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=38332KB (+0KB)
+[MC][D][worldload] provideChunk 7,11
+[MC][D][worldload]         terrain                    9ms free=38256KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=38324KB (+68KB)
+[MC][D][worldload]         caves                      5ms free=38324KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=38324KB (+0KB)
+[MC][I][genhash] 7 11 2cf5a94d
+[MC][D][worldload]         structures                 0ms free=38324KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=38280KB (-44KB)
+[MC][D][worldload]         newChunk                   0ms free=38280KB (-44KB)
+[MC][D][worldload]         biomeArray                 0ms free=38280KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=38280KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=38280KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=38280KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=38280KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=38280KB (+0KB)
+[MC][D][worldload]       provideChunk              23ms free=38280KB (-52KB)
+[MC][D][worldload]     generate                  37ms free=38184KB (-148KB)
+[MC][D][worldload]   prepareChunk              38ms free=38184KB (-148KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=38184KB (+0KB)
+[MC][D][worldload] provideChunk 7,12
+[MC][D][worldload]         terrain                   13ms free=38108KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=38180KB (+72KB)
+[MC][D][worldload]         caves                      5ms free=38180KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=38180KB (+0KB)
+[MC][I][genhash] 7 12 0bfed98c
+[MC][D][worldload]         structures                 0ms free=38180KB (+0KB)
+[MC][D][worldload]           Chunk fill                 0ms free=38160KB (-20KB)
+[MC][D][worldload]         newChunk                   0ms free=38160KB (-20KB)
+[MC][D][worldload]         biomeArray                 0ms free=38160KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=38160KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=38160KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=38160KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=38160KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=38160KB (+0KB)
+[MC][D][worldload]       provideChunk              25ms free=38160KB (-24KB)
+[MC][D][worldload]     generate                  38ms free=38096KB (-88KB)
+[MC][D][worldload]   prepareChunk              39ms free=38096KB (-88KB)
+[MC][D][worldload]     loadChunkFromFile          0ms free=38096KB (+0KB)
+[MC][D][worldload] provideChunk 7,13
+[MC][D][worldload]         terrain                    9ms free=38020KB (-76KB)
+[MC][D][worldload]         biomes                     5ms free=38088KB (+68KB)
+[MC][D][worldload]         caves                      3ms free=38088KB (+0KB)
+[MC][D][worldload]         ravines                    0ms free=38088KB (+0KB)
+[MC][I][genhash] 7 13 154ee9b5
+[MC][D][worldload]         structures                 0ms free=38088KB (+0KB)
+[MC][D][worldload]           Chunk fill                 2ms free=38044KB (-44KB)
+[MC][D][worldload]         newChunk                   2ms free=38044KB (-44KB)
+[MC][D][worldload]         biomeArray                 0ms free=38044KB (+0KB)
+[MC][D][worldload]             columns                    0ms free=38044KB (+0KB)
+[MC][D][worldload]             markBlocksDirty            0ms free=38044KB (+0KB)
+[MC][D][worldload]             propagateOcclusion         0ms free=38044KB (+0KB)
+[MC][D][worldload]           generateSkylightMap        0ms free=38044KB (+0KB)
+[MC][D][worldload]         generateSkylightMap        0ms free=38044KB (+0KB)
+[MC][D][worldload]       provideChunk              22ms free=38044KB (-52KB)
+[MC][D][worldload]     generate                  34ms free=38016KB (-80KB)
+[MC][D][worldload]   prepareChunk              34ms free=38016KB (-80KB)
+[MC][D][memory] preloadWorld end         total=65536KB free=38016KB
+[MC][D][memory] changeWorld post-preload total=65536KB free=38016KB
+[MC][D][memory] changeWorld player created total=65536KB free=38008KB
+[MC][D][memory] changeWorld player spawned total=65536KB free=38008KB
+[MC][D][memory] changeWorld player ready total=65536KB free=38008KB
+[MC][D][memory] changeWorld controller ready total=65536KB free=38008KB
+[MC][D][memory] changeWorld pre-spawnChunks total=65536KB free=38008KB
+[MC][D][memory] changeWorld post-spawnChunks total=65536KB free=38008KB
+[MC][D][save] [world save] saveLevel begin
+[MC][D][save] level.dat (with player) write OK, 804 bytes
+[MC][D][save] [world save] saveLevel end
+[MC][D][save] [world save] saveChunks begin full=1
+[MC][D][save] [world save] saveChunks end full=1 done=1
+[MC][D][memory] changeWorld renderGlobal ready total=65536KB free=37612KB
+[MC][D][worldload] changeWorld2            1580ms free=37612KB (-2484KB)
+[MC][D][worldload] === world load end, 1916ms ===
+[MC][D][memory] worldload end            total=65536KB free=37612KB
+[MC][I][gui] screen -> (none)
+[MC][I][gui] screen -> (none)
+[MC][I][xbox.async] workerMs=0 sync=22 async=0 queued=0 qFull=718 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.holes] jump to 87.5 66.6 180.5 (180 blocks)
+[MC][I][xbox.holes] at 5,11 r=4: sections=1296 dirty=1296 notQueued=0 neverBuilt=1296 (in view 471) stale=0 | missingCols=53 9,9 1,9 2,9 8,9 9,10 1,10 2,10 8,10 9,11 1,11 2,11 8,11 9,12 1,12 2,12 8,12 9,13 1,13 | queue=1296 pressure=none
+[MC][I][xbox.spike] frame=1981ms ticks=1923.3ms(2) world=6.0ms {worldTick=4.3 randomBlocks=2.3 mobSpawn=1.9} gen=687.6ms pop=0.0ms load=12.3ms save=0.0ms light=4.4ms render=52.6ms [build=26.8 opaque=4.1 ent=0.0 hud=0.4 sky=3.5 transl=0.0 hand=3.9 particles=2.7 weather=0.0 clouds=9.2 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][xbox.spike] frame=108ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=63.8ms render=42.5ms [build=3.9 opaque=3.4 ent=0.0 hud=0.5 sky=0.3 transl=0.0 hand=0.2 particles=0.1 weather=0.0 clouds=0.3 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.0ms
+[MC][I][gentest] seed 20261008 spawn 87 64 180
+[MC][I][gentest] seed 20261008 stronghold -904 64 -280
+[MC][I][gentest] done dim 0
+[MC][D][world] Changing dimension 0 -> -1
+[MC][D][save] idcounts read begin
+[MC][D][save] idcounts read MISS, 0 bytes
+[MC][D][save] [world save] saveLevel begin
+[MC][D][save] level.dat (with player) write OK, 485 bytes
+[MC][D][save] [world save] saveLevel end
+[MC][I][xbox.player] pos=10.938 68.240 22.562 motionY=-0.0784 onGround=0 menu=0
+[MC][D][save] [world save] saveChunks begin full=1
+[MC][I][genhash] 9 9 26859770
+[MC][I][genhash] 2 9 6a2e2b26
+[MC][I][genhash] 2 10 cfcf8c6f
+[MC][D][save] [world save] saveChunks end full=1 done=1
+[MC][D][memory] portal old world pre-delete total=65536KB free=37016KB
+[MC][I][genhash] 8 9 42d407d8
+[MC][D][memory] portal old world deleted total=65536KB free=40344KB
+[MC][D][memory] changeWorld pre-preload  total=65536KB free=40344KB
+[MC][D][memory] preloadWorld begin       total=65536KB free=40344KB
+[MC][W][nether.gen] sync (-2,-1) total=15.5ms terrain=9.2 replace=3.7 caves=1.7 bridge=0.2 chunk=0.6
+[MC][W][nether.gen] sync (-2,0) total=16.1ms terrain=9.4 replace=3.6 caves=1.6 bridge=0.1 chunk=1.5
+[MC][W][nether.gen] sync (-2,1) total=19.8ms terrain=12.9 replace=4.0 caves=2.1 bridge=0.1 chunk=0.7
+[MC][W][nether.gen] sync (-2,2) total=17.3ms terrain=9.2 replace=3.4 caves=3.9 bridge=0.1 chunk=0.8
+[MC][W][nether.gen] sync (-2,3) total=17.3ms terrain=9.0 replace=3.2 caves=3.4 bridge=0.1 chunk=1.5
+[MC][W][nether.gen] sync (-1,0) total=16.9ms terrain=9.1 replace=3.3 caves=3.0 bridge=0.1 chunk=1.3
+[MC][W][nether.gen] sync (-1,1) total=18.6ms terrain=8.7 replace=5.7 caves=2.3 bridge=0.2 chunk=1.7
+[MC][W][nether.pop] sync (-2,0) total=23.6ms struct=0.0 features=23.6
+[MC][W][nether.gen] sync (-1,2) total=17.3ms terrain=8.9 replace=3.7 caves=2.9 bridge=0.1 chunk=1.7
+[MC][W][nether.gen] sync (-1,3) total=16.5ms terrain=8.4 replace=3.4 caves=3.3 bridge=0.1 chunk=1.3
+[MC][W][nether.gen] sync (0,-1) total=16.2ms terrain=8.8 replace=3.1 caves=3.1 bridge=0.1 chunk=1.1
+[MC][W][nether.gen] sync (0,0) total=17.0ms terrain=9.1 replace=3.9 caves=2.4 bridge=0.9 chunk=0.6
+[MC][W][nether.gen] sync (0,1) total=15.5ms terrain=9.0 replace=3.3 caves=2.3 bridge=0.1 chunk=0.9
+[MC][W][nether.gen] sync (0,2) total=17.6ms terrain=8.9 replace=3.9 caves=3.9 bridge=0.1 chunk=0.9
+[MC][E][xbox.watchdog] main stuck 2000ms phase=frameBegin subphase=- frame=859 pending=0 freeKB=38944
+[MC][W][nether.gen] sync (0,3) total=19.8ms terrain=9.3 replace=4.0 caves=5.6 bridge=0.1 chunk=0.8
+[MC][W][nether.gen] sync (1,-1) total=15.5ms terrain=9.0 replace=3.5 caves=2.2 bridge=0.1 chunk=0.7
+[MC][W][nether.gen] sync (1,0) total=15.1ms terrain=8.8 replace=3.4 caves=2.2 bridge=0.1 chunk=0.7
+[MC][W][nether.gen] sync (1,1) total=16.2ms terrain=9.0 replace=3.4 caves=2.5 bridge=0.1 chunk=1.1
+[MC][W][nether.gen] sync (1,2) total=18.1ms terrain=9.0 replace=4.0 caves=3.7 bridge=0.1 chunk=1.4
+[MC][I][xbox.terrain] per frame: visibility=0.41ms sort=0.03ms select=0.03ms submit=0.02ms
+[MC][I][xbox.mesh] per frame: queue=1294 steps=0 (0.50ms) | sections published in 5.1s: 4 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.04ms setTransform=0.00ms textureStage=0.01ms
+[MC][I][xbox.tex] uploads per s=1.0 (partial 0.0) | per frame lock=0.00ms swizzle=0.01ms
+[MC][I][xbox.draw] per frame: vbDraws=1 (in D3D 0.01ms) upDraws=12 upVerts=591 viewSets=2
+[MC][I][xbox.frame] per frame: particles=0.09ms weather=0.00ms clouds=0.33ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=6.3 frame=159.2ms present=1.9ms | sky=0.1 frustum=0.1 build=1.2 opaque=0.5 ent=0.0 transl=0.0 hand=0.2 hud=0.1
+[MC][I][xbox.perf] loop per frame: ticks=60.1ms (0.4 tps) lighting=2.3ms render=3.7ms display=0.0ms
+[MC][I][xbox.perf] world per frame: entities=0.2ms mesh=0.0ms(0) gen=25.5ms(41) pop=0.0ms load=4.6ms save=0.0ms
+[MC][W][nether.gen] sync (1,3) total=18.3ms terrain=9.4 replace=3.3 caves=4.5 bridge=0.1 chunk=1.0
+[MC][W][nether.gen] sync (2,-1) total=17.2ms terrain=8.9 replace=3.1 caves=3.4 bridge=0.9 chunk=0.8
+[MC][W][nether.gen] sync (2,0) total=16.9ms terrain=9.6 replace=3.3 caves=3.0 bridge=0.1 chunk=0.9
+[MC][W][nether.gen] sync (2,1) total=15.5ms terrain=8.8 replace=3.2 caves=2.5 bridge=0.1 chunk=0.9
+[MC][W][nether.gen] sync (2,2) total=20.4ms terrain=10.2 replace=5.0 caves=3.9 bridge=0.1 chunk=1.4
+[MC][W][nether.gen] sync (2,3) total=17.2ms terrain=8.8 replace=3.7 caves=3.7 bridge=0.1 chunk=0.8
+[MC][D][memory] preloadWorld end         total=65536KB free=37968KB
+[MC][D][memory] changeWorld post-preload total=65536KB free=37968KB
+[MC][D][memory] changeWorld player ready total=65536KB free=37968KB
+[MC][D][memory] changeWorld controller ready total=65536KB free=37968KB
+[MC][D][memory] changeWorld pre-spawnChunks total=65536KB free=37968KB
+[MC][D][memory] changeWorld post-spawnChunks total=65536KB free=37968KB
+[MC][D][memory] changeWorld renderGlobal ready total=65536KB free=37812KB
+[MC][E][xbox.watchdog] main still stuck 7000ms phase=frameBegin subphase=- frame=859 pending=0 freeKB=37808
+[MC][E][xbox.watchdog] main still stuck 12000ms phase=frameBegin subphase=- frame=859 pending=0 freeKB=37800
+[MC][D][heap] Deleting deferred GUI ptr=00865010 type=class GuiMainMenu
+[MC][I][xbox.async] workerMs=0 sync=96 async=5 queued=7 qFull=656 popN=0 adopted=0 pending=0 done=0
+[MC][I][xbox.terrain] per frame: visibility=0.00ms sort=0.00ms select=0.00ms submit=0.00ms
+[MC][I][xbox.mesh] per frame: queue=0 steps=0 (0.00ms) | sections published in 10.5s: 0 | skip clean=0 frustum=0 far=0 off=0 pop=0
+[MC][I][xbox.draw] per frame: lists=0 replay=0.00ms setTransform=0.00ms textureStage=0.01ms
+[MC][I][xbox.tex] uploads per s=0.4 (partial 0.4) | per frame lock=0.00ms swizzle=0.00ms
+[MC][I][xbox.draw] per frame: vbDraws=0 (in D3D 0.00ms) upDraws=9 upVerts=261 viewSets=0
+[MC][I][xbox.frame] per frame: particles=0.00ms weather=0.00ms clouds=0.00ms screen=0.00ms [bg=0.00 items=0.00 fg=0.00 tabs=0.00]
+[MC][I][xbox.perf] fps=0.5 frame=2099.4ms present=0.0ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+[MC][I][xbox.perf] loop per frame: ticks=2819.8ms (0.1 tps) lighting=0.2ms render=0.0ms display=0.0ms
+[MC][I][xbox.perf] world per frame: entities=2.2ms mesh=0.0ms(0) gen=22.3ms(7) pop=0.0ms load=2.0ms save=0.0ms
+[MC][I][xbox.holes] jump to 11.0 77.1 22.5 (176 blocks)
+[MC][I][xbox.holes] at 0,1 r=4: sections=1296 dirty=1296 notQueued=0 neverBuilt=1296 (in view 551) stale=0 | missingCols=56 3,0 4,0 -4,0 -3,0 3,1 4,1 -4,1 -3,1 3,2 4,2 -4,2 -3,2 3,3 4,3 -4,3 -3,3 0,4 1,4 2,4 | queue=1296 pressure=none
+[MC][I][xbox.spike] frame=14120ms ticks=14098.9ms(1) world=10.8ms {worldTick=9.7 chunkUnload=4.3 randomBlocks=3.8} gen=438.7ms pop=0.0ms load=154.6ms save=0.0ms light=0.8ms render=14.3ms [build=4.3 opaque=4.9 ent=0.0 hud=0.4 sky=0.0 transl=0.0 hand=0.2 particles=0.0 weather=0.0 clouds=0.0 screen=0.0{bg=0.0 items=0.0 fg=0.0}] display=0.6ms
+[MC][I][gentest] done dim -1
+[MC][D][world] Changing dimension -1 -> 0
+[MC][D][save] idcounts read begin
+[MC][D][save] idcounts read MISS, 0 bytes
+[MC][D][save] [world save] saveLevel begin
+[MC][D][save] level.dat (with player) write OK, 485 bytes
+[MC][D][save] [world save] saveLevel end
+[MC][D][save] [world save] saveChunks begin full=1
+[MC][D][save] [world save] saveChunks end full=1 done=1
+[MC][D][memory] portal old world pre-delete total=65536KB free=37044KB
+[MC][D][memory] portal old world deleted total=65536KB free=39800KB
+[MC][D][memory] changeWorld pre-preload  total=65536KB free=39800KB
+[MC][D][memory] preloadWorld begin       total=65536KB free=39800KB
+[MC][I][xbox.player] pos=88.000 78.740 180.000 motionY=-0.0784 onGround=0 menu=0
+[MC][D][memory] preloadWorld end         total=65536KB free=37664KB
+[MC][D][memory] changeWorld post-preload total=65536KB free=37664KB
+[MC][D][memory] changeWorld player ready total=65536KB free=37664KB
+[MC][D][memory] changeWorld controller ready total=65536KB free=37664KB
+[MC][D][memory] changeWorld pre-spawnChunks total=65536KB free=37664KB
+[MC][D][memory] changeWorld post-spawnChunks total=65536KB free=37664KB
+[MC][D][memory] changeWorld renderGlobal ready total=65536KB free=37556KB
+[MC][E][xbox.watchdog] main stuck 2000ms phase=frameBegin subphase=- frame=861 pending=0 freeKB=37556
+[MC][E][xbox.watchdog] main still stuck 7000ms phase=frameBegin subphase=- frame=861 pending=0 freeKB=37556
+[MC][E][xbox.watchdog] main still stuck 12000ms phase=frameBegin subphase=- frame=861 pending=0 freeKB=37556
+[MC][E][xbox.watchdog] main still stuck 17000ms phase=frameBegin subphase=- frame=861 pending=0 freeKB=37376
+[MC][E][xbox.watchdog] main still stuck 22000ms phase=frameBegin subphase=- frame=861 pending=0 freeKB=37236
+[MC][E][xbox.watchdog] main still stuck 27000ms phase=frameBegin subphase=- frame=861 pending=0 freeKB=37236
+[MC][E][xbox.watchdog] main still stuck 32000ms phase=frameBegin subphase=- frame=861 pending=0 freeKB=37236

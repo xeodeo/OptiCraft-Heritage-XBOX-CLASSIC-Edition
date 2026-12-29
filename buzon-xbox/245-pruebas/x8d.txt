@@ -1,0 +1,13 @@
+##### python 245-datos/paso8.py OFF auto-1.7.10 13:38:19
+1.7.10 entra a los 21 s
+1.7.10 sigue dentro a los 113 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 12:40 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25610
+  [MC][I][proto] poll auto/netty-47 ok: req=0 -> detected=5 (1.7.10 (Native)) ping=21ms players=0/8
+  [MC][I][proto] auto-detect result: detected=5 -> using=5 (1.7.10 (Native)) port=25610
+  [MC][I][proto] adapter=PreFlatteningAdapter proto=5 (1.7.10 (Native)) port=25610
+  [MC][I][proto] connect ready: proto=5 mode=erluza-adapter wire=78 horses=1/0 freeRamKb=34560 deltaKb=0
+  libre KB min/ult 12396 12396
+libre 13:40:18
+FIN

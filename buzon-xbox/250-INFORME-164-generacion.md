@@ -141,12 +141,36 @@ Media de las 5 regiones del mundo normal de cada semilla, en el hilo principal y
   - Log: `netlog-250-andar2-164.txt`.
 - **Conclusión:** en partida no se pierde memoria por distancia; depende solo de cuántos chunks hay cargados (~300 KB por chunk con su malla). Lo de 4-5 MB por región es cosa del gentest: genera regiones enteras sin un solo tick entre ellas, y con los ticks se vacían las listas de entidades descargadas, las cachés y las colas. No busqué más porque en partida no pasa.
 
-## IntCache + World en la 1.5.2 y la 1.2.5 (27-12)
-- **1.5.2:** rama `igualada-mem` (worktree `wt-152-mem`, sale de xbox-igualada-0612), commit f8a77f60.
-- **1.2.5:** rama `opti30-mem` (worktree `wt-125-mem`, sale de opti30-erluza), commit 2ce624fe. La 1.2.5 no tiene marcador, así que el try/catch del constructor de World se puso a mano.
-- **1.7.10:** la corrección del gentest es port1710-mem aad91c8b.
-- Las tres compilan xbox-release-exp con 0 errores y tienen push a `xbox`.
-- **No están probadas en xemu y no hay huellas.** Los GenLayer y el WorldChunkManager son los mismos ficheros que los de la 1.6.4, donde las huellas dieron 0 distintos. En la 1.2.5 solo cambia el tamaño de bioma, fijo en 4.
+## IntCache + World en la 1.5.2 y la 1.2.5 (27-12 / 28-12)
+
+**Ramas** (todas con push a `xbox`; no juntadas en las principales):
+- 1.5.2: `igualada-mem` (wt-152-mem, sale de xbox-igualada-0612):
+  - f8a77f60 IntCache+World;
+  - 1fb98f32 gentest (9f55b714 + 641c3dfe adaptados);
+  - 3d6d2c7c tile entities;
+  - 657bef33 puerto de log opcional (f71a67d1).
+- 1.2.5: `opti30-mem` (wt-125-mem, sale de opti30-erluza): 2ce624fe, 9db17774, 77405232, 4442053f (lo mismo). La 1.2.5 no tiene marcador en el constructor de World, así que el try/catch se puso a mano.
+- 1.7.10: `port1710-mem`: aad91c8b (gentest) y 66b4589a (tile entities). Compila exp con 0 errores.
+
+**Huellas antes/después de IntCache (MEDIDO, xemu 64 MB):**
+- Cómo se hizo: el "después" es el HEAD de la rama. El "antes" es el mismo árbol con el commit de IntCache revertido (separado de la rama, sin commit).
+- Regiones: fortaleza, 20 -30 y -40 10 (8x8), Nether 30 30 (6x6) y End -8 -3 (5x5).
+
+| Versión / semilla | Mundo normal | Nether | genhash | End poblado |
+|---|---|---|---|---|
+| 1.5.2 / 12345 | 192 / 0 distintos | 36 / 0 | 220 / 0 | 8 de 25 distintos |
+| 1.5.2 / 20261008 | 192 / 0 | 36 / 0 | 232 / 0 | 1 de 25 |
+| 1.2.5 / 12345 | 192 / 0 | 36 / 0 | 220 / 0 | 2 de 25 |
+| 1.2.5 / 20261008 | 192 / 0 | 36 / 0 | 229 / 0 | 3 de 25 |
+
+- Spawn y fortaleza iguales antes y después en las cuatro.
+- **El End:** estas ramas no tienen la huella del terreno sin poblar. Que lo distinto sean los pinchos, que salen del Random compartido del World igual que en la 1.6.4, es una **suposición**: los chunks distintos están en la zona de los pinchos y el código del End es el mismo.
+  - Una segunda pasada de la misma build de la 1.5.2, que lo habría probado, no llegó al End en 240 s.
+- Logs en `scripts-claude/compilar/`: `netlog-250-h{152,125}-{antes,despues}-{12345,20261008}.txt`. Para el "después" de la 1.2.5 con 12345 vale el `...-12345b.txt`; la primera pasada se cortó porque el PC se suspendió.
+- **Error mío:** las ramas 1.5.2 y 1.2.5 no tenían `XBOX_NETLOG_PORT`, así que las tres primeras pasadas de la 1.5.2 mandaron el log al 9999, al escuchador del usuario: `xbox-spike/netlog.txt`, líneas 809830 a 813706, sin tocar.
+  - Los dos "antes" de la 1.5.2 se sacaron de esas líneas.
+  - El puerto ya está llevado a las dos ramas y el resto salió por el 9998.
+- **Compilado:** release exp de 1.5.2 y 1.2.5 con 0 errores, push hecho. **Sin probar en partida:** no he entrado a un mundo con ellas ni las he probado en la consola.
 
 ## Siguiente
 IntCache + World a la 1.5.2 y la 1.2.5, en ramas y worktrees propios (ver 247 §1.5.2/1.2.5). Lo pendiente de verdad: las cuevas, las estructuras del populate y la memoria del arnés.

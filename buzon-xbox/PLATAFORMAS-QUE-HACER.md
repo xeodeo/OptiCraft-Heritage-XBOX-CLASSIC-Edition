@@ -264,3 +264,9 @@ Hecho en Xbox: 1.6.4 598c3d9b (port164), 1.5.2 8075d652 (xbox-igualada-0612), 1.
 - 17-12 Cristales tintados (y hielo) se dibujan transparentes como objeto (inventario, mano, suelo): 1.6.4 6a78a197, 1.5.2 dd603c08. FALTA PS2 (mismo parche, RenderItem/ItemRenderer).
 - 24-12 Cofres de Navidad (24-26 dic, como Java): 1.5.2 4f9085ba, 1.6.4 3a7d9ade. PS2 1.5.2: cherry-pick 4f9085ba. 1.2.5 no aplica (Java 1.2.5 no los tiene).
 - 24-12 Resumen de todo lo pendiente por consola: buzon 223.
+- 28-12 Cofre doble entre chunks (TileEntityChest, adjacentChest) y contenedor borrado dos veces (701e1a66): JUNTADO en las 4 de Xbox, con std::mutex. PS2: MIRAR los dos.
+- 28-12 Secciones visibles solo cuando cambian (255, port1710-vis): si sale bien, a 1.6.4, 1.5.2 y 1.2.5. PS2 no aplica.
+- 28-12 (260) Dragón sin cargar chunks en su tick (de 1.2.5 96297410): 1.5.2 7a4d79d1, 1.6.4 8d6deb51, 1.7.10 9a544efe. PS2 1.5.2: FALTA el resto (ya tiene PS2_END_RESIDENT_CHUNK_RADIUS 5; faltan EntityDragonPart::onUpdate, el tope de una carga por tick y los bloques por secciones).
+- 28-12 (260) Cielo del End dentro del plano lejano (cubo de 60): las 4 de Xbox. PS2: MIRAR su plano lejano.
+- 28-12 (260) 1.2.5 recibe 5 arreglos de la 1.5.2 (aeff2169): sonido con poca memoria, lava, ticks compactos, lava sin cargar el chunk vecino, reaparecer en servidor. FALTA en 1.2.5: columnas lejanas comprimidas en servidores (5e19ff79 + 93c34173, chocan).
+- 28-12 (260) Solo 1.7.10, portar tras la release: shader, autoguardado repartido 0823b4b2, guardar en pausa 8d915aef, decoración de una en una 53f2d9e1, OCPROTO a40d3965. Solo 1.6.4 y 1.7.10: barco moderno, 806998bf, generación rápida.

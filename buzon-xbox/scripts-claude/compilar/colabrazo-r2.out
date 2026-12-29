@@ -1,0 +1,12 @@
+lock taken 15:23:04
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\atbrazo.ps1: 26 Car cter: 3
++   Copy-Item $files[$i].FullName "$iso\skins\$($names[$i])_64.png" -Fo ...
++   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : NullArray
+ 
+build exit 0
+sucessfully created OptiCraft.iso (1578 files totalling 88963119 bytes added)
+xemu pid 29904 listener pid 29104
+log lines: 0
+lock released 15:34:40

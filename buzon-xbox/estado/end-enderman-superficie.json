@@ -1,0 +1,9 @@
+{
+ "version": "todas",
+ "estado": "por_probar",
+ "area": "Mobs",
+ "nombre": "Enderman en la superficie del End: ya salen, pero pocos",
+ "ref": "1.2.5 cb17cacc, 1.5.2 0829da7e, 1.6.4 0183c226, 1.7.10 e696b2c4",
+ "orden": 1,
+ "nota": "EN LA XBOX en las 4 versiones desde el 28-12. Entra al End y mira si hay bastantes más enderman (ahora caben 80) y si sigue a 60 fps."
+}

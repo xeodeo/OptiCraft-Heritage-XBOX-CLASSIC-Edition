@@ -1,9 +1,9 @@
 {
  "version": "1.7.10",
- "estado": "en_marcha",
+ "estado": "por_probar",
  "area": "Online",
  "nombre": "1.7.10: protocolo propio (como las otras versiones) y traductores",
- "nota": "Pasos 1 a 7 hechos y revisados: manda lo mismo que el Java 1.7.10, con pocas diferencias anotadas. Sigue apagado: el juego de la consola entra por el adaptador. En marcha el paso 8 (encenderlo), solo en su rama. Falta probar: los 8 servidores con él encendido, cuenta real y consola.",
+ "nota": "Va en la versión de la release; la que está ahora en la Xbox todavía no lo trae. Probar en la consola: entrar a tus servidores, chat, cofres y pelear. Aparte, sin probar: cuenta real y un servidor 1.7.2.",
  "ref": "245 (port1710-net)",
  "orden": 2
 }

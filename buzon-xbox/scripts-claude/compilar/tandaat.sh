@@ -18,5 +18,5 @@ for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
     echo "$out" | grep -q "build exit 0" && [ -f "C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/$tree/bin/xbox-autotest/OptiCraft.exe" ] && cp "$f" "$OUT/$name.iso" && echo "iso $name kept"
     break
   fi
-  sleep 6
+  sleep 30
 done

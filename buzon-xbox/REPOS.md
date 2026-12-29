@@ -36,3 +36,6 @@ Enlaces comprobados el 27-12 salvo donde se dice otra cosa. Rutas desde `Desktop
 - Complementary: https://github.com/ComplementaryDevelopment/ComplementaryReimagined
 - Super Duper Vanilla: https://github.com/Eldeston/Super-Duper-Vanilla
 - BSL: https://modrinth.com/shader/bsl-shaders. Sildur's: https://modrinth.com/shader/sildurs-vibrant-shaders
+
+- **OldGenCraft** (28-12): https://github.com/Pencea-Flavius/OldGenCraft (GPL-3.0). Port propio desde MCPE 0.6.1 a PSP, PS2, Wii, 3DS y Xbox (nxdk). Comparado: sin código nuestro. Idea útil: get_minecraft_files.pyw arma data/ desde el Minecraft del usuario. Clon: `oldgencraft-ref\` (ed9097f). Render analizado en el informe 255: no migrar, solo ideas.
+- **Sodium 0.4.10** (28-12): https://github.com/CaffeineMC/sodium y **Nvidium 0.1.15**: https://github.com/MCRcortex/nvidium. Jars del usuario descompilados en `mcp-diff\sodium-0410` y `mcp-diff\nvidium-0115`. Ideas en el informe 258; no se sube su codigo.

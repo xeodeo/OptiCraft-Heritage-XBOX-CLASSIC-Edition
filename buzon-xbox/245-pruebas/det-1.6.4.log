@@ -1,0 +1,77 @@
+2026-12-28 10:40:50 [INFO] Starting minecraft server version 1.6.4
+2026-12-28 10:40:50 [INFO] Loading properties
+2026-12-28 10:40:50 [INFO] Default game type: CREATIVE
+2026-12-28 10:40:50 [INFO] Generating keypair
+2026-12-28 10:40:50 [INFO] Starting Minecraft server on 127.0.0.1:25623
+2026-12-28 10:40:50 [WARNING] **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+2026-12-28 10:40:50 [WARNING] The server will make no attempt to authenticate usernames. Beware.
+2026-12-28 10:40:50 [WARNING] While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+2026-12-28 10:40:50 [WARNING] To change this, set "online-mode" to "true" in the server.properties file.
+2026-12-28 10:40:50 [INFO] Preparing level "mundo-usuario"
+2026-12-28 10:40:50 [INFO] Preparing start region for level 0
+2026-12-28 10:40:50 [INFO] Done (0,342s)! For help, type "help" or "?"
+2026-12-28 10:40:50 [INFO] Starting remote control listener
+2026-12-28 10:40:50 [INFO] RCON running on 127.0.0.1:25633
+java.net.SocketTimeoutException: Read timed out
+	at java.net.SocketInputStream.socketRead0(Native Method)
+	at java.net.SocketInputStream.socketRead(SocketInputStream.java:116)
+	at java.net.SocketInputStream.read(SocketInputStream.java:171)
+	at java.net.SocketInputStream.read(SocketInputStream.java:141)
+	at java.io.DataInputStream.readFully(DataInputStream.java:195)
+	at java.io.DataInputStream.readFully(DataInputStream.java:169)
+	at ey.d(SourceFile:326)
+	at ey.c(SourceFile:300)
+	at gk.a(SourceFile:38)
+	at ey.a(SourceFile:197)
+	at co.i(SourceFile:249)
+	at co.c(SourceFile:17)
+	at cp.run(SourceFile:94)
+java.io.IOException: Bad packet id 6
+	at ey.a(SourceFile:185)
+	at co.i(SourceFile:249)
+	at co.c(SourceFile:17)
+	at cp.run(SourceFile:94)
+2026-12-28 10:41:20 [INFO] Disconnecting /127.0.0.1:55704: Took too long to log in
+2026-12-28 10:41:20 [INFO] Disconnecting /127.0.0.1:55734: Protocol error
+2026-12-28 10:41:20 [INFO] /127.0.0.1:55734 lost connection
+2026-12-28 10:41:20 [SEVERE] Reached end of stream for /127.0.0.1
+java.net.SocketTimeoutException: Read timed out
+	at java.net.SocketInputStream.socketRead0(Native Method)
+	at java.net.SocketInputStream.socketRead(SocketInputStream.java:116)
+	at java.net.SocketInputStream.read(SocketInputStream.java:171)
+	at java.net.SocketInputStream.read(SocketInputStream.java:141)
+	at java.io.DataInputStream.readFully(DataInputStream.java:195)
+	at java.io.DataInputStream.readFully(DataInputStream.java:169)
+	at ey.d(SourceFile:326)
+	at ey.c(SourceFile:300)
+	at gk.a(SourceFile:38)
+	at ey.a(SourceFile:197)
+	at co.i(SourceFile:249)
+	at co.c(SourceFile:17)
+	at cp.run(SourceFile:94)
+java.io.IOException: Bad packet id 6
+	at ey.a(SourceFile:185)
+	at co.i(SourceFile:249)
+	at co.c(SourceFile:17)
+	at cp.run(SourceFile:94)
+2026-12-28 10:41:50 [INFO] Disconnecting /127.0.0.1:55736: Took too long to log in
+2026-12-28 10:41:50 [INFO] Disconnecting /127.0.0.1:55803: Protocol error
+2026-12-28 10:41:50 [INFO] /127.0.0.1:55803 lost connection
+2026-12-28 10:41:50 [SEVERE] Reached end of stream for /127.0.0.1
+2026-12-28 10:41:50 [INFO] Stopping the server
+2026-12-28 10:41:50 [INFO] Stopping server
+2026-12-28 10:41:50 [INFO] Saving players
+2026-12-28 10:41:50 [INFO] Saving worlds
+2026-12-28 10:41:50 [INFO] Saving chunks for level 'mundo-usuario'/Overworld
+java.net.SocketException: socket closed
+	at java.net.DualStackPlainSocketImpl.accept0(Native Method)
+	at java.net.DualStackPlainSocketImpl.socketAccept(DualStackPlainSocketImpl.java:131)
+	at java.net.AbstractPlainSocketImpl.accept(AbstractPlainSocketImpl.java:409)
+	at java.net.PlainSocketImpl.accept(PlainSocketImpl.java:199)
+	at java.net.ServerSocket.implAccept(ServerSocket.java:560)
+	at java.net.ServerSocket.accept(ServerSocket.java:528)
+	at iy.run(SourceFile:61)
+2026-12-28 10:41:50 [INFO] Closing listening thread
+2026-12-28 10:41:50 [INFO] Saving chunks for level 'mundo-usuario'/Nether
+2026-12-28 10:41:50 [INFO] Saving chunks for level 'mundo-usuario'/The End
+2026-12-28 10:41:50 [INFO] Stopping server

@@ -17,3 +17,5 @@ fallos de PS2 (letra borrosa, pasto gris) pasaban también en Xbox sin notarse e
 
 **How to apply:** regla completa en la skill opticraft §9bis. Relacionado: [[compilar-todas-versiones]],
 [[commit-sin-a-con-agy]], [[pagina-estado-local]].
+
+**28-12-2026:** el arreglo del dragón (1.2.5, 21-11) no se había pasado a 1.5.2/1.6.4/1.7.10 y el usuario lo notó ("como asi no perri"). Al cerrar cada arreglo, comprobar por fichero las 4 versiones de Xbox y PS2; repaso general con `auditar-arreglos-entre-versiones.py` (informe 260).

@@ -1,0 +1,593 @@
+    9.1 boot step=0 root=T:\wifi-prueba\ total=65536 KB
+    9.2 SRV manifest.txt from=0 send=1205 full
+    9.2 SRV manifest.txt sent 1205 in 0.0 s
+    9.2 state=0 file=0/0 bytes=0/0 speed=0 free=55888 KB min=55888 KB []
+    9.3 check=2 build=[uno]
+    9.3 done 0 check
+    9.4 MARK foto-vacia
+    9.8 done 1 mark foto-vacia
+   13.0 state=0 file=0/0 bytes=0/0 speed=0 free=56144 KB min=55888 KB []
+   15.9 done 2 pick 1.7.10
+   15.9 MARK cut1
+   15.9 done 3 mark cut1
+   17.2 state=0 file=0/0 bytes=0/0 speed=0 free=56144 KB min=55888 KB []
+   21.7 state=0 file=0/0 bytes=0/0 speed=0 free=56144 KB min=55888 KB []
+   22.6 done 4 press Y
+   22.7 SRV manifest.txt from=0 send=1205 full
+   22.7 SRV manifest.txt sent 1205 in 0.0 s
+   22.7 SRV 1.7.10__OptiCraft.xbe.74065d6e from=0 send=100000 full
+   22.7 SRV 1.7.10__OptiCraft.xbe.74065d6e sent 100000 in 0.0 s
+   22.7 SRV 1.7.10__OptiCraft_720p.xbe.7dd0b11a from=0 send=100000 full
+   22.7 SRV 1.7.10__OptiCraft_720p.xbe.7dd0b11a sent 100000 in 0.0 s
+   22.8 SRV 1.7.10__OptiCraft_exp.xbe.ebcabdf8 from=0 send=100000 full
+   22.8 SRV 1.7.10__OptiCraft_exp.xbe.ebcabdf8 sent 100000 in 0.0 s
+   22.8 SRV 1.7.10__OptiCraft_exp_720p.xbe.df742029 from=0 send=100000 full
+   22.8 SRV 1.7.10__OptiCraft_exp_720p.xbe.df742029 sent 100000 in 0.0 s
+   22.8 SRV 1.7.10__assets.pak.1439f89f from=0 send=2097152 cut
+   22.8 SRV 1.7.10__assets.pak.1439f89f sent 2097152 in 0.0 s
+   23.5 state=1 file=5/9 bytes=986080/7405363 speed=0 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   23.6 done 5 bytes 1
+   23.7 MARK foto-bajando
+   24.0 done 6 mark foto-bajando
+   24.5 state=1 file=5/9 bytes=1605030/7405363 speed=0 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   25.5 state=1 file=5/9 bytes=2166630/7405363 speed=812402 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   26.6 state=1 file=5/9 bytes=2497152/7405363 speed=812402 free=55796 KB min=55796 KB [1.7.10\assets.pak: the connection was cut. Trying again (1 of 7)...]
+   27.6 state=1 file=5/9 bytes=2497152/7405363 speed=812402 free=55796 KB min=55796 KB [1.7.10\assets.pak: the connection was cut. Trying again (1 of 7)...]
+   28.2 SRV 1.7.10__assets.pak.1439f89f from=2097152 send=2097152 cut
+   28.2 SRV 1.7.10__assets.pak.1439f89f sent 2097152 in 0.0 s
+   28.6 state=1 file=5/9 bytes=2858542/7405363 speed=239318 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   29.7 state=1 file=5/9 bytes=3420142/7405363 speed=239318 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   30.7 state=1 file=5/9 bytes=3981742/7405363 speed=583357 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   31.7 state=1 file=5/9 bytes=4543342/7405363 speed=583357 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   32.8 state=1 file=5/9 bytes=4594304/7405363 speed=583357 free=55796 KB min=55796 KB [1.7.10\assets.pak: the connection was cut. Trying again (1 of 7)...]
+   33.8 state=1 file=5/9 bytes=4594304/7405363 speed=583357 free=55796 KB min=55796 KB [1.7.10\assets.pak: the connection was cut. Trying again (1 of 7)...]
+   34.0 SRV 1.7.10__assets.pak.1439f89f from=4194304 send=2097152 full
+   34.0 SRV 1.7.10__assets.pak.1439f89f sent 2097152 in 0.0 s
+   34.8 state=1 file=5/9 bytes=5155801/7405363 speed=242146 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   35.9 state=1 file=5/9 bytes=5717401/7405363 speed=242146 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   36.9 state=1 file=5/9 bytes=6279001/7405363 speed=570152 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   37.7 SRV 1.7.10__version.txt.d789b62f from=0 send=27 full
+   37.7 SRV 1.7.10__version.txt.d789b62f sent 27 in 0.0 s
+   37.7 SRV 1.7.10__texturepacks__Legacy_Console.pak.02491384 from=0 send=70000 full
+   37.7 SRV 1.7.10__texturepacks__Legacy_Console.pak.02491384 sent 70000 in 0.0 s
+   37.8 SRV 1.7.10__data__resources__proto__a.ocproto.6bee1946 from=0 send=9000 full
+   37.8 SRV 1.7.10__data__resources__proto__a.ocproto.6bee1946 sent 9000 in 0.0 s
+   37.8 SRV default.xbe.2e9414e2 from=0 send=634880 full
+   37.8 SRV default.xbe.2e9414e2 sent 634880 in 0.0 s
+   37.9 state=1 file=9/9 bytes=6995080/7405363 speed=570152 free=55796 KB min=55796 KB [Downloading default.xbe (9 of 9)]
+   38.7 END state=2 bytes=7405363/7405363 [Test OK: 9 files downloaded and checked into T: (a disc cannot be updated).]
+   38.7 done 7 end
+   38.8 MARK foto-hecho
+   39.1 done 8 mark foto-hecho
+   39.6 state=2 file=9/9 bytes=7405363/7405363 speed=636928 free=56132 KB min=55796 KB [Test OK: 9 files downloaded and checked into T: (a disc cannot be updated).]
+   44.6 state=2 file=9/9 bytes=7405363/7405363 speed=636928 free=56132 KB min=55796 KB [Test OK: 9 files downloaded and checked into T: (a disc cannot be updated).]
+   46.2 done 9 press B
+   47.6 file T:\wifi-prueba\1.7.10\OptiCraft.xbe 100000
+   47.7 file T:\wifi-prueba\1.7.10\OptiCraft_720p.xbe 100000
+   47.7 file T:\wifi-prueba\1.7.10\OptiCraft_exp.xbe 100000
+   47.7 file T:\wifi-prueba\1.7.10\OptiCraft_exp_720p.xbe 100000
+   47.7 file T:\wifi-prueba\1.7.10\assets.pak 6291456
+   47.7 file T:\wifi-prueba\1.7.10\version.txt 27
+   47.7 file T:\wifi-prueba\1.7.10\texturepacks\Legacy Console.pak 70000
+   47.7 file T:\wifi-prueba\1.7.10\data\resources\proto\a.ocproto 9000
+   47.7 file T:\wifi-prueba\descarga.txt 0
+   47.7 file T:\wifi-prueba\default.xbe 634880
+   47.7 file T:\wifi-prueba\instalado.txt 1043
+   47.7 ls done
+   47.7 done 10 ls
+   47.7 MARK r2
+   47.7 done 11 mark r2
+   49.4 state=0 file=9/9 bytes=7405363/7405363 speed=636928 free=56132 KB min=55796 KB [Test OK: 9 files downloaded and checked into T: (a disc cannot be updated).]
+   54.5 state=0 file=9/9 bytes=7405363/7405363 speed=636928 free=56132 KB min=55796 KB [Test OK: 9 files downloaded and checked into T: (a disc cannot be updated).]
+   67.2 SRV manifest.txt from=0 send=2277 full
+   67.2 SRV manifest.txt sent 2277 in 0.0 s
+   67.2 boot step=13 root=T:\wifi-prueba\ total=65536 KB
+   67.2 state=0 file=0/0 bytes=0/0 speed=0 free=56088 KB min=56088 KB []
+   67.4 check=2 build=[dos]
+   67.4 version [1.7.10] newer=0
+   67.4 done 13 check
+   67.4 MARK foto-version-nueva
+   67.8 done 14 mark foto-version-nueva
+   71.7 state=0 file=0/0 bytes=0/0 speed=0 free=56148 KB min=55892 KB []
+   75.5 done 15 pick 1.8.9
+   75.5 done 16 sleep 500
+   76.4 state=0 file=0/0 bytes=0/0 speed=0 free=56148 KB min=55892 KB []
+   77.5 MARK foto-189
+   77.9 done 17 mark foto-189
+   80.6 state=0 file=0/0 bytes=0/0 speed=0 free=56148 KB min=55892 KB []
+   84.0 done 18 press Y
+   84.0 SRV manifest.txt from=0 send=2277 full
+   84.0 SRV manifest.txt sent 2277 in 0.0 s
+   84.0 SRV 1.8.9__OptiCraft.xbe.de9b9973 from=0 send=100000 full
+   84.0 SRV 1.8.9__OptiCraft.xbe.de9b9973 sent 100000 in 0.0 s
+   84.1 SRV 1.8.9__OptiCraft_720p.xbe.207d549a from=0 send=100000 full
+   84.1 SRV 1.8.9__OptiCraft_720p.xbe.207d549a sent 100000 in 0.0 s
+   84.1 SRV 1.8.9__OptiCraft_exp.xbe.bae33622 from=0 send=100000 full
+   84.1 SRV 1.8.9__OptiCraft_exp.xbe.bae33622 sent 100000 in 0.0 s
+   84.1 SRV 1.8.9__OptiCraft_exp_720p.xbe.e0b92e87 from=0 send=100000 full
+   84.1 SRV 1.8.9__OptiCraft_exp_720p.xbe.e0b92e87 sent 100000 in 0.0 s
+   84.2 SRV 1.8.9__assets.pak.e3fee1ac from=0 send=5242880 full
+   84.2 SRV 1.8.9__assets.pak.e3fee1ac sent 5242880 in 0.0 s
+   84.2 state=1 file=5/8 bytes=649070/5721906 speed=0 free=55800 KB min=55800 KB [Downloading 1.8.9\assets.pak (5 of 8)]
+   85.2 state=1 file=5/8 bytes=1210670/5721906 speed=0 free=55800 KB min=55800 KB [Downloading 1.8.9\assets.pak (5 of 8)]
+   86.3 state=1 file=5/8 bytes=1772270/5721906 speed=777326 free=55800 KB min=55800 KB [Downloading 1.8.9\assets.pak (5 of 8)]
+   86.9 done 19 bytes 2
+   86.9 done 20 press B
+   88.1 END state=4 bytes=2109230/5721906 [Stopped. Your game was not changed, and what was downloaded is kept: press Update to continue.]
+   88.1 done 21 end
+   88.2 MARK foto-parado
+   88.5 done 22 mark foto-parado
+   88.6 state=4 file=5/8 bytes=2109230/5721906 speed=777326 free=56148 KB min=55800 KB [Stopped. Your game was not changed, and what was downloaded is kept: press Update to continue.]
+   93.2 state=4 file=5/8 bytes=2109230/5721906 speed=777326 free=56148 KB min=55800 KB [Stopped. Your game was not changed, and what was downloaded is kept: press Update to continue.]
+   95.1 done 23 press B
+   96.4 file T:\wifi-prueba\1.7.10\OptiCraft.xbe 100000
+   96.4 file T:\wifi-prueba\1.7.10\OptiCraft_720p.xbe 100000
+   96.5 file T:\wifi-prueba\1.7.10\OptiCraft_exp.xbe 100000
+   96.5 file T:\wifi-prueba\1.7.10\OptiCraft_exp_720p.xbe 100000
+   96.5 file T:\wifi-prueba\1.7.10\assets.pak 6291456
+   96.5 file T:\wifi-prueba\1.7.10\version.txt 27
+   96.5 file T:\wifi-prueba\1.7.10\texturepacks\Legacy Console.pak 70000
+   96.5 file T:\wifi-prueba\1.7.10\data\resources\proto\a.ocproto 9000
+   96.5 file T:\wifi-prueba\descarga.txt 486
+   96.5 file T:\wifi-prueba\default.xbe 634880
+   96.5 file T:\wifi-prueba\instalado.txt 1043
+   96.5 file T:\wifi-prueba\1.8.9\OptiCraft.xbe.part 100000
+   96.5 file T:\wifi-prueba\1.8.9\OptiCraft_720p.xbe.part 100000
+   96.5 file T:\wifi-prueba\1.8.9\OptiCraft_exp.xbe.part 100000
+   96.5 file T:\wifi-prueba\1.8.9\OptiCraft_exp_720p.xbe.part 100000
+   96.5 file T:\wifi-prueba\1.8.9\assets.pak.part 1709230
+   96.5 ls done
+   96.5 done 24 ls
+  108.3 SRV manifest.txt from=0 send=2277 full
+  108.3 SRV manifest.txt sent 2277 in 0.0 s
+  108.3 boot step=26 root=T:\wifi-prueba\ total=65536 KB
+  108.3 state=0 file=0/0 bytes=0/0 speed=0 free=55896 KB min=55896 KB []
+  108.5 check=2 build=[dos]
+  108.5 version [1.7.10] newer=0
+  108.5 done 26 check
+  109.4 done 27 pick 1.8.9
+  109.4 done 28 press Y
+  109.5 SRV manifest.txt from=0 send=2277 full
+  109.5 SRV manifest.txt sent 2277 in 0.0 s
+  109.6 SRV 1.8.9__assets.pak.e3fee1ac from=1709230 send=3533650 full
+  109.6 SRV 1.8.9__assets.pak.e3fee1ac sent 3533650 in 0.0 s
+  110.2 state=1 file=5/8 bytes=2695260/5721906 speed=0 free=55804 KB min=55756 KB [Downloading 1.8.9\assets.pak (5 of 8)]
+  111.2 done 29 bytes 3
+  111.3 state=1 file=5/8 bytes=3256860/5721906 speed=0 free=55804 KB min=55756 KB [Downloading 1.8.9\assets.pak (5 of 8)]
+  111.3 MARK kill
+  112.9 PC: power cut
+  113.9 done 30 mark kill
+  113.9 state=1 file=5/8 bytes=3818460/5721906 speed=621943 free=55804 KB min=55756 KB [Downloading 1.8.9\assets.pak (5 of 8)]
+  113.9 done 31 sleep 6000
+  127.4 boot step=32 root=T:\wifi-prueba\ total=65536 KB
+  127.4 state=0 file=0/0 bytes=0/0 speed=0 free=55888 KB min=55888 KB []
+  127.5 SRV manifest.txt from=0 send=2277 full
+  127.5 SRV manifest.txt sent 2277 in 0.0 s
+  127.7 check=2 build=[dos]
+  127.7 version [1.7.10] newer=0
+  127.7 done 32 check
+  128.6 done 33 pick 1.8.9
+  128.7 done 34 press Y
+  128.7 SRV manifest.txt from=0 send=2277 full
+  128.7 SRV manifest.txt sent 2277 in 0.0 s
+  128.9 SRV 1.8.9__assets.pak.e3fee1ac from=3588124 send=1654756 full
+  128.9 SRV 1.8.9__assets.pak.e3fee1ac sent 1654756 in 0.0 s
+  129.4 state=1 file=5/8 bytes=4461834/5721906 speed=0 free=55796 KB min=55748 KB [Downloading 1.8.9\assets.pak (5 of 8)]
+  130.5 state=1 file=5/8 bytes=5023434/5721906 speed=0 free=55796 KB min=55748 KB [Downloading 1.8.9\assets.pak (5 of 8)]
+  131.5 state=1 file=5/8 bytes=5585034/5721906 speed=607347 free=55796 KB min=55748 KB [Downloading 1.8.9\assets.pak (5 of 8)]
+  131.7 SRV 1.8.9__version.txt.652e6457 from=0 send=26 full
+  131.7 SRV 1.8.9__version.txt.652e6457 sent 26 in 0.0 s
+  131.7 SRV 1.8.9__texturepacks__Legacy_Console.pak.d0fdd3c6 from=0 send=70000 full
+  131.7 SRV 1.8.9__texturepacks__Legacy_Console.pak.d0fdd3c6 sent 70000 in 0.0 s
+  131.7 SRV 1.8.9__data__resources__proto__a.ocproto.20dd4814 from=0 send=9000 full
+  131.7 SRV 1.8.9__data__resources__proto__a.ocproto.20dd4814 sent 9000 in 0.0 s
+  131.7 END state=2 bytes=5721906/5721906 [Test OK: 8 files downloaded and checked into T: (a disc cannot be updated).]
+  131.7 done 35 end
+  131.7 done 36 press B
+  133.2 file T:\wifi-prueba\1.7.10\OptiCraft.xbe 100000
+  133.2 file T:\wifi-prueba\1.7.10\OptiCraft_720p.xbe 100000
+  133.2 file T:\wifi-prueba\1.7.10\OptiCraft_exp.xbe 100000
+  133.2 file T:\wifi-prueba\1.7.10\OptiCraft_exp_720p.xbe 100000
+  133.2 file T:\wifi-prueba\1.7.10\assets.pak 6291456
+  133.2 file T:\wifi-prueba\1.7.10\version.txt 27
+  133.2 file T:\wifi-prueba\1.7.10\texturepacks\Legacy Console.pak 70000
+  133.2 file T:\wifi-prueba\1.7.10\data\resources\proto\a.ocproto 9000
+  133.2 file T:\wifi-prueba\descarga.txt 0
+  133.2 file T:\wifi-prueba\default.xbe 634880
+  133.2 file T:\wifi-prueba\instalado.txt 1975
+  133.2 file T:\wifi-prueba\1.8.9\OptiCraft.xbe 100000
+  133.2 file T:\wifi-prueba\1.8.9\OptiCraft_720p.xbe 100000
+  133.2 file T:\wifi-prueba\1.8.9\OptiCraft_exp.xbe 100000
+  133.2 file T:\wifi-prueba\1.8.9\OptiCraft_exp_720p.xbe 100000
+  133.2 file T:\wifi-prueba\1.8.9\assets.pak 5242880
+  133.2 file T:\wifi-prueba\1.8.9\version.txt 26
+  133.2 file T:\wifi-prueba\1.8.9\texturepacks\Legacy Console.pak 70000
+  133.2 file T:\wifi-prueba\1.8.9\data\resources\proto\a.ocproto 9000
+  133.2 ls done
+  133.2 done 37 ls
+  133.3 MARK r3
+  133.3 done 38 mark r3
+  135.0 state=0 file=8/8 bytes=5721906/5721906 speed=607347 free=56128 KB min=55748 KB [Test OK: 8 files downloaded and checked into T: (a disc cannot be updated).]
+  140.1 state=0 file=8/8 bytes=5721906/5721906 speed=607347 free=56128 KB min=55748 KB [Test OK: 8 files downloaded and checked into T: (a disc cannot be updated).]
+  152.3 boot step=40 root=T:\wifi-prueba\ total=65536 KB
+  152.3 state=0 file=0/0 bytes=0/0 speed=0 free=55896 KB min=55896 KB []
+  152.3 SRV manifest.txt from=0 send=2278 full
+  152.3 SRV manifest.txt sent 2278 in 0.0 s
+  152.5 check=2 build=[tres]
+  152.5 version [1.7.10] newer=1
+  152.5 version [1.8.9] newer=0
+  152.5 done 40 check
+  152.5 done 41 pick 1.7.10
+  152.5 done 42 press Y
+  152.5 SRV manifest.txt from=0 send=2278 full
+  152.5 SRV manifest.txt sent 2278 in 0.0 s
+  152.6 SRV 1.7.10__assets.pak.984d1bbf from=0 send=3145728 full
+  152.6 SRV 1.7.10__assets.pak.984d1bbf sent 3145728 in 0.0 s
+  153.5 state=1 file=1/1 bytes=698350/3145728 speed=0 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  154.5 state=1 file=1/1 bytes=1259950/3145728 speed=0 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  155.5 state=1 file=1/1 bytes=1821550/3145728 speed=612037 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  156.6 state=1 file=1/1 bytes=2383150/3145728 speed=612037 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  157.6 state=1 file=1/1 bytes=2944750/3145728 speed=559362 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  158.6 state=1 file=1/1 bytes=0/3145728 speed=559362 free=55812 KB min=55812 KB [1.7.10\assets.pak: the file arrived damaged. Trying again (1 of 7)...]
+  159.7 state=1 file=1/1 bytes=0/3145728 speed=559362 free=55812 KB min=55812 KB [1.7.10\assets.pak: the file arrived damaged. Trying again (1 of 7)...]
+  160.1 SRV 1.7.10__assets.pak.984d1bbf from=0 send=3145728 full
+  160.1 SRV 1.7.10__assets.pak.984d1bbf sent 3145728 in 0.0 s
+  160.7 state=1 file=1/1 bytes=473710/3145728 speed=233834 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  161.7 state=1 file=1/1 bytes=1117190/3145728 speed=233834 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  162.8 state=1 file=1/1 bytes=1678790/3145728 speed=621813 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  163.8 state=1 file=1/1 bytes=2240390/3145728 speed=621813 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  164.8 state=1 file=1/1 bytes=2801990/3145728 speed=558805 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  165.7 END state=3 bytes=0/3145728 [1.7.10\assets.pak: the file arrived damaged. Your game was not changed. Press Update to continue.]
+  165.7 done 43 end
+  165.7 MARK foto-danado
+  166.0 done 44 mark foto-danado
+  166.5 state=3 file=1/1 bytes=0/3145728 speed=558805 free=56148 KB min=55812 KB [1.7.10\assets.pak: the file arrived damaged. Your game was not changed. Press Update to continue.]
+  171.3 state=3 file=1/1 bytes=0/3145728 speed=558805 free=56148 KB min=55812 KB [1.7.10\assets.pak: the file arrived damaged. Your game was not changed. Press Update to continue.]
+  172.9 done 45 press B
+  174.4 file T:\wifi-prueba\1.7.10\OptiCraft.xbe 100000
+  174.4 file T:\wifi-prueba\1.7.10\OptiCraft_720p.xbe 100000
+  174.5 file T:\wifi-prueba\1.7.10\OptiCraft_exp.xbe 100000
+  174.5 file T:\wifi-prueba\1.7.10\OptiCraft_exp_720p.xbe 100000
+  174.5 file T:\wifi-prueba\1.7.10\assets.pak 6291456
+  174.5 file T:\wifi-prueba\1.7.10\version.txt 27
+  174.5 file T:\wifi-prueba\1.7.10\texturepacks\Legacy Console.pak 70000
+  174.5 file T:\wifi-prueba\1.7.10\data\resources\proto\a.ocproto 9000
+  174.5 file T:\wifi-prueba\1.7.10\assets.pak.part 0
+  174.5 file T:\wifi-prueba\descarga.txt 93
+  174.5 file T:\wifi-prueba\default.xbe 634880
+  174.5 file T:\wifi-prueba\instalado.txt 1975
+  174.5 file T:\wifi-prueba\1.8.9\OptiCraft.xbe 100000
+  174.5 file T:\wifi-prueba\1.8.9\OptiCraft_720p.xbe 100000
+  174.5 file T:\wifi-prueba\1.8.9\OptiCraft_exp.xbe 100000
+  174.5 file T:\wifi-prueba\1.8.9\OptiCraft_exp_720p.xbe 100000
+  174.5 file T:\wifi-prueba\1.8.9\assets.pak 5242880
+  174.5 file T:\wifi-prueba\1.8.9\version.txt 26
+  174.5 file T:\wifi-prueba\1.8.9\texturepacks\Legacy Console.pak 70000
+  174.5 file T:\wifi-prueba\1.8.9\data\resources\proto\a.ocproto 9000
+  174.5 ls done
+  174.5 done 46 ls
+  174.6 done 47 press Y
+  174.6 SRV manifest.txt from=0 send=2278 full
+  174.6 SRV manifest.txt sent 2278 in 0.0 s
+  174.6 SRV 1.7.10__assets.pak.984d1bbf from=0 send=3145728 full
+  174.6 SRV 1.7.10__assets.pak.984d1bbf sent 3145728 in 0.0 s
+  174.9 state=1 file=1/1 bytes=336916/3145728 speed=214311 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  175.9 state=1 file=1/1 bytes=898516/3145728 speed=214311 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  177.0 state=1 file=1/1 bytes=1460116/3145728 speed=603281 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  178.0 state=1 file=1/1 bytes=2021716/3145728 speed=603281 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  179.0 state=1 file=1/1 bytes=2583316/3145728 speed=559362 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  180.1 state=1 file=1/1 bytes=3145728/3145728 speed=559362 free=55892 KB min=55812 KB [Installing...]
+  180.1 END state=2 bytes=3145728/3145728 [Test OK: 1 files downloaded and checked into T: (a disc cannot be updated).]
+  180.1 done 48 end
+  180.1 done 49 press B
+  181.5 file T:\wifi-prueba\1.7.10\OptiCraft.xbe 100000
+  181.5 file T:\wifi-prueba\1.7.10\OptiCraft_720p.xbe 100000
+  181.6 file T:\wifi-prueba\1.7.10\OptiCraft_exp.xbe 100000
+  181.6 file T:\wifi-prueba\1.7.10\OptiCraft_exp_720p.xbe 100000
+  181.6 file T:\wifi-prueba\1.7.10\version.txt 27
+  181.6 file T:\wifi-prueba\1.7.10\texturepacks\Legacy Console.pak 70000
+  181.6 file T:\wifi-prueba\1.7.10\data\resources\proto\a.ocproto 9000
+  181.6 file T:\wifi-prueba\1.7.10\assets.pak 3145728
+  181.6 file T:\wifi-prueba\descarga.txt 0
+  181.6 file T:\wifi-prueba\default.xbe 634880
+  181.6 file T:\wifi-prueba\instalado.txt 1975
+  181.6 file T:\wifi-prueba\1.8.9\OptiCraft.xbe 100000
+  181.6 file T:\wifi-prueba\1.8.9\OptiCraft_720p.xbe 100000
+  181.6 file T:\wifi-prueba\1.8.9\OptiCraft_exp.xbe 100000
+  181.6 file T:\wifi-prueba\1.8.9\OptiCraft_exp_720p.xbe 100000
+  181.6 file T:\wifi-prueba\1.8.9\assets.pak 5242880
+  181.6 file T:\wifi-prueba\1.8.9\version.txt 26
+  181.6 file T:\wifi-prueba\1.8.9\texturepacks\Legacy Console.pak 70000
+  181.6 file T:\wifi-prueba\1.8.9\data\resources\proto\a.ocproto 9000
+  181.6 ls done
+  181.6 done 50 ls
+  181.6 MARK r4
+  181.7 done 51 mark r4
+  184.3 state=0 file=1/1 bytes=3145728/3145728 speed=559362 free=56144 KB min=55812 KB [Test OK: 1 files downloaded and checked into T: (a disc cannot be updated).]
+  200.6 boot step=53 root=T:\wifi-prueba\ total=65536 KB
+  200.6 state=0 file=0/0 bytes=0/0 speed=0 free=55896 KB min=55896 KB []
+  200.7 SRV manifest.txt from=0 send=2280 full
+  200.7 SRV manifest.txt sent 2280 in 0.0 s
+  200.9 check=2 build=[cuatro]
+  200.9 version [1.7.10] newer=1
+  200.9 version [1.8.9] newer=0
+  200.9 done 53 check
+  201.0 done 54 pick 1.7.10
+  202.7 fill ok=1
+  203.4 fill ok=1
+  203.4 free 10 MB
+  203.4 done 55 fill 10
+  203.4 state=0 file=0/0 bytes=0/0 speed=0 free=56148 KB min=55892 KB []
+  203.4 done 56 press Y
+  203.5 SRV manifest.txt from=0 send=2280 full
+  203.5 SRV manifest.txt sent 2280 in 0.0 s
+  204.8 END state=3 bytes=0/6291456 [Not enough space: this needs 14 MB and the disk has 10 MB free. Nothing was downloaded.]
+  204.8 done 57 end
+  204.8 MARK foto-sin-espacio
+  205.1 done 58 mark foto-sin-espacio
+  208.2 state=3 file=0/1 bytes=0/6291456 speed=0 free=56148 KB min=55892 KB [Not enough space: this needs 14 MB and the disk has 10 MB free. Nothing was downloaded.]
+  212.0 done 59 press B
+  212.9 state=0 file=0/1 bytes=0/6291456 speed=0 free=56148 KB min=55892 KB [Not enough space: this needs 14 MB and the disk has 10 MB free. Nothing was downloaded.]
+  216.3 fill ok=1
+  217.1 fill ok=1
+  217.1 free 20 MB
+  217.1 done 60 fill 20
+  217.1 state=0 file=0/1 bytes=0/6291456 speed=0 free=56148 KB min=55892 KB [Not enough space: this needs 14 MB and the disk has 10 MB free. Nothing was downloaded.]
+  217.1 done 61 press Y
+  217.1 SRV manifest.txt from=0 send=2280 full
+  217.1 SRV manifest.txt sent 2280 in 0.0 s
+  217.3 SRV 1.7.10__assets.pak.7d5a3c80 from=0 send=6291456 full
+  217.3 SRV 1.7.10__assets.pak.7d5a3c80 sent 6291456 in 0.0 s
+  218.1 state=1 file=1/1 bytes=586030/6291456 speed=0 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  219.1 state=1 file=1/1 bytes=1229510/6291456 speed=0 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  220.2 state=1 file=1/1 bytes=1791110/6291456 speed=640124 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  220.7 done 62 bytes 2
+  223.6 fill ok=1
+  224.4 fill ok=1
+  224.4 free 0 MB
+  224.4 done 63 fill 1
+  224.4 state=1 file=1/1 bytes=2240390/6291456 speed=200526 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  225.5 state=1 file=1/1 bytes=2240390/6291456 speed=200526 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  226.5 state=1 file=1/1 bytes=2466374/6291456 speed=24275 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  227.5 state=1 file=1/1 bytes=3027974/6291456 speed=24275 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  228.0 END state=3 bytes=3268998/6291456 [1.7.10\assets.pak: the disk is full. Your game was not changed. Press Update to continue.]
+  228.0 done 64 end
+  228.0 MARK foto-disco-lleno
+  228.4 done 65 mark foto-disco-lleno
+  230.6 state=3 file=1/1 bytes=3268998/6291456 speed=24275 free=56144 KB min=55812 KB [1.7.10\assets.pak: the disk is full. Your game was not changed. Press Update to continue.]
+  235.2 done 66 press B
+  235.2 state=0 file=1/1 bytes=3268998/6291456 speed=24275 free=56144 KB min=55812 KB [1.7.10\assets.pak: the disk is full. Your game was not changed. Press Update to continue.]
+  238.0 free 4513 MB
+  238.0 done 67 fill -1
+  238.0 state=0 file=1/1 bytes=3268998/6291456 speed=24275 free=56144 KB min=55812 KB [1.7.10\assets.pak: the disk is full. Your game was not changed. Press Update to continue.]
+  238.0 file T:\wifi-prueba\1.7.10\OptiCraft.xbe 100000
+  238.0 file T:\wifi-prueba\1.7.10\OptiCraft_720p.xbe 100000
+  238.0 file T:\wifi-prueba\1.7.10\OptiCraft_exp.xbe 100000
+  238.0 file T:\wifi-prueba\1.7.10\OptiCraft_exp_720p.xbe 100000
+  238.0 file T:\wifi-prueba\1.7.10\assets.pak.part 3205830
+  238.0 file T:\wifi-prueba\1.7.10\version.txt 27
+  238.0 file T:\wifi-prueba\1.7.10\texturepacks\Legacy Console.pak 70000
+  238.0 file T:\wifi-prueba\1.7.10\data\resources\proto\a.ocproto 9000
+  238.0 file T:\wifi-prueba\1.7.10\assets.pak 3145728
+  238.0 file T:\wifi-prueba\descarga.txt 93
+  238.0 file T:\wifi-prueba\default.xbe 634880
+  238.0 file T:\wifi-prueba\instalado.txt 1975
+  238.0 file T:\wifi-prueba\1.8.9\OptiCraft.xbe 100000
+  238.0 file T:\wifi-prueba\1.8.9\OptiCraft_720p.xbe 100000
+  238.0 file T:\wifi-prueba\1.8.9\OptiCraft_exp.xbe 100000
+  238.0 file T:\wifi-prueba\1.8.9\OptiCraft_exp_720p.xbe 100000
+  238.0 file T:\wifi-prueba\1.8.9\assets.pak 5242880
+  238.0 file T:\wifi-prueba\1.8.9\version.txt 26
+  238.0 file T:\wifi-prueba\1.8.9\texturepacks\Legacy Console.pak 70000
+  238.0 file T:\wifi-prueba\1.8.9\data\resources\proto\a.ocproto 9000
+  238.0 ls done
+  238.0 done 68 ls
+  238.0 done 69 press Y
+  238.1 SRV manifest.txt from=0 send=2280 full
+  238.1 SRV manifest.txt sent 2280 in 0.0 s
+  238.2 SRV 1.7.10__assets.pak.7d5a3c80 from=3205830 send=3085626 full
+  238.2 SRV 1.7.10__assets.pak.7d5a3c80 sent 3085626 in 0.0 s
+  239.0 state=1 file=1/1 bytes=3767430/6291456 speed=197342 free=55820 KB min=55752 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  240.1 state=1 file=1/1 bytes=4329030/6291456 speed=197342 free=55820 KB min=55752 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  241.1 state=1 file=1/1 bytes=4890630/6291456 speed=580874 free=55820 KB min=55752 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  242.1 state=1 file=1/1 bytes=5452230/6291456 speed=580874 free=55820 KB min=55752 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  243.1 state=1 file=1/1 bytes=6013830/6291456 speed=559641 free=55820 KB min=55752 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  243.7 END state=2 bytes=6291456/6291456 [Test OK: 1 files downloaded and checked into T: (a disc cannot be updated).]
+  243.7 done 70 end
+  243.7 done 71 press B
+  245.2 MARK r5
+  245.2 done 72 mark r5
+  246.0 state=0 file=1/1 bytes=6291456/6291456 speed=559641 free=56140 KB min=55752 KB [Test OK: 1 files downloaded and checked into T: (a disc cannot be updated).]
+  251.0 state=0 file=1/1 bytes=6291456/6291456 speed=559641 free=56140 KB min=55752 KB [Test OK: 1 files downloaded and checked into T: (a disc cannot be updated).]
+  264.1 SRV manifest.txt from=0 send=2279 full
+  264.1 SRV manifest.txt sent 2279 in 0.0 s
+  264.1 boot step=74 root=T:\wifi-prueba\ total=65536 KB
+  264.1 state=0 file=0/0 bytes=0/0 speed=0 free=55896 KB min=55896 KB []
+  264.4 check=2 build=[cinco]
+  264.4 version [1.7.10] newer=1
+  264.4 version [1.8.9] newer=0
+  264.4 done 74 check
+  264.5 done 75 pick 1.7.10
+  264.5 done 76 press Y
+  264.5 SRV manifest.txt from=0 send=2279 full
+  264.5 SRV manifest.txt sent 2279 in 0.0 s
+  264.6 SRV 1.7.10__assets.pak.b559fa53 403 expired
+  265.4 state=1 file=1/1 bytes=0/3145728 speed=0 free=55824 KB min=55824 KB [1.7.10\assets.pak: the server answered 403. Trying again (1 of 7)...]
+  266.5 state=1 file=1/1 bytes=0/3145728 speed=0 free=55824 KB min=55824 KB [1.7.10\assets.pak: the server answered 403. Trying again (1 of 7)...]
+  266.7 SRV 1.7.10__assets.pak.b559fa53 503
+  267.5 state=1 file=1/1 bytes=0/3145728 speed=0 free=55824 KB min=55824 KB [1.7.10\assets.pak: the server answered 503. Trying again (2 of 7)...]
+  268.5 state=1 file=1/1 bytes=0/3145728 speed=0 free=55824 KB min=55824 KB [1.7.10\assets.pak: the server answered 503. Trying again (2 of 7)...]
+  269.6 state=1 file=1/1 bytes=0/3145728 speed=0 free=55824 KB min=55824 KB [1.7.10\assets.pak: the server answered 503. Trying again (2 of 7)...]
+  270.6 state=1 file=1/1 bytes=0/3145728 speed=0 free=55824 KB min=55824 KB [1.7.10\assets.pak: the server answered 503. Trying again (2 of 7)...]
+  270.8 SRV 1.7.10__assets.pak.b559fa53 from=0 send=1048576 cut
+  270.8 SRV 1.7.10__assets.pak.b559fa53 sent 1048576 in 0.0 s
+  271.6 state=1 file=1/1 bytes=561556/3145728 speed=0 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  272.7 state=1 file=1/1 bytes=1048576/3145728 speed=0 free=55812 KB min=55812 KB [1.7.10\assets.pak: the connection was cut. Trying again (1 of 7)...]
+  273.7 state=1 file=1/1 bytes=1048576/3145728 speed=0 free=55812 KB min=55812 KB [1.7.10\assets.pak: the connection was cut. Trying again (1 of 7)...]
+  274.8 state=1 file=1/1 bytes=1048576/3145728 speed=0 free=55812 KB min=55812 KB [1.7.10\assets.pak: the connection was cut. Trying again (1 of 7)...]
+  274.8 SRV 1.7.10__assets.pak.b559fa53 from=-1 send=1048576 cut
+  274.8 SRV 1.7.10__assets.pak.b559fa53 sent 1048576 in 0.0 s
+  275.8 state=1 file=1/1 bytes=698350/3145728 speed=273833 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  276.8 state=1 file=1/1 bytes=1048576/3145728 speed=273833 free=55812 KB min=55812 KB [1.7.10\assets.pak: the connection was cut. Trying again (2 of 7)...]
+  277.8 state=1 file=1/1 bytes=1048576/3145728 speed=273833 free=55812 KB min=55812 KB [1.7.10\assets.pak: the connection was cut. Trying again (2 of 7)...]
+  278.9 state=1 file=1/1 bytes=1048576/3145728 speed=273833 free=55812 KB min=55812 KB [1.7.10\assets.pak: the connection was cut. Trying again (2 of 7)...]
+  279.9 state=1 file=1/1 bytes=1048576/3145728 speed=273833 free=55812 KB min=55812 KB [1.7.10\assets.pak: the connection was cut. Trying again (2 of 7)...]
+  280.7 SRV 1.7.10__assets.pak.b559fa53 from=-1 send=3145728 full
+  280.7 SRV 1.7.10__assets.pak.b559fa53 sent 3145728 in 0.0 s
+  281.0 state=1 file=1/1 bytes=249070/3145728 speed=180913 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  282.0 state=1 file=1/1 bytes=810670/3145728 speed=180913 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  283.0 state=1 file=1/1 bytes=1372270/3145728 speed=577184 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  284.0 state=1 file=1/1 bytes=1933870/3145728 speed=577184 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  285.1 state=1 file=1/1 bytes=2495470/3145728 speed=560479 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  286.1 state=1 file=1/1 bytes=3057070/3145728 speed=560479 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 1)]
+  286.3 END state=2 bytes=3145728/3145728 [Test OK: 1 files downloaded and checked into T: (a disc cannot be updated).]
+  286.3 done 77 end
+  286.3 done 78 press B
+  287.8 done 79 press Y
+  287.8 SRV manifest.txt from=0 send=2279 full
+  287.8 SRV manifest.txt sent 2279 in 0.0 s
+  289.4 END state=2 bytes=0/0 [You already have the newest 1.7.10. Nothing to download.]
+  289.4 done 80 end
+  289.4 MARK foto-al-dia
+  289.7 done 81 mark foto-al-dia
+  290.3 state=2 file=0/0 bytes=0/0 speed=0 free=56144 KB min=55812 KB [You already have the newest 1.7.10. Nothing to download.]
+  295.2 state=2 file=0/0 bytes=0/0 speed=0 free=56144 KB min=55812 KB [You already have the newest 1.7.10. Nothing to download.]
+  296.8 done 82 press B
+  298.4 MARK r6
+  298.4 done 83 mark r6
+  300.2 state=0 file=0/0 bytes=0/0 speed=0 free=56144 KB min=55812 KB [You already have the newest 1.7.10. Nothing to download.]
+  305.2 state=0 file=0/0 bytes=0/0 speed=0 free=56144 KB min=55812 KB [You already have the newest 1.7.10. Nothing to download.]
+  317.3 SRV manifest.txt from=0 send=2277 full
+  317.3 SRV manifest.txt sent 2277 in 0.0 s
+  317.3 boot step=85 root=T:\wifi-prueba\ total=65536 KB
+  317.3 state=0 file=0/0 bytes=0/0 speed=0 free=55896 KB min=55896 KB []
+  317.5 check=2 build=[seis]
+  317.5 version [1.7.10] newer=1
+  317.5 version [1.8.9] newer=0
+  317.5 done 85 check
+  317.6 done 86 pick 1.7.10
+  317.6 done 87 swapcut 2
+  317.6 done 88 press Y
+  317.6 SRV manifest.txt from=0 send=2277 full
+  317.6 SRV manifest.txt sent 2277 in 0.0 s
+  317.7 SRV 1.7.10__assets.pak.f9ee4037 from=0 send=2097152 full
+  317.7 SRV 1.7.10__assets.pak.f9ee4037 sent 2097152 in 0.0 s
+  318.6 state=1 file=1/2 bytes=698350/2097157 speed=0 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 2)]
+  319.6 state=1 file=1/2 bytes=1259950/2097157 speed=0 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 2)]
+  320.6 state=1 file=1/2 bytes=1821550/2097157 speed=610564 free=55812 KB min=55812 KB [Downloading 1.7.10\assets.pak (1 of 2)]
+  321.2 SRV 1.7.10__version.txt.92165156 from=0 send=5 full
+  321.2 SRV 1.7.10__version.txt.92165156 sent 5 in 0.0 s
+  345.8 PC: power cut
+  370.9 boot step=89 root=T:\wifi-prueba\ total=65536 KB
+  370.9 state=0 file=0/0 bytes=0/0 speed=0 free=55888 KB min=55888 KB []
+  370.9 END state=0 bytes=0/0 []
+  370.9 done 89 end
+  370.9 SRV manifest.txt from=0 send=2277 full
+  370.9 SRV manifest.txt sent 2277 in 0.0 s
+  371.0 check=2 build=[seis]
+  371.0 version [1.7.10] newer=1
+  371.0 version [1.8.9] newer=0
+  371.0 done 90 check
+  371.1 file T:\wifi-prueba\1.7.10\OptiCraft.xbe 100000
+  371.1 file T:\wifi-prueba\1.7.10\OptiCraft_720p.xbe 100000
+  371.1 file T:\wifi-prueba\1.7.10\OptiCraft_exp.xbe 100000
+  371.1 file T:\wifi-prueba\1.7.10\OptiCraft_exp_720p.xbe 100000
+  371.1 file T:\wifi-prueba\1.7.10\assets.pak.part 2097152
+  371.1 file T:\wifi-prueba\1.7.10\version.txt 27
+  371.1 file T:\wifi-prueba\1.7.10\texturepacks\Legacy Console.pak 70000
+  371.1 file T:\wifi-prueba\1.7.10\data\resources\proto\a.ocproto 9000
+  371.1 file T:\wifi-prueba\1.7.10\assets.pak 3145728
+  371.1 file T:\wifi-prueba\1.7.10\version.txt.part 5
+  371.1 file T:\wifi-prueba\descarga.txt 181
+  371.1 file T:\wifi-prueba\default.xbe 634880
+  371.1 file T:\wifi-prueba\instalado.txt 1975
+  371.1 file T:\wifi-prueba\1.8.9\OptiCraft.xbe 100000
+  371.1 file T:\wifi-prueba\1.8.9\OptiCraft_720p.xbe 100000
+  371.1 file T:\wifi-prueba\1.8.9\OptiCraft_exp.xbe 100000
+  371.1 file T:\wifi-prueba\1.8.9\OptiCraft_exp_720p.xbe 100000
+  371.1 file T:\wifi-prueba\1.8.9\assets.pak 5242880
+  371.1 file T:\wifi-prueba\1.8.9\version.txt 26
+  371.1 file T:\wifi-prueba\1.8.9\texturepacks\Legacy Console.pak 70000
+  371.1 file T:\wifi-prueba\1.8.9\data\resources\proto\a.ocproto 9000
+  371.1 ls done
+  371.1 done 91 ls
+  371.1 done 92 pick 1.7.10
+  371.2 done 93 press Y
+  371.2 SRV manifest.txt from=0 send=2277 full
+  371.2 SRV manifest.txt sent 2277 in 0.0 s
+  372.1 END state=2 bytes=2097157/2097157 [Test OK: 2 files downloaded and checked into T: (a disc cannot be updated).]
+  372.1 done 94 end
+  372.2 done 95 press B
+  373.6 file T:\wifi-prueba\1.7.10\OptiCraft.xbe 100000
+  373.6 file T:\wifi-prueba\1.7.10\OptiCraft_720p.xbe 100000
+  373.6 file T:\wifi-prueba\1.7.10\OptiCraft_exp.xbe 100000
+  373.6 file T:\wifi-prueba\1.7.10\OptiCraft_exp_720p.xbe 100000
+  373.6 file T:\wifi-prueba\1.7.10\assets.pak 2097152
+  373.6 file T:\wifi-prueba\1.7.10\texturepacks\Legacy Console.pak 70000
+  373.6 file T:\wifi-prueba\1.7.10\data\resources\proto\a.ocproto 9000
+  373.6 file T:\wifi-prueba\1.7.10\version.txt 5
+  373.7 file T:\wifi-prueba\descarga.txt 0
+  373.7 file T:\wifi-prueba\default.xbe 634880
+  373.7 file T:\wifi-prueba\instalado.txt 1974
+  373.7 file T:\wifi-prueba\1.8.9\OptiCraft.xbe 100000
+  373.7 file T:\wifi-prueba\1.8.9\OptiCraft_720p.xbe 100000
+  373.7 file T:\wifi-prueba\1.8.9\OptiCraft_exp.xbe 100000
+  373.7 file T:\wifi-prueba\1.8.9\OptiCraft_exp_720p.xbe 100000
+  373.7 file T:\wifi-prueba\1.8.9\assets.pak 5242880
+  373.7 file T:\wifi-prueba\1.8.9\version.txt 26
+  373.7 file T:\wifi-prueba\1.8.9\texturepacks\Legacy Console.pak 70000
+  373.7 file T:\wifi-prueba\1.8.9\data\resources\proto\a.ocproto 9000
+  373.7 ls done
+  373.7 done 96 ls
+  373.7 MARK gh
+  373.7 done 97 mark gh
+  374.6 state=0 file=2/2 bytes=2097157/2097157 speed=0 free=56136 KB min=55748 KB [Test OK: 2 files downloaded and checked into T: (a disc cannot be updated).]
+  379.8 state=0 file=2/2 bytes=2097157/2097157 speed=0 free=56136 KB min=55748 KB [Test OK: 2 files downloaded and checked into T: (a disc cannot be updated).]
+  393.3 boot step=99 root=T:\wifi-prueba\ total=65536 KB
+  393.3 state=0 file=0/0 bytes=0/0 speed=0 free=55896 KB min=55896 KB []
+  393.4 SRV manifest.txt from=0 send=2373 full
+  393.4 SRV manifest.txt sent 2373 in 0.0 s
+  393.6 check=2 build=[seis]
+  393.6 version [1.7.10] newer=0
+  393.6 version [1.8.9] newer=0
+  393.6 done 99 check
+  395.4 done 100 pick 9.9.9
+  395.5 done 101 press Y
+  395.5 SRV manifest.txt from=0 send=2373 full
+  395.5 SRV manifest.txt sent 2373 in 0.0 s
+  395.5 SRV redirect to GitHub range=0
+  396.0 state=1 file=1/1 bytes=0/7032039 speed=0 free=55804 KB min=55804 KB [Downloading 9.9.9\packs.zip (1 of 1)]
+  397.1 state=1 file=1/1 bytes=931039/7032039 speed=0 free=55800 KB min=55800 KB [Downloading 9.9.9\packs.zip (1 of 1)]
+  398.1 state=1 file=1/1 bytes=1791199/7032039 speed=0 free=55800 KB min=55800 KB [Downloading 9.9.9\packs.zip (1 of 1)]
+  399.1 state=1 file=1/1 bytes=2708703/7032039 speed=914533 free=55800 KB min=55800 KB [Downloading 9.9.9\packs.zip (1 of 1)]
+  400.1 state=1 file=1/1 bytes=3511519/7032039 speed=914533 free=55800 KB min=55800 KB [Downloading 9.9.9\packs.zip (1 of 1)]
+  401.2 state=1 file=1/1 bytes=4486367/7032039 speed=1018905 free=55800 KB min=55800 KB [Downloading 9.9.9\packs.zip (1 of 1)]
+  402.2 state=1 file=1/1 bytes=5321951/7032039 speed=1018905 free=55800 KB min=55800 KB [Downloading 9.9.9\packs.zip (1 of 1)]
+  403.3 state=1 file=1/1 bytes=6149343/7032039 speed=831840 free=55800 KB min=55800 KB [Downloading 9.9.9\packs.zip (1 of 1)]
+  404.3 state=1 file=1/1 bytes=6993119/7032039 speed=831840 free=55800 KB min=55800 KB [Downloading 9.9.9\packs.zip (1 of 1)]
+  404.6 END state=2 bytes=7032039/7032039 [Test OK: 1 files downloaded and checked into T: (a disc cannot be updated).]
+  404.6 done 102 end
+  404.6 done 103 press B
+  405.9 file T:\wifi-prueba\1.7.10\OptiCraft.xbe 100000
+  405.9 file T:\wifi-prueba\1.7.10\OptiCraft_720p.xbe 100000
+  405.9 file T:\wifi-prueba\1.7.10\OptiCraft_exp.xbe 100000
+  405.9 file T:\wifi-prueba\1.7.10\OptiCraft_exp_720p.xbe 100000
+  405.9 file T:\wifi-prueba\1.7.10\assets.pak 2097152
+  405.9 file T:\wifi-prueba\1.7.10\texturepacks\Legacy Console.pak 70000
+  405.9 file T:\wifi-prueba\1.7.10\data\resources\proto\a.ocproto 9000
+  405.9 file T:\wifi-prueba\1.7.10\version.txt 5
+  405.9 file T:\wifi-prueba\descarga.txt 0
+  405.9 file T:\wifi-prueba\default.xbe 634880
+  405.9 file T:\wifi-prueba\instalado.txt 2082
+  405.9 file T:\wifi-prueba\1.8.9\OptiCraft.xbe 100000
+  405.9 file T:\wifi-prueba\1.8.9\OptiCraft_720p.xbe 100000
+  405.9 file T:\wifi-prueba\1.8.9\OptiCraft_exp.xbe 100000
+  405.9 file T:\wifi-prueba\1.8.9\OptiCraft_exp_720p.xbe 100000
+  405.9 file T:\wifi-prueba\1.8.9\assets.pak 5242880
+  405.9 file T:\wifi-prueba\1.8.9\version.txt 26
+  405.9 file T:\wifi-prueba\1.8.9\texturepacks\Legacy Console.pak 70000
+  405.9 file T:\wifi-prueba\1.8.9\data\resources\proto\a.ocproto 9000
+  405.9 file T:\wifi-prueba\9.9.9\packs.zip 7032039
+  405.9 ls done
+  405.9 done 104 ls
+  405.9 MARK fin

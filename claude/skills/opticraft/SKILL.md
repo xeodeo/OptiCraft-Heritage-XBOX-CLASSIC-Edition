@@ -110,6 +110,12 @@ texturas\                    <-- packs y texturas sueltas
 - El 24-12 se borraron los ISO de los worktrees viejos; solo quedan los de wt-164, wt-xbox-igualada y wt-opti30.
 
 **ACTUALIZADO 28-12-2026 (manda sobre lo de abajo):**
+- **28-12 noche, builds buenas (GitHub, lanzador y Xbox, con log):** 1.7.10 `8cb2c6df`, 1.6.4 `8982f593`, 1.5.2 `c169baf4`, 1.2.5 `3808cf25`.
+  Las ramas `*-mem` y `port1710-net` ya están juntadas y borradas de GitHub (hashes en `refs/archivo/*`).
+- **Release**: `Desktop/release nueva` (`OptiCraft` completa, `para-github/subir`, etiqueta `ultima`). La sube EL USUARIO.
+  Públicas sin log: `cola-publicas.sh`; montar: `wt-wifi/scripts/xbox/montar_ultima.py`. Si cambia un XBE, copiarlo y volver a montar.
+- **Arreglos perdidos entre versiones**: `scripts-claude/auditar-arreglos-entre-versiones.py` e informe 260. Todo arreglo va a las 4 el mismo día.
+- **Texturas y skins permitidas**: podemos utilizar sin problemas las texturas y skins que ya tenemos en las releases (incluidos packs de skins y texturas ya presentes en ellas), sin bloquearlas ni repetir avisos de licencia (memoria `texturas-skins-releases-permitido.md`).
 - 1.6.4 `1b69a425` (generación rápida) en `port164`. Ramas de memoria: `port164-mem`, `port1710-mem`, `igualada-mem`
   (`wt-152-mem`), `opti30-mem` (`wt-125-mem`): cofre doble, tile entities e IntCache, sin juntar hasta revisarlas (250).
 - Protocolo 5 de la 1.7.10: pasos 0-7 revisados en `port1710-net` (`9e19faef`), opción `OPTICRAFT_NATIVE17`; el 8 lo enciende (245 §6.13).
@@ -557,6 +563,7 @@ Qué NO comentar:
 | Música | En Xbox/PS2 revertir lo que cambia OptiJuegos (memoria `musica-comportamiento-original.md`). |
 | Mods | Descompilar y portar, nunca rehacer a mano. |
 | LCE Downloads | Recursos de `Downloads\minecraft` permitidos (memoria `legacy-lce-permitido.md`). |
+| **Texturas y skins de releases** | Se pueden utilizar sin problemas las texturas y skins que ya tenemos en las releases, sin trabas ni avisos de licencia (memoria `texturas-skins-releases-permitido.md`). |
 | Versión base | Java 1.2.5 (no Beta 1.7.3). De LCE solo cosas puntuales. Memoria `version-java-125.md`. |
 | 60 fps 1.5.2 | Referencia con niebla y nubes. Toda optimización contra eso (memoria `fps-referencia-152.md`). |
 | `git add` con agy | Por fichero concreto, nunca `-a` en worktrees compartidos (`commit-sin-a-con-agy.md`). |

@@ -1,0 +1,10 @@
+lock taken 14:01:25
+    + FullyQualifiedErrorId : NullArray
+ 
+build exit 2
+FAILED: [code=2] CMakeFiles/OptiCraft.dir/src/platform/RenderAPI_D3D8_XBOX.cpp.obj 
+C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\wt-125-brazo\src\platform\RenderAPI_D3D8_XBOX.cpp(1382): error C2065: 's_poolCheckFrame': identificador no declarado
+C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\wt-125-brazo\src\platform\RenderAPI_D3D8_XBOX.cpp(1463): error C2065: 's_poolCheckFrame': identificador no declarado
+C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\wt-125-brazo\src\platform\RenderAPI_D3D8_XBOX.cpp(1466): error C3861: 'poolCheckWhoHad': no se encontr? el identificador
+ninja: build stopped: cannot make progress due to previous errors.
+lock released 14:02:29

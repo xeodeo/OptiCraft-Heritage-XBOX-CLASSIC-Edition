@@ -1,0 +1,270 @@
+##### python 245-datos/paso7/paso7.py ON vuelve 10:42:48
+7-ON-vuelve entra a los 19 s
+  vuelve a entrar BIEN a los 11 s
+  [MC][I][sesion245] dimension 0 free=27916KB
+  [MC][I][sesion245] hand=0 ground=0
+  [MC][I][sesion245] hand=0 ground=1 1667:175x1@-31,64,-1
+  [MC][I][sesion245] hand=0 ground=2 1667:175x1@-31,63,0 1668:175x1@-32,64,1
+  [MC][I][sesion245] did look 0 30 pos=0.500,101.620,0.500 ride=0 screen=- free=20888KB
+  [MC][I][sesion245] did tap use pos=0.500,101.620,0.500 ride=0 screen=- free=20888KB
+  [MC][I][sesion245] back-to-title 0 free=33492KB
+  [MC][I][sesion245] after-menu 10 free=29472KB
+  [MC][I][sesion245] again 1 free=29472KB
+  [MC][I][sesion245] hand=0 ground=0
+  [MC][I][sesion245] hand=0 ground=1 1667:175x1@-31,63,0
+  [MC][I][sesion245] hand=0 ground=2 1667:175x1@-31,63,0 1668:175x1@-32,64,-0
+  [MC][I][sesion245] did look 0 30 pos=0.500,101.620,0.500 ride=0 screen=- free=21584KB
+  [MC][I][sesion245] did tap use pos=0.500,101.620,0.500 ride=0 screen=- free=21572KB
+  [MC][I][sesion245] did close pos=0.500,101.620,0.500 ride=0 screen=- free=21304KB
+  juego VIVO
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox.perf] fps=88.2 frame=11.3ms present=16.1ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+  [MC][I][xbox.spike] frame=57ms ticks=55.5ms(2) world=26.1ms {dynTex=25.9 mouseOver=0.2 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=0.8ms [build=0.0 opaque=0.0 ent=0.0 hud=0
+  [MC][I][xbox.perf] fps=81.9 frame=12.2ms present=15.4ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+  [MC][I][proto] adapter=Connection17 proto=5 (1.7.10 (Native)) port=25645
+  [MC][I][xbox.spike] frame=374ms ticks=291.9ms(1) world=4.6ms {worldTick=4.3 input=0.4 mouseOver=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.1ms render=81.4ms [build=9.3 opaque=15.3 ent=0.1 
+  [MC][I][sesion245] hand=0 ground=0
+  [MC][I][xbox.spike] frame=101ms ticks=44.0ms(2) world=34.5ms {entities=16.5 entTick=16.2 worldTick=12.2} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=56.6ms [build=38.2 opaque=8.9 ent=
+  [MC][I][xbox.spike] frame=45ms ticks=5.4ms(1) world=5.4ms {entities=2.1 entTick=2.1 worldTick=1.9} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.7ms render=34.9ms [build=4.7 opaque=9.1 ent=0.1 hud
+  [MC][I][xbox.perf] fps=48.7 frame=20.5ms present=1.2ms | sky=0.4 frustum=1.2 build=4.5 opaque=10.2 ent=0.1 transl=0.0 hand=0.2 hud=0.5
+  [MC][I][xbox.spike] frame=54ms ticks=3.9ms(1) world=3.7ms {entities=1.9 entTick=1.9 worldTick=0.8} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=4.8ms render=44.6ms [build=9.2 opaque=27.1 ent=0.1 hu
+  [MC][I][xbox.spike] frame=45ms ticks=5.1ms(1) world=5.0ms {entities=2.6 entTick=2.6 worldTick=1.3} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=7.8ms render=31.3ms [build=3.5 opaque=16.7 ent=0.1 hu
+  [MC][I][xbox.spike] frame=47ms ticks=4.0ms(1) world=3.9ms {entities=2.5 entTick=2.5 worldTick=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.8ms render=38.5ms [build=3.8 opaque=13.9 ent=0.1 hu
+  [MC][I][xbox.spike] frame=50ms ticks=3.3ms(1) world=3.2ms {entities=2.0 entTick=2.0 worldTick=0.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=12.3ms render=34.6ms [build=3.4 opaque=24.3 ent=0.1 h
+  [MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.9ms render=42.2ms [build=12.0 opaque=21.1 ent=0.1 hud=2
+  [MC][I][xbox.spike] frame=58ms ticks=9.5ms(1) world=9.4ms {randomDisplay=6.1 entities=2.5 entTick=2.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=20.9ms render=27.0ms [build=5.1 opaque=13.8 ent=0
+  [MC][I][xbox.perf] fps=38.6 frame=25.9ms present=0.0ms | sky=0.7 frustum=2.0 build=4.9 opaque=12.4 ent=0.1 transl=0.0 hand=0.3 hud=1.7
+  [MC][I][sesion245] hand=0 ground=1 1667:175x1@-31,64,-1
+  [MC][I][xbox.spike] frame=47ms ticks=4.8ms(1) world=4.5ms {entities=3.1 entTick=3.1 worldTick=0.6} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.6ms render=26.2ms [build=4.0 opaque=14.4 ent=0.1 hu
+  [MC][I][xbox.spike] frame=47ms ticks=4.2ms(1) world=3.9ms {entities=2.1 entTick=2.1 randomDisplay=0.7} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=12.6ms render=29.8ms [build=5.7 opaque=16.1 ent=0
+  [MC][I][xbox.spike] frame=46ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=19.3ms render=26.1ms [build=3.7 opaque=14.7 ent=0.1 hud=2
+  [MC][I][xbox.spike] frame=54ms ticks=3.2ms(1) world=3.0ms {entities=1.8 entTick=1.8 worldTick=0.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=23.9ms render=26.3ms [build=4.4 opaque=15.0 ent=0.1 h
+  [MC][I][xbox.spike] frame=48ms ticks=0.0ms(0) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.4ms render=43.5ms [build=4.2 opaque=26.8 ent=0.1 hud=2.
+  [MC][I][xbox.spike] frame=57ms ticks=15.4ms(1) world=15.2ms {worldTick=9.8 entities=4.5 entTick=4.5} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=3.4ms render=38.1ms [build=3.6 opaque=17.7 ent=8.1 
+  [MC][I][xbox.spike] frame=54ms ticks=6.6ms(1) world=6.1ms {entities=3.5 entTick=3.2 dynTex=1.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=5.5ms render=40.7ms [build=5.0 opaque=17.6 ent=0.6 hud=4
+  [MC][I][sesion245] hand=0 ground=2 1667:175x1@-31,63,0 1668:175x1@-32,64,1
+  [MC][I][xbox.spike] frame=49ms ticks=3.7ms(1) world=3.4ms {entities=1.9 entTick=1.9 randomDisplay=0.8} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=20.1ms render=25.1ms [build=3.2 opaque=13.2 ent=0
+  [MC][I][xbox.spike] frame=50ms ticks=4.6ms(1) world=4.2ms {worldTick=2.2 entities=1.4 entTick=1.4} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=45.7ms [build=0.0 opaque=27.9 ent=0.4 hu
+  [MC][I][xbox.perf] fps=35.0 frame=28.6ms present=0.0ms | sky=0.8 frustum=1.7 build=3.0 opaque=15.2 ent=0.3 transl=0.0 hand=0.4 hud=1.5
+  [MC][I][xbox.spike] frame=49ms ticks=39.9ms(1) world=0.0ms {mouseOver=0.0 stats=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=9.0ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0
+  [MC][I][xbox.perf] fps=85.9 frame=11.6ms present=14.9ms | sky=0.0 frustum=0.1 build=0.0 opaque=0.3 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+  [MC][I][xbox.spike] frame=190ms ticks=12.3ms(1) world=0.0ms {stats=0.0 mouseOver=0.0 dynTex=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=177.5ms [build=0.0 opaque=0.0 ent=0.0 hud=
+  [MC][I][xbox.spike] frame=52ms ticks=0.2ms(1) world=0.1ms {dynTex=0.1 mouseOver=0.0 stats=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=28.5ms [build=0.0 opaque=0.0 ent=0.0 hud=0.0
+  [MC][I][xbox.perf] fps=87.9 frame=11.4ms present=14.4ms | sky=0.0 frustum=0.0 build=0.0 opaque=0.0 ent=0.0 transl=0.0 hand=0.0 hud=0.0
+  [MC][I][proto] adapter=Connection17 proto=5 (1.7.10 (Native)) port=25645
+  [MC][I][xbox.spike] frame=132ms ticks=95.1ms(1) world=1.1ms {worldTick=1.0 input=0.0 mouseOver=0.0} gen=0.0ms pop=0.0ms load=0.0ms save=0.0ms light=0.0ms render=37.0ms [build=5.5 opaque=13.1 ent=0.0 h
+  [MC][I][sesion245] hand=0 ground=0
+  [MC][I][sesion245] hand=0 ground=1 1667:175x1@-31,63,0
+  [MC][I][sesion245] hand=0 ground=2 1667:175x1@-31,63,0 1668:175x1@-32,64,-0
+  [MC][I][xbox.perf] fps=62.4 frame=16.0ms present=8.1ms | sky=0.2 frustum=0.7 build=2.1 opaque=5.1 ent=0.1 transl=0.0 hand=0.1 hud=0.1
+  [MC][I][xbox.perf] fps=49.1 frame=20.4ms present=0.0ms | sky=0.8 frustum=1.8 build=5.1 opaque=14.0 ent=0.3 transl=0.0 hand=0.3 hud=0.3
+libre 10:44:07
+##### python 245-datos/paso8.py ON auto-1.7.10 10:45:24
+1.7.10 entra a los 24 s
+1.7.10 sigue dentro a los 116 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25610
+  [MC][I][proto] poll auto/netty-47 ok: req=0 -> detected=5 (1.7.10 (Native)) ping=36ms players=0/8
+  [MC][I][proto] auto-detect result: detected=5 -> using=5 (1.7.10 (Native)) port=25610
+  [MC][I][proto] adapter=Connection17 proto=5 (1.7.10 (Native)) port=25610
+  [MC][I][proto] connect ready: proto=5 mode=erluza-adapter wire=78 horses=1/0 freeRamKb=34508 deltaKb=0
+  libre KB min/ult 10748 11260
+libre 10:47:26
+##### python 245-datos/paso8.py ON mudo 10:47:56
+New-Object : Excepci¢n al llamar a ".ctor" con los argumentos "2": "El par metro no es v lido."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 20 Car cter: 6
++ $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [New-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ConstructorInvokedThrowException,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+Excepci¢n al llamar a "FromImage" con los argumentos "1": "El valor no puede ser nulo.
+Nombre del par metro: image"
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 21 Car cter: 1
++ $g = [System.Drawing.Graphics]::FromImage($b)
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentNullException
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 22 Car cter: 1
++ $hdc = $g.GetHdc()
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede convertir el argumento "hdc", con el valor: "", para "PrintWindow", al tipo "System.IntPtr": "No se puede 
+convertir a NULL el tipo "System.IntPtr"."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 23 Car cter: 1
++ [WCap]::PrintWindow($h, $hdc, 3) | Out-Null
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodException
+    + FullyQualifiedErrorId : MethodArgumentConversionInvalidCastArgument
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 24 Car cter: 1
++ $g.ReleaseHdc($hdc)
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 25 Car cter: 1
++ $b.Save($Out)
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+New-Object : Excepci¢n al llamar a ".ctor" con los argumentos "2": "El par metro no es v lido."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 20 Car cter: 6
++ $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [New-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ConstructorInvokedThrowException,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+Excepci¢n al llamar a "FromImage" con los argumentos "1": "El valor no puede ser nulo.
+Nombre del par metro: image"
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 21 Car cter: 1
++ $g = [System.Drawing.Graphics]::FromImage($b)
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentNullException
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 22 Car cter: 1
++ $hdc = $g.GetHdc()
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede convertir el argumento "hdc", con el valor: "", para "PrintWindow", al tipo "System.IntPtr": "No se puede 
+convertir a NULL el tipo "System.IntPtr"."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 23 Car cter: 1
++ [WCap]::PrintWindow($h, $hdc, 3) | Out-Null
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodException
+    + FullyQualifiedErrorId : MethodArgumentConversionInvalidCastArgument
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 24 Car cter: 1
++ $g.ReleaseHdc($hdc)
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 25 Car cter: 1
++ $b.Save($Out)
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+New-Object : Excepci¢n al llamar a ".ctor" con los argumentos "2": "El par metro no es v lido."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 20 Car cter: 6
++ $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [New-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ConstructorInvokedThrowException,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+Excepci¢n al llamar a "FromImage" con los argumentos "1": "El valor no puede ser nulo.
+Nombre del par metro: image"
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 21 Car cter: 1
++ $g = [System.Drawing.Graphics]::FromImage($b)
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentNullException
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 22 Car cter: 1
++ $hdc = $g.GetHdc()
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede convertir el argumento "hdc", con el valor: "", para "PrintWindow", al tipo "System.IntPtr": "No se puede 
+convertir a NULL el tipo "System.IntPtr"."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 23 Car cter: 1
++ [WCap]::PrintWindow($h, $hdc, 3) | Out-Null
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodException
+    + FullyQualifiedErrorId : MethodArgumentConversionInvalidCastArgument
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 24 Car cter: 1
++ $g.ReleaseHdc($hdc)
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 25 Car cter: 1
++ $b.Save($Out)
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+1.7.10 entra a los 31 s
+1.7.10 sigue dentro a los 123 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25646
+  [MC][I][proto] poll auto failed: req=0 port=25646
+  [MC][I][proto] auto-detect result: detected=0 -> using=5 (1.7.10 (Native)) port=25646
+  [MC][I][proto] adapter=Connection17 proto=5 (1.7.10 (Native)) port=25646
+  [MC][I][proto] connect ready: proto=5 mode=erluza-adapter wire=78 horses=1/0 freeRamKb=34508 deltaKb=0
+  libre KB min/ult 10972 11484
+libre 10:50:04
+##### python 245-datos/paso8.py ON auto-1.6.4 10:50:34
+1.6.4 entra a los 48 s
+1.6.4 SE CAYO
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25623
+  [MC][I][proto] poll auto/pre-netty ok: req=0 -> detected=78 (1.6.4) ping=42ms players=0/8
+  [MC][I][proto] auto-detect result: detected=78 -> using=78 (1.6.4) port=25623
+  libre KB min/ult 16768 17280
+libre 10:52:40
+##### python 245-datos/paso8.py ON auto-1.2.5 10:53:11
+1.2.5 NO ENTRA en 200 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25621
+  [MC][I][proto] poll auto failed: req=0 port=25621
+  [MC][I][proto] auto-detect result: detected=0 -> using=5 (1.7.10 (Native)) port=25621
+  [MC][I][proto] adapter=Connection17 proto=5 (1.7.10 (Native)) port=25621
+  [MC][I][proto] connect ready: proto=5 mode=erluza-adapter wire=78 horses=1/0 freeRamKb=34508 deltaKb=0
+  libre KB min/ult 34512 34512
+libre 10:56:34
+##### python 245-datos/paso8.py ON auto-1.5.2 10:57:17
+1.5.2 entra a los 33 s
+1.5.2 sigue dentro a los 108 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25622
+  [MC][I][proto] poll auto/pre-netty ok: req=0 -> detected=61 (1.5.2) ping=101ms players=0/20
+  [MC][I][proto] auto-detect result: detected=61 -> using=61 (1.5.2) port=25622
+  libre KB min/ult 13308 13820
+libre 10:59:08
+##### python 245-datos/paso8.py ON auto-1.8.9 11:04:02
+1.8.9 entra a los 21 s
+1.8.9 sigue dentro a los 96 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25624
+  [MC][I][proto] poll auto/netty-47 ok: req=0 -> detected=47 (1.8 - 1.8.9) ping=37ms players=0/20
+  [MC][I][proto] auto-detect result: detected=47 -> using=47 (1.8 - 1.8.9) port=25624
+  [MC][I][proto] adapter=Translator189Adapter proto=47 (1.8 - 1.8.9) port=25624
+  [MC][I][proto] connect ready: proto=47 mode=erluza-adapter wire=61 horses=1/0 freeRamKb=34508 deltaKb=0
+  libre KB min/ult 11320 11524
+libre 11:05:44
+##### python 245-datos/paso8.py ON auto-1.12.2 11:14:20
+1.12.2 entra a los 26 s
+1.12.2 sigue dentro a los 101 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25625
+  [MC][I][proto] poll auto/netty-47 ok: req=0 -> detected=340 (1.12.2) ping=2ms players=0/10
+  [MC][I][proto] auto-detect result: detected=340 -> using=340 (1.12.2) port=25625
+  libre KB min/ult 11800 12312
+libre 11:16:08

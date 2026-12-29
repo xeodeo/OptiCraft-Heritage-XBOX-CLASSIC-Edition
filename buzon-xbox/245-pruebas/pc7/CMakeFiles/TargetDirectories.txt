@@ -6,7 +6,9 @@ C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-pruebas/pc7/CM
 C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-pruebas/pc7/CMakeFiles/p_grabar.dir
 C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-pruebas/pc7/CMakeFiles/p_igual17.dir
 C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-pruebas/pc7/CMakeFiles/p_java17.dir
+C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-pruebas/pc7/CMakeFiles/p_logro.dir
 C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-pruebas/pc7/CMakeFiles/p_perfil17.dir
+C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-pruebas/pc7/CMakeFiles/p_poll.dir
 C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-pruebas/pc7/CMakeFiles/p_red17.dir
 C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-pruebas/pc7/CMakeFiles/edit_cache.dir
 C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-pruebas/pc7/CMakeFiles/rebuild_cache.dir

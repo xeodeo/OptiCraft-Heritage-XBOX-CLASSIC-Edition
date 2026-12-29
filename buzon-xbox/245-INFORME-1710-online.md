@@ -162,7 +162,7 @@ demás traductores está en 6.10; Bedrock sigue sin ella.
   (`ProtocolRegistry.cpp`); `wt-152-ps2` no tiene ese fichero. La recursión sin tope de `AuthJson.cpp` está en los cuatro. Sin tocar.
 - **1.9 a 1.12.1** (`handlePlay19`): no trata sonidos, partículas, explosiones, XP, efectos ni marcador. También anterior.
 
-## 6. Diseño: protocolo 5 nativo (aprobado; pasos 0 a 7 hechos, ver 6.10, 6.12 y 6.13)
+## 6. Diseño: protocolo 5 nativo (aprobado; pasos 0 a 8 hechos, ver 6.10 y 6.12 a 6.14)
 
 ### 6.1 Idea
 Un lector y un escritor propios de la 1.7.10 que van **de los bytes a los objetos `Packet`**, sin pasar por bytes 61/78.
@@ -193,7 +193,7 @@ las que leen los traductores. Con ficheros aparte, sus bytes no pueden cambiar.
 - 1.7.2 (protocolo 4) sigue en el adaptador hasta que se decida.
 - Los objetos que solo existen aquí (423, 512 en adelante, mods) salen como ranura vacía, como ahora.
 
-### 6.4 Sitios donde pesa `kNativeProtocol` (hoy 78)
+### 6.4 Sitios donde pesa `kNativeProtocol` (hecho en el paso 8: ahora son `kNative164Protocol` = 78 y `kDefaultProtocol` = 5)
 | Sitio | Hoy | Propuesta |
 |---|---|---|
 | `NetworkManager.cpp:204` | elige cable 78 o 61 | añadir 5; el 78 sigue para la 1.6.4 |
@@ -416,6 +416,57 @@ línea de registro del autotest). Poner, romper, cofre, morir, Nether, morir, vo
   resuelve %d y %.2f; 1.5.2 y 1.2.5 solo %s y %N$s, así que ahí un %d podría salir tal cual (sin probar).
 
 **No probado:** consola real, cuenta real, 1.7.2 con la opción a 1, y los otros servidores en xemu en este paso (solo la base del PC).
+
+### 6.14 Paso 8: hecho (28-12). Nativo encendido, solo en `port1710-net`
+
+| Commit | Qué |
+|---|---|
+| 22c5fe4a | un logro cuenta si vale más de 0, como Java. Los locales solo suben de uno en uno, así que no cambian |
+| 843faa95 | versión por defecto 5 (detección fallida, número desconocido, botón de versión). 78 sigue siendo 1.6.4 y el byte del ping antiguo sigue en 78 |
+| e82cdd73 | `OPTICRAFT_NATIVE17` a ON de fábrica; con `-DOPTICRAFT_NATIVE17=OFF` vuelve el adaptador. 1.7.2 sigue en el adaptador |
+| 1effc979 | solo autotest: volver a entrar tras la expulsión y servidor guardado |
+
+**OJO al juntarlo:** CMake guarda la opción en cada carpeta `build`. Una carpeta que ya la tenga en OFF seguirá en OFF aunque cambie el valor de fábrica:
+hay que configurar con `-DOPTICRAFT_NATIVE17=ON`. `bx1710-net.ps1` ya lo hace siempre. Se nota en el registro: `adapter=Connection17`.
+
+**Base del PC:** 31 de 31 en los 4 commits (`245-pruebas/por-commit8.txt` y `por-commit8b.txt`). Logros (`p_logro.cpp`, solo PC): con 0 no cuenta, con 1 sí, y uno local sí.
+
+**Compilado limpio en 1effc979:**
+| | opción a 0 | opción a 1 | diferencia |
+|---|---|---|---|
+| exp, fichero | 8 404 992 | 8 441 856 | +36 864 |
+| normal, fichero | 8 388 608 | 8 425 472 | +36 864 |
+| imagen cargada (las dos) | 9 301 376 / 9 284 992 | 9 338 240 / 9 321 856 | +36 864 |
+
+De eso, 33 496 están en OCPROTO.
+
+**xemu, opción a 1:**
+| Servidor | Entrada | Resultado |
+|---|---|---|
+| 1.7.10 | detección; guardado como 5; detección fallida (servidor que no contesta al estado) | dentro por `Connection17` las tres |
+| 1.6.4 | detección; guardado como 78 | dentro, protocolo 78 |
+| 1.5.2, 1.8.9, 1.12.2, 1.20.1, 26.2 | detección | dentro |
+| 1.2.5 | fijo 29 | dentro |
+| 1.2.5 | detección | **no entra, y antes tampoco** (ver abajo) |
+| 1.7.10 guardado como 4 | adaptador | el servidor lo echa: "Outdated client! Please use 1.7.10" (es lo correcto) |
+
+Los guardados se crean con los botones de "Agregar servidor", se leen de `servers.dat` y se borran al acabar.
+
+**Expulsión con el cofre abierto:** sale el mensaje, "Back to title screen" lleva al título, vuelve a entrar y el cofre se abre y se cierra. Sin caída.
+
+**Memoria** (xemu, autotest de 1effc979, mismo servidor 1.7.10 y mismo mundo):
+| KB libres | al conectar | mínimo dentro (113 s) |
+|---|---|---|
+| opción a 0 | 34 556 | 12 396 |
+| opción a 1 | 34 524 | 12 344 |
+
+Las primeras fotos de 1.7.10 salieron oscuras: el jugador de prueba estaba guardado en el Nether, dentro de un bloque. Aparté su fichero
+(`245-pruebas/jugador-nether`) y la foto repetida es buena. Las de "detección fallida" no salieron (ventana sin tamaño): ahí solo vale el registro.
+
+**1.2.5 en automático: fallo anterior, sin tocar.** Su servidor no contesta a nuestro ping antiguo largo y la detección falla. Con el XBE anterior
+(por defecto 78) tampoco entraba; ahora prueba con 5 y tampoco. Poniendo la versión 1.2.5 a mano sí. Arreglo posible: repetir con el FE solo si falla el largo.
+
+**No probado:** consola real, cuenta real, un servidor 1.7.2 de verdad, Bedrock, y las versiones intermedias en xemu (solo la base del PC).
 
 ## 7. Lista de paquetes del protocolo 5
 

@@ -1,0 +1,96 @@
+lock taken 15:54:27
+build exit 0
+sucessfully created OptiCraft.iso (1584 files totalling 88982185 bytes added)
+xemu pid 32748 listener pid 30476
+captured p1_r0_t80
+captured p1_r0_t240
+captured p2_r1_t80
+captured p2_r1_t240
+captured p2_r2_t80
+captured p2_r2_t240
+captured p2_r3_t80
+captured p2_r3_t240
+captured p2_r4_t80
+captured p2_r4_t240
+log lines: 8302
+lock released 16:07:05
+[MC][I][xbox] BUILD 1.2.5 28-12 15:54 072b9c9f+
+[MC][I][autoskin] open selector phase=1 round=0
+[MC][I][xbox.poolchk] pool new slot=0 base=836AC000 phys=036ac000 size=524288 frame=1513
+[MC][I][autoskin] world round=1 sknc5a6fadc
+[MC][I][xbox.poolchk] pool new slot=1 base=83A14000 phys=03a14000 size=524288 frame=4711
+[MC][I][xbox.poolchk]   phys 03a14000 was in released T id=6 [0392c000 +2097152] at frame 241 (now 4711)
+[MC][I][xbox.poolchk]   phys 03a14000 was in released T id=7 [0392c000 +2097152] at frame 484 (now 4711)
+[MC][I][xbox.poolchk]   phys 03a14000 was in released T id=8 [0392c000 +2097152] at frame 727 (now 4711)
+[MC][I][xbox.poolchk]   phys 03a14000 was in released T id=9 [0392c000 +2097152] at frame 4652 (now 4711)
+[MC][I][xbox.poolchk]   phys 03a14000 was in released T id=19 [0392c000 +2097152] at frame 4666 (now 4711)
+[MC][I][xbox.poolchk] pool released slot=1 phys=03a14000 size=524288 frame=4722
+[MC][I][xbox.poolchk] pool new slot=1 base=83A14000 phys=03a14000 size=524288 frame=4930
+[MC][I][xbox.poolchk]   phys 03a14000 was in released T id=6 [0392c000 +2097152] at frame 241 (now 4930)
+[MC][I][xbox.poolchk]   phys 03a14000 was in released T id=7 [0392c000 +2097152] at frame 484 (now 4930)
+[MC][I][xbox.poolchk]   phys 03a14000 was in released T id=8 [0392c000 +2097152] at frame 727 (now 4930)
+[MC][I][xbox.poolchk]   phys 03a14000 was in released T id=9 [0392c000 +2097152] at frame 4652 (now 4930)
+[MC][I][xbox.poolchk]   phys 03a14000 was in released T id=19 [0392c000 +2097152] at frame 4666 (now 4930)
+[MC][I][xbox.poolchk]   phys 03a14000 was in released P id=1 [03a14000 +524288] at frame 4722 (now 4930)
+[MC][I][xbox.poolchk] pool new slot=2 base=83994000 phys=03994000 size=524288 frame=5383
+[MC][I][xbox.poolchk]   phys 03994000 was in released T id=6 [0392c000 +2097152] at frame 241 (now 5383)
+[MC][I][xbox.poolchk]   phys 03994000 was in released T id=7 [0392c000 +2097152] at frame 484 (now 5383)
+[MC][I][xbox.poolchk]   phys 03994000 was in released T id=8 [0392c000 +2097152] at frame 727 (now 5383)
+[MC][I][xbox.poolchk]   phys 03994000 was in released T id=9 [0392c000 +2097152] at frame 4652 (now 5383)
+[MC][I][xbox.poolchk]   phys 03994000 was in released T id=19 [0392c000 +2097152] at frame 4666 (now 5383)
+[MC][I][xbox.poolchk] pool new slot=3 base=83914000 phys=03914000 size=524288 frame=5920
+[MC][I][xbox.poolchk]   phys 03914000 was in released T id=10 [0382c000 +1048576] at frame 4652 (now 5920)
+[MC][I][xbox.poolchk] pool new slot=4 base=83894000 phys=03894000 size=524288 frame=5977
+[MC][I][xbox.poolchk]   phys 03894000 was in released T id=10 [0382c000 +1048576] at frame 4652 (now 5977)
+[MC][I][xbox.poolchk] pool released slot=4 phys=03894000 size=524288 frame=5981
+[MC][I][xbox.poolchk] pool new slot=4 base=83894000 phys=03894000 size=524288 frame=6001
+[MC][I][xbox.poolchk]   phys 03894000 was in released T id=10 [0382c000 +1048576] at frame 4652 (now 6001)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 5981 (now 6001)
+[MC][I][xbox.poolchk] pool released slot=4 phys=03894000 size=524288 frame=6032
+[MC][I][xbox.poolchk] pool new slot=4 base=83894000 phys=03894000 size=524288 frame=6036
+[MC][I][xbox.poolchk]   phys 03894000 was in released T id=10 [0382c000 +1048576] at frame 4652 (now 6036)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 5981 (now 6036)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6032 (now 6036)
+[MC][I][xbox.poolchk] pool released slot=4 phys=03894000 size=524288 frame=6046
+[MC][I][xbox.poolchk] pool new slot=4 base=83894000 phys=03894000 size=524288 frame=6060
+[MC][I][xbox.poolchk]   phys 03894000 was in released T id=10 [0382c000 +1048576] at frame 4652 (now 6060)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 5981 (now 6060)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6032 (now 6060)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6046 (now 6060)
+[MC][I][xbox.poolchk] pool released slot=4 phys=03894000 size=524288 frame=6070
+[MC][I][xbox.poolchk] pool new slot=4 base=83894000 phys=03894000 size=524288 frame=6249
+[MC][I][xbox.poolchk]   phys 03894000 was in released T id=10 [0382c000 +1048576] at frame 4652 (now 6249)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 5981 (now 6249)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6032 (now 6249)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6046 (now 6249)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6070 (now 6249)
+[MC][I][xbox.poolchk] pool released slot=4 phys=03894000 size=524288 frame=6253
+[MC][I][xbox.poolchk] pool new slot=4 base=83894000 phys=03894000 size=524288 frame=6259
+[MC][I][xbox.poolchk]   phys 03894000 was in released T id=10 [0382c000 +1048576] at frame 4652 (now 6259)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 5981 (now 6259)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6032 (now 6259)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6046 (now 6259)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6070 (now 6259)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6253 (now 6259)
+[MC][I][xbox.poolchk] pool released slot=4 phys=03894000 size=524288 frame=6271
+[MC][I][xbox.poolchk] pool new slot=4 base=83894000 phys=03894000 size=524288 frame=6392
+[MC][I][xbox.poolchk]   phys 03894000 was in released T id=10 [0382c000 +1048576] at frame 4652 (now 6392)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 5981 (now 6392)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6032 (now 6392)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6046 (now 6392)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6070 (now 6392)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6253 (now 6392)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6271 (now 6392)
+[MC][I][xbox.poolchk] pool released slot=4 phys=03894000 size=524288 frame=6397
+[MC][I][xbox.poolchk] pool new slot=4 base=83894000 phys=03894000 size=524288 frame=6408
+[MC][I][xbox.poolchk]   phys 03894000 was in released T id=10 [0382c000 +1048576] at frame 4652 (now 6408)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 5981 (now 6408)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6032 (now 6408)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6046 (now 6408)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6070 (now 6408)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6253 (now 6408)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6271 (now 6408)
+[MC][I][xbox.poolchk]   phys 03894000 was in released P id=4 [03894000 +524288] at frame 6397 (now 6408)
+[MC][I][xbox.poolchk] pool released slot=4 phys=03894000 size=524288 frame=6412
+[MC][I][xbox.poolchk] pool new slot=4 base=83894000 phys=03894000 size=524288 frame=6442
+[MC][I][xbox.poolchk]   phys 03894000 was in released T id=10 [0382c000 +1048576] at frame 4652 (now 6442)

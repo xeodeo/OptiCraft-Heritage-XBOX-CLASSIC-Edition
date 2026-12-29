@@ -1,0 +1,61 @@
+== wt-164-mem ccd121ed dirty: 0
+sucessfully created OptiCraft.iso (2630 files totalling 122604459 bytes added)
+lock released 12:29:09
+iso cofre-164-exp kept
+port 9998 in wt-164-mem/xbox-autotest: 1613
+lock taken 12:30:56
+lock released 12:35:49
+[MC][I][xbox] BUILD 1.6.4 28-12 12:28 ccd121ed
+[MC][I][autochest] done OK
+== wt-1710-mem 89e558fd dirty: 0
+sucessfully created OptiCraft.iso (2630 files totalling 108670468 bytes added)
+lock released 12:40:29
+iso cofre-1710-exp kept
+port 9998 in wt-1710-mem/xbox-autotest: 1620
+lock taken 12:43:20
+lock released 12:48:13
+[MC][I][xbox] BUILD 1.7.10 28-12 12:37 89e558fd
+[MC][I][autochest] done OK
+sucessfully created OptiCraft.iso (2632 files totalling 125488644 bytes added)
+lock released 13:11:51
+iso cofre-1710-normal kept
+port 9998 in wt-1710-mem/xbox-autotest-normal: 1620
+lock taken 13:40:18
+lock released 13:45:11
+[MC][I][xbox] BUILD 1.7.10 28-12 13:08 89e558fd
+[MC][I][autochest] done OK
+== wt-152-mem 7e53d1cf dirty: 0
+sucessfully created OptiCraft.iso (2549 files totalling 104485034 bytes added)
+lock released 13:51:58
+iso cofre-152-exp kept
+port 9998 in wt-152-mem/xbox-autotest: 1582
+lock taken 14:03:10
+lock released 14:08:02
+[MC][I][xbox] BUILD 1.5.2 28-12 13:49 7e53d1cf
+[MC][I][autochest] done OK
+sucessfully created OptiCraft.iso (2551 files totalling 119947434 bytes added)
+lock released 14:39:28
+iso cofre-152-normal kept
+port 9998 in wt-152-mem/xbox-autotest-normal: 1582
+lock taken 14:41:52
+lock released 14:46:45
+[MC][I][xbox] BUILD 1.5.2 28-12 14:35 7e53d1cf
+[MC][I][autochest] done OK
+== wt-125-mem af9285e1 dirty: 0
+sucessfully created OptiCraft.iso (1579 files totalling 88987685 bytes added)
+lock released 14:53:02
+iso cofre-125-exp kept
+port 9998 in wt-125-mem/xbox-autotest: 1349
+lock taken 14:57:49
+lock released 15:02:42
+[MC][I][xbox] BUILD 1.2.5 28-12 14:52 af9285e1
+[MC][I][autochest] done OK
+sucessfully created OptiCraft.iso (1581 files totalling 100497445 bytes added)
+lock released 15:10:13
+iso cofre-125-normal kept
+port 9998 in wt-125-mem/xbox-autotest-normal: 1349
+lock taken 15:16:57
+lock released 15:21:49
+[MC][I][xbox] BUILD 1.2.5 28-12 15:08 af9285e1
+[MC][I][autochest] done OK
+cola cofres2 done 15:21

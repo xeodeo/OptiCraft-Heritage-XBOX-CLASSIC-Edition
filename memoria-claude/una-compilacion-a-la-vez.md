@@ -13,3 +13,5 @@ Only one Xbox build (and one xemu) may run at a time across all agents. Before b
 **Why:** 2026-09-28 the user noticed two builds running at once (agy re-verifying in wt-async while OpenCode built unity in wt-ltcg and Claude built the main repo): "que antes de buildear se necesite confirmar antes de buildear para que no pase eso".
 
 **How to apply:** Claude also follows the lock for `xbox-spike\build_preset.ps1` and autotest runs. Tell agents to stop extra verification builds once their task is integrated. Related: [[anotar-en-buzon]].
+
+**28-12-2026:** ofrecí separar el candado en dos turnos (compilar / emulador) y el usuario dijo que NO. Sigue uno solo para todo. **How to apply:** no volver a proponerlo; con cola, pausar lo que no es para la release.

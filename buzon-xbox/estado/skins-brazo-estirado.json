@@ -1,0 +1,9 @@
+{
+ "version": "todas",
+ "area": "Skins",
+ "nombre": "Selector de skins: un brazo se estira por toda la pantalla",
+ "estado": "fallo",
+ "orden": 1,
+ "ref": "256",
+ "nota": "Visto una vez en la 1.2.5 tras salir de un mundo, con skins personalizadas. El usuario lo repitió abriendo un mundo antes y salió bien: es intermitente. Se busca la causa; las otras versiones usan casi el mismo código."
+}

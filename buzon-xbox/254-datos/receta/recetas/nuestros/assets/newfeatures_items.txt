@@ -1,0 +1,28 @@
+# New features items / Items de New features
+# Item ID | English | Español
+2030 | Copper Ingot | Lingote de cobre
+2031 | Copper Nugget | Pepita de cobre
+2032 | Raw Copper | Cobre en bruto
+2033 | Copper Sword | Espada de cobre
+2034 | Copper Pickaxe | Pico de cobre
+2035 | Copper Axe | Hacha de cobre
+2036 | Copper Shovel | Pala de cobre
+2037 | Copper Hoe | Azada de cobre
+2038 | Copper Helmet | Casco de cobre
+2039 | Copper Chestplate | Pechera de cobre
+2040 | Copper Leggings | Grebas de cobre
+2041 | Copper Boots | Botas de cobre
+2042 | Copper Spear | Lanza de cobre
+2043 | Netherite Scrap | Fragmento de netherita
+2044 | Netherite Ingot | Lingote de netherita
+2045 | Netherite Sword | Espada de netherita
+2046 | Netherite Pickaxe | Pico de netherita
+2047 | Netherite Axe | Hacha de netherita
+2048 | Netherite Shovel | Pala de netherita
+2049 | Netherite Hoe | Azada de netherita
+2050 | Netherite Helmet | Casco de netherita
+2051 | Netherite Chestplate | Pechera de netherita
+2052 | Netherite Leggings | Grebas de netherita
+2053 | Netherite Boots | Botas de netherita
+2054 | Netherite Spear | Lanza de netherita
+2055 | Iron Nugget | Pepita de hierro

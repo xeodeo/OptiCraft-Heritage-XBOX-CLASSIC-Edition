@@ -19,3 +19,4 @@ for v in V:
         try: s.stdin.write(b'stop\n'); s.stdin.flush(); s.wait(40)
         except Exception: s.kill()
         f.close()
+print('FIN-DET',flush=True)

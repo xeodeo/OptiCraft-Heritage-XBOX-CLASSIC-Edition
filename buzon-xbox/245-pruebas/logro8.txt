@@ -1,0 +1,7 @@
+sin entrada: no                    BIEN
+servidor manda 0: no               BIEN
+  y el hijo sigue cerrado          BIEN
+servidor manda 1: si               BIEN
+  y el hijo se puede               BIEN
+local +1: si                       BIEN
+  valor local 1                    BIEN

@@ -1,0 +1,9 @@
+{
+ "version": "todas",
+ "area": "Rendimiento",
+ "nombre": "Ideas de Sodium: animar solo las texturas que se ven",
+ "estado": "falta",
+ "orden": 4,
+ "ref": "258",
+ "nota": "Después de la release. Primero medir cuánto cuesta en la consola. También: separar bloques macizos y agrupar caras por dirección, útiles para un shader más pesado."
+}

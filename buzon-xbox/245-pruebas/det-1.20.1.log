@@ -1,0 +1,46 @@
+Starting net.minecraft.server.Main
+WARNING: A restricted method in java.lang.System has been called
+WARNING: java.lang.System::load has been called by com.sun.jna.Native in an unnamed module (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidores-245/1.20.1/libraries/net/java/dev/jna/jna/5.12.1/jna-5.12.1.jar)
+WARNING: Use --enable-native-access=ALL-UNNAMED to avoid a warning for callers in this module
+WARNING: Restricted methods will be blocked in a future release unless native access is enabled
+
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper (file:/C:/Users/xeodeo/Desktop/Minecraft%20en%20xboox%20clasico/servidores-245/1.20.1/libraries/com/google/guava/guava/31.1-jre/guava-31.1-jre.jar)
+WARNING: Please consider reporting this to the maintainers of class com.google.common.util.concurrent.AbstractFuture$UnsafeAtomicHelper
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[10:42:02] [ServerMain/INFO]: Environment: authHost='https://authserver.mojang.com', accountsHost='https://api.mojang.com', sessionHost='https://sessionserver.mojang.com', servicesHost='https://api.minecraftservices.com', name='PROD'
+[10:42:03] [ServerMain/INFO]: Loaded 7 recipes
+[10:42:03] [ServerMain/INFO]: Loaded 1271 advancements
+[10:42:03] [Server thread/INFO]: Starting minecraft server version 1.20.1
+[10:42:03] [Server thread/INFO]: Loading properties
+[10:42:03] [Server thread/INFO]: Default game type: CREATIVE
+[10:42:03] [Server thread/INFO]: Generating keypair
+[10:42:03] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25626
+[10:42:03] [Server thread/INFO]: Using default channel type
+[10:42:03] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[10:42:03] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[10:42:03] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[10:42:03] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[10:42:03] [Server thread/INFO]: Preparing level "world"
+[10:42:04] [Server thread/INFO]: Preparing start region for dimension minecraft:overworld
+[10:42:04] [Worker-Main-9/INFO]: Preparing spawn area: 0%
+[10:42:05] [Worker-Main-1/INFO]: Preparing spawn area: 0%
+[10:42:05] [Worker-Main-5/INFO]: Preparing spawn area: 0%
+[10:42:05] [Worker-Main-8/INFO]: Preparing spawn area: 5%
+[10:42:05] [Server thread/INFO]: Time elapsed: 1810 ms
+[10:42:05] [Server thread/INFO]: Done (2.389s)! For help, type "help"
+[10:42:05] [Server thread/INFO]: Starting remote control listener
+[10:42:05] [Server thread/INFO]: Thread RCON Listener started
+[10:42:05] [Server thread/INFO]: RCON running on 127.0.0.1:25636
+[10:42:06] [Server thread/INFO]: Stopping the server
+[10:42:06] [Server thread/INFO]: Stopping server
+[10:42:06] [Server thread/INFO]: Saving players
+[10:42:06] [Server thread/INFO]: Saving worlds
+[10:42:07] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[10:42:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[10:42:08] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[10:42:08] [Server thread/INFO]: ThreadedAnvilChunkStorage (world): All chunks are saved
+[10:42:08] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM1): All chunks are saved
+[10:42:08] [Server thread/INFO]: ThreadedAnvilChunkStorage (DIM-1): All chunks are saved
+[10:42:08] [Server thread/INFO]: ThreadedAnvilChunkStorage: All dimensions are saved
+[10:42:08] [Server thread/INFO]: Thread RCON Listener stopped

@@ -1,0 +1,555 @@
+diff --git a/src/net/minecraft/src/AnvilChunkLoader.cpp b/src/net/minecraft/src/AnvilChunkLoader.cpp
+index 63851ad0..3dfa929d 100644
+--- a/src/net/minecraft/src/AnvilChunkLoader.cpp
++++ b/src/net/minecraft/src/AnvilChunkLoader.cpp
+@@ -4,6 +4,8 @@
+ #include "NewFeatures.h"
+ 
+ #include <algorithm>
++#include <cstdint>
++#include <cstring>
+ #include <memory>
+ #include <streambuf>
+ #include <stdexcept>
+@@ -125,6 +127,168 @@ public:
+ private:
+     VectorOutputBuffer buffer;
+ };
++
++// Walks the raw NBT of a chunk down to Level/Sections and leaves pointers to the block arrays,
++// skipping the rest. Building the tree of a chunk copies every array and allocates every tag,
++// too much for a caller that only wants to know which blocks are there.
++class SavedSectionsReader
++{
++public:
++    SavedSectionsReader(const std::vector<byte_t> &bytes, SavedChunkBlocks &out)
++        : cursor(reinterpret_cast<const unsigned char *>(bytes.data())), end(cursor + bytes.size()), out(out)
++    {
++    }
++
++    // False when the bytes are not laid out as expected; the caller must not trust `out` then.
++    bool read()
++    {
++        return byte() == TAG_COMPOUND && skip(shortValue()) && compound(ROOT) && sectionsSeen;
++    }
++
++private:
++    enum { TAG_END = 0, TAG_BYTE = 1, TAG_BYTE_ARRAY = 7, TAG_STRING = 8, TAG_LIST = 9, TAG_COMPOUND = 10, TAG_INT_ARRAY = 11 };
++    enum Where { ROOT, LEVEL, SECTION, ELSEWHERE };
++    static constexpr int MAX_DEPTH = 64;
++
++    bool compound(Where where)
++    {
++        if (++depth > MAX_DEPTH)
++            return false;
++        int_t sectionY = -1;
++        const unsigned char *low = nullptr;
++        const unsigned char *high = nullptr;
++        for (;;)
++        {
++            const int type = byte();
++            if (failed)
++                return false;
++            if (type == TAG_END)
++                break;
++            const int nameLength = shortValue();
++            const unsigned char *name = cursor;
++            if (!skip(nameLength))
++                return false;
++            const auto named = [name, nameLength](const char *text)
++            {
++                return std::strlen(text) == static_cast<std::size_t>(nameLength) &&
++                       std::memcmp(name, text, static_cast<std::size_t>(nameLength)) == 0;
++            };
++
++            if (where == ROOT && type == TAG_COMPOUND && named("Level"))
++            {
++                if (!compound(LEVEL))
++                    return false;
++            }
++            else if (where == LEVEL && type == TAG_LIST && named("Sections"))
++            {
++                sectionsSeen = true;
++                if (!list(SECTION))
++                    return false;
++            }
++            else if (where == SECTION && type == TAG_BYTE && named("Y"))
++                sectionY = byte();
++            else if (where == SECTION && type == TAG_BYTE_ARRAY && (named("Blocks") || named("Add")))
++            {
++                const bool blocks = nameLength == 6;
++                const int_t length = intValue();
++                (blocks ? low : high) = cursor;
++                if (length != (blocks ? 4096 : 2048) || !skip(length))
++                    return false;
++            }
++            else if (!skipPayload(type))
++                return false;
++        }
++        --depth;
++        if (failed)
++            return false;
++        if (where == SECTION && sectionY >= 0 && sectionY < WorldHeight::SECTION_COUNT)
++        {
++            if (low == nullptr)
++                return false;
++            out.low[sectionY] = reinterpret_cast<const byte_t *>(low);
++            out.high[sectionY] = reinterpret_cast<const byte_t *>(high);
++        }
++        return true;
++    }
++
++    bool list(Where where)
++    {
++        const int type = byte();
++        const int_t count = intValue();
++        if (failed || count < 0)
++            return false;
++        // An empty list may carry any element type, TAG_End included.
++        for (int_t i = 0; i < count; ++i)
++        {
++            if (type == TAG_COMPOUND ? !compound(where) : (type == TAG_END || !skipPayload(type)))
++                return false;
++        }
++        return true;
++    }
++
++    bool skipPayload(int type)
++    {
++        static const int fixedSize[] = {0, 1, 2, 4, 8, 4, 8};
++        if (type > TAG_END && type < TAG_BYTE_ARRAY)
++            return skip(fixedSize[type]);
++        if (type == TAG_BYTE_ARRAY)
++            return skip(intValue());
++        if (type == TAG_STRING)
++            return skip(shortValue());
++        if (type == TAG_LIST)
++        {
++            if (++depth > MAX_DEPTH || !list(ELSEWHERE))
++                return false;
++            --depth;
++            return true;
++        }
++        if (type == TAG_COMPOUND)
++            return compound(ELSEWHERE);
++        if (type == TAG_INT_ARRAY)
++        {
++            const int_t count = intValue();
++            return count >= 0 && count <= (end - cursor) / 4 && skip(count * 4);
++        }
++        return false;
++    }
++
++    bool skip(int_t count)
++    {
++        if (failed || count < 0 || count > end - cursor)
++        {
++            failed = true;
++            return false;
++        }
++        cursor += count;
++        return true;
++    }
++
++    int byte()
++    {
++        const unsigned char *at = cursor;
++        return skip(1) ? at[0] : 0;
++    }
++
++    int shortValue()
++    {
++        const unsigned char *at = cursor;
++        return skip(2) ? (at[0] << 8) | at[1] : 0;
++    }
++
++    int_t intValue()
++    {
++        const unsigned char *at = cursor;
++        return skip(4) ? static_cast<int_t>((static_cast<std::uint32_t>(at[0]) << 24) | (at[1] << 16) | (at[2] << 8) | at[3])
++                       : -1;
++    }
++
++    const unsigned char *cursor;
++    const unsigned char *end;
++    SavedChunkBlocks &out;
++    int depth = 0;
++    bool failed = false;
++    bool sectionsSeen = false;
++};
+ }
+ 
+ AnvilChunkLoader::AnvilChunkLoader(const std::string &worldDir, bool readOnlyValue)
+@@ -216,6 +380,32 @@ bool AnvilChunkLoader::isChunkSaved(int_t x, int_t z)
+     return region != nullptr && region->hasChunk(x & 31, z & 31);
+ }
+ 
++SavedBlocksStatus AnvilChunkLoader::readSavedBlocks(int_t x, int_t z, SavedChunkBlocks &out)
++{
++    out.clear();
++    try
++    {
++        // Same order as loadChunk(): a save still in the queue is newer than the region file.
++        if (!copyPendingChunkData(ChunkCoordIntPair(x, z), readScratch))
++        {
++            if (storageDisabled)
++                return SavedBlocksStatus::Missing;
++            std::shared_ptr<RegionFile> region = RegionFileCache::acquireRegionFile(
++                worldDir, x, z, RegionFileCache::Format::Anvil, readOnly);
++            if (region == nullptr || !region->getChunkData(x & 31, z & 31, readScratch, nullptr))
++                return SavedBlocksStatus::Missing;
++        }
++        if (SavedSectionsReader(readScratch, out).read())
++            return SavedBlocksStatus::Read;
++    }
++    catch (...)
++    {
++    }
++    // Odd data: let loadChunk() decide what it is worth.
++    out.clear();
++    return SavedBlocksStatus::Unsupported;
++}
++
+ Chunk *AnvilChunkLoader::loadChunkFromCompound(World *world, int_t expectedX, int_t expectedZ,
+                                                 NBTTagCompound *root, ChunkLoadStatus *status)
+ {
+diff --git a/src/net/minecraft/src/AnvilChunkLoader.h b/src/net/minecraft/src/AnvilChunkLoader.h
+index ba991e4a..20aaeea9 100644
+--- a/src/net/minecraft/src/AnvilChunkLoader.h
++++ b/src/net/minecraft/src/AnvilChunkLoader.h
+@@ -27,6 +27,7 @@ public:
+     // genuinely new terrain to the generation worker, which has no loader of
+     // its own and would otherwise generate over a saved chunk.
+     bool isChunkSaved(int_t x, int_t z);
++    SavedBlocksStatus readSavedBlocks(int_t x, int_t z, SavedChunkBlocks &out) override;
+     void saveChunk(World *world, Chunk *chunk) override;
+     void saveExtraChunkData(World *world, Chunk *chunk) override;
+     void addRandomArmor() override;
+diff --git a/src/net/minecraft/src/ChunkProvider.cpp b/src/net/minecraft/src/ChunkProvider.cpp
+index 235729b9..e90a0970 100644
+--- a/src/net/minecraft/src/ChunkProvider.cpp
++++ b/src/net/minecraft/src/ChunkProvider.cpp
+@@ -434,6 +434,14 @@ Chunk *ChunkProvider::getChunkIfExists(int_t i, int_t j)
+ 	return chunk;
+ }
+ 
++SavedBlocksStatus ChunkProvider::readSavedBlocks(int_t i, int_t j, SavedChunkBlocks &out)
++{
++	// Same limit as provideChunk(): what it would not give is not there for the caller either.
++	if (worldObj != nullptr && !worldObj->findingSpawnPoint && !canChunkExist(i, j))
++		return SavedBlocksStatus::Missing;
++	return chunkLoader != nullptr ? chunkLoader->readSavedBlocks(i, j, out) : SavedBlocksStatus::Missing;
++}
++
+ #if PLATFORM_ASYNC_CHUNK_GENERATION
+ ChunkProvider::ChunkRequestStatus ChunkProvider::requestChunkDetailed(int_t i, int_t j)
+ {
+diff --git a/src/net/minecraft/src/ChunkProvider.h b/src/net/minecraft/src/ChunkProvider.h
+index a81a0dc6..d7809171 100644
+--- a/src/net/minecraft/src/ChunkProvider.h
++++ b/src/net/minecraft/src/ChunkProvider.h
+@@ -66,6 +66,7 @@ public:
+ 	Chunk  *getChunkIfExists(int_t i, int_t j) override;
+ 	Chunk  *prepareChunk(int_t i, int_t j) override;
+ 	Chunk  *provideChunk(int_t i, int_t j) override;
++	SavedBlocksStatus readSavedBlocks(int_t i, int_t j, SavedChunkBlocks &out) override;
+ #if PLATFORM_INCREMENTAL_CHUNK_GENERATION
+ 	// Non-blocking chunk lookup for the mesh builder (WorldRendererPcLegacy):
+ 	// returns a loaded/saved chunk or enqueues missing chunks into the incremental
+diff --git a/src/net/minecraft/src/IChunkLoader.h b/src/net/minecraft/src/IChunkLoader.h
+index a528bb05..0dc3816f 100644
+--- a/src/net/minecraft/src/IChunkLoader.h
++++ b/src/net/minecraft/src/IChunkLoader.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include "SavedChunkBlocks.h"
+ #include "java/Type.h"
+ 
+ class World;
+@@ -19,6 +20,15 @@ public:
+ 	virtual ~IChunkLoader() = default;
+ 	virtual Chunk *loadChunk(World *world, int_t i, int_t j,
+ 		ChunkLoadStatus *status = nullptr) = 0;
++	// Block ids of a saved chunk without building it: no Chunk, entities or tile entities, and
++	// nothing enters the world. `out` points into a buffer that the next read reuses.
++	virtual SavedBlocksStatus readSavedBlocks(int_t x, int_t z, SavedChunkBlocks &out)
++	{
++		(void)x;
++		(void)z;
++		(void)out;
++		return SavedBlocksStatus::Unsupported;
++	}
+ 	virtual void saveChunk(World *world, Chunk *chunk) = 0;
+ 	virtual void saveExtraChunkData(World *world, Chunk *chunk) = 0;
+ 	virtual void addRandomArmor() = 0;
+diff --git a/src/net/minecraft/src/IChunkProvider.h b/src/net/minecraft/src/IChunkProvider.h
+index cf156066..16d36556 100644
+--- a/src/net/minecraft/src/IChunkProvider.h
++++ b/src/net/minecraft/src/IChunkProvider.h
+@@ -1,5 +1,6 @@
+ #pragma once
+ 
++#include "SavedChunkBlocks.h"
+ #include "java/String.h"
+ #include "java/Type.h"
+ 
+@@ -25,6 +26,15 @@ public:
+ 		return chunkExists(i, j) ? provideChunk(i, j) : nullptr;
+ 	}
+ 	virtual Chunk *provideChunk(int_t i, int_t j) = 0;
++	// Looks at the blocks of a chunk that is saved but not loaded, without loading it. Missing also
++	// means that provideChunk() would only give the blank chunk there.
++	virtual SavedBlocksStatus readSavedBlocks(int_t i, int_t j, SavedChunkBlocks &out)
++	{
++		(void)i;
++		(void)j;
++		(void)out;
++		return SavedBlocksStatus::Unsupported;
++	}
+ 	virtual Chunk *prepareChunk(int_t i, int_t j) = 0;
+ 	virtual Chunk *loadChunk(int_t i, int_t j) { return prepareChunk(i, j); }
+ 	virtual void populate(IChunkProvider *ichunkprovider, int_t i, int_t j) = 0;
+diff --git a/src/net/minecraft/src/Teleporter.cpp b/src/net/minecraft/src/Teleporter.cpp
+index 91b55c10..9aa59ea9 100644
+--- a/src/net/minecraft/src/Teleporter.cpp
++++ b/src/net/minecraft/src/Teleporter.cpp
+@@ -9,12 +9,167 @@
+ #include "ExtendedBlockStorage.h"
+ #include "Material.h"
+ #include "MathHelper.h"
++#include "IChunkProvider.h"
+ #include "NibbleArray.h"
++#include "SavedChunkBlocks.h"
+ #include "World.h"
+ #include "WorldProvider.h"
+ #include "java/Arithmetic.h"
+ 
++#include <algorithm>
+ #include <cstring>
++#include <vector>
++
++namespace
++{
++// Nearest portal within `radius` of a point. Java's loop walks x, then z, then y downwards and
++// keeps the first of two equally distant portals, whatever order the chunks come in here.
++// Like that loop it only sees portals whose bottom is below y 128 (the Java 1.2.5 height).
++struct PortalSearch
++{
++	PortalSearch(double x, double y, double z, int_t radius)
++		: posX(x), posY(y), posZ(z),
++		  minX(MathHelper::floor_double(x) - radius), maxX(MathHelper::floor_double(x) + radius),
++		  minZ(MathHelper::floor_double(z) - radius), maxZ(MathHelper::floor_double(z) + radius)
++	{
++	}
++
++	void offer(int_t bx, int_t by, int_t bz)
++	{
++		const double dx = ((double)bx + 0.5) - posX;
++		const double dy = ((double)by + 0.5) - posY;
++		const double dz = ((double)bz + 0.5) - posZ;
++		const double candidate = dx * dx + dy * dy + dz * dz;
++		if (found && candidate > distSq)
++			return;
++		if (found && candidate == distSq &&
++		    (bx != x ? bx > x : bz != z ? bz > z : by < y))
++			return;
++		found = true;
++		distSq = candidate;
++		x = bx;
++		y = by;
++		z = bz;
++	}
++
++	void searchChunk(int_t cx, int_t cz, const SavedChunkBlocks &blocks)
++	{
++		const int_t portalId = Block::portal->blockID;
++		for (int_t sy = 0; sy < 8; ++sy)
++		{
++			const byte_t *const low = blocks.low[sy];
++			if (low == nullptr)
++				continue;
++			const byte_t *const end = low + 4096;
++			for (const byte_t *hit = low;
++			     (hit = static_cast<const byte_t *>(std::memchr(hit, portalId, static_cast<std::size_t>(end - hit)))) != nullptr;
++			     ++hit)
++			{
++				const int_t index = static_cast<int_t>(hit - low);
++				const int_t lx = index & 15;
++				const int_t lz = (index >> 4) & 15;
++				const int_t by = (sy << 4) + (index >> 8);
++				const int_t bx = (cx << 4) + lx;
++				const int_t bz = (cz << 4) + lz;
++				if (bx < minX || bx > maxX || bz < minZ || bz > maxZ)
++					continue;
++				// Only the lowest block of a column counts.
++				if (blocks.getBlockId(lx, by, lz) == portalId && blocks.getBlockId(lx, by - 1, lz) != portalId)
++					offer(bx, by, bz);
++			}
++		}
++	}
++
++	// Least distance, squared, at which this chunk could have a portal.
++	double chunkDistSq(int_t cx, int_t cz) const
++	{
++		const auto axis = [](double pos, int_t chunk)
++		{
++			const double first = (double)(chunk << 4) + 0.5;
++			return pos < first ? first - pos : pos > first + 15.0 ? pos - (first + 15.0) : 0.0;
++		};
++		const double dx = axis(posX, cx);
++		const double dz = axis(posZ, cz);
++		return dx * dx + dz * dz;
++	}
++
++	const double posX, posY, posZ;
++	const int_t minX, maxX, minZ, maxZ;
++	bool found = false;
++	double distSq = 0.0;
++	int_t x = 0, y = 0, z = 0;
++};
++
++void searchLoadedChunk(PortalSearch &search, int_t cx, int_t cz, Chunk *chunk)
++{
++	if (chunk == nullptr || chunk->isEmptyChunk())
++		return;
++	SavedChunkBlocks blocks;
++	blocks.clear();
++	ExtendedBlockStorage *const *sections = chunk->getBlockStorageArray();
++	for (int_t sy = 0; sy < Chunk::SECTION_COUNT; ++sy)
++	{
++		const ExtendedBlockStorage *section = sections[sy];
++		if (section == nullptr || section->getIsEmpty() || section->func_48692_g().size() < 4096)
++			continue;
++		blocks.low[sy] = section->func_48692_g().data();
++		if (const NibbleArray *high = section->getBlockMSBArray())
++			blocks.high[sy] = high->data.data();
++	}
++	search.searchChunk(cx, cz, blocks);
++}
++
++void searchLoadedChunks(World *world, PortalSearch &search)
++{
++	for (int_t cx = JavaArithmetic::intShr(search.minX, 4); cx <= JavaArithmetic::intShr(search.maxX, 4); ++cx)
++		for (int_t cz = JavaArithmetic::intShr(search.minZ, 4); cz <= JavaArithmetic::intShr(search.maxZ, 4); ++cz)
++			searchLoadedChunk(search, cx, cz, world->getChunkIfExists(cx, cz));
++}
++
++// The rest of the area: looks at the saved chunks without loading them, one at a time, and leaves
++// out the ones that were never saved, which cannot have a portal.
++// WHY: this used to be World::getBlockId over 257x257 columns, 8.4 million calls. Most of them were
++// for chunks beyond the load radius, where every call walks the whole entity list to find out that
++// the chunk is blank: 6 s going to the Nether and up to 30 s coming back on the console.
++void searchSavedChunks(World *world, PortalSearch &search)
++{
++	IChunkProvider *provider = world->getIChunkProvider();
++	if (provider == nullptr)
++		return;
++
++	struct Column
++	{
++		double distSq;
++		int_t x, z;
++	};
++	std::vector<Column> columns;
++	for (int_t cx = JavaArithmetic::intShr(search.minX, 4); cx <= JavaArithmetic::intShr(search.maxX, 4); ++cx)
++		for (int_t cz = JavaArithmetic::intShr(search.minZ, 4); cz <= JavaArithmetic::intShr(search.maxZ, 4); ++cz)
++			if (world->getChunkIfExists(cx, cz) == nullptr)
++				columns.push_back(Column{search.chunkDistSq(cx, cz), cx, cz});
++	// Nearest first, so that a portal found early saves reading the chunks behind it.
++	std::sort(columns.begin(), columns.end(), [](const Column &a, const Column &b) { return a.distSq < b.distSq; });
++
++	for (const Column &column : columns)
++	{
++		// The margin keeps a tie from being lost to rounding.
++		if (search.found && column.distSq > search.distSq + 1.0)
++			break;
++		SavedChunkBlocks blocks;
++		switch (provider->readSavedBlocks(column.x, column.z, blocks))
++		{
++		case SavedBlocksStatus::Read:
++			search.searchChunk(column.x, column.z, blocks);
++			break;
++		case SavedBlocksStatus::Unsupported:
++			searchLoadedChunk(search, column.x, column.z, world->getChunkFromChunkCoords(column.x, column.z));
++			break;
++		case SavedBlocksStatus::Missing:
++			break;
++		}
++	}
++}
++}
+ 
+ Teleporter::Teleporter()
+ 	: field_4232_a()
+@@ -28,7 +183,8 @@ void Teleporter::placeInPortal(World *world, Entity *entity)
+ 		if (!placeInExistingPortal(world, entity))
+ 		{
+ 			createPortal(world, entity);
+-			placeInExistingPortal(world, entity);
++			// The saved chunks were just searched and had no portal, and the new one is loaded.
++			placeInExistingPortal(world, entity, true);
+ 		}
+ 		return;
+ 	}
+@@ -58,7 +214,7 @@ void Teleporter::placeInPortal(World *world, Entity *entity)
+ 	entity->fallDistance = 0.0f;
+ }
+ 
+-bool Teleporter::placeInExistingPortal(World *world, Entity *entity)
++bool Teleporter::placeInExistingPortal(World *world, Entity *entity, bool loadedChunksOnly)
+ {
+ 	if (cacheSaveHandler != world->getSaveHandler())
+ 	{
+@@ -85,27 +241,18 @@ bool Teleporter::placeInExistingPortal(World *world, Entity *entity)
+ 		k = portal.posZ;
+ 		cachedPortal->second.lastUpdateTime = worldTime;
+ 	}
+-	else for (int_t j1 = l - c; j1 <= l + c; j1++)
++	else
+ 	{
+-		double d1 = ((double)j1 + 0.5) - entity->posX;
+-		for (int_t j2 = i1 - c; j2 <= i1 + c; j2++)
++		PortalSearch search(entity->posX, entity->posY, entity->posZ, c);
++		searchLoadedChunks(world, search);
++		if (!loadedChunksOnly)
++			searchSavedChunks(world, search);
++		if (search.found)
+ 		{
+-			double d3 = ((double)j2 + 0.5) - entity->posZ;
+-			for (int_t k2 = 127; k2 >= 0; k2--)
+-			{
+-				if (world->getBlockId(j1, k2, j2) != Block::portal->blockID)
+-					continue;
+-				for (; world->getBlockId(j1, k2 - 1, j2) == Block::portal->blockID; k2--) {}
+-				double d5 = ((double)k2 + 0.5) - entity->posY;
+-				double d7 = d1 * d1 + d5 * d5 + d3 * d3;
+-				if (d < 0.0 || d7 < d)
+-				{
+-					d = d7;
+-					i = j1;
+-					j = k2;
+-					k = j2;
+-				}
+-			}
++			d = search.distSq;
++			i = search.x;
++			j = search.y;
++			k = search.z;
+ 		}
+ 	}
+ 
+diff --git a/src/net/minecraft/src/Teleporter.h b/src/net/minecraft/src/Teleporter.h
+index 409ea5ea..2dff18a7 100644
+--- a/src/net/minecraft/src/Teleporter.h
++++ b/src/net/minecraft/src/Teleporter.h
+@@ -25,7 +25,8 @@ public:
+ 	Teleporter();
+ 
+ 	void placeInPortal(World *world, Entity *entity);
+-	bool placeInExistingPortal(World *world, Entity *entity);
++	// Java searches again after createPortal(); loadedChunksOnly spares that second search the disk.
++	bool placeInExistingPortal(World *world, Entity *entity, bool loadedChunksOnly = false);
+ 	// Loaded-chunk-only portal placement for deferred non-player portal transfers.
+ 	// Unlike placeInExistingPortal (which calls World::getBlockId across +/-128
+ 	// blocks and would synchronously generate hundreds of chunks on consoles),

@@ -1,7 +1,7 @@
 # mem-1710 (buzon 250): autotest (XBOX_AUTOPILOT, log to 9998, never deployed) build of one of my
 # worktrees, gen or cycle mode, stopped after -Seconds (ninja resumes next batch). Run under BUILD.lock.
 param([string]$Tree, [string]$Data, [string]$Label, [string]$Preset = "xbox-release-exp", [string]$Mode = "gen",
-      [string]$Seeds = "1 12345", [string]$Regions = "", [int]$Cycles = 2, [int]$WorldSeconds = 40, [int]$Seconds = 260, [string]$Touch = "")
+      [string]$Seeds = "1 12345", [string]$Regions = "", [int]$Cycles = 2, [int]$WorldSeconds = 40, [int]$Seconds = 260, [string]$Touch = "", [string]$TitleId = "0xFFFF4F43")
 $env:XBOX_XDK_ROOT="C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\xdk\5849\sdk\XDK\xbox"
 $c="C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
 $sp="C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar"
@@ -11,7 +11,7 @@ Set-Location $root
 $bd= if ($Preset -eq "xbox-release") { "build\xbox-autotest-normal" } else { "build\xbox-autotest" }
 $tag="at-$Tree-$Preset"
 if (-not (Test-Path "$bd\CMakeCache.txt")) {
-  & $c --preset $Preset -B $bd "-DXBOX_AUTOPILOT=ON" "-DXBOX_DEPLOY_DIR=" "-DXBOX_DATA_DIR=$Data" "-DXBOX_NETLOG_HOST=192.168.0.18" "-DXBOX_NETLOG_PORT=9998" "-DMC_LOG_LEVEL=2" "-DXBOX_TITLE_ID=0xFFFF4F43" "-DXBOX_VERSION_LABEL=$Label" *> "$sp\$tag-conf.log"
+  & $c --preset $Preset -B $bd "-DXBOX_AUTOPILOT=ON" "-DXBOX_DEPLOY_DIR=" "-DXBOX_DATA_DIR=$Data" "-DXBOX_NETLOG_HOST=192.168.0.18" "-DXBOX_NETLOG_PORT=9998" "-DMC_LOG_LEVEL=2" "-DXBOX_TITLE_ID=$TitleId" "-DXBOX_VERSION_LABEL=$Label" *> "$sp\$tag-conf.log"
   "configure exit $LASTEXITCODE"
 }
 $iso="$root\bin\xbox-autotest\iso"

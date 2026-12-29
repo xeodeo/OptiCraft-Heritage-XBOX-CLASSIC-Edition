@@ -1,0 +1,43 @@
+    9.1 boot step=0 root=T:\wifi-prueba\ total=65536 KB
+    9.1 state=0 file=0/0 bytes=0/0 speed=0 free=56080 KB min=56080 KB []
+    9.2 SRV manifest.txt from=0 send=1205 full
+    9.2 SRV manifest.txt sent 1205 in 0.0 s
+    9.2 check=2 build=[uno]
+    9.2 done 0 check
+    9.2 done 1 pick 1.7.10
+    9.2 done 2 press Y
+    9.3 SRV manifest.txt from=0 send=1205 full
+    9.3 SRV manifest.txt sent 1205 in 0.0 s
+    9.4 SRV 1.7.10__OptiCraft.xbe.74065d6e from=0 send=100000 full
+    9.4 SRV 1.7.10__OptiCraft.xbe.74065d6e sent 100000 in 0.0 s
+    9.5 SRV 1.7.10__OptiCraft_720p.xbe.7dd0b11a from=0 send=100000 full
+    9.5 SRV 1.7.10__OptiCraft_720p.xbe.7dd0b11a sent 100000 in 0.0 s
+    9.5 SRV 1.7.10__OptiCraft_exp.xbe.ebcabdf8 from=0 send=100000 full
+    9.5 SRV 1.7.10__OptiCraft_exp.xbe.ebcabdf8 sent 100000 in 0.0 s
+    9.6 SRV 1.7.10__OptiCraft_exp_720p.xbe.df742029 from=0 send=100000 full
+    9.6 SRV 1.7.10__OptiCraft_exp_720p.xbe.df742029 sent 100000 in 0.0 s
+    9.6 SRV 1.7.10__assets.pak.1439f89f from=0 send=6291456 full
+    9.6 SRV 1.7.10__assets.pak.1439f89f sent 6291456 in 0.0 s
+   10.3 state=1 file=5/9 bytes=947438/7405363 speed=2879 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   11.8 state=1 file=5/9 bytes=1547630/7405363 speed=2879 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   12.9 state=1 file=5/9 bytes=2109230/7405363 speed=754962 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   13.9 state=1 file=5/9 bytes=2670830/7405363 speed=754962 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   15.3 state=1 file=5/9 bytes=3232430/7405363 speed=559641 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   16.4 state=1 file=5/9 bytes=3794030/7405363 speed=559641 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   17.5 state=1 file=5/9 bytes=4333422/7405363 speed=559920 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   18.6 state=1 file=5/9 bytes=4878638/7405363 speed=559920 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   19.7 state=1 file=5/9 bytes=5478830/7405363 speed=559920 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   20.7 state=1 file=5/9 bytes=6026414/7405363 speed=559920 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   22.0 state=1 file=5/9 bytes=6571630/7405363 speed=559084 free=55796 KB min=55796 KB [Downloading 1.7.10\assets.pak (5 of 9)]
+   22.2 SRV 1.7.10__version.txt.d789b62f from=0 send=27 full
+   22.2 SRV 1.7.10__version.txt.d789b62f sent 27 in 0.0 s
+   22.3 SRV 1.7.10__texturepacks__Legacy_Console.pak.02491384 from=0 send=70000 full
+   22.3 SRV 1.7.10__texturepacks__Legacy_Console.pak.02491384 sent 70000 in 0.0 s
+   22.3 SRV 1.7.10__data__resources__proto__a.ocproto.6bee1946 from=0 send=9000 full
+   22.3 SRV 1.7.10__data__resources__proto__a.ocproto.6bee1946 sent 9000 in 0.0 s
+   22.4 SRV default.xbe.ad5c0224 from=0 send=634880 full
+   22.4 SRV default.xbe.ad5c0224 sent 634880 in 0.0 s
+   23.0 state=1 file=9/9 bytes=7260680/7405363 speed=559084 free=55796 KB min=55796 KB [Downloading default.xbe (9 of 9)]
+   23.4 END state=2 bytes=7405363/7405363 [Test OK: 9 files downloaded and checked into T: (a disc cannot be updated).]
+   23.4 done 3 end
+   23.4 MARK fin

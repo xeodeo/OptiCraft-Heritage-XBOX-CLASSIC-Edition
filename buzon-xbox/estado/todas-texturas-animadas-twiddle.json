@@ -1,1 +1,10 @@
-{"version": "todas", "estado": "por_probar", "area": "Rendimiento", "nombre": "Texturas animadas escritas directo en la textura de la gráfica (−520 KB)", "nota": "1.6.4 e43095b5, 1.5.2 48fcbd22, 1.2.5 adfee829 (idea de ClassiCube, buzon 231). Probar en consola: activar agua/lava/fuego animados en Opciones (vienen apagados en Xbox) y que se animen bien; en el log UDP debe salir 'twiddle self-test ok'.", "ref": "231", "orden": 6}
+{
+ "version": "todas",
+ "estado": "por_probar",
+ "area": "Rendimiento",
+ "nombre": "Texturas animadas escritas directo en la textura de la gráfica (−520 KB)",
+ "nota": "Falta en 1.7.10, 1.6.4 y 1.5.2: activar agua, lava y fuego animados en Opciones y ver que se muevan bien.",
+ "ref": "231",
+ "orden": 6,
+ "estado_125": "probado"
+}

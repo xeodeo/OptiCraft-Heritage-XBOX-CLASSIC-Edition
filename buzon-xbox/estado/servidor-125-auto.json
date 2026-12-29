@@ -1,0 +1,9 @@
+{
+ "version": "todas",
+ "area": "Servidores",
+ "nombre": "Un servidor 1.2.5 no se detecta en automático",
+ "estado": "falta",
+ "orden": 3,
+ "ref": "245 6.14",
+ "nota": "Visto en la 1.7.10 y ya pasaba antes. Poniendo la versión 1.2.5 a mano sí entra. Arreglo previsto: repetir el ping corto solo si falla el largo. Falta mirar si pasa igual en 1.6.4, 1.5.2 y 1.2.5."
+}

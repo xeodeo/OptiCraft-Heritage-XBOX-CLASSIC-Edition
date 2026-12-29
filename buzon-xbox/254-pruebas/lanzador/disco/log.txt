@@ -1,0 +1,146 @@
+    9.8 boot step=0 root=T:\wifi-prueba\ total=65536 KB
+    9.8 state=0 file=0/0 bytes=0/0 speed=0 free=55888 KB min=55888 KB []
+    9.8 SRV manifest.txt from=0 send=1205 full
+    9.8 SRV manifest.txt sent 1205 in 0.0 s
+    9.9 check=2 build=[uno]
+    9.9 done 0 check
+   21.6 boot step=2 root=D:\ total=65536 KB
+   21.6 state=0 file=0/0 bytes=0/0 speed=0 free=55896 KB min=55896 KB []
+   21.7 SRV manifest.txt from=0 send=1205 full
+   21.7 SRV manifest.txt sent 1205 in 0.0 s
+   22.3 check=2 build=[uno]
+   22.3 done 2 check
+   22.3 MARK foto-hd-vacio
+   22.7 done 3 mark foto-hd-vacio
+   25.9 state=0 file=0/0 bytes=0/0 speed=0 free=56152 KB min=55828 KB []
+   29.3 done 4 pick 1.7.10
+   29.3 done 5 press Y
+   29.3 SRV manifest.txt from=0 send=1205 full
+   29.3 SRV manifest.txt sent 1205 in 0.0 s
+   29.4 SRV 1.7.10__OptiCraft.xbe.74065d6e from=0 send=100000 full
+   29.4 SRV 1.7.10__OptiCraft.xbe.74065d6e sent 100000 in 0.0 s
+   29.4 SRV 1.7.10__OptiCraft_720p.xbe.7dd0b11a from=0 send=100000 full
+   29.4 SRV 1.7.10__OptiCraft_720p.xbe.7dd0b11a sent 100000 in 0.0 s
+   29.4 SRV 1.7.10__OptiCraft_exp.xbe.ebcabdf8 from=0 send=100000 full
+   29.4 SRV 1.7.10__OptiCraft_exp.xbe.ebcabdf8 sent 100000 in 0.0 s
+   29.5 SRV 1.7.10__OptiCraft_exp_720p.xbe.df742029 from=0 send=100000 full
+   29.5 SRV 1.7.10__OptiCraft_exp_720p.xbe.df742029 sent 100000 in 0.0 s
+   29.5 SRV 1.7.10__assets.pak.1439f89f from=0 send=6291456 full
+   29.5 SRV 1.7.10__assets.pak.1439f89f sent 6291456 in 0.0 s
+   29.6 state=1 file=5/8 bytes=649070/6770483 speed=0 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   30.6 state=1 file=5/8 bytes=1292550/6770483 speed=0 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   31.7 state=1 file=5/8 bytes=1854150/6770483 speed=804238 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   32.7 state=1 file=5/8 bytes=2415750/6770483 speed=804238 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   33.7 state=1 file=5/8 bytes=2977350/6770483 speed=559362 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   34.7 state=1 file=5/8 bytes=3538950/6770483 speed=559362 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   35.8 state=1 file=5/8 bytes=4100550/6770483 speed=559084 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   36.8 state=1 file=5/8 bytes=4631750/6770483 speed=559084 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   37.8 state=1 file=5/8 bytes=5223750/6770483 speed=559084 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   38.9 state=1 file=5/8 bytes=5785350/6770483 speed=559084 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   39.9 state=1 file=5/8 bytes=6346950/6770483 speed=559641 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   40.7 SRV 1.7.10__version.txt.d789b62f from=0 send=27 full
+   40.7 SRV 1.7.10__version.txt.d789b62f sent 27 in 0.0 s
+   40.8 SRV 1.7.10__texturepacks__Legacy_Console.pak.02491384 from=0 send=70000 full
+   40.8 SRV 1.7.10__texturepacks__Legacy_Console.pak.02491384 sent 70000 in 0.0 s
+   40.8 SRV 1.7.10__data__resources__proto__a.ocproto.6bee1946 from=0 send=9000 full
+   40.8 SRV 1.7.10__data__resources__proto__a.ocproto.6bee1946 sent 9000 in 0.0 s
+   40.8 END state=2 bytes=6770483/6770483 [Done: 1.7.10 is ready (8 files).]
+   40.8 SPACE cluster=16384 need=14896 KB
+   40.8 done 6 end
+   40.8 done 7 press B
+   41.3 state=0 file=8/8 bytes=6770483/6770483 speed=559641 free=56148 KB min=55804 KB [Done: 1.7.10 is ready (8 files).]
+   42.4 file D:\default.xbe 634880
+   42.4 file D:\data\assets\gui\background.png 1011
+   42.4 file D:\data\assets\gui\gui.png 17421
+   42.4 file D:\data\assets\font\default.png 3667
+   42.4 file D:\data\assets\legacy\title-edition.png 1597653
+   42.4 file D:\data\assets\legacy\panorama.png 270768
+   42.4 file D:\data\assets\legacy\title.png 60730
+   42.4 file D:\wifi-base.txt 23
+   42.4 file D:\prueba.txt 227
+   42.4 file D:\wifi-limpiar.txt 1
+   42.4 file D:\instalado.txt 1043
+   42.5 file D:\1.7.10\OptiCraft.xbe 100000
+   42.5 file D:\1.7.10\OptiCraft_720p.xbe 100000
+   42.5 file D:\1.7.10\OptiCraft_exp.xbe 100000
+   42.5 file D:\1.7.10\OptiCraft_exp_720p.xbe 100000
+   42.5 file D:\1.7.10\assets.pak 6291456
+   42.5 file D:\1.7.10\version.txt 27
+   42.5 file D:\1.7.10\texturepacks\Legacy Console.pak 70000
+   42.5 file D:\1.7.10\data\resources\proto\a.ocproto 9000
+   42.5 file D:\descarga.txt 0
+   42.5 ls done
+   42.5 done 8 ls
+   42.5 MARK r7
+   42.5 done 9 mark r7
+   46.0 state=0 file=8/8 bytes=6770483/6770483 speed=559641 free=56148 KB min=55804 KB [Done: 1.7.10 is ready (8 files).]
+   62.4 SRV manifest.txt from=0 send=1207 full
+   62.4 SRV manifest.txt sent 1207 in 0.0 s
+   62.4 boot step=11 root=D:\ total=65536 KB
+   62.4 state=0 file=0/0 bytes=0/0 speed=0 free=55896 KB min=55896 KB []
+   62.6 check=2 build=[siete]
+   62.6 version [1.7.10] newer=1
+   62.6 done 11 check
+   62.6 done 12 pick 1.7.10
+   62.6 done 13 sleep 500
+   65.4 MARK foto-hd-nuevo
+   65.8 done 14 mark foto-hd-nuevo
+   67.6 state=0 file=0/0 bytes=0/0 speed=0 free=56152 KB min=55896 KB []
+   73.0 state=0 file=0/0 bytes=0/0 speed=0 free=56152 KB min=55896 KB []
+   73.2 done 15 press Y
+   73.3 SRV manifest.txt from=0 send=1207 full
+   73.3 SRV manifest.txt sent 1207 in 0.0 s
+   73.3 SRV 1.7.10__assets.pak.c12f95fa from=0 send=2097152 full
+   73.3 SRV 1.7.10__assets.pak.c12f95fa sent 2097152 in 0.0 s
+   74.3 state=1 file=1/2 bytes=780230/2736128 speed=0 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (1 of 2)]
+   75.3 state=1 file=1/2 bytes=1341830/2736128 speed=0 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (1 of 2)]
+   76.3 state=1 file=1/2 bytes=1903430/2736128 speed=641036 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (1 of 2)]
+   76.7 SRV default.xbe.b4db8d5a from=0 send=638976 full
+   76.7 SRV default.xbe.b4db8d5a sent 638976 in 0.0 s
+   77.4 state=1 file=2/2 bytes=2570862/2736128 speed=641036 free=55804 KB min=55804 KB [Downloading default.xbe (2 of 2)]
+   77.9 END state=2 bytes=2736128/2736128 [Done: 1.7.10 is ready (2 files). The launcher is new too: it changes the next time you open it.]
+   77.9 SPACE cluster=16384 need=10864 KB
+   77.9 done 16 end
+   77.9 MARK foto-hd-hecho
+   78.2 done 17 mark foto-hd-hecho
+   80.2 state=2 file=2/2 bytes=2736128/2736128 speed=612677 free=56152 KB min=55804 KB [Done: 1.7.10 is ready (2 files). The launcher is new too: it changes the next time you open it.]
+   85.2 done 18 press B
+   85.2 state=0 file=2/2 bytes=2736128/2736128 speed=612677 free=56152 KB min=55804 KB [Done: 1.7.10 is ready (2 files). The launcher is new too: it changes the next time you open it.]
+   86.7 file D:\data\assets\gui\background.png 1011
+   86.7 file D:\data\assets\gui\gui.png 17421
+   86.7 file D:\data\assets\font\default.png 3667
+   86.7 file D:\data\assets\legacy\title-edition.png 1597653
+   86.7 file D:\data\assets\legacy\panorama.png 270768
+   86.7 file D:\data\assets\legacy\title.png 60730
+   86.7 file D:\wifi-base.txt 23
+   86.7 file D:\prueba.txt 227
+   86.7 file D:\wifi-limpiar.txt 1
+   86.7 file D:\instalado.txt 1043
+   86.7 file D:\1.7.10\OptiCraft.xbe 100000
+   86.8 file D:\1.7.10\OptiCraft_720p.xbe 100000
+   86.8 file D:\1.7.10\OptiCraft_exp.xbe 100000
+   86.8 file D:\1.7.10\OptiCraft_exp_720p.xbe 100000
+   86.8 file D:\1.7.10\version.txt 27
+   86.8 file D:\1.7.10\texturepacks\Legacy Console.pak 70000
+   86.8 file D:\1.7.10\data\resources\proto\a.ocproto 9000
+   86.8 file D:\1.7.10\assets.pak 2097152
+   86.8 file D:\descarga.txt 0
+   86.8 file D:\default.xbe 638976
+   86.8 ls done
+   86.8 done 19 ls
+   98.7 SRV manifest.txt from=0 send=1207 full
+   98.7 SRV manifest.txt sent 1207 in 0.0 s
+   98.7 boot step=21 root=D:\ total=65536 KB
+   98.7 state=0 file=0/0 bytes=0/0 speed=0 free=55896 KB min=55896 KB []
+   98.7 check=2 build=[siete]
+   98.7 version [1.7.10] newer=0
+   98.7 done 21 check
+   98.8 done 22 pick 1.7.10
+   98.8 done 23 press Y
+   98.9 SRV manifest.txt from=0 send=1207 full
+   98.9 SRV manifest.txt sent 1207 in 0.0 s
+  100.4 END state=2 bytes=0/0 [You already have the newest 1.7.10. Nothing to download.]
+  100.4 SPACE cluster=0 need=0 KB
+  100.4 done 24 end
+  100.4 done 25 press B
+  102.1 MARK fin

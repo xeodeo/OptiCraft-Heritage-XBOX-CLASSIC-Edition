@@ -1,0 +1,59 @@
+182 recipes
+27 achievements
+2026-12-28 11:29:45 [INFO] Starting minecraft server version 1.2.5
+2026-12-28 11:29:45 [INFO] Loading properties
+2026-12-28 11:29:45 [INFO] Starting Minecraft server on 127.0.0.1:25621
+2026-12-28 11:29:45 [WARNING] **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+2026-12-28 11:29:45 [WARNING] The server will make no attempt to authenticate usernames. Beware.
+2026-12-28 11:29:45 [WARNING] While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+2026-12-28 11:29:45 [WARNING] To change this, set "online-mode" to "true" in the server.settings file.
+2026-12-28 11:29:45 [INFO] Preparing level "world"
+2026-12-28 11:29:45 [INFO] Default game type: 0
+2026-12-28 11:29:45 [INFO] Preparing start region for level 0
+2026-12-28 11:29:45 [INFO] Done (0,304s)! For help, type "help" or "?"
+java.io.IOException: Bad packet id 100
+	at lx.a(SourceFile:149)
+	at qq.h(SourceFile:189)
+	at qq.c(SourceFile:9)
+	at zt.run(SourceFile:76)
+java.lang.NullPointerException
+	at lx.b(SourceFile:227)
+	at ii.a(SourceFile:27)
+	at lx.a(SourceFile:155)
+	at qq.h(SourceFile:189)
+	at qq.c(SourceFile:9)
+	at zt.run(SourceFile:76)
+2026-12-28 11:30:11 [INFO] Disconnecting /127.0.0.1:61430: Protocol error
+2026-12-28 11:30:11 [INFO] /127.0.0.1:61430 lost connection
+2026-12-28 11:30:11 [INFO] /127.0.0.1:61431 lost connection
+java.io.IOException: Received string length longer than maximum allowed (19712 > 16)
+	at lx.a(SourceFile:197)
+	at pk.a(SourceFile:39)
+	at lx.a(SourceFile:155)
+	at qq.h(SourceFile:189)
+	at qq.c(SourceFile:9)
+	at zt.run(SourceFile:76)
+java.lang.NullPointerException
+	at fk.a(SourceFile:62)
+	at hu.a(SourceFile:155)
+	at er.a(SourceFile:16)
+	at qq.b(SourceFile:273)
+	at hu.a(SourceFile:44)
+	at fk.a(SourceFile:93)
+	at net.minecraft.server.MinecraftServer.w(SourceFile:437)
+	at net.minecraft.server.MinecraftServer.run(SourceFile:358)
+	at dn.run(SourceFile:492)
+2026-12-28 11:30:11 [INFO] /127.0.0.1:61432 lost connection
+java.io.IOException: Received string length longer than maximum allowed (19968 > 64)
+	at lx.a(SourceFile:197)
+	at ny.a(SourceFile:21)
+	at lx.a(SourceFile:155)
+	at qq.h(SourceFile:189)
+	at qq.c(SourceFile:9)
+	at zt.run(SourceFile:76)
+2026-12-28 11:30:12 [INFO] /127.0.0.1:61433 lost connection
+2026-12-28 11:33:08 [INFO] CONSOLE: Stopping the server..
+2026-12-28 11:33:08 [INFO] Stopping server
+2026-12-28 11:33:08 [INFO] Saving chunks
+2026-12-28 11:33:08 [INFO] Saving chunks
+2026-12-28 11:33:08 [INFO] Saving chunks

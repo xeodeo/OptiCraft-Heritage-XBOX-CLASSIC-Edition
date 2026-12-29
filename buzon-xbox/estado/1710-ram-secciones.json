@@ -1,6 +1,6 @@
 {
  "version": "1.7.10",
- "estado": "en_marcha",
+ "estado": "falta",
  "area": "Rendimiento",
  "nombre": "1.7.10: no cargar en RAM lo que no se usa",
  "nota": "Hecho lo de los servidores (tarjeta aparte, en la Xbox). Falta decidir si también se saca el modo admin y otro código opcional.",

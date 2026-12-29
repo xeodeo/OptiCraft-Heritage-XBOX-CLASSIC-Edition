@@ -1,0 +1,24 @@
+[10:41:53] [Server thread/INFO]: Starting minecraft server version 1.8.9
+[10:41:53] [Server thread/INFO]: Loading properties
+[10:41:53] [Server thread/INFO]: Default game type: SURVIVAL
+[10:41:53] [Server thread/INFO]: Generating keypair
+[10:41:53] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25624
+[10:41:53] [Server thread/INFO]: Using default channel type
+[10:41:53] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[10:41:53] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[10:41:53] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[10:41:53] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[10:41:53] [Server thread/INFO]: Preparing level "world"
+[10:41:53] [Server thread/INFO]: Preparing start region for level 0
+[10:41:53] [Server thread/INFO]: Done (0,507s)! For help, type "help" or "?"
+[10:41:53] [Server thread/INFO]: Starting remote control listener
+[10:41:53] [RCON Listener #1/INFO]: RCON running on 127.0.0.1:25634
+[10:41:54] [Server thread/INFO]: Stopping the server
+[10:41:54] [Server thread/INFO]: Stopping server
+[10:41:54] [Server thread/INFO]: Saving players
+[10:41:54] [Server thread/INFO]: Saving worlds
+[10:41:54] [Server thread/INFO]: Saving chunks for level 'world'/Overworld
+[10:41:54] [Server thread/INFO]: Saving chunks for level 'world'/Nether
+[10:41:54] [Server thread/INFO]: Saving chunks for level 'world'/The End
+[10:41:54] [Server Shutdown Thread/INFO]: Stopping server
+[10:41:54] [Server Shutdown Thread/INFO]: Saving players

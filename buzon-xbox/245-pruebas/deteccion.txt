@@ -1,0 +1,35 @@
+1.7.10 protocolo 5
+    det-viejo 25610 ok=1 detectado=5 usa=5 (1.7.6 - 1.7.10)
+    det-nuevo 25610 ok=1 detectado=5 usa=5 (1.7.10 (Native))
+estado con protocolo 2f09 callado
+estado con protocolo 8106 callado
+ping antiguo, callado
+mudo
+    det-viejo 25646 ok=0 detectado=0 usa=78 (1.6.4 (Native))
+estado con protocolo 2f09 callado
+estado con protocolo 8106 callado
+ping antiguo, callado
+    det-nuevo 25646 ok=0 detectado=0 usa=5 (1.7.10 (Native))
+1.2.5 protocolo 29
+    det-viejo 25621 ok=0 detectado=0 usa=78 (1.6.4 (Native))
+    det-nuevo 25621 ok=0 detectado=0 usa=5 (1.7.10 (Native))
+1.5.2 protocolo 61
+    det-viejo 25622 ok=1 detectado=61 usa=61 (1.5.2)
+    det-nuevo 25622 ok=1 detectado=61 usa=61 (1.5.2)
+1.6.4 protocolo 78
+    det-viejo 25623 ok=1 detectado=78 usa=78 (1.6.4 (Native))
+    det-nuevo 25623 ok=1 detectado=78 usa=78 (1.6.4)
+1.8.9 protocolo 47
+    det-viejo 25624 ok=1 detectado=47 usa=47 (1.8 - 1.8.9)
+    det-nuevo 25624 ok=1 detectado=47 usa=47 (1.8 - 1.8.9)
+1.12.2 protocolo 340
+    det-viejo 25625 ok=1 detectado=340 usa=340 (1.12.2)
+    det-nuevo 25625 ok=1 detectado=340 usa=340 (1.12.2)
+1.20.1 protocolo 763
+    det-viejo 25626 ok=1 detectado=763 usa=763 (1.20 - 1.20.1)
+    det-nuevo 25626 ok=1 detectado=763 usa=763 (1.20 - 1.20.1)
+26.2 protocolo 776
+    det-viejo 25627 ok=1 detectado=776 usa=776 (26.2)
+    det-nuevo 25627 ok=1 detectado=776 usa=776 (26.2)
+FIN-DET
+FIN-DET

@@ -50,7 +50,7 @@ def una(v):
             if c[0]=='#': time.sleep(int(c[1:]))
             else: cmd(c)
         for n in range(3): time.sleep(14); cap(x.pid,CAP+'\\%s-%d.png'%(v,n))
-        time.sleep(20); r=rd(); fuera='lost connection' in r or 'left the game' in r
+        time.sleep(20); r=rd(); fuera='Player lost connection' in r or 'left the game' in r
         print(v,'SE CAYO' if fuera else 'sigue dentro a los %d s'%(time.time()-t))
     finally:
         for p in (x,l):

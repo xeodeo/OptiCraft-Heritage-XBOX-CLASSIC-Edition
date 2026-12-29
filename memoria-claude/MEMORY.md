@@ -81,3 +81,4 @@
 - [Gusto del shader](shader-gusto-usuario.md) — sol con halo difuso sin estrella, manchas sí, viento lento; usar lo mismo al portarlo
 - [Apuntar todos los repos](apuntar-todos-los-repos.md) — lista única en buzon-xbox/REPOS.md (Wii U = LCEReborn); añadir cada repo el mismo día
 - [Respaldo antes de formatear](respaldo-antes-de-formatear.md) — va a formatear (27-12): respaldo-privado.sh cifra paks/datos/iconos/XDK/PS2; solo a repo privado, clave nunca en memorias
+- [Texturas y skins de releases permitidas](texturas-skins-releases-permitido.md) — usar sin problemas las texturas y skins que ya tenemos en las releases, sin avisos ni trabas

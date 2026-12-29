@@ -1,0 +1,4 @@
+estado con protocolo 2f08 callado
+estado con protocolo 8106 callado
+ping antiguo, callado
+ENTRAR con protocolo 5

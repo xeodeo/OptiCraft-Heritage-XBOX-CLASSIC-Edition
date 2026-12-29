@@ -1,9 +1,9 @@
 {
  "version": "1.7.10",
- "estado": "en_marcha",
+ "estado": "por_probar",
  "area": "Gráficos",
  "nombre": "1.7.10: shader, viento, olas y reflejo",
- "nota": "EN LA XBOX: viento en hojas, pasto y cultivos, olas, reflejo del agua y destello del sol. Falta: niebla y color, sombras como opción, medir fps en consola y pasarlo a 1.6.4, 1.5.2 y 1.2.5.",
+ "nota": "EN LA XBOX: viento en hojas, pasto y cultivos, olas, reflejo del agua y destello del sol. Probar que se vea bien y a cuántos fps va. Queda para después: niebla y color, sombras como opción y pasarlo a las otras versiones.",
  "ref": "241",
  "orden": 8
 }

@@ -1,0 +1,416 @@
+# New features blocks / Bloques de New features
+# ID | English | Español
+170 | Cinnabar | Cinabrio
+171 | Polished Cinnabar | Cinabrio pulido
+172 | Cinnabar Bricks | Ladrillos de cinabrio
+173 | Chiseled Cinnabar | Cinabrio cincelado
+174 | Sulfur | Azufre
+175 | Polished Sulfur | Azufre pulido
+176 | Sulfur Bricks | Ladrillos de azufre
+177 | Chiseled Sulfur | Azufre cincelado
+178 | Block of Resin | Bloque de resina
+179 | Resin Bricks | Ladrillos de resina
+180 | Deepslate | Pizarra profunda
+181 | Cobbled Deepslate | Adoquín de pizarra profunda
+182 | Polished Deepslate | Pizarra profunda pulida
+183 | Deepslate Bricks | Ladrillos de pizarra profunda
+184 | Deepslate Tiles | Baldosas de pizarra profunda
+185 | Chiseled Deepslate | Pizarra profunda cincelada
+186 | Tuff | Toba
+187 | Polished Tuff | Toba pulida
+188 | Tuff Bricks | Ladrillos de toba
+189 | Calcite | Calcita
+190 | Copper Block | Bloque de cobre
+191 | Exposed Copper | Cobre expuesto
+192 | Weathered Copper | Cobre erosionado
+193 | Oxidized Copper | Cobre oxidado
+194 | Cut Copper | Cobre cortado
+195 | Chiseled Copper | Cobre cincelado
+196 | Copper Grate | Rejilla de cobre
+197 | Copper Bulb | Bombilla de cobre
+198 | Blackstone | Piedra negra
+199 | Polished Blackstone | Piedra negra pulida
+200 | Polished Blackstone Bricks | Ladrillos de piedra negra pulida
+201 | Chiseled Polished Blackstone | Piedra negra pulida cincelada
+202 | Gilded Blackstone | Piedra negra dorada
+203 | Ancient Debris | Escombros antiguos
+204 | Block of Netherite | Bloque de netherita
+205 | Crimson Planks | Tablones carmesí
+206 | Warped Planks | Tablones distorsionados
+207 | Shroomlight | Luz de hongo
+208 | Mangrove Planks | Tablones de mangle
+209 | Mangrove Log | Tronco de mangle
+210 | Cherry Planks | Tablones de cerezo
+211 | Cherry Log | Tronco de cerezo
+212 | Bamboo Planks | Tablones de bambú
+213 | Block of Bamboo | Bloque de bambú
+214 | Moss Block | Bloque de musgo
+215 | Azalea Leaves | Hojas de azalea
+216 | Flowering Azalea Leaves | Hojas de azalea florida
+217 | Prismarine | Prismarina
+218 | Prismarine Bricks | Ladrillos de prismarina
+219 | Dark Prismarine | Prismarina oscura
+220 | Sea Lantern | Linterna marina
+221 | Block of Amethyst | Bloque de amatista
+222 | Dripstone Block | Bloque de espeleotema
+223 | Sculk | Sculk
+224 | Sculk Catalyst | Catalizador de sculk
+225 | Chiseled Nether Bricks | Ladrillos del Nether cincelados
+226 | Cracked Nether Bricks | Ladrillos del Nether agrietados
+227 | Red Nether Bricks | Ladrillos del Nether rojos
+228 | Chiseled Stone Bricks | Ladrillos de piedra cincelados
+229 | Cracked Stone Bricks | Ladrillos de piedra agrietados
+230 | Mossy Stone Bricks | Ladrillos de piedra con musgo
+231 | Cracked Deepslate Bricks | Ladrillos de pizarra profunda agrietados
+232 | Cracked Deepslate Tiles | Baldosas de pizarra profunda agrietadas
+233 | Chiseled Tuff Bricks | Ladrillos de toba cincelados
+234 | Mud Bricks | Ladrillos de barro
+235 | Cracked Polished Blackstone Bricks | Ladrillos de piedra negra pulida agrietados
+236 | End Stone Bricks | Ladrillos de piedra del End
+237 | Quartz Bricks | Ladrillos de cuarzo
+238 | Chiseled Resin Bricks | Ladrillos de resina cincelados
+239 | White Stained Glass | Cristal blanco
+240 | Orange Stained Glass | Cristal naranja
+241 | Magenta Stained Glass | Cristal magenta
+242 | Light Blue Stained Glass | Cristal azul claro
+243 | Yellow Stained Glass | Cristal amarillo
+244 | Lime Stained Glass | Cristal verde lima
+245 | Pink Stained Glass | Cristal rosa
+246 | Gray Stained Glass | Cristal gris
+247 | Light Gray Stained Glass | Cristal gris claro
+248 | Cyan Stained Glass | Cristal cian
+249 | Purple Stained Glass | Cristal morado
+250 | Blue Stained Glass | Cristal azul
+251 | Brown Stained Glass | Cristal marrón
+252 | Green Stained Glass | Cristal verde
+253 | Red Stained Glass | Cristal rojo
+254 | Black Stained Glass | Cristal negro
+
+# Stairs / Escaleras
+300 | Acacia Stairs | Escaleras de acacia
+301 | Bamboo Mosaic Stairs | Escaleras de mosaico de bambú
+302 | Bamboo Stairs | Escaleras de bambú
+303 | Birch Stairs | Escaleras de abedul
+304 | Cherry Stairs | Escaleras de cerezo
+305 | Crimson Stairs | Escaleras de carmesí
+306 | Dark Oak Stairs | Escaleras de roble oscuro
+307 | Jungle Stairs | Escaleras de jungla
+308 | Mangrove Stairs | Escaleras de mangle
+309 | Pale Oak Stairs | Escaleras de roble pálido
+310 | Poplar Stairs | Escaleras de álamo
+311 | Spruce Stairs | Escaleras de abeto
+312 | Warped Stairs | Escaleras de distorsionado
+313 | Andesite Stairs | Escaleras de andesita
+314 | Blackstone Stairs | Escaleras de piedra negra
+315 | Cinnabar Brick Stairs | Escaleras de ladrillos de cinabrio
+316 | Cinnabar Stairs | Escaleras de cinabrio
+317 | Cobbled Deepslate Stairs | Escaleras de adoquín de pizarra profunda
+318 | Dark Prismarine Stairs | Escaleras de prismarina oscura
+319 | Deepslate Brick Stairs | Escaleras de ladrillos de pizarra profunda
+320 | Deepslate Tile Stairs | Escaleras de baldosas de pizarra profunda
+321 | Diorite Stairs | Escaleras de diorita
+322 | End Stone Brick Stairs | Escaleras de ladrillos de piedra del End
+323 | Granite Stairs | Escaleras de granito
+324 | Mossy Cobblestone Stairs | Escaleras de adoquín con musgo
+325 | Mossy Stone Brick Stairs | Escaleras de ladrillos de piedra con musgo
+326 | Mud Brick Stairs | Escaleras de ladrillos de barro
+327 | Polished Andesite Stairs | Escaleras de andesita pulida
+328 | Polished Blackstone Brick Stairs | Escaleras de ladrillos de piedra negra pulida
+329 | Polished Blackstone Stairs | Escaleras de piedra negra pulida
+330 | Polished Cinnabar Stairs | Escaleras de cinabrio pulido
+331 | Polished Deepslate Stairs | Escaleras de pizarra profunda pulida
+332 | Polished Diorite Stairs | Escaleras de diorita pulida
+333 | Polished Granite Stairs | Escaleras de granito pulido
+334 | Polished Sulfur Stairs | Escaleras de azufre pulido
+335 | Polished Tuff Stairs | Escaleras de toba pulida
+336 | Prismarine Brick Stairs | Escaleras de ladrillos de prismarina
+337 | Prismarine Stairs | Escaleras de prismarina
+338 | Purpur Stairs | Escaleras de purpur
+339 | Quartz Stairs | Escaleras de cuarzo
+340 | Red Nether Brick Stairs | Escaleras de ladrillos del Nether rojos
+341 | Red Sandstone Stairs | Escaleras de arenisca roja
+342 | Resin Brick Stairs | Escaleras de ladrillos de resina
+343 | Sandstone Stairs | Escaleras de arenisca
+344 | Smooth Quartz Stairs | Escaleras de cuarzo liso
+345 | Smooth Red Sandstone Stairs | Escaleras de arenisca roja lisa
+346 | Smooth Sandstone Stairs | Escaleras de arenisca lisa
+347 | Stone Stairs | Escaleras de piedra
+348 | Sulfur Brick Stairs | Escaleras de ladrillos de azufre
+349 | Sulfur Stairs | Escaleras de azufre
+350 | Tuff Brick Stairs | Escaleras de ladrillos de toba
+351 | Tuff Stairs | Escaleras de toba
+352 | Cut Copper Stairs | Escaleras de cobre cortado
+353 | Exposed Cut Copper Stairs | Escaleras de cobre cortado expuesto
+354 | Oxidized Cut Copper Stairs | Escaleras de cobre cortado oxidado
+355 | Weathered Cut Copper Stairs | Escaleras de cobre cortado erosionado
+
+# 101.0 additions / Agregados de 101.0
+125 | Tinted Glass | Cristal tintado
+126 | White Bed | Cama blanca
+127 | Orange Bed | Cama naranja
+128 | Magenta Bed | Cama magenta
+129 | Light Blue Bed | Cama azul claro
+130 | Yellow Bed | Cama amarilla
+131 | Lime Bed | Cama verde lima
+132 | Pink Bed | Cama rosa
+133 | Gray Bed | Cama gris
+134 | Light Gray Bed | Cama gris claro
+135 | Cyan Bed | Cama cian
+136 | Purple Bed | Cama morada
+137 | Blue Bed | Cama azul
+138 | Brown Bed | Cama marrón
+139 | Green Bed | Cama verde
+140 | Red Bed | Cama roja
+141 | Black Bed | Cama negra
+142 | Acacia Sign | Cartel de acacia
+143 | Acacia Wall Sign | Cartel de acacia en pared
+144 | Bamboo Sign | Cartel de bambú
+145 | Bamboo Wall Sign | Cartel de bambú en pared
+146 | Birch Sign | Cartel de abedul
+147 | Birch Wall Sign | Cartel de abedul en pared
+148 | Cherry Sign | Cartel de cerezo
+149 | Cherry Wall Sign | Cartel de cerezo en pared
+150 | Crimson Sign | Cartel carmesí
+151 | Crimson Wall Sign | Cartel carmesí en pared
+152 | Dark Oak Sign | Cartel de roble oscuro
+153 | Dark Oak Wall Sign | Cartel de roble oscuro en pared
+154 | Jungle Sign | Cartel de jungla
+155 | Jungle Wall Sign | Cartel de jungla en pared
+156 | Mangrove Sign | Cartel de mangle
+157 | Mangrove Wall Sign | Cartel de mangle en pared
+158 | Pale Oak Sign | Cartel de roble pálido
+159 | Pale Oak Wall Sign | Cartel de roble pálido en pared
+160 | Poplar Sign | Cartel de álamo
+161 | Poplar Wall Sign | Cartel de álamo en pared
+162 | Spruce Sign | Cartel de abeto
+163 | Spruce Wall Sign | Cartel de abeto en pared
+164 | Warped Sign | Cartel distorsionado
+165 | Warped Wall Sign | Cartel distorsionado en pared
+
+# Atlas 2 - decorative cubes / Cubos decorativos
+2000 | White Concrete | Concreto blanco
+2003 | Orange Concrete | Concreto naranja
+2006 | Magenta Concrete | Concreto magenta
+2009 | Light Blue Concrete | Concreto azul claro
+2012 | Yellow Concrete | Concreto amarillo
+2015 | Lime Concrete | Concreto verde lima
+2018 | Pink Concrete | Concreto rosa
+2021 | Gray Concrete | Concreto gris
+2024 | Light Gray Concrete | Concreto gris claro
+2027 | Cyan Concrete | Concreto cian
+2030 | Purple Concrete | Concreto morado
+2033 | Blue Concrete | Concreto azul
+2036 | Brown Concrete | Concreto marrón
+2039 | Green Concrete | Concreto verde
+2042 | Red Concrete | Concreto rojo
+2045 | Black Concrete | Concreto negro
+2048 | Terracotta | Terracota
+2001 | White Terracotta | Terracota blanco
+2004 | Orange Terracotta | Terracota naranja
+2007 | Magenta Terracotta | Terracota magenta
+2010 | Light Blue Terracotta | Terracota azul claro
+2013 | Yellow Terracotta | Terracota amarillo
+2016 | Lime Terracotta | Terracota verde lima
+2019 | Pink Terracotta | Terracota rosa
+2022 | Gray Terracotta | Terracota gris
+2025 | Light Gray Terracotta | Terracota gris claro
+2028 | Cyan Terracotta | Terracota cian
+2031 | Purple Terracotta | Terracota morado
+2034 | Blue Terracotta | Terracota azul
+2037 | Brown Terracotta | Terracota marrón
+2040 | Green Terracotta | Terracota verde
+2043 | Red Terracotta | Terracota rojo
+2046 | Black Terracotta | Terracota negro
+2002 | White Glazed Terracotta | Terracota esmaltada blanco
+2005 | Orange Glazed Terracotta | Terracota esmaltada naranja
+2008 | Magenta Glazed Terracotta | Terracota esmaltada magenta
+2011 | Light Blue Glazed Terracotta | Terracota esmaltada azul claro
+2014 | Yellow Glazed Terracotta | Terracota esmaltada amarillo
+2017 | Lime Glazed Terracotta | Terracota esmaltada verde lima
+2020 | Pink Glazed Terracotta | Terracota esmaltada rosa
+2023 | Gray Glazed Terracotta | Terracota esmaltada gris
+2026 | Light Gray Glazed Terracotta | Terracota esmaltada gris claro
+2029 | Cyan Glazed Terracotta | Terracota esmaltada cian
+2032 | Purple Glazed Terracotta | Terracota esmaltada morado
+2035 | Blue Glazed Terracotta | Terracota esmaltada azul
+2038 | Brown Glazed Terracotta | Terracota esmaltada marrón
+2041 | Green Glazed Terracotta | Terracota esmaltada verde
+2044 | Red Glazed Terracotta | Terracota esmaltada rojo
+2047 | Black Glazed Terracotta | Terracota esmaltada negro
+2049 | Granite | Granito
+2050 | Polished Granite | Granito pulido
+2051 | Diorite | Diorita
+2052 | Polished Diorite | Diorita pulida
+2053 | Andesite | Andesita
+2054 | Polished Andesite | Andesita pulida
+2055 | Smooth Stone | Piedra lisa
+2056 | Cut Sandstone | Arenisca cortada
+2057 | Chiseled Sandstone | Arenisca cincelada
+2058 | Smooth Sandstone | Arenisca lisa
+2059 | Red Sandstone | Arenisca roja
+2060 | Cut Red Sandstone | Arenisca roja cortada
+2061 | Chiseled Red Sandstone | Arenisca roja cincelada
+2062 | Smooth Red Sandstone | Arenisca roja lisa
+2063 | Block of Quartz | Bloque de cuarzo
+2064 | Chiseled Quartz Block | Cuarzo cincelado
+2065 | Quartz Pillar | Pilar de cuarzo
+2066 | Smooth Quartz Block | Cuarzo liso
+2067 | Purpur Block | Bloque de purpur
+2068 | Purpur Pillar | Pilar de purpur
+2069 | Basalt | Basalto
+2070 | Polished Basalt | Basalto pulido
+2071 | Smooth Basalt | Basalto liso
+2072 | Chiseled Tuff | Toba cincelada
+2073 | Coarse Dirt | Tierra estéril
+2074 | Podzol | Podzol
+2075 | Rooted Dirt | Tierra con raíces
+2076 | Mud | Barro
+2077 | Packed Mud | Barro compactado
+2078 | Red Sand | Arena roja
+2079 | Pale Moss Block | Bloque de musgo pálido
+2080 | Muddy Mangrove Roots | Raíces de mangle embarradas
+2081 | Bone Block | Bloque de hueso
+2082 | Dried Kelp Block | Bloque de algas secas
+2083 | Hay Bale | Bloque de heno
+2084 | Honeycomb Block | Bloque de panal
+2085 | Ochre Froglight | Luz de rana ocre
+2086 | Verdant Froglight | Luz de rana verdosa
+2087 | Pearlescent Froglight | Luz de rana nacarada
+2088 | Dead Brain Coral Block | Bloque de coral muerto (cerebro)
+2089 | Dead Bubble Coral Block | Bloque de coral muerto (burbuja)
+2090 | Dead Fire Coral Block | Bloque de coral muerto (fuego)
+2091 | Dead Horn Coral Block | Bloque de coral muerto (cuerno)
+2092 | Dead Tube Coral Block | Bloque de coral muerto (tubo)
+2093 | Soul Soil | Tierra de almas
+2094 | Nether Wart Block | Bloque de verruga del Nether
+2095 | Warped Wart Block | Bloque de verruga distorsionada
+2096 | Exposed Cut Copper | Cobre cortado expuesto
+2097 | Weathered Cut Copper | Cobre cortado erosionado
+2098 | Oxidized Cut Copper | Cobre cortado oxidado
+2099 | Exposed Chiseled Copper | Cobre cincelado expuesto
+2100 | Weathered Chiseled Copper | Cobre cincelado erosionado
+2101 | Oxidized Chiseled Copper | Cobre cincelado oxidado
+2102 | Exposed Copper Grate | Rejilla de cobre expuesta
+2103 | Weathered Copper Grate | Rejilla de cobre erosionada
+2104 | Oxidized Copper Grate | Rejilla de cobre oxidada
+2105 | Block of Coal | Bloque de carbón
+2106 | Block of Emerald | Bloque de esmeralda
+2107 | Emerald Ore | Mena de esmeralda
+2108 | Block of Raw Iron | Bloque de hierro en bruto
+2109 | Block of Raw Copper | Bloque de cobre en bruto
+2110 | Block of Raw Gold | Bloque de oro en bruto
+2111 | Copper Ore | Mena de cobre
+2112 | Nether Gold Ore | Mena de oro del Nether
+2113 | Nether Quartz Ore | Mena de cuarzo del Nether
+2114 | Deepslate Coal Ore | Mena de carbón de pizarra profunda
+2115 | Deepslate Copper Ore | Mena de cobre de pizarra profunda
+2116 | Deepslate Iron Ore | Mena de hierro de pizarra profunda
+2117 | Deepslate Gold Ore | Mena de oro de pizarra profunda
+2118 | Deepslate Redstone Ore | Mena de redstone de pizarra profunda
+2119 | Deepslate Lapis Lazuli Ore | Mena de lapislázuli de pizarra profunda
+2120 | Deepslate Diamond Ore | Mena de diamante de pizarra profunda
+2121 | Deepslate Emerald Ore | Mena de esmeralda de pizarra profunda
+2122 | Acacia Planks | Tablones de acacia
+2123 | Acacia Log | Tronco de acacia
+2124 | Acacia Wood | Madera de acacia
+2125 | Stripped Acacia Log | Tronco de acacia sin corteza
+2126 | Stripped Acacia Wood | Madera de acacia sin corteza
+2127 | Acacia Leaves | Hojas de acacia
+2128 | Dark Oak Planks | Tablones de roble oscuro
+2129 | Dark Oak Log | Tronco de roble oscuro
+2130 | Dark Oak Wood | Madera de roble oscuro
+2131 | Stripped Dark Oak Log | Tronco de roble oscuro sin corteza
+2132 | Stripped Dark Oak Wood | Madera de roble oscuro sin corteza
+2133 | Dark Oak Leaves | Hojas de roble oscuro
+2134 | Pale Oak Planks | Tablones de roble pálido
+2135 | Pale Oak Log | Tronco de roble pálido
+2136 | Pale Oak Wood | Madera de roble pálido
+2137 | Stripped Pale Oak Log | Tronco de roble pálido sin corteza
+2138 | Stripped Pale Oak Wood | Madera de roble pálido sin corteza
+2139 | Pale Oak Leaves | Hojas de roble pálido
+2140 | Poplar Planks | Tablones de álamo
+2141 | Poplar Log | Tronco de álamo
+2142 | Poplar Wood | Madera de álamo
+2143 | Stripped Poplar Log | Tronco de álamo sin corteza
+2144 | Stripped Poplar Wood | Madera de álamo sin corteza
+2145 | Orange Poplar Leaves | Hojas de álamo naranjas
+2146 | Red Poplar Leaves | Hojas de álamo rojas
+2147 | Yellow Poplar Leaves | Hojas de álamo amarillas
+2148 | Oak Wood | Madera de roble
+2149 | Stripped Oak Log | Tronco de roble sin corteza
+2150 | Stripped Oak Wood | Madera de roble sin corteza
+2151 | Spruce Wood | Madera de abeto
+2152 | Stripped Spruce Log | Tronco de abeto sin corteza
+2153 | Stripped Spruce Wood | Madera de abeto sin corteza
+2154 | Birch Wood | Madera de abedul
+2155 | Stripped Birch Log | Tronco de abedul sin corteza
+2156 | Stripped Birch Wood | Madera de abedul sin corteza
+2157 | Jungle Wood | Madera de jungla
+2158 | Stripped Jungle Log | Tronco de jungla sin corteza
+2159 | Stripped Jungle Wood | Madera de jungla sin corteza
+2160 | Cherry Wood | Madera de cerezo
+2161 | Stripped Cherry Log | Tronco de cerezo sin corteza
+2162 | Stripped Cherry Wood | Madera de cerezo sin corteza
+2163 | Cherry Leaves | Hojas de cerezo
+2164 | Mangrove Wood | Madera de mangle
+2165 | Stripped Mangrove Log | Tronco de mangle sin corteza
+2166 | Stripped Mangrove Wood | Madera de mangle sin corteza
+2167 | Mangrove Leaves | Hojas de mangle
+2168 | Crimson Stem | Tallo de carmesí
+2169 | Crimson Hyphae | Hifas de carmesí
+2170 | Stripped Crimson Stem | Tallo de carmesí sin corteza
+2171 | Stripped Crimson Hyphae | Hifas de carmesí sin corteza
+2172 | Warped Stem | Tallo de distorsionado
+2173 | Warped Hyphae | Hifas de distorsionado
+2174 | Stripped Warped Stem | Tallo de distorsionado sin corteza
+2175 | Stripped Warped Hyphae | Hifas de distorsionado sin corteza
+2176 | Bamboo Mosaic | Mosaico de bambú
+2177 | Block of Stripped Bamboo | Bloque de bambú sin corteza
+2200 | Crimson Nylium | Nylium carmesí
+2201 | Warped Nylium | Nylium distorsionado
+2202 | Crimson Fungus | Hongo carmesí
+2203 | Warped Fungus | Hongo distorsionado
+2204 | Crimson Roots | Raíces carmesí
+2205 | Warped Roots | Raíces distorsionadas
+2206 | Nether Sprouts | Brotes del Nether
+2207 | Weeping Vines | Enredaderas lloronas
+2208 | Twisting Vines | Enredaderas retorcidas
+2209 | Magma Block | Bloque de magma
+2210 | Crying Obsidian | Obsidiana llorona
+2211 | Soul Fire | Fuego de alma
+2212 | Soul Torch | Antorcha de alma
+2213 | Soul Lantern | Linterna de alma
+2214 | Respawn Anchor | Ancla de reaparición
+2233 | Crimson Fence | Cerca carmesí
+2234 | Warped Fence | Cerca distorsionada
+2235 | Crimson Trapdoor | Trampilla carmesí
+2236 | Warped Trapdoor | Trampilla distorsionada
+2237 | Crimson Button | Botón carmesí
+2238 | Warped Button | Botón distorsionado
+2239 | Crimson Pressure Plate | Placa de presión carmesí
+2240 | Warped Pressure Plate | Placa de presión distorsionada
+2215 | Nether Brick Slab | Losa de ladrillos del Nether
+2216 | Nether Brick Slab | Losa de ladrillos del Nether
+2217 | Red Nether Brick Slab | Losa de ladrillos del Nether rojos
+2218 | Red Nether Brick Slab | Losa de ladrillos del Nether rojos
+2219 | Blackstone Slab | Losa de piedra negra
+2220 | Blackstone Slab | Losa de piedra negra
+2221 | Polished Blackstone Slab | Losa de piedra negra pulida
+2222 | Polished Blackstone Slab | Losa de piedra negra pulida
+2223 | Polished Blackstone Brick Slab | Losa de ladrillos de piedra negra pulida
+2224 | Polished Blackstone Brick Slab | Losa de ladrillos de piedra negra pulida
+2225 | Quartz Slab | Losa de cuarzo
+2226 | Quartz Slab | Losa de cuarzo
+2227 | Smooth Quartz Slab | Losa de cuarzo liso
+2228 | Smooth Quartz Slab | Losa de cuarzo liso
+2229 | Crimson Slab | Losa carmesí
+2230 | Crimson Slab | Losa carmesí
+2231 | Warped Slab | Losa distorsionada
+2232 | Warped Slab | Losa distorsionada
+2241 | Weeping Vines Plant | Enredaderas lloronas
+2242 | Twisting Vines Plant | Enredaderas retorcidas
+2243 | Lantern | Farol
+2244 | Chain | Cadena
+2245 | Blackstone Wall | Muro de piedra negra
+2246 | Stone Brick Wall | Muro de ladrillos de piedra
+2247 | Lodestone | Magnetita

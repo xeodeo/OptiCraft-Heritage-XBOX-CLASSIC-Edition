@@ -6,3 +6,12 @@ Updating files:  28% (1927/6777)Updating files:  29% (1966/6777)Updating files
 [112/1937] Building C object CMakeFiles/mbed.dir/C_/Users/xeodeo/Desktop/Minecraft_en_xboox_clasico/buzon-xbox/245-pruebas/arbol7/external/mbedtls/library/error.c.obj
 [183/1937] Building C object SDL2/CMakeFiles/SDL2-static.dir/src/SDL_error.c.obj
 [1934/1937] Linking CXX executable p_base.exe
+iguales 31 de 31
+== 843faa95 10:32 The default version is 1.7.10 (protocol 5)
+--  EXTRA_LDFLAGS:  -Wl,--no-undefined
+[19/22] Linking CXX executable p_base.exe
+iguales 31 de 31
+== e82cdd73 10:35 Speak the 1.7.10 protocol natively by default
+ninja: no work to do.
+iguales 31 de 31
+FIN 10:39

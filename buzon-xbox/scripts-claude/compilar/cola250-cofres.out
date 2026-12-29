@@ -1,0 +1,33 @@
+sucessfully created OptiCraft.iso (2626 files totalling 106400673 bytes added)
+lock released 11:35:36
+sucessfully created OptiCraft.iso (2626 files totalling 106363809 bytes added)
+lock released 11:38:00
+wt-152-mem despues tree: ed2b1b5b changes: 
+lock released 11:42:25
+iso e152-despues kept
+1582
+Auto-merging src/client/Minecraft.cpp
+CONFLICT (content): Merge conflict in src/client/Minecraft.cpp
+Auto-merging src/net/minecraft/src/World.cpp
+Auto-merging src/net/minecraft/src/World.h
+error: could not revert f8a77f60... Xbox 1.5.2: release the biome IntCache and a half-built World (from 1.6.4 b5142f63)
+hint: after resolving the conflicts, mark the corrected paths
+hint: with 'git add <paths>' or 'git rm <paths>'
+hint: Disable this message with "git config set advice.mergeConflict false"
+wt-152-mem antes tree: ed2b1b5b changes: M  src/client/Minecraft.cpp M  src/net/minecraft/src/IntCache.cpp M  src/net/minecraft/src/IntCache.h M  src/net/minecraft/src/World.cpp M  src/net/minecraft/src/World.h M  src/platform/WorldLoadTrace.cpp M  src/platform/WorldLoadTrace.h 
+lock released 11:47:03
+iso e152-antes kept
+1582
+wt-125-mem despues tree: bf7155b1 changes: 
+lock released 12:18:23
+iso e125-despues kept
+1349
+Auto-merging src/client/Minecraft.cpp
+CONFLICT (content): Merge conflict in src/client/Minecraft.cpp
+Auto-merging src/net/minecraft/src/World.cpp
+Auto-merging src/net/minecraft/src/World.h
+error: could not revert 2ce624fe... Xbox 1.2.5: release the biome IntCache and a half-built World (from 1.6.4 b5142f63)
+hint: after resolving the conflicts, mark the corrected paths
+hint: with 'git add <paths>' or 'git rm <paths>'
+hint: Disable this message with "git config set advice.mergeConflict false"
+wt-125-mem antes tree: bf7155b1 changes: M  src/client/Minecraft.cpp M  src/net/minecraft/src/IntCache.cpp M  src/net/minecraft/src/IntCache.h M  src/net/minecraft/src/World.cpp M  src/net/minecraft/src/World.h M  src/platform/WorldLoadTrace.cpp M  src/platform/WorldLoadTrace.h 

@@ -1,0 +1,265 @@
+##### python 245-datos/paso8.py OFF auto-1.2.5 11:29:45
+1.2.5 NO ENTRA en 200 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 27-12 10:48 06c70ddc
+  [MC][I][proto] connect worker start: reqProto=0 port=25621
+  [MC][I][proto] poll auto failed: req=0 port=25621
+  [MC][I][proto] auto-detect result: detected=0 -> using=78 (1.6.4 (Native)) port=25621
+  libre KB min/ult 34576 34576
+libre 11:33:08
+##### python 245-datos/paso8.py ON guardado-1.6.4-1-0 11:38:01
+1.6.4 entra a los 36 s
+1.6.4 sigue dentro a los 111 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] poll pre-netty ok: req=78 -> detected=78 (1.6.4) ping=110ms players=0/8
+  [MC][I][proto] poll pre-netty ok: req=78 -> detected=78 (1.6.4) ping=34ms players=0/8
+  [MC][I][sesion245] saved-version 78 free=34944KB
+  [MC][I][sesion245] saved-left 0 free=34944KB
+  [MC][I][proto] connect worker start: reqProto=78 port=25623
+  libre KB min/ult 16960 17472
+libre 11:40:00
+##### python 245-datos/paso8.py ON guardado-1.7.10-0-1 11:42:26
+1.7.10 entra a los 35 s
+1.7.10 sigue dentro a los 127 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] poll netty ok: req=5 -> detected=5 (1.7.10 (Native)) ping=41ms players=0/8
+  [MC][I][proto] poll netty ok: req=5 -> detected=5 (1.7.10 (Native)) ping=25ms players=0/8
+  [MC][I][sesion245] saved-version 5 free=34940KB
+  [MC][I][sesion245] saved-left 0 free=34940KB
+  [MC][I][proto] connect worker start: reqProto=5 port=25610
+  [MC][I][proto] adapter=Connection17 proto=5 (1.7.10 (Native)) port=25610
+  [MC][I][proto] connect ready: proto=5 mode=erluza-adapter wire=78 horses=1/0 freeRamKb=34252 deltaKb=0
+  libre KB min/ult 11096 11096
+libre 11:44:39
+##### python 245-datos/paso8.py ON guardado-1.7.10-2-0 12:13:01
+1.7.10 NO ENTRA en 200 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] poll netty ok: req=4 -> detected=5 (1.7.10 (Native)) ping=1ms players=0/8
+  [MC][I][proto] poll netty ok: req=4 -> detected=5 (1.7.10 (Native)) ping=29ms players=0/8
+  [MC][I][sesion245] saved-version 4 free=34936KB
+  [MC][I][sesion245] saved-left 0 free=34936KB
+  [MC][I][proto] connect worker start: reqProto=4 port=25610
+  [MC][I][proto] adapter=PreFlatteningAdapter proto=4 (1.7.2 - 1.7.5) port=25610
+  [MC][I][proto] connect ready: proto=4 mode=erluza-adapter wire=78 horses=1/0 freeRamKb=34248 deltaKb=0
+  libre KB min/ult 33980 34248
+libre 12:16:26
+##### python 245-datos/paso8.py ON fijo-1.2.5-29 12:19:46
+1.2.5 entra a los 20 s
+1.2.5 sigue dentro a los 95 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=29 port=25621
+  [MC][I][proto] adapter=PreNettyLegacyAdapter proto=29 (1.2.5) port=25621
+  [MC][I][proto] connect ready: proto=29 mode=erluza-adapter wire=61 horses=0/0 freeRamKb=34524 deltaKb=0
+  libre KB min/ult 19152 19152
+libre 12:21:24
+##### python 245-datos/paso8.py ON auto-1.20.1 12:29:09
+1.20.1 entra a los 20 s
+1.20.1 sigue dentro a los 95 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25626
+  [MC][I][proto] poll auto/netty-47 ok: req=0 -> detected=763 (1.20 - 1.20.1) ping=21ms players=0/20
+  [MC][I][proto] auto-detect result: detected=763 -> using=763 (1.20 - 1.20.1) port=25626
+  [MC][I][proto] adapter=ModernJavaAdapter proto=763 (1.20 - 1.20.1) port=25626
+  [MC][I][proto] connect ready: proto=763 mode=erluza-adapter wire=61 horses=1/1 freeRamKb=34508 deltaKb=0
+  libre KB min/ult 10980 15080
+libre 12:30:56
+##### python 245-datos/paso8.py ON auto-26.2 12:35:53
+26.2 entra a los 22 s
+26.2 sigue dentro a los 97 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25627
+  [MC][I][proto] poll auto/netty-47 ok: req=0 -> detected=776 (26.2) ping=37ms players=0/20
+  [MC][I][proto] auto-detect result: detected=776 -> using=776 (26.2) port=25627
+  [MC][I][proto] adapter=ModernJavaAdapter proto=776 (26.2) port=25627
+  [MC][I][proto] connect ready: proto=776 mode=erluza-adapter wire=61 horses=1/1 freeRamKb=34520 deltaKb=0
+  libre KB min/ult 13104 13104
+libre 12:37:39
+== auto0 12:40
+native OFF configure exit 0
+autotest build exit 0
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_MSC_VER=1900' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:RuntimeLibrary=MT_StaticRelease' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_string=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_vector=0' encountered; ignored
+
+Name              Length    LastWriteTime            
+----              ------    -------------            
+iso                         28/12/2026 12:41:02 p.ÿm.
+n17-OFF.map       9658828   27/12/2026 10:49:05 a.ÿm.
+n17-OFF.xbe       8450048   27/12/2026 10:49:29 a.ÿm.
+n17-ON.map        9723119   28/12/2026 10:27:03 a.ÿm.
+n17-ON.xbe        8491008   28/12/2026 10:27:33 a.ÿm.
+net245.iso        113049600 28/12/2026 12:36:00 p.ÿm.
+OptiCraft.exe     8880128   28/12/2026 12:41:01 p.ÿm.
+OptiCraft.exe.map 9661735   28/12/2026 12:40:45 p.ÿm.
+OptiCraft.iso     112918528 28/12/2026 12:41:03 p.ÿm.
+saveimage.xpr     4096      28/12/2026 12:40:32 p.ÿm.
+titleimage.xpr    10240     28/12/2026 12:40:32 p.ÿm.
+
+
+libre 12:41
+##### python 245-datos/paso8.py OFF auto-1.7.10 12:48:13
+New-Object : Excepci¢n al llamar a ".ctor" con los argumentos "2": "El par metro no es v lido."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 20 Car cter: 6
++ $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [New-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ConstructorInvokedThrowException,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+Excepci¢n al llamar a "FromImage" con los argumentos "1": "El valor no puede ser nulo.
+Nombre del par metro: image"
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 21 Car cter: 1
++ $g = [System.Drawing.Graphics]::FromImage($b)
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentNullException
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 22 Car cter: 1
++ $hdc = $g.GetHdc()
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede convertir el argumento "hdc", con el valor: "", para "PrintWindow", al tipo "System.IntPtr": "No se puede 
+convertir a NULL el tipo "System.IntPtr"."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 23 Car cter: 1
++ [WCap]::PrintWindow($h, $hdc, 3) | Out-Null
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodException
+    + FullyQualifiedErrorId : MethodArgumentConversionInvalidCastArgument
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 24 Car cter: 1
++ $g.ReleaseHdc($hdc)
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 25 Car cter: 1
++ $b.Save($Out)
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+New-Object : Excepci¢n al llamar a ".ctor" con los argumentos "2": "El par metro no es v lido."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 20 Car cter: 6
++ $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [New-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ConstructorInvokedThrowException,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+Excepci¢n al llamar a "FromImage" con los argumentos "1": "El valor no puede ser nulo.
+Nombre del par metro: image"
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 21 Car cter: 1
++ $g = [System.Drawing.Graphics]::FromImage($b)
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentNullException
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 22 Car cter: 1
++ $hdc = $g.GetHdc()
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede convertir el argumento "hdc", con el valor: "", para "PrintWindow", al tipo "System.IntPtr": "No se puede 
+convertir a NULL el tipo "System.IntPtr"."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 23 Car cter: 1
++ [WCap]::PrintWindow($h, $hdc, 3) | Out-Null
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodException
+    + FullyQualifiedErrorId : MethodArgumentConversionInvalidCastArgument
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 24 Car cter: 1
++ $g.ReleaseHdc($hdc)
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 25 Car cter: 1
++ $b.Save($Out)
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+New-Object : Excepci¢n al llamar a ".ctor" con los argumentos "2": "El par metro no es v lido."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 20 Car cter: 6
++ $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [New-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ConstructorInvokedThrowException,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+Excepci¢n al llamar a "FromImage" con los argumentos "1": "El valor no puede ser nulo.
+Nombre del par metro: image"
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 21 Car cter: 1
++ $g = [System.Drawing.Graphics]::FromImage($b)
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentNullException
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 22 Car cter: 1
++ $hdc = $g.GetHdc()
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede convertir el argumento "hdc", con el valor: "", para "PrintWindow", al tipo "System.IntPtr": "No se puede 
+convertir a NULL el tipo "System.IntPtr"."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 23 Car cter: 1
++ [WCap]::PrintWindow($h, $hdc, 3) | Out-Null
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodException
+    + FullyQualifiedErrorId : MethodArgumentConversionInvalidCastArgument
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 24 Car cter: 1
++ $g.ReleaseHdc($hdc)
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\cap208.ps1: 25 Car cter: 1
++ $b.Save($Out)
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+1.7.10 entra a los 25 s
+1.7.10 sigue dentro a los 117 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 12:40 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25610
+  [MC][I][proto] poll auto/netty-47 ok: req=0 -> detected=5 (1.7.10 (Native)) ping=40ms players=0/8
+  [MC][I][proto] auto-detect result: detected=5 -> using=5 (1.7.10 (Native)) port=25610
+  [MC][I][proto] adapter=PreFlatteningAdapter proto=5 (1.7.10 (Native)) port=25610
+  [MC][I][proto] connect ready: proto=5 mode=erluza-adapter wire=78 horses=1/0 freeRamKb=34556 deltaKb=0
+  libre KB min/ult 11736 11736
+libre 12:50:16
+##### python 245-datos/paso8.py ON auto-1.7.10 13:12:33
+1.7.10 entra a los 21 s
+1.7.10 sigue dentro a los 113 s
+  [MC][I][xbox] crash log installed (main thread 12)
+  [MC][I][xbox] BUILD 1.7.10 28-12 10:26 1effc979
+  [MC][I][proto] connect worker start: reqProto=0 port=25610
+  [MC][I][proto] poll auto/netty-47 ok: req=0 -> detected=5 (1.7.10 (Native)) ping=29ms players=0/8
+  [MC][I][proto] auto-detect result: detected=5 -> using=5 (1.7.10 (Native)) port=25610
+  [MC][I][proto] adapter=Connection17 proto=5 (1.7.10 (Native)) port=25610
+  [MC][I][proto] connect ready: proto=5 mode=erluza-adapter wire=78 horses=1/0 freeRamKb=34524 deltaKb=0
+  libre KB min/ult 12344 12344
+libre 13:14:32
+FIN

@@ -3,8 +3,9 @@
  "estado": "por_probar",
  "area": "Rendimiento",
  "nombre": "Agua, lava y grava más ligeras en 1.6.4, 1.5.2, 1.2.5 y PS2",
- "nota": "EN LA XBOX en 1.7.10, 1.6.4, 1.5.2 y 1.2.5. Probar agua, lava y grava. PS2 falta compilar.",
+ "nota": "Falta en 1.7.10, 1.6.4 y 1.5.2: soltar mucha agua o lava y tumbar grava, y ver que va fluido. PS2 falta compilar.",
  "ref": "242",
  "orden": 5,
- "estado_164": "por_probar"
+ "estado_164": "por_probar",
+ "estado_125": "probado"
 }

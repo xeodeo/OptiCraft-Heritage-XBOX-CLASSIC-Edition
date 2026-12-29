@@ -1,0 +1,202 @@
+[13:12:35] [Server thread/INFO]: Starting minecraft server version 1.7.10
+[13:12:35] [Server thread/INFO]: Loading properties
+[13:12:35] [Server thread/INFO]: Default game type: CREATIVE
+[13:12:35] [Server thread/INFO]: Generating keypair
+[13:12:35] [Server thread/INFO]: Starting Minecraft server on 127.0.0.1:25610
+[13:12:35] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[13:12:35] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[13:12:35] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[13:12:35] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[13:12:35] [Server thread/INFO]: Preparing level "world"
+[13:12:35] [Server thread/INFO]: Preparing start region for level 0
+[13:12:35] [Server thread/INFO]: Done (0,318s)! For help, type "help" or "?"
+[13:12:35] [Server thread/INFO]: Starting remote control listener
+[13:12:35] [RCON Listener #1/INFO]: RCON running on 127.0.0.1:25611
+[13:12:57] [Server thread/INFO]: Player[/127.0.0.1:53652] logged in with entity id 288 at (3.5, 100.0, 2.5)
+[13:12:57] [Server thread/INFO]: Player joined the game
+[13:13:10] [Server thread/INFO]: Opped Player
+[13:13:10] [Server thread/INFO]: Teleported Player to 0.5,100.5,0.5
+[13:13:16] [Server thread/INFO]: Set the time to 6000
+[13:13:16] [Server thread/INFO]: Changing to clear weather
+[13:13:16] [Server thread/INFO]: Game rule has been updated
+[13:13:16] [Server thread/INFO]: Game rule has been updated
+[13:13:16] [Server thread/INFO]: The block couldn't be placed
+[13:13:16] [Server thread/INFO]: The block couldn't be placed
+[13:13:16] [Server thread/INFO]: The block couldn't be placed
+[13:13:16] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:17] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:18] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:19] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:20] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:21] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:22] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:23] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:24] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: Block placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:25] [Server thread/INFO]: The block couldn't be placed
+[13:13:26] [Server thread/INFO]: The block couldn't be placed
+[13:13:26] [Server thread/INFO]: The block couldn't be placed
+[13:13:26] [Server thread/INFO]: Block placed
+[13:13:26] [Server thread/INFO]: Block placed
+[13:13:26] [Server thread/INFO]: The block couldn't be placed
+[13:13:26] [Server thread/INFO]: Object successfully summoned
+[13:13:26] [Server thread/INFO]: Object successfully summoned
+[13:13:26] [Server thread/INFO]: Object successfully summoned
+[13:13:26] [Server thread/INFO]: Object successfully summoned
+[13:13:26] [Server thread/INFO]: The block couldn't be placed
+[13:13:26] [Server thread/INFO]: Object successfully summoned
+[13:13:26] [Server thread/INFO]: Teleported Player to 0.5,100.5,0.5
+[13:13:27] [Server thread/INFO]: Given 30 experience to Player
+[13:13:27] [Server thread/INFO]: Given 5 levels to Player
+[13:13:27] [Server thread/INFO]: An objective with the name 'kills' already exists
+[13:13:27] [Server thread/INFO]: Set the display objective in slot 'sidebar' to 'kills'
+[13:13:27] [Server thread/INFO]: Set score of kills for player Player to 5
+[13:13:27] [Server thread/INFO]: Warning: Using numeric IDs will not be supported in the future. Please use names, such as 'minecraft:stained_glass_pane'
+[13:13:27] [Server thread/INFO]: Given [Blue Stained Glass Pane] * 3 to Player
+[13:13:27] [Server thread/INFO]: Warning: Using numeric IDs will not be supported in the future. Please use names, such as 'minecraft:double_plant'
+[13:13:27] [Server thread/INFO]: Given [Rose Bush] * 1 to Player
+[13:13:27] [Server thread/INFO]: Played sound 'random.levelup' to Player
+[13:14:30] [Server thread/INFO]: Player lost connection: TranslatableComponent{key='disconnect.genericReason', args=[Internal Exception: java.io.IOException: Se ha forzado la interrupción de una conexión existente por el host remoto], siblings=[], style=Style{hasParent=false, color=null, bold=null, italic=null, underlined=null, obfuscated=null, clickEvent=null, hoverEvent=null}}
+[13:14:30] [Server thread/INFO]: Player left the game
+[13:14:31] [Server thread/INFO]: Stopping the server
+[13:14:31] [Server thread/INFO]: Stopping server
+[13:14:31] [Server thread/INFO]: Saving players
+[13:14:31] [Server thread/INFO]: Saving worlds
+[13:14:31] [Server thread/INFO]: Saving chunks for level 'world'/Overworld
+[13:14:31] [Server thread/INFO]: Saving chunks for level 'world'/Nether
+[13:14:31] [Server thread/INFO]: Saving chunks for level 'world'/The End
+[13:14:31] [Server Shutdown Thread/INFO]: Stopping server
+2026-12-28 13:14:31,964 ERROR Attempted to append to non-started appender File
+2026-12-28 13:14:31,965 ERROR Unable to write to stream logs/latest.log for appender File
+2026-12-28 13:14:31,966 ERROR An exception occurred processing Appender File org.apache.logging.log4j.core.appender.AppenderLoggingException: Error writing to RandomAccessFile logs/latest.log
+	at org.apache.logging.log4j.core.appender.rolling.RollingRandomAccessFileManager.flush(RollingRandomAccessFileManager.java:109)
+	at org.apache.logging.log4j.core.appender.rolling.RollingRandomAccessFileManager.write(RollingRandomAccessFileManager.java:90)
+	at org.apache.logging.log4j.core.appender.OutputStreamManager.write(OutputStreamManager.java:129)
+	at org.apache.logging.log4j.core.appender.AbstractOutputStreamAppender.append(AbstractOutputStreamAppender.java:113)
+	at org.apache.logging.log4j.core.appender.RollingRandomAccessFileAppender.append(RollingRandomAccessFileAppender.java:96)
+	at org.apache.logging.log4j.core.config.AppenderControl.callAppender(AppenderControl.java:99)
+	at org.apache.logging.log4j.core.config.LoggerConfig.callAppenders(LoggerConfig.java:425)
+	at org.apache.logging.log4j.core.config.LoggerConfig.log(LoggerConfig.java:406)
+	at org.apache.logging.log4j.core.config.LoggerConfig.log(LoggerConfig.java:367)
+	at org.apache.logging.log4j.core.Logger.log(Logger.java:110)
+	at org.apache.logging.log4j.spi.AbstractLogger.info(AbstractLogger.java:1011)
+	at net.minecraft.server.MinecraftServer.o(SourceFile:297)
+	at li.run(SourceFile:616)
+Caused by: java.io.IOException: Stream Closed
+	at java.io.RandomAccessFile.writeBytes(Native Method)
+	at java.io.RandomAccessFile.write(RandomAccessFile.java:525)
+	at org.apache.logging.log4j.core.appender.rolling.RollingRandomAccessFileManager.flush(RollingRandomAccessFileManager.java:106)
+	... 12 more
+
+2026-12-28 13:14:31,967 ERROR Attempted to append to non-started appender ServerGuiConsole
+Exception in thread "Server Shutdown Thread" org.apache.logging.log4j.core.appender.AppenderLoggingException: Attempted to append to non-started appender ServerGuiConsole
+	at org.apache.logging.log4j.core.config.AppenderControl.callAppender(AppenderControl.java:89)
+	at org.apache.logging.log4j.core.config.LoggerConfig.callAppenders(LoggerConfig.java:425)
+	at org.apache.logging.log4j.core.config.LoggerConfig.log(LoggerConfig.java:406)
+	at org.apache.logging.log4j.core.config.LoggerConfig.log(LoggerConfig.java:367)
+	at org.apache.logging.log4j.core.Logger.log(Logger.java:110)
+	at org.apache.logging.log4j.spi.AbstractLogger.info(AbstractLogger.java:1011)
+	at net.minecraft.server.MinecraftServer.o(SourceFile:297)
+	at li.run(SourceFile:616)

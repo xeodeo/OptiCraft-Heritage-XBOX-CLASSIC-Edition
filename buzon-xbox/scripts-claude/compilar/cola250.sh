@@ -5,5 +5,5 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
   out=$(sh "$SP/tanda250c.sh" "$@" 2>&1)
   echo "$out" | grep -v "^\[" | tail -8
   echo "$out" | grep -q "build exit" && break
-  sleep 6
+  sleep 30
 done

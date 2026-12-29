@@ -1,8 +1,35 @@
-# ARRANQUE OptiCraft (generado 28-12-2026 10:30 por scripts-claude/contexto_arranque.py)
+# ARRANQUE OptiCraft (generado 28-12-2026 18:14 por scripts-claude/contexto_arranque.py)
 
 Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `opticraft` si vas a tocar código. Al cambiar de tarea o antes de cerrar, ACTUALIZA buzon-xbox/AHORA.md (3-8 líneas).
 
-## AHORA (a mano, 28-12 10:28)
+## AHORA (a mano, 28-12 17:18)
+- 28-12 17:03 USUARIO: en la 1.7.10 el End baja de fps y tiene niebla rara, y el sol (shader) sale con borde recto. Causa del dragon: el arreglo 96297410 solo estaba en la 1.2.5. Auditoria en 260. Cambios SIN commit en wt-1710, wt-164, wt-xbox-igualada y wt-opti30 (parche 260-fix1710.patch); prueba cola-end1710.sh en xemu. Las 4 publicas ya compiladas hay que REHACERLAS con esto.
+- 28-12 16:49 Publicas de las 4 compiladas (FIN 16:49). Usuario vio 'menu songs=0' en el log: es antes de escanear (luego music=12). Portado el salto de falorito.ogg (Opus) a 1.6.4 b418c444, 1.5.2 f742de05, 1.2.5 23406328; cola-publicas3.sh recompila esas 3. Sin push todavia. Menu de la 1.7.10: sin canciones propias (menu=0), solo suena la del arranque.
+- 28-12 16:47 SUBIDAS a la Xbox a las 16:42 (12 XBE + 4 de la 1.2.5, OK, con log): 1.2.5 cb17cacc, 1.7.10 1c10137f, 1.6.4 0183c226, 1.5.2 0829da7e; no llevan cofres ni red nativa. Publicas compiladas: 1.7.10 de6db9ed, 1.6.4 90c312ca, 1.5.2 d5941f1e; falta 1.2.5. HTML: tarjetas pasadas a por_probar y 13 con estado mal escrito corregidas (solo valen probado, por_probar, en_marcha, falta, fallo, aparcado).
+- 28-12 16:28 RAMAS (pedido del usuario): borradas 56 del PC y 6 de GitHub, todas contenidas en otra; lista y hashes en 259b-RAMAS-BORRADAS-28-12.md, copia en refs/archivo. Al hacer push de las 4 buenas, borrar tambien de GitHub igualada-mem, opti30-mem, port164-mem, port1710-mem y port1710-net. Carpetas wt-*: ninguna borrada (wt-152-codex tiene los datos de la 1.5.2: NO borrar). Compilando publica 1.7.10 desde 16:25.
+- 28-12 16:23 RELEASE: cofres (diff revisado) y red nativa juntados EN LOCAL: 1.7.10 de6db9ed, 1.6.4 90c312ca, 1.5.2 d5941f1e, 1.2.5 24a72ae8 (sin push hasta que compilen). cola-publicas.sh compila las 4 sin log en Desktop/release nueva/publicas-sin-log. receta-pak ACABADO: lanzador limpio (MD5 de5e517d) en publicas-sin-log/lanzador. Falta: End de mem-1710; poner XBE y lanzador en release nueva/OptiCraft, MD5 de los pak, montar_ultima.py, LEEME, avisar al usuario.
+- 28-12 16:22 USUARIO: NO separar el candado en dos; sigue uno para compilar y xemu. render-oldgen (portal) en pausa hasta la release; receta-pak cierra tras la ronda 'grande'. Ramas mem compiladas exp+normal sin errores y en GitHub (ccd121ed, 89e558fd, 7e53d1cf, af9285e1); merge de mem y net probado sin conflictos. Falta la comprobacion del End de mem-1710 y luego juntar + 4 publicas. Brazo r3 corrio con capturas (256-capturas/r3), sin revisar.
+- 28-12 15:53 render-oldgen idea 1 (port1710-vis b3f74153) REVISADA y aceptada (diff + vis1-5, 0 diferencias); juntar y portar DESPUES de la release. Nuevo encargo suyo: portal que congela 12-24 s (Teleporter.cpp:89 genera hasta 289 chunks para buscar), rama port1710-portal, informe 259; no frena la release.
+- 28-12 15:45 OJO netlog.txt desde la linea 827111 (BUILD 1.2.5 28-12 15:23 ddf2586a+) es xemu de render-1710, NO la consola (copia en 256-capturas/netlog-r2-recuperado.txt). Cofres: 1.2.5 normal done OK; queda 1.6.4 normal. cola250-final: 1.6.4 y 1.7.10 mem compiladas, sigue con 1.5.2 y 1.2.5. Subida de las 4 a la Xbox sigue esperando al menu.
+- 28-12 15:17 Enderman 80 compilado en las 4 (con log), en el lanzador (4 de 4 XBE) y GitHub: 1.2.5 cb17cacc, 1.5.2 0829da7e, 1.6.4 0183c226, 1.7.10 1c10137f (titulo corregido). Subida en cola: 1.2.5 y luego 1.7.10, 1.6.4, 1.5.2, en cuanto la Xbox este en su menu. Candado: mem-1710 (cofre 1.2.5 normal).
+- 28-12 15:12 Corte de cupo 14:56-15:10; relanzados render-oldgen (vuelta del Nether + limpiar), render-1710 (brazo, max. 2 rondas) y mem-1710. Cofres: registros leidos, done OK con el commit actual en 1.7.10 exp/normal, 1.5.2 exp/normal, 1.6.4 exp, 1.2.5 exp; faltan 1.2.5 normal y repetir 1.6.4 normal con ccd121ed. Lanzador: 1efcb453 (cluster real del disco).
+- 28-12 14:55 receta-pak: lanzador fcd5adc0 (wifi-instalar, en GitHub) REVISADO (diff, 256-pruebas todo/disco/grande) y aceptado; falta el margen por cluster grande de F:. Primera vez hay que copiar el lanzador a mano. Enderman 80: 1.2.5 cb17cacc, 1.5.2 0829da7e y 1.6.4 0183c226 en el lanzador; falta la 1.7.10 (ahora con el titulo corregido). Informe 258 Sodium/Nvidium.
+- 28-12 13:42 USUARIO: YA NO hibernar al acabar los agentes. Anula la orden de las 13:31.
+- 28-12 13:41 net-1710 ACABADO y REVISADO: paso 8 aceptado (port1710-net 1effc979, en GitHub; 31/31 hasta e82cdd73). SIN juntar en port1710: hacerlo con los cofres y configurar con -DOPTICRAFT_NATIVE17=ON (CMake guarda la opcion). No probado: consola, cuenta real, servidor 1.7.2, Bedrock. Pendiente: 1.2.5 en automatico (fallo anterior). Faltan por acabar: mem-1710, receta-pak, render-oldgen, render-1710 y cola-enderman.
+- 28-12 13:31 ANULADO (ver arriba). USUARIO: cuando acaben los agentes (mem-1710, net-1710, receta-pak, render-oldgen, render-1710) y la cola-enderman, HIBERNAR el PC (shutdown /h). Antes: todo con commit y push, HTML, AHORA y contexto al dia, sin xemu ni compilaciones. Vale solo para esta vez.
+- 28-12 12:54 End: log de la consola con 40 enderman exactos (tope PLATFORM_MAX_LIVE_MOBS). Subido a 80 solo en el End (1.2.5 cb17cacc, 1.5.2 0829da7e, 1.6.4 0183c226, 1.7.10 e696b2c4); cola-enderman.sh relanzada con las 4, NO sube a la consola. Brazo del selector: intermitente, el usuario lo repitio y salio bien.
+- 28-12 12:47 1.2.5: usuario confirma todo bien menos brazo estirado en el selector de skins (render-1710 lo reproduce, wt-125-brazo, informe 256; causa sin confirmar). 1.2.5 ddf2586a (enderman) en el lanzador; subir-cola.sh subir125.sh la sube cuando la Xbox este en el menu.
+- 28-12 12:41 USUARIO probo la 1.2.5 (dd41e8ec, log lo confirma): todo bien salvo enderman en la superficie del End. Causa: guard de 3006b777 (EntityMob::isValidLightLevel) sin mirar hasNoSky. Commit en las 4 ramas buenas; cola-enderman.sh compila (con log), copia al lanzador y push; NO sube a la consola. cola-publicas.sh PARADA (ensayo de 1.7.10 y 1.6.4 hecho): se compila todo al juntar cofres. Shader: solo 1.7.10, falta portarlo.
+- 28-12 12:23 SUBIDA a la Xbox la 1.6.4 1b69a425 (exp y normal, MD5 OK). Las otras comprobadas por MD5: 1.7.10 bb4bca65, 1.5.2 f3081ee6, 1.2.5 dd41e8ec = lanzador. Todas con log al 9999. El usuario va a probar las 4.
+- 28-12 12:20 Sesion caducada a las 12:16 (ya renovada): net-1710 relanzado en el paso 8. mem-1710 parado y relanzado: candado del cofre a std::mutex en las 4 ramas mem y pruebas de cofre ANTES que el End.
+- 28-12 12:19 receta-pak PARADO y relanzado (seguia con sinarte, cancelado): ahora solo lanzador desde GitHub en wifi-instalar. 1.7.10 publica sin log compilada (49fb1ef1, sin IP) en release nueva/publicas-sin-log; faltan 1.6.4, 1.5.2, 1.2.5.
+- 28-12 11:43 Cofre doble (adc3e60b en 164-mem y sus iguales) REVISADO y DEVUELTO: LiveChestsGuard con yield puede colgar la exp por inversion de prioridad (XboxCrtShim.cpp:212); mem-1710 lo pasa a std::mutex y repite. No juntar antes.
+- 28-12 11:36 USUARIO CANCELA armar los .pak desde Mojang y el juego sin arte de consola (port1710-sinarte NO se junta). El lanzador baja cada version completa, con su .pak, SOLO de las releases de GitHub; las releases las sube EL USUARIO a mano. receta-pak hace eso en wifi-instalar.
+- 28-12 11:32 OldGenCraft (255) REVISADO: 12x12 de lado, solo maximo opcional (6x6 por defecto en Xbox), solo xemu; no se migra su render. render-oldgen hace la idea 1 (no recalcular secciones visibles cada cuadro, 2,8 ms en consola) en port1710-vis. USUARIO: el splash 'weed' SE QUEDA. Skins/portadas/panoramas de consola: Claude no los sube a la publica.
+- 28-12 10:59 receta-pak paso 1 REVISADO y aceptado (rehice 1.7.10 y newfeatures: 0 distintos); hace 1b (juego sin arte de consola, rama port1710-sinarte) y 2 (armador en el lanzador, wifi-instalar). cola-publicas.sh compila las 4 sin log en Desktop/release nueva/publicas-sin-log: son de ensayo, recompilar tras juntar cofres y expulsion. Usuario decide el splash 'I love weed smoke everyday'.
+- 28-12 Copia local Desktop/release nueva (lanzador + 4 versiones de PRUEBA con sus .pak completos, 189 archivos, MD5 igual). Cuando esten las publicas sin log, se cambian ahi los .xbe.
+- 28-12 USUARIO quiere release de las 4 versiones sin logs y que el lanzador avise y baje versiones nuevas (1.8.9). Plan 254: los .pak se arman en la Xbox desde los servidores de Mojang con una receta; en GitHub solo lo nuestro. Analisis hecho; empieza el paso 1 (agente receta-pak). NO publicar nada sin su OK.
+- 28-12 10:35 HTML (312 tarjetas), PLATAFORMAS y skill al dia; contexto subido. RAM en cola de mem-1710: OCPROTO a 1.6.4/1.5.2/1.2.5, chunk vacio de la 1.7.10 (nextInt 0) y estudio PS2. Web publica sin tocar desde el 26-12.
 - 28-12 10:25 net-1710 paso 7 (9e19faef) REVISADO y aceptado; hace el 8 (activar el nativo) SOLO en port1710-net, para y avisa. mem-1710: lleva 701e1a66 (cierre doble del contenedor) a port164-mem, igualada-mem y opti30-mem, y aclara el End de la 1.5.2 (8/25 y 1/25 distintos; normal y Nether 0). 1.6.4 1b69a425 sigue esperando a la Xbox (la cola acaba ~11:30; relanzar subir-cola.sh subir164.sh).
 - 27-12 15:28 OJO netlog.txt: lineas 809830-813706 (BUILD 1.5.2 27-12, 3d6d2c7c) son de xemu de mem-1710, NO de la consola. Corregido con XBOX_NETLOG_PORT=9998 en igualada-mem 657bef33 y opti30-mem 4442053f; no se borra nada. 1.6.4 1b69a425 en el lanzador y GitHub desde 09:53, cola-164gen.sh espera a la Xbox hasta ~18:00 (relanzar subir-cola.sh subir164.sh si se acaba). mem-1710: 66b4589a (tile entities 1.7.10) sin revisar.
 - 27-12 09:49 net-1710 pasos 4, 5 y 6 (hasta 14c1ef87) REVISADOS y aceptados; sigue el 7, para antes del 8 (activarlo). Opcion a 0: el online de la consola no cambia. Pendiente mio: juntar port1710-net en port1710 y pasar 14c1ef87 (chat con numeros) a las demas. Servidores del usuario 25565 y 25569 parados desde no se sabe cuando; NO tocarlos sin preguntar.
@@ -15,35 +42,8 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 - 27-12 00:14 Script publico scripts/build_base_data.py (base 1.2.5 desde jar+launcher) + resources/base_extras (solo arte nuestro) en las 4 ramas, push hecho (49fb1ef1, 8ce25023, c42b2f70, 76a0958c). Cadena de datos 1.2.5->1.7.10 comparada: igual a la nuestra menos LCE/ctm/sound1165. No probado en consola.
 - 27-12 00:14 USUARIO va a FORMATEAR: scripts-claude/respaldo-privado.sh hace los 7z con clave (paks, datos, iconos, XDK, PS2, codigo sin subir). Ensayo en Desktop/RESPALDO-ENSAYO (clave temporal, borrar). Falta: contrasena del usuario y repo PRIVADO; repetirlo justo antes de formatear.
 - 26-12 23:59 REPOS.md nuevo: lista unica de todos los repos (Wii U = LCEReborn). OptiJuegos en GitHub responde 451.
-- 26-12 23:54 Guia paso a paso de las 4 versiones: docs/GAME_DATA.md en opti30-erluza, xbox-igualada-0612, port164 y port1710 (copia en 252). Solo docs: los XBE de la consola no cambian.
-- 26-12 23:58 docs/GAME_DATA_1710.md en port1710 (como se sacan texturas/sonidos/idiomas de los jars), enlazado desde README; solo docs, la Xbox sigue con bb4bca65. Usuario: NO hacer la prueba de clon limpio.
-- 26-12 23:35 SUBIDAS a la Xbox a las 23:33, MD5 OK: 1.7.10 bb4bca65, 1.6.4 838eeb35, 1.5.2 f3081ee6, 1.2.5 dd41e8ec (normal+exp). HTML, tabla PLATAFORMAS, skill, memoria y web (a1e6ade8) al dia. Falta que el usuario pruebe: sol, viento, barco, RAM 1.6.4, servidores.
-- 26-12 23:29 Usuario: vuelve la cuota. mem-1710 (generacion 1.6.4) y net-1710 (paso 4) relanzados. Subida de las 4 versiones esperando a la Xbox (subir-cola.sh).
-- 26-12 23:30 mem-1710 (23:10) y net-1710 (23:13) PARADOS por el limite de 5 h, vuelve 01:00: relanzarlos con SendMessage. Dejan SIN commit: wt-164-mem (NoiseGenerator*, ChunkProviderGenerate) y wt-1710-net (paso 4). Un script de mem-1710 sigue con el candado y xemu. 1.6.4 838eeb35, 1.5.2 f3081ee6, 1.2.5 dd41e8ec (chat) compiladas, push y en el lanzador; subir-cola.sh sube las 4 al responder la Xbox.
-- 26-12 22:43 1.7.10 bb4bca65 probada en xemu (barco + servidor, 0 errores) y en el lanzador. subir-cola.sh subir164.sh subir1710.sh espera a la Xbox. cola-chat.sh relanzada (1.6.4, 1.5.2, 1.2.5).
-- 26-12 22:38 net-1710 pasos 0-3 (5757ebb2) REVISADOS y aceptados; sigue 4, 5 y 6, para antes de 7 y 8. Arreglo del chat en wt-164 838eeb35, igualada f3081ee6, opti30 dd41e8ec, SIN compilar ni push: cola-chat.sh las compila tras cola-final1710 (bvvh9hflm). En 1.7.10 entra con el proximo merge de port1710-net.
-- 26-12 22:25 1.7.10: 8/8 servidores OK (mezcla sin sol/barco). cola-final1710.sh prueba bb4bca65 exacta (barco + servidor 1.7.10, 251-final1710). Si OK: copiar listo-bb4bca65 al lanzador y subir1710.sh xbe. subir164 esperando a la Xbox (bpmd5lmq5).
-- 26-12 22:11 1.6.4 641c3dfe (RAM) exp+normal compilada, push, en el lanzador; subir-cola.sh subir164.sh la sube al responder la Xbox. 1.7.10 bb4bca65 espera servidores 1.5.2, 1.6.4 y 1.2.5 (bbw0zg2u9).
-- 26-12 22:05 mem-1710 1.6.4 (247) REVISADO y juntado en port164 641c3dfe (sin push), compila cola-164ram.sh. Su encargo nuevo: generacion rapida a 1.6.4 (informe 250), luego IntCache a 1.5.2/1.2.5. Servidores 1.7.10/26.2/1.12.2 OK; 1.6.4 y 1.2.5 se repiten (cola-repite-net.sh, choque de puerto 9998 con mem-1710). 1.7.10 bb4bca65 lista en wt-1710/bin/listo-bb4bca65, sin subir.
-- 26-12 21:23 port1710 bb4bca65 (sol difuso, viento, barco, online) compilada exp+normal y push; XBE en wt-1710/bin/listo-bb4bca65. Servidores 1.7.10 y 26.2 OK; faltan 6 (bbfyb6snq). Al acabar: copiar a lanzador 1.7.10 y subir-cola.sh subir1710.sh.
-- 26-12 21:18 Sol final (halo difuso, sin estrella) en port1710-shader y juntado en port1710; cola-1710red.sh compila exp+normal. Falta: OK del usuario al video sol.mp4, 7 servidores (bbfyb6snq), push de port1710, lanzador y subir1710.sh xbe.
-- 26-12 21:14 Sol sin estrella visto en xemu: bien pero centro quemado; bajado a 0.22/0.15, cola-shader5.sh recompila y graba. 1.7.10 mezcla: servidor 1.7.10 OK, quedan 7.
-- 26-12 20:32 cola-1710sol PARADA (llevaba la estrella): tras ver sol.mp4, commit en port1710-shader, merge en port1710 (cd77a075) y cola-1710red.sh.
-- 26-12 20:38 USUARIO: CON manchas y viento nuevo OK. La estrella de 6 rayos NO: quiere difuminado como en PC. Cambiado a halo redondo desigual (unevenGlow) SIN commit en wt-1710-shader; cola-shader5.sh lo graba (sol.mp4; el anterior en sol-estrella.mp4).
-- 26-12 20:33 net-1710: diseño protocolo 5 (245 §6) APROBADO, pasos 0-3 en marcha, el 4 lo reviso yo. Antes arregla el bucle de chatJsonToLegacy. port1710 cd77a075 = online + sol/viento/barco, compilando (cola-1710red.sh), sin push. Pruebas de 8 servidores en cola (bbfyb6snq). Videos en videos-shader, falta OK del usuario.
-- 26-12 20:29 Barco moderno OK en xemu (249-barco1710). cola-1710sol.sh: espera el autotest de cola-mezcla-net, junta port1710-shader (20e6f349) en port1710 y compila exp+normal. Despues: 8 servidores (248-capturas) y subir.
-- 26-12 20:27 Sol suave + viento lento + barco: commit en port1710-shader (push), videos abiertos al usuario (sol-con-y-sin, viento-antes-y-ahora), falta su OK. Luego: juntar port1710-shader en port1710 y compilar cuando acabe cola-mezcla-net.
-- 26-12 20:23 USUARIO probó 1.7.10 d069e3e7 en consola: generar mundo impresionante (175 ms/chunk vs 318), luz/viento sin lag (59,3 fps mediana, p5 46 explorando). Quiere llevarlo a las demás versiones: tarjeta gen-rapida-otras, 1.6.4 tras mem-1710. Chunk vacío al decorar: 69,28/70,28 con 5 MB libres.
-- 26-12 20:25 USUARIO: manchas de la lente SE QUEDAN (graba sin/con: sol-sin-manchas.mp4 y sol.mp4) y falta el BARCO MODERNO de la 1.6.4 en 1.7.10: cherry-pick 9faf7a6d 5fd87e95 69a57317 2a0d79ac en port1710-shader (hasta a9d5b660, sin compilar ni push). Unico otro cambio de 1.6.4 que falta: texturas animadas e43095b5. cola-barco1710.sh lo prueba (249-barco1710).
-- 26-12 20:15 USUARIO sobre el sol en consola: muy exagerado al mirarlo, rayos HD pero duros, balanceo demasiado rapido (le gusta). Reescrito SIN commit en wt-1710-shader (SunGlare: brillo en curva, rayos difuminados, calma al mirarlo de frente como BSL/Complementary; viento 0,17 y 0,26 vueltas/s con rachas); cola-shader4.sh lo compila y graba en videos-shader (los *-antes.mp4 son para comparar).
-- 26-12 20:09 HTML al día (302 tarjetas, tabla nueva en PLATAFORMAS) y web publicada. port1710 ab73b477 exp+normal compilada 20:06, SIN push ni subir: cola-mezcla-net.sh la prueba en 8 servidores (248-capturas). Si va bien: push, lanzador, subir1710.sh xbe.
-- 26-12 20:06 mem-1710 y net-1710 PARADOS por el límite de 5 h de la cuenta (vuelve 21:10); relanzarlos a las 21:12 con SendMessage. mem-1710 dejó a medias SIN commit los ganchos de prueba en wt-164-mem (ChunkProvider, World). net-1710: nada sin commit, le toca el diseño del protocolo 5 (245). bx1710 de la mezcla con online compilando (exp ya, falta normal).
-- 26-12 20:05 net-1710 (11 commits, hasta 2cfa0297) REVISADO por mí (diff entero, logs y fotos de 8 servidores) y juntado en port1710 local ab73b477 + ef0006da (cuadro blanco del agua); compilando cola-1710red.sh, SIN push ni subir. Falta: servidores 1.7.10/1.20.1/1.12.2 con la sección OCPROTO en esta mezcla. net-1710: diseño del protocolo 5 nativo en 245, esperar mi revisión. mem-1710: sección cerrada (244), sigue IntCache 1.6.4.
-- 26-12 19:45 SUBIDAS a la Xbox y verificadas por MD5: 1.7.10 d069e3e7, 1.6.4 6b08e77f, 1.5.2 07188ba7, 1.2.5 93c35548 (normal+exp, 480+720). Escuchador UDP 9999 abierto (pid 19444, xbox-spike/netlog.txt). Usuario probando. Revisión de net-1710 a medias: visto todo menos PreFlatteningAdapter/Mappings.
-- 26-12 19:37 1.7.10 d069e3e7 completa OK en xemu (247-mezcla) y terreno 0/1176 distintos: en el lanzador. subir-cola.sh sube 1.7.10+1.6.4+1.5.2+1.2.5 al responder la Xbox. En wt-1710-shader SIN commit: glintFade (cuadro blanco en agua a mediodia), sin compilar.
-- 26-12 19:30 TERRENO 1.7.10 de la mezcla (62e92cd6+optmenu+246): ver 242-datos/merge, cmp contra n3. d069e3e7 (con seccion de red) compilada 19:23 y push; cola-mezcla.sh la arranca en xemu (247-mezcla). Si va bien, copiar al lanzador y subir.
 
-## Chat anterior (28-12 10:26): últimos pedidos del usuario
+## Chat anterior (28-12 17:17): últimos pedidos del usuario
 - hola continuando con lo anterio no leas loos chat viejos buegan, necesito esto y un .rar o .zip con los que ya tengo para subirlos a github con los archivos necesarios de todo loo que se usa para compialr es que voy a fo
 - el rar oo zip debe llevar loos .pak de trodsa las cetriosnes que tenemos icones eect
 - no la borres prnese que no estaba el rar subido pero si quiero la 123 ootra vezs no la borres y sibe y de paso anlzia que ramas ya no se unas y borralas o algo
@@ -54,30 +54,30 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 Los archivos de la 1.7.10 son de Mojang, así que tampoco los subo al repo público. Pero quizá no haga falta: compruebo si se pueden rehacer idénticos con lo que ya tienes en GitHub más el jar oficial.
 
 ## Encargos recientes (agy)
-- 244-INFORME-1710-ram-secciones.md: informe entregado (¿revisado por Claude?)
-- 245-INFORME-1710-online.md: informe entregado (¿revisado por Claude?)
-- 247-INFORME-164-memoria.md: informe entregado (¿revisado por Claude?)
-- 250-INFORME-164-generacion.md: informe entregado (¿revisado por Claude?)
+- 255-INFORME-render-oldgencraft.md: informe entregado (¿revisado por Claude?)
+- 257-INFORME-lanzador.md: informe entregado (¿revisado por Claude?)
+- 258-INFORME-sodium-nvidium.md: informe entregado (¿revisado por Claude?)
+- 259-INFORME-portal-congela.md: informe entregado (¿revisado por Claude?)
 
-## Tareas abiertas más recientes (146 abiertas; detalle en buzon-xbox/estado/)
-- [en_marcha] 1.5.2: 1.5.2 y 1.2.5: liberar memoria de la generación sin cambiar el terreno
-- [en_marcha] 1.7.10: 1.7.10: protocolo propio (5), portado del Java
-- [en_marcha] todas: Caída si el servidor te echa con un cofre abierto
-- [en_marcha] 1.7.10: 1.7.10: protocolo propio (como las otras versiones) y traductores
-- [en_marcha] todas: Cofre doble entre dos chunks: que se vea entero y no cierre el juego
-- [en_marcha] 1.6.4: 1.6.4: cierre al crear la biblioteca de una fortaleza
-- [en_marcha] 1.6.4: Mundo más rápido, como en la 1.7.10, en las demás versiones
-- [por_probar] 1.7.10: 1.7.10: rayos y destello del sol (Shaders)
-- [en_marcha] 1.7.10: Chat mal formado cuelga la red
-- [por_probar] 1.7.10: 1.7.10: barco moderno de la 1.6.4 (dos asientos, remos)
-- [falta] 1.7.10: Servidores 1.8 a 1.12.1: cosas que no se muestran
-- [fallo] 1.7.10: 1.7.10: decoración distinta a Java en algunos chunks (altura 0)
+## Tareas abiertas más recientes (153 abiertas; detalle en buzon-xbox/estado/)
+- [falta] 1.2.5: 1.2.5: menos memoria en servidores
+- [en_marcha] 1.2.5: 1.2.5: cinco arreglos que ya tenían las otras
+- [en_marcha] ambas: End: el dragón sin tirones y el cielo sin cuñas oscuras
+- [en_marcha] 1.7.10: 1.7.10: brillo del sol del shader sin borde recto
+- [por_probar] todas: Música: una de cada 13 canciones era silencio
+- [por_probar] 1.5.2: Server 1.12.2: abrir tolvas, mesa de encantar, soporte de pociones, faro y yunque (1.5.2)
+- [por_probar] PS2: PS2: fondo del menú con las panorámicas de Wii U (castillo y templos)
+- [por_probar] PS2: PS2: skins descargadas no se usan ni se guardan (van a la memory card)
+- [por_probar] PS2: PS2: Multijugador se congela al refrescar con un server apagado
+- [por_probar] PS2: PS2: con Bloques 26.3 parpadea/desaparece el pasto del mundo
+- [por_probar] PS2: PS2: login con cuenta Microsoft y cifrado 1.12.2 (servers premium)
+- [por_probar] 1.5.2: PS2 consola real: se cuelga al volver del menu de pausa (un jugador)
 
 ## Entorno ahora
-- BUILD.lock: PUESTO (mem-1710: run 250 10:29)
+- BUILD.lock: libre
 - USB PS2: no conectada
 - Escuchador log UDP 9999: abierto
-- Buzón, lo último tocado: BUILD.lock (28-12 10:29), 245-pruebas (28-12 10:28), AHORA.md (28-12 10:28), 245-datos (28-12 10:26), ESTADO-OPTICRAFT.html (28-12 10:26), estado (28-12 10:26)
+- Buzón, lo último tocado: ESTADO-OPTICRAFT.html (28-12 17:18), estado (28-12 17:18), AHORA.md (28-12 17:18), 260-capturas (28-12 17:18), 260-AUDITORIA-arreglos-perdidos-28-12.md (28-12 17:03), 260-fix1710.patch (28-12 17:01)
 
 ## Ramas y árboles
 - PS2 1.5.2 (port152-ps2) `wt-152-ps2` rama `port152-erluza-0612`, 2 ficheros SIN COMMIT
@@ -89,9 +89,9 @@ Los archivos de la 1.7.10 son de Mojang, así que tampoco los subo al repo públ
     3e7fcd6c 04-12 10:31 Server list: store the latency of the old 0xFE ping (signal bars for 1.2.5-1.5.2 servers)
     eccd52fd 03-12 11:51 Create world: don't reopen the name keyboard when coming back from Game Options
 - Xbox 1.2.5 (opti30-erluza) `wt-opti30` rama `opti30-erluza`
-    76a0958c 27-12 00:11 Script to build the 1.2.5 base data from the official jar and launcher sounds
-    00be8977 26-12 23:59 Docs: where the 1.2.5 base data comes from, and the reference projects
-    4f852c4e 26-12 23:53 Docs: step by step data and build guide for 1.2.5, 1.5.2, 1.6.4 and 1.7.10
+    3808cf25 28-12 17:11 Xbox: End sky cube inside the far plane
+    aeff2169 28-12 17:11 Xbox 1.2.5: bring over five fixes of 1.5.2
+    23406328 28-12 16:49 Xbox music: skip songs that are not Vorbis (one in 13 was silence)
 - ELF de prueba USB `wt-ps2-usb` rama `HEAD`, 16 ficheros SIN COMMIT
     87374100 03-12 15:04 ps2: enable Modrinth texture pack downloader and skin HTTPS TLS cleanup
     a76749ad 03-12 14:59 net: share ConsoleHttp across Xbox/PS2 and enable PS2 DNS + HTTPS

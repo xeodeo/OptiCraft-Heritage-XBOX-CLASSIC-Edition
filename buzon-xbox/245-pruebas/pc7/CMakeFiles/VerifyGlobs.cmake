@@ -11,7 +11,9 @@ set(OLD_GLOB
   "C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-datos/pc/p_grabar.cpp"
   "C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-datos/pc/p_igual17.cpp"
   "C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-datos/pc/p_java17.cpp"
+  "C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-datos/pc/p_logro.cpp"
   "C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-datos/pc/p_perfil17.cpp"
+  "C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-datos/pc/p_poll.cpp"
   "C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/245-datos/pc/p_red17.cpp"
   )
 if(NOT "${NEW_GLOB}" STREQUAL "${OLD_GLOB}")

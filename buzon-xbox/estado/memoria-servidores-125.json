@@ -1,0 +1,9 @@
+{
+ "version": "1.2.5",
+ "estado": "falta",
+ "area": "Rendimiento",
+ "nombre": "1.2.5: menos memoria en servidores",
+ "nota": "Comprimir los trozos lejanos como en las otras versiones. Después de la release.",
+ "ref": "260",
+ "orden": 5
+}

@@ -1,0 +1,4 @@
+Build: ensayo
+  1.6.4: 194 MB
+  1.7.10: 186 MB
+Subir: 56 archivos + manifest.txt, 349 MB -> C:\Users\xeodeo\AppData\Local\Temp\tmp.mvrakOv4ID\sal\subir

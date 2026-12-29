@@ -4,6 +4,6 @@
  "nombre": "1.7.10: protocolo propio (5), portado del Java",
  "ref": "245",
  "orden": 1,
- "nota": "Pasos 1 a 7 de 9 hechos y revisados (9e19faef). En marcha el 8: encenderlo y probarlo en los 8 servidores. Todavía no está en la consola.",
- "estado": "en_marcha"
+ "nota": "Va en la versión de la release; la que está ahora en la Xbox todavía no lo trae. Probar: entrar a un servidor 1.7.10 y jugar un rato.",
+ "estado": "por_probar"
 }

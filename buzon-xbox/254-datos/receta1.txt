@@ -1,0 +1,98 @@
+ogg oficiales 5204 de 1165 270
+pcm 5013
+===== 1.2.5
+   copia 842 41.24
+   RESTO 451 13.03
+   imagen igual 2 0.0
+      assets/legacy/tutorial 10 11.43 ['r.-1.-1.mca', 'level.dat', 'r.0.-1.mca', 'r.-1.0.mca', 'r.-1.-1.mca', 'r.-1.0.mca', 'r.0.0.mca']
+      assets/legacy 12 0.64 ['panorama.png', 'pointer_panel.png', 'tick.png', '1200 casillas]', '1200 casillas]', 'scroll_down.png', '66 casillas]']
+      assets/skins/packs 352 0.43 ['2 casillas]', '8 casillas]', '8 casillas]', '2 casillas]', '6 casillas]', '8 casillas]', '6 casillas]']
+      assets/skins 62 0.2 ['6 casillas]', '8 casillas]', '10 casillas]', '2 casillas]', '8 casillas]', '8 casillas]', '2 casillas]']
+      resources/newmusic 1 0.16 ['falorito.ogg']
+      assets/font 1 0.06 ['glyph_sizes.bin']
+      resources/legacy 5 0.04 ['back.ogg', 'focus.ogg', 'scroll.ogg', 'test.wav', 'ui_fail.ogg']
+      resources/pe 1 0.03 ['humble.png']
+      assets/gui 3 0.03 ['9 casillas]', '5 casillas]', '172 casillas]']
+      assets 3 0.01 ['67 casillas]', 'template.natural.properties', '4 casillas]']
+      assets/title 1 0.01 ['splashes.txt']
+===== 1.5.2
+   copia 995 41.67
+   sonido decodificado 970 84.95
+   RESTO 484 16.82
+   imagen igual 4 0.01
+   lineas idioma 70980 
+   lineas idioma nuestras 0 
+   idioma 58 3.12
+   armada con casillas 2 0.13
+      assets/legacy/tutorial 10 11.43 ['r.-1.-1.mca', 'level.dat', 'r.0.-1.mca', 'r.-1.0.mca', 'r.-1.-1.mca', 'r.-1.0.mca', 'r.0.0.mca']
+      assets/legacy 19 3.41 ['panorama.png', 'pointer_panel.png', 'title-xbox.png', 'title-edition.png', 'tick.png', '1200 casillas]', '1200 casillas]']
+      resources/sound3/mob 11 0.68 ['death2.ogg', 'death3.ogg', 'idle2.ogg', 'death1.ogg', 'hurt3.ogg', 'idle4.ogg', 'idle1.ogg']
+      assets/skins/packs 352 0.43 ['2 casillas]', '8 casillas]', '8 casillas]', '2 casillas]', '6 casillas]', '8 casillas]', '6 casillas]']
+      assets/skins 62 0.2 ['6 casillas]', '8 casillas]', '10 casillas]', '2 casillas]', '8 casillas]', '8 casillas]', '2 casillas]']
+      resources/legacy 5 0.17 ['back.ogg', 'focus.ogg', 'scroll.ogg', 'test.wav', 'ui_fail.ogg']
+      resources/sound3/damage 4 0.17 ['thorns4.ogg', 'thorns2.ogg', 'thorns1.ogg', 'thorns3.ogg']
+      resources/newmusic 1 0.16 ['falorito.ogg']
+      assets/font 1 0.06 ['glyph_sizes.bin']
+      assets/gui 4 0.04 ['69 casillas]', '9 casillas]', '5 casillas]', '212 casillas]']
+      resources/pe 1 0.03 ['humble.png']
+      assets/gui/newmainmenu 9 0.02 ['tab_selected.png', 'player_card.png', 'button_exit.png', 'tabbar.png', 'player_card_focus.png', '4 casillas]', 'button_play.png']
+      assets 3 0.01 ['67 casillas]', 'template.natural.properties', '4 casillas]']
+      assets/title 1 0.01 ['splashes.txt']
+      assets/lang 1 0.0 ['languages.txt']
+===== 1.6.4
+   copia 1072 42.32
+   sonido decodificado 970 84.95
+   RESTO 484 16.83
+   imagen igual 4 0.01
+   lineas idioma 77120 
+   lineas idioma nuestras 0 
+   idioma 58 3.46
+   armada con casillas 3 0.14
+      assets/legacy/tutorial 10 11.43 ['r.-1.-1.mca', 'level.dat', 'r.0.-1.mca', 'r.-1.0.mca', 'r.-1.-1.mca', 'r.-1.0.mca', 'r.0.0.mca']
+      assets/legacy 19 3.41 ['panorama.png', 'pointer_panel.png', 'title-xbox.png', 'title-edition.png', 'tick.png', '1200 casillas]', '1200 casillas]']
+      resources/sound3/mob 11 0.68 ['death2.ogg', 'death3.ogg', 'idle2.ogg', 'death1.ogg', 'hurt3.ogg', 'idle4.ogg', 'idle1.ogg']
+      assets/skins/packs 352 0.43 ['2 casillas]', '8 casillas]', '8 casillas]', '2 casillas]', '6 casillas]', '8 casillas]', '6 casillas]']
+      assets/skins 62 0.2 ['6 casillas]', '8 casillas]', '10 casillas]', '2 casillas]', '8 casillas]', '8 casillas]', '2 casillas]']
+      resources/legacy 5 0.17 ['back.ogg', 'focus.ogg', 'scroll.ogg', 'test.wav', 'ui_fail.ogg']
+      resources/sound3/damage 4 0.17 ['thorns4.ogg', 'thorns2.ogg', 'thorns1.ogg', 'thorns3.ogg']
+      resources/newmusic 1 0.16 ['falorito.ogg']
+      assets/font 1 0.06 ['glyph_sizes.bin']
+      assets/gui 4 0.05 ['72 casillas]', '9 casillas]', '5 casillas]', '212 casillas]']
+      resources/pe 1 0.03 ['humble.png']
+      assets/gui/newmainmenu 9 0.02 ['tab_selected.png', 'player_card.png', 'button_exit.png', 'tabbar.png', 'player_card_focus.png', '4 casillas]', 'button_play.png']
+      assets 3 0.01 ['67 casillas]', 'template.natural.properties', '4 casillas]']
+      assets/title 1 0.01 ['splashes.txt']
+      assets/lang 1 0.0 ['languages.txt']
+===== 1.7.10
+   copia 1015 41.81
+   sonido decodificado 1028 88.94
+   RESTO 484 16.83
+   imagen igual 4 0.01
+   lineas idioma 94649 
+   lineas idioma nuestras 0 
+   idioma 58 4.46
+   armada con casillas 3 0.16
+      assets/legacy/tutorial 10 11.43 ['r.-1.-1.mca', 'level.dat', 'r.0.-1.mca', 'r.-1.0.mca', 'r.-1.-1.mca', 'r.-1.0.mca', 'r.0.0.mca']
+      assets/legacy 19 3.41 ['panorama.png', 'pointer_panel.png', 'title-xbox.png', 'title-edition.png', 'tick.png', '1200 casillas]', '1200 casillas]']
+      resources/sound3/mob 11 0.68 ['death2.ogg', 'death3.ogg', 'idle2.ogg', 'death1.ogg', 'hurt3.ogg', 'idle4.ogg', 'idle1.ogg']
+      assets/skins/packs 352 0.43 ['2 casillas]', '8 casillas]', '8 casillas]', '2 casillas]', '6 casillas]', '8 casillas]', '6 casillas]']
+      assets/skins 62 0.2 ['6 casillas]', '8 casillas]', '10 casillas]', '2 casillas]', '8 casillas]', '8 casillas]', '2 casillas]']
+      resources/legacy 5 0.17 ['back.ogg', 'focus.ogg', 'scroll.ogg', 'test.wav', 'ui_fail.ogg']
+      resources/sound3/damage 4 0.17 ['thorns4.ogg', 'thorns2.ogg', 'thorns1.ogg', 'thorns3.ogg']
+      resources/newmusic 1 0.16 ['falorito.ogg']
+      assets/font 1 0.06 ['glyph_sizes.bin']
+      assets/gui 4 0.05 ['72 casillas]', '9 casillas]', '5 casillas]', '212 casillas]']
+      resources/pe 1 0.03 ['humble.png']
+      assets/gui/newmainmenu 9 0.02 ['tab_selected.png', 'player_card.png', 'button_exit.png', 'tabbar.png', 'player_card_focus.png', '4 casillas]', 'button_play.png']
+      assets 3 0.01 ['67 casillas]', 'template.natural.properties', '4 casillas]']
+      assets/title 1 0.01 ['splashes.txt']
+      assets/lang 1 0.0 ['languages.txt']
+===== NF
+   RESTO 22 0.08
+   armada con casillas 3 0.13
+   imagen igual 8 0.02
+      assets 4 0.05 ['97 casillas]', 'newfeatures_blocks.txt', 'newfeatures_items.txt', '89 casillas]']
+      assets/signs 12 0.02 ['16 casillas]', '16 casillas]', '16 casillas]', '16 casillas]', '16 casillas]', '16 casillas]', '16 casillas]']
+      assets/armor 4 0.0 ['18 casillas]', '18 casillas]', '7 casillas]', '7 casillas]']
+      assets/gui 1 0.0 ['205 casillas]']
+      assets/entity 1 0.0 ['7 casillas]']

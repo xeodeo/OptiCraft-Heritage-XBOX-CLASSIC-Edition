@@ -1,0 +1,73 @@
+   12.9 boot step=0 root=T:\wifi-prueba\ total=65536 KB
+   12.9 state=0 file=0/0 bytes=0/0 speed=0 free=55888 KB min=55888 KB []
+   13.0 SRV manifest.txt from=0 send=1205 full
+   13.0 SRV manifest.txt sent 1205 in 0.0 s
+   13.1 check=2 build=[uno]
+   13.1 done 0 check
+   15.0 fill ok=1
+   15.8 fill ok=1
+   15.8 free 5 MB
+   15.8 done 1 fill 5
+   15.8 state=0 file=0/0 bytes=0/0 speed=0 free=56144 KB min=55888 KB []
+   15.8 done 2 pick 1.7.10
+   15.8 done 3 press Y
+   15.8 SRV manifest.txt from=0 send=1205 full
+   15.8 SRV manifest.txt sent 1205 in 0.0 s
+   17.1 END state=3 bytes=0/7405363 [Not enough space: this needs 16 MB and the disk has 5 MB free. Nothing was downloaded.]
+   17.1 SPACE cluster=16384 need=15520 KB
+   17.1 done 4 end
+   17.1 done 5 press B
+   18.3 done 6 cluster 65536
+   18.3 done 7 press Y
+   18.4 SRV manifest.txt from=0 send=1205 full
+   18.4 SRV manifest.txt sent 1205 in 0.0 s
+   19.8 END state=3 bytes=0/7405363 [Not enough space: this needs 16 MB and the disk has 5 MB free. Nothing was downloaded.]
+   19.8 SPACE cluster=65536 need=15744 KB
+   19.8 done 8 end
+   19.8 done 9 press B
+   20.1 state=0 file=0/9 bytes=0/7405363 speed=0 free=56144 KB min=55888 KB [Not enough space: this needs 16 MB and the disk has 5 MB free. Nothing was downloaded.]
+   21.1 done 10 cluster 0
+   22.5 free 4523 MB
+   22.5 done 11 fill -1
+   22.5 state=0 file=0/9 bytes=0/7405363 speed=0 free=56144 KB min=55888 KB [Not enough space: this needs 16 MB and the disk has 5 MB free. Nothing was downloaded.]
+   33.4 boot step=13 root=D:\ total=65536 KB
+   33.4 state=0 file=0/0 bytes=0/0 speed=0 free=55896 KB min=55896 KB []
+   33.5 SRV manifest.txt from=0 send=1205 full
+   33.5 SRV manifest.txt sent 1205 in 0.0 s
+   34.0 check=2 build=[uno]
+   34.0 done 13 check
+   34.0 done 14 pick 1.7.10
+   34.1 done 15 press Y
+   34.1 SRV manifest.txt from=0 send=1205 full
+   34.1 SRV manifest.txt sent 1205 in 0.0 s
+   34.1 SRV 1.7.10__OptiCraft.xbe.74065d6e from=0 send=100000 full
+   34.1 SRV 1.7.10__OptiCraft.xbe.74065d6e sent 100000 in 0.0 s
+   34.2 SRV 1.7.10__OptiCraft_720p.xbe.7dd0b11a from=0 send=100000 full
+   34.2 SRV 1.7.10__OptiCraft_720p.xbe.7dd0b11a sent 100000 in 0.0 s
+   34.2 SRV 1.7.10__OptiCraft_exp.xbe.ebcabdf8 from=0 send=100000 full
+   34.2 SRV 1.7.10__OptiCraft_exp.xbe.ebcabdf8 sent 100000 in 0.0 s
+   34.2 SRV 1.7.10__OptiCraft_exp_720p.xbe.df742029 from=0 send=100000 full
+   34.2 SRV 1.7.10__OptiCraft_exp_720p.xbe.df742029 sent 100000 in 0.0 s
+   34.2 SRV 1.7.10__assets.pak.1439f89f from=0 send=6291456 full
+   34.2 SRV 1.7.10__assets.pak.1439f89f sent 6291456 in 0.0 s
+   34.9 state=1 file=5/8 bytes=986030/6770483 speed=0 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   35.9 state=1 file=5/8 bytes=1547630/6770483 speed=0 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   36.9 state=1 file=5/8 bytes=2109230/6770483 speed=785747 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   38.0 state=1 file=5/8 bytes=2670830/6770483 speed=785747 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   39.0 state=1 file=5/8 bytes=3232430/6770483 speed=559920 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   40.0 state=1 file=5/8 bytes=3794030/6770483 speed=559920 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   41.1 state=1 file=5/8 bytes=4355630/6770483 speed=559362 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   42.1 state=1 file=5/8 bytes=4917230/6770483 speed=559362 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   43.1 state=1 file=5/8 bytes=5478830/6770483 speed=559362 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   44.2 state=1 file=5/8 bytes=6040430/6770483 speed=559362 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   45.2 state=1 file=5/8 bytes=6602030/6770483 speed=559084 free=55804 KB min=55804 KB [Downloading 1.7.10\assets.pak (5 of 8)]
+   45.4 SRV 1.7.10__version.txt.d789b62f from=0 send=27 full
+   45.4 SRV 1.7.10__version.txt.d789b62f sent 27 in 0.0 s
+   45.4 SRV 1.7.10__texturepacks__Legacy_Console.pak.02491384 from=0 send=70000 full
+   45.4 SRV 1.7.10__texturepacks__Legacy_Console.pak.02491384 sent 70000 in 0.0 s
+   45.5 SRV 1.7.10__data__resources__proto__a.ocproto.6bee1946 from=0 send=9000 full
+   45.5 SRV 1.7.10__data__resources__proto__a.ocproto.6bee1946 sent 9000 in 0.0 s
+   45.5 END state=2 bytes=6770483/6770483 [Done: 1.7.10 is ready (8 files).]
+   45.5 SPACE cluster=16384 need=14896 KB
+   45.5 done 16 end
+   45.5 MARK fin
