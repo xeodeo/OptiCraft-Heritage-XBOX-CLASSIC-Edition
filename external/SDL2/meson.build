@@ -38,6 +38,9 @@ if host_machine.system() == 'linux'
   deps += dependency('xrandr', required: false)
   deps += dependency('xfixes', required: false)
   deps += dependency('xkbcommon', required: false)
+  deps += dependency('libpulse-simple', required: false)
+  deps += dependency('libpulse', required: false)
+  deps += dependency('alsa', required: false)
 elif host_machine.system() == 'windows'
   foreach lib : ['user32','gdi32','winmm','imm32','ole32','oleaut32','version','uuid','advapi32','setupapi','shell32','dinput8']
     deps += cc_sdl.find_library(lib, required: false)
