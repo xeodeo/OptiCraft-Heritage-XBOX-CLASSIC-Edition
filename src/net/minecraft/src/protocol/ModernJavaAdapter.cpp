@@ -1,4 +1,5 @@
 #include "protocol/ModernJavaAdapter.h"
+#include "protocol/ModernWireFixes.h"
 
 #include "EncryptionAdapter_189.h"
 #include "MicrosoftAccount.h"
@@ -742,6 +743,18 @@ bool ModernJavaAdapter::readWireSlot(ByteCursor &c, int32_t &itemIdOut, int8_t &
 	return c.ok && skipJavaNbtRoot(c, true);
 }
 
+// The .ocproto tables fold every spawn egg into the pig egg and name some items by their block:
+// ModernWireFixes.h puts the right one back (creative eggs were all bats on 1.14.4, user 29-12).
+static OcProtoItem withWireFix(int proto, int32_t wireId, OcProtoItem it)
+{
+	if (const protocol::wirefix::ModernWireFix *r = protocol::wirefix::nativeFor(proto, wireId, it.id))
+	{
+		it.id = r->nativeId;
+		it.damage = r->damage;
+	}
+	return it;
+}
+
 void ModernJavaAdapter::emitNativeSlot(int32_t wireItemId, int8_t count, int16_t damage,
                                        ByteWriter &out) const
 {
@@ -750,7 +763,7 @@ void ModernJavaAdapter::emitNativeSlot(int32_t wireItemId, int8_t count, int16_t
 		out.i16(-1);
 		return;
 	}
-	OcProtoItem mapped = table_.mapItem(wireItemId);
+	OcProtoItem mapped = withWireFix(targetProto_, wireItemId, table_.mapItem(wireItemId));
 	if (!nativeItemExistsSafe(mapped.id))
 		mapped = {1, 0};
 	out.i16(mapped.id);
@@ -790,7 +803,9 @@ bool ModernJavaAdapter::writeNativeSlotToWire(ByteCursor &c, ByteWriter &out) co
 	// id 1 (stone) and ids < 256 went out raw (a native block id is not a 1.13+ registry id): a
 	// creative drop of apples landed on a 1.20.1 server as 3 stone (17-12), and every creative
 	// set-slot was replaced by the server's echo with the wrong item.
-	int32_t wireId = table_.findWireItem(nid, dmg);
+	int32_t wireId = protocol::wirefix::wireFor(targetProto_, nid, dmg);
+	if (wireId < 0)
+		wireId = table_.findWireItem(nid, dmg);
 	if (wireId < 0)
 		wireId = (nid < 256) ? static_cast<int32_t>(nid) : 1;
 	if (targetProto_ >= 766)
