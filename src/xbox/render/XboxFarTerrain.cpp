@@ -303,10 +303,11 @@ namespace
 			u1 = u0 + 15.99f / 256.0f;
 			v1 = v0 + 15.99f / 256.0f;
 		}
-		void useTop(const Surface &s)
+		// shade: 1 for a top, 0.5 for the underside, as RenderBlocks.
+		void useTop(const Surface &s, float shade = 1.0f)
 		{
 			tile(s.topTexture);
-			t.setColorOpaque_F(s.red, s.green, s.blue);
+			t.setColorOpaque_F(s.red * shade, s.green * shade, s.blue * shade);
 		}
 		// The shade of each block face, as RenderBlocks.
 		void useSide(const Surface &s, int_t side)
@@ -322,6 +323,14 @@ namespace
 			t.addVertexWithUV(x1, y, z0, u1, v0);
 			t.addVertexWithUV(x0, y, z0, u0, v0);
 			t.addVertexWithUV(x0, y, z1, u0, v1);
+			++quads;
+		}
+		void bottom(float x0, float z0, float x1, float z1, float y)
+		{
+			t.addVertexWithUV(x0, y, z1, u0, v1);
+			t.addVertexWithUV(x0, y, z0, u0, v0);
+			t.addVertexWithUV(x1, y, z0, u1, v0);
+			t.addVertexWithUV(x1, y, z1, u1, v1);
 			++quads;
 		}
 		// side: 2 = -z, 3 = +z, 4 = -x, 5 = +x, the block face numbers.
@@ -477,6 +486,21 @@ namespace
 					out.useTop(surface);
 					out.top(first * size, z * size, (x + 1) * size, (z + 1) * size, surface.top - base);
 				}
+			// Seen from below on a hillside, a box without it let the sky through.
+			if (leaves)
+				for (int_t z = 0; z < n; ++z)
+					for (int_t x = 0; x < n; ++x)
+					{
+						const Cell &cell = cells[z][x];
+						if (cell.leaves.top < 0.0f)
+							continue;
+						const int_t first = x;
+						if (x + 1 < n && cells[z][x + 1].leaves.top >= 0.0f && cells[z][x + 1].leavesBottom == cell.leavesBottom &&
+						    sameLook(cell.leaves, cells[z][x + 1].leaves))
+							++x;
+						out.useTop(cell.leaves, 0.5f);
+						out.bottom(first * size, z * size, (x + 1) * size, (z + 1) * size, cell.leavesBottom - base);
+					}
 			for (int_t side = 2; side < 6; ++side)
 				for (int_t row = 0; row < n; ++row)
 					for (int_t i = 0; i < n; ++i)
