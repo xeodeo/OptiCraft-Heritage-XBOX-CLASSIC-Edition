@@ -2166,7 +2166,9 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 			break;
 		}
 		ByteWriter w; w.varint(targetEid); w.varint(act == 1 ? 1 : 0);
-		if (targetProto_ >= 735 && act == 0) w.varint(0);
+		// The hand follows "interact" since 1.9, not since 1.16: a 1.14.4 server kicked us with
+		// "readerIndex(3) + length(1) exceeds writerIndex(3)" on opening a chest minecart.
+		if (act == 0) w.varint(0);
 		if (targetProto_ >= 755) w.u8(0); // sneaking boolean
 		(void)writeNettyFrame(os, thresh, tbl.sbInteract, w.buf.data(), w.buf.size());
 		break;
@@ -2193,7 +2195,11 @@ void ModernJavaAdapter::writePlay(uint8_t nativeId, const uint8_t *payload, std:
 	{
 		const int32_t st = c.u8();
 		const int32_t x = c.i32(), y = c.u8(), z = c.i32(), face = c.u8();
-		ByteWriter w; w.varint(st); w.position114(x, y, z); w.u8(static_cast<uint8_t>(face));
+		ByteWriter w; w.varint(st);
+		// 1.13 still packs block positions as x,y,z; 1.14 moved y to the low bits.
+		if (targetProto_ >= 477) w.position114(x, y, z);
+		else w.position18(x, y, z);
+		w.u8(static_cast<uint8_t>(face));
 		if (targetProto_ >= 759) w.varint(0); // sequence
 		(void)writeNettyFrame(os, thresh, tbl.sbPlayerAction, w.buf.data(), w.buf.size());
 		break;
