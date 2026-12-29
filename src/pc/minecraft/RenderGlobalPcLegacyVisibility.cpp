@@ -161,7 +161,19 @@ void RenderGlobal::updatePcLegacySectionVisibility(EntityLivingBase *viewer)
         if (renderer == nullptr)
             continue;
 
-        const std::uint8_t exits = renderer->pcLegacyVisibleFacesFrom(entryFace);
+        std::uint8_t exits = renderer->pcLegacyVisibleFacesFrom(entryFace);
+        // A straight line of sight never comes back: on each axis it only moves away from the
+        // camera's section. Without this the flood went over the hills and back down behind them,
+        // so 99 % of a surface scene counted as visible (buzon 255). Still independent of the view
+        // direction, so the cached answer above stays valid.
+        const int_t awayX = JavaArithmetic::intShr(renderer->posX, 4) - cameraSectionX;
+        const int_t awayY = JavaArithmetic::intShr(renderer->posY, 4) - cameraSectionY;
+        const int_t awayZ = JavaArithmetic::intShr(renderer->posZ, 4) - cameraSectionZ;
+        for (int face = 0; face < kFaceCount; ++face)
+        {
+            if (awayX * kOffsetX[face] < 0 || awayY * kOffsetY[face] < 0 || awayZ * kOffsetZ[face] < 0)
+                exits &= static_cast<std::uint8_t>(~(1u << face));
+        }
         for (int exitFace = 0; exitFace < kFaceCount; ++exitFace)
         {
             if ((exits & (1u << exitFace)) == 0)
