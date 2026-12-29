@@ -355,8 +355,12 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
         return false;
     }
 
-    const bool centralSectionEmpty = !pcLegacyBuildActive &&
-        pcLegacyCentralSectionIsEmpty(worldObj, x0, y0, z0);
+    // Also asked while the build is active. An air section starts without its
+    // neighbour columns; when that first step used up its time, the next one
+    // wanted them after all, and at the edge of the loaded area they never come.
+    // Such a build stayed active for good, and as there is one staging buffer it
+    // stopped every other section from being built (buzon 263).
+    const bool centralSectionEmpty = pcLegacyCentralSectionIsEmpty(worldObj, x0, y0, z0);
 
     const int_t ccx0 = JavaArithmetic::intShr(x0 - 1, 4);
     const int_t ccx1 = JavaArithmetic::intShr(x1 + 1, 4);
@@ -403,11 +407,23 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
             if (neighbor != nullptr && !neighbor->isEmptyChunk())
                 pcLegacyStepDidWork = true;
             if (requestedDependencies >= PC_LEGACY_RENDERER_DEPENDENCY_REQUESTS_PER_STEP)
+            {
+                const bool didWork = pcLegacyStepDidWork;
+                pcLegacyResetBuildState();
+                pcLegacyStepDidWork = didWork;
                 return false;
+            }
         }
     }
     if (requestedDependencies > 0)
+    {
+        // A block placed in that air section meanwhile: start over once the
+        // neighbours are there instead of holding the staging buffer.
+        const bool didWork = pcLegacyStepDidWork;
+        pcLegacyResetBuildState();
+        pcLegacyStepDidWork = didWork;
         return false;
+    }
 
     if (!pcLegacyBuildActive)
     {
