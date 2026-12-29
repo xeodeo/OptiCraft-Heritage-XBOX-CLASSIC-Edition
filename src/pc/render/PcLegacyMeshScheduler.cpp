@@ -43,6 +43,7 @@ namespace
     static long s_skipFar = 0;
     static long s_skipOffFrustum = 0;
     static long s_skipPopulate = 0;
+    static long s_skipHidden = 0;
     // True when the last section published was a rebuild of one already on screen.
     // Nearest-first alone starved the rest: next to flowing lava a few close
     // sections are dirtied faster than they are rebuilt, so a Nether fortress kept
@@ -174,14 +175,15 @@ void pcLegacyTakeMeshSchedulerStats(long *calls, long *pending, long *steps, lon
     s_hotCount = 0;
 }
 
-void pcLegacyTakeMeshSkipStats(long out[5])
+void pcLegacyTakeMeshSkipStats(long out[6])
 {
     out[0] = s_skipClean;
     out[1] = s_skipFrustum;
     out[2] = s_skipFar;
     out[3] = s_skipOffFrustum;
     out[4] = s_skipPopulate;
-    s_skipClean = s_skipFrustum = s_skipFar = s_skipOffFrustum = s_skipPopulate = 0;
+    out[5] = s_skipHidden;
+    s_skipClean = s_skipFrustum = s_skipFar = s_skipOffFrustum = s_skipPopulate = s_skipHidden = 0;
 }
 
 void pcLegacyRunMeshScheduler(
@@ -189,6 +191,7 @@ void pcLegacyRunMeshScheduler(
     EntityLivingBase *viewer,
     bool frustumOnly,
     int_t requestedUpdateLimit,
+    bool skipHidden,
     float maxBuildDistanceSq,
     float offFrustumMaxDistanceSq)
 {
@@ -215,6 +218,18 @@ void pcLegacyRunMeshScheduler(
         if (frustumOnly && !inFrustum && !active)
         {
             ++s_skipFrustum;
+            continue;
+        }
+
+        // ArchaicFix 0.6.2 rebuildChunks: a section the flood did not reach is not
+        // built until it can be seen. Caves under a surface scene were meshed for
+        // nothing, time and memory both. A section never built counts as open, so
+        // the flood still walks through it and digging into it queues it at once.
+        // Next to the player they are built anyway: opening a wall must not pop.
+        if (skipHidden && !active && !candidate->pcLegacyCpuVisible && viewer != nullptr &&
+            candidate->distanceToEntitySquared(viewer) > 24.0f * 24.0f)
+        {
+            ++s_skipHidden;
             continue;
         }
 

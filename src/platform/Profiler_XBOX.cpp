@@ -125,7 +125,7 @@ void xboxRenderTakeDrawStats(double* drawMs, long* vbDraws, long* upDraws, long*
 void xboxRenderTakeListStats(double* transformMs, double* listMs, double* stageMs, long* listCalls);
 void xboxRenderTakeUploadStats(double* lockMs, double* swizzleMs, long* uploads, long* partialUploads);
 void pcLegacyTakeMeshSchedulerStats(long *calls, long *pending, long *steps, long *published, long *stepUs);
-void pcLegacyTakeMeshSkipStats(long out[5]);
+void pcLegacyTakeMeshSkipStats(long out[6]);
 void xboxTakeWorldDirtyStats();
 
 // Render parts outside the phase list, per frame (EntityRenderer.cpp):
@@ -272,13 +272,13 @@ void xboxProfileReport(unsigned int frames, unsigned long elapsedMs, double pres
         long calls = 0, pending = 0, steps = 0, published = 0, stepUs = 0;
         pcLegacyTakeMeshSchedulerStats(&calls, &pending, &steps, &published, &stepUs);
         const long c = calls > 0 ? calls : 1;
-        long skip[5];
+        long skip[6];
         pcLegacyTakeMeshSkipStats(skip);
-        // skip= per scheduler call: clean/frustum/far/offFrustum/populate. A queue
+        // skip= per scheduler call: clean/frustum/far/offFrustum/populate/hidden. A queue
         // that never drains shows up here as the gate that keeps holding it (220).
-        MC_LOG_INFO("xbox.mesh", "per frame: queue=%ld steps=%ld (%.2fms) | sections published in %.1fs: %ld | skip clean=%ld frustum=%ld far=%ld off=%ld pop=%ld\n",
+        MC_LOG_INFO("xbox.mesh", "per frame: queue=%ld steps=%ld (%.2fms) | sections published in %.1fs: %ld | skip clean=%ld frustum=%ld far=%ld off=%ld pop=%ld hidden=%ld\n",
                     pending / c, steps / static_cast<long>(frames), stepUs / 1000.0 / frames,
-                    elapsedMs / 1000.0, published, skip[0] / c, skip[1] / c, skip[2] / c, skip[3] / c, skip[4] / c);
+                    elapsedMs / 1000.0, published, skip[0] / c, skip[1] / c, skip[2] / c, skip[3] / c, skip[4] / c, skip[5] / c);
     }
     {
         double transformMs = 0.0, listMs = 0.0, stageMs = 0.0;

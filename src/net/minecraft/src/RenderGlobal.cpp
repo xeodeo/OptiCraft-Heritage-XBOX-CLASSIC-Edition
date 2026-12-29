@@ -1433,7 +1433,7 @@ int_t RenderGlobal::sortAndRender(EntityLivingBase *entityliving, int_t i, doubl
 	if (i == 0)
 	{
 		XBOX_TERRAIN_SLOT(0);
-		updatePcLegacySectionVisibility(entityliving);
+		updatePcLegacySectionVisibility(entityliving, d);
 	}
 #endif
 #if PLATFORM_PS2
@@ -2661,6 +2661,7 @@ XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving
 	{
 		const int_t totalRenderers = renderChunksWide * renderChunksTall * renderChunksDeep;
 		const int maxEvictions = XboxMeshMemoryPolicy::maxEvictionsPerFrame(level);
+		const bool skipHidden = !mc->isSplitScreenActive() && !XRayMode::active();
 
 		for (int evict = 0; evict < maxEvictions; ++evict)
 		{
@@ -2689,16 +2690,19 @@ XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving
 					continue;
 
 				const float distSq = renderer->distanceToEntitySquared(viewer);
+				// A section behind rock is as useless as one behind the player, and the
+				// scheduler does not build it again while it stays hidden.
+				const bool inView = renderer->isInFrustum && (!skipHidden || renderer->pcLegacyCpuVisible);
 				if (!XboxMeshMemoryPolicy::canEvictRenderer(
-						level, true, false, renderer->isInFrustum, distSq))
+						level, true, false, inView, distSq))
 					continue;
 
 				if (victim == nullptr ||
 					XboxMeshMemoryPolicy::isBetterEvictionVictim(
-						renderer->isInFrustum, distSq, victimInFrustum, victimDistSq))
+						inView, distSq, victimInFrustum, victimDistSq))
 				{
 					victim = renderer;
-					victimInFrustum = renderer->isInFrustum;
+					victimInFrustum = inView;
 					victimDistSq = distSq;
 				}
 			}
@@ -2942,7 +2946,9 @@ bool RenderGlobal::updateRenderers(EntityLivingBase *entityliving, bool flag)
 		worldRenderersToUpdate,
 		entityliving,
 		flag,
-		requestedUpdateLimit
+		requestedUpdateLimit,
+		// In split screen the flags are those of the other player's last frame.
+		PLATFORM_SECTION_VISIBILITY_CULL && !mc->isSplitScreenActive() && !XRayMode::active()
 #if PLATFORM_XBOX
 		, xboxMaxBuildDistSq
 		, xboxOffFrustumMaxDistSq

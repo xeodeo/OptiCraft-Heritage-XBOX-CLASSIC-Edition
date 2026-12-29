@@ -141,7 +141,7 @@ private:
 	bool isRendererUpdateMoving(EntityLivingBase *entityliving);
 	bool isRendererUpdateActing(EntityLivingBase *entityliving) const;
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
-	void updatePcLegacySectionVisibility(EntityLivingBase *viewer);
+	void updatePcLegacySectionVisibility(EntityLivingBase *viewer, double partialTicks);
 	int_t pcLegacyRendererIndexAtSection(int_t sectionX, int_t sectionY, int_t sectionZ) const;
 #endif
 #if PLATFORM_PS2

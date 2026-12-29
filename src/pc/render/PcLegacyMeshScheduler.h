@@ -16,6 +16,7 @@ void pcLegacyRunMeshScheduler(
     EntityLivingBase *viewer,
     bool frustumOnly,
     int_t requestedUpdateLimit,
+    bool skipHidden,
     float maxBuildDistanceSq = 0.0f,
     float offFrustumMaxDistanceSq = 0.0f);
 

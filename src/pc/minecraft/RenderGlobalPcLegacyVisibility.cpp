@@ -5,6 +5,7 @@
 #include "net/minecraft/src/RenderGlobal.h"
 
 #include "java/Arithmetic.h"
+#include "net/minecraft/src/ActiveRenderInfo.h"
 #include "net/minecraft/src/EntityLivingBase.h"
 #include "net/minecraft/src/MathHelper.h"
 #include "net/minecraft/src/WorldRenderer.h"
@@ -50,10 +51,11 @@ int_t RenderGlobal::pcLegacyRendererIndexAtSection(int_t sectionX, int_t section
     return index;
 }
 
-void RenderGlobal::updatePcLegacySectionVisibility(EntityLivingBase *viewer)
+void RenderGlobal::updatePcLegacySectionVisibility(EntityLivingBase *viewer, double partialTicks)
 {
 #if !PC_LEGACY_CPU_SECTION_OCCLUSION
     (void)viewer;
+    (void)partialTicks;
     return;
 #else
     if (worldRenderers == nullptr)
@@ -74,9 +76,15 @@ void RenderGlobal::updatePcLegacySectionVisibility(EntityLivingBase *viewer)
         return;
     }
 
-    const int_t cameraSectionX = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posX), 4);
-    const int_t cameraSectionY = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posY), 4);
-    const int_t cameraSectionZ = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posZ), 4);
+    // ArchaicFix CameraInfo.update: start from the camera, not from the player.
+    // In third person it sits blocks behind, maybe in the next section, and now
+    // that the flood never turns back a wrong start would hide what it does see.
+    const double cameraX = viewer->lastTickPosX + (viewer->posX - viewer->lastTickPosX) * partialTicks + ActiveRenderInfo::objectX;
+    const double cameraY = viewer->lastTickPosY + (viewer->posY - viewer->lastTickPosY) * partialTicks + ActiveRenderInfo::objectY;
+    const double cameraZ = viewer->lastTickPosZ + (viewer->posZ - viewer->lastTickPosZ) * partialTicks + ActiveRenderInfo::objectZ;
+    const int_t cameraSectionX = JavaArithmetic::intShr(MathHelper::floor_double(cameraX), 4);
+    const int_t cameraSectionY = JavaArithmetic::intShr(MathHelper::floor_double(cameraY), 4);
+    const int_t cameraSectionZ = JavaArithmetic::intShr(MathHelper::floor_double(cameraZ), 4);
 
     // The flood never looks at the view direction, only at the camera's section
     // and at the sections themselves, so the flags of the last one still hold
@@ -162,7 +170,8 @@ void RenderGlobal::updatePcLegacySectionVisibility(EntityLivingBase *viewer)
             continue;
 
         std::uint8_t exits = renderer->pcLegacyVisibleFacesFrom(entryFace);
-        // A straight line of sight never comes back: on each axis it only moves away from the
+        // ArchaicFix OcclusionWorker.CullInfo.ALLOWED_STEPS (Minecraft 1.8): a straight
+        // line of sight never comes back, on each axis it only moves away from the
         // camera's section. Without this the flood went over the hills and back down behind them,
         // so 99 % of a surface scene counted as visible (buzon 255). Still independent of the view
         // direction, so the cached answer above stays valid.
