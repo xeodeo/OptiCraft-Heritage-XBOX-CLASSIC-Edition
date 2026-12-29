@@ -75,6 +75,9 @@ public:
 	// under Xbox memory pressure while keeping its reserved list IDs valid.
 	// Returns recorded mesh bytes freed. Never touches an active build.
 	size_t releaseXboxPublishedMeshForBudget();
+	// Never built and its 16x16x16 blocks are all air: marks it built without a
+	// staging buffer. False when it has blocks or its chunk is not loaded.
+	bool publishIfEmptySection();
 #endif
 #if defined(WII_PLATFORM) || defined(PS2_PLATFORM)
 	void renderExtraTerrainMeshes(int_t pass);

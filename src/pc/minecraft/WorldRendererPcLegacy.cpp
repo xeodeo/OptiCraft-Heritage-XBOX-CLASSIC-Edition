@@ -101,6 +101,22 @@ void WorldRenderer::updateRenderer()
     pcLegacyBuildRendererStep(PLATFORM_CHUNK_BUILD_BLOCKS_PER_STEP);
 }
 
+#if PLATFORM_XBOX
+bool WorldRenderer::publishIfEmptySection()
+{
+    // Unbuilt sections hold no lists and count as open for the section flood,
+    // which is what an air section is: nothing else changes on publishing it.
+    if (isInitialized || pcLegacyBuildActive || !pcLegacyCentralSectionIsEmpty(worldObj, posX, posY, posZ))
+        return false;
+    _skipRenderPass[0] = true;
+    _skipRenderPass[1] = true;
+    isChunkLit = false;
+    isInitialized = true;
+    needsUpdate = false;
+    return true;
+}
+#endif
+
 void WorldRenderer::abandonTerrainBuild()
 {
     pcLegacyResetBuildState();

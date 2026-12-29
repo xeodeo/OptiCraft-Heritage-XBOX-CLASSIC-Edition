@@ -43,6 +43,7 @@ namespace
     static long s_skipFar = 0;
     static long s_skipOffFrustum = 0;
     static long s_skipPopulate = 0;
+    static long s_statEmpty = 0; // air sections published without a build
     // True when the last section published was a rebuild of one already on screen.
     // Nearest-first alone starved the rest: next to flowing lava a few close
     // sections are dirtied faster than they are rebuilt, so a Nether fortress kept
@@ -174,8 +175,10 @@ void pcLegacyTakeMeshSchedulerStats(long *calls, long *pending, long *steps, lon
     s_hotCount = 0;
 }
 
-void pcLegacyTakeMeshSkipStats(long out[5])
+void pcLegacyTakeMeshSkipStats(long out[6])
 {
+    out[5] = s_statEmpty;
+    s_statEmpty = 0;
     out[0] = s_skipClean;
     out[1] = s_skipFrustum;
     out[2] = s_skipFar;
@@ -202,6 +205,20 @@ void pcLegacyRunMeshScheduler(
     s_candidates.clear();
     ++s_statCalls;
     s_statPending += static_cast<long>(pending.size());
+#if PLATFORM_XBOX
+    // About half of the sections waiting at 48 blocks on the console were air
+    // (buzon 262). They need no memory, but the pressure gates below kept them
+    // queued with the rest for as long as RAM was short. A few are checked every
+    // frame, from a moving start so that the same ones do not use up the turn.
+    static std::size_t s_emptyCursor = 0;
+    constexpr std::size_t kEmptyChecksPerFrame = 32;
+    for (std::size_t n = 0; n < kEmptyChecksPerFrame && n < pending.size(); ++n)
+    {
+        WorldRenderer *candidate = pending[s_emptyCursor++ % pending.size()];
+        if (candidate != nullptr && candidate->needsUpdate && candidate->publishIfEmptySection())
+            ++s_statEmpty;
+    }
+#endif
     for (WorldRenderer *candidate : pending)
     {
         if (candidate == nullptr || !candidate->needsUpdate)
