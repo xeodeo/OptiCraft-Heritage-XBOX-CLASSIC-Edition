@@ -3960,9 +3960,14 @@ void RenderGlobal::playAuxSFX(EntityPlayer *entityplayer, int_t i, int_t j, int_
 		worldObj->playSoundEffect((double)j + 0.5, (double)k + 0.5, (double)l + 0.5, "mob.zombie.woodbreak", 2.0f, random.nextFloatDifference() * 0.2f + 1.0f);
 		break;
 
+	case 1503:
+		worldObj->playSoundEffect((double)j + 0.5, (double)k + 0.5, (double)l + 0.5, "portal.eyeplace", 1.0f, 1.0f);
+		break;
 	case 1013:
+	case 1038:
 	{
-		// Java broadcasts the spawn roar to everyone: heard from the boss's direction, 2 blocks away.
+		// Java broadcasts the spawn roar (1013) and the End portal opening (1038) to everyone:
+		// heard from that direction, 2 blocks away.
 		EntityLivingBase *viewer = mc->renderViewEntity;
 		if (viewer != nullptr)
 		{
@@ -3977,7 +3982,7 @@ void RenderGlobal::playAuxSFX(EntityPlayer *entityplayer, int_t i, int_t j, int_
 				sy += dy / dist * 2.0;
 				sz += dz / dist * 2.0;
 			}
-			worldObj->playSoundEffect(sx, sy, sz, "mob.wither.spawn", 1.0f, 1.0f);
+			worldObj->playSoundEffect(sx, sy, sz, i == 1038 ? "portal.endportal" : "mob.wither.spawn", 1.0f, 1.0f);
 		}
 		break;
 	}

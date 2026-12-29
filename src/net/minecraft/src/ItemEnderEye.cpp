@@ -32,6 +32,9 @@ bool ItemEnderEye::onItemUse(ItemStack *stack, EntityPlayer *player, World *worl
 
     world->setBlockMetadataWithNotify(x, y, z, metadata + 4);
     --stack->stackSize;
+    // Java 1.12+ sounds, asked for by the user (28-12): 1503 = eye set in the frame,
+    // 1038 = the portal opens. Older Java has neither, so the ids are free there.
+    world->playAuxSFX(1503, x, y, z, 0);
 
     for (int_t i = 0; i < 16; ++i)
     {
@@ -112,6 +115,7 @@ bool ItemEnderEye::onItemUse(ItemStack *stack, EntityPlayer *player, World *worl
 
         if (complete)
         {
+            world->playAuxSFX(1038, x, y, z, 0);
             for (int_t offset = firstFrame; offset <= lastFrame; ++offset)
             {
                 for (int_t side = 1; side <= 3; ++side)

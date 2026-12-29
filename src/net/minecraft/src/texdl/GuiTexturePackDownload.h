@@ -110,6 +110,7 @@ private:
     int verifyDone = 0;
     int verifyTotal = 0;
     void showLocalPage();
+    void requestLocalIcons();
     int totalHits = 0;
     bool pageLoading = false;
     std::string pageError;
