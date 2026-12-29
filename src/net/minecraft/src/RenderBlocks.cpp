@@ -1651,6 +1651,14 @@ bool RenderBlocks::renderBlockLever(Block *block, int_t i, int_t j, int_t k)
 	{
 		block->setBlockBounds(0.0f, 0.5f - f, 0.5f - f1, f2, 0.5f + f, 0.5f + f1);
 	}
+	else if (i1 == 0) // ceiling, Java 1.3+
+	{
+		block->setBlockBounds(0.5f - f, 1.0f - f2, 0.5f - f1, 0.5f + f, 1.0f, 0.5f + f1);
+	}
+	else if (i1 == 7)
+	{
+		block->setBlockBounds(0.5f - f1, 1.0f - f2, 0.5f - f, 0.5f + f1, 1.0f, 0.5f + f);
+	}
 	renderStandardBlock(block, i, j, k);
 	if (!flag1)
 	{
@@ -1693,11 +1701,15 @@ bool RenderBlocks::renderBlockLever(Block *block, int_t i, int_t j, int_t k)
 			avec3d[i2]->zCoord += 0.0625;
 			avec3d[i2]->rotateAroundX(-0.6981317f);
 		}
-		if (i1 == 6)
+		if (i1 == 0 || i1 == 7)
+		{
+			avec3d[i2]->rotateAroundZ(3.1415927f);
+		}
+		if (i1 == 6 || i1 == 0)
 		{
 			avec3d[i2]->rotateAroundY(1.5707964f);
 		}
-		if (i1 < 5)
+		if (i1 > 0 && i1 < 5)
 		{
 			avec3d[i2]->yCoord -= 0.375;
 			avec3d[i2]->rotateAroundX(1.5707964f);
@@ -1724,7 +1736,7 @@ bool RenderBlocks::renderBlockLever(Block *block, int_t i, int_t j, int_t k)
 		else
 		{
 			avec3d[i2]->xCoord += (double)i + 0.5;
-			avec3d[i2]->yCoord += (float)j + 0.125f;
+			avec3d[i2]->yCoord += (float)j + (i1 == 0 || i1 == 7 ? 0.875f : 0.125f);
 			avec3d[i2]->zCoord += (double)k + 0.5;
 		}
 	}

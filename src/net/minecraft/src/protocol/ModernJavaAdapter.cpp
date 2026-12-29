@@ -1,4 +1,5 @@
 #include "protocol/ModernJavaAdapter.h"
+#include "protocol/ModernWireFixes.h"
 
 #include "EncryptionAdapter_189.h"
 #include "MicrosoftAccount.h"
@@ -1399,6 +1400,18 @@ bool ModernJavaAdapter::readWireSlot(ByteCursor &c, int32_t &itemIdOut, int8_t &
 	return c.ok && skipJavaNbtRoot(c, true);
 }
 
+// The .ocproto tables fold every spawn egg into the pig egg and name some items by their block:
+// ModernWireFixes.h puts the right one back (creative eggs were all bats on 1.14.4, user 29-12).
+static OcProtoItem withWireFix(int proto, int32_t wireId, OcProtoItem it)
+{
+	if (const protocol::wirefix::ModernWireFix *r = protocol::wirefix::nativeFor(proto, wireId, it.id))
+	{
+		it.id = r->nativeId;
+		it.damage = r->damage;
+	}
+	return it;
+}
+
 OcProtoItem ModernJavaAdapter::mapWireItem(int32_t wireItemId) const
 {
 	// Items the 1.6.4 engine has (lead, name tag, horse armour, hay, carpets, clay, horse
@@ -1411,7 +1424,7 @@ OcProtoItem ModernJavaAdapter::mapWireItem(int32_t wireItemId) const
 		it.damage = m->damage;
 		return it;
 	}
-	return table_.mapItem(wireItemId);
+	return withWireFix(targetProto_, wireItemId, table_.mapItem(wireItemId));
 }
 
 void ModernJavaAdapter::emitNativeSlot(int32_t wireItemId, int8_t count, int16_t damage,
@@ -1473,7 +1486,9 @@ bool ModernJavaAdapter::writeNativeSlotToWire(ByteCursor &c, ByteWriter &out) co
 	}
 	// Best-effort reverse lookup of native item: stick/stone safe or direct pass if id matches;
 	// the 1.6.4 items of ModernItems164 (lead, horse armour, carpets...) map back exactly.
-	int32_t wireId = protocol::findModernWireItem164(targetProto_, nid, dmg);
+	int32_t wireId = protocol::wirefix::wireFor(targetProto_, nid, dmg);
+	if (wireId < 0)
+		wireId = protocol::findModernWireItem164(targetProto_, nid, dmg);
 	if (wireId < 0 && nid != 383)
 		wireId = protocol::findModernWireItem164(targetProto_, nid, 0);
 	// Everything else through the reverse of the .ocproto item table, the same table the

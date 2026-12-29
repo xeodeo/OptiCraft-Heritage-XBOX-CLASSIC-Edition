@@ -21,6 +21,8 @@ int_t BlockLever::getRenderType()       { return 12; }
 
 bool BlockLever::canPlaceBlockOnSide(World *world, int_t i, int_t j, int_t k, int_t l)
 {
+    // Ceiling levers came with Java 1.3 (metadata 0 and 7); this file started from 1.2.5.
+    if (l == 0 && world->isBlockNormalCube(i, j + 1, k)) return true;
     if (l == 1 && world->isBlockNormalCube(i, j - 1, k)) return true;
     if (l == 2 && world->isBlockNormalCube(i, j, k + 1)) return true;
     if (l == 3 && world->isBlockNormalCube(i, j, k - 1)) return true;
@@ -34,6 +36,7 @@ bool BlockLever::canPlaceBlockAt(World *world, int_t i, int_t j, int_t k)
     if (world->isBlockNormalCube(i + 1, j, k)) return true;
     if (world->isBlockNormalCube(i, j, k - 1)) return true;
     if (world->isBlockNormalCube(i, j, k + 1)) return true;
+    if (world->isBlockNormalCube(i, j + 1, k)) return true;
     return world->isBlockNormalCube(i, j - 1, k);
 }
 
@@ -43,6 +46,7 @@ void BlockLever::onBlockPlaced(World *world, int_t i, int_t j, int_t k, int_t l)
     int_t j1 = i1 & 8;
     i1 &= 7;
     i1 = -1;
+    if (l == 0 && world->isBlockNormalCube(i, j + 1, k)) i1 = world->rand.nextInt(2) == 0 ? 0 : 7;
     if (l == 1 && world->isBlockNormalCube(i, j - 1, k)) i1 = 5 + world->rand.nextInt(2);
     if (l == 2 && world->isBlockNormalCube(i, j, k + 1)) i1 = 4;
     if (l == 3 && world->isBlockNormalCube(i, j, k - 1)) i1 = 3;
@@ -71,6 +75,7 @@ void BlockLever::onNeighborBlockChange(World *world, int_t i, int_t j, int_t k, 
         if (!world->isBlockNormalCube(i, j, k + 1) && i1 == 4) flag = true;
         if (!world->isBlockNormalCube(i, j - 1, k) && i1 == 5) flag = true;
         if (!world->isBlockNormalCube(i, j - 1, k) && i1 == 6) flag = true;
+        if (!world->isBlockNormalCube(i, j + 1, k) && (i1 == 0 || i1 == 7)) flag = true;
         if (flag)
         {
             dropBlockAsItem(world, i, j, k, world->getBlockMetadata(i, j, k));
@@ -98,6 +103,7 @@ void BlockLever::setBlockBoundsBasedOnState(IBlockAccess *iblockaccess, int_t i,
     else if (l == 2) setBlockBounds(1.0f - f * 2.0f, 0.2f, 0.5f - f, 1.0f, 0.8f, 0.5f + f);
     else if (l == 3) setBlockBounds(0.5f - f, 0.2f, 0.0f, 0.5f + f, 0.8f, f * 2.0f);
     else if (l == 4) setBlockBounds(0.5f - f, 0.2f, 1.0f - f * 2.0f, 0.5f + f, 0.8f, 1.0f);
+    else if (l == 0 || l == 7) setBlockBounds(0.25f, 0.4f, 0.25f, 0.75f, 1.0f, 0.75f);
     else
     {
         float f1 = 0.25f;
@@ -125,6 +131,7 @@ bool BlockLever::blockActivated(World *world, int_t i, int_t j, int_t k, EntityP
     else if (i1 == 2) world->notifyBlocksOfNeighborChange(i + 1, j, k, blockID);
     else if (i1 == 3) world->notifyBlocksOfNeighborChange(i, j, k - 1, blockID);
     else if (i1 == 4) world->notifyBlocksOfNeighborChange(i, j, k + 1, blockID);
+    else if (i1 == 0 || i1 == 7) world->notifyBlocksOfNeighborChange(i, j + 1, k, blockID);
     else              world->notifyBlocksOfNeighborChange(i, j - 1, k, blockID);
     return true;
 }
@@ -140,6 +147,7 @@ void BlockLever::onBlockRemoval(World *world, int_t i, int_t j, int_t k)
         else if (i1 == 2) world->notifyBlocksOfNeighborChange(i + 1, j, k, blockID);
         else if (i1 == 3) world->notifyBlocksOfNeighborChange(i, j, k - 1, blockID);
         else if (i1 == 4) world->notifyBlocksOfNeighborChange(i, j, k + 1, blockID);
+        else if (i1 == 0 || i1 == 7) world->notifyBlocksOfNeighborChange(i, j + 1, k, blockID);
         else              world->notifyBlocksOfNeighborChange(i, j - 1, k, blockID);
     }
     Block::onBlockRemoval(world, i, j, k);
@@ -155,6 +163,7 @@ bool BlockLever::isIndirectlyPoweringTo(World *world, int_t i, int_t j, int_t k,
     int_t i1 = world->getBlockMetadata(i, j, k);
     if ((i1 & 8) == 0) return false;
     int_t j1 = i1 & 7;
+    if ((j1 == 0 || j1 == 7) && l == 0) return true;
     if (j1 == 6 && l == 1) return true;
     if (j1 == 5 && l == 1) return true;
     if (j1 == 4 && l == 2) return true;
