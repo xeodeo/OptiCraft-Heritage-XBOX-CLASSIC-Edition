@@ -162,6 +162,14 @@ void dropBootReference()
     release();
 }
 
+bool holdForExit()
+{
+    // Never released: every later release() leaves at least this reference.
+    const bool held = acquire();
+    MC_LOG_INFO("memory", "network code section %s for exit, free=%ldKB\n", held ? "held" : "NOT held", platformHeapFreeKb());
+    return held;
+}
+
 #if XBOX_AUTOPILOT
 void setTestHog(bool on)
 {

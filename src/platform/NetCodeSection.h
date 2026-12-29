@@ -29,6 +29,12 @@ void release();
 bool tryAddRef();
 // Drops the launch-time reference. Main thread, once, after startup.
 void dropBootReference();
+// Call right before exit(). Loads the section again and keeps it: statics of the
+// section's files have their destructors inside it, and exit() runs them (crash on
+// the console 28-12 leaving from the menu: g_horseKinds of
+// ProtocolTranslator340Packets.cpp, called with the section freed). False if it
+// could not be loaded: leave with _exit() then, which skips the destructors.
+bool holdForExit();
 // Current reference count, for test logs.
 int refCount();
 #if XBOX_AUTOPILOT
@@ -40,6 +46,7 @@ inline bool acquire() { return true; }
 inline void release() {}
 inline bool tryAddRef() { return true; }
 inline void dropBootReference() {}
+inline bool holdForExit() { return true; }
 #endif
 
 // Holds the section for its lifetime. Throws if it cannot be loaded, so a

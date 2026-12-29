@@ -905,6 +905,25 @@ void Minecraft::setIngameNotInFocus()
     mouseHelper->ungrabMouseCursor();
 }
 
+#if PLATFORM_EXIT_PROCESS_ON_SHUTDOWN
+#if XBOX_AUTOPILOT
+// D:\autoexit.txt "ticks hold": leaves from the main menu after that many ticks;
+// hold=0 skips holdForExit() to reproduce the crash it prevents.
+static bool s_testSkipHold = false;
+#endif
+static void exitProcess()
+{
+#if XBOX_AUTOPILOT
+    if (s_testSkipHold)
+        exit(0);
+#endif
+    // exit() runs static destructors, some of them in the network section.
+    if (!NetCodeSection::holdForExit())
+        _exit(0);
+    exit(0);
+}
+#endif
+
 void Minecraft::shutdownMinecraftApplet()
 {
     try
@@ -945,7 +964,7 @@ void Minecraft::shutdownMinecraftApplet()
         lwjgl::Display::swapBuffers();
 #if PLATFORM_EXIT_PROCESS_ON_SHUTDOWN
         if (!hasCrashed)
-            exit(0);
+            exitProcess();
 #else
         return;
 #endif
@@ -953,7 +972,7 @@ void Minecraft::shutdownMinecraftApplet()
     lwjgl::Display::swapBuffers();
 #if PLATFORM_EXIT_PROCESS_ON_SHUTDOWN
     if (!hasCrashed)
-        exit(0);
+        exitProcess();
 #else
     return;
 #endif
@@ -2346,6 +2365,29 @@ void Minecraft::runTick()
         }
         if (g_autocycleWorldTicks > 0 && theWorld != nullptr && thePlayer != nullptr)
             autotestChestStep(s_cycleTicks);
+    }
+    // D:\autoexit.txt "ticks hold": see exitProcess(). Waits for autocycle to finish.
+    {
+        static int s_exitTicks = -1, s_menuTicks = 0;
+        if (s_exitTicks < 0)
+        {
+            s_exitTicks = 0;
+            if (FILE *f = std::fopen("D:\\autoexit.txt", "r"))
+            {
+                int ticks = 0, hold = 1;
+                if (std::fscanf(f, "%d %d", &ticks, &hold) >= 1)
+                    s_exitTicks = ticks;
+                s_testSkipHold = hold == 0;
+                std::fclose(f);
+            }
+        }
+        const bool idleMenu = theWorld == nullptr && g_autocycleLeft == 0 && dynamic_cast<GuiMainMenu *>(currentScreen) != nullptr;
+        s_menuTicks = idleMenu ? s_menuTicks + 1 : 0;
+        if (s_exitTicks > 0 && s_menuTicks == s_exitTicks)
+        {
+            MC_LOG_INFO("memory", "autoexit skipHold=%d refs=%d\n", s_testSkipHold ? 1 : 0, NetCodeSection::refCount());
+            shutdown();
+        }
     }
     if (!s_seqRead)
     {
