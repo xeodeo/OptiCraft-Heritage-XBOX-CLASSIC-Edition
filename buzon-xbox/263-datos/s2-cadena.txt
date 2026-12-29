@@ -1,0 +1,70 @@
+candado 23:16:26
+autotest build exit 0
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_MSC_VER=1900' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:RuntimeLibrary=MT_StaticRelease' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_string=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_vector=0' encountered; ignored
+
+Name              Length    LastWriteTime            
+----              ------    -------------            
+iso                         28/12/2026 11:16:50 p.ÿm.
+OptiCraft.exe     8978432   28/12/2026 11:16:49 p.ÿm.
+OptiCraft.exe.map 9761431   28/12/2026 11:16:33 p.ÿm.
+OptiCraft.iso     116195328 28/12/2026 11:16:50 p.ÿm.
+saveimage.xpr     4096      28/12/2026 11:16:27 p.ÿm.
+titleimage.xpr    10240     28/12/2026 11:16:27 p.ÿm.
+
+
+suelto 23:16:51 rc=0
+candado 23:17:26
+xemu 47152 listener 34408
+23:17:52 load
+23:18:51 ocean-lejos
+23:21:40 cap-ocean-lejos
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s2-p5-cap-ocean-lejos.png
+23:22:06 snow-4
+23:24:11 cap-snow-4
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s2-p5-cap-snow-4.png
+23:24:28 snow-lejos
+23:25:17 cap-snow-lejos
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s2-p5-cap-snow-lejos.png
+23:25:34 back
+23:27:22 pack
+23:28:40 cap-pack
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s2-p5-cap-pack.png
+23:29:06 done
+suelto 23:29:07 rc=0
+candado 23:30:41
+xemu 41360 listener 15772
+23:31:17 load
+23:32:21 lastre
+23:32:44 walk-2
+23:33:46 set-lejos
+23:34:57 cap-low
+minimizada: False
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s2-p2-cap-low.png
+23:35:10 turn
+23:35:40 walk-lejos
+23:37:19 done
+suelto 23:37:20 rc=0
+candado 23:38:55
+xemu 15012 listener 42712
+23:39:20 load
+23:40:27 walk
+23:42:48 hash
+23:42:53 done
+suelto 23:42:54 rc=0
+candado 23:44:33
+xemu 13892 listener 23940
+23:45:03 load
+23:45:56 walk
+23:48:16 hash
+23:48:21 done
+suelto 23:48:22 rc=0
+FIN

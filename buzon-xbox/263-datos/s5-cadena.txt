@@ -1,0 +1,58 @@
+candado 08:54:09
+autotest build exit 0
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_MSC_VER=1900' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:RuntimeLibrary=MT_StaticRelease' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_string=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_vector=0' encountered; ignored
+
+Name              Length    LastWriteTime           
+----              ------    -------------           
+iso                         29/12/2026 8:54:32 a.ÿm.
+OptiCraft.exe     8982528   29/12/2026 8:54:31 a.ÿm.
+OptiCraft.exe.map 9762379   29/12/2026 8:54:16 a.ÿm.
+OptiCraft.iso     116195328 29/12/2026 8:54:32 a.ÿm.
+saveimage.xpr     4096      29/12/2026 8:54:10 a.ÿm.
+titleimage.xpr    10240     29/12/2026 8:54:10 a.ÿm.
+
+
+suelto 08:54:33 rc=0
+candado 08:55:08
+xemu 26368 listener 26420
+08:55:36 load
+08:56:09 mesa-4
+08:57:37 cap-mesa-4
+minimizada: False
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s5-p7-cap-mesa-4.png
+08:57:51 mesa-lejos
+08:58:34 cap-mesa-lejos
+minimizada: False
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s5-p7-cap-mesa-lejos.png
+08:58:48 snow-lejos
+09:00:49 cap-snow-lejos
+minimizada: False
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s5-p7-cap-snow-lejos.png
+09:01:02 done
+suelto 09:01:04 rc=0
+candado 09:02:38
+xemu 7692 listener 26120
+09:03:09 load
+09:04:22 lastre
+09:04:50 walk-2
+09:05:52 set-lejos
+09:07:20 cap-low
+minimizada: False
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s5-p2-cap-low.png
+09:07:35 turn
+09:08:12 walk-lejos
+09:10:17 done
+suelto 09:10:18 rc=0
+candado 09:17:32
+xemu 39356 listener 36744
+09:18:01 load
+09:18:56 walk
+09:21:25 hash
+09:21:30 done
+suelto 09:21:31 rc=0
+FIN

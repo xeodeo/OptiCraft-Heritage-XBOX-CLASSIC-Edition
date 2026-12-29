@@ -3,7 +3,7 @@
  "estado": "por_probar",
  "area": "Mundo",
  "nombre": "1.6.4: cierre al crear la biblioteca de una fortaleza",
- "nota": "Va en la versión de la release; la que está ahora en la Xbox todavía no lo trae. Probar: buscar una fortaleza con biblioteca en la 1.6.4 y ver que no se cierre.",
+ "nota": "En la Xbox. Probar: buscar una fortaleza con biblioteca en la 1.6.4 y ver que no se cierre.",
  "ref": "247 / 250",
  "orden": 2
 }

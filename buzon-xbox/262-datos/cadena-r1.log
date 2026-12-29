@@ -1,0 +1,49 @@
+candado 20:03:09
+configure exit 0
+autotest build exit 0
+[593/1632] Building CXX object CMakeFiles\OptiCraft.dir\src\net\minecraft\src\GuiConnectFailed.cpp.obj
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_MSC_VER=1900' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:RuntimeLibrary=MT_StaticRelease' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_string=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_vector=0' encountered; ignored
+
+Name              Length    LastWriteTime           
+----              ------    -------------           
+iso                         28/12/2026 8:06:54 p.ÿm.
+OptiCraft.exe     8957952   28/12/2026 8:06:53 p.ÿm.
+OptiCraft.exe.map 9749900   28/12/2026 8:06:22 p.ÿm.
+OptiCraft.iso     113049600 28/12/2026 8:07:05 p.ÿm.
+saveimage.xpr     4096      28/12/2026 8:06:04 p.ÿm.
+titleimage.xpr    10240     28/12/2026 8:06:04 p.ÿm.
+
+
+suelto 20:07:05 rc=0
+candado 20:08:41
+xemu 23856 listener 8904
+20:09:12 load
+20:11:02 still-2
+20:12:00 cap-2
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/262-datos/r1-cap-2.png
+20:12:24 cap-2-alto
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/262-datos/r1-cap-2-alto.png
+20:12:58 set-4
+20:16:34 still-4
+20:17:32 cap-4
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/262-datos/r1-cap-4.png
+20:17:55 cap-4-alto
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/262-datos/r1-cap-4-alto.png
+20:18:52 turn-4
+20:20:07 set-lejos
+20:23:06 still-lejos
+20:24:03 cap-lejos
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/262-datos/r1-cap-lejos.png
+20:24:25 cap-lejos-alto
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/262-datos/r1-cap-lejos-alto.png
+20:25:07 turn-lejos
+20:26:05 walk-gen
+20:27:36 walk-2
+20:29:45 walk-4
+suelto 20:30:23 rc=0
+FIN

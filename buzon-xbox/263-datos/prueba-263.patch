@@ -1,0 +1,384 @@
+diff --git a/src/client/Minecraft.cpp b/src/client/Minecraft.cpp
+index 1e88a913..0f47f28c 100644
+--- a/src/client/Minecraft.cpp
++++ b/src/client/Minecraft.cpp
+@@ -2343,6 +2343,9 @@ void Minecraft::runTick()
+ #if XBOX_AUTOPILOT
+     if (autotest243Tick(this) || autotest245Tick(this))
+         return;
++    extern bool autotest255Tick(Minecraft *mc);
++    if (autotest255Tick(this))
++        return;
+     // Same steps as GuiIngameMenu's "Save and Quit" so the cycle measures the
+     // real leave-world path.
+     {
+diff --git a/src/net/minecraft/src/GuiMainMenu.cpp b/src/net/minecraft/src/GuiMainMenu.cpp
+index 5ae3a17f..2011ce1e 100644
+--- a/src/net/minecraft/src/GuiMainMenu.cpp
++++ b/src/net/minecraft/src/GuiMainMenu.cpp
+@@ -188,6 +188,9 @@ void GuiMainMenu::updateScreen()
+     extern bool autotest243Menu(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
+     if (autotest243Menu(mc))
+         return;
++    extern bool autotest255Menu(Minecraft *mc);
++    if (autotest255Menu(mc))
++        return;
+     // Test builds: D:\autocycle.txt ("cycles worldSeconds") creates a world, quits
+     // to this menu after worldSeconds and creates the next, so the free memory at
+     // the menu can be compared world after world (buzon 239: the 1.7.10 console
+diff --git a/src/net/minecraft/src/RenderGlobal.cpp b/src/net/minecraft/src/RenderGlobal.cpp
+index febeccff..609f70e2 100644
+--- a/src/net/minecraft/src/RenderGlobal.cpp
++++ b/src/net/minecraft/src/RenderGlobal.cpp
+@@ -120,6 +120,8 @@
+ 
+ #include "WorldRenderer.h"
+ #include "XRayMode.h"
++extern int g_vis255Mode;
++extern int g_263Mod;
+ #if PLATFORM_PS2
+ #include "java/System.h"
+ #endif
+@@ -1433,7 +1435,7 @@ int_t RenderGlobal::sortAndRender(EntityLivingBase *entityliving, int_t i, doubl
+ 	if (i == 0)
+ 	{
+ 		XBOX_TERRAIN_SLOT(0);
+-		updatePcLegacySectionVisibility(entityliving, d);
++		vis255Update(entityliving, d);
+ 	}
+ #endif
+ #if PLATFORM_PS2
+@@ -2661,7 +2663,7 @@ XboxMeshMemoryPolicy::PressureLevel RenderGlobal::trimXboxMeshCache(EntityLiving
+ 	{
+ 		const int_t totalRenderers = renderChunksWide * renderChunksTall * renderChunksDeep;
+ 		const int maxEvictions = XboxMeshMemoryPolicy::maxEvictionsPerFrame(level);
+-		const bool skipHidden = !mc->isSplitScreenActive() && !XRayMode::active();
++		const bool skipHidden = g_263Mod && !mc->isSplitScreenActive() && !XRayMode::active();
+ 
+ 		for (int evict = 0; evict < maxEvictions; ++evict)
+ 		{
+diff --git a/src/net/minecraft/src/RenderGlobal.h b/src/net/minecraft/src/RenderGlobal.h
+index 7c802189..7f9446aa 100644
+--- a/src/net/minecraft/src/RenderGlobal.h
++++ b/src/net/minecraft/src/RenderGlobal.h
+@@ -142,6 +142,7 @@ private:
+ 	bool isRendererUpdateActing(EntityLivingBase *entityliving) const;
+ #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
+ 	void updatePcLegacySectionVisibility(EntityLivingBase *viewer, double partialTicks);
++	void vis255Update(EntityLivingBase *viewer, double partialTicks);
+ 	int_t pcLegacyRendererIndexAtSection(int_t sectionX, int_t sectionY, int_t sectionZ) const;
+ #endif
+ #if PLATFORM_PS2
+diff --git a/src/pc/minecraft/RenderGlobalPcLegacyVisibility.cpp b/src/pc/minecraft/RenderGlobalPcLegacyVisibility.cpp
+index 95c04de2..fd933290 100644
+--- a/src/pc/minecraft/RenderGlobalPcLegacyVisibility.cpp
++++ b/src/pc/minecraft/RenderGlobalPcLegacyVisibility.cpp
+@@ -51,6 +51,81 @@ int_t RenderGlobal::pcLegacyRendererIndexAtSection(int_t sectionX, int_t section
+     return index;
+ }
+ 
++// TEST ONLY (buzon 255), never committed: see XboxAutotest255.cpp.
++#include <intrin.h>
++int g_vis255Mode = 0;
++int g_263Mod = 1, g_263Fix = 1; // TEST ONLY
++struct Vis255Stats
++{
++    long calls, floods, byCamera, byRevision, byOther, changed, badFrames, badSections, visible, total;
++    unsigned long long cycles;
++};
++Vis255Stats g_vis255 = {};
++
++void RenderGlobal::vis255Update(EntityLivingBase *viewer, double partialTicks)
++{
++    static std::vector<std::uint8_t> s_before, s_reused;
++    static int_t s_wide = 0, s_start = 0;
++    const int_t total = renderChunksWide * renderChunksTall * renderChunksDeep;
++    static int s_mode = -1;
++    if (s_mode != g_vis255Mode) pcLegacyVisibilityKey.valid = false;
++    s_mode = g_vis255Mode;
++    const PcLegacyVisibilityKey old = pcLegacyVisibilityKey;
++    const unsigned long long t0 = __rdtsc();
++    updatePcLegacySectionVisibility(viewer, partialTicks);
++    g_vis255.cycles += __rdtsc() - t0;
++    ++g_vis255.calls;
++    const PcLegacyVisibilityKey &now = pcLegacyVisibilityKey;
++    if (!old.valid || old.verticalStart != now.verticalStart)
++    {
++        ++g_vis255.floods;
++        ++g_vis255.byOther;
++    }
++    else if (old.cameraX != now.cameraX || old.cameraY != now.cameraY || old.cameraZ != now.cameraZ)
++    {
++        ++g_vis255.floods;
++        ++g_vis255.byCamera;
++    }
++    else if (old.revision != now.revision)
++    {
++        ++g_vis255.floods;
++        ++g_vis255.byRevision;
++    }
++    if (worldRenderers == nullptr || total <= 0)
++        return;
++    if (g_vis255Mode != 2)
++    {
++        for (int_t i = 0; i < total; ++i)
++            g_vis255.visible += worldRenderers[i] != nullptr && worldRenderers[i]->pcLegacyCpuVisible ? 1 : 0;
++        g_vis255.total += total;
++        return;
++    }
++    s_reused.assign(static_cast<std::size_t>(total), 0);
++    for (int_t i = 0; i < total; ++i)
++        s_reused[i] = worldRenderers[i] != nullptr && worldRenderers[i]->pcLegacyCpuVisible ? 1 : 0;
++    pcLegacyVisibilityKey.valid = false;
++    updatePcLegacySectionVisibility(viewer, partialTicks);
++    long bad = 0, visible = 0;
++    for (int_t i = 0; i < total; ++i)
++    {
++        const std::uint8_t full = worldRenderers[i] != nullptr && worldRenderers[i]->pcLegacyCpuVisible ? 1 : 0;
++        bad += full != s_reused[i] ? 1 : 0;
++        visible += full;
++    }
++    g_vis255.visible += visible;
++    g_vis255.total += total;
++    if (bad != 0)
++    {
++        ++g_vis255.badFrames;
++        g_vis255.badSections += bad;
++    }
++    if (s_wide != renderChunksWide || s_start != verticalStartSection || s_before != s_reused)
++        ++g_vis255.changed;
++    s_wide = renderChunksWide;
++    s_start = verticalStartSection;
++    s_before = s_reused;
++}
++
+ void RenderGlobal::updatePcLegacySectionVisibility(EntityLivingBase *viewer, double partialTicks)
+ {
+ #if !PC_LEGACY_CPU_SECTION_OCCLUSION
+@@ -180,7 +255,7 @@ void RenderGlobal::updatePcLegacySectionVisibility(EntityLivingBase *viewer, dou
+         const int_t awayZ = JavaArithmetic::intShr(renderer->posZ, 4) - cameraSectionZ;
+         for (int face = 0; face < kFaceCount; ++face)
+         {
+-            if (awayX * kOffsetX[face] < 0 || awayY * kOffsetY[face] < 0 || awayZ * kOffsetZ[face] < 0)
++            if (g_263Mod && (awayX * kOffsetX[face] < 0 || awayY * kOffsetY[face] < 0 || awayZ * kOffsetZ[face] < 0))
+                 exits &= static_cast<std::uint8_t>(~(1u << face));
+         }
+         for (int exitFace = 0; exitFace < kFaceCount; ++exitFace)
+diff --git a/src/pc/minecraft/WorldRendererPcLegacy.cpp b/src/pc/minecraft/WorldRendererPcLegacy.cpp
+index a42089c3..722610ce 100644
+--- a/src/pc/minecraft/WorldRendererPcLegacy.cpp
++++ b/src/pc/minecraft/WorldRendererPcLegacy.cpp
+@@ -39,6 +39,7 @@
+ PcLegacyStepTimes g_pcLegacyStepTimes;
+ #endif
+ 
++extern int g_263Fix;
+ namespace
+ {
+     unsigned int pcLegacySourceAvailability(World *world, int_t x0, int_t z0, int_t x1, int_t z1)
+@@ -360,7 +361,7 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
+     // wanted them after all, and at the edge of the loaded area they never come.
+     // Such a build stayed active for good, and as there is one staging buffer it
+     // stopped every other section from being built (buzon 263).
+-    const bool centralSectionEmpty = pcLegacyCentralSectionIsEmpty(worldObj, x0, y0, z0);
++    const bool centralSectionEmpty = (g_263Fix || !pcLegacyBuildActive) && pcLegacyCentralSectionIsEmpty(worldObj, x0, y0, z0);
+ 
+     const int_t ccx0 = JavaArithmetic::intShr(x0 - 1, 4);
+     const int_t ccx1 = JavaArithmetic::intShr(x1 + 1, 4);
+@@ -409,7 +410,7 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
+             if (requestedDependencies >= PC_LEGACY_RENDERER_DEPENDENCY_REQUESTS_PER_STEP)
+             {
+                 const bool didWork = pcLegacyStepDidWork;
+-                pcLegacyResetBuildState();
++                if (g_263Fix) pcLegacyResetBuildState();
+                 pcLegacyStepDidWork = didWork;
+                 return false;
+             }
+@@ -420,7 +421,7 @@ bool WorldRenderer::pcLegacyBuildRendererStep(int_t blockBudget)
+         // A block placed in that air section meanwhile: start over once the
+         // neighbours are there instead of holding the staging buffer.
+         const bool didWork = pcLegacyStepDidWork;
+-        pcLegacyResetBuildState();
++        if (g_263Fix) pcLegacyResetBuildState();
+         pcLegacyStepDidWork = didWork;
+         return false;
+     }
+diff --git a/src/pc/render/PcLegacyMeshScheduler.cpp b/src/pc/render/PcLegacyMeshScheduler.cpp
+index 72561f7a..2a07e7c8 100644
+--- a/src/pc/render/PcLegacyMeshScheduler.cpp
++++ b/src/pc/render/PcLegacyMeshScheduler.cpp
+@@ -8,13 +8,17 @@
+ #include <vector>
+ 
+ #include "java/Arithmetic.h"
++#include "net/minecraft/src/Chunk.h"
+ #include "net/minecraft/src/EntityLivingBase.h"
++#include "net/minecraft/src/ExtendedBlockStorage.h"
+ #include "net/minecraft/src/World.h"
+ #include "net/minecraft/src/WorldRenderer.h"
++#include "pc/render/PcLegacyTerrainStaging.h"
+ #include "pc/tuning/PcLegacyTuning.h"
+ #include "platform/Log.h"
+ #include "platform/PlatformCompat.h"
+ #include "platform/PlatformTuning.h"
++extern int g_263Fix;
+ 
+ namespace
+ {
+@@ -28,6 +32,75 @@ namespace
+     };
+ 
+     static std::vector<PcLegacyMeshCandidate> s_candidates;
++    // Sections whose neighbour columns are not loaded yet: they cannot be built.
++    static std::vector<PcLegacyMeshCandidate> s_waiting;
++    static std::size_t s_waitingTurn = 0;
++
++    // Which columns are loaded, looked up once per scheduler call. Slots are the
++    // column modulo 32, wider than any renderer grid plus its border.
++    class PcLegacyColumnLookup
++    {
++    public:
++        explicit PcLegacyColumnLookup(World *w) : world(w) { ++stamp; }
++
++        // Same test as pcLegacyBuildRendererStep: the 3x3 columns, or only its own
++        // when the section is air.
++        bool canBuild(WorldRenderer *renderer)
++        {
++            const int_t cx = JavaArithmetic::intShr(renderer->posX, 4);
++            const int_t cz = JavaArithmetic::intShr(renderer->posZ, 4);
++            Column &own = column(cx, cz);
++            if (own.chunk == nullptr)
++                return false;
++            if (own.ready < 0)
++            {
++                own.ready = 1;
++                for (int_t dx = -1; dx <= 1 && own.ready != 0; ++dx)
++                    for (int_t dz = -1; dz <= 1; ++dz)
++                        if (column(cx + dx, cz + dz).chunk == nullptr)
++                        {
++                            own.ready = 0;
++                            break;
++                        }
++            }
++            if (own.ready != 0)
++                return true;
++            if (renderer->posY < 0 || own.chunk->isEmptyChunk())
++                return false;
++            const ExtendedBlockStorage *storage = own.chunk->getBlockStorage(JavaArithmetic::intShr(renderer->posY, 4));
++            return storage == nullptr || storage->getIsEmpty();
++        }
++
++    private:
++        struct Column
++        {
++            std::uint32_t stamp;
++            int_t x, z;
++            Chunk *chunk;
++            int ready; // -1 not worked out yet
++        };
++
++        Column &column(int_t cx, int_t cz)
++        {
++            Column &c = columns[(cx & 31) * 32 + (cz & 31)];
++            if (c.stamp != stamp || c.x != cx || c.z != cz)
++            {
++                c.stamp = stamp;
++                c.x = cx;
++                c.z = cz;
++                c.chunk = world->chunkExists(cx, cz) ? world->getChunkFromChunkCoords(cx, cz) : nullptr;
++                c.ready = -1;
++            }
++            return c;
++        }
++
++        World *world;
++        static Column columns[32 * 32];
++        static std::uint32_t stamp;
++    };
++    PcLegacyColumnLookup::Column PcLegacyColumnLookup::columns[32 * 32];
++    std::uint32_t PcLegacyColumnLookup::stamp = 0;
++
+     // Scheduler counters since the last take (Xbox profile report).
+     static long s_statPending = 0;
+     static long s_statSteps = 0;
+@@ -203,6 +276,15 @@ void pcLegacyRunMeshScheduler(
+         s_candidates.reserve(fixedRendererCapacity);
+ 
+     s_candidates.clear();
++    s_waiting.clear();
++    World *world = nullptr;
++    for (WorldRenderer *candidate : pending)
++        if (candidate != nullptr && candidate->worldObj != nullptr)
++        {
++            world = candidate->worldObj;
++            break;
++        }
++    PcLegacyColumnLookup columns(world);
+     ++s_statCalls;
+     s_statPending += static_cast<long>(pending.size());
+     for (WorldRenderer *candidate : pending)
+@@ -273,11 +355,16 @@ void pcLegacyRunMeshScheduler(
+             }
+         }
+ #endif
+-        s_candidates.push_back({candidate, distance, active, inFrustum,
++        // Buzon 263: the edge of the loaded area never gets its outer neighbours, and
++        // those sections, in view and never built, sorted first and used up the few
++        // steps of every frame. Nothing off screen was ever built while standing
++        // still (queue stuck at 2550), and turning around showed the holes.
++        const bool canBuild = !g_263Fix || active || candidate->worldObj != world || world == nullptr || columns.canBuild(candidate);
++        (canBuild ? s_candidates : s_waiting).push_back({candidate, distance, active, inFrustum,
+             inFrustum && !candidate->hasPublishedTerrain()});
+     }
+ 
+-    if (s_candidates.empty())
++    if (s_candidates.empty() && s_waiting.empty())
+         return;
+ 
+     const bool firstBuildTurn = s_firstBuildTurn;
+@@ -312,6 +399,18 @@ void pcLegacyRunMeshScheduler(
+     }
+ 
+     PcLegacyFrameMeshBudget budget(requestedUpdateLimit);
++    static std::uint64_t s_diagUs = 0; // TEST ONLY
++    const std::uint64_t diagNow = PlatformCompat::getMonotonicMicros();
++    const bool diag = diagNow - s_diagUs > 5000000u;
++    if (diag)
++    {
++        s_diagUs = diagNow;
++        WorldRenderer *own = pcLegacyTerrainStagingOwner();
++        int near4 = 0;
++        for (const PcLegacyMeshCandidate &c : s_waiting) near4 += c.distance < 64.0f * 64.0f;
++        MC_LOG_INFO("diag263", "ready=%d waiting=%d (within 64: %d) owner=%s %d,%d,%d active=%d needs=%d\n", (int)s_candidates.size(), (int)s_waiting.size(), near4,
++            own ? "yes" : "no", own ? (int)own->posX : 0, own ? (int)own->posY : 0, own ? (int)own->posZ : 0, own ? (int)own->isTerrainBuildInProgress() : 0, own ? (int)own->needsUpdate : 0);
++    }
+     std::size_t candidateIndex = 0;
+     WorldRenderer *current = nullptr;
+     bool published = false;
+@@ -336,6 +435,9 @@ void pcLegacyRunMeshScheduler(
+         const bool rebuild = current->hasPublishedTerrain();
+         const int_t publishedBefore = WorldRenderer::chunksUpdated;
+         budget.run(current);
++        if (diag)
++            MC_LOG_INFO("diag263", "  step %d,%d,%d active=%d did=%d needs=%d published=%d hidden=%d\n", (int)current->posX, (int)current->posY, (int)current->posZ,
++                (int)current->isTerrainBuildInProgress(), (int)current->lastTerrainBuildStepDidWork(), (int)current->needsUpdate, (int)current->hasPublishedTerrain(), (int)!current->pcLegacyCpuVisible);
+         if (WorldRenderer::chunksUpdated != publishedBefore)
+         {
+             s_firstBuildTurn = rebuild;
+@@ -357,6 +459,16 @@ void pcLegacyRunMeshScheduler(
+         current = nullptr;
+     }
+ 
++    // One waiting section per frame still asks for its missing columns, in turns
++    // among the first ones as before: that request may be what loads them.
++    if (!s_waiting.empty())
++    {
++        const std::size_t count = std::min<std::size_t>(
++            s_waiting.size(), static_cast<std::size_t>(PC_LEGACY_RENDERER_UPDATE_CANDIDATES_PER_FRAME));
++        std::partial_sort(s_waiting.begin(), s_waiting.begin() + count, s_waiting.end(), priority);
++        budget.run(s_waiting[s_waitingTurn++ % count].renderer);
++    }
++
+     // Back to nearest-first when the turn could not start anything, so holes whose
+     // source chunks have not arrived cannot hold the rebuilds back either. A build
+     // still in progress keeps the turn: most sections take more than one frame.

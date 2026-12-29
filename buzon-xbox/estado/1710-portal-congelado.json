@@ -1,9 +1,9 @@
 {
  "version": "1.7.10",
- "estado": "en_marcha",
+ "estado": "falta",
  "area": "Mundo",
  "nombre": "1.7.10: el portal congela 12-24 s",
- "nota": "Al cruzar, el juego se para 12 s de ida y 24 s de vuelta. Posible causa: genera trozos nuevos de mundo solo para buscar un portal. render-oldgen lo mide y lo arregla en port1710-portal; después, a las demás versiones.",
+ "nota": "Al cruzar, el juego se para 12 s de ida y 24 s de vuelta. En pausa: se arregla después de la release y luego pasa a las demás versiones.",
  "ref": "259",
  "orden": 2
 }

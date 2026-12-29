@@ -2,8 +2,8 @@
  "version": "todas",
  "area": "Release",
  "nombre": "Release completa de 1.2.5, 1.5.2, 1.6.4 y 1.7.10 sin logs, cada una con su .pak",
- "estado": "en_marcha",
+ "estado": "por_probar",
  "orden": 1,
  "ref": "Desktop/release nueva",
- "nota": "Compiladas sin log: 1.7.10 y 1.6.4. Compilando: 1.5.2 y 1.2.5. Falta ponerlas con el lanzador nuevo en la carpeta del Escritorio, comprobar los .pak y que las pruebes. La subes tú."
+ "nota": "Lista en la carpeta «release nueva» del Escritorio: las 4 sin log, con su .pak y el lanzador. No lleva ArchaicFix. Falta que las pruebes en la consola y la subas tú."
 }

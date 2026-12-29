@@ -5,6 +5,6 @@
  "estado": "falta",
  "orden": 3,
  "ref": "255, port1710-vis b3f74153",
- "nota": "Revisado en el emulador: dibuja lo mismo. Falta juntarlo después de la release, medirlo en la consola (ahorra como mucho 2,8 ms) y pasarlo a 1.6.4, 1.5.2 y 1.2.5.",
- "estado_1710": "en_marcha"
+ "nota": "Junto en la 1.7.10; ahorra como mucho 2,8 ms en el emulador. Falta medirlo en la consola y, si va bien, pasarlo a 1.6.4, 1.5.2 y 1.2.5.",
+ "estado_1710": "por_probar"
 }

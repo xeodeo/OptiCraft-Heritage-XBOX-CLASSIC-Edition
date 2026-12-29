@@ -3,7 +3,7 @@
  "estado": "por_probar",
  "area": "Mundo",
  "nombre": "Cofre doble entre dos chunks: que se vea entero y no cierre el juego",
- "nota": "Va en la versión de la release; la que está ahora en la Xbox todavía no lo trae. Probar: un cofre doble grande, alejarse, volver, abrirlo por las dos mitades, salir del mundo y volver a entrar.",
+ "nota": "En la Xbox. Probar: un cofre doble grande, alejarse, volver, abrirlo por las dos mitades, salir del mundo y volver a entrar.",
  "ref": "247 / 250",
  "orden": 2
 }

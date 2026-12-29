@@ -22,7 +22,7 @@ try:
             print(time.strftime("%H:%M:%S"), name, flush=True)
             if name.startswith("cap-"):
                 time.sleep(4)
-                subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", SP + r"\captura-pid.ps1", "-Out", f"{cap}-{name}.png", "-XemuPid", str(xe.pid)])
+                subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", SP + r"\captura-lejos.ps1", "-Out", f"{cap}-{name}.png", "-XemuPid", str(xe.pid)])
         seen = len(ev)
         if "done" in ev: break
 finally:

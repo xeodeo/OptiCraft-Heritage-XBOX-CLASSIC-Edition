@@ -22,3 +22,7 @@
 - No tocar otros worktrees, servidores, firewall ni la consola. No publicar nada. `git add` por fichero; push solo a `xbox`.
 - Separar medido, visto en codigo y supuesto. Los ms de xemu son orientativos.
 - Informe: `buzon-xbox/262-INFORME-terreno-lejano.md`. Parar tras los puntos 1 a 3 si el diseno no cabe en memoria, y decirlo.
+
+## Comentario del usuario (28-12 20:52), con foto de tu xemu: "vi unos loads raros"
+Es el terreno lejano. En `r1-cap-lejos.png` cada arbol lejano sale como un muro de hojas estirado desde la copa hasta el suelo, y tapa la ladera de tierra que se ve bien en `r1-cap-4.png` (mismo sitio).
+Corregir: el suelo se hace con la altura del terreno SIN contar hojas ni troncos, y la copa va aparte como una caja flotante (cara de arriba, lados solo de la altura real de las hojas y cara de abajo), con un tronco simple si cabe. Las paredes del suelo llevan la textura del lado del bloque (tierra, piedra), no la de arriba. Decir cuanto suben los quads y los KB por columna, y repetir las capturas del mismo sitio junto a `cap-4`.

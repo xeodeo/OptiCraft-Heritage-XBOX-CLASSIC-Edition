@@ -1,0 +1,193 @@
+diff --git a/src/client/Minecraft.cpp b/src/client/Minecraft.cpp
+index 1e88a913..2eb5e21a 100644
+--- a/src/client/Minecraft.cpp
++++ b/src/client/Minecraft.cpp
+@@ -2022,6 +2022,7 @@ int g_autocycleLeft = 0;
+ int g_autocycleWorldTicks = 0;
+ int g_autocycleRound = 0;
+ bool autotest243Tick(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
++void autotest262Tick(Minecraft *mc);
+ bool autotest245Tick(Minecraft *mc);   // xbox/system/XboxAutotest245.cpp
+ 
+ // Autotest network sequence (buzon 244), D:\autoseq.txt:
+@@ -2341,6 +2342,7 @@ void Minecraft::runTick()
+     if (gameSettings != nullptr && gameSettings->savePending)
+         gameSettings->flushPendingSave(false);
+ #if XBOX_AUTOPILOT
++    autotest262Tick(this);
+     if (autotest243Tick(this) || autotest245Tick(this))
+         return;
+     // Same steps as GuiIngameMenu's "Save and Quit" so the cycle measures the
+diff --git a/src/net/minecraft/src/GuiMainMenu.cpp b/src/net/minecraft/src/GuiMainMenu.cpp
+index 5ae3a17f..6b3c2adb 100644
+--- a/src/net/minecraft/src/GuiMainMenu.cpp
++++ b/src/net/minecraft/src/GuiMainMenu.cpp
+@@ -188,6 +188,9 @@ void GuiMainMenu::updateScreen()
+     extern bool autotest243Menu(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
+     if (autotest243Menu(mc))
+         return;
++    extern bool autotest262Menu(Minecraft *mc);
++    if (autotest262Menu(mc))
++        return;
+     // Test builds: D:\autocycle.txt ("cycles worldSeconds") creates a world, quits
+     // to this menu after worldSeconds and creates the next, so the free memory at
+     // the menu can be compared world after world (buzon 239: the 1.7.10 console
+diff --git a/src/xbox/system/XboxAutotest262.cpp b/src/xbox/system/XboxAutotest262.cpp
+new file mode 100644
+index 00000000..278c38e0
+--- /dev/null
++++ b/src/xbox/system/XboxAutotest262.cpp
+@@ -0,0 +1,153 @@
++// XboxAutotest262.cpp - TEST ONLY, never committed (buzon 262).
++#include "platform/PlatformConfig.h"
++#if XBOX_AUTOPILOT
++#include <cstdio>
++#include <cmath>
++#include <cstdlib>
++#include <cstring>
++#include "Minecraft.h"
++#include "java/System.h"
++#include "platform/Diagnostics.h"
++#include "platform/Log.h"
++#include "net/minecraft/src/EntityPlayerSP.h"
++#include "net/minecraft/src/GameRules.h"
++#include "net/minecraft/src/GameSettings.h"
++#include "net/minecraft/src/ISaveFormat.h"
++#include "net/minecraft/src/MathHelper.h"
++#include "net/minecraft/src/PlayerControllerCreative.h"
++#include "net/minecraft/src/RenderGlobal.h"
++#include "net/minecraft/src/World.h"
++#include "net/minecraft/src/WorldSettings.h"
++#include "net/minecraft/src/WorldType.h"
++
++namespace
++{
++// blocks/far: render distance and farTerrain. move: 0 still, 1 still 25 up, 2 walk +z from the
++// start (same ground every time), 3 walk +x, 4 walk -x (new ground), 5 turn round on the spot.
++struct Phase { const char *name; int seconds, blocks, far, move; long leaveFreeKb; };
++// The clock of the game runs at about a third of real time in xemu: keep these short.
++const Phase kMain[] = {
++    {"load", 30, 32, 0, 0, 0},
++    {"still-2", 12, 32, 0, 0, 0}, {"cap-2", 5, 32, 0, 0, 0}, {"cap-2-alto", 6, 32, 0, 1, 0},
++    {"set-4", 50, 64, 0, 0, 0}, {"still-4", 12, 64, 0, 0, 0}, {"cap-4", 5, 64, 0, 0, 0}, {"cap-4-alto", 6, 64, 0, 1, 0},
++    {"walk-gen", 35, 64, 0, 2, 0},
++    {"set-lejos", 20, 32, 4, 0, 0}, {"still-lejos", 12, 32, 4, 0, 0}, {"cap-lejos", 5, 32, 4, 0, 0},
++    {"cap-lejos-alto", 6, 32, 4, 1, 0},
++    {"walk-2", 30, 32, 0, 2, 0}, {"walk-4", 30, 64, 0, 2, 0}, {"walk-lejos", 30, 32, 4, 2, 0},
++    {"done", 100000, 32, 0, 0, 0},
++};
++// As short of memory as the console was at 2 chunks (5.5 to 6 MB free, buzon 262).
++const Phase kShort[] = {
++    {"load", 30, 32, 0, 0, 0}, {"lastre-2", 12, 32, 0, 0, 5800}, {"lastre-walk-2", 30, 32, 0, 2, 0},
++    {"lastre-set-lejos", 30, 32, 4, 0, 0}, {"cap-lastre-lejos", 5, 32, 4, 0, 0}, {"cap-lastre-lejos-alto", 6, 32, 4, 1, 0},
++    {"lastre-turn-lejos", 15, 32, 4, 5, 0}, {"lastre-walk-lejos", 30, 32, 4, 2, 0}, {"cap-lastre-lejos-z", 5, 32, 4, 0, 0},
++    {"lastre-set-4", 40, 64, 0, 0, 0}, {"cap-lastre-4", 5, 64, 0, 0, 0}, {"cap-lastre-4-alto", 6, 64, 0, 1, 0},
++    {"lastre-walk-4", 30, 64, 0, 2, 0},
++    {"done", 100000, 32, 0, 0, 0},
++};
++const Phase *kPhases = kMain;
++int s_on = -1, s_phase = -1, s_tick = 0;
++long_t s_start = 0;
++double s_x0 = 0, s_z0 = 0;
++
++double ground(World *w, double x, double z)
++{
++    return (double)w->getHeightValue(MathHelper::floor_double(x), MathHelper::floor_double(z)) + 1.63;
++}
++void put(EntityPlayerSP *p, double x, double y, double z)
++{
++    p->capabilities.isFlying = true;
++    p->motionX = p->motionY = p->motionZ = 0.0;
++    p->setPosition(x, y, z);
++}
++void begin(Minecraft *mc)
++{
++    const Phase &ph = kPhases[s_phase];
++    World *w = mc->theWorld;
++    EntityPlayerSP *p = mc->thePlayer;
++    s_tick = 0;
++    s_start = System::currentTimeMillis();
++    if (s_phase == 0)
++    {
++        w->getGameRules().setOrCreateGameRule("doDaylightCycle", "false");
++        w->getGameRules().setOrCreateGameRule("doMobSpawning", "false");
++        w->setWorldTime(6000);
++        mc->gameSettings->ofClouds = 3;
++        s_x0 = p->posX;
++        s_z0 = p->posZ;
++    }
++    if (mc->gameSettings->ofRenderDistanceFine != ph.blocks || mc->gameSettings->farTerrain != ph.far || s_phase == 0)
++    {
++        mc->gameSettings->ofRenderDistanceFine = ph.blocks;
++        mc->gameSettings->farTerrain = ph.far;
++        mc->renderGlobal->loadRenderers();
++    }
++    if (ph.leaveFreeKb > 0)
++        for (long freeKb = platformHeapFreeKb(); freeKb > ph.leaveFreeKb + 64; freeKb = platformHeapFreeKb())
++        {
++            void *m = std::malloc(64 * 1024 - 64);
++            if (m == nullptr)
++                break;
++            std::memset(m, 1, 64 * 1024 - 64);
++        }
++    MC_LOG_INFO("t262", "begin %s mode blocks=%d far=%d free=%ldKB pos=%.1f %.1f %.1f\n", ph.name, ph.blocks, ph.far,
++                platformHeapFreeKb(), p->posX, p->posY, p->posZ);
++}
++bool enabled()
++{
++    if (s_on < 0)
++    {
++        FILE *f = std::fopen("D:\\t262.txt", "r");
++        s_on = f != nullptr ? 1 : 0;
++        int part = 1;
++        if (f != nullptr)
++        {
++            if (std::fscanf(f, "%d", &part) == 1 && part == 2)
++                kPhases = kShort;
++            std::fclose(f);
++        }
++    }
++    return s_on == 1;
++}
++}
++
++bool autotest262Menu(Minecraft *mc)
++{
++    static int s_menuTicks = 0;
++    if (!enabled() || mc == nullptr || s_phase >= 0 || ++s_menuTicks < 80)
++        return false;
++    s_menuTicks = -100000;
++    mc->getSaveLoader()->deleteWorldDirectory("t262");
++    delete mc->playerController;
++    mc->playerController = new PlayerControllerCreative(mc);
++    WorldSettings settings(20261008LL, 1, true, false, WorldType::DEFAULT, 0);
++    mc->startWorld("t262", "t262", &settings);
++    mc->displayGuiScreen(nullptr);
++    return true;
++}
++
++void autotest262Tick(Minecraft *mc)
++{
++    if (!enabled() || mc->theWorld == nullptr || mc->thePlayer == nullptr)
++        return;
++    if (s_phase < 0)
++    {
++        s_phase = 0;
++        begin(mc);
++    }
++    if (System::currentTimeMillis() - s_start >= kPhases[s_phase].seconds * 1000LL)
++    {
++        MC_LOG_INFO("t262", "end %s free=%ldKB\n", kPhases[s_phase].name, platformHeapFreeKb());
++        ++s_phase;
++        begin(mc);
++    }
++    World *w = mc->theWorld;
++    EntityPlayerSP *p = mc->thePlayer;
++    const int move = kPhases[s_phase].move;
++    const double d = s_tick++ * 0.216;
++    const double x = s_x0 + (move == 3 ? 40 + d : move == 4 ? -40 - d : 0), z = s_z0 + (move == 2 ? d : 0);
++    put(p, x, ground(w, x, z) + (move == 1 ? 25.0 : 0.0), z);
++    p->rotationYaw = p->prevRotationYaw = move == 3 ? -90.0f : move == 4 ? 90.0f : move == 5 ? s_tick * 4.5f : 0.0f;
++    p->rotationPitch = p->prevRotationPitch = move == 1 ? 20.0f : 10.0f;
++}
++#endif

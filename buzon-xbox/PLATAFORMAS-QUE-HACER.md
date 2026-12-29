@@ -272,3 +272,6 @@ Hecho en Xbox: 1.6.4 598c3d9b (port164), 1.5.2 8075d652 (xbox-igualada-0612), 1.
 - 28-12 (260) Solo 1.7.10, portar tras la release: shader, autoguardado repartido 0823b4b2, guardar en pausa 8d915aef, decoración de una en una 53f2d9e1, OCPROTO a40d3965. Solo 1.6.4 y 1.7.10: barco moderno, 806998bf, generación rápida.
 - 28-12 (262) Sonidos del portal del End (1503, 1038) y lista de packs del PC: 1.7.10 ce2c7748, 1.6.4 d756087e, 1.5.2 de04a31a, 1.2.5 51b4fa8b. PS2 1.5.2: FALTA (sonidos en .adp). Límite de packs hasta 1.8.9 solo en 1.6.4 y 1.7.10.
 - 28-12 (262) port1710-vis juntado en 1.7.10; pasar a las otras si va bien en consola.
+- 29-12 (263) Dos fallos del turno de construir mallas (sección de aire del borde bloquea el búfer único; secciones sin columna vecina gastan los turnos): solo se notan a distancias largas (visto a 6 chunks, no a 3). Arreglado en 1.7.10 port1710-vis 9a40679a y 77dac234. FALTA 1.6.4 (fix263_aire.py y fix263_turnos.py aplican tal cual), 1.5.2, 1.2.5 y PS2 (aire tal cual; turnos hay que adaptarlo: la clase es EntityLiving).
+- 29-12 (263) No construir lo tapado (ArchaicFix 0.6.2): 1.7.10 port1710-vis 335d6150, por probar en la consola. Si va bien: 1.6.4, 1.5.2 y 1.2.5. PS2: MIRAR.
+- 29-12 (262) Terreno lejano simplificado (port1710-lejos): DESCARTADO, no portar.

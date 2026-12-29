@@ -1,0 +1,65 @@
+candado 22:53:05
+autotest build exit 0
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_MSC_VER=1900' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:RuntimeLibrary=MT_StaticRelease' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_string=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_vector=0' encountered; ignored
+
+Name              Length    LastWriteTime            
+----              ------    -------------            
+iso                         28/12/2026 10:53:30 p.ÿm.
+OptiCraft.exe     8974336   28/12/2026 10:53:30 p.ÿm.
+OptiCraft.exe.map 9761352   28/12/2026 10:53:13 p.ÿm.
+OptiCraft.iso     116195328 28/12/2026 10:53:31 p.ÿm.
+saveimage.xpr     4096      28/12/2026 10:53:06 p.ÿm.
+titleimage.xpr    10240     28/12/2026 10:53:06 p.ÿm.
+
+
+suelto 22:53:31 rc=0
+candado 22:54:06
+xemu 36796 listener 46696
+22:54:33 load
+22:56:36 cap-menu-java
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s1-cap-menu-java.png
+22:57:02 cap-menu-legacy
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s1-cap-menu-legacy.png
+22:57:26 set-lejos
+22:58:11 cap-lejos
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s1-cap-lejos.png
+22:58:26 cap-lejos-alto
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s1-cap-lejos-alto.png
+22:58:44 cave-in
+22:59:54 cap-cave
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s1-cap-cave.png
+23:00:20 cave-out
+23:00:55 night
+23:01:35 cap-night
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s1-cap-night.png
+23:02:00 day
+23:02:19 ocean-4
+23:06:00 cap-ocean-4
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s1-cap-ocean-4.png
+23:06:27 ocean-lejos
+23:07:47 cap-ocean-lejos
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s1-cap-ocean-lejos.png
+23:08:14 desert-4
+23:11:36 cap-desert-4
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s1-cap-desert-4.png
+23:12:01 desert-lejos
+23:13:20 cap-desert-lejos
+minimizada: True
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s1-cap-desert-lejos.png
+23:13:48 snow-4
+suelto 23:15:48 rc=0
+FIN

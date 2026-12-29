@@ -1,0 +1,1193 @@
+diff --git a/src/client/Minecraft.cpp b/src/client/Minecraft.cpp
+index 1e88a913..b4456b37 100644
+--- a/src/client/Minecraft.cpp
++++ b/src/client/Minecraft.cpp
+@@ -2022,6 +2022,7 @@ int g_autocycleLeft = 0;
+ int g_autocycleWorldTicks = 0;
+ int g_autocycleRound = 0;
+ bool autotest243Tick(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
++void autotest263Tick(Minecraft *mc);
+ bool autotest245Tick(Minecraft *mc);   // xbox/system/XboxAutotest245.cpp
+ 
+ // Autotest network sequence (buzon 244), D:\autoseq.txt:
+@@ -2341,6 +2342,7 @@ void Minecraft::runTick()
+     if (gameSettings != nullptr && gameSettings->savePending)
+         gameSettings->flushPendingSave(false);
+ #if XBOX_AUTOPILOT
++    autotest263Tick(this);
+     if (autotest243Tick(this) || autotest245Tick(this))
+         return;
+     // Same steps as GuiIngameMenu's "Save and Quit" so the cycle measures the
+diff --git a/src/net/minecraft/src/ChunkProvider.cpp b/src/net/minecraft/src/ChunkProvider.cpp
+index a1115eba..b5073b69 100644
+--- a/src/net/minecraft/src/ChunkProvider.cpp
++++ b/src/net/minecraft/src/ChunkProvider.cpp
+@@ -320,13 +320,17 @@ void ChunkProvider::setChunkLoadRadius(int_t radius)
+ 	// screen. Evicted columns are saved to T: and reloaded when revisited.
+ 	chunkLoadRadius = std::min<int_t>(policy.loadRadius, Config::getRendererGridRadiusChunks() + 1);
+ 	chunkUnloadRadius = std::min<int_t>(policy.unloadRadius, chunkLoadRadius + 1);
+-	if (XboxFarTerrain::radius() > 0)
++	if (XboxFarTerrain::loadRadius() > 0)
+ 	{
+ 		// The far ring may load its columns, but owes them no RAM: once turned
+ 		// into a mesh they go as soon as memory is short, down to what the
+ 		// full-detail grid needs (its own columns and one ring for meshing).
++		// The load radius shrinks with it, or every random tick out there would
++		// read a column back from the disk to drop it at once; the far mesh
++		// still gets those it asks for (canChunkExist).
+ 		const int_t gridNeeds = chunkLoadRadius;
+-		chunkLoadRadius = std::min<int_t>(policy.loadRadius, std::max<int_t>(gridNeeds, XboxFarTerrain::radius()));
++		if (!XboxFarTerrain::tightMemory())
++			chunkLoadRadius = std::min<int_t>(policy.loadRadius, std::max<int_t>(gridNeeds, XboxFarTerrain::loadRadius()));
+ 		chunkUnloadRadius = XboxFarTerrain::tightMemory() ? gridNeeds : std::max<int_t>(gridNeeds + 1, chunkLoadRadius);
+ 	}
+ #endif
+@@ -375,6 +379,10 @@ bool ChunkProvider::canChunkExist(int_t i, int_t j) const
+ 		return true;
+ 	if (worldObj != nullptr && worldObj->isChunkResident(i, j))
+ 		return true;
++#if PLATFORM_XBOX
++	if (XboxFarTerrain::needsChunk(i, j))
++		return true;
++#endif
+ #if PLATFORM_ENTITY_CHUNK_RETENTION
+ 	return worldObj != nullptr && worldObj->isChunkRetainedByEntity(i, j);
+ #else
+@@ -694,6 +702,8 @@ void ChunkProvider::publishPreparedChunk(int_t i, int_t j, Chunk *chunk)
+ #if XBOX_AUTOPILOT
+ 	// With the "genpop" lines, lets a script check that chunks are decorated in
+ 	// the order Java's inline decoration would give for these publications.
++	extern void autotest263Raw(Chunk *c, int x, int z);
++	autotest263Raw(chunk, (int)i, (int)j);
+ 	MC_LOG_INFO("genpub", "pub %d %d populated=%d centre=%d %d radius=%d\n", (int)i, (int)j,
+ 		chunk->isTerrainPopulated ? 1 : 0, (int)curChunkX, (int)curChunkZ, (int)chunkLoadRadius);
+ #endif
+diff --git a/src/net/minecraft/src/GuiMainMenu.cpp b/src/net/minecraft/src/GuiMainMenu.cpp
+index 5ae3a17f..63726b51 100644
+--- a/src/net/minecraft/src/GuiMainMenu.cpp
++++ b/src/net/minecraft/src/GuiMainMenu.cpp
+@@ -188,6 +188,9 @@ void GuiMainMenu::updateScreen()
+     extern bool autotest243Menu(Minecraft *mc);   // xbox/system/XboxAutotest243.cpp
+     if (autotest243Menu(mc))
+         return;
++    extern bool autotest263Menu(Minecraft *mc);
++    if (autotest263Menu(mc))
++        return;
+     // Test builds: D:\autocycle.txt ("cycles worldSeconds") creates a world, quits
+     // to this menu after worldSeconds and creates the next, so the free memory at
+     // the menu can be compared world after world (buzon 239: the 1.7.10 console
+diff --git a/src/net/minecraft/src/RenderGlobal.cpp b/src/net/minecraft/src/RenderGlobal.cpp
+index c7041868..3e0c31d7 100644
+--- a/src/net/minecraft/src/RenderGlobal.cpp
++++ b/src/net/minecraft/src/RenderGlobal.cpp
+@@ -1656,6 +1656,23 @@ void RenderGlobal::chooseXboxFarColumns(EntityLivingBase *viewer)
+ 	xboxColumnIsFar.clear();
+ 	if (XboxFarTerrain::radius() <= 0 || viewer == nullptr)
+ 		return;
++	// Every eighth frame is enough: can a section on the rim of the grid be seen,
++	// at the height of the ground or above?
++	if ((++xboxFarSeenTick & 7) == 0)
++	{
++		const int_t low = XboxFarTerrain::lowestSurface();
++		bool seen = false;
++		for (int_t i = 0; i < renderChunksWide * renderChunksTall * renderChunksDeep && !seen; ++i)
++		{
++			const WorldRenderer *r = worldRenderers[i];
++			const int_t dx = JavaArithmetic::intShr(r->posX, 4) - JavaArithmetic::intShr(MathHelper::floor_double(viewer->posX), 4);
++			const int_t dz = JavaArithmetic::intShr(r->posZ, 4) - JavaArithmetic::intShr(MathHelper::floor_double(viewer->posZ), 4);
++			seen = r->pcLegacyCpuVisible && r->posY + 16 > low && std::max(std::abs(dx), std::abs(dz)) >= renderChunksWide / 2;
++		}
++		XboxFarTerrain::setSurfaceSeen(seen);
++	}
++	if (!XboxFarTerrain::surfaceSeen())
++		return;
+ 	xboxColumnIsFar.assign(static_cast<std::size_t>(renderChunksWide * renderChunksDeep), 0);
+ 	const int_t viewerX = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posX), 4);
+ 	const int_t viewerZ = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posZ), 4);
+@@ -2959,7 +2976,6 @@ bool RenderGlobal::updateRenderers(EntityLivingBase *entityliving, bool flag)
+ 	// so evicted sections are never freed mid-draw, and runs even when the update
+ 	// queue is empty so a stationary player in a dense Nether biome still recovers RAM.
+ 	const XboxMeshMemoryPolicy::PressureLevel xboxMeshPressure = trimXboxMeshCache(entityliving);
+-	XboxFarTerrain::update(worldObj, entityliving, renderChunksWide / 2, mc != nullptr && mc->isSplitScreenActive());
+ 	const float xboxMaxBuildDistSq = XboxMeshMemoryPolicy::keepRadiusSq(xboxMeshPressure);
+ 	const float xboxOffFrustumMaxDistSq = XboxMeshMemoryPolicy::offFrustumKeepRadiusSq(xboxMeshPressure);
+ #if MC_LOG_LEVEL > 0
+@@ -4407,7 +4423,14 @@ void RenderGlobal::clipRenderersByFrustrum(ICamera *icamera, float f)
+ 
+ 	frustrumCheckOffset++;
+ #if PLATFORM_XBOX
++	// Here and not in updateRenderers(), which can run several times in a frame.
++	XboxFarTerrain::update(worldObj, mc != nullptr ? mc->renderViewEntity : nullptr, renderChunksWide / 2,
++	                       mc != nullptr && mc->isSplitScreenActive());
+ 	XboxFarTerrain::clip(icamera);
++#if XBOX_AUTOPILOT
++	extern void autotest263Control();
++	autotest263Control();
++#endif
+ #endif
+ }
+ 
+diff --git a/src/net/minecraft/src/RenderGlobal.h b/src/net/minecraft/src/RenderGlobal.h
+index c59b6477..52c6a599 100644
+--- a/src/net/minecraft/src/RenderGlobal.h
++++ b/src/net/minecraft/src/RenderGlobal.h
+@@ -156,6 +156,7 @@ private:
+ 	// One flag per column of the grid: drawn as far terrain this frame because
+ 	// its surface is not built yet.
+ 	std::vector<std::uint8_t> xboxColumnIsFar;
++	unsigned int xboxFarSeenTick = 0;
+ #if MC_LOG_LEVEL > 0
+ 	void xboxLogTerrainProbe(EntityLivingBase *viewer, XboxMeshMemoryPolicy::PressureLevel pressure);
+ 	uint64_t xboxProbeLastUs = 0;
+diff --git a/src/xbox/render/XboxFarTerrain.cpp b/src/xbox/render/XboxFarTerrain.cpp
+index 6d88abc3..bbcaac20 100644
+--- a/src/xbox/render/XboxFarTerrain.cpp
++++ b/src/xbox/render/XboxFarTerrain.cpp
+@@ -6,11 +6,15 @@
+ #include <cmath>
+ #include <cstdint>
+ #include <cstdlib>
++#include <cstring>
+ 
+ #include "java/Arithmetic.h"
+ #include "net/minecraft/src/AxisAlignedBB.h"
+ #include "net/minecraft/src/Block.h"
+ #include "net/minecraft/src/BlockGrass.h"
++#include "net/minecraft/src/BlockLeaves.h"
++#include "net/minecraft/src/Blocks164.h"
++#include "net/minecraft/src/ConnectedTextures.h"
+ #include "net/minecraft/src/Chunk.h"
+ #include "net/minecraft/src/ChunkProvider.h"
+ #include "net/minecraft/src/Config.h"
+@@ -43,10 +47,12 @@ namespace
+ 	constexpr float kCompactReach = 31.9f;
+ 	constexpr long kTightEnterFreeKb = 7168;
+ 	constexpr long kTightExitFreeKb = 9216;
+-	// Below this the far ring asks for no new columns: generation stops at 3072.
+-	constexpr long kRequestMinFreeKb = 4096;
++	// Below this the far ring asks for no new columns. The chunks of one request can
++	// take 350 KB more, and under 3840 the mesh policy drops full-detail sections
++	// and does not build them again until 5632.
++	constexpr long kRequestMinFreeKb = 4480;
+ 	// A column still without trees waits this long for the neighbours that let it grow them.
+-	constexpr std::uint64_t kDecorateWaitUs = 10000000u;
++	constexpr std::uint64_t kDecorateWaitUs = 4000000u;
+ 
+ 	struct Column
+ 	{
+@@ -57,6 +63,8 @@ namespace
+ 		bool decorated = false;
+ 		bool inFrustum = false;
+ 		bool hidden = false;
++		bool second = false; // has a mesh of the second atlas
++		bool grown = false;  // had its turn in growTrees()
+ 		std::uint32_t shape = 0;
+ 		std::uint64_t builtUs = 0;
+ 		int_t minY = 0, maxY = 0;
+@@ -66,8 +74,8 @@ namespace
+ 	struct Surface
+ 	{
+ 		float top = -1.0f; // below 0: nothing to draw
+-		int_t topTexture = 0, sideTexture = 0;
+-		bool tintSide = false;
++		int_t topTexture = 0, sideTexture = 0; // see textureOf()
++		bool tintTop = true, tintSide = false, water = false;
+ 		float red = 1.0f, green = 1.0f, blue = 1.0f;
+ 	};
+ 
+@@ -88,19 +96,35 @@ namespace
+ 	int_t s_centerX = 0, s_centerZ = 0;
+ 	int s_listBase = 0;
+ 	bool s_tight = false;
++	// The section flood reaches no way out of the grid at surface height: the
++	// player is underground. Turned off a second late, as crossing a door or a
++	// section still unbuilt changes the answer.
++	bool s_surfaceSeen = true;
++	std::uint64_t s_surfaceSeenUs = 0;
++	float s_fog = 0.0f;
++	std::uint64_t s_fogUs = 0;
+ 	int_t s_checkIndex = 0;
+ 
+-	// Reading the chunk and making the mesh go in different frames: together they
+-	// were a 9 ms hitch in xemu.
+-	struct Sampled
++	// One column at a time, spread over several frames: read the chunk, make the
++	// quads, copy them to the vertex buffer. In one go it was a 9 ms hitch in xemu.
++	enum class Stage { Idle, Reading, Meshing, Upload };
++	struct Job
+ 	{
+-		bool ready = false;
++		Stage stage = Stage::Idle;
++		int_t next = 0; // cell to read, or row of faces to make
+ 		Column column;
++		float bottom = 0.0f;
+ 		Cell cells[kMaxCells][kMaxCells];
++		RenderCapturedMesh mesh, mesh164;
+ 	};
+-	Sampled s_sampled;
++	Job s_job;
++	// Reading and meshing stop for the frame after this long.
++	constexpr std::uint64_t kStepBudgetUs = 1000u;
+ 
+ 	// Biome tint of a block, one per quarter of the chunk being read.
++	// Display lists of the second atlas come after those of terrain.png.
++	constexpr int_t kSecondLists = kMaxSide * kMaxSide;
++
+ 	struct Tint
+ 	{
+ 		int_t block = -1, metadata = 0, quarter = 0, color = 0;
+@@ -109,7 +133,28 @@ namespace
+ 	int_t s_tintCount = 0;
+ 
+ #if MC_LOG_LEVEL > 0
+-	std::uint64_t s_logUs = 0, s_buildUs = 0, s_buildMaxUs = 0, s_sampleUs = 0;
++	// Reading, meshing, upload: time in total, longest step, steps over 4 ms. In
++	// xemu Windows takes the CPU away for 32 ms or more at any point, so those of
++	// 25 ms and up are counted apart and left out of the rest.
++	struct StepStat
++	{
++		std::uint64_t us = 0, maxUs = 0;
++		long slow = 0, lost = 0;
++		void add(std::uint64_t startUs)
++		{
++			const std::uint64_t took = PlatformCompat::getMonotonicMicros() - startUs;
++			if (took >= 25000u)
++			{
++				++lost;
++				return;
++			}
++			us += took;
++			maxUs = std::max(maxUs, took);
++			slow += took > 4000u ? 1 : 0;
++		}
++	};
++	StepStat s_steps[3];
++	std::uint64_t s_logUs = 0;
+ 	long s_builds = 0, s_requests = 0, s_quads = 0, s_draws = 0, s_frames = 0;
+ #endif
+ 
+@@ -147,6 +192,8 @@ namespace
+ 	{
+ 		if (s_columns[slot].built && !s_columns[slot].empty)
+ 			renderDeleteDisplayLists(s_listBase + slot, 1);
++		if (s_columns[slot].second)
++			renderDeleteDisplayLists(s_listBase + kSecondLists + slot, 1);
+ 		s_columns[slot] = Column();
+ 	}
+ 
+@@ -169,6 +216,12 @@ namespace
+ 		return chunk != nullptr && !chunk->isEmptyChunk() ? chunk : nullptr;
+ 	}
+ 
++	bool hasTrees(const Chunk *chunk)
++	{
++		// The chunks of a server come with theirs and never set the flag.
++		return chunk->isTerrainPopulated || (chunk->worldObj != nullptr && chunk->worldObj->multiplayerWorld);
++	}
++
+ 	Block *blockAt(Chunk *chunk, int_t x, int_t y, int_t z)
+ 	{
+ 		const int_t id = chunk->getBlockID(x, y, z);
+@@ -202,36 +255,53 @@ namespace
+ 		return tint.color;
+ 	}
+ 
++	// Part of the blocks draw from /blocks164.png (logs but oak, stained clay, red
++	// sand, podzol...): this bit on top of their tile. They go to a second mesh.
++	constexpr int_t kSecondAtlas = 256;
++
++	int_t textureOf(Block *block, int_t side, int_t metadata)
++	{
++		if (Blocks164::usesAtlasFor(block, metadata))
++			return (block->getBlockTextureFromSideAndMetadata(side, metadata) & 255) | kSecondAtlas;
++		if (std::strcmp(block->getTextureFile(), "/terrain.png") != 0)
++		{
++			// Newer blocks sent by a server have files of their own. From this far
++			// a common block of the same material will do.
++			const Material *material = block->blockMaterial;
++			block = material == Material::leaves ? static_cast<Block *>(Block::leaves)
++			      : material == Material::sand   ? static_cast<Block *>(Block::sand)
++			      : material == Material::wood   ? static_cast<Block *>(Block::planks)
++			      : material == Material::ground || material == Material::grassMaterial ? static_cast<Block *>(Block::dirt)
++			                                     : static_cast<Block *>(Block::stone);
++			metadata = 0;
++		}
++		return block->getBlockTextureFromSideAndMetadata(side, metadata) & 255;
++	}
++
+ 	// Surface whose highest block is at (x, y, z), local to the chunk.
+ 	Surface sampleSurface(World *world, Chunk *chunk, Block *block, int_t x, int_t y, int_t z)
+ 	{
+ 		Surface out;
+ 		out.top = static_cast<float>(y + 1);
+-		int_t metadata = chunk->getBlockMetadata(x, y, z);
+-		if (chunk->getBlockID(x, y + 1, z) == Block::snow->blockID)
+-		{
+-			block = Block::blockSnow;
+-			metadata = 0;
+-		}
+-		else if (block->blockMaterial == Material::water)
++		const int_t metadata = chunk->getBlockMetadata(x, y, z);
++		const bool snowed = chunk->getBlockID(x, y + 1, z) == Block::snow->blockID;
++		out.water = block->blockMaterial == Material::water;
++		if (out.water)
+ 			out.top -= 1.0f / 9.0f;
+-		out.topTexture = block->getBlockTextureFromSideAndMetadata(1, metadata);
++		out.topTexture = snowed ? textureOf(Block::blockSnow, 1, 0) : textureOf(block, 1, metadata);
++		out.tintTop = !snowed;
+ 		if (block->blockID == Block::grass->blockID)
+ 			// Its side has a green fringe that a stretched wall would smear.
+-			out.sideTexture = Block::dirt->getBlockTextureFromSideAndMetadata(2, 0);
++			out.sideTexture = textureOf(Block::dirt, 2, 0);
+ 		else
+ 		{
+-			out.sideTexture = block->getBlockTextureFromSideAndMetadata(2, metadata);
++			out.sideTexture = out.water ? out.topTexture : textureOf(block, 2, metadata);
+ 			out.tintSide = true;
+ 		}
+-
+-		if (block != Block::blockSnow)
+-		{
+-			const int_t color = tintOf(world, chunk, block, metadata, x, y, z);
+-			out.red = static_cast<float>(color >> 16 & 255) / 255.0f;
+-			out.green = static_cast<float>(color >> 8 & 255) / 255.0f;
+-			out.blue = static_cast<float>(color & 255) / 255.0f;
+-		}
++		const int_t color = tintOf(world, chunk, block, metadata, x, y, z);
++		out.red = static_cast<float>(color >> 16 & 255) / 255.0f;
++		out.green = static_cast<float>(color >> 8 & 255) / 255.0f;
++		out.blue = static_cast<float>(color & 255) / 255.0f;
+ 		return out;
+ 	}
+ 
+@@ -281,7 +351,7 @@ namespace
+ 				{
+ 					cell.trunkX = tx;
+ 					cell.trunkZ = tz;
+-					cell.trunkTexture = log->getBlockTextureFromSideAndMetadata(2, chunk->getBlockMetadata(tx, bottom - 1, tz) & 3);
++					cell.trunkTexture = textureOf(log, 2, chunk->getBlockMetadata(tx, bottom - 1, tz) & 3);
+ 					break;
+ 				}
+ 			}
+@@ -292,45 +362,45 @@ namespace
+ 
+ 	struct Emitter
+ 	{
+-		Tessellator &t;
++		Tessellator &base;
++		Tessellator *t = &base;
+ 		int_t quads = 0;
+ 		float u0 = 0, u1 = 0, v0 = 0, v1 = 0;
+ 
+-		void tile(int_t texture)
++		void look(int_t texture, const Surface &s, bool tint, float shade)
+ 		{
+ 			u0 = static_cast<float>((texture & 15) << 4) / 256.0f;
+ 			v0 = static_cast<float>(texture & 0xf0) / 256.0f;
+ 			u1 = u0 + 15.99f / 256.0f;
+ 			v1 = v0 + 15.99f / 256.0f;
+-		}
+-		// shade: 1 for a top, 0.5 for the underside, as RenderBlocks.
+-		void useTop(const Surface &s, float shade = 1.0f)
+-		{
+-			tile(s.topTexture);
+-			t.setColorOpaque_F(s.red * shade, s.green * shade, s.blue * shade);
++			base.setColorOpaque_F((tint ? s.red : 1.0f) * shade, (tint ? s.green : 1.0f) * shade,
++			                      (tint ? s.blue : 1.0f) * shade);
++			// After the colour: the other tessellator takes a copy of it.
++			t = (texture & kSecondAtlas) != 0 ? base.getSubTessellator(Blocks164::textureId()) : &base;
+ 		}
+ 		// The shade of each block face, as RenderBlocks.
++		void useTop(const Surface &s) { look(s.topTexture, s, s.tintTop, 1.0f); }
++		void useBottom(const Surface &s) { look(s.sideTexture, s, s.tintSide, 0.5f); }
+ 		void useSide(const Surface &s, int_t side)
+ 		{
+-			const float shade = side < 4 ? 0.8f : 0.6f;
+-			tile(s.sideTexture);
+-			t.setColorOpaque_F((s.tintSide ? s.red : 1.0f) * shade, (s.tintSide ? s.green : 1.0f) * shade,
+-			                   (s.tintSide ? s.blue : 1.0f) * shade);
++			// The skirt of the sea shows through the real, see-through water in
++			// front of it. The same colour as the far sea leaves no line there.
++			look(s.sideTexture, s, s.tintSide, s.water ? 1.0f : side < 4 ? 0.8f : 0.6f);
+ 		}
+ 		void top(float x0, float z0, float x1, float z1, float y)
+ 		{
+-			t.addVertexWithUV(x1, y, z1, u1, v1);
+-			t.addVertexWithUV(x1, y, z0, u1, v0);
+-			t.addVertexWithUV(x0, y, z0, u0, v0);
+-			t.addVertexWithUV(x0, y, z1, u0, v1);
++			t->addVertexWithUV(x1, y, z1, u1, v1);
++			t->addVertexWithUV(x1, y, z0, u1, v0);
++			t->addVertexWithUV(x0, y, z0, u0, v0);
++			t->addVertexWithUV(x0, y, z1, u0, v1);
+ 			++quads;
+ 		}
+ 		void bottom(float x0, float z0, float x1, float z1, float y)
+ 		{
+-			t.addVertexWithUV(x0, y, z1, u0, v1);
+-			t.addVertexWithUV(x0, y, z0, u0, v0);
+-			t.addVertexWithUV(x1, y, z0, u1, v0);
+-			t.addVertexWithUV(x1, y, z1, u1, v1);
++			t->addVertexWithUV(x0, y, z1, u0, v1);
++			t->addVertexWithUV(x0, y, z0, u0, v0);
++			t->addVertexWithUV(x1, y, z0, u1, v0);
++			t->addVertexWithUV(x1, y, z1, u1, v1);
+ 			++quads;
+ 		}
+ 		// side: 2 = -z, 3 = +z, 4 = -x, 5 = +x, the block face numbers.
+@@ -339,28 +409,28 @@ namespace
+ 			switch (side)
+ 			{
+ 			case 2:
+-				t.addVertexWithUV(x0, y1, z0, u1, v0);
+-				t.addVertexWithUV(x1, y1, z0, u0, v0);
+-				t.addVertexWithUV(x1, y0, z0, u0, v1);
+-				t.addVertexWithUV(x0, y0, z0, u1, v1);
++				t->addVertexWithUV(x0, y1, z0, u1, v0);
++				t->addVertexWithUV(x1, y1, z0, u0, v0);
++				t->addVertexWithUV(x1, y0, z0, u0, v1);
++				t->addVertexWithUV(x0, y0, z0, u1, v1);
+ 				break;
+ 			case 3:
+-				t.addVertexWithUV(x0, y1, z1, u0, v0);
+-				t.addVertexWithUV(x0, y0, z1, u0, v1);
+-				t.addVertexWithUV(x1, y0, z1, u1, v1);
+-				t.addVertexWithUV(x1, y1, z1, u1, v0);
++				t->addVertexWithUV(x0, y1, z1, u0, v0);
++				t->addVertexWithUV(x0, y0, z1, u0, v1);
++				t->addVertexWithUV(x1, y0, z1, u1, v1);
++				t->addVertexWithUV(x1, y1, z1, u1, v0);
+ 				break;
+ 			case 4:
+-				t.addVertexWithUV(x0, y1, z1, u1, v0);
+-				t.addVertexWithUV(x0, y1, z0, u0, v0);
+-				t.addVertexWithUV(x0, y0, z0, u0, v1);
+-				t.addVertexWithUV(x0, y0, z1, u1, v1);
++				t->addVertexWithUV(x0, y1, z1, u1, v0);
++				t->addVertexWithUV(x0, y1, z0, u0, v0);
++				t->addVertexWithUV(x0, y0, z0, u0, v1);
++				t->addVertexWithUV(x0, y0, z1, u1, v1);
+ 				break;
+ 			default:
+-				t.addVertexWithUV(x1, y0, z1, u0, v1);
+-				t.addVertexWithUV(x1, y0, z0, u1, v1);
+-				t.addVertexWithUV(x1, y1, z0, u1, v0);
+-				t.addVertexWithUV(x1, y1, z1, u0, v0);
++				t->addVertexWithUV(x1, y0, z1, u0, v1);
++				t->addVertexWithUV(x1, y0, z0, u1, v1);
++				t->addVertexWithUV(x1, y1, z0, u1, v0);
++				t->addVertexWithUV(x1, y1, z1, u0, v0);
+ 				break;
+ 			}
+ 			++quads;
+@@ -369,174 +439,124 @@ namespace
+ 
+ 	bool sameLook(const Surface &a, const Surface &b)
+ 	{
+-		return a.topTexture == b.topTexture && a.sideTexture == b.sideTexture && a.red == b.red &&
++		return a.topTexture == b.topTexture && a.sideTexture == b.sideTexture && a.tintTop == b.tintTop && a.red == b.red &&
+ 		       a.green == b.green && a.blue == b.blue;
+ 	}
+ 
+-	void sample(World *world, Chunk *chunk, int_t size)
++	void start(Chunk *chunk, int_t size)
+ 	{
+-		const std::uint64_t startUs = PlatformCompat::getMonotonicMicros();
+-		s_sampled.ready = true;
++		s_job.stage = Stage::Reading;
++		s_job.next = 0;
++		s_job.mesh.clear();
++		s_job.mesh164.clear();
+ 		s_tintCount = 0;
+ 		Column column;
+ 		column.x = chunk->xPosition;
+ 		column.z = chunk->zPosition;
+ 		column.cell = size;
+-		column.decorated = chunk->isTerrainPopulated;
++		column.decorated = hasTrees(chunk);
+ 		column.shape = shapeOf(chunk);
+-		column.builtUs = startUs;
++		column.builtUs = PlatformCompat::getMonotonicMicros();
+ 		column.built = true;
+-		s_sampled.column = column;
+-		for (int_t z = 0; z < 16 / size; ++z)
+-			for (int_t x = 0; x < 16 / size; ++x)
+-				s_sampled.cells[z][x] = sampleCell(world, chunk, x, z, size);
+-#if MC_LOG_LEVEL > 0
+-		const std::uint64_t us = PlatformCompat::getMonotonicMicros() - startUs;
+-		s_sampleUs += us;
+-		s_buildMaxUs = std::max(s_buildMaxUs, us);
+-#endif
++		if (const Column *old = find(column.x, column.z))
++			column.grown = old->grown;
++		s_job.column = column;
+ 	}
+ 
+-	// A wall: the open part of a cell's side, bottom to top. Nothing when equal.
+-	struct Span
+-	{
+-		float from = 0.0f, to = 0.0f;
+-	};
+-
+-	void build()
++	void readStep(World *world, std::uint64_t startUs)
+ 	{
+-		const std::uint64_t startUs = PlatformCompat::getMonotonicMicros();
+-		s_sampled.ready = false;
+-		const int_t slot = slotOf(s_sampled.column.x, s_sampled.column.z);
+-		if (ringOf(s_sampled.column.x, s_sampled.column.z) > s_radius)
++		Column &column = s_job.column;
++		Chunk *chunk = residentChunk(world, column.x, column.z);
++		if (chunk == nullptr)
++		{
++			s_job.stage = Stage::Idle;
+ 			return;
+-		drop(slot);
+-		Column &column = s_columns[slot] = s_sampled.column;
+-		const auto &cells = s_sampled.cells;
++		}
+ 		const int_t n = 16 / column.cell;
+-		const float size = static_cast<float>(column.cell);
++		do
++		{
++			const int_t x = s_job.next % n, z = s_job.next / n;
++			s_job.cells[z][x] = sampleCell(world, chunk, x, z, column.cell);
++			++s_job.next;
++		} while (s_job.next < n * n && PlatformCompat::getMonotonicMicros() - startUs < kStepBudgetUs);
++		if (s_job.next < n * n)
++			return;
+ 
+ 		float low = 1.0e6f, high = -1.0f;
+ 		for (int_t z = 0; z < n; ++z)
+ 			for (int_t x = 0; x < n; ++x)
+-				if (cells[z][x].ground.top >= 0.0f)
+-				{
+-					low = std::min(low, cells[z][x].ground.top);
+-					high = std::max(high, std::max(cells[z][x].ground.top, cells[z][x].leaves.top));
+-				}
++			{
++				const Cell &cell = s_job.cells[z][x];
++				if (cell.ground.top < 0.0f)
++					continue;
++				low = std::min(low, cell.ground.top);
++				high = std::max(high, std::max(cell.ground.top, cell.leaves.top));
++			}
++		s_job.next = 0;
+ 		if (high < 0.0f)
++		{
++			s_job.stage = Stage::Upload;
+ 			return;
+-
++		}
++		s_job.stage = Stage::Meshing;
+ 		column.minY = static_cast<int_t>(low);
+ 		column.maxY = static_cast<int_t>(high);
+ 		column.baseY = std::floor((low + high) * 0.5f);
+-		const float base = column.baseY;
+-		float bottom = std::max(0.0f, low - static_cast<float>(kSkirtDepth));
++		s_job.bottom = std::max(0.0f, low - static_cast<float>(kSkirtDepth));
+ 		// Keep the 16-byte vertices when the surface itself fits them.
+-		if (low - base > -kCompactReach)
+-			bottom = std::max(bottom, base - kCompactReach);
+-
+-		const auto spanOf = [&](int_t x, int_t z, int_t side, bool leaves) {
+-			const Cell &cell = cells[z][x];
+-			const int_t nx = x + (side == 5) - (side == 4), nz = z + (side == 3) - (side == 2);
+-			const bool edge = nx < 0 || nz < 0 || nx >= n || nz >= n;
+-			const Cell *next = edge ? nullptr : &cells[nz][nx];
+-			Span span;
+-			if (!leaves)
+-			{
+-				span.from = edge ? bottom : std::max(next->ground.top, bottom);
+-				span.to = cell.ground.top;
+-				return span;
+-			}
+-			// The part of the box that the neighbour's own leaves leave open. Two
+-			// boxes rarely differ at both ends; the low end is let go then.
+-			span.from = cell.leavesBottom;
+-			span.to = cell.leaves.top;
+-			if (next != nullptr && next->leaves.top >= 0.0f && next->leavesBottom < span.to && next->leaves.top > span.from)
+-			{
+-				if (next->leaves.top < span.to)
+-					span.from = next->leaves.top;
+-				else
+-					span.to = next->leavesBottom;
+-			}
+-			return span;
+-		};
++		if (low - column.baseY > -kCompactReach)
++			s_job.bottom = std::max(s_job.bottom, column.baseY - kCompactReach);
++	}
+ 
+-		Tessellator &tessellator = Tessellator::instance;
+-		tessellator.startDrawingQuads();
+-		tessellator.setTranslationD(0.0, 0.0, 0.0);
+-		tessellator.setBrightness(15 << 20);
+-		Emitter out{tessellator};
+-		// Ground, then leaves. Two equal faces in a row share one quad.
+-		for (int_t layer = 0; layer < 2; ++layer)
++	// A wall: the open part of a cell's side, bottom to top. Nothing when equal.
++	struct Span
++	{
++		float from = 0.0f, to = 0.0f;
++	};
++
++	Span spanOf(int_t x, int_t z, int_t side, bool leaves)
++	{
++		const int_t n = 16 / s_job.column.cell;
++		const Cell &cell = s_job.cells[z][x];
++		const int_t nx = x + (side == 5) - (side == 4), nz = z + (side == 3) - (side == 2);
++		const bool edge = nx < 0 || nz < 0 || nx >= n || nz >= n;
++		const Cell *next = edge ? nullptr : &s_job.cells[nz][nx];
++		Span span;
++		if (!leaves)
+ 		{
+-			const bool leaves = layer == 1;
+-			const auto surfaceOf = [&](int_t x, int_t z) -> const Surface & {
+-				return leaves ? cells[z][x].leaves : cells[z][x].ground;
+-			};
+-			for (int_t z = 0; z < n; ++z)
+-				for (int_t x = 0; x < n; ++x)
+-				{
+-					const Surface &surface = surfaceOf(x, z);
+-					if (surface.top < 0.0f)
+-						continue;
+-					const int_t first = x;
+-					if (x + 1 < n && surfaceOf(x + 1, z).top == surface.top && sameLook(surface, surfaceOf(x + 1, z)))
+-						++x;
+-					out.useTop(surface);
+-					out.top(first * size, z * size, (x + 1) * size, (z + 1) * size, surface.top - base);
+-				}
+-			// Seen from below on a hillside, a box without it let the sky through.
+-			if (leaves)
+-				for (int_t z = 0; z < n; ++z)
+-					for (int_t x = 0; x < n; ++x)
+-					{
+-						const Cell &cell = cells[z][x];
+-						if (cell.leaves.top < 0.0f)
+-							continue;
+-						const int_t first = x;
+-						if (x + 1 < n && cells[z][x + 1].leaves.top >= 0.0f && cells[z][x + 1].leavesBottom == cell.leavesBottom &&
+-						    sameLook(cell.leaves, cells[z][x + 1].leaves))
+-							++x;
+-						out.useTop(cell.leaves, 0.5f);
+-						out.bottom(first * size, z * size, (x + 1) * size, (z + 1) * size, cell.leavesBottom - base);
+-					}
+-			for (int_t side = 2; side < 6; ++side)
+-				for (int_t row = 0; row < n; ++row)
+-					for (int_t i = 0; i < n; ++i)
+-					{
+-						const bool alongX = side < 4;
+-						const int_t x = alongX ? i : row, z = alongX ? row : i;
+-						const Surface &surface = surfaceOf(x, z);
+-						if (surface.top < 0.0f)
+-							continue;
+-						const Span span = spanOf(x, z, side, leaves);
+-						if (span.from >= span.to)
+-							continue;
+-						int_t x1 = x, z1 = z;
+-						if (i + 1 < n)
+-						{
+-							const int_t ax = alongX ? x + 1 : x, az = alongX ? z : z + 1;
+-							const Surface &after = surfaceOf(ax, az);
+-							if (after.top >= 0.0f && sameLook(surface, after))
+-							{
+-								const Span other = spanOf(ax, az, side, leaves);
+-								if (other.from == span.from && other.to == span.to)
+-								{
+-									x1 = ax;
+-									z1 = az;
+-									++i;
+-								}
+-							}
+-						}
+-						out.useSide(surface, side);
+-						out.wall(side, x * size, z * size, (x1 + 1) * size, (z1 + 1) * size, span.from - base, span.to - base);
+-					}
++			span.from = edge ? s_job.bottom : std::max(next->ground.top, s_job.bottom);
++			span.to = cell.ground.top;
++			return span;
+ 		}
+-		for (int_t z = 0; z < n; ++z)
++		// The part of the box that the neighbour's own leaves leave open. Two
++		// boxes rarely differ at both ends; the low end is let go then.
++		span.from = cell.leavesBottom;
++		span.to = cell.leaves.top;
++		if (next != nullptr && next->leaves.top >= 0.0f && next->leavesBottom < span.to && next->leaves.top > span.from)
++		{
++			if (next->leaves.top < span.to)
++				span.from = next->leaves.top;
++			else
++				span.to = next->leavesBottom;
++		}
++		return span;
++	}
++
++	// Kinds of rows: 0 tops, 1 undersides, 2-5 sides (the block face numbers) of
++	// the ground, then the same six of the leaves, then trunks.
++	constexpr int_t kRowKinds = 13;
++
++	// Two equal faces in a row share one quad.
++	void emitRow(Emitter &out, int_t kind, int_t row)
++	{
++		const auto &cells = s_job.cells;
++		const int_t n = 16 / s_job.column.cell;
++		const float size = static_cast<float>(s_job.column.cell), base = s_job.column.baseY;
++		if (kind == 12)
++		{
+ 			for (int_t x = 0; x < n; ++x)
+ 			{
+-				const Cell &cell = cells[z][x];
++				const Cell &cell = cells[row][x];
+ 				if (cell.trunkX < 0 || cell.ground.top < 0.0f)
+ 					continue;
+ 				Surface trunk;
+@@ -548,24 +568,192 @@ namespace
+ 					out.wall(side, tx, tz, tx + 1.0f, tz + 1.0f, cell.ground.top - base, cell.leavesBottom - base);
+ 				}
+ 			}
++			return;
++		}
++		const bool leaves = kind >= 6;
++		const int_t face = kind % 6;
++		if (face == 1 && !leaves)
++			return;
++		const auto surfaceOf = [&](int_t x, int_t z) -> const Surface & {
++			return leaves ? cells[z][x].leaves : cells[z][x].ground;
++		};
++		for (int_t i = 0; i < n; ++i)
++		{
++			const bool alongX = face < 4;
++			const int_t x = alongX ? i : row, z = alongX ? row : i;
++			const Surface &surface = surfaceOf(x, z);
++			if (surface.top < 0.0f)
++				continue;
++			Span span;
++			if (face >= 2)
++			{
++				span = spanOf(x, z, face, leaves);
++				if (span.from >= span.to)
++					continue;
++			}
++			int_t x1 = x, z1 = z;
++			if (i + 1 < n)
++			{
++				const int_t ax = alongX ? x + 1 : x, az = alongX ? z : z + 1;
++				const Surface &after = surfaceOf(ax, az);
++				bool same = after.top >= 0.0f && sameLook(surface, after);
++				if (same && face == 0)
++					same = after.top == surface.top;
++				else if (same && face == 1)
++					same = cells[az][ax].leavesBottom == cells[z][x].leavesBottom;
++				else if (same)
++				{
++					const Span other = spanOf(ax, az, face, leaves);
++					same = other.from == span.from && other.to == span.to;
++				}
++				if (same)
++				{
++					x1 = ax;
++					z1 = az;
++					++i;
++				}
++			}
++			const float fx0 = x * size, fz0 = z * size, fx1 = (x1 + 1) * size, fz1 = (z1 + 1) * size;
++			if (face == 0)
++			{
++				out.useTop(surface);
++				out.top(fx0, fz0, fx1, fz1, surface.top - base);
++			}
++			else if (face == 1)
++			{
++				// Seen from below on a hillside, a box without it let the sky through.
++				out.useBottom(surface);
++				out.bottom(fx0, fz0, fx1, fz1, cells[z][x].leavesBottom - base);
++			}
++			else
++			{
++				out.useSide(surface, face);
++				out.wall(face, fx0, fz0, fx1, fz1, span.from - base, span.to - base);
++			}
++		}
++	}
+ 
+-		RenderCapturedMesh mesh;
+-		if (tessellator.capture(mesh) && !mesh.empty())
++	void meshStep(std::uint64_t startUs)
++	{
++		Tessellator &tessellator = Tessellator::instance;
++		tessellator.startDrawingQuads();
++		tessellator.setTranslationD(0.0, 0.0, 0.0);
++		tessellator.setBrightness(15 << 20);
++		// Marks the batch as textured. The second tessellator copies that mark, and a
++		// column with no face of terrain.png left it plain white.
++		tessellator.setTextureUV(0.0, 0.0);
++		Emitter out{tessellator};
++		const int_t n = 16 / s_job.column.cell;
++		do
++		{
++			emitRow(out, s_job.next / n, s_job.next % n);
++			++s_job.next;
++		} while (s_job.next < kRowKinds * n && PlatformCompat::getMonotonicMicros() - startUs < kStepBudgetUs);
++		// A step without faces captures nothing, which is fine.
++		tessellator.capture(s_job.mesh, !s_job.mesh.empty());
++		if (Blocks164::textureId() > 0)
++		{
++			// Consumed even if only started: it must not stay open.
++			Tessellator *second = tessellator.getSubTessellator(Blocks164::textureId());
++			second->capture(s_job.mesh164, !s_job.mesh164.empty());
++		}
++		if (s_job.next >= kRowKinds * n)
++			s_job.stage = Stage::Upload;
++#if MC_LOG_LEVEL > 0
++		s_quads += out.quads;
++#endif
++	}
++
++	void upload()
++	{
++		s_job.stage = Stage::Idle;
++		// The player may have walked on meanwhile.
++		if (ringOf(s_job.column.x, s_job.column.z) > s_radius)
++			return;
++		const int_t slot = slotOf(s_job.column.x, s_job.column.z);
++		drop(slot);
++		Column &column = s_columns[slot] = s_job.column;
++		if (!s_job.mesh.empty())
+ 		{
+ 			renderBeginDisplayList(s_listBase + slot);
+-			renderDrawCaptured(mesh);
++			renderDrawCaptured(s_job.mesh);
+ 			renderEndDisplayList();
+ 			column.empty = false;
+ 		}
++		if (!s_job.mesh164.empty())
++		{
++			renderBeginDisplayList(s_listBase + kSecondLists + slot);
++			renderDrawCaptured(s_job.mesh164);
++			renderEndDisplayList();
++			column.empty = false;
++			column.second = true;
++		}
+ #if MC_LOG_LEVEL > 0
+-		const std::uint64_t us = PlatformCompat::getMonotonicMicros() - startUs;
+ 		++s_builds;
+-		s_quads += out.quads;
+-		s_buildUs += us;
+-		s_buildMaxUs = std::max(s_buildMaxUs, us);
+ #endif
+ 	}
+ 
++	// One step of the column in hand.
++	void work(World *world)
++	{
++		const std::uint64_t startUs = PlatformCompat::getMonotonicMicros();
++		const Stage stage = s_job.stage;
++		if (stage == Stage::Reading)
++			readStep(world, startUs);
++		else if (stage == Stage::Meshing)
++			meshStep(startUs);
++		else
++			upload();
++#if MC_LOG_LEVEL > 0
++		s_steps[static_cast<int>(stage) - 1].add(startUs);
++#endif
++	}
++
++	bool request(World *world, int_t x, int_t z)
++	{
++		ChunkProvider *provider = dynamic_cast<ChunkProvider *>(world->getIChunkProvider());
++		if (provider == nullptr)
++			return false;
++		provider->provideChunkForMesh(x, z);
++#if MC_LOG_LEVEL > 0
++		++s_requests;
++#endif
++		return true;
++	}
++
++	// Trees grow in a chunk once those at +x and +z are loaded too. For the edge of
++	// the last ring nobody loads those, and when memory is short any of the four
++	// may be gone, so some columns stayed bare. They take turns: the four chunks of
++	// one column at a time are kept, never those of a whole edge.
++	struct Growing
++	{
++		bool active = false;
++		int_t x = 0, z = 0;
++		std::uint64_t startUs = 0;
++	};
++	Growing s_growing;
++	constexpr std::uint64_t kGrowUs = 8000000u;
++
++	bool heldToGrow(int_t x, int_t z)
++	{
++		return s_growing.active && (x == s_growing.x || x == s_growing.x + 1) && (z == s_growing.z || z == s_growing.z + 1);
++	}
++
++	// True when it asked for a chunk.
++	bool growTrees(World *world, bool mayRequest)
++	{
++		Column *c = find(s_growing.x, s_growing.z);
++		if (c == nullptr || c->decorated || PlatformCompat::getMonotonicMicros() - s_growing.startUs > kGrowUs)
++		{
++			s_growing.active = false;
++			return false;
++		}
++		for (int_t i = 0; i < 4 && mayRequest; ++i)
++			if (residentChunk(world, c->x + (i & 1), c->z + (i >> 1)) == nullptr)
++				return request(world, c->x + (i & 1), c->z + (i >> 1));
++		return false;
++	}
++
+ 	int_t wantedRadius(World *world, int_t gridRadius, bool splitScreen)
+ 	{
+ 		if (splitScreen || world == nullptr || world->worldProvider == nullptr ||
+@@ -577,12 +765,44 @@ namespace
+ }
+ 
+ int_t XboxFarTerrain::radius() { return s_radius; }
+-int_t XboxFarTerrain::detailRadius() { return s_detail; }
+ bool XboxFarTerrain::tightMemory() { return s_tight; }
+ 
++int_t XboxFarTerrain::loadRadius()
++{
++	return s_radius > 0 && s_surfaceSeen ? s_radius : 0;
++}
++
++bool XboxFarTerrain::surfaceSeen() { return s_radius > 0 && s_surfaceSeen; }
++
++int_t XboxFarTerrain::lowestSurface()
++{
++	int_t low = 255;
++	for (int_t slot = 0; slot < kMaxSide * kMaxSide; ++slot)
++		if (s_columns[slot].built && !s_columns[slot].empty)
++			low = std::min(low, s_columns[slot].minY);
++	return low == 255 ? 0 : low;
++}
++
++void XboxFarTerrain::setSurfaceSeen(bool seen)
++{
++	const std::uint64_t nowUs = PlatformCompat::getMonotonicMicros();
++	if (seen)
++		s_surfaceSeenUs = nowUs;
++	s_surfaceSeen = seen || nowUs - s_surfaceSeenUs < 1000000u;
++}
++
+ float XboxFarTerrain::viewDistance(float base)
+ {
+-	return s_radius > 0 ? std::max(base, static_cast<float>(s_radius * 16)) : base;
++	// Underground the fog stays at the edge of the grid, to hide where tunnels end.
++	// It moves at 32 blocks a second instead of jumping.
++	const float wanted = surfaceSeen() ? std::max(base, static_cast<float>(s_radius * 16)) : base;
++	const std::uint64_t nowUs = PlatformCompat::getMonotonicMicros();
++	const float step = static_cast<float>(std::min<std::uint64_t>(nowUs - s_fogUs, 100000u)) * 32.0e-6f;
++	s_fogUs = nowUs;
++	if (s_radius <= 0 || s_fog < base)
++		s_fog = base;
++	s_fog = s_fog < wanted ? std::min(wanted, s_fog + step) : std::max(wanted, s_fog - step);
++	return s_fog;
+ }
+ 
+ void XboxFarTerrain::reset()
+@@ -591,7 +811,9 @@ void XboxFarTerrain::reset()
+ 		drop(slot);
+ 	s_radius = 0;
+ 	s_world = nullptr;
+-	s_sampled.ready = false;
++	s_job.stage = Stage::Idle;
++	s_growing.active = false;
++	s_surfaceSeen = true;
+ }
+ 
+ void XboxFarTerrain::update(World *world, EntityLivingBase *viewer, int_t gridRadius, bool splitScreen)
+@@ -607,7 +829,7 @@ void XboxFarTerrain::update(World *world, EntityLivingBase *viewer, int_t gridRa
+ 	if (s_radius <= 0)
+ 		return;
+ 	if (s_listBase == 0)
+-		s_listBase = renderGenerateDisplayLists(kMaxSide * kMaxSide);
++		s_listBase = renderGenerateDisplayLists(kSecondLists * 2);
+ 
+ 	s_centerX = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posX), 4);
+ 	s_centerZ = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posZ), 4);
+@@ -623,11 +845,12 @@ void XboxFarTerrain::update(World *world, EntityLivingBase *viewer, int_t gridRa
+ 			drop(slot);
+ 	}
+ 
+-	// Nearest ring first. One step of a build and one chunk request a frame at most.
+-	bool busy = s_sampled.ready, requested = false;
++	const bool mayRequest = s_surfaceSeen && (freeKb < 0 || freeKb >= kRequestMinFreeKb);
++	// Nearest ring first. One step of a column and one chunk request a frame at most.
++	bool busy = s_job.stage != Stage::Idle, requested = false;
+ 	if (busy)
+-		build();
+-	for (int_t ring = 2; ring <= s_radius && !busy && !requested; ++ring)
++		work(world);
++	for (int_t ring = 2; ring <= s_radius && s_surfaceSeen && !busy && !requested; ++ring)
+ 		for (int_t dz = -ring; dz <= ring && !busy; ++dz)
+ 			for (int_t dx = -ring; dx <= ring && !busy; ++dx)
+ 			{
+@@ -639,35 +862,45 @@ void XboxFarTerrain::update(World *world, EntityLivingBase *viewer, int_t gridRa
+ 					continue;
+ 				if (Chunk *chunk = residentChunk(world, x, z))
+ 				{
+-					sample(world, chunk, cellFor(x, z));
++					start(chunk, cellFor(x, z));
+ 					busy = true;
+ 				}
+ 				// The grid asks for its own columns and one ring around. A mesh of
+ 				// the wrong size is no reason to load anything.
+-				else if (c == nullptr && !requested && ring > gridRadius + 1 && (freeKb < 0 || freeKb >= kRequestMinFreeKb))
+-				{
+-					if (ChunkProvider *provider = dynamic_cast<ChunkProvider *>(world->getIChunkProvider()))
+-					{
+-						provider->provideChunkForMesh(x, z);
+-						requested = true;
+-#if MC_LOG_LEVEL > 0
+-						++s_requests;
+-#endif
+-					}
+-				}
++				else if (c == nullptr && !requested && ring > gridRadius + 1 && mayRequest)
++					requested = request(world, x, z);
+ 			}
+ 
++	if (s_growing.active && s_surfaceSeen && !requested)
++		growTrees(world, mayRequest);
++
+ 	// One column a frame is compared with its chunk, if that is still loaded:
+ 	// trees grown or blocks changed since. Those next to the player are drawn by
+ 	// the grid, so a stale mesh there is never seen.
+-	if (!busy)
++	if (!busy && s_surfaceSeen)
+ 	{
+ 		s_checkIndex = (s_checkIndex + 1) % (side * side);
+-		const Column &c = s_columns[s_checkIndex];
+-		if (c.built && ringOf(c.x, c.z) >= 2)
+-			if (Chunk *chunk = residentChunk(world, c.x, c.z))
+-				if (chunk->isTerrainPopulated != c.decorated || shapeOf(chunk) != c.shape)
+-					sample(world, chunk, cellFor(c.x, c.z));
++		Column *c = &s_columns[s_checkIndex];
++		// The one growing trees goes first: its chunk is let go right after.
++		if (s_growing.active)
++			if (Column *growing = find(s_growing.x, s_growing.z))
++				if (Chunk *chunk = residentChunk(world, growing->x, growing->z))
++					if (hasTrees(chunk))
++						c = growing;
++		if (c->built && ringOf(c->x, c->z) >= 2)
++		{
++			Chunk *chunk = residentChunk(world, c->x, c->z);
++			if (chunk != nullptr && (hasTrees(chunk) != c->decorated || shapeOf(chunk) != c->shape))
++				start(chunk, cellFor(c->x, c->z));
++			else if (!c->decorated && !c->grown && !s_growing.active && mayRequest)
++			{
++				c->grown = true;
++				s_growing.active = true;
++				s_growing.x = c->x;
++				s_growing.z = c->z;
++				s_growing.startUs = PlatformCompat::getMonotonicMicros();
++			}
++		}
+ 	}
+ 
+ #if MC_LOG_LEVEL > 0
+@@ -681,14 +914,17 @@ void XboxFarTerrain::update(World *world, EntityLivingBase *viewer, int_t gridRa
+ 			ready += s_columns[slot].built ? 1 : 0;
+ 			bare += s_columns[slot].built && !s_columns[slot].decorated ? 1 : 0;
+ 		}
+-		MC_LOG_INFO("xbox.far", "radius=%d detail=%d columns=%d bare=%d draws=%.1f | builds=%ld avg=%.2fms (reading %.2fms) max=%.2fms quads=%.0f requests=%ld | tight=%d free=%ldKB meshes=%ldKB\n",
+-			(int)s_radius, (int)s_detail, (int)ready, (int)bare, (double)s_draws / (double)s_frames, s_builds,
+-			s_builds > 0 ? (double)s_buildUs / 1000.0 / (double)s_builds : 0.0,
+-			s_builds > 0 ? (double)s_sampleUs / 1000.0 / (double)s_builds : 0.0, (double)s_buildMaxUs / 1000.0,
++		const auto avg = [](const StepStat &stat) { return s_builds > 0 ? (double)stat.us / 1000.0 / (double)s_builds : 0.0; };
++		MC_LOG_INFO("xbox.far", "radius=%d detail=%d columns=%d bare=%d draws=%.1f seen=%d | builds=%ld read=%.2f mesh=%.2f upload=%.2f ms each, longest step %.2f %.2f %.2f, over 4 ms %ld %ld %ld, over 25 ms %ld %ld %ld | quads=%.0f requests=%ld | tight=%d free=%ldKB meshes=%ldKB\n",
++			(int)s_radius, (int)s_detail, (int)ready, (int)bare, (double)s_draws / (double)s_frames, s_surfaceSeen ? 1 : 0, s_builds,
++			avg(s_steps[0]), avg(s_steps[1]), avg(s_steps[2]),
++			(double)s_steps[0].maxUs / 1000.0, (double)s_steps[1].maxUs / 1000.0, (double)s_steps[2].maxUs / 1000.0,
++			s_steps[0].slow, s_steps[1].slow, s_steps[2].slow,
++			s_steps[0].lost, s_steps[1].lost, s_steps[2].lost,
+ 			s_builds > 0 ? (double)s_quads / (double)s_builds : 0.0, s_requests, s_tight ? 1 : 0, freeKb,
+ 			static_cast<long>(xboxRecordedMeshBytes() / 1024u));
+ 		s_logUs = nowUs;
+-		s_buildUs = s_buildMaxUs = s_sampleUs = 0;
++		s_steps[0] = s_steps[1] = s_steps[2] = StepStat();
+ 		s_builds = s_requests = s_quads = s_draws = s_frames = 0;
+ 	}
+ #endif
+@@ -724,29 +960,45 @@ void XboxFarTerrain::hide(int_t chunkX, int_t chunkZ)
+ 
+ void XboxFarTerrain::draw(double cameraX, double cameraY, double cameraZ)
+ {
++	if (!surfaceSeen())
++		return;
+ 	const int_t side = s_radius * 2 + 1;
+-	for (int_t slot = 0; s_radius > 0 && slot < side * side; ++slot)
++	bool bound = false;
++	for (int_t slot = 0; slot < side * side * 2; ++slot)
+ 	{
+-		Column &c = s_columns[slot];
+-		// One frame only: the grid says again next time which ones it covers.
++		const bool second = slot >= side * side;
++		Column &c = s_columns[second ? slot - side * side : slot];
+ 		const bool hidden = c.hidden;
+-		c.hidden = false;
+-		if (!c.built || c.empty || hidden || !c.inFrustum)
++		// One frame only: the grid says again next time which ones it covers.
++		if (second)
++			c.hidden = false;
++		if (!c.built || c.empty || hidden || !c.inFrustum || (second && !c.second))
+ 			continue;
++		if (second && !bound)
++		{
++			renderBindTexture(Blocks164::textureId());
++			bound = true;
++		}
+ 		renderPushMatrix();
+ 		renderTranslate(static_cast<float>(c.x * 16 - cameraX), static_cast<float>(c.baseY - cameraY),
+ 		                static_cast<float>(c.z * 16 - cameraZ));
+-		renderCallDisplayList(s_listBase + slot);
++		renderCallDisplayList(s_listBase + (second ? kSecondLists + slot - side * side : slot));
+ 		renderPopMatrix();
+ #if MC_LOG_LEVEL > 0
+ 		++s_draws;
+ #endif
+ 	}
++	if (bound)
++		renderBindTexture(ConnectedTextures::getTerrainTextureId());
+ }
+ 
+ bool XboxFarTerrain::needsChunk(int_t chunkX, int_t chunkZ)
+ {
+-	if (s_radius <= 0 || ringOf(chunkX, chunkZ) > s_radius)
++	if (!surfaceSeen())
++		return false;
++	if (heldToGrow(chunkX, chunkZ))
++		return true;
++	if (ringOf(chunkX, chunkZ) > s_radius)
+ 		return false;
+ 	const Column *c = find(chunkX, chunkZ);
+ 	return c == nullptr || c->cell != cellFor(chunkX, chunkZ) ||
+diff --git a/src/xbox/render/XboxFarTerrain.h b/src/xbox/render/XboxFarTerrain.h
+index ddf54e0d..e6e53a35 100644
+--- a/src/xbox/render/XboxFarTerrain.h
++++ b/src/xbox/render/XboxFarTerrain.h
+@@ -22,11 +22,18 @@ namespace XboxFarTerrain
+ 	// Radius in chunks asked for by the option, 0 when off or not usable here
+ 	// (Nether, End and split screen: one set of columns follows one camera).
+ 	int_t radius();
+-	// Radius of the full-detail grid, as last seen by update().
+-	int_t detailRadius();
++	// Chunks to load around the player for it, 0 when none beyond the grid's own.
++	int_t loadRadius();
+ 	// Fog and clip distance in blocks: base, or the far radius when active.
+ 	float viewDistance(float base);
+ 
++	// False while the player is underground and no surface out of the grid can be
++	// seen: nothing is drawn, built or asked for then.
++	bool surfaceSeen();
++	void setSurfaceSeen(bool seen);
++	// Lowest ground of any column.
++	int_t lowestSurface();
++
+ 	void reset();
+ 	// Once per frame, before drawing: builds at most one column.
+ 	void update(World *world, EntityLivingBase *viewer, int_t gridRadius, bool splitScreen);

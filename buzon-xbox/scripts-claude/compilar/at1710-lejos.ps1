@@ -1,4 +1,5 @@
 # lejos-1710 (buzon 262): autotest build of wt-1710-lejos (XBOX_AUTOPILOT, log to 9998, never deployed). Under BUILD.lock.
+param([string]$Part = "1")
 $env:XBOX_XDK_ROOT="C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\xdk\5849\sdk\XDK\xbox"
 $c="C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin\cmake.exe"
 $sp="C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar"
@@ -12,7 +13,7 @@ if (-not (Test-Path "$bd\build.ninja")) {
   "configure exit $LASTEXITCODE"
 }
 New-Item -ItemType Directory -Force "$root\bin\xbox-autotest\iso" | Out-Null
-"1" | Set-Content -Encoding ascii "$root\bin\xbox-autotest\iso\t262.txt"
+$Part | Set-Content -Encoding ascii "$root\bin\xbox-autotest\iso\t263.txt"
 if (Test-Path "$root\bin\xbox-autotest\OptiCraft.exe") { Remove-Item "$root\bin\xbox-autotest\OptiCraft.exe" -Force }
 Set-DepsCodepage (Join-Path $root $bd)
 & $c --build $bd -- -k 0 *> "$sp\at1710lejos.log"

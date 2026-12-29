@@ -1,0 +1,33 @@
+candado 08:27:46
+autotest build exit 0
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_MSC_VER=1900' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:RuntimeLibrary=MT_StaticRelease' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_string=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_vector=0' encountered; ignored
+
+Name              Length    LastWriteTime           
+----              ------    -------------           
+iso                         29/12/2026 8:28:18 a.ÿm.
+OptiCraft.exe     8982528   29/12/2026 8:28:18 a.ÿm.
+OptiCraft.exe.map 9761778   29/12/2026 8:27:57 a.ÿm.
+OptiCraft.iso     116195328 29/12/2026 8:28:19 a.ÿm.
+saveimage.xpr     4096      29/12/2026 8:27:47 a.ÿm.
+titleimage.xpr    10240     29/12/2026 8:27:46 a.ÿm.
+
+
+suelto 08:28:19 rc=0
+candado 08:28:54
+xemu 28064 listener 30196
+08:29:21 load
+08:31:41 lastre
+08:32:38 walk-2
+08:34:41 set-lejos
+08:36:34 cap-low
+minimizada: False
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/263-datos/s3-p7-cap-low.png
+08:36:47 turn
+08:37:19 walk-lejos
+08:39:13 done
+suelto 08:39:14 rc=0

@@ -1,0 +1,188 @@
+candado 22:00:14
+autotest build exit 0
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_MSC_VER=1900' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_ITERATOR_DEBUG_LEVEL=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:RuntimeLibrary=MT_StaticRelease' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:_CRT_STDIO_ISO_WIDE_SPECIFIERS=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_string=0' encountered; ignored
+GuiConnectFailed.cpp.obj : warning LNK4229: invalid directive '/FAILIFMISMATCH:annotate_vector=0' encountered; ignored
+
+Name              Length    LastWriteTime            
+----              ------    -------------            
+iso                         28/12/2026 10:00:41 p.ÿm.
+OptiCraft.exe     8970240   28/12/2026 10:00:40 p.ÿm.
+OptiCraft.exe.map 9749900   28/12/2026 10:00:23 p.ÿm.
+OptiCraft.iso     113049600 28/12/2026 10:00:41 p.ÿm.
+saveimage.xpr     4096      28/12/2026 10:00:17 p.ÿm.
+titleimage.xpr    10240     28/12/2026 10:00:17 p.ÿm.
+
+
+suelto 22:00:42 rc=0
+candado 22:04:19
+xemu 37196 listener 19292
+22:04:49 load
+22:07:05 set-4
+22:09:52 still-4
+22:10:57 cap-4
+New-Object : Excepci¢n al llamar a ".ctor" con los argumentos "2": "El par metro no es v lido."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 20 Car cter: 
+6
++ $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [New-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ConstructorInvokedThrowException,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+Excepci¢n al llamar a "FromImage" con los argumentos "1": "El valor no puede ser nulo.
+Nombre del par metro: image"
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 21 Car cter: 
+1
++ $g = [System.Drawing.Graphics]::FromImage($b)
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentNullException
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 22 Car cter: 
+1
++ $hdc = $g.GetHdc()
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede convertir el argumento "hdc", con el valor: "", para "PrintWindow", al tipo "System.IntPtr": "No se puede 
+convertir a NULL el tipo "System.IntPtr"."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 23 Car cter: 
+1
++ [WCap]::PrintWindow($h, $hdc, 3) | Out-Null
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodException
+    + FullyQualifiedErrorId : MethodArgumentConversionInvalidCastArgument
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 24 Car cter: 
+1
++ $g.ReleaseHdc($hdc)
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 25 Car cter: 
+1
++ $b.Save($Out)
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/262-datos/r5-cap-4.png
+22:11:23 cap-4-alto
+New-Object : Excepci¢n al llamar a ".ctor" con los argumentos "2": "El par metro no es v lido."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 20 Car cter: 
+6
++ $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [New-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ConstructorInvokedThrowException,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+Excepci¢n al llamar a "FromImage" con los argumentos "1": "El valor no puede ser nulo.
+Nombre del par metro: image"
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 21 Car cter: 
+1
++ $g = [System.Drawing.Graphics]::FromImage($b)
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentNullException
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 22 Car cter: 
+1
++ $hdc = $g.GetHdc()
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede convertir el argumento "hdc", con el valor: "", para "PrintWindow", al tipo "System.IntPtr": "No se puede 
+convertir a NULL el tipo "System.IntPtr"."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 23 Car cter: 
+1
++ [WCap]::PrintWindow($h, $hdc, 3) | Out-Null
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodException
+    + FullyQualifiedErrorId : MethodArgumentConversionInvalidCastArgument
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 24 Car cter: 
+1
++ $g.ReleaseHdc($hdc)
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 25 Car cter: 
+1
++ $b.Save($Out)
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/262-datos/r5-cap-4-alto.png
+22:11:56 set-lejos
+22:13:45 still-lejos
+22:15:00 cap-lejos
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/262-datos/r5-cap-lejos.png
+22:15:30 cap-lejos-alto
+New-Object : Excepci¢n al llamar a ".ctor" con los argumentos "2": "El par metro no es v lido."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 20 Car cter: 
+6
++ $b = New-Object System.Drawing.Bitmap ($r.R - $r.L), ($r.B - $r.T)
++      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [New-Object], MethodInvocationException
+    + FullyQualifiedErrorId : ConstructorInvokedThrowException,Microsoft.PowerShell.Commands.NewObjectCommand
+ 
+Excepci¢n al llamar a "FromImage" con los argumentos "1": "El valor no puede ser nulo.
+Nombre del par metro: image"
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 21 Car cter: 
+1
++ $g = [System.Drawing.Graphics]::FromImage($b)
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodInvocationException
+    + FullyQualifiedErrorId : ArgumentNullException
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 22 Car cter: 
+1
++ $hdc = $g.GetHdc()
++ ~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede convertir el argumento "hdc", con el valor: "", para "PrintWindow", al tipo "System.IntPtr": "No se puede 
+convertir a NULL el tipo "System.IntPtr"."
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 23 Car cter: 
+1
++ [WCap]::PrintWindow($h, $hdc, 3) | Out-Null
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:) [], MethodException
+    + FullyQualifiedErrorId : MethodArgumentConversionInvalidCastArgument
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 24 Car cter: 
+1
++ $g.ReleaseHdc($hdc)
++ ~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+No se puede llamar a un m‚todo en una expresi¢n con valor NULL.
+En C:\Users\xeodeo\Desktop\Minecraft en xboox clasico\buzon-xbox\scripts-claude\compilar\captura-pid.ps1: 25 Car cter: 
+1
++ $b.Save($Out)
++ ~~~~~~~~~~~~~
+    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException
+    + FullyQualifiedErrorId : InvokeMethodOnNull
+ 
+ok C:/Users/xeodeo/Desktop/Minecraft en xboox clasico/buzon-xbox/262-datos/r5-cap-lejos-alto.png
+22:16:10 done
+suelto 22:16:11 rc=0
+FIN

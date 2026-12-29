@@ -1,9 +1,9 @@
 {
  "version": "1.7.10",
- "estado": "en_marcha",
+ "estado": "aparcado",
  "area": "Rendimiento",
  "nombre": "Ver más lejos: 2 chunks completos y hasta 4 simplificados",
- "nota": "En estudio. En la build nueva, probar con 3 chunks y mirar los fps: antes 43.",
+ "nota": "Descartado el 29-12: se ve mal y no convence. No entra en ninguna versión.",
  "ref": "262",
  "orden": 0
 }

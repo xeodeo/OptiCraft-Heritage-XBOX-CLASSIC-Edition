@@ -101,6 +101,10 @@ Hay **tres carpetas instaladas**, cada una con sus datos (1,4 GB):
 
 ### Leer una sesion de la consola (recetas que funcionaron el 12-11)
 
+**OJO (29-12): el escuchador del 9999 que queda vivo suele ser el de Minecraft y escribe en
+`Minecraft en xboox clasico\xbox-spike\netlog.txt`, NO en `xbox-nativo\logs\consola_netlog.txt`** (ese se quedó en el
+19-11). Antes de analizar, mirar la fecha de los dos y buscar la última `[NATIVO] arrancando` en el más reciente.
+
 El log es `xbox-nativo\logs\consola_netlog.txt` (mas de 10 MB): **nunca leerlo entero**. Cortar la ultima sesion
 por la ultima linea `[NATIVO] arrancando` a un temporal y trabajar sobre eso:
 - **Salas visitadas**: `grep "FastOpen.*\.das"`.
@@ -250,6 +254,12 @@ El mando automático entra en la sala pero no se mueve ni gira: para ver algo co
   error de compilación dejó el XBE viejo y se copió tres veces sin darme cuenta; las tres con el mismo md5).
 - `probar_salas.ps1` NO repite la escena entre dos ejecuciones (el mando automático no es determinista): sirve para
   ver que nada se rompe, no para comparar antes/después pixel a pixel.
+- **Fallos de cinemática que parpadean** (29-12): ráfaga de fotos con `scratchpad\prueba_cara.sh` (fotos_xemu.ps1 +
+  `probar_salas "1 00"`; `DESDE/HASTA/CADA/ESPERA`) y hoja de contactos. Las fotos congelan xemu: el usuario lo ve con
+  lag y audio roto si mira a la vez; avisarle. La escena cambia de segundo según el build (sin caché va más rápida):
+  ventana ancha. Bisectar primero con `RE4_SIN_CACHE_DL` (entero) antes de los interruptores finos.
+- **Validación de la caché de listas = 3 vértices** (`dlc_muestra_pos`): no vale para búferes que el juego escribe
+  cada fotograma (skinning por CPU); esos van sin caché (`DlcMarcarDinamico`, 29-12).
 
 ### Lo que se aprendió el 18-11 (rendimiento: dónde está el coste de verdad)
 - **El juego cuesta < 3 % de la CPU; el coste es nuestra TRADUCCIÓN GX -> D3D por dibujo.** En GameCube la GPU lee

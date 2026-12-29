@@ -4,6 +4,6 @@
  "nombre": "1.5.2 y 1.2.5: liberar memoria de la generación sin cambiar el terreno",
  "ref": "250",
  "orden": 2,
- "estado": "en_marcha",
- "nota": "Mundo normal y Nether iguales en 2 semillas en las dos versiones. 1.5.2: en el End cambian 8 de 25 chunks en una semilla y 1 de 25 en la otra; hay que aclarar por qué antes de juntarlo. 1.2.5: falta el End."
+ "estado": "por_probar",
+ "nota": "En la Xbox. Probar que los mundos salgan como siempre: mundo normal, Nether y End, en 1.5.2 y 1.2.5."
 }

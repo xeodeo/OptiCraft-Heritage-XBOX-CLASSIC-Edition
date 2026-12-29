@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: reference
   originSessionId: 2ceedec2-9572-473e-b537-b76605d14e76
-  modified: 2026-11-22T13:52:11.466Z
+  modified: 2026-12-29T13:57:40.681Z
 ---
 
 En `C:\Users\xeodeo\Desktop\RE4 port\referencias\`:
@@ -19,6 +19,10 @@ En `C:\Users\xeodeo\Desktop\RE4 port\referencias\`:
 Ya aplicado el 18-11 [[re4-estado-y-flujo]]: caché de listas Prime-X, anillo de VB, ARAM al disco, texturas 512 +
 reciclado, caché de programas en D:, PGO con clang SIN LTO (con LTO el pueblo peta). Pendiente: menos dibujos (~1.200/f),
 estado por dibujo más barato, parches de PuebloCTR. El juego en sí cuesta < 3 % de la CPU.
+
+29-12-2026: **re4_psp** (bruder-grimm, PSP nativa, misma decomp + datos de PS2) clonado en `referencias\re4_psp`:
+oclusión por sala (`port/glue/occl.c`, mapa de Z de 128x64 desde la cámara predicha) = candidato nº 1 para Xbox.
+BT3 Vita (Tenkaichi3Decomp-Vita) anotado en `port bodokaii 3\buzon\81-REFERENCIA-port-vita.md`.
 
 Revisión 22-11-2026: PuebloCTR añadió 0338 (oclusión de modelos) y 0339 (sprites de efectos en un dibujo), sin portar
 aún. No existen más ports GC -> Xbox clásica que los de TechProGabe; Nightjar (RE4 PC/móvil) no aporta. Melee-X reescribió

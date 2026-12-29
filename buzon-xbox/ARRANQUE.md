@@ -1,8 +1,13 @@
-# ARRANQUE OptiCraft (generado 28-12-2026 20:01 por scripts-claude/contexto_arranque.py)
+# ARRANQUE OptiCraft (generado 29-12-2026 09:36 por scripts-claude/contexto_arranque.py)
 
 Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `opticraft` si vas a tocar código. Al cambiar de tarea o antes de cerrar, ACTUALIZA buzon-xbox/AHORA.md (3-8 líneas).
 
-## AHORA (a mano, 28-12 20:00)
+## AHORA (a mano, 29-12 08:38)
+- 28-12 22:55 263 MEDIDO (263-datos c5 nada, c6 arreglos, c4 arreglos+mod; xemu, 3 chunks, lastre 16 MB, UNA pasada). RECTIFICADO: los dos fallos de turnos NO se notan a 3 chunks (c5=c6: ahi llegan todas las columnas vecinas); solo se vio la cola clavada a 6 chunks, donde el anillo de fuera nunca carga. NO frenan la release. El mod si: +27 % de cuadros girando y ~10 % quieto, caminando igual, mallas 3,5 MB en vez de 5,5-6 y quieto/girando sin entrar en 'soft'; capturas sin huecos. port1710-vis 77dac234 limpia, en GitHub y compila (solo la de xemu); sin juntar. Siguiente: compilar 1.7.10 de prueba para la consola cuando el usuario quiera.
+- 28-12 21:58 USUARIO: NO hibernar (anula lo de las 21:56). Tampoco subir nada a la Xbox hasta que diga 'sube'.
+- 28-12 20:35 'release nueva' REHECHA con 1.7.10 ce2c7748, 1.6.4 d756087e, 1.5.2 de04a31a, 1.2.5 51b4fa8b, paks con sonido y listas de packs. La sube el usuario TRAS probar. Falta subir las de prueba a la Xbox: subir262.sh cuando diga 'sube'.
+- 28-12 21:38 Port de ArchaicFix 0.6.2 (mcp-diff/archaicfix-062) en port1710-vis 335d6150 (sin juntar, sin push): no construir ni guardar secciones tapadas. Los mobs NO (ya hay EntityOcclusionCache, lo recordo el usuario). Primer dato xemu: descarta poco (2603 de 2704 visibles). FALLO NUESTRO encontrado: en PcLegacyMeshScheduler las secciones del borde sin chunk vecino gastan los turnos de cada cuadro y las de fuera de camara no se construyen estando quieto (cola clavada en 2550). Arreglo en scripts-claude/compilar/fix263_turnos.py; pruebas 263-datos m5 (viejo), m4 (mod), m6 (mod+turnos). Pasarlo a las otras versiones si sale bien. Release sin tocar: sigue esperando 'sube'.
+- 28-12 20:05 1.7.10 ce2c7748, 1.6.4 d756087e, 1.5.2 de04a31a, 1.2.5 51b4fa8b: compiladas con log, en el lanzador y GitHub, SIN subir a la Xbox (scripts-claude/compilar/subir262.sh, sube tambien los 4 assets.pak nuevos). Cambios: packs (la 1.7.10 buscaba 1.6.4; ahora lista del PC .modrinth-<v>.json, 778 packs), niebla y luz del End como la 1.2.5 (solo 1.7.10), sonidos del portal del End en las 4 (dentro del pak), visibilidad (port1710-vis) juntada en 1.7.10. Paks viejos en respaldo-paks/2026-12-28. cola-publicas.sh corriendo; despues REHACER 'release nueva' (XBE, paks, listas, montar_ultima.py). Agente lejos-1710: encargo 262.
 - 28-12 19:45 1.7.10 514a4117: salir arreglado (9c9f3a12, xemu: sin arreglo se cae, con arreglo no, tambien tras un mundo; falta tras un servidor) y niebla del End mas lejos (solo 1.7.10; si gusta, a las otras 3). En lanzador y GitHub; publica rehecha y release remontada (189 entradas, 0 fallos). FALTA subirla a la Xbox: `sh subir1710.sh xbe` cuando este en su menu. OCPROTO a otras versiones: llevar SIEMPRE holdForExit.
 - 28-12 19:50 FALLO visto por el usuario: la 1.7.10 (8cb2c6df, y ya antes: a40d3965) se cae al SALIR del menu. exit() llama al destructor de g_horseKinds (ProtocolTranslator340Packets), que vive en la seccion OCPROTO ya soltada. Arreglo sin commit en wt-1710: NetCodeSection::holdForExit(); prueba cola-salir1710.sh (261-salir). Solo 1.7.10 (las otras no tienen OCPROTO). NO PUBLICAR la release hasta rehacer la 1.7.10.
 - 28-12 19:29 SUBIDAS a la Xbox las 4 de prueba con log (16 XBE OK): 1.7.10 8cb2c6df, 1.2.5 3808cf25, 1.5.2 c169baf4, 1.6.4 8982f593. El usuario prueba; mirar fps del End 1.7.10 en netlog (antes 26-57, dragon 31-64 ms). El lanzador nuevo NO esta en la consola.
@@ -37,13 +42,8 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 - 28-12 10:35 HTML (312 tarjetas), PLATAFORMAS y skill al dia; contexto subido. RAM en cola de mem-1710: OCPROTO a 1.6.4/1.5.2/1.2.5, chunk vacio de la 1.7.10 (nextInt 0) y estudio PS2. Web publica sin tocar desde el 26-12.
 - 28-12 10:25 net-1710 paso 7 (9e19faef) REVISADO y aceptado; hace el 8 (activar el nativo) SOLO en port1710-net, para y avisa. mem-1710: lleva 701e1a66 (cierre doble del contenedor) a port164-mem, igualada-mem y opti30-mem, y aclara el End de la 1.5.2 (8/25 y 1/25 distintos; normal y Nether 0). 1.6.4 1b69a425 sigue esperando a la Xbox (la cola acaba ~11:30; relanzar subir-cola.sh subir164.sh).
 - 27-12 15:28 OJO netlog.txt: lineas 809830-813706 (BUILD 1.5.2 27-12, 3d6d2c7c) son de xemu de mem-1710, NO de la consola. Corregido con XBOX_NETLOG_PORT=9998 en igualada-mem 657bef33 y opti30-mem 4442053f; no se borra nada. 1.6.4 1b69a425 en el lanzador y GitHub desde 09:53, cola-164gen.sh espera a la Xbox hasta ~18:00 (relanzar subir-cola.sh subir164.sh si se acaba). mem-1710: 66b4589a (tile entities 1.7.10) sin revisar.
-- 27-12 09:49 net-1710 pasos 4, 5 y 6 (hasta 14c1ef87) REVISADOS y aceptados; sigue el 7, para antes del 8 (activarlo). Opcion a 0: el online de la consola no cambia. Pendiente mio: juntar port1710-net en port1710 y pasar 14c1ef87 (chat con numeros) a las demas. Servidores del usuario 25565 y 25569 parados desde no se sabe cuando; NO tocarlos sin preguntar.
-- 27-12 09:48 1.6.4 generacion rapida REVISADA (XBE limpio 8035dac1, semilla 12345: 0 distintos) y juntada en port164 1b69a425; cola-164gen.sh compila exp+normal, copia al lanzador, push y espera a la Xbox para subir. mem-1710 sigue con cofres.
-- 27-12 00:24 USUARIO: el cofre doble debe quedar bien. mem-1710 punto 2 ampliado (adjacentChest + tile entity del mapa, prueba con objetos en las dos mitades). Fortaleza del Nether (246): falta que el usuario la vea en la 1.6.4 nueva.
-- 27-12 00:19 mem-1710: IntCache+World compila exp en igualada-mem f8a77f60 y opti30-mem 2ce624fe (push), SIN huellas ni xemu. Encargo: 1) 1.6.4 XBE limpio 8035dac1 + semilla 12345 + exp/normal, 2) tile entities, 3) gentest y huellas 1.5.2/1.2.5 + normal, 4) memoria en viajes largos.
-- 27-12 00:08 mem-1710 generacion 1.6.4 (250): diff entero y huellas REVISADOS por mi (960 normal + 108 Nether, 0 distintos; End solo pinchos). NO juntado: los XBE probados decian 89497a29+ (arbol sin commit, 23:00) y no 8035dac1; falta 1 semilla con el XBE limpio y compilar exp+normal. Zip de prueba 1.7.10 bb4bca65 en el Escritorio para un tester.
 
-## Chat anterior (28-12 19:17): últimos pedidos del usuario
+## Chat anterior (29-12 09:27): últimos pedidos del usuario
 - hola continuando con lo anterio no leas loos chat viejos buegan, necesito esto y un .rar o .zip con los que ya tengo para subirlos a github con los archivos necesarios de todo loo que se usa para compialr es que voy a fo
 - el rar oo zip debe llevar loos .pak de trodsa las cetriosnes que tenemos icones eect
 - no la borres prnese que no estaba el rar subido pero si quiero la 123 ootra vezs no la borres y sibe y de paso anlzia que ramas ya no se unas y borralas o algo
@@ -54,13 +54,14 @@ Contexto vivo para retomar sin preguntar. Primero AHORA; luego carga la skill `o
 Los archivos de la 1.7.10 son de Mojang, así que tampoco los subo al repo público. Pero quizá no haga falta: compruebo si se pueden rehacer idénticos con lo que ya tienes en GitHub más el jar oficial.
 
 ## Encargos recientes (agy)
-- 257-INFORME-lanzador.md: informe entregado (¿revisado por Claude?)
 - 258-INFORME-sodium-nvidium.md: informe entregado (¿revisado por Claude?)
 - 259-INFORME-portal-congela.md: informe entregado (¿revisado por Claude?)
 - 262-ENCARGO-terreno-lejano.md: informe entregado (¿revisado por Claude?)
+- 263-ENCARGO-terreno-lejano-2.md: SIN INFORME (agy trabajando o parado)
 
-## Tareas abiertas más recientes (158 abiertas; detalle en buzon-xbox/estado/)
+## Tareas abiertas más recientes (159 abiertas; detalle en buzon-xbox/estado/)
 - [en_marcha] 1.7.10: Ver más lejos: 2 chunks completos y hasta 4 simplificados
+- [en_marcha] 1.7.10: No construir lo tapado (ArchaicFix)
 - [por_probar] 1.7.10: Niebla del End como la 1.2.5
 - [por_probar] 1.7.10: Texture packs: buscaba los de otra versión y tardaba mucho
 - [por_probar] ambas: Portal del End: sonido al poner los ojos y al abrirse
@@ -71,13 +72,12 @@ Los archivos de la 1.7.10 son de Mojang, así que tampoco los subo al repo públ
 - [falta] 1.2.5: 1.2.5: menos memoria en servidores
 - [por_probar] todas: Música: una de cada 13 canciones era silencio
 - [por_probar] 1.5.2: Server 1.12.2: abrir tolvas, mesa de encantar, soporte de pociones, faro y yunque (1.5.2)
-- [por_probar] PS2: PS2: fondo del menú con las panorámicas de Wii U (castillo y templos)
 
 ## Entorno ahora
-- BUILD.lock: PUESTO (publicas 1.7.10 20:00)
+- BUILD.lock: PUESTO (﻿RE4 nativo en xemu - 12/29/2026 09:34:32)
 - USB PS2: no conectada
 - Escuchador log UDP 9999: abierto
-- Buzón, lo último tocado: 262-datos (28-12 20:01), ESTADO-OPTICRAFT.html (28-12 20:00), PLATAFORMAS-QUE-HACER.md (28-12 20:00), estado (28-12 20:00), AHORA.md (28-12 20:00), BUILD.lock (28-12 20:00)
+- Buzón, lo último tocado: BUILD.lock (29-12 09:34), 263-datos (29-12 09:32), REPOS.md (29-12 08:40), ESTADO-OPTICRAFT.html (29-12 08:38), AHORA.md (29-12 08:38), estado (28-12 22:49)
 
 ## Ramas y árboles
 - PS2 1.5.2 (port152-ps2) `wt-152-ps2` rama `port152-erluza-0612`, 2 ficheros SIN COMMIT
