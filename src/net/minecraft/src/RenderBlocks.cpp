@@ -1702,7 +1702,9 @@ bool RenderBlocks::renderBlockLever(Block *block, int_t i, int_t j, int_t k)
 		}
 		if (i1 == 0 || i1 == 7)
 		{
-			avec3d[i2]->rotateAroundZ(3.1415927f);
+			// Half a turn around Z (Java: rotateAroundZ(PI))
+			avec3d[i2]->xCoord = -avec3d[i2]->xCoord;
+			avec3d[i2]->yCoord = -avec3d[i2]->yCoord;
 		}
 		if (i1 == 6 || i1 == 0)
 		{
