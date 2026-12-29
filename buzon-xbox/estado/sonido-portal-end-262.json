@@ -1,9 +1,9 @@
 {
- "version": "ambas",
+ "version": "todas",
  "estado": "por_probar",
  "area": "Sonido",
  "nombre": "Portal del End: sonido al poner los ojos y al abrirse",
- "nota": "En las 4 versiones de Xbox, falta subirlas con su assets.pak nuevo. Poner los 12 ojos y oír los dos sonidos.",
+ "nota": "En la Xbox en las 4 versiones. Poner los 12 ojos y oír los dos sonidos.",
  "ref": "262",
  "orden": 0
 }

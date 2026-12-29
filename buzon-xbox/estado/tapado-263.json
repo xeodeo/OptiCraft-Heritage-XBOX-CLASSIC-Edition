@@ -1,9 +1,9 @@
 {
  "version": "1.7.10",
- "estado": "en_marcha",
+ "estado": "por_probar",
  "area": "Rendimiento",
  "nombre": "No construir lo tapado (ArchaicFix)",
- "nota": "En el emulador gira más fluido y usa menos memoria. Falta probarlo en la consola: girar y caminar a 3 chunks, cuevas, y que no falten trozos al cavar.",
+ "nota": "En la Xbox. Girar y caminar a 3 chunks, entrar en cuevas y cavar: que vaya más fluido y no falten trozos.",
  "ref": "263",
  "orden": 0
 }

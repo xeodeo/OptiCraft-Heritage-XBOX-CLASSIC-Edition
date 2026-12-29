@@ -3,7 +3,7 @@
  "estado": "por_probar",
  "area": "Rendimiento",
  "nombre": "1.7.10: se cerraba con error al salir del juego",
- "nota": "Compilada (ce2c7748), falta subirla a la Xbox. Salir desde el menú en normal y exp, después de un mundo y después de un servidor.",
+ "nota": "En la Xbox. Salir desde el menú en normal y exp, después de un mundo y después de un servidor.",
  "ref": "261",
  "orden": 0
 }
