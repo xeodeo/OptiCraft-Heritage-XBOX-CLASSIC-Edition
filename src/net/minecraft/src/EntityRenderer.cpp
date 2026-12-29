@@ -114,6 +114,7 @@
 #include <intrin.h>
 #include "client/XboxSplitScreen.h"
 #include "xbox/system/XboxVideoMode.h"
+#include "xbox/render/XboxFarTerrain.h"
 #endif
 #include "platform/XboxFrameSlots.h"
 
@@ -1436,6 +1437,9 @@ void EntityRenderer::orientCamera(float partialTicks)
 void EntityRenderer::setupCameraTransform(float partialTicks, int anaglyphPass)
 {
     farPlaneDistance = static_cast<float>(Config::getRenderDistanceFine());
+#if PLATFORM_XBOX
+    farPlaneDistance = XboxFarTerrain::viewDistance(farPlaneDistance);
+#endif
     // [WII 16:9] ConsoleAspectRatio calcula la relación de aspecto anamórfica exacta según mc->gameSettings->widescreen
     // para proyectar el mundo cúbico sin estiramiento horizontal en televisores 16:9 con señal EFB 640x480.
 #if PLATFORM_FLOAT_VERTEX_MATH

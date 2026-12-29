@@ -31,6 +31,9 @@
 #include "platform/Diagnostics.h"
 #include "platform/chunks/ChunkGenerationScheduler.h"
 #include "platform/chunks/ChunkMemoryPolicy.h"
+#if PLATFORM_XBOX
+#include "xbox/render/XboxFarTerrain.h"
+#endif
 #include "platform/world/StreamingFrameBudget.h"
 #include "ISaveHandler.h"
 
@@ -317,6 +320,15 @@ void ChunkProvider::setChunkLoadRadius(int_t radius)
 	// screen. Evicted columns are saved to T: and reloaded when revisited.
 	chunkLoadRadius = std::min<int_t>(policy.loadRadius, Config::getRendererGridRadiusChunks() + 1);
 	chunkUnloadRadius = std::min<int_t>(policy.unloadRadius, chunkLoadRadius + 1);
+	if (XboxFarTerrain::radius() > 0)
+	{
+		// The far ring may load its columns, but owes them no RAM: once turned
+		// into a mesh they go as soon as memory is short, down to what the
+		// full-detail grid needs (its own columns and one ring for meshing).
+		const int_t gridNeeds = chunkLoadRadius;
+		chunkLoadRadius = std::min<int_t>(policy.loadRadius, std::max<int_t>(gridNeeds, XboxFarTerrain::radius()));
+		chunkUnloadRadius = XboxFarTerrain::tightMemory() ? gridNeeds : std::max<int_t>(gridNeeds + 1, chunkLoadRadius);
+	}
 #endif
 #elif PLATFORM_PC_LEGACY
 	(void)radius;
@@ -381,6 +393,11 @@ bool ChunkProvider::isOutsideUnloadRadius(int_t i, int_t j) const
 		return false;
 #if PLATFORM_ENTITY_CHUNK_RETENTION
 	if (worldObj != nullptr && worldObj->isChunkRetainedByEntity(i, j))
+		return false;
+#endif
+#if PLATFORM_XBOX
+	// Dropping it before the far mesh exists would only load it again.
+	if (XboxFarTerrain::needsChunk(i, j))
 		return false;
 #endif
 	const long_t dx = static_cast<long_t>(i) - static_cast<long_t>(curChunkX);

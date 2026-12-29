@@ -65,6 +65,7 @@ public:
 	static bool isCustomFonts();
 	static int_t getMaxRenderDistanceFine();
 	static int_t getRenderDistanceFine();
+	static int_t getFarTerrainChunks();
 	// Radius, in chunk columns, of the world renderer grid built from the
 	// current render distance (same arithmetic as RenderGlobal::loadRenderers).
 	static int_t getRendererGridRadiusChunks();

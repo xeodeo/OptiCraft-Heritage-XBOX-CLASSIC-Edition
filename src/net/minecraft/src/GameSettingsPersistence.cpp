@@ -229,6 +229,8 @@ void GameSettings::loadOptions()
 					xboxStyleCrafting = value == "true";
 				if (key == "onScreenHints")
 					onScreenHints = value == "true";
+				if (key == "farTerrain")
+					farTerrain = parseIntJava(value);
 				if (key == "menuBackground")
 				{
 					menuBackground = parseIntJava(value);
@@ -509,7 +511,7 @@ void GameSettings::saveOptionsNow()
 		"invertYMouse", "mouseSensitivity", "fov", "viewDistance",
 		"guiScale", "particles", "bobView", "anaglyph3d", "advancedOpengl", "fpsLimit",
 		"difficulty", "fancyGraphics", "ao", "skin", "lastServer", "lang", "playerName", "playerName2", "selectedSkin", "selectedSkinP2", "legacyUI",
-		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "newMainMenu", "welcome101Seen", "performanceMode", "unlockFps", "legacyGuiScaleRestore",
+		"legacyLook", "legacyCrafting", "legacyCreative", "xboxStyleCrafting", "onScreenHints", "menuBackground", "farTerrain", "newMainMenu", "welcome101Seen", "performanceMode", "unlockFps", "legacyGuiScaleRestore",
 		"showCoordinates", "fullbright", "hudSafeArea", "animatedCharacter", "ofFastRender", "ofDynamicFov", "ofVignette", "shaders",
 		"alternativeControllerLayout", "wiiAlternativeControls", "controllerDeadzone", "wiiStickDeadzone",
 		"ofFogFancy", "ofFogOff", "ofFogStart", "ofLoadFar", "ofPreloadedChunks", "ofOcclusionFancy",
@@ -604,6 +606,8 @@ void GameSettings::saveOptionsNow()
 	printwriter << "xboxStyleCrafting:" << (xboxStyleCrafting ? "true" : "false") << "\n";
 	printwriter << "onScreenHints:" << (onScreenHints ? "true" : "false") << "\n";
 	printwriter << "menuBackground:" << menuBackground << "\n";
+	if (farTerrain > 0)
+		printwriter << "farTerrain:" << farTerrain << "\n";
 	printwriter << "newMainMenu:" << (newMainMenu ? "true" : "false") << "\n";
 	printwriter << "welcome101Seen:" << (welcome101Seen ? "true" : "false") << "\n";
 	printwriter << "performanceMode:" << (performanceMode ? "true" : "false") << "\n";

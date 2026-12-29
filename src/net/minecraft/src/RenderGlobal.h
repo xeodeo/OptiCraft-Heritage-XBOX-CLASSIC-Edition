@@ -152,6 +152,10 @@ private:
 #endif
 #if PLATFORM_XBOX
 	XboxMeshMemoryPolicy::PressureLevel trimXboxMeshCache(EntityLivingBase *viewer);
+	void chooseXboxFarColumns(EntityLivingBase *viewer);
+	// One flag per column of the grid: drawn as far terrain this frame because
+	// its surface is not built yet.
+	std::vector<std::uint8_t> xboxColumnIsFar;
 #if MC_LOG_LEVEL > 0
 	void xboxLogTerrainProbe(EntityLivingBase *viewer, XboxMeshMemoryPolicy::PressureLevel pressure);
 	uint64_t xboxProbeLastUs = 0;

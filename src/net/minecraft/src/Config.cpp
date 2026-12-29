@@ -211,6 +211,11 @@ int_t Config::getRenderDistanceFine()
 	return dist;
 }
 
+int_t Config::getFarTerrainChunks()
+{
+	return gameSettings != nullptr ? gameSettings->farTerrain : 0;
+}
+
 int_t Config::getRendererGridRadiusChunks()
 {
 	int_t j = 2 * getRenderDistanceFine();

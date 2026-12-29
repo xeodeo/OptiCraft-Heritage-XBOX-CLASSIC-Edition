@@ -94,6 +94,7 @@
 #include "ItemRecord.h"
 #include "ItemPotion.h"
 #include "ItemStack.h"
+#include "xbox/render/XboxFarTerrain.h"
 #include "MathHelper.h"
 #include "MovingObjectPosition.h"
 #include "RenderBlocks.h"
@@ -508,6 +509,10 @@ void RenderGlobal::loadRenderers()
 	worldRenderersQueuedForUpdate.clear();
 #endif
 	tileEntities.clear();
+#if PLATFORM_XBOX
+	// A new texture pack comes through here: the far meshes hold its tiles.
+	XboxFarTerrain::reset();
+#endif
 
 	if (worldRenderers != nullptr)
 	{
@@ -1590,7 +1595,20 @@ int_t RenderGlobal::sortAndRender(EntityLivingBase *entityliving, int_t i, doubl
 			}
 		}
 
+#if PLATFORM_XBOX
+		if (i == 0)
+			chooseXboxFarColumns(entityliving);
+#endif
 		k += renderSortedRenderers(0, totalRenderers, i, d);
+#if PLATFORM_XBOX
+		// After the near sections, so that they hide it before it is shaded.
+		if (i == 0 && XboxFarTerrain::radius() > 0 && mc != nullptr && mc->entityRenderer != nullptr)
+		{
+			mc->entityRenderer->enableLightmap(d);
+			XboxFarTerrain::draw(d1, d2, d3);
+			mc->entityRenderer->disableLightmap(d);
+		}
+#endif
 	}
 
 #else
@@ -1625,6 +1643,44 @@ void RenderGlobal::checkOcclusionQueryResult(int_t i, int_t j, double playerX, d
 			}
 		}
 	}
+}
+#endif
+
+#if PLATFORM_XBOX
+// A column of the grid shows either its sections or its far mesh, never both: the
+// two surfaces do not match and would fight. The far mesh stays until every
+// section holding the surface is built, so a column that has just entered the
+// grid, or lost its meshes to memory pressure, is not a hole.
+void RenderGlobal::chooseXboxFarColumns(EntityLivingBase *viewer)
+{
+	xboxColumnIsFar.clear();
+	if (XboxFarTerrain::radius() <= 0 || viewer == nullptr)
+		return;
+	xboxColumnIsFar.assign(static_cast<std::size_t>(renderChunksWide * renderChunksDeep), 0);
+	const int_t viewerX = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posX), 4);
+	const int_t viewerZ = JavaArithmetic::intShr(MathHelper::floor_double(viewer->posZ), 4);
+	for (int_t z = 0; z < renderChunksDeep; ++z)
+		for (int_t x = 0; x < renderChunksWide; ++x)
+		{
+			const WorldRenderer *bottom = worldRenderers[z * renderChunksTall * renderChunksWide + x];
+			const int_t chunkX = JavaArithmetic::intShr(bottom->posX, 4);
+			const int_t chunkZ = JavaArithmetic::intShr(bottom->posZ, 4);
+			int_t minY = 0, maxY = 0;
+			bool isFar = false;
+			// Next to the player the coarse blocks would be in their face.
+			if (std::max(std::abs(chunkX - viewerX), std::abs(chunkZ - viewerZ)) >= 2 &&
+			    XboxFarTerrain::surfaceRange(chunkX, chunkZ, minY, maxY))
+				for (int_t y = 0; y < renderChunksTall && !isFar; ++y)
+				{
+					const WorldRenderer *r = worldRenderers[(z * renderChunksTall + y) * renderChunksWide + x];
+					isFar = r->posY <= maxY && r->posY + 16 > minY && r->isInFrustum && !r->hasPublishedTerrain();
+				}
+			if (isFar)
+				xboxColumnIsFar[static_cast<std::size_t>(((chunkZ % renderChunksDeep + renderChunksDeep) % renderChunksDeep) * renderChunksWide +
+				                (chunkX % renderChunksWide + renderChunksWide) % renderChunksWide)] = 1;
+			else
+				XboxFarTerrain::hide(chunkX, chunkZ);
+		}
 }
 #endif
 
@@ -1736,6 +1792,12 @@ int_t RenderGlobal::renderSortedRenderers(int_t i, int_t j, int_t k, double d)
 			}
 		}
 
+#if PLATFORM_XBOX
+		if (!xboxColumnIsFar.empty() &&
+		    xboxColumnIsFar[static_cast<std::size_t>(((sortedRenderer->posZ >> 4) % renderChunksDeep + renderChunksDeep) % renderChunksDeep * renderChunksWide +
+		                    ((sortedRenderer->posX >> 4) % renderChunksWide + renderChunksWide) % renderChunksWide)] != 0)
+			continue;
+#endif
 		if (sortedRenderer->skipRenderPass(k) || !sortedRenderer->isInFrustum || cpuOccluded ||
 			(useOcclusion && !sortedRenderer->isVisible))
 			continue;
@@ -2897,6 +2959,7 @@ bool RenderGlobal::updateRenderers(EntityLivingBase *entityliving, bool flag)
 	// so evicted sections are never freed mid-draw, and runs even when the update
 	// queue is empty so a stationary player in a dense Nether biome still recovers RAM.
 	const XboxMeshMemoryPolicy::PressureLevel xboxMeshPressure = trimXboxMeshCache(entityliving);
+	XboxFarTerrain::update(worldObj, entityliving, renderChunksWide / 2, mc != nullptr && mc->isSplitScreenActive());
 	const float xboxMaxBuildDistSq = XboxMeshMemoryPolicy::keepRadiusSq(xboxMeshPressure);
 	const float xboxOffFrustumMaxDistSq = XboxMeshMemoryPolicy::offFrustumKeepRadiusSq(xboxMeshPressure);
 #if MC_LOG_LEVEL > 0
@@ -4343,6 +4406,9 @@ void RenderGlobal::clipRenderersByFrustrum(ICamera *icamera, float f)
 	}
 
 	frustrumCheckOffset++;
+#if PLATFORM_XBOX
+	XboxFarTerrain::clip(icamera);
+#endif
 }
 
 bool RenderGlobal::isCloudFog(double x, double y, double z, float partialTicks)
@@ -4352,6 +4418,10 @@ bool RenderGlobal::isCloudFog(double x, double y, double z, float partialTicks)
 
 void RenderGlobal::clearWorldRenderers() // func_28137_f
 {
+#if PLATFORM_XBOX
+	XboxFarTerrain::reset();
+	xboxColumnIsFar.clear();
+#endif
 #if PLATFORM_INCREMENTAL_TERRAIN_BUILD
 	pcLegacyVisibilityKey.valid = false;
 #endif
