@@ -215,7 +215,7 @@ JavaNetwork::HttpStreamOptions apiOptions(const std::atomic<bool> *cancel)
 // connection of 5-10 s on the Xbox, so listing them online took minutes (28-12 console log).
 bool readPcList(TexDl::SearchPage &page)
 {
-    FILE *f = std::fopen(PlatformStorage::join(packDir(), std::string(".modrinth-") + kGameVersion + ".json").c_str(), "rb");
+    FILE *f = std::fopen((std::string(kPackDir) + "\\.modrinth-" + kGameVersion + ".json").c_str(), "rb");
     if (f == nullptr)
         return false;
     std::vector<char> text;
