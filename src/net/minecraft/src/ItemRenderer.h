@@ -61,6 +61,10 @@ public:
     RenderBlocks* renderBlocksInstance;
     MapItemRenderer* field_28131_f;
     int field_20099_f;
+    // Id and damage of the stack last drawn in the hand: itemToRender may already be freed (see adoptReplacedStack).
+    int renderedItemId = -1;
+    int renderedItemDamage = 0;
+    void adoptReplacedStack(ItemStack* current, int currentSlot);
 #ifdef PS2_PLATFORM
     int ps2BowMeshHandle;
     int ps2BowMeshIcon;
