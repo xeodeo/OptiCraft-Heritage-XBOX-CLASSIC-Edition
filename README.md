@@ -16,6 +16,7 @@ Legacy console menus, split screen, 720p, Dolby Digital 5.1 and ~60 FPS on a 733
 [**🌐 Website**](https://xeodeo.github.io/OptiCraft-Heritage-XBOX-CLASSIC-Edition/) ·
 [**⬇️ Download**](https://github.com/xeodeo/OptiCraft-Heritage-XBOX-CLASSIC-Edition/releases) ·
 [**✨ Features**](#-features) ·
+[**🌍 Server**](#-server) ·
 [**🎮 Install**](#-install-on-your-xbox) ·
 [**🕹️ Controls**](#%EF%B8%8F-controls) ·
 [**🛠️ Build it**](#%EF%B8%8F-building-from-source) ·
@@ -94,6 +95,22 @@ Legacy console menus, split screen, 720p, Dolby Digital 5.1 and ~60 FPS on a 733
 
 The newest work (fixes and optimizations brought in from other OptiCraft forks, the HUD safe area, identical
 options in both versions) lives in those branches until it has been tested on a real console.
+
+---
+
+## 🌍 Server
+
+Public multiplayer server for the **Java 1.2.5** version:
+
+```text
+149.130.172.174:25565
+```
+
+In the game: **Multiplayer → Add server**, and type that address. The first time you join, create your account with
+`/register <password> <password>`; after that, `/login <password>`. `/ayuda` lists the commands.
+
+> **🇪🇸** Servidor público para la **1.2.5**. En el juego: **Multijugador → Añadir servidor** y escribe esa dirección.
+> La primera vez, `/register <clave> <clave>`; después, `/login <clave>`. Con `/ayuda` ves los comandos.
 
 ---
 
