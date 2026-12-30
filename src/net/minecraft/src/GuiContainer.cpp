@@ -16,6 +16,10 @@
 #include "RenderEngine.h"
 #include "OpenGlHelper.h"
 #include "Minecraft.h"
+#include "ConsoleInputClock.h"
+#include "SlotCrafting.h"
+#include "SlotFurnace.h"
+#include "SlotMerchantResult.h"
 #include "GameSettings.h"
 #include "KeyBinding.h"
 #include "legacy/LegacySlotCursor.h"
@@ -301,7 +305,9 @@ void GuiContainer::drawScreen(int_t mouseX, int_t mouseY, float_t partialTick)
 		}
 	}
 
-	if (inv->getItemStack() != nullptr)
+	EntityPlayer *cp = getContainerPlayer();
+	InventoryPlayer *inv = (cp != nullptr) ? cp->inventory : (mc != nullptr && mc->thePlayer != nullptr ? mc->thePlayer->inventory : nullptr);
+	if (inv != nullptr && inv->getItemStack() != nullptr)
 	{
 		int_t carriedX = mouseX - guiX - 8;
 		int_t carriedY = mouseY - guiY - 8;

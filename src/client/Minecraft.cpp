@@ -38,6 +38,9 @@
 #include <cstring>
 #include <cstdio>
 #include <memory>
+#ifndef _WIN32
+#include <unistd.h>
+#endif
 #include <unordered_set>
 #include <typeinfo>
 #if defined(_WIN32) && !defined(PS2_PLATFORM) && !defined(WII_PLATFORM) && !defined(XBOX_PLATFORM)

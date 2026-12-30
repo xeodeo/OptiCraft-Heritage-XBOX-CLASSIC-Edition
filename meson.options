@@ -1,0 +1,130 @@
+# Project options — ported 1:1 from CMakeLists.txt and cmake/*.cmake cache
+# variables. Option names are the lowercase form of the original -D names.
+
+# --- Shared ------------------------------------------------------------------
+# 'auto' derives the platform from the cross file's host machine (ps2 / wii /
+# xbox); native builds fall through to 'pc'. Mirrors how the CMake toolchain
+# files defined PS2 / NINTENDO_WII / XBOX and how -DPLATFORM=... overrode them.
+option('platform', type: 'combo',
+       choices: ['auto', 'pc', 'ps2', 'wii', 'xbox'], value: 'auto',
+       description: 'Target platform branch (auto = from the cross file host machine)')
+
+option('mc_log_level', type: 'combo', choices: ['0', '1', '2', '3'], value: '0',
+       description: 'Unified diagnostic verbosity: 0=off, 1=info, 2=debug, 3=trace')
+
+# Default matches the CMake cache default of the MSA client id used by the
+# console branches; the desktop target never defines the macro (the code in
+# MicrosoftAccount.cpp falls back to "").
+option('opticraft_msa_client_id', type: 'string',
+       value: 'c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb',
+       description: 'Microsoft identity platform client id for the login flow (empty = login unavailable)')
+
+# --- Desktop -----------------------------------------------------------------
+option('pc_legacy_build', type: 'boolean', value: false,
+       description: 'Enable the 32-bit low-end PC renderer/profile (requires a 32-bit toolchain)')
+option('opticraft_native17', type: 'boolean', value: true,
+       description: 'Speak the 1.7.10 protocol natively instead of through the 1.7 adapter')
+
+# --- PlayStation 2 -----------------------------------------------------------
+option('ps2_ntsc_mode', type: 'boolean', value: true,
+       description: 'Use runtime NTSC/PAL interlaced SD mode instead of 480P')
+option('ps2_enable_vu1_terrain', type: 'boolean', value: true,
+       description: 'Build the experimental direct VIF1/VU1/XGKICK terrain path')
+option('ps2_enable_vu0_mesh_finalize', type: 'boolean', value: true,
+       description: 'Use asynchronous VIF0/VU0 micro mode for terrain mesh finalization')
+option('ps2_enable_perspective_textures', type: 'boolean', value: true,
+       description: 'Use PS2 STQ perspective-correct texture mapping in the fast draw path')
+option('ps2_enable_psmt8', type: 'boolean', value: true,
+       description: 'Store game textures as 8-bit palettized PSMT8 + CT16 CLUT')
+option('ps2_merge_water_tops', type: 'boolean', value: false,
+       description: 'Experimental bounded still-water surface merging')
+option('ps2_render_stats', type: 'boolean', value: false,
+       description: 'Enable verbose PS2 render statistics counters')
+option('ps2_optimization_validation', type: 'boolean', value: false,
+       description: 'Enable low-overhead counters for validating PS2 optimization paths')
+option('ps2_remote_debug', type: 'boolean', value: false,
+       description: 'Enable hardware remote debugging through ps2link/ps2client')
+option('ps2_enable_sound', type: 'boolean', value: true,
+       description: 'Enable PS2 audsrv ADPCM sound backend')
+option('ps2_enable_network', type: 'boolean', value: true,
+       description: 'Enable PS2 TCP multiplayer through PS2SDK ps2ip/SMAP')
+option('ps2_netlog_host', type: 'string', value: '',
+       description: 'If non-empty, send each log line as a UDP datagram to this host on port 9999 (needs ps2_enable_network)')
+option('ps2_static_ip', type: 'string', value: '',
+       description: 'PS2 IP a.b.c.d (empty = DHCP)')
+option('ps2_static_mask', type: 'string', value: '255,255,255,0',
+       description: 'PS2 mask a,b,c,d')
+option('ps2_static_gateway', type: 'string', value: '',
+       description: 'PS2 gateway a.b.c.d (empty = DHCP)')
+option('ps2_static_dns', type: 'string', value: '',
+       description: 'PS2 DNS a.b.c.d (empty = gateway/1.1.1.1)')
+option('mc_log_sync_writes', type: 'string', value: '',
+       description: 'Commit every log line to the device: 1=on (console default), 0=off (empty = header default)')
+option('mc_log_commit_every', type: 'string', value: '',
+       description: 'Synced lines between file close/reopen; higher trades tail precision for speed (empty = header default)')
+option('ps2_output_dir', type: 'string', value: 'bin/ps2',
+       description: 'PS2 executable and USB staging output directory (relative to the source root)')
+option('ps2dev_root', type: 'string', value: '',
+       description: 'PS2DEV installation root (empty = $PS2DEV, else /usr/local/ps2dev)')
+
+# --- Nintendo Wii ------------------------------------------------------------
+option('wii_bringup', type: 'boolean', value: false,
+       description: 'Build only the Wii toolchain smoke test instead of the game')
+option('wii_enable_sound', type: 'boolean', value: true,
+       description: 'Enable the libogc ASND sound backend')
+option('wii_enable_network', type: 'boolean', value: true,
+       description: 'Enable TCP multiplayer through the libogc network stack')
+option('wii_widescreen', type: 'boolean', value: false,
+       description: 'Default the runtime aspect ratio to 16:9')
+option('wii_oom_error_screen', type: 'boolean', value: true,
+       description: 'Show the detailed in-game OOM diagnostic screen')
+option('wii_deflicker', type: 'boolean', value: true,
+       description: 'Apply the EFB->XFB vertical deflicker filter')
+option('wii_texture_rgb5a3', type: 'boolean', value: true,
+       description: 'Upload textures as 16-bit RGB5A3 rather than 32-bit RGBA8')
+option('wii_gc_sections', type: 'boolean', value: false,
+       description: 'Compile with -ffunction-sections/-fdata-sections and link with --gc-sections')
+option('wii_console_low', type: 'boolean', value: false,
+       description: 'Opt into the PLATFORM_CONSOLE_LOW weak-CPU gameplay profile')
+option('wii_bounded_world', type: 'boolean', value: true,
+       description: 'Bound the resident world to the WiiTuning.h memory budget')
+option('wii_log_level', type: 'combo', choices: ['', '0', '1', '2', '3'], value: '',
+       description: 'Wii compatibility alias for mc_log_level (empty = use mc_log_level)')
+
+# --- Original Xbox -----------------------------------------------------------
+option('xbox_bringup', type: 'boolean', value: false,
+       description: 'Build only the Xbox toolchain smoke test instead of the game')
+option('xbox_launcher', type: 'boolean', value: false,
+       description: 'Build only the version launcher (default.xbe that starts OptiCraft*.xbe)')
+option('xbox_enable_sound', type: 'boolean', value: false,
+       description: 'Enable the DirectSound backend')
+option('xbox_enable_network', type: 'boolean', value: false,
+       description: 'Experimental: multiplayer over XNet TCP (Minecraft 1.2.5 servers)')
+option('xbox_autopilot', type: 'boolean', value: false,
+       description: 'Test build: replay a scripted controller from D:/autopilot.txt (never deployed)')
+option('xbox_limit_memory', type: 'boolean', value: true,
+       description: 'Limit the title to the retail 64 MB even on 128 MB dev kits / xemu')
+option('xbox_async_chunk_io', type: 'boolean', value: false,
+       description: 'Experimental performance build: chunk generation and load on a background thread')
+option('xbox_title_name', type: 'string', value: 'OptiCraft by xeodeo',
+       description: 'Title name embedded in the XBE')
+option('xbox_title_id', type: 'string', value: '0xFFFF4F47',
+       description: 'Test title ID embedded in the XBE (\'OC\')')
+option('xbox_stack_size', type: 'string', value: '0x40000',
+       description: 'Main thread stack size')
+option('xbox_netlog_port', type: 'string', value: '',
+       description: 'Debug: UDP port of the log listener (empty = 9999)')
+option('xbox_netlog_host', type: 'string', value: '',
+       description: 'Debug: also send every log line over UDP (port 9999) to this PC IPv4 address; empty = off')
+option('xbox_version_label', type: 'string', value: '1.7.10',
+       description: 'Game version shown in the build stamp')
+option('xbox_bin_subdir', type: 'string', value: 'xbox',
+       description: 'Output folder under bin/ (xbox-public for the public preset)')
+option('xbox_data_dir', type: 'string', value: 'data',
+       description: 'Folder with the game\'s assets/ and resources/ (relative to the source root)')
+option('xbox_assets_pak', type: 'string', value: '',
+       description: 'Optional generated assets.pak staged at the disc root')
+option('xbox_deploy_dir', type: 'string', value: '',
+       description: 'Folder the built OptiCraft.iso is copied to after each build')
+option('xbox_xdk_root', type: 'string', value: '',
+       description: 'Path to the XDK \'xbox\' directory (empty = $XBOX_XDK_ROOT)')

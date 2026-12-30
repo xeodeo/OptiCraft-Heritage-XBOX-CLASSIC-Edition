@@ -83,7 +83,9 @@ src/
   wii/          Nintendo Wii implementation
   util/         Shared utility code
 
-cmake/          Toolchains, source selection, and platform build logic
+meson/          Platform Meson build branches and config
+scripts/meson/  Meson helpers (source selection, cross files, post-link)
+build_scripts/  Python build/clean entry scripts
 external/       Third-party dependencies
 ```
 
@@ -91,56 +93,43 @@ Platform targets deliberately select one implementation for each public backend.
 
 ## Building
 
-CMake 3.21 or newer is required. Presets are defined in `CMakePresets.json`.
+Meson + Ninja are required (Python 3 for the build helpers). The Python scripts under `build_scripts/` configure and build the common targets (they default to clang/clang++ for desktop where applicable).
 
 ### Desktop
 
 ```text
-cmake --preset gcc-debug
-cmake --build --preset gcc-debug
+python3 build_scripts/build_linux.py        # release
+python3 build_scripts/build_linux_debug.py  # debug
 ```
 
-For a normal optimized build:
+Or manually:
 
 ```text
-cmake --preset gcc-release
-cmake --build --preset gcc-release
+CC=clang CXX=clang++ meson setup build -Dplatform=pc --buildtype=release
+ninja -C build
 ```
 
 ### 32-bit / legacy PC
 
-The CMake presets do not hardcode an MSYS2 installation path. On Windows, use:
-
-```text
-build_gcc32.bat legacy
-```
-
-The batch file owns the local MSYS2 installation path instead of exposing it through CMake. To use another installation without editing the project:
-
-```bat
-set OPTICRAFT_MSYS2_ROOT=D:\Tools\msys64
-build_gcc32.bat legacy
-```
-
-The accepted modes are `debug`, `release`, and `legacy`.
+Use a 32-bit toolchain/multilib setup. The legacy preset is selected with `-Dpc_legacy_build=true` on a 32-bit build (see `build_scripts/`).
 
 ### PlayStation 2
 
 ```text
-cmake --preset ps2-release
-cmake --build --preset ps2-release
+python3 build_scripts/build_ps2.py        # release
+python3 build_scripts/build_ps2_debug.py  # debug
 ```
 
-Use `ps2-debug` for a debug build. Asset staging remains a separate step so large runtime data is not recopied after every link.
+Asset staging remains a separate step so large runtime data is not recopied after every link (`ninja -C build/ps2-release ps2-data.stamp`).
 
 ### Nintendo Wii
 
 ```text
-cmake --preset wii-release
-cmake --build --preset wii-release
+python3 build_scripts/build_wii.py        # release
+python3 build_scripts/build_wii_debug.py  # debug
 ```
 
-Use `wii-debug` for a debug build and `wii-bringup` for the minimal hardware/toolchain bring-up target.
+Use `build_wii_bringup.py` for the minimal hardware/toolchain bring-up target (`ninja -C build/wii-release wii-data.stamp` stages data).
 
 ### Original Xbox
 
@@ -161,7 +150,7 @@ The XDK does not have to be installed; its installer expects Visual Studio .NET 
    - the XAPI, Direct3D 8, DirectSound and XNet libraries.
 3. Point `XBOX_XDK_ROOT` at that folder.
 
-Tested with: Windows 10 Pro 22H2, **Visual Studio 2022 Community 17.14** (MSVC 14.44, workload *Desktop development with C++* with the x86 build tools), **Windows SDK 10.0.26100**, CMake 3.31 (bundled with VS2022), Ninja 1.13 (in the repository), XDK 5849, extract-xiso 2.7.1, xemu 0.8.136 and a softmodded retail console. The full list of versions and of the technologies used is in [docs/XBOX_PORT.md](docs/XBOX_PORT.md#tested-environment).
+Tested with: Windows 10 Pro 22H2, **Visual Studio 2022 Community 17.14** (MSVC 14.44, workload *Desktop development with C++* with the x86 build tools), **Windows SDK 10.0.26100**, Ninja 1.13, XDK 5849, extract-xiso 2.7.1, xemu 0.8.136 and a softmodded retail console (Meson + Python build scripts). The full list of versions and of the technologies used is in [docs/XBOX_PORT.md](docs/XBOX_PORT.md#tested-environment).
 
 Other requirements:
 
@@ -171,8 +160,7 @@ Other requirements:
 
 ```text
 set XBOX_XDK_ROOT=C:\path\to\xdk\5849\sdk\XDK\xbox
-cmake --preset xbox-release
-cmake --build --preset xbox-release
+python build_scripts/build_xbox.py
 ```
 
 The output lands in `bin/xbox/`:
@@ -185,8 +173,7 @@ There are two builds, from the same sources:
 | | Test build | Public build |
 |---|---|---|
 | Preset | `xbox-release` | `xbox-public` |
-| Configure | `cmake --preset xbox-release -DXBOX_NETLOG_HOST=<your PC's IPv4>` (once; the address stays in `build/xbox-release`) | `cmake --preset xbox-public` |
-| Build | `cmake --build --preset xbox-release` | `cmake --build --preset xbox-public` |
+| Configure/build | `python build_scripts/build_xbox.py` (set `-Dxbox_netlog_host=<your PC's IPv4>` via the script/meson options) | `python build_scripts/build_xbox_public.py` |
 | Output | `bin/xbox/` | `bin/xbox-public/` |
 | Network log | every log line goes over UDP to that PC; read it live with `python scripts/xbox/tools/escuchar_log.py` (allow Python through the Windows firewall) | none, and `MC_LOG_LEVEL` 0 |
 | `XBOX_DEPLOY_DIR` | honoured | ignored |
@@ -214,7 +201,7 @@ The full write-up (requirements, setup, toolchain internals, every adaptation ma
 
 The XDK's own compiler is Visual C++ 7.1 (2003), which cannot build C++17. So the build combines two toolchains:
 
-- **Compile:** `cmake/xbox_toolchain.cmake` compiles with the VS2022 `cl.exe` for 32-bit x86 with `/arch:SSE`. The Pentium III has SSE but no SSE2.
+- **Compile:** the Meson Xbox cross file (`scripts/meson/gen_cross.py`) drives compilation for 32-bit x86 with `/arch:SSE` (clang-cl/MSVC-compatible). The Pentium III has SSE but no SSE2. The post-link/XBE/ISO steps are pure Python (`scripts/meson/xbox_postlink.py`).
 - **Link:** the XDK's linker links against the modern static CRT (`libcmt`, `libcpmt`, `libucrt`), followed by the XDK libraries.
 
 These pieces make that combination boot:

@@ -252,7 +252,6 @@ TickBlame s_scheduledBlame = {};
 #endif
 #include "platform/world/StreamingFrameBudget.h"
 
-#if PLATFORM_BOUNDED_WORLD
 static int_t platformFindTopSpawnBlockY(World *world, int_t x, int_t z)
 {
     // Find the highest solid block at the chosen spawn column. Vanilla Beta
@@ -276,7 +275,6 @@ static int_t platformFindTopSpawnBlockY(World *world, int_t x, int_t z)
 
     return 64;
 }
-#endif
 
 // Static initialization
 int World::lightingUpdatesScheduled = 0;

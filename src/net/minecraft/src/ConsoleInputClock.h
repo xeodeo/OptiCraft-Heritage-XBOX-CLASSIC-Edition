@@ -1,11 +1,11 @@
 #pragma once
 
-#if defined(PS2_PLATFORM) || defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
-
 #if defined(PS2_PLATFORM)
 #include "platform/time.h"
-#else
+#elif defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
 #include <ogc/lwp_watchdog.h>
+#else
+#include <chrono>
 #endif
 
 // Millisecond clock for the console input helpers -- the on-screen keyboard and
@@ -21,9 +21,10 @@ inline int consoleInputNowMs()
 {
 #if defined(PS2_PLATFORM)
 	return (int)(getTimeS() * 1000.0f);
-#else
+#elif defined(WII_PLATFORM) || defined(XBOX_PLATFORM)
 	return (int)ticks_to_millisecs(gettime());
+#else
+	using namespace std::chrono;
+	return (int)duration_cast<milliseconds>(steady_clock::now().time_since_epoch()).count();
 #endif
 }
-
-#endif // PS2_PLATFORM || WII_PLATFORM
