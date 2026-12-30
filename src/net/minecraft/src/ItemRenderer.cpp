@@ -296,8 +296,9 @@ void ItemRenderer::renderItemInFirstPerson(float partialTick) {
 
     ItemStack* itemstack = itemToRender;
     if (!isHeldByInventory(player, itemstack) || !isRenderableStack(itemstack)) {
-        itemstack = nullptr;
         itemToRender = nullptr;
+        adoptReplacedStack(player->inventory->getCurrentItem(), player->inventory->currentItem);
+        itemstack = itemToRender;
     }
 
     const int blockX = MathHelper::floor_double(player->posX);
@@ -639,6 +640,17 @@ void ItemRenderer::renderFireInFirstPerson(float f) {
     renderDisable(RenderCapability::Blend);
 }
 
+// On a server every hit or broken block resends the held tool with its new wear, and that packet
+// deletes our ItemStack and puts another one in the slot. Java keeps the old object alive and compares
+// it with the new one; here it is gone, so the hand took it for a change of item and lowered and raised
+// the tool on each hit. Same slot and same item: go on with the new stack. Wear is ignored for tools
+// (as Java does since 1.9): the server's number can be a hit behind ours, and that is not a new item.
+void ItemRenderer::adoptReplacedStack(ItemStack* current, int currentSlot) {
+    if (isRenderableStack(current) && field_20099_f == currentSlot && current->itemID == renderedItemId &&
+        (current->isItemStackDamageable() || current->getItemDamage() == renderedItemDamage))
+        itemToRender = current;
+}
+
 void ItemRenderer::updateEquippedItem() {
     prevEquippedProgress = equippedProgress;
     EntityPlayerSP* entityplayersp = mc->thePlayer;
@@ -646,6 +658,7 @@ void ItemRenderer::updateEquippedItem() {
     ItemStack* itemstack1 = entityplayer->inventory->getCurrentItem();
     if (!isHeldByInventory(entityplayer, itemToRender) || !isRenderableStack(itemToRender)) {
         itemToRender = nullptr;
+        adoptReplacedStack(itemstack1, entityplayer->inventory->currentItem);
     }
     if (!isRenderableStack(itemstack1)) {
         itemstack1 = nullptr;
@@ -669,6 +682,8 @@ void ItemRenderer::updateEquippedItem() {
         itemToRender = itemstack1;
         field_20099_f = entityplayer->inventory->currentItem;
     }
+    renderedItemId = itemToRender != nullptr ? itemToRender->itemID : -1;
+    renderedItemDamage = itemToRender != nullptr ? itemToRender->getItemDamage() : 0;
 }
 
 void ItemRenderer::resetEquippedProgress() {
